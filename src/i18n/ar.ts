@@ -445,7 +445,7 @@ export const ar: Dict = {
     recovering: 'جارٍ استعادة تسجيلك…', recoverMissing: 'هذا التسجيل لم يعد على هذا الجهاز.',
     liveTranscript: 'النص المباشر', waitingFirst: 'ستظهر الدقيقة الأولى هنا قريبًا…',
     leaveWarning: 'ما زالت محاضرتك قيد المعالجة. هل تريد المغادرة على أي حال؟',
-    tabsView: { bites: '⚡ Bites', notes: 'الملخص', transcript: 'النص', quiz: 'الاختبار', cards: 'البطاقات', ask: 'اسأل' },
+    tabsView: { notes: 'الملخص', transcript: 'النص', quiz: 'الاختبار', cards: 'البطاقات', ask: 'اسأل' },
     writingNotes: 'جارٍ كتابة ملخصك…', notesFailed: 'تعذّرت كتابة الملخص.', summary: 'الخلاصة', keyTerms: 'مصطلحات أساسية',
     reminders: 'الواجبات والتذكيرات', regenerate: 'اكتب مجددًا', copy: 'نسخ', copied: 'تم النسخ', download: 'تنزيل',
     interrupted: 'توقف التفريغ قبل النهاية، وما حُفظ موجود أدناه.', useWhatWeHave: 'استخدم ما حُفظ',

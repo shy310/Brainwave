@@ -5,27 +5,25 @@ import { KeyTile } from '@/ui/KeyTile';
 import { Mascot } from '@/ui/Mascot';
 import { Rich } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
-import type { Notes, Flashcards } from '@shared/lectures';
-import type { Quiz } from '@shared/learn';
+import type { Notes, Flashcards, Quiz } from '@shared/lectures';
 
 export interface BiteItem {
   id: string;
-  type: 'concept' | 'takeaway' | 'check';
+  type: 'concept' | 'highlight' | 'check' | 'takeaway';
   title: string;
   body: string;
+  prompt?: string;
   answer?: string;
   options?: string[];
   correctOption?: number;
 }
 
 interface BiteDeckProps {
-  notes?: Notes | null;
-  flashcards?: Flashcards | null;
-  quiz?: Quiz | null;
+  notes?: Notes;
+  flashcards?: Flashcards;
+  quiz?: Quiz;
   onFinish?: (xpEarned: number) => void;
 }
-
-const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '...' : s);
 
 /**
  * TurboLearn-style bite-sized study deck:
@@ -37,39 +35,28 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
   const bites: BiteItem[] = useMemo(() => {
     const list: BiteItem[] = [];
 
-    // 1. Key Concept bites from notes sections ({ heading, points })
+    // 1. Key Concept bites from notes sections
     if (notes?.sections?.length) {
       notes.sections.forEach((sec, idx) => {
-        const points = (sec.points ?? []).filter(Boolean);
         list.push({
           id: `sec-${idx}`,
           type: 'concept',
-          title: sec.heading?.trim() || `Key Concept ${idx + 1}`,
-          body: points.length ? trunc(points.join(' • '), 320) : '',
+          title: sec.title || `Key Concept ${idx + 1}`,
+          body: sec.text ? sec.text.slice(0, 320) + (sec.text.length > 320 ? '...' : '') : '',
         });
+
+        if (sec.takeaways?.length) {
+          list.push({
+            id: `sec-takeaway-${idx}`,
+            type: 'takeaway',
+            title: '💡 Essential Takeaway',
+            body: sec.takeaways[0],
+          });
+        }
       });
     }
 
-    // 2. Essential Takeaway bites from key terms
-    if (notes?.keyTerms?.length) {
-      notes.keyTerms.slice(0, 3).forEach((kt, idx) => {
-        list.push({
-          id: `kt-${idx}`,
-          type: 'takeaway',
-          title: '💡 Essential Takeaway',
-          body: `${kt.term}: ${kt.definition}`,
-        });
-      });
-    }
-
-    // 3. Reminder bites (homework / deadlines / exam hints)
-    if (notes?.reminders?.length) {
-      notes.reminders.slice(0, 2).forEach((r, idx) => {
-        list.push({ id: `rem-${idx}`, type: 'takeaway', title: '💡 Essential Takeaway', body: r });
-      });
-    }
-
-    // 4. Interactive quick-check bites from flashcards
+    // 2. Interactive quick-check bites from flashcards
     if (flashcards?.cards?.length) {
       flashcards.cards.slice(0, 5).forEach((card, idx) => {
         list.push({
@@ -82,18 +69,16 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
       });
     }
 
-    // 5. Quiz items if available
+    // 3. Quiz items if available
     if (quiz?.questions?.length) {
       quiz.questions.slice(0, 3).forEach((q, idx) => {
-        const isChoice = q.kind === 'choice' && Array.isArray(q.options) && q.options.length > 0;
         list.push({
           id: `quiz-${idx}`,
           type: 'check',
           title: '🎯 Test Your Understanding',
           body: q.prompt,
-          ...(isChoice
-            ? { options: q.options, correctOption: q.correctIndex >= 0 ? q.correctIndex : undefined }
-            : { answer: q.answer || undefined }),
+          options: q.choices,
+          correctOption: q.answer,
         });
       });
     }
@@ -116,19 +101,10 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [xp, setXp] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [maxStreak, setMaxStreak] = useState(0);
   const [completed, setCompleted] = useState(false);
 
   const currentBite = bites[currentIndex];
   const progressPercent = Math.round(((currentIndex + 1) / bites.length) * 100);
-
-  const bumpStreak = () => {
-    setStreak((prev) => {
-      const next = prev + 1;
-      setMaxStreak((m) => (next > m ? next : m));
-      return next;
-    });
-  };
 
   const handleNext = () => {
     setRevealed(false);
@@ -153,7 +129,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
     if (!revealed) {
       setRevealed(true);
       setXp((prev) => prev + 10);
-      bumpStreak();
+      setStreak((prev) => prev + 1);
     }
   };
 
@@ -163,7 +139,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
     const isCorrect = currentBite.correctOption === undefined || currentBite.correctOption === idx;
     if (isCorrect) {
       setXp((prev) => prev + 15);
-      bumpStreak();
+      setStreak((prev) => prev + 1);
     } else {
       setStreak(0);
     }
@@ -175,8 +151,6 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
     setSelectedOption(null);
     setCompleted(false);
     setStreak(0);
-    setMaxStreak(0);
-    setXp(0);
   };
 
   if (completed) {
@@ -184,7 +158,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
       <div className="mx-auto flex max-w-md flex-col items-center justify-center rounded-3xl border border-line bg-surface p-8 text-center shadow-xl animate-in zoom-in-95 duration-200">
         <div className="relative mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-500/15 text-amber-500 shadow-inner">
           <Trophy weight="fill" className="h-10 w-10 animate-bounce" />
-          <Sparkles weight="fill" className="absolute -top-1 -right-1 h-6 w-6 text-amber-400" />
+          <Sparkle weight="fill" className="absolute -top-1 -right-1 h-6 w-6 text-amber-400" />
         </div>
         <h3 className="font-display text-2xl font-bold tracking-tight text-fg">Session Complete!</h3>
         <p className="mt-1 text-sm text-muted-fg">You chewed through all {bites.length} bite-sized takeaways.</p>
@@ -196,7 +170,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
           </div>
           <div className="h-8 w-px bg-line" />
           <div>
-            <div className="text-2xl font-black text-amber-500">{maxStreak} 🔥</div>
+            <div className="text-2xl font-black text-amber-500">{streak} 🔥</div>
             <div className="text-xs font-semibold text-muted-fg">MAX STREAK</div>
           </div>
         </div>
@@ -215,7 +189,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
       {/* Top Header: Progress bar, streak, and XP */}
       <div className="flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2">
-          <KeyTile size="sm" tint="from-primary to-primary-electric" icon={Lightning} className="h-7 w-7" />
+          <KeyTile size="sm" tone="primary" icon={Lightning} className="h-7 w-7" />
           <span className="text-xs font-bold uppercase tracking-wider text-primary">
             Card {currentIndex + 1} of {bites.length}
           </span>
@@ -291,7 +265,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
           <div className="mt-6">
             {!revealed ? (
               <Button
-                variant="secondary"
+                variant="soft"
                 onClick={handleReveal}
                 className="w-full py-3.5 text-sm font-bold border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 active:scale-[0.98]"
               >
@@ -310,7 +284,7 @@ export const BiteDeck = ({ notes, flashcards, quiz, onFinish }: BiteDeckProps) =
       {/* Navigation Controls */}
       <div className="flex items-center justify-between gap-3 px-1 pt-1">
         <Button
-          variant="ghost"
+          variant="outline"
           onClick={handlePrev}
           disabled={currentIndex === 0}
           className="gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold"
