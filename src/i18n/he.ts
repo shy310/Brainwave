@@ -441,7 +441,7 @@ export const he: Dict = {
     recovering: 'משחזרים את ההקלטה…', recoverMissing: 'ההקלטה הזו כבר לא נמצאת במכשיר.',
     liveTranscript: 'תמלול חי', waitingFirst: 'הדקה הראשונה תופיע כאן בקרוב…',
     leaveWarning: 'ההרצאה עדיין בעיבוד. לצאת בכל זאת?',
-    tabsView: { bites: '⚡ כרטיסיות', notes: 'סיכום', transcript: 'תמלול', quiz: 'בוחן', cards: 'כרטיסיות', ask: 'שאלות' },
+    tabsView: { notes: 'סיכום', transcript: 'תמלול', quiz: 'בוחן', cards: 'כרטיסיות', ask: 'שאלות' },
     writingNotes: 'כותבים לכם סיכום…', notesFailed: 'לא הצלחנו לכתוב סיכום.', summary: 'תקציר', keyTerms: 'מושגים חשובים',
     reminders: 'שיעורי בית ותזכורות', regenerate: 'לכתוב מחדש', copy: 'העתקה', copied: 'הועתק', download: 'הורדה',
     interrupted: 'התמלול נעצר לפני הסוף — מה שנשמר מופיע למטה.', useWhatWeHave: 'להשתמש במה שנשמר',

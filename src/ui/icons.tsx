@@ -150,4 +150,3 @@ export { UsersThree as Users } from '@phosphor-icons/react/dist/csr/UsersThree';
 export { SpeakerHigh as Volume2 } from '@phosphor-icons/react/dist/csr/SpeakerHigh';
 export { SpeakerX as VolumeX } from '@phosphor-icons/react/dist/csr/SpeakerX';
 export { X as X } from '@phosphor-icons/react/dist/csr/X';
-export { Lightning as Lightning } from '@phosphor-icons/react/dist/csr/Lightning';

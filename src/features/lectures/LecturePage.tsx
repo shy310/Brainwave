@@ -22,7 +22,6 @@ import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, SUMMARY_MODES, withEmoji, type 
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { Quiz } from '@shared/learn';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
-import { BiteDeck } from './BiteDeck';
 import { CardList } from './CardList';
 import type { CardState as SrsState } from '@shared/srs';
 import { TranscriptPanel } from './TranscriptPanel';
@@ -56,7 +55,7 @@ import { shiftBlocks } from '@shared/notesEdit';
 import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
 
-const TABS = ['bites', 'notes', 'transcript', 'quiz', 'cards'] as const;
+const TABS = ['notes', 'transcript', 'quiz', 'cards'] as const;
 type Tab = (typeof TABS)[number];
 
 
@@ -401,8 +400,6 @@ export default function LecturePage() {
 
           {/* Keyed by tab, so each tab's content settles in when you switch. */}
           <div ref={content} key={tab} className="space-y-6 animate-tab-in">
-          {tab === 'bites' && (<BiteDeck notes={lecture.notes} flashcards={lecture.flashcards} quiz={lecture.quiz} />)}
-
           {tab === 'notes' && (
             busy === 'notes' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.writingNotes} /></Card>
             : lecture.notes ? (

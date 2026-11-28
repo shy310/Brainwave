@@ -442,7 +442,7 @@ export const en = {
     liveTranscript: 'Live transcript', waitingFirst: 'The first minute will appear here soon…',
     leaveWarning: 'Your lecture is still being processed. Leave anyway?',
     // Lecture page
-    tabsView: { bites: '⚡ Bites', notes: 'Notes', transcript: 'Transcript', quiz: 'Quiz', cards: 'Cards', ask: 'Ask' },
+    tabsView: { notes: 'Notes', transcript: 'Transcript', quiz: 'Quiz', cards: 'Cards', ask: 'Ask' },
     writingNotes: 'Writing your notes…', notesFailed: 'Could not write notes.', summary: 'Summary', keyTerms: 'Key terms',
     reminders: 'Homework & reminders', regenerate: 'Write again', copy: 'Copy', copied: 'Copied', download: 'Download',
     interrupted: 'Transcription stopped before the end — what was saved is below.', useWhatWeHave: 'Use what was saved',
