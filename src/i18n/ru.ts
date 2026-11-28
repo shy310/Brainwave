@@ -448,7 +448,7 @@ export const ru: Dict = {
     recovering: 'Восстанавливаем запись…', recoverMissing: 'Этой записи больше нет на устройстве.',
     liveTranscript: 'Расшифровка в реальном времени', waitingFirst: 'Первая минута скоро появится здесь…',
     leaveWarning: 'Лекция ещё обрабатывается. Всё равно уйти?',
-    tabsView: { notes: 'Конспект', transcript: 'Расшифровка', quiz: 'Тест', cards: 'Карточки', ask: 'Вопрос' },
+    tabsView: { bites: '⚡ Карточки', notes: 'Конспект', transcript: 'Расшифровка', quiz: 'Тест', cards: 'Карточки', ask: 'Вопрос' },
     writingNotes: 'Пишем конспект…', notesFailed: 'Не удалось написать конспект.', summary: 'Кратко', keyTerms: 'Ключевые термины',
     reminders: 'Задания и напоминания', regenerate: 'Написать заново', copy: 'Копировать', copied: 'Скопировано', download: 'Скачать',
     interrupted: 'Расшифровка остановилась до конца — сохранённое ниже.', useWhatWeHave: 'Использовать сохранённое',
