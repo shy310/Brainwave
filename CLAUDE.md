@@ -1,0 +1,49 @@
+﻿# BrainWave Developer Guide & Project Context (CLAUDE.md)
+
+This file is the single source of truth for all AI assistants (Claude, Gemini, Antigravity, OpenBot) working on BrainWave. Read this before making any changes.
+
+---
+
+## 1. Project Overview & Architecture
+* **App Name**: BrainWave
+* **Purpose**: An AI-powered study platform (K–College) transforming lecture recordings, YouTube links, audio, and documents into notes, quizzes, flashcards, mock exams, and podcasts.
+* **Hosting / Deployment**: **Vercel** (`https://brainwave-kappa-livid.vercel.app`) linked directly to GitHub repo `shy310/Brainwave` on branch `main`.
+* **Database & Auth**: **Supabase** (EU Frankfurt `vxzqjxfnvdvfjywnomry`) with Supabase Vault enabled for backend secrets.
+* **Mobile Packaging**: Capacitor Android wrapper located in `/android`.
+
+---
+
+## 2. Critical Provider & Secret Rules (DO NOT BREAK)
+1. **AI Provider**:
+   * **USE ONLY OpenRouter** (`https://openrouter.ai/api/v1`).
+   * Read key from `OPENROUTER_API_KEY` (configured in Vercel environment variables and Supabase Vault).
+   * Primary model: `google/gemini-2.5-flash` with fallback to `openai/gpt-4o-mini` (see `server/env.ts`).
+   * **NEVER add Groq SDK, direct DeepSeek SDK, or separate provider keys**.
+2. **Backend & Serverless**:
+   * Production server runs on Vercel Serverless Functions via `api/index.ts` pointing to `server/app.ts`.
+   * **Do NOT introduce Railway configurations** (`railway.json`, `Procfile`). Railway is decommissioned.
+3. **Secrets Handling**:
+   * Never commit `.env*` files to GitHub.
+   * Public client-side vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) belong in Vite environment.
+   * Server-only secrets (`OPENROUTER_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) belong in Vercel project environment variables.
+
+---
+
+## 3. Design System & Product Identity
+* **Mascot & Tone**: "Playful Intelligence" featuring **Wave** the mascot.
+* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #3268f5`, `navy-ink: #172344`, etc.) and typography (`Bricolage Grotesque` for display, `Rubik` for titles).
+* **Languages**: Full multilingual and RTL support (English, Hebrew, Arabic, Russian). Maintain right-to-left layout integrity for HE and AR.
+
+---
+
+## 4. Current Roadmap & Active Focus
+* **Design & Engagement Upgrade**: Moving beyond flat AI notes to addictive, gamified microlearning:
+  * **Turbo Learn AI patterns**: Bite-sized swipeable flashcards, micro-quizzes, XP feedback, and celebratory progress loops.
+  * **ThetaWise patterns**: Socratic hint-based learning (progressive hints instead of dumping full solutions) and dual-pane workspace for STEM/Math tutoring.
+* **Component Modularity**: Refactoring large views into scoped, testable feature directories in `src/`.
+
+---
+
+## 5. Development Guidelines
+* Run `npm run build` or `npm run check` before committing to ensure TypeScript builds cleanly.
+* Keep commit messages descriptive and include co-author trailers if applicable.
