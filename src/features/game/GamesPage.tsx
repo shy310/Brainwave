@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
-import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send } from 'lucide-react';
+import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
@@ -128,7 +128,7 @@ export default function GamesPage() {
                   <>
                     <GameArt game={g} className="h-28 w-full sm:h-32" />
                     <span className="flex items-center gap-3 p-4">
-                      <span className={`icon-tile relative -mt-10 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ring-4 ring-surface ${tile}`}>
+                      <span className={`key-tile relative -mt-10 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ring-4 ring-surface ${tile}`}>
                         <Icon className="relative size-7" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">

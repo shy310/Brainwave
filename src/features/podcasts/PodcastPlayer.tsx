@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronsLeft, ChevronsRight, Hand, MessageCircleQuestion, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Hand, MessageCircleQuestion, Pause, Play, RotateCcw, SkipBack, SkipForward } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
@@ -83,7 +83,7 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
   return (
     <div className="space-y-5">
       {/* The player on the podcast's purple field, the way a listening app shows "now playing". */}
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#7c45db,#3f2470)] p-5 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#7c3aed,#3f1d7a)] p-5 text-white shadow-[var(--shadow-lift)] sm:p-6">
         <div className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-white/8" aria-hidden="true" />
         <div className="relative flex items-center gap-4">
           {/* The two hosts, side by side. */}
@@ -121,7 +121,7 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
           </button>
           <button type="button" aria-label={ended ? t.podcasts.replay : playing ? t.podcasts.pause : t.podcasts.play} onClick={() => { primeAudio(); toggle(); }}
             className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-violet-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
-            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : playing ? <Pause className="size-7" fill="currentColor" aria-hidden="true" /> : <Play className="ms-1 size-7" fill="currentColor" aria-hidden="true" />}
+            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : playing ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ms-1 size-7" weight="fill" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={t.podcasts.forward} onClick={() => jump(index + 1)}>
             <SkipForward className="size-5 rtl:rotate-180" aria-hidden="true" />
