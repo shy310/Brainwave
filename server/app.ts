@@ -6,7 +6,7 @@ import { pushKeyHandler, pushTickHandler } from './push.js';
 import { requireUser, type AuthedRequest } from './auth.js';
 import { youtubeInfoHandler } from './youtube.js';
 import { webpageHandler } from './webpage.js';
-import { quota } from './usage.js';
+import { quota, refundIfCharged } from './usage.js';
 import { getOp, type OpContext } from './ai/ops.js';
 import { runStructured } from './ai/run.js';
 import { AiError, callModel } from './ai/openrouter.js';
@@ -126,6 +126,9 @@ app.post('/api/ai/:op', requireUser, (req: AuthedRequest, res, next) => {
     const data = op.run ? await op.run(parsed.data, ctx) : await runStructured(op, parsed.data, ctx);
     return res.json({ data });
   } catch (err) {
+    // An upstream or server-side failure gives the daily unit back, so retries
+    // during an outage don't drain the student's budget.
+    await refundIfCharged(req, err);
     if (op.stream && res.headersSent) {
       res.write(`data: ${JSON.stringify({ error: err instanceof AiError ? err.message : 'Something went wrong.' })}\n\n`);
       return res.end();

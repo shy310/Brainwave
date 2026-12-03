@@ -60,10 +60,12 @@ export const callModel = async (o: ChatOptions): Promise<Response> => {
     await sleep(1500);
     res = await request(env.model, o);
   }
-  // The fallback model can't read PDFs, audio or video, so only use it for text and images.
+  // The text fallback can't read PDFs, audio or video, so those get a fallback that can.
   const media = o.messages.some(m => Array.isArray(m.content) && m.content.some(p => p.type === 'file' || p.type === 'input_audio' || p.type === 'video_url'));
-  if ((res.status === 429 || res.status >= 500) && env.fallbackModel && !media) {
-    res = await request(env.fallbackModel, o);
+  const fallback = media ? env.mediaFallbackModel : env.fallbackModel;
+  // 404: the model was retired on OpenRouter. Fall back so one retired model doesn't stop every lecture.
+  if ((res.status === 404 || res.status === 429 || res.status >= 500) && fallback && fallback !== env.model) {
+    res = await request(fallback, o);
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '');
