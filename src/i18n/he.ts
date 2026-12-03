@@ -420,7 +420,7 @@ export const he: Dict = {
     textHint: 'הדביקו תמלול או סיכום של הרצאה. בהרצאה מיוטיוב: פתחו "הצגת תמליל" מתחת לסרטון, העתיקו והדביקו כאן.',
     textPlaceholder: 'הדביקו כאן את טקסט ההרצאה…', textTooShort: 'הדביקו עוד קצת טקסט (לפחות כמה משפטים).',
     create: 'יצירת הרצאה',
-    progress: (min: number) => `מתמללים… נשארו בערך ${min} דקות`,
+    progress: (min: number) => `מתמללים… נשארו ${min} דקות של הקלטה`,
     finishing: 'מסיימים…',
     pending: (min: number) => `${min} דקות עוד לא תומללו`,
     blocked: {

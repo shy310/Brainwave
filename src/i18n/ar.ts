@@ -424,7 +424,7 @@ export const ar: Dict = {
     textHint: 'الصق نصًا مفرّغًا أو ملاحظات محاضرة. لمحاضرة على YouTube، افتح «عرض النص» تحت الفيديو، وانسخه، والصقه هنا.',
     textPlaceholder: 'الصق نص المحاضرة هنا…', textTooShort: 'الصق نصًا أطول قليلًا (بضع جمل على الأقل).',
     create: 'أنشئ المحاضرة',
-    progress: (min: number) => `جارٍ التفريغ… متبقٍ نحو ${min} دقيقة`,
+    progress: (min: number) => `جارٍ التفريغ… بقيت ${min} دقيقة من التسجيل`,
     finishing: 'جارٍ الإنهاء…',
     pending: (min: number) => `${min} دقيقة لم تُفرّغ بعد`,
     blocked: {

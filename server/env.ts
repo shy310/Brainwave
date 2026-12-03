@@ -6,8 +6,10 @@ export const env = {
   isProduction: process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production',
   openrouterKey: process.env.OPENROUTER_API_KEY ?? '',
   openrouterUrl: process.env.OPENROUTER_API_URL ?? 'https://openrouter.ai/api/v1/chat/completions',
-  model: process.env.OPENROUTER_MODEL ?? 'google/gemini-2.5-flash',
+  model: process.env.OPENROUTER_MODEL ?? 'google/gemini-3.8-flash',
   fallbackModel: process.env.OPENROUTER_FALLBACK_MODEL ?? 'openai/gpt-4o-mini',
+  /** Fallback for requests with audio, PDFs or video, which the text fallback can't read. */
+  mediaFallbackModel: process.env.OPENROUTER_MEDIA_FALLBACK_MODEL ?? 'google/gemini-3.5-flash-lite',
   /**
    * How lecture audio is transcribed:
    *  - 'llm' (default): an audio-capable chat model, with a cleanup prompt.
