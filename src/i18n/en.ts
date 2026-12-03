@@ -420,7 +420,7 @@ export const en = {
     textHint: 'Paste a transcript or lecture notes. For a YouTube lecture, open "Show transcript" under the video, copy it, and paste it here.',
     textPlaceholder: 'Paste the lecture text here…', textTooShort: 'Paste a bit more text (at least a few sentences).',
     create: 'Create lecture',
-    progress: (min: number) => `Transcribing… about ${min} min left`,
+    progress: (min: number) => `Transcribing… ${min} min of audio to go`,
     finishing: 'Finishing up…',
     pending: (min: number) => `${min} min not transcribed yet`,
     blocked: {

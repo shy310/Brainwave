@@ -173,7 +173,8 @@ describe('structured output fallbacks', () => {
 });
 
 describe('lecture operations', () => {
-  it('sends audio to the main model only, never the fallback', async () => {
+  it('sends audio to the main model, then the media fallback, never the text fallback', async () => {
+    const { env } = await import('../../server/env');
     const models: string[] = [];
     globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       if (String(url).startsWith(base)) return realFetch(url, init);
@@ -184,7 +185,19 @@ describe('lecture operations', () => {
     }) as typeof fetch;
     const res = await post('/api/ai/transcribe', { input: { audio: 'UklGR'.padEnd(200, 'A'), language: 'he' } });
     expect(res.status).toBe(502);
-    expect(new Set(models).size).toBe(1);
+    expect([...new Set(models)]).toEqual([env.model, env.mediaFallbackModel]);
+  });
+
+  it('still transcribes when the main model was retired (404)', async () => {
+    const { env } = await import('../../server/env');
+    globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url).startsWith(base)) return realFetch(url, init);
+      const body = JSON.parse(String(init?.body));
+      if (body.model === env.model) return new Response('{"error":{"message":"no provider serves this model anymore","code":404}}', { status: 404 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"text":"שלום"}' } }] }), { status: 200 });
+    }) as typeof fetch;
+    const res = await post('/api/ai/transcribe', { input: { audio: 'UklGR'.padEnd(200, 'A'), language: 'he' } });
+    expect(await res.json()).toEqual({ data: { text: 'שלום' } });
   });
 
   it('writes notes in the chosen style and records it', async () => {

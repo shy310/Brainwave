@@ -20,7 +20,7 @@ An AI study partner for students from kindergarten to college, in **English and 
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router 7 |
 | Accounts & data | Supabase (Auth, Postgres with row-level security, Storage) |
-| AI | OpenRouter (`google/gemini-2.5-flash`) behind a server-side gateway |
+| AI | OpenRouter (`google/gemini-3.8-flash`) behind a server-side gateway |
 | Server | One Express app (`server/`), deployed as a single Vercel function (`api/index.ts`) |
 | Tests | Vitest (unit), Playwright (end-to-end, desktop + mobile) |
 
@@ -56,7 +56,8 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `SUPABASE_ANON_KEY` | server | Same publishable key (used to verify sign-ins) |
 | `SUPABASE_SERVICE_ROLE_KEY` | server | Secret key (`sb_secret_…`) or legacy service_role key (quota tracking) — **never** prefix with `VITE_` |
 | `OPENROUTER_API_KEY` | server | Your OpenRouter key |
-| `OPENROUTER_MODEL` | server | Optional, defaults to `google/gemini-2.5-flash` |
+| `OPENROUTER_MODEL` | server | Optional, defaults to `google/gemini-3.8-flash`. It must accept audio and PDFs (lecture transcription). |
+| `OPENROUTER_MEDIA_FALLBACK_MODEL` | server | Optional, defaults to `google/gemini-3.5-flash-lite`. Used for audio and PDFs when the main model fails or is retired. |
 | `VITE_PUBLIC_URL` | browser | Optional public web address (e.g. `https://brainwave.app`), used for share links made in the Android app. The web app uses its own address. |
 | `VITE_SUPPORT_EMAIL` | browser | Optional support address shown in Settings and on the public `/delete-account` page. |
 | `TRANSCRIBE_MODE` | server | Optional. `llm` (default) transcribes lectures with the chat model. `stt` uses a dedicated speech-to-text model and falls back to `llm` if it fails. |
