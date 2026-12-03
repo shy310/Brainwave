@@ -5,6 +5,8 @@ import { env, supabaseConfigured, demoModeActive } from './env.js';
 export interface AuthedRequest extends Request {
   userId?: string;
   demo?: boolean;
+  /** Units the `quota` middleware charged for this request, so a failure can refund them. */
+  quotaCharge?: { op: string; cost: number };
 }
 
 // Short cache so a burst of requests doesn't hit Supabase for every call.

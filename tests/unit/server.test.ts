@@ -519,6 +519,78 @@ describe('security', () => {
   });
 });
 
+describe('AI quota refunds', () => {
+  /**
+   * A signed-in (non-demo) student against a fake Supabase that keeps the daily
+   * count in memory, and a fake OpenRouter that answers with `model()`.
+   */
+  const withQuota = async (model: () => Response, fn: (usage: { daily: number; minute: number; rpc: string[] }) => Promise<void>) => {
+    const usage = { daily: 0, minute: 0, rpc: [] as string[] };
+    globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      if (u.startsWith(base)) return realFetch(url, init);
+      if (u === 'https://quota.supabase.test/auth/v1/user') return Response.json({ id: '00000000-0000-0000-0000-000000000001' });
+      if (u.startsWith('https://quota.supabase.test/rest/v1/rpc/')) {
+        const fn = u.split('/').pop()!;
+        const body = JSON.parse(String(init?.body ?? '{}')) as { p_cost: number };
+        usage.rpc.push(fn);
+        if (fn === 'consume_quota') { usage.minute += 1; usage.daily += body.p_cost; return Response.json(true); }
+        if (fn === 'refund_quota') { usage.daily = Math.max(0, usage.daily - body.p_cost); return new Response(null, { status: 204 }); }
+        return new Response('unknown rpc', { status: 404 });
+      }
+      return model();
+    }) as typeof fetch;
+    const saved = { ...serverEnv };
+    Object.assign(serverEnv, {
+      supabaseUrl: 'https://quota.supabase.test', supabaseAnonKey: 'anon', supabaseServiceKey: 'service',
+      fallbackModel: '',
+    });
+    try { await fn(usage); } finally { Object.assign(serverEnv, saved); }
+  };
+  const authed = (body: unknown) => realFetch(`${base}/api/ai/testEcho`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer student-token' }, body: JSON.stringify(body),
+  });
+
+  it('gives the daily unit back when the upstream model fails (502)', async () => {
+    await withQuota(() => new Response('model retired', { status: 404 }), async (usage) => {
+      const res = await authed({ input: { word: 'hi' } });
+      expect(res.status).toBe(502);
+      expect(usage.rpc).toEqual(['consume_quota', 'refund_quota']);
+      expect(usage.daily).toBe(0);
+      // The per-minute count is kept for abuse protection.
+      expect(usage.minute).toBe(1);
+    });
+  });
+
+  it('gives the unit back when OpenRouter is rate-limited or down', async () => {
+    for (const status of [429, 500, 503]) {
+      await withQuota(() => new Response('busy', { status }), async (usage) => {
+        const res = await authed({ input: { word: 'hi' } });
+        expect(res.status).toBe(status === 429 ? 429 : 502);
+        expect(usage.daily).toBe(0);
+      });
+    }
+  }, 15_000);
+
+  it('keeps the charge when the call succeeds', async () => {
+    await withQuota(() => Response.json({ choices: [{ message: { content: '{"echo":"hi"}' } }] }), async (usage) => {
+      const res = await authed({ input: { word: 'hi' } });
+      expect(res.status).toBe(200);
+      expect(usage.rpc).toEqual(['consume_quota']);
+      expect(usage.daily).toBe(1);
+    });
+  });
+
+  it('keeps the charge for a 4xx caused by bad input', async () => {
+    await withQuota(() => { throw new Error('the model must not be called'); }, async (usage) => {
+      const res = await authed({ input: { word: '' } });
+      expect(res.status).toBe(400);
+      expect(usage.rpc).toEqual(['consume_quota']);
+      expect(usage.daily).toBe(1);
+    });
+  });
+});
+
 describe('speech-to-text transcription (TRANSCRIBE_MODE=stt)', () => {
   const AUDIO = 'UklGR'.padEnd(200, 'A');
   /** Fake OpenRouter: speech-to-text answers with `stt`, chat completions with `chat`. */
