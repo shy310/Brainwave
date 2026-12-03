@@ -1,14 +1,11 @@
 import type { NextFunction, Response } from 'express';
 import type { AuthedRequest } from './auth.js';
 import { env } from './env.js';
+import { AiError } from './ai/openrouter.js';
 
-/**
- * Per-student AI budget, enforced in Postgres (works across serverless
- * instances). Calls the `consume_quota` SQL function with the service-role key.
- */
-export const consumeQuota = async (userId: string, op: string, cost: number): Promise<boolean> => {
-  if (!env.supabaseServiceKey) return true; // quota disabled until the key is set
-  const res = await fetch(`${env.supabaseUrl}/rest/v1/rpc/consume_quota`, {
+/** Call one of the quota SQL functions with the service-role key. */
+const rpc = (fn: 'consume_quota' | 'refund_quota', body: Record<string, unknown>) =>
+  fetch(`${env.supabaseUrl}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: {
       apikey: env.supabaseServiceKey,
@@ -17,10 +14,18 @@ export const consumeQuota = async (userId: string, op: string, cost: number): Pr
       ...(env.supabaseServiceKey.startsWith('sb_') ? {} : { Authorization: `Bearer ${env.supabaseServiceKey}` }),
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      p_user: userId, p_op: op, p_cost: cost,
-      p_daily_limit: env.dailyLimit, p_rpm: env.perMinuteLimit,
-    }),
+    body: JSON.stringify(body),
+  });
+
+/**
+ * Per-student AI budget, enforced in Postgres (works across serverless
+ * instances). Calls the `consume_quota` SQL function with the service-role key.
+ */
+export const consumeQuota = async (userId: string, op: string, cost: number): Promise<boolean> => {
+  if (!env.supabaseServiceKey) return true; // quota disabled until the key is set
+  const res = await rpc('consume_quota', {
+    p_user: userId, p_op: op, p_cost: cost,
+    p_daily_limit: env.dailyLimit, p_rpm: env.perMinuteLimit,
   });
   if (!res.ok) {
     console.error('quota check failed', res.status, await res.text().catch(() => ''));
@@ -29,10 +34,44 @@ export const consumeQuota = async (userId: string, op: string, cost: number): Pr
   return (await res.json()) === true;
 };
 
+/**
+ * Give back daily units charged for a request whose AI call failed. The
+ * per-minute count is kept, so the rate limit still guards against abuse.
+ * Never throws: a failed refund must not change the response.
+ */
+export const refundQuota = async (userId: string, op: string, cost: number): Promise<void> => {
+  if (!env.supabaseServiceKey || cost <= 0) return;
+  try {
+    const res = await rpc('refund_quota', { p_user: userId, p_op: op, p_cost: cost });
+    if (!res.ok) console.error('quota refund failed', res.status, await res.text().catch(() => ''));
+  } catch (err) {
+    console.error('quota refund failed', err);
+  }
+};
+
+/**
+ * Whether a failed AI request should get its units back: yes for upstream and
+ * server-side failures (OpenRouter 429/402/5xx, a rejected key, unusable model
+ * output, unexpected crashes); no for a 4xx caused by the student's own input.
+ */
+export const isRefundable = (err: unknown): boolean => {
+  if (!(err instanceof AiError)) return true; // unexpected server error → 500
+  return err.status >= 500 || err.upstreamStatus !== undefined;
+};
+
+/** Refund the units this request was charged, if the failure was not the student's fault. */
+export const refundIfCharged = async (req: AuthedRequest, err: unknown): Promise<void> => {
+  const charge = req.quotaCharge;
+  if (!charge || !isRefundable(err)) return;
+  req.quotaCharge = undefined; // at most once per request
+  await refundQuota(req.userId!, charge.op, charge.cost);
+};
+
 export const quota = (op: string, cost = 1) =>
   async (req: AuthedRequest, res: Response, next: NextFunction) => {
     if (req.demo) return next();
     const ok = await consumeQuota(req.userId!, op, cost);
     if (!ok) return res.status(429).json({ error: 'You have reached your AI limit for now. Please try again later.' });
+    req.quotaCharge = { op, cost };
     return next();
   };
