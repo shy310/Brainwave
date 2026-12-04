@@ -287,7 +287,7 @@ export const he: Dict = {
     profile: 'פרופיל', appearance: 'מראה', theme: 'ערכת נושא',
     themeLight: 'בהירה', themeDark: 'כהה', themeSystem: 'לפי המכשיר',
     account: 'חשבון', signedInAs: (email: string) => `מחובר/ת בתור ${email}`,
-    edit: 'עריכה', editProfile: 'עריכת פרופיל', lectureLanguage: 'שפת ההרצאות', off: 'כבוי', reminderValue: (time: string) => `פועל, ${time}`,
+    edit: 'עריכה', editProfile: 'עריכת פרופיל', lectureLanguage: 'שפת ההרצאות', notesLanguage: 'שפת הסיכומים', notesLanguageHint: 'השפה שבה ה-AI כותב סיכומים, בחנים וכרטיסיות. האפליקציה עצמה נשארת בשפה שלה.', sameAsApp: 'כמו האפליקציה', off: 'כבוי', reminderValue: (time: string) => `פועל, ${time}`,
     support: 'עזרה ומשוב', signOutHint: 'אפשר להתחבר שוב בכל רגע.',
     study: 'לימוד',
     demoNote: 'מצב הדגמה: ההתקדמות נשמרת רק בדפדפן הזה.',

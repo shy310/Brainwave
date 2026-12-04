@@ -5,7 +5,7 @@ import { ProfileSchema, type Profile, type ProfileUpdate } from '@shared/profile
 const DEMO_KEY = 'bw.demoProfile';
 
 /** Settings added by later migrations. Until a migration is run, saving goes on without them. */
-const OPTIONAL_COLUMNS = ['summary_mode', 'study_goal', 'lecture_language'] as const;
+const OPTIONAL_COLUMNS = ['summary_mode', 'study_goal', 'lecture_language', 'notes_language'] as const;
 
 /**
  * If the database doesn't have a column yet (its migration wasn't run), the

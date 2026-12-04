@@ -16,6 +16,8 @@ export const ProfileSchema = z.object({
   study_goal: z.enum(['understand', 'exams', 'quick']).nullable().optional(),
   /** Usual language of their lectures: the default for new recordings. */
   lecture_language: z.enum(LECTURE_LANGUAGES).nullable().optional(),
+  /** Language the AI writes notes and study material in. Null: same as the app. */
+  notes_language: z.enum(LOCALES).nullable().optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 
