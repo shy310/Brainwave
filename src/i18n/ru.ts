@@ -295,7 +295,7 @@ export const ru: Dict = {
     themeLight: 'Светлая', themeDark: 'Тёмная', themeSystem: 'Как на устройстве',
     account: 'Аккаунт', signedInAs: (email: string) => `Вы вошли как ${email}`,
     demoNote: 'Демо-режим: прогресс сохраняется только в этом браузере.',
-    edit: 'Изменить', editProfile: 'Изменить профиль', lectureLanguage: 'Язык лекций', off: 'Выкл.', reminderValue: (time: string) => `Вкл., ${time}`,
+    edit: 'Изменить', editProfile: 'Изменить профиль', lectureLanguage: 'Язык лекций', notesLanguage: 'Язык конспектов', notesLanguageHint: 'На этом языке ИИ пишет конспекты, тесты и карточки. Само приложение остаётся на своём языке.', sameAsApp: 'Как в приложении', off: 'Выкл.', reminderValue: (time: string) => `Вкл., ${time}`,
     support: 'Помощь и отзывы', signOutHint: 'Войти снова можно в любой момент.',
     study: 'Учёба',
   },

@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Keep the AI context (language + level) in sync with the profile.
   useEffect(() => {
-    if (profile) setAiContext({ locale: profile.locale, grade: profile.grade });
+    if (profile) setAiContext({ locale: profile.notes_language ?? profile.locale, grade: profile.grade });
   }, [profile]);
 
   const value = useMemo<AuthState>(() => ({

@@ -17,7 +17,7 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 1. **AI Provider**:
    * **USE ONLY OpenRouter** (`https://openrouter.ai/api/v1`).
    * Read key from `OPENROUTER_API_KEY` (configured in Vercel environment variables and Supabase Vault).
-   * Primary model: `google/gemini-2.5-flash` with fallback to `openai/gpt-4o-mini` (see `server/env.ts`).
+   * Primary model: `google/gemini-3.8-flash` with fallback to `openai/gpt-4o-mini`, and `google/gemini-3.5-flash-lite` for audio/PDF/video (`gemini-2.5-flash` was retired on OpenRouter) (see `server/env.ts`).
    * **NEVER add Groq SDK, direct DeepSeek SDK, or separate provider keys**.
 2. **Backend & Serverless**:
    * Production server runs on Vercel Serverless Functions via `api/index.ts` pointing to `server/app.ts`.

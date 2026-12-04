@@ -83,6 +83,7 @@ export default function SettingsPage() {
   const name = profile?.display_name ?? '';
   const mode = profile?.summary_mode ?? 'detailed';
   const lectureLanguage = profile?.lecture_language ?? 'auto';
+  const notesLanguage = profile?.notes_language ?? 'app';
   const support = supportEmail();
   const themes: { value: Theme; label: string }[] = [
     { value: 'system', label: ts.themeSystem }, { value: 'light', label: ts.themeLight }, { value: 'dark', label: ts.themeDark },
@@ -118,6 +119,14 @@ export default function SettingsPage() {
             <Choices<LectureLanguage> label={ts.lectureLanguage} value={lectureLanguage} onChange={(l) => void updateProfile({ lecture_language: l }).catch(() => {})}
               options={LECTURE_LANGUAGES.map((l) => ({ value: l, label: t.lectures.languages[l] }))} />
             <p className="text-sm text-muted">{t.home.lectureLanguageHint}</p>
+          </div>
+        </ExpandRow>
+        <ExpandRow icon={Languages} label={ts.notesLanguage} value={notesLanguage === 'app' ? ts.sameAsApp : <span lang={notesLanguage}>{NATIVE_NAME[notesLanguage]}</span>}>
+          <div className="space-y-2">
+            <Choices<Locale | 'app'> label={ts.notesLanguage} value={notesLanguage}
+              onChange={(l) => void updateProfile({ notes_language: l === 'app' ? null : l }).catch(() => {})}
+              options={[{ value: 'app', label: ts.sameAsApp }, ...LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))]} />
+            <p className="text-sm text-muted">{ts.notesLanguageHint}</p>
           </div>
         </ExpandRow>
         <ExpandRow icon={Bell} label={t.notify.daily} value={reminder.enabled ? ts.reminderValue(reminder.time) : ts.off}>

@@ -292,7 +292,7 @@ export const ar: Dict = {
     themeLight: 'فاتح', themeDark: 'داكن', themeSystem: 'حسب جهازي',
     account: 'الحساب', signedInAs: (email: string) => `مسجّل الدخول باسم ${email}`,
     demoNote: 'الوضع التجريبي: يُحفظ التقدّم في هذا المتصفح فقط.',
-    edit: 'تعديل', editProfile: 'تعديل الملف الشخصي', lectureLanguage: 'لغة المحاضرات', off: 'متوقف', reminderValue: (time: string) => `مفعّل، ${time}`,
+    edit: 'تعديل', editProfile: 'تعديل الملف الشخصي', lectureLanguage: 'لغة المحاضرات', notesLanguage: 'لغة الملخصات', notesLanguageHint: 'اللغة التي يكتب بها الذكاء الاصطناعي ملخصاتك واختباراتك وبطاقاتك. يبقى التطبيق نفسه بلغته.', sameAsApp: 'مثل التطبيق', off: 'متوقف', reminderValue: (time: string) => `مفعّل، ${time}`,
     support: 'المساعدة والملاحظات', signOutHint: 'يمكنك تسجيل الدخول مجددًا في أي وقت.',
     study: 'الدراسة',
   },

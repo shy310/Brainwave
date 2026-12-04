@@ -287,7 +287,7 @@ export const en = {
     themeLight: 'Light', themeDark: 'Dark', themeSystem: 'Match my device',
     account: 'Account', signedInAs: (email: string) => `Signed in as ${email}`,
     demoNote: 'Demo mode: progress is saved in this browser only.',
-    edit: 'Edit', editProfile: 'Edit profile', lectureLanguage: 'Lecture language', off: 'Off', reminderValue: (time: string) => `On, ${time}`,
+    edit: 'Edit', editProfile: 'Edit profile', lectureLanguage: 'Lecture language', notesLanguage: 'Notes language', notesLanguageHint: 'The language the AI writes your notes, quizzes and flashcards in. The app itself stays in its own language.', sameAsApp: 'Same as app', off: 'Off', reminderValue: (time: string) => `On, ${time}`,
     support: 'Help & feedback', signOutHint: 'You can sign back in any time.',
     study: 'Study',
   },
