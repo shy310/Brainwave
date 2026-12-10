@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Captions, ChevronLeft, ChevronRight, Maximize, MessageCircleQuestion, Pause, Play, RotateCcw, Volume2, VolumeX } from '@/ui/icons';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Captions, ChevronLeft, ChevronRight, Hand, Maximize, MessageCircleQuestion, Pause, Play, RotateCcw, Volume2, VolumeX } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
@@ -10,6 +10,7 @@ import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { SceneView } from './SceneView';
+import { VideoRaiseHand, type VideoQuestion } from './VideoRaiseHand';
 
 const RATES = [0.75, 1, 1.25, 1.5];
 
@@ -18,9 +19,11 @@ interface Props {
   locale: Locale;
   /** Pause and ask the tutor about the current scene. */
   onAsk?: (sceneIndex: number) => void;
+  /** The student's first name, for the narrator to greet them when they raise their hand. */
+  listener?: string;
 }
 
-export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
+export const VideoPlayer = ({ script, locale, onAsk, listener }: Props) => {
   const t = useT();
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
@@ -49,9 +52,18 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
 
   const start = () => { primeAudio(); setStarted(true); play(); };
 
+  // Raise your hand: pause, ask, the narrator answers out loud, then the lesson carries on.
+  const [hand, setHand] = useState(false);
+  const [questions, setQuestions] = useState<VideoQuestion[]>([]);
+  const raise = () => { primeAudio(); pause(); setHand(true); };
+  const resume = useCallback(() => { setHand(false); if (!ended) { setStarted(true); play(); } }, [ended, play]);
+  // The answer is always spoken, even when the lesson's own voice is muted.
+  const answerVoice: Voice = cloud ? { cloud: VOICE_PAIRS[locale][0] } : voices[0] ?? null;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (hand) return;
       if (e.key === ' ' || e.key === 'k') { e.preventDefault(); primeAudio(); setStarted(true); toggle(); }
       const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
       const back = document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
@@ -153,6 +165,10 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
             <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.videos.fullscreen} title={t.videos.fullscreen} onClick={fullscreen}>
               <Maximize className="size-5" aria-hidden="true" />
             </Button>
+            <Button variant={hand ? 'primary' : 'secondary'} size="sm" aria-pressed={hand} icon={<Hand className={cn('size-4', hand && 'animate-wave')} />}
+              onClick={() => (hand ? setHand(false) : raise())}>
+              {hand ? t.videos.hand.lower : t.videos.hand.raise}
+            </Button>
             {onAsk && (
               <Button variant="secondary" size="sm" icon={<MessageCircleQuestion className="size-4" />} onClick={() => { pause(); onAsk(sceneIndex); }}>
                 {t.videos.ask}
@@ -162,6 +178,25 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
         </div>
         {voicesChecked && voiceOn && !cloud && voices.length === 0 && <p className="text-sm text-muted">{t.videos.noVoice}</p>}
       </div>
+
+      {hand && (
+        <VideoRaiseHand script={script} locale={locale} scene={sceneIndex} listener={listener} rate={rate} voice={answerVoice}
+          earlier={questions} onAnswered={(q) => setQuestions((all) => [...all, q])} onResume={resume} onClose={() => setHand(false)} />
+      )}
+
+      {questions.length > 0 && !hand && (
+        <details className="rounded-xl border border-line bg-surface px-4 py-2.5">
+          <summary className="cursor-pointer text-sm font-medium">{t.videos.hand.yours(questions.length)}</summary>
+          <ul className="mt-2 space-y-3 pb-1">
+            {questions.map((q, i) => (
+              <li key={i} className="space-y-1 text-sm">
+                <p className="font-medium" dir="auto">{q.question}</p>
+                <p className="text-muted" dir="auto">{q.lines.join(' ')}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 };

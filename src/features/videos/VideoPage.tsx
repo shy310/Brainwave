@@ -12,6 +12,7 @@ import { mediaRepo, type Media } from '@/features/media/repo';
 import type { VideoScript } from '@shared/media';
 import { VideoPlayer } from './VideoPlayer';
 import { askConfirm } from '@/ui/Confirm';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 export default function VideoPage() {
   const { id = '' } = useParams();
@@ -20,6 +21,7 @@ export default function VideoPage() {
   const [video, setVideo] = useState<Media<VideoScript> | null | undefined>(undefined);
   const [askScene, setAskScene] = useState<number | null>(null);
   const askRef = useRef<HTMLDivElement>(null);
+  const { profile } = useAuth();
 
   useEffect(() => { mediaRepo.get<VideoScript>(id).then(setVideo).catch(() => setVideo(null)); }, [id]);
 
@@ -52,7 +54,7 @@ export default function VideoPage() {
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
         actions={<Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
 
-      <VideoPlayer script={video.script} locale={video.locale}
+      <VideoPlayer script={video.script} locale={video.locale} listener={profile?.display_name?.split(' ')[0]}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {askScene !== null && (
