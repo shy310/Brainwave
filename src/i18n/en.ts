@@ -597,6 +597,11 @@ export const en = {
     },
   },
   videos: {
+    hand: {
+      raise: 'Raise your hand', lower: 'Lower your hand', title: 'Your hand is up', body: 'The lesson is paused. Ask anything about what you just saw — the narrator will answer out loud.',
+      thinking: 'The narrator is thinking…', answering: 'The narrator answers you', back: 'Back to the lesson', again: 'Ask something else',
+      yours: (n: number) => (n === 1 ? 'Your question' : `Your ${n} questions`),
+    },
     title: 'Video lessons', subtitle: 'Short animated lessons on anything you are learning, narrated for you.',
     createTitle: 'Make a video lesson', promptLabel: 'What do you want to learn?',
     promptPlaceholder: 'e.g. How do vaccines work? · Solving quadratic equations · The causes of World War I',

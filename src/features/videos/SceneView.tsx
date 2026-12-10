@@ -1,13 +1,94 @@
-import { useMemo } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { ArrowRight, CheckCircle2 } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
 import { samplePlot } from '@shared/math/plot';
-import type { Scene } from '@shared/media';
+import { cleanEdges, type DiagramEdge, type Scene } from '@shared/media';
+import { layoutDiagram } from './diagramLayout';
 
 /** How many list items are visible, given how far the narration of this scene has got (0–1). */
 export const visibleItems = (count: number, progress: number) => Math.max(1, Math.min(count, Math.ceil(progress * count)));
+
+/** Where a line from the centre of a box towards (dx, dy) leaves the box. */
+const exitFraction = (dx: number, dy: number, halfW: number, halfH: number) =>
+  Math.min(dx ? halfW / Math.abs(dx) : Infinity, dy ? halfH / Math.abs(dy) : Infinity);
+
+/** A labelled diagram: boxes appear as the narrator names them, and arrows join them as both ends are on screen. */
+const Diagram = ({ items, edges: rawEdges, shown }: { items: string[]; edges?: DiagramEdge[]; shown: number }) => {
+  const edges = useMemo(() => cleanEdges(rawEdges, items.length), [rawEdges, items.length]);
+  const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+  const spots = useMemo(() => layoutDiagram(items.length, edges).map((p) => (rtl ? { ...p, x: 100 - p.x } : p)), [items.length, edges, rtl]);
+  const markerId = `bw${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const area = useRef<HTMLDivElement>(null);
+  const boxes = useRef<(HTMLDivElement | null)[]>([]);
+  const [geo, setGeo] = useState<{ w: number; h: number; sizes: { w: number; h: number }[] }>({ w: 0, h: 0, sizes: [] });
+
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const measure = () => setGeo({
+      w: el.clientWidth, h: el.clientHeight,
+      sizes: boxes.current.map((b) => ({ w: b?.offsetWidth ?? 0, h: b?.offsetHeight ?? 0 })),
+    });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [items, spots]);
+
+  const active = shown - 1;
+  const centre = (i: number) => ({ x: (spots[i].x / 100) * geo.w, y: (spots[i].y / 100) * geo.h });
+  const lines = geo.w ? edges.filter((e) => Math.max(e.from, e.to) < shown).map((e) => {
+    const a = centre(e.from), b = centre(e.to);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const sa = geo.sizes[e.from] ?? { w: 0, h: 0 }, sb = geo.sizes[e.to] ?? { w: 0, h: 0 };
+    const gap = 4;
+    const t1 = Math.min(0.45, exitFraction(dx, dy, sa.w / 2 + gap, sa.h / 2 + gap));
+    const t2 = Math.min(0.45, exitFraction(dx, dy, sb.w / 2 + gap + 3, sb.h / 2 + gap + 3));
+    return {
+      key: `${e.from}>${e.to}`, label: e.label, hot: e.from === active || e.to === active,
+      x1: a.x + dx * t1, y1: a.y + dy * t1, x2: b.x - dx * t2, y2: b.y - dy * t2,
+    };
+  }) : [];
+
+  return (
+    <div ref={area} className="relative min-h-0 flex-1" data-testid="diagram">
+      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${Math.max(1, geo.w)} ${Math.max(1, geo.h)}`} aria-hidden="true">
+        <defs>
+          {(['cool', 'hot'] as const).map((tone) => (
+            <marker key={tone} id={`${markerId}-${tone}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" className={tone === 'hot' ? 'fill-accent-400' : 'fill-white/55'} />
+            </marker>
+          ))}
+        </defs>
+        {lines.map((l) => (
+          <line key={l.key} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} markerEnd={`url(#${markerId}-${l.hot ? 'hot' : 'cool'})`} strokeLinecap="round"
+            className={cn('animate-fade-in transition-[stroke] duration-500', l.hot ? 'stroke-accent-400' : 'stroke-white/55')}
+            strokeWidth={l.hot ? 2.5 : 1.75} />
+        ))}
+      </svg>
+      {lines.filter((l) => l.label).map((l) => (
+        <span key={`label-${l.key}`} dir="auto"
+          className={cn('absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[0.8cqw] bg-slate-950/85 px-[0.8cqw] py-[0.2cqw] text-[max(10px,1.7cqw)] animate-fade-in',
+            l.hot ? 'text-accent-300' : 'text-white/75')}
+          style={{ left: (l.x1 + l.x2) / 2, top: (l.y1 + l.y2) / 2 }}>
+          {l.label}
+        </span>
+      ))}
+      {items.map((it, i) => (
+        <div key={i} ref={(el) => { boxes.current[i] = el; }} aria-hidden={i >= shown}
+          className={cn('absolute max-w-[24cqw] -translate-x-1/2 -translate-y-1/2 rounded-[1.4cqw] border px-[1.6cqw] py-[1cqw] text-center text-[max(11px,2.2cqw)] font-medium leading-tight transition-[opacity,background-color,border-color,box-shadow] duration-500',
+            i >= shown ? 'opacity-0' : 'opacity-100',
+            i === active ? 'border-accent-400 bg-accent-400/20 shadow-[0_0_0_0.5cqw_rgb(255_203_69/0.18)]' : 'border-white/25 bg-white/10')}
+          style={{ left: `${spots[i].x}%`, top: `${spots[i].y}%` }}>
+          <span dir="auto"><RichInline text={it} /></span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const Item = ({ shown, children, className }: { shown: boolean; children: React.ReactNode; className?: string }) => (
   <div className={cn('transition-[opacity,transform] duration-500', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0', className)} aria-hidden={!shown}>
@@ -96,12 +177,20 @@ export const SceneView = ({ scene, progress }: { scene: Scene; progress: number 
             {scene.items.map((it, i) => (
               <div key={i} className="flex items-center gap-[1.5cqw]">
                 {i > 0 && <Item shown={i < shown}><ArrowRight className="size-[3.5cqw] text-accent-400 rtl:rotate-180" aria-hidden="true" /></Item>}
-                <Item shown={i < shown} className="rounded-[1.5cqw] border border-white/20 bg-white/10 px-[2cqw] py-[1.5cqw] text-center text-[max(11px,2.4cqw)] font-medium">
+                <Item shown={i < shown} className={cn('rounded-[1.5cqw] border px-[2cqw] py-[1.5cqw] text-center text-[max(11px,2.4cqw)] font-medium transition-[opacity,transform,background-color,border-color] duration-500',
+                  i === shown - 1 ? 'border-accent-400 bg-accent-400/20' : 'border-white/20 bg-white/10')}>
                   <span dir="auto"><RichInline text={it} /></span>
                 </Item>
               </div>
             ))}
           </div>
+        </div>
+      );
+    case 'diagram':
+      return (
+        <div className="flex h-full flex-col gap-[2cqw] px-[5cqw] py-[4.5cqw]">
+          {heading}
+          <Diagram items={scene.items} edges={scene.edges} shown={shown} />
         </div>
       );
     default: {
@@ -112,8 +201,9 @@ export const SceneView = ({ scene, progress }: { scene: Scene; progress: number 
           {heading}
           <ul className="space-y-[1.8cqw]">
             {scene.items.map((it, i) => (
-              <li key={i} aria-hidden={i >= shown} dir="auto"
-                className={cn('flex items-start gap-[1.5cqw] text-[max(11px,3cqw)] leading-snug transition-[opacity,transform] duration-500', i < shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
+              <li key={i} aria-hidden={i >= shown} aria-current={i === shown - 1 && scene.items.length > 1 ? 'step' : undefined} dir="auto"
+                className={cn('-mx-[1.2cqw] flex items-start gap-[1.5cqw] rounded-[1.2cqw] px-[1.2cqw] py-[0.5cqw] text-[max(11px,3cqw)] leading-snug transition-[opacity,transform,background-color] duration-500',
+                  i >= shown ? 'translate-y-2 opacity-0' : i === shown - 1 && scene.items.length > 1 ? 'translate-y-0 bg-white/10 opacity-100' : scene.items.length > 1 ? 'translate-y-0 opacity-60' : 'translate-y-0 opacity-100')}>
                   {numbered ? <span className="flex size-[4cqw] shrink-0 items-center justify-center rounded-full bg-accent-500 text-[max(11px,2.2cqw)] font-bold text-slate-950">{i + 1}</span>
                     : check ? <CheckCircle2 className="mt-[0.3cqw] size-[3.4cqw] shrink-0 text-emerald-400" aria-hidden="true" />
                     : <span className="mt-[1.2cqw] size-[1.2cqw] shrink-0 rounded-full bg-accent-400" aria-hidden="true" />}

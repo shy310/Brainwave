@@ -6,14 +6,26 @@ import { LOCALES } from './locales.js';
 // A video is a list of animated scenes. Every scene has narration (spoken and
 // shown as captions) plus one visual. One flat shape keeps the AI's output simple.
 
-export const SCENE_KINDS = ['title', 'bullets', 'equation', 'steps', 'graph', 'flow', 'summary'] as const;
+export const SCENE_KINDS = ['title', 'bullets', 'equation', 'steps', 'graph', 'flow', 'diagram', 'summary'] as const;
 export type SceneKind = (typeof SCENE_KINDS)[number];
+
+/** diagram: an arrow from one labelled box (by index into items) to another, with an optional label. */
+export const DiagramEdgeSchema = z.object({
+  from: z.number().int().min(0).max(7),
+  to: z.number().int().min(0).max(7),
+  label: z.string().max(60),
+});
+export type DiagramEdge = z.infer<typeof DiagramEdgeSchema>;
+
+export const MAX_DIAGRAM_NODES = 6;
 
 export const SceneSchema = z.object({
   kind: z.enum(SCENE_KINDS),
   heading: z.string().max(160),
-  /** bullets / steps / flow / summary items; title: optional subtitle in items[0]. */
+  /** bullets / steps / flow / summary items, diagram boxes; title: optional subtitle in items[0]. */
   items: z.array(z.string().max(300)).max(8),
+  /** diagram: arrows between the boxes in items. Older videos have none. */
+  edges: z.array(DiagramEdgeSchema).max(10).default([]),
   /** equation: display LaTeX. */
   latex: z.string().max(600),
   /** graph: y as a function of x in plain math, e.g. "x^2 - 2*x". */
@@ -45,7 +57,7 @@ export const VideoInputSchema = z.object({ source: MediaSourceSchema, length: z.
 
 /** Make every scene drawable: fall back to a simpler visual when data is missing or unsafe. */
 export const sanitizeScene = (s: Scene): Scene => {
-  const scene = { ...s, items: s.items.map((i) => i.trim()).filter(Boolean) };
+  const scene = { ...s, items: s.items.map((i) => i.trim()).filter(Boolean), edges: s.edges ?? [] };
   if (scene.kind === 'graph') {
     const ok = compilePlot(scene.fn) && scene.xMax > scene.xMin;
     if (!ok) scene.kind = scene.latex ? 'equation' : scene.items.length ? 'bullets' : 'title';
@@ -53,8 +65,45 @@ export const sanitizeScene = (s: Scene): Scene => {
   if (scene.kind === 'equation' && !scene.latex.trim()) scene.kind = scene.items.length ? 'bullets' : 'title';
   if (['bullets', 'steps', 'flow', 'summary'].includes(scene.kind) && scene.items.length === 0) scene.kind = 'title';
   if (scene.kind === 'flow') scene.items = scene.items.slice(0, 5);
+  if (scene.kind === 'diagram') {
+    scene.items = scene.items.slice(0, MAX_DIAGRAM_NODES);
+    scene.edges = cleanEdges(scene.edges, scene.items.length);
+    if (scene.items.length < 2) scene.kind = scene.items.length ? 'bullets' : 'title';
+  }
   return scene;
 };
+
+/** Keep only arrows between boxes that exist, one per pair and direction. */
+export const cleanEdges = (edges: DiagramEdge[] | undefined, count: number): DiagramEdge[] => {
+  const seen = new Set<string>();
+  return (edges ?? []).filter((e) => {
+    const key = `${e.from}>${e.to}`;
+    if (e.from === e.to || e.from < 0 || e.to < 0 || e.from >= count || e.to >= count || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map((e) => ({ from: e.from, to: e.to, label: (e.label ?? '').trim() }));
+};
+
+// ── Raise your hand in a video ─────────────────────────────────────────────
+// The student pauses a video lesson and asks; the narrator answers in a few
+// spoken sentences, then the lesson carries on.
+
+export const VideoAnswerInputSchema = z.object({
+  title: z.string().max(200),
+  locale: z.enum(LOCALES),
+  /** The whole lesson's narration, and the scene it paused on. */
+  script: z.string().max(80_000),
+  focus: z.string().max(3000),
+  question: z.string().min(1).max(600),
+  listener: z.string().max(40).optional(),
+  earlier: z.array(z.object({ question: z.string().max(600), answer: z.string().max(3000) })).max(5).default([]),
+});
+export type VideoAnswerInput = z.input<typeof VideoAnswerInputSchema>;
+
+export const VideoAnswerSchema = z.object({
+  lines: z.array(z.string().min(1).max(600)).min(1).max(5),
+});
+export type VideoAnswer = z.infer<typeof VideoAnswerSchema>;
 
 // ── Saved media (videos now, podcasts next) ────────────────────────────────
 
