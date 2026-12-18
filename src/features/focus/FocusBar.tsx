@@ -58,7 +58,7 @@ export const FocusBar = () => {
         chime();
         const title = next.phase === 'focusDone' ? tf.doneTitle : tf.breakOver;
         if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted') {
-          try { new Notification(title, { icon: '/favicon.svg' }); } catch { /* ignore */ }
+          try { new Notification(title, { icon: '/favicon.png' }); } catch { /* ignore */ }
         }
       }
       if (next !== cur) focusStore.set(next);
