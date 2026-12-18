@@ -16,7 +16,7 @@ import { useMediaSource } from './useMediaSource';
 import { ToolHero } from '@/ui/PageHeader';
 import { TOOL_META } from '@/ui/tools';
 import { WaveLoader } from '@/ui/Wave';
-import { Mascot } from '@/ui/Mascot';
+import { Mascot, WaveScene } from '@/ui/Mascot';
 import { cn } from '@/lib/cn';
 import { Cover } from './Cover';
 
@@ -144,7 +144,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
         {saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
-              <Mascot mood="curious" size={56} className="shrink-0" />
+              {kind === 'video' ? <Mascot mood="curious" size={56} className="shrink-0" /> : <WaveScene scene="listen" size={88} className="-my-3" />}
               <p className="text-muted">{s.none}</p>
             </div>
           ) : (

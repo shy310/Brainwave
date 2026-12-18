@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ChevronLeft } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 import { KeyTile } from './KeyTile';
+import { LiveWave, type Expression } from './LiveWave';
 import { TOOL_META, type Tool } from './tools';
 
 /** Back to the page this one belongs to: a quiet pill whose arrow nudges on hover. */
@@ -34,9 +35,18 @@ const useFirstVisit = (key: string) => useState(() => {
   } catch { return false; }
 })[0];
 
+/** How Wave looks beside each tool's masthead. */
+const TOOL_FACE: Record<Tool, Expression> = {
+  home: 'happy', learn: 'happy', lectures: 'happy', tutor: 'wink', videos: 'starry', podcasts: 'love',
+  review: 'thinking', practice: 'determined', exams: 'determined', calendar: 'neutral', schedule: 'neutral',
+  games: 'laughing', groups: 'happy', grader: 'thinking', search: 'surprised', settings: 'wink',
+  conceptMap: 'thinking', cheatSheet: 'starry',
+};
+
 /**
  * A tool's masthead (Lectures, Videos, Exams…): the tool's big keycap, tilted,
- * on a soft halo of its colour with a spark; then the title in the display
+ * on a soft halo of its colour with a spark and Wave peeking from its corner
+ * (eyes on the pointer; tap for a reaction); then the title in the display
  * face, a line about the tool, the page's actions and any stat stickers.
  * Compact, so the page's own content starts high.
  */
@@ -58,6 +68,8 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
           <svg viewBox="0 0 20 20" className="masthead-spark absolute -end-3 -top-3 size-5 sm:-end-4 sm:-top-4 sm:size-6">
             <path d="M10 0 q1.6 8.4 10 10 q-8.4 1.6 -10 10 q-1.6 -8.4 -10 -10 q8.4 -1.6 10 -10 z" fill={meta.spark} />
           </svg>
+          <LiveWave expression={TOOL_FACE[tool]} follow interactive size={44}
+            className="mascot-live absolute -bottom-4 -end-5 sm:-bottom-5 sm:-end-6 sm:size-14" />
         </span>
         <div className="min-w-0 flex-1 space-y-3">
           <div className="space-y-1.5">

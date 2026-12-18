@@ -89,7 +89,7 @@ export const AppShell = () => {
                 <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined}
                   className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[11px] font-semibold transition-colors duration-200',
                     on ? 'text-brand-700 dark:text-accent-400' : 'text-muted active:text-fg dark:text-white/75 dark:active:text-white')}>
-                  <Icon className="size-[22px]"
+                  <Icon className={cn('size-[22px]', on && 'tab-pop')}
                     weight={on ? 'fill' : 'bold'} aria-hidden="true" />
                   <span className="line-clamp-2 px-0.5 text-center leading-tight max-[379px]:sr-only">{item.label(t)}</span>
                 </NavLink>

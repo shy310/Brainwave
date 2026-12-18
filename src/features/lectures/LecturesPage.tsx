@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, Mic, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
@@ -19,7 +19,7 @@ import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folder
 import { useDragReorder } from './useDragReorder';
 import { useDueCount } from './reviews';
 import { UpNextBanner } from '@/features/schedule/UpNext';
-import { IconTile } from '@/ui/IconTile';
+import { WaveScene } from '@/ui/Mascot';
 import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
 import { StarBurst } from '@/ui/Feedback';
@@ -175,7 +175,7 @@ export default function LecturesPage() {
 
       {items?.length === 0 && (
         <Card className="flex flex-col items-center gap-4 p-10 text-center">
-          <IconTile icon={Mic} tint="from-brand-500 to-brand-700" size="lg" />
+          <WaveScene scene="record" size={168} />
           <div>
             <h2 className="text-lg font-semibold">{t.lectures.empty}</h2>
             <p className="mt-1 max-w-md text-muted">{t.lectures.emptyBody}</p>
@@ -270,7 +270,7 @@ export default function LecturesPage() {
 
           {shown.length === 0 && (
             <div className="space-y-2 text-center">
-              <EmptyState icon={query.trim() ? Search : FolderIcon} body={query.trim() ? tl.noResults(query.trim()) : tl.emptyFolder} className="border-0 bg-transparent" />
+              <EmptyState icon={query.trim() ? Search : FolderIcon} scene={query.trim() ? 'search' : undefined} body={query.trim() ? tl.noResults(query.trim()) : tl.emptyFolder} className="border-0 bg-transparent" />
               {query.trim() && (
                 <Link to={`/search?q=${encodeURIComponent(query.trim())}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                   <Search className="size-4" aria-hidden="true" />{t.search.open}

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Flame, Layers, Timer, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { Mascot } from '@/ui/Mascot';
+import { Mascot, WaveScene } from '@/ui/Mascot';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -79,7 +79,7 @@ export default function HomePage() {
             </div>
             {recent && !recent.length && (
               <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4">
-                <Mascot mood="curious" size={56} className="shrink-0" />
+                <WaveScene scene="read" size={84} className="-my-2" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t.home.noRecent}</p>
                   <p className="text-sm text-muted">{t.home.noRecentBody}</p>

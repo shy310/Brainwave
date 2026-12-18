@@ -3,7 +3,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Mascot } from '@/ui/Mascot';
+import { Mascot, WaveScene } from '@/ui/Mascot';
 import type { Question } from '@shared/learn';
 import { QuestionCard } from './QuestionCard';
 import { MASTERY_SCORE } from './progress';
@@ -49,7 +49,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       <Card className="relative space-y-5 overflow-hidden p-8 text-center animate-fade-up" aria-live="polite">
         {/* One burst of confetti for a mastered quiz; a calm, encouraging Wave otherwise. */}
         {score >= MASTERY_SCORE && <Confetti />}
-        <Mascot mood={score >= MASTERY_SCORE ? 'celebrating' : 'encouraging'} size={132} className="mx-auto" />
+        {score >= MASTERY_SCORE ? <WaveScene scene="win" size={176} className="mx-auto" /> : <Mascot mood="determined" size={132} className="mx-auto" />}
         <div>
           <h2 className="text-2xl font-bold">{t.quiz.resultTitle}</h2>
           <p className="mt-1 font-display text-5xl font-extrabold tabular-nums text-brand-700 dark:text-brand-200">{score}%</p>
