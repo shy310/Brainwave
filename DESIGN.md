@@ -19,8 +19,8 @@ colors:
   sunshine: "#febf46"
   coral: "#ff7468"
   coral-deep: "#c43c2a"
-  night-ground: "#071434"
-  night-surface: "#0c1c44"
+  night-ground: "#15295a"
+  night-surface: "#1d3570"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
@@ -140,7 +140,7 @@ A saturated blue world on a cool sky ground, with four friendly accents that eac
 - **Navy Ink** (#0b2559): all body text and headings in light mode.
 - **Muted Ink** (#4b5d80): secondary text (5.9:1 on the ground).
 - **Periwinkle Ground** (#f4f8fe) / **Surface** (#ffffff) / **Sunk Surface** (#e9f0fa) / **Line** (#d6e1f2): page, cards, tracks and wells, borders.
-- **Night Ground** (#071434) / **Night Surface** (#0c1c44): dark mode. Blue fields and subject fields stay saturated in dark mode.
+- **Night Ground** (#15295a) / **Night Surface** (#1d3570): dark mode, a mid navy rather than near-black. Blue fields and subject fields stay saturated in dark mode.
 
 ### Named Rules
 **The Right-and-Wrong-Never-By-Colour Rule.** Mint and coral always come with a mark: a check, an X, or a letter. A correct answer the student didn't pick gets a dashed mint outline.
