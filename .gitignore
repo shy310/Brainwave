@@ -36,3 +36,4 @@ data/
 # Test output
 test-results/
 playwright-report/
+*.tsbuildinfo
