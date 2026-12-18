@@ -456,12 +456,13 @@
 
 /* ── Live Wave (src/ui/LiveWave.tsx): Wave breathes, blinks, glances and reacts ──
    Layers: .live-wave (the caller's box) > .wave-pose (the face's body language) > .wave-act
-   (one-off moves from JS: hop, wiggle, lean) > svg.wave-breathe (idle breathing). Body moves are
-   transforms on HTML boxes, so the compositor runs them; blinks are CSS, glances and idle moves come
+   (one-off moves from JS: hop, wiggle, lean) > svg > g.wave-breathe (idle breathing). The endless
+   breathing runs inside the SVG so the vector is redrawn sharp (a scaled <svg> box would be a stretched
+   bitmap and look blurry); one-off moves are transforms on HTML boxes; blinks are CSS, glances and idle moves come
    from one shared JS ticker. All of it holds still while Wave is off screen ([data-off]) or the tab is hidden.
    Every part inside the drawing moves in its own box (transform-box: fill-box). */
-.live-wave :is(.wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
-.wave-pose, .wave-act, .wave-breathe { transform-origin: 50% 92%; }
+.live-wave :is(.wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
+.live-wave .wave-pose, .live-wave .wave-act, .live-wave .wave-breathe { transform-origin: 50% 92%; }
 .wave-follow { transition: translate 260ms var(--ease-out); }
 .wave-look-down { translate: 0 22px; }
 .wave-look-up { translate: 0 -18px; }
