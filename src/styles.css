@@ -9,25 +9,26 @@
   --font-sans: "Rubik", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "Rubik", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
 
-  /* Playful Intelligence 2.0. Signature Blue leans a little toward electric indigo; every
-     value is contrast-checked (white on 600 is 5.2:1, 700 text on the ground 6.4:1). */
-  --color-brand-50: #eff2ff;
-  --color-brand-100: #e2e8ff;   /* Soft Sky */
-  --color-brand-200: #c4d0ff;
-  --color-brand-300: #9db0ff;
-  --color-brand-400: #5e7dff;   /* Electric Blue: strokes and glows, never under white text */
-  --color-brand-500: #4a69fb;
-  --color-brand-600: #3b5cf6;   /* Signature Blue: white text 5.2:1 */
-  --color-brand-700: #2f49d6;   /* hovers, brand text on light grounds */
-  --color-brand-800: #263cb0;   /* the button lip */
-  --color-brand-900: #1f3189;
-  --color-brand-950: #141a3c;   /* Midnight Ink */
+  /* Brand blue, taken from the logo and Wave the drop (2026-12): #007efd is the drop's
+     bright blue, #003ef0 its shaded underside, #003176 the wordmark navy. Every value is
+     contrast-checked (white on 600 is 5.3:1, white on 700 7.1:1, 700 text on the ground 6.7:1). */
+  --color-brand-50: #edf5ff;
+  --color-brand-100: #dbeaff;   /* Soft Sky */
+  --color-brand-200: #b7d6ff;
+  --color-brand-300: #80b8ff;
+  --color-brand-400: #3d98ff;   /* Electric Blue: strokes and glows, never under white text */
+  --color-brand-500: #007efd;   /* Drop Blue (the logo): fills with ink or large white type only (3.9:1) */
+  --color-brand-600: #0064e6;   /* Signature Blue: white text 5.3:1 */
+  --color-brand-700: #003ef0;   /* Drop Shade (the logo): hovers, brand text on light grounds */
+  --color-brand-800: #0039b0;   /* the button lip */
+  --color-brand-900: #003176;   /* Wordmark Navy (the logo) */
+  --color-brand-950: #0b2559;   /* Midnight Ink */
 
-  /* Sunshine: a touch warmer. Fills (300-500) carry ink; 600 is text on white. */
-  --color-accent-200: #fff1c4;
-  --color-accent-300: #ffe08a;
-  --color-accent-400: #ffcb45;
-  --color-accent-500: #ffbc1f;
+  /* Sunshine: the logo's sparkle. Fills (300-500) carry ink; 600 is text on white. */
+  --color-accent-200: #fff0cc;
+  --color-accent-300: #ffd98a;
+  --color-accent-400: #febf46;
+  --color-accent-500: #f9aa1e;
   --color-accent-600: #8a5800;
 
   /* Creative Purple: discovery and AI moments (replaces Tailwind's violet). */
@@ -70,9 +71,9 @@
   --radius-card: 1.25rem;
   --radius-field: 2rem;
   /* Shadows are tinted with the navy ink, never grey. */
-  --shadow-soft: 0 1px 2px rgb(20 26 60 / 0.05), 0 10px 28px -14px rgb(20 26 60 / 0.2);
-  --shadow-lift: 0 2px 6px rgb(20 26 60 / 0.07), 0 22px 44px -18px rgb(20 26 60 / 0.3);
-  --shadow-float: 0 4px 10px rgb(20 26 60 / 0.08), 0 30px 60px -24px rgb(59 92 246 / 0.45);
+  --shadow-soft: 0 1px 2px rgb(11 37 89 / 0.05), 0 10px 28px -14px rgb(11 37 89 / 0.2);
+  --shadow-lift: 0 2px 6px rgb(11 37 89 / 0.07), 0 22px 44px -18px rgb(11 37 89 / 0.3);
+  --shadow-float: 0 4px 10px rgb(11 37 89 / 0.08), 0 30px 60px -24px rgb(0 100 230 / 0.45);
 
   /* Motion tokens. */
   --dur-press: 140ms;
@@ -92,27 +93,27 @@
 
 /* Semantic surface colours that flip with the theme. */
 :root {
-  --bg: #f5f6fb;
+  --bg: #f4f8fe;
   --surface: #ffffff;
-  --surface-2: #eceef8;
-  --line: #dce0f0;
-  --fg: #141a3c;
-  --muted: #545c7e;
+  --surface-2: #e9f0fa;
+  --line: #d6e1f2;
+  --fg: #0b2559;
+  --muted: #4b5d80;
   /* The study-page ground: a faint dot grid behind the app (never behind reading surfaces). */
-  --grid-dot: rgb(59 92 246 / 0.09);
-  --scroll-thumb: #c3cde6;
-  --scroll-thumb-hover: #8fadf5;
+  --grid-dot: rgb(0 100 230 / 0.09);
+  --scroll-thumb: #c3d3ea;
+  --scroll-thumb-hover: #80b8ff;
 }
 .dark {
-  --bg: #0c0f24;
-  --surface: #151a36;
-  --surface-2: #1d2347;
-  --line: #2c3463;
-  --fg: #eef1ff;
-  --muted: #a6add0;
-  --grid-dot: rgb(157 176 255 / 0.08);
-  --scroll-thumb: #34405f;
-  --scroll-thumb-hover: #4c63a3;
+  --bg: #071434;
+  --surface: #0c1c44;
+  --surface-2: #132755;
+  --line: #213a6e;
+  --fg: #eaf2ff;
+  --muted: #a3b5d9;
+  --grid-dot: rgb(128 184 255 / 0.08);
+  --scroll-thumb: #2a3f6b;
+  --scroll-thumb-hover: #3d5f9e;
   color-scheme: dark;
 }
 
@@ -389,35 +390,17 @@
 }
 
 /* ── Wave, the mascot (src/ui/Mascot.tsx) ───────────────────────────────────
-   Idle life: a slow bob with its shadow, a blink every few seconds, and the
-   mood's gesture. All of it stops for reduced motion. */
-.mascot g, .mascot path, .mascot circle, .mascot ellipse, .mascot text { transform-box: view-box; }
+   Wave is drawn art (public/brand/mascot), so motion moves the whole drop:
+   an idle bob, a hop for excited/celebrating, a sway for waving. */
 @keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes mascot-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.12; } 50% { transform: scaleX(0.9); opacity: 0.08; } }
-@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-@keyframes mascot-wave-arm { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 60% { transform: rotate(10deg); } }
-@keyframes mascot-cheer { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-6deg); } }
-@keyframes mascot-float-up { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
-@keyframes mascot-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.7); opacity: 0.6; } }
-/* Idle motion plays for about five seconds, then Wave settles (WCAG 2.2.2: no endless decorative motion). */
-.mascot-live .mascot-body { animation: mascot-bob 2.4s ease-in-out 2; transform-origin: 80px 140px; }
-.mascot-live .mascot-shadow { animation: mascot-shadow 2.4s ease-in-out 2; transform-origin: 80px 150px; }
-.mascot-live .mascot-blink { animation: mascot-blink 4.8s ease-in-out 1; transform-origin: 80px 85px; }
-.mascot-live .mascot-wave-arm { animation: mascot-wave-arm 1.5s ease-in-out 3; transform-origin: 126px 100px; }
-.mascot-live .mascot-cheer-l { animation: mascot-cheer 0.9s ease-in-out 5; transform-origin: 34px 98px; }
-.mascot-live .mascot-cheer-r { animation: mascot-cheer 0.9s ease-in-out 5 reverse; transform-origin: 126px 98px; }
-.mascot-live .mascot-thumb { animation: mascot-cheer 1.6s ease-in-out 3; transform-origin: 126px 98px; }
-.mascot-live .mascot-think circle { animation: mascot-twinkle 1.4s ease-in-out 3; transform-origin: center; transform-box: fill-box; }
-.mascot-live .mascot-think circle:nth-child(2) { animation-delay: 0.2s; }
-.mascot-live .mascot-think circle:nth-child(3) { animation-delay: 0.4s; }
-.mascot-live .mascot-z text { animation: mascot-float-up 2.4s ease-in-out 2; }
-.mascot-live .mascot-z text:nth-child(2) { animation-delay: 0.5s; }
-.mascot-live .mascot-z text:nth-child(3) { animation-delay: 1s; }
-.mascot-live .mascot-confetti > * { animation: mascot-twinkle 1.6s ease-in-out 3; transform-origin: center; transform-box: fill-box; }
-.mascot-live .mascot-confetti > :nth-child(even) { animation-delay: 0.4s; }
-.mascot-live .mascot-spark, .mascot-live .mascot-q { animation: mascot-twinkle 1.6s ease-in-out 3; transform-origin: center; transform-box: fill-box; }
+@keyframes mascot-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, 0.92); } 45% { transform: translateY(-10%) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.04, 0.96); } }
+@keyframes mascot-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
+.mascot { transform-origin: 50% 100%; }
+.mascot-live { animation: mascot-bob 2.4s ease-in-out 2; }
+.mascot-live.mascot-excited, .mascot-live.mascot-celebrating { animation: mascot-hop 0.9s var(--ease-spring) 3; }
+.mascot-live.mascot-waving { animation: mascot-sway 1.6s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-live *, .mascot-live { animation: none !important; }
+  .mascot-live { animation: none !important; }
 }
 
 /* A pressed primary button sends out one brainwave pulse (Button.tsx sets data-pulse). */
@@ -532,22 +515,22 @@
 /* Keycap tiles (src/ui/KeyTile.tsx): a glossy top, a darker lip along the bottom, a soft cast shadow.
    Inside a pressed .group they sink onto the lip. */
 .key-tile {
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -4px 0 rgb(0 0 0 / 0.18), 0 2px 3px rgb(20 26 60 / 0.12), 0 10px 18px -10px rgb(20 26 60 / 0.45);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -4px 0 rgb(0 0 0 / 0.18), 0 2px 3px rgb(11 37 89 / 0.12), 0 10px 18px -10px rgb(11 37 89 / 0.45);
   transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
 }
 .key-tile::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 52%);
 }
-.group:active .key-tile { transform: translateY(2px); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(20 26 60 / 0.12), 0 4px 8px -6px rgb(20 26 60 / 0.4); }
+.group:active .key-tile { transform: translateY(2px); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(11 37 89 / 0.12), 0 4px 8px -6px rgb(11 37 89 / 0.4); }
 .dark .key-tile { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 10px 18px -10px rgb(0 0 0 / 0.7); }
 
 /* Path steps (src/ui/StudyPath.tsx): round keycaps. The step to do now pulses once when the path appears. */
 .path-node {
-  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3), inset 0 -5px 0 rgb(0 0 0 / 0.16), 0 10px 20px -10px rgb(20 26 60 / 0.5);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3), inset 0 -5px 0 rgb(0 0 0 / 0.16), 0 10px 20px -10px rgb(11 37 89 / 0.5);
   transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
 }
-.path-node.border-2 { box-shadow: inset 0 -4px 0 var(--line), 0 6px 14px -10px rgb(20 26 60 / 0.35); }
+.path-node.border-2 { box-shadow: inset 0 -4px 0 var(--line), 0 6px 14px -10px rgb(11 37 89 / 0.35); }
 .group:active .path-node { transform: translateY(3px); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .group:hover .path-node { transform: translateY(-2px); }
@@ -560,7 +543,7 @@
 }
 
 /* Stickers (src/ui/Sticker.tsx): a white keyline and a little lift, like a sticker on a notebook. */
-.sticker { box-shadow: 0 0 0 2px var(--surface), 0 4px 10px -4px rgb(20 26 60 / 0.35); }
+.sticker { box-shadow: 0 0 0 2px var(--surface), 0 4px 10px -4px rgb(11 37 89 / 0.35); }
 
 /* The Create and Study sheets: their tiles settle in one after another (40ms apart). */
 @media (prefers-reduced-motion: no-preference) {

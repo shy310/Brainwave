@@ -1,40 +1,28 @@
-import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
-/** The app mark: a note page whose sound-wave bars turn into lines of text (a lecture becoming notes), with a sun dot. */
-export const LogoMark = ({ className }: { className?: string }) => {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={cn('size-8', className)}>
-      <defs>
-        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stopColor="#4a80fb" />
-          <stop offset="1" stopColor="#263cb0" />
-        </linearGradient>
-        <linearGradient id={`${id}hi`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".22" />
-          <stop offset=".55" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill={`url(#${id}bg)`} />
-      <rect width="64" height="64" rx="16" fill={`url(#${id}hi)`} />
-      <g transform="rotate(-5 32 34)">
-        <rect x="12" y="13" width="40" height="40" rx="8" fill="#ffffff" />
-        <rect x="17.5" y="29" width="4.5" height="9" rx="2.25" fill="#3b5cf6" />
-        <rect x="24" y="23" width="4.5" height="21" rx="2.25" fill="#3b5cf6" />
-        <rect x="30.5" y="27" width="4.5" height="13" rx="2.25" fill="#3b5cf6" />
-        <rect x="37" y="24" width="10" height="4.5" rx="2.25" fill="#3b5cf6" />
-        <rect x="37" y="31.25" width="7.5" height="4.5" rx="2.25" fill="#3b5cf6" opacity=".7" />
-        <rect x="37" y="38.5" width="10" height="4.5" rx="2.25" fill="#3b5cf6" opacity=".45" />
-      </g>
-      <circle cx="50.5" cy="13.5" r="7" fill="#ffcb45" />
-    </svg>
-  );
-};
+/**
+ * The app mark: Wave, the blue drop with the yellow sparkle (public/brand/mascot/front.svg).
+ * Used where only a square fits: the compact header, the collapsed sidebar.
+ */
+export const LogoMark = ({ className }: { className?: string }) => (
+  <img src="/brand/mascot/front.svg" alt="" aria-hidden="true" draggable={false}
+    className={cn('size-8 shrink-0 select-none object-contain', className)} />
+);
 
-export const Logo = ({ className }: { className?: string }) => (
-  <span className={cn('inline-flex items-center gap-2 font-display font-bold tracking-tight', className)}>
-    <LogoMark />
-    <span className="text-[1.2rem]" dir="ltr">BrainWave</span>
+/**
+ * The wordmark: the drop whose tail becomes the wave over "Brainwave" (public/brand/logo*.svg).
+ * `tone="auto"` follows the theme (navy letters in light mode, white in dark mode);
+ * `tone="onDark"` always uses white letters, for dark or coloured fields.
+ */
+export const Logo = ({ className, tone = 'auto' }: { className?: string; tone?: 'auto' | 'onDark' }) => (
+  <span className={cn('inline-flex shrink-0 items-center', className)} dir="ltr">
+    {tone === 'onDark' ? (
+      <img src="/brand/logo-dark.svg" alt="BrainWave" draggable={false} className="h-8 w-auto select-none" />
+    ) : (
+      <>
+        <img src="/brand/logo.svg" alt="BrainWave" draggable={false} className="h-8 w-auto select-none dark:hidden" />
+        <img src="/brand/logo-dark.svg" alt="BrainWave" draggable={false} className="hidden h-8 w-auto select-none dark:block" />
+      </>
+    )}
   </span>
 );

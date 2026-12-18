@@ -101,15 +101,15 @@ export default function SignInPage() {
 
   return (
     <div className="min-h-dvh bg-bg">
-      {/* The hero: Signature Blue owns the first viewport and ends in a brainwave. */}
-      <div className="relative overflow-hidden bg-brand-600 text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_28rem_at_85%_30%,rgb(81_140_255/0.4),transparent_70%),radial-gradient(30rem_22rem_at_5%_100%,rgb(149_96_236/0.18),transparent_70%)]" />
+      {/* The hero: the wordmark navy owns the first viewport so Wave the drop stands out, and it ends in a brainwave. */}
+      <div className="relative overflow-hidden bg-brand-950 text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_28rem_at_85%_30%,rgb(0_126_253/0.35),transparent_70%),radial-gradient(30rem_22rem_at_5%_100%,rgb(0_62_240/0.3),transparent_70%)]" />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 sm:px-6">
           <header className="flex items-center gap-3">
-            <Logo className="[&_span]:text-white" />
+            <Logo tone="onDark" />
             <span className="flex-1" />
-            <LanguageToggle className="text-white! hover:bg-brand-700!" />
-            {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-10 rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-brand-700 sm:block">{t.landing.signIn}</button>}
+            <LanguageToggle className="text-white! hover:bg-white/10!" />
+            {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-10 rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 sm:block">{t.landing.signIn}</button>}
           </header>
           <main className="grid items-center gap-6 pb-6 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-10 lg:pt-10">
             <div className="order-2 lg:order-1">
