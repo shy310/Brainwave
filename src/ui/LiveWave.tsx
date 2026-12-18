@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { WAVE_BODY, WAVE_SHADE, WAVE_SPARKLE, WAVE_TAIL, WAVE_VIEWBOX } from './waveBody';
+import { WAVE_BODY, WAVE_PLACE, WAVE_SHADE, WAVE_SPARKLE, WAVE_TAIL, WAVE_VIEWBOX } from './waveBody';
 import { SHEET_EYES, SLEEPY_BODY, SLEEPY_EYES } from './waveFaces';
 
 /**
@@ -259,12 +259,14 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
               <g transform="translate(32 637) scale(0.933) translate(-35 -510)">
                 {SLEEPY_BODY.map(([d, fill], i) => <path key={i} d={d} fill={fill} className={fill === '#FEBF46' ? 'wave-sparkle' : undefined} />)}
               </g>
-            ) : (<>
-              <path d={WAVE_BODY} fill="#007EFD" />
-              <path d={WAVE_SHADE} fill="#003EF0" />
-              <path d={WAVE_TAIL} fill="#003EF0" />
-              <path ref={sparkle} className="wave-sparkle" d={WAVE_SPARKLE} fill="#FEBF46" />
-            </>)}
+            ) : (
+              <g transform={WAVE_PLACE}>
+                <path d={WAVE_BODY} fill="#007EFD" />
+                <path d={WAVE_SHADE} fill="#003EF0" />
+                <path d={WAVE_TAIL} fill="#003EF0" />
+                <path ref={sparkle} className="wave-sparkle" d={WAVE_SPARKLE} fill="#FEBF46" />
+              </g>
+            )}
             <g className={cn('wave-look', look && `wave-look-${look}`)} transform={face === 'sleepy' ? 'translate(32 637) scale(0.933) translate(-35 -510)' : undefined}>
               <g ref={eyes} className="wave-follow">
                 {/* Keyed by face so a new expression pops in. */}

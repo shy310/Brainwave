@@ -288,7 +288,7 @@ One bold shape, like the top-chart icons (Snapchat, Mimo, Duolingo): the whole t
 
 ### Wave (signature)
 A blue drop with a curled tail, two white eyes (no pupils, no mouth) and a yellow sparkle: the same character as the logo. Live Wave (`src/ui/LiveWave.tsx`) is vector art that is **alive** everywhere it appears:
-- **Art style:** flat, exactly as the expression sheet in `public/brand/mascot/`: two blues (Drop Blue body, Drop Shade crescent and tail), white eyes, the Sunshine sparkle. No gradients, gloss or shadows on Wave. Neutral, happy, wink, thinking (a dash and a pill), surprised (rings) and sleepy (melted into a flat puddle) use the sheet's own shapes (`src/ui/waveFaces.ts`, generated from the pose SVGs).
+- **Art style:** flat, exactly as the expression sheet in `public/brand/mascot/`: two blues (Drop Blue body, Drop Shade crescent and tail), white eyes, the Sunshine sparkle. No gradients, gloss or shadows on Wave. Neutral, happy, wink, thinking (a dash and a pill), surprised (rings) and sleepy (melted into a flat puddle) use the sheet's own shapes (`src/ui/waveFaces.ts`, generated from the pose SVGs). The body is the sheet's front pose (`front.svg`, in `src/ui/waveBody.ts`): one smooth round bottom with a single dark crescent, no notches or extra lobes.
 - **Breathing:** a slow squash and stretch from the bottom (3.4s); happy faces (happy, laughing, starry, love) bounce instead; sleepy breathes slower.
 - **Blinks** on an uneven CSS beat (one, a quick double, one), each Wave at its own speed so no two blink together.
 - **Glances and idle moves** from one shared 2.5s ticker: the eyes look around; bigger Waves (56px+ or interactive) now and then hop, wiggle, stretch or peek at the sparkle.
