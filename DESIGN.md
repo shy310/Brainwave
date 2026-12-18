@@ -2,25 +2,25 @@
 name: BrainWave
 description: From lecture to exam-ready. Playful Intelligence for students of every age.
 colors:
-  primary: "#3b5cf6"
-  primary-electric: "#5e7dff"
-  primary-pressed: "#2f49d6"
-  primary-deep: "#263cb0"
-  sky: "#e2e8ff"
-  navy-ink: "#141a3c"
-  periwinkle-ground: "#f5f6fb"
+  primary: "#0064e6"
+  primary-electric: "#3d98ff"
+  primary-pressed: "#003ef0"
+  primary-deep: "#0039b0"
+  sky: "#dbeaff"
+  navy-ink: "#0b2559"
+  periwinkle-ground: "#f4f8fe"
   surface: "#ffffff"
-  surface-sunk: "#eceef8"
-  line: "#dce0f0"
-  muted-ink: "#545c7e"
+  surface-sunk: "#e9f0fa"
+  line: "#d6e1f2"
+  muted-ink: "#4b5d80"
   purple: "#8b5cf6"
   mint: "#22c997"
   mint-deep: "#0d7f5e"
-  sunshine: "#ffcb45"
+  sunshine: "#febf46"
   coral: "#ff7468"
   coral-deep: "#c43c2a"
-  night-ground: "#0c0f24"
-  night-surface: "#151a36"
+  night-ground: "#071434"
+  night-surface: "#0c1c44"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
@@ -107,7 +107,7 @@ BrainWave is a study companion that is playful but not childish, colourful but n
 Density is comfortable: generous touch targets (44px and up), roomy cards, one clear next step per screen. Motion is short and physical. Presses sink, fields lift, and pieces settle with a soft overshoot. Everything is still under reduced motion.
 
 **Key Characteristics:**
-- Blue (#3b5cf6) is the brand; sunshine yellow is the rare highlight for the single most important call to action.
+- Blue (#0064e6) is the brand; sunshine yellow is the rare highlight for the single most important call to action.
 - Tactile controls: a 3px "lip" under primary buttons that the press absorbs.
 - Wave the mascot reacts to the moment (waving, reading, thinking, encouraging, celebrating, confused), and is decorative to assistive tech.
 - The brainwave line: the field edge, the step connector, the loader.
@@ -115,18 +115,20 @@ Density is comfortable: generous touch targets (44px and up), roomy cards, one c
 
 ## Colors
 
-A saturated blue world on a cool periwinkle ground, with four friendly accents that each have one job.
+A saturated blue world on a cool sky ground, with four friendly accents that each have one job. Since December 2026 the blues, the navy and the sunshine come straight from the logo and Wave the drop: Drop Blue #007efd, Drop Shade #003ef0, Wordmark Navy #003176 and Sparkle Yellow #febf46.
 
 ### Primary
-- **BrainWave Blue** (#3b5cf6): primary buttons, active navigation, the landing hero field, the "Next up" field, selection.
-- **Electric Blue** (#5e7dff): light strokes and glows on blue fields. Never a fill behind white text (3.4:1).
-- **Pressed Blue** (#2f49d6): hover on blue controls. Hovers darken, so white text keeps AA (6.4:1).
-- **Deep Blue** (#263cb0): the button lip and the bottom of blue gradients.
-- Brand-coloured text uses #2f49d6, which passes on every surface; #3b5cf6 passes only on pure white.
-- **Sky** (#e2e8ff): the active nav pill, info tints, the lesson hook callout.
+- **BrainWave Blue** (#0064e6): primary buttons, active navigation, the "Next up" field, selection. White text 5.3:1.
+- **Drop Blue** (#007efd, brand-500): the logo's blue. Fills with ink or large white type only (3.9:1).
+- **Electric Blue** (#3d98ff): light strokes and glows on blue fields. Never a fill behind white text (2.9:1).
+- **Pressed Blue** (#003ef0, the drop's shade): hover on blue controls. Hovers darken, so white text keeps AA (7.1:1).
+- **Deep Blue** (#0039b0): the button lip and the bottom of blue gradients.
+- Brand-coloured text uses #003ef0, which passes on every surface; #0064e6 passes only on pure white.
+- **Wordmark Navy** (#003176, brand-900): the logo's letters. Midnight Ink (#0b2559, brand-950) is the landing hero field, so Wave the drop stands out on it.
+- **Sky** (#dbeaff): the active nav pill, info tints, the lesson hook callout.
 
 ### Secondary
-- **Sunshine** (#ffcb45): the one big call to action on a blue field (the landing's start button), the brainwave line on blue fields, the mascot's sparks. Text on it is navy.
+- **Sunshine** (#febf46): the one big call to action on a blue field (the landing's start button), the brainwave line on blue fields, the mascot's sparks. Text on it is navy.
 
 ### Tertiary
 - **Mint** (#22c997, deep #0d7f5e): correct answers, mastery progress, key points. Marks on mint use the deep shade for contrast.
@@ -134,10 +136,10 @@ A saturated blue world on a cool periwinkle ground, with four friendly accents t
 - **Purple** (#8b5cf6): maths and coding fields, the quiz tag, the mascot's question mark.
 
 ### Neutral
-- **Navy Ink** (#141a3c): all body text and headings in light mode.
-- **Muted Ink** (#545c7e): secondary text (5.9:1 on the ground).
-- **Periwinkle Ground** (#f5f6fb) / **Surface** (#ffffff) / **Sunk Surface** (#eceef8) / **Line** (#dce0f0): page, cards, tracks and wells, borders.
-- **Night Ground** (#0c0f24) / **Night Surface** (#151a36): dark mode. Blue fields and subject fields stay saturated in dark mode.
+- **Navy Ink** (#0b2559): all body text and headings in light mode.
+- **Muted Ink** (#4b5d80): secondary text (5.9:1 on the ground).
+- **Periwinkle Ground** (#f4f8fe) / **Surface** (#ffffff) / **Sunk Surface** (#e9f0fa) / **Line** (#d6e1f2): page, cards, tracks and wells, borders.
+- **Night Ground** (#071434) / **Night Surface** (#0c1c44): dark mode. Blue fields and subject fields stay saturated in dark mode.
 
 ### Named Rules
 **The Right-and-Wrong-Never-By-Colour Rule.** Mint and coral always come with a mark: a check, an X, or a letter. A correct answer the student didn't pick gets a dashed mint outline.
@@ -151,12 +153,12 @@ Every tool owns a hue, the way every subject does (`src/ui/tools.ts`, `TOOL_META
 
 | Tool | Hue | Field |
 |---|---|---|
-| Learn, Lectures, Search | BrainWave Blue | #3b5cf6 → #263cb0 |
-| Tutor, Settings | Deep blue / navy | #2f49d6 → #141a3c |
+| Learn, Lectures, Search | BrainWave Blue | #0064e6 → #0039b0 |
+| Tutor, Settings | Deep blue / navy | #003ef0 → #0b2559 |
 | Videos, Weak spots | Coral (deep) | #c2412d → #9c3222 |
 | Podcasts, Concept maps | Purple | #7c45db → #522b93 |
 | Review flashcards | Deep purple | #6533b8 → #3f2470 |
-| Exams, Cheat sheets | Sunshine (navy ink) | #ffcb45 → #ffc52e |
+| Exams, Cheat sheets | Sunshine (navy ink) | #febf46 → #ffc52e |
 | Calendar, Class schedule, Grader | Mint (deep) | #0e6f55 → #0b4637 |
 | Games | Orange | #c2410c → #9a3412 |
 | Study groups | Teal | #0f766e → #115e59 |
@@ -267,7 +269,7 @@ The podcast player sits on the purple field: the two hosts' initials, the chapte
 `Loading` / `WaveLoader`: the brainwave travelling beside the words, never a bare spinner. Where the AI is writing something big (a quiz, a video, an episode), Wave thinks beside the button.
 
 ### Wave (signature)
-An SVG brain with wavy arms and the brainwave across its forehead, in ten moods: happy, excited, curious, thinking, celebrating, encouraging, confused, reading, sleeping, waving. Idle motion (bob, blink, a gesture) runs only with `prefers-reduced-motion: no-preference`. It is `aria-hidden` unless it carries a label. Where it appears:
+A blue drop with a curled tail, two white eyes and a yellow sparkle: the same character as the logo, drawn as flat vector poses in `public/brand/mascot/` (front, neutral, happy, wink, flat, surprised, sleepy, squish, waving, bouncing, peeking, side, side2, back). Each of the ten moods maps to a pose in `src/ui/Mascot.tsx`: happy, excited and celebrating (bouncing), curious (peeking), thinking (flat), encouraging (wink), confused (surprised), reading (neutral), sleeping (squish), waving. Idle motion (a bob, a hop, a sway) runs only with `prefers-reduced-motion: no-preference`. It is `aria-hidden` unless it carries a label. Where it appears:
 - the landing (waving);
 - Home (happy, or sleeping after midnight);
 - the lesson start (reading) and lesson writing (thinking);

@@ -30,8 +30,8 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 ---
 
 ## 3. Design System & Product Identity
-* **Mascot & Tone**: "Playful Intelligence" featuring **Wave** the mascot.
-* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #3268f5`, `navy-ink: #172344`, etc.) and typography (`Bricolage Grotesque` for display, `Rubik` for titles).
+* **Mascot & Tone**: "Playful Intelligence" featuring **Wave** the mascot, a blue drop (poses in `public/brand/mascot/`, used through `src/ui/Mascot.tsx`).
+* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #0064e6`, `navy-ink: #0b2559`, etc.; the blues, navy and yellow come from the logo in `public/brand/`) and typography (`Bricolage Grotesque` for display, `Rubik` for titles).
 * **Languages**: Full multilingual and RTL support (English, Hebrew, Arabic, Russian). Maintain right-to-left layout integrity for HE and AR.
 
 ---
