@@ -282,6 +282,9 @@ The podcast player sits on the purple field: the two hosts' initials, the chapte
 ### Loading
 `Loading` / `WaveLoader`: the brainwave travelling beside the words, never a bare spinner. Where the AI is writing something big (a quiz, a video, an episode), Wave thinks beside the button.
 
+### App icon (`public/brand/app-icon.png`, `public/icons`, `public/favicon.png`, Android `mipmap-*`)
+One bold shape, like the top-chart icons (Snapchat, Mimo, Duolingo): the whole tile is Wave's face. Blue body with a soft gradient, two big white pill eyes in the middle, the tail curling in at the top-right corner with the Sunshine spark. Made with Higgsfield from Wave's own art. `public/brand/app-icon.png` is the 1024px master; every size is rendered from it. Android's adaptive and the web's maskable icons shrink the art (70% and 86%) over a blurred copy of itself, so the tail and spark survive the mask.
+
 ### Wave (signature)
 A blue drop with a curled tail, two white eyes and a yellow sparkle: the same character as the logo, drawn as flat vector poses in `public/brand/mascot/` (front, neutral, happy, wink, flat, surprised, sleepy, squish, waving, bouncing, peeking, side, side2, back). Each of the ten moods maps to a pose in `src/ui/Mascot.tsx`: happy, excited and celebrating (bouncing), curious (peeking), thinking (flat), encouraging (wink), confused (surprised), reading (neutral), sleeping (squish), waving. Idle motion (a bob, a hop, a sway) runs only with `prefers-reduced-motion: no-preference`. It is `aria-hidden` unless it carries a label. Where it appears:
 - the landing (waving);
