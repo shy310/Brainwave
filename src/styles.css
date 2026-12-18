@@ -118,9 +118,9 @@
   --color-coral-700: #9e2f21;
 
   /* Radii follow hierarchy: controls, cards, brand fields. */
-  --radius-control: 0.875rem;
-  --radius-card: 1.25rem;
-  --radius-field: 2rem;
+  --radius-control: 1rem;
+  --radius-card: 1.75rem;
+  --radius-field: 2.25rem;
   /* Shadows are tinted with the navy ink, never grey. */
   --shadow-soft: 0 1px 2px rgb(11 37 89 / 0.05), 0 10px 28px -14px rgb(11 37 89 / 0.2);
   --shadow-lift: 0 2px 6px rgb(11 37 89 / 0.07), 0 22px 44px -18px rgb(11 37 89 / 0.3);
@@ -144,10 +144,11 @@
 
 /* Semantic surface colours that flip with the theme. */
 :root {
-  --bg: #edf4ff;
+  /* 2027 look: a clean pale-blue ground, white bubbles and hairlines that almost disappear. */
+  --bg: #f1f6ff;
   --surface: #ffffff;
-  --surface-2: #e2ecfb;
-  --line: #cddcf3;
+  --surface-2: #e6effd;
+  --line: #dde7f7;
   --fg: #0b2559;
   --muted: #4b5d80;
   /* The study-page ground: a faint dot grid behind the app (never behind reading surfaces). */
@@ -159,7 +160,7 @@
   --bg: #15295a;
   --surface: #1d3570;
   --surface-2: #284282;
-  --line: #36518f;
+  --line: #2f4a88;
   --fg: #eaf2ff;
   --muted: #b3c4e6;
   --scroll-thumb: #3a5694;
@@ -494,6 +495,24 @@
   .wave-scene { animation: mascot-in 360ms var(--ease-out) backwards; transform-origin: 50% 100%; }
 }
 
+/* Two-tone icons: every duotone icon's soft layer is solid Sunshine, so line icons read blue-and-yellow
+   like the illustrated set in public/brand/icons. */
+svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
+
+/* The dock's "+": Wave peeks over the top, and the key lifts under a fine pointer. */
+.dock-plus { transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+.dock-plus:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dock-plus:hover { transform: translateY(-2px); }
+}
+
+/* Illustrated tool icons bounce a touch when their card is pressed or hovered. */
+.tool-art { transition: transform 220ms var(--ease-spring); }
+.group:active .tool-art { transform: scale(0.94); transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .tool-art { transform: rotate(-6deg) scale(1.06); }
+}
+
 /* A pressed primary button sends out one brainwave pulse (Button.tsx sets data-pulse). */
 @keyframes bw-pulse { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.5); } }
 .btn-lip[data-pulse]::after {
@@ -546,7 +565,7 @@
   .group:hover .tool-tile-hover { transform: rotate(-6deg) scale(1.06); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .masthead-first .key-tile { animation: masthead-in 520ms var(--ease-spring) 60ms backwards; }
+  .masthead-first .key-tile, .masthead-first .tool-art { animation: masthead-in 520ms var(--ease-spring) 60ms backwards; }
   .masthead-tile .masthead-spark { animation: masthead-spark 1.6s ease-in-out 500ms 2; transform-origin: center; }
 }
 

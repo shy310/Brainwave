@@ -3,10 +3,11 @@ import { NavLink, Outlet, Link, useLocation } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Logo, LogoMark } from '@/ui/Logo';
+import { LiveWave } from '@/ui/LiveWave';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
-import { ALL_NAV, NAV, activeItem } from './nav';
-import { Sidebar, StreakSticker } from './Sidebar';
+import { NAV, activeItem } from './nav';
+import { StreakSticker } from './Sidebar';
 import { CreateSheet, StudySheet } from './CreateSheet';
 import { AccountMenu } from './AccountMenu';
 import { LanguageToggle } from './LanguageToggle';
@@ -19,10 +20,10 @@ import { useTabBarHidden } from './chrome';
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 
 /**
- * The app's frame. Desktop: a sidebar (an icon rail on tablets) with every page
- * and a Create key; a slim top bar over the page with your streak, Focus,
- * language and account. Phones: a top bar with the logo and a Study grid, and a
- * floating tab pill with a separate round "+" beside it.
+ * The app's frame, the same on every screen: a slim top bar (logo, streak,
+ * every other tool behind the grid button, Focus, language, account), one
+ * centred column for the page, and a floating dock at the bottom with the
+ * five places you go most and a big yellow "+" to make something new.
  */
 export const AppShell = () => {
   const t = useT();
@@ -32,29 +33,26 @@ export const AppShell = () => {
   const noTabs = useTabBarHidden();
   useEnsurePush();
   const { pathname } = useLocation();
-  const active = activeItem(ALL_NAV, pathname);
   const tab = activeItem(NAV, pathname);
   const tabIndex = tab ? NAV.indexOf(tab) : -1;
   const [sheet, setSheet] = useState<'create' | 'study' | null>(null);
 
   return (
-    <div className={cn('min-h-dvh md:pb-0', !focusing && 'md:ps-[76px] lg:ps-64', focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]', 'print:ps-0')}>
+    <div className={cn('min-h-dvh', focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))]')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         Skip to content
       </a>
-      {!focusing && <Sidebar active={active} onCreate={() => setSheet('create')} />}
-
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/80 backdrop-blur-xl print:hidden md:border-transparent md:bg-bg/60">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
-          <Link to="/" aria-label={t.nav.home} className={cn(!focusing && 'md:hidden')}>
-            <span className="max-[379px]:hidden"><Logo /></span><LogoMark className="size-9 min-[380px]:hidden" />
+      <header className="sticky top-0 z-30 bg-bg/75 backdrop-blur-xl print:hidden">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6">
+          <Link to="/" aria-label={t.nav.home}>
+            <span className="max-[379px]:hidden" aria-hidden="true"><Logo /></span><LogoMark className="size-9 min-[380px]:hidden" />
           </Link>
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
             <span className="max-[379px]:hidden"><StreakSticker /></span>
             {!focusing && (
               <button type="button" onClick={() => setSheet('study')} aria-label={t.shell.studyTitle} title={t.shell.studyTitle}
-                className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg md:hidden">
-                <LayoutGrid className="size-5" aria-hidden="true" />
+                className="flex size-10 items-center justify-center rounded-full bg-surface text-fg shadow-[var(--shadow-soft)] transition-transform duration-[var(--dur-press)] ease-[var(--ease-out)] hover:text-brand-700 active:scale-95 dark:hover:text-accent-300">
+                <LayoutGrid className="size-5" weight="duotone" aria-hidden="true" />
               </button>
             )}
             <FocusButton />
@@ -65,7 +63,7 @@ export const AppShell = () => {
       </header>
       <FocusBar />
 
-      <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
         <ClassReminders />
         <RecoveryBanner />
         {/* Each page eases in when you move between them. */}
@@ -74,12 +72,12 @@ export const AppShell = () => {
         </div>
       </main>
 
-      {/* Phones: a floating tab pill (the highlight slides to the open tab) and the round "+" beside it. */}
-      <nav aria-label="Main" className={cn('fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-2 md:hidden print:hidden', (focusing || noTabs) && 'hidden')}>
-        <ul className="relative grid min-w-0 flex-1 grid-cols-5 rounded-[1.75rem] border border-white/80 bg-white/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/85">
+      {/* The dock: a floating pill of the five places (the blue highlight slides to the open one) and the yellow "+". */}
+      <nav aria-label="Main" className={cn('fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl items-end gap-2.5 print:hidden', (focusing || noTabs) && 'hidden')}>
+        <ul className="dock relative grid min-w-0 flex-1 grid-cols-5 rounded-full bg-surface/90 p-1.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 backdrop-blur-xl backdrop-saturate-150 dark:bg-brand-950/90">
           {tabIndex >= 0 && (
             <li aria-hidden="true" style={{ '--i': tabIndex } as React.CSSProperties}
-              className="pointer-events-none absolute inset-y-1.5 start-1.5 w-[calc((100%-0.75rem)/5)] translate-x-[calc(var(--i)*100%)] rounded-[1.375rem] bg-brand-100 transition-transform dark:bg-white/12 duration-300 ease-[var(--ease-out)] rtl:-translate-x-[calc(var(--i)*100%)]" />
+              className="pointer-events-none absolute inset-y-1.5 start-1.5 w-[calc((100%-0.75rem)/5)] translate-x-[calc(var(--i)*100%)] rounded-full bg-brand-600 transition-transform duration-300 ease-[var(--ease-out)] rtl:-translate-x-[calc(var(--i)*100%)]" />
           )}
           {NAV.map((item, i) => {
             const Icon = TOOL_META[item.tool].icon;
@@ -87,19 +85,20 @@ export const AppShell = () => {
             return (
               <li key={item.to} className="relative min-w-0">
                 <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined}
-                  className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[11px] font-semibold transition-colors duration-200',
-                    on ? 'text-brand-700 dark:text-accent-400' : 'text-muted active:text-fg dark:text-white/75 dark:active:text-white')}>
-                  <Icon className={cn('size-[22px]', on && 'tab-pop')}
-                    weight={on ? 'fill' : 'bold'} aria-hidden="true" />
-                  <span className="line-clamp-2 px-0.5 text-center leading-tight max-[379px]:sr-only">{item.label(t)}</span>
+                  className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-bold transition-colors duration-200',
+                    on ? 'text-white' : 'text-muted hover:text-fg active:text-fg dark:text-white/70 dark:hover:text-white')}>
+                  <Icon className={cn('size-[22px]', on && 'tab-pop')} weight={on ? 'duotone' : 'bold'} aria-hidden="true" />
+                  <span className="line-clamp-2 px-0.5 text-center text-[10.5px] leading-[1.1] sm:text-[11px] max-[379px]:sr-only">{item.label(t)}</span>
                 </NavLink>
               </li>
             );
           })}
         </ul>
         <button type="button" onClick={() => setSheet('create')} aria-label={t.shell.create} title={t.shell.create}
-          className="key-tile relative flex size-[62px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-white active:translate-y-0.5">
-          <Plus className="relative size-7" aria-hidden="true" />
+          className="dock-plus btn-lip relative flex size-[68px] shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950 [--lip:var(--color-accent-600)] hover:bg-accent-300">
+          {/* Wave peeks over the "+", so making something always has a friend beside it. */}
+          <LiveWave expression="happy" size={30} className="pointer-events-none absolute -top-5 start-1/2 -translate-x-1/2 rtl:translate-x-1/2" />
+          <Plus className="relative size-8" weight="bold" aria-hidden="true" />
         </button>
       </nav>
 

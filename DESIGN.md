@@ -199,15 +199,15 @@ A hybrid: surfaces are flat white cards on the periwinkle ground, with soft navy
 
 ## Shapes
 
-Friendly and rounded, without becoming bubbly. Controls use 14px corners, cards 20px, large fields 32px, and chips and tabs are full pills. Answer options use 16px corners with a 2px border, so state changes read as a change of outline. The brainwave appears as a rounded sine stroke: the wavy lower edge of coloured fields, dashed step connectors and the loader.
+Bubbly on purpose (2027): buttons, chips and tabs are full pills, controls use 16px corners, cards 28px and large fields 36px. Answer options use 16px corners with a 2px border, so state changes read as a change of outline. The brainwave appears as a rounded sine stroke: the wavy lower edge of coloured fields, dashed step connectors and the loader.
 
 ## Components
 
 ### Buttons
-- **Shape:** 14px corners (`--radius-control`), 44px tall (xl: 56px).
+- **Shape:** fully round pills (`rounded-full`), 44px tall (xl: 56px).
 - **Primary:** blue with white text and a deep-blue lip. On press the button sinks 2px and the lip shrinks. A short brainwave pulse ring expands from the press.
 - **Sun:** sunshine with navy text, for the single hero call to action.
-- **Secondary:** white with a line border and a line-coloured lip.
+- **Secondary:** white with a hairline ring and a line-coloured lip.
 - **Ghost / onColor:** text-only buttons, or a white outline on blue fields.
 - **Hover:** fine pointers only, a 1px lift and a darker fill (200ms). A lighter fill would drop white text below AA.
 
@@ -215,19 +215,19 @@ Friendly and rounded, without becoming bubbly. Controls use 14px corners, cards 
 - **Style:** full pills, 36px. Unselected chips sit on the sunk surface (or transparent inside a sunk track); the selected chip is blue with white text and a soft shadow.
 
 ### Cards / Containers
-- **Corner Style:** 20px. **Background:** surface. **Border:** 1px line. **Shadow:** soft at rest, lift on hover with a 2px rise. **Padding:** 20–24px.
+- **Corner Style:** 28px. **Background:** surface. **Border:** none; a hairline ring in a soft line colour. **Shadow:** soft at rest, lift on hover with a 2px rise. **Padding:** 20–24px.
 - **Subject card:** a 128px subject field with its scene, then title (display), topic count, units, and a mint mastery bar.
 
 ### Inputs / Fields
 - **Style:** 1px line border, surface fill, 14px corners, 44px tall. Hover tints the border blue.
 - **Focus:** blue border plus a 4px blue ring at 15%. The caret is brand blue.
 
-### App shell and navigation (`src/app/AppShell.tsx`, `Sidebar.tsx`, `CreateSheet.tsx`, `nav.tsx`)
-- **Desktop (lg):** a 256px sidebar: the logo, a blue **+ New** key, then every page in three groups (Learn and create · Study · Help), each with its tool's small keycap. A soft pill slides to the open page (one layer clipped to the link, so it moves on the GPU).
-- **Tablet (md–lg):** the same as a 76px icon rail; labels become tooltips and screen-reader text.
-- **Top bar:** your streak sticker, Focus, language and account; on phones also the logo and a **Study** grid button that opens the study tools as a sheet.
-- **Phones:** a floating pill with Home, Learn, Lectures, Video lessons and Podcasts, and a separate round **+** keycap beside it.
-- **+ New** opens one sheet with every way to make something: record, upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
+### App shell and navigation (`src/app/AppShell.tsx`, `CreateSheet.tsx`, `nav.tsx`)
+The 2027 shell is the same on every screen size; there is no sidebar.
+- **Top bar:** the logo, your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), Focus, language and account. It floats on the ground with a light blur and no border.
+- **The dock:** a floating white pill at the bottom (max 36rem, centred) with Home, Learn, Lectures, Video lessons and Podcasts. A Signature Blue pill slides to the open tab, whose icon turns two-tone (blue/white with a Sunshine layer). Beside it, a big round Sunshine **+** with Wave peeking over its top.
+- **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
+- The page column is max 64rem (`max-w-5xl`), centred.
 
 ### Keycaps (`KeyTile`, `.key-tile`)
 The 2.0 signature object. A chunky tile of colour: a two-stop gradient (the tool's or subject's `tile`), a glossy top, a darker lip along the bottom and a soft cast shadow. Inside a pressed `.group` it sinks 2px onto its lip. `IconTile` renders the same look, so every tile in the app is a keycap.
@@ -247,13 +247,16 @@ Round keycap steps in a gentle zig-zag, joined by a curving line. Finished steps
 Rounded badges with a white keyline and a little lift for real numbers only: streak (sunshine), minutes today, cards due (purple).
 
 ### Home
-Hello and today's stickers; **Next up**, the path of today's real steps (review due cards, the latest lecture, weak spots, the exam plan, 10 minutes of study, add a lecture; finished ones first); **Quick start**, a launcher of ten keycaps; and on wide screens a side column with your week and streak, the latest lectures and Your week.
+Wave says hello beside a white speech bubble with your name, then today's numbers as three colour bubbles (Sunshine streak, blue minutes, white cards due); **Next up**, the path of today's real steps (review due cards, the latest lecture, weak spots, the exam plan, 10 minutes of study, add a lecture; finished ones first); **Quick start**, four big colour bubbles with illustrated icons (record, review, ask, listen) and a row of chips for the rest; and on wide screens a side column with your week and streak, the latest lectures and Your week.
 
 ### Tool masthead (`ToolHero`)
-Every tool's main page opens on a compact masthead: the tool's big keycap, tilted −6° on a soft halo of its colour with a spark, the title in the display face (extrabold, 2.1–3rem), one line about the tool, its actions (`heroAction`: a blue key, then white keys) and any stat stickers. There is no coloured field, so the page's own content starts high. The first time a tool is opened in a visit its keycap settles in and the spark twinkles; after that the masthead simply appears.
+Every tool's main page opens on one white bubble (radius `--radius-field`): the title in the display face (extrabold, 2–3rem), one line about the tool, its actions (`heroAction`: blue and pale-blue pills) and any stat stickers. At its end the tool's illustrated icon (`ToolArt`) sits on a big soft disc of its colour that runs off the card's corner, with a spark, and Wave peeks from beside it (eyes on the pointer, tap for a reaction). The first time a tool is opened in a visit its icon settles in and the spark twinkles.
+
+### Illustrated icons (`ToolArt`, `public/brand/icons`)
+Flat, chunky blue-and-Sunshine icons made with Higgsfield (record, learn, videos, podcasts, review, exams). They mark the big tools in the masthead, Home's bubbles, the + sheet and the tools sheet; tools without one fall back to their flat colour tile. Line icons elsewhere use Phosphor; every `duotone` icon's soft layer is painted solid Sunshine (`svg[data-icon] [opacity="0.2"]`, override with `--icon-duo`), so the two sets read as one family.
 
 ### Page header (`PageHeader`)
-Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's tile, the title in the display face and chips or a line of detail. No field: the item's own content is the colour.
+Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's illustrated icon (or tile), the title in the display face and chips or a line of detail. No field: the item's own content is the colour.
 
 ### Covers, thumbnails and cartridges
 - **Media covers** (`Cover`): generated from the item's id. Videos are 16:9 coral with a white play disc and a sunshine brainwave; podcasts are square purple with sound bars, one of them sunshine. Three shades per kind, so a library never looks like one card repeated.

@@ -12,7 +12,7 @@ import { Mascot, WaveScene, type Mood, type Scene } from './Mascot';
 export const EmptyState = ({ icon: Icon, mood = 'curious', scene, title, body, action, className }: {
   icon?: IconType; mood?: Mood; scene?: Scene; title?: string; body: ReactNode; action?: ReactNode; className?: string;
 }) => (
-  <div className={cn('flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-6 py-8 text-center', className)}>
+  <div className={cn('flex flex-col items-center gap-3 rounded-[var(--radius-field)] bg-surface px-6 py-9 text-center shadow-[var(--shadow-soft)] ring-1 ring-line/70', className)}>
     {scene ? <WaveScene scene={scene} size={136} /> : <span className="relative">
       <Mascot mood={mood} size={96} />
       {Icon && (
@@ -21,7 +21,7 @@ export const EmptyState = ({ icon: Icon, mood = 'curious', scene, title, body, a
         </span>
       )}
     </span>}
-    {title && <p className="font-display text-lg font-bold">{title}</p>}
+    {title && <p className="font-display text-xl font-bold">{title}</p>}
     <p className="max-w-sm text-sm text-muted">{body}</p>
     {action}
   </div>

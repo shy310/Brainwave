@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ChevronLeft } from '@/ui/icons';
 import { cn } from '@/lib/cn';
-import { KeyTile } from './KeyTile';
 import { LiveWave, type Expression } from './LiveWave';
 import { TOOL_META, type Tool } from './tools';
+import { ToolArt } from './ToolArt';
 
 /** Back to the page this one belongs to: a quiet pill whose arrow nudges on hover. */
 export const BackLink = ({ to, label, className }: { to: string; label: string; className?: string }) => (
@@ -19,10 +19,10 @@ export const BackLink = ({ to, label, className }: { to: string; label: string; 
  * others are white keys with a line lip.
  */
 export const heroAction = (_tool: Tool, kind: 'primary' | 'secondary' = 'primary') => cn(
-  'btn-lip relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-[background-color,box-shadow,transform] duration-[var(--dur-press)] ease-out',
+  'btn-lip relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-[background-color,box-shadow,transform] duration-[var(--dur-press)] ease-out',
   kind === 'primary'
     ? 'bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700'
-    : 'border border-line bg-surface text-fg [--lip:var(--line)] hover:bg-surface-2',
+    : 'bg-surface-2 text-fg [--lip:var(--line)] hover:bg-brand-100 dark:hover:bg-brand-800',
 );
 
 /** The tile settles in only the first time a tool's page is opened in a visit; after that the page just appears. */
@@ -44,11 +44,11 @@ const TOOL_FACE: Record<Tool, Expression> = {
 };
 
 /**
- * A tool's masthead (Lectures, Videos, Exams…): the tool's big keycap, tilted,
- * on a soft halo of its colour with a spark and Wave peeking from its corner
- * (eyes on the pointer; tap for a reaction); then the title in the display
- * face, a line about the tool, the page's actions and any stat stickers.
- * Compact, so the page's own content starts high.
+ * A tool's masthead (Lectures, Videos, Exams…): one white bubble with the
+ * title in the display face, a line about the tool, the page's actions and any
+ * stat stickers; at its end the tool's illustrated icon on a soft disc of its
+ * colour, with Wave peeking from behind it (eyes on the pointer; tap for a
+ * reaction). Compact, so the page's own content starts high.
  */
 export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children, className }: {
   tool: Tool; title: ReactNode; subtitle?: ReactNode; actions?: ReactNode;
@@ -61,29 +61,32 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
   return (
     <div className="space-y-3">
       {back && <BackLink to={back.to} label={back.label} />}
-      <header className={cn('flex items-start gap-5 sm:items-center sm:gap-7', className)}>
-        <span className={cn('masthead-tile relative mt-1 shrink-0 sm:mt-0', first && 'masthead-first')} aria-hidden="true">
-          <span className={cn('absolute -inset-3 rounded-[34px] sm:-inset-4 sm:rounded-[40px]', meta.soft)} />
-          <KeyTile icon={meta.icon} tint={meta.tile} size="xl" className="-rotate-6 sm:size-24 sm:rounded-[28px] sm:[&>svg]:size-12" />
-          <svg viewBox="0 0 20 20" className="masthead-spark absolute -end-3 -top-3 size-5 sm:-end-4 sm:-top-4 sm:size-6">
+      <header className={cn('relative overflow-hidden rounded-[var(--radius-field)] bg-surface p-5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:p-7', className)}>
+        <span className={cn('masthead-tile pointer-events-none absolute -end-6 -top-6 flex size-32 items-center justify-center rounded-full sm:-end-4 sm:top-1/2 sm:size-48 sm:-translate-y-1/2', meta.soft, first && 'masthead-first')} aria-hidden="true">
+          <ToolArt tool={tool} size={64} className="-translate-x-2 translate-y-2 sm:size-24! sm:translate-0 rtl:translate-x-2" />
+          <svg viewBox="0 0 20 20" className="masthead-spark absolute start-6 top-8 size-4 sm:start-4 sm:top-6 sm:size-6">
             <path d="M10 0 q1.6 8.4 10 10 q-8.4 1.6 -10 10 q-1.6 -8.4 -10 -10 q8.4 -1.6 10 -10 z" fill={meta.spark} />
           </svg>
-          <LiveWave expression={TOOL_FACE[tool]} follow interactive size={44}
-            className="mascot-live absolute -bottom-4 -end-5 sm:-bottom-5 sm:-end-6 sm:size-14" />
         </span>
-        <div className="min-w-0 flex-1 space-y-3">
+        <LiveWave expression={TOOL_FACE[tool]} follow interactive size={40}
+          className="mascot-live absolute end-[5.5rem] top-[4.25rem] sm:end-40 sm:top-auto sm:bottom-5 sm:size-14" />
+        <div className="relative min-w-0 space-y-3 pe-28 sm:pe-56">
           <div className="space-y-1.5">
-            <h1 className="text-[2.1rem] font-extrabold leading-[1.02] sm:text-5xl" dir="auto">{title}</h1>
+            <h1 className="text-[2rem] font-extrabold leading-[1.02] sm:text-5xl" dir="auto">{title}</h1>
             {subtitle && <p className="max-w-[60ch] text-base text-muted sm:text-lg">{subtitle}</p>}
           </div>
-          {(actions || stats) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {actions}
-              {stats && <span className="flex flex-wrap items-center gap-2 sm:ms-2">{stats}</span>}
-            </div>
-          )}
-          {children}
         </div>
+        {(actions || stats || children) && (
+          <div className="relative mt-4 space-y-3 sm:pe-56">
+            {(actions || stats) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {actions}
+                {stats && <span className="flex flex-wrap items-center gap-2 sm:ms-2">{stats}</span>}
+              </div>
+            )}
+            {children}
+          </div>
+        )}
       </header>
     </div>
   );
@@ -104,7 +107,7 @@ export const PageHeader = ({ title, subtitle, back, actions, tool, className, ti
       {back && <BackLink to={back.to} label={back.label} />}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
         {meta && (
-          <KeyTile icon={meta.icon} tint={meta.tile} size="md" className="mt-0.5" />
+          <ToolArt tool={tool!} size={48} className="mt-0.5" />
         )}
         <div className="min-w-0 flex-1 basis-60 space-y-1">
           <h1 className={cn('text-3xl font-extrabold leading-tight sm:text-4xl', titleClassName)} dir="auto">{title}</h1>

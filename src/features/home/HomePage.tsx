@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { Flame, Layers, Timer, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { Mascot, WaveScene } from '@/ui/Mascot';
+import { WaveScene } from '@/ui/Mascot';
+import { LiveWave } from '@/ui/LiveWave';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -18,11 +19,11 @@ import { dateLocale } from '@shared/locales';
 import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
 import type { ReactNode } from 'react';
 
-/** One of today's numbers: a soft icon chip and a short phrase. */
+/** One of today's numbers: a coloured bubble with a two-tone icon and a short phrase. */
 const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
-  <li className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 ps-2 pe-4 shadow-[var(--shadow-soft)]">
-    <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className="size-5" weight="fill" aria-hidden="true" /></span>
-    <span className="text-sm font-semibold">{children}</span>
+  <li className={`flex items-center gap-2 rounded-full py-2 ps-2.5 pe-4 ${tone}`}>
+    <Icon className="size-5 shrink-0" weight="duotone" aria-hidden="true" />
+    <span className="text-sm font-bold">{children}</span>
   </li>
 );
 
@@ -45,27 +46,28 @@ export default function HomePage() {
 
   return (
     <div className="stagger space-y-8">
-      <header className="flex items-center gap-4">
+      {/* Wave says hello: a speech bubble with your name, then today's numbers as bubbles. */}
+      <header className="flex items-end gap-3 sm:gap-5">
+        <LiveWave expression={lateNight ? 'sleepy' : 'happy'} follow interactive size={84}
+          className="mascot-live -mb-1 shrink-0 sm:size-28" label={t.home.subtitle} />
         <div className="min-w-0 flex-1 space-y-3">
-          <div>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
-            <p className="mt-1.5 text-lg text-muted">{t.home.subtitle}</p>
+          <div className="speech relative rounded-[var(--radius-card)] rounded-es-md bg-surface px-5 py-4 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:px-6">
+            <h1 className="text-3xl font-extrabold leading-[1.05] sm:text-5xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
+            <p className="mt-1 text-base text-muted sm:text-lg">{t.home.subtitle}</p>
           </div>
-          {/* Today's numbers: the streak, minutes toward the goal, and cards waiting. */}
-          <ul className="flex flex-wrap gap-2.5">
-            <Stat icon={Flame} tone="bg-accent-200 text-accent-600 dark:bg-accent-400/20 dark:text-accent-300">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
-            <Stat icon={Timer} tone="bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
-            <Stat icon={Layers} tone="bg-violet-100 text-violet-700 dark:bg-violet-400/20 dark:text-violet-200">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-          </ul>
         </div>
-        {/* Wave lives on the path beside the next step; after midnight it naps here instead, gently suggesting the same. */}
-        {lateNight && <Mascot mood="sleeping" size={96} className="-my-3 shrink-0 max-sm:size-20" />}
       </header>
+      {/* Today's numbers: the streak, minutes toward the goal, and cards waiting. */}
+      <ul className="-mt-3 flex flex-wrap gap-2">
+        <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
+        <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
+        <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
+      </ul>
       <UpNextBanner />
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
         <div className="min-w-0 space-y-10">
-          {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={!lateNight} />}
+          {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
           <ToolGrid />
         </div>
 
@@ -78,7 +80,7 @@ export default function HomePage() {
               {!!recent?.length && <Link to="/lectures" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.seeAll}</Link>}
             </div>
             {recent && !recent.length && (
-              <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4">
+              <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line/70">
                 <WaveScene scene="read" size={84} className="-my-2" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t.home.noRecent}</p>
@@ -87,10 +89,10 @@ export default function HomePage() {
               </div>
             )}
             {!!recent?.length && (
-              <ul className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
+              <ul className="space-y-2">
                 {recent.slice(0, 5).map((l) => (
-                  <li key={l.id} className="border-b border-line last:border-0">
-                    <Link to={`/lectures/${l.id}`} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2">
+                  <li key={l.id}>
+                    <Link to={`/lectures/${l.id}`} className="group flex items-center gap-3 rounded-[1.25rem] bg-surface px-3 py-2.5 ring-1 ring-line/70 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] hover:shadow-[var(--shadow-soft)] active:scale-[0.98]">
                       <LectureThumb source={l.source} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>

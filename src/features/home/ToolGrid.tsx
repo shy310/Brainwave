@@ -1,53 +1,58 @@
 import { Link } from 'react-router';
-import { Mic, Upload } from '@/ui/icons';
+import { Upload } from '@/ui/icons';
 import { useT } from '@/i18n';
-import { KeyTile } from '@/ui/KeyTile';
+import { ToolArt } from '@/ui/ToolArt';
 import { TOOL_META, type Tool } from '@/ui/tools';
 
+/** Each big card's colour: Sunshine, Signature Blue, white and pale blue, so the row reads as four bubbles. */
+const BUBBLE = [
+  'bg-accent-300 text-brand-950 dark:bg-accent-400',
+  'bg-brand-600 text-white',
+  'bg-surface text-fg ring-1 ring-line/70',
+  'bg-brand-100 text-brand-950 dark:bg-brand-800 dark:text-white',
+];
+
 /**
- * Home's launcher: the four things you do most as big cards
- * (record, review, ask, listen), then a row of keycaps for everything else.
- * Each label says exactly where it goes.
+ * Home's launcher: the four things you do most as big colour bubbles with
+ * their illustrated icons (record, review, ask, listen), then everything else
+ * as a row of chips. Each label says exactly where it goes.
  */
 export const ToolGrid = () => {
   const t = useT();
   const tq = t.home.quick;
-  const meta = (tool: Tool) => ({ icon: TOOL_META[tool].icon, tint: TOOL_META[tool].tile });
-  const featured = [
-    { to: '/lectures/new', label: t.home.record, tool: 'lectures' as Tool, icon: Mic },
-    { to: '/lectures/review', label: tq.review, tool: 'review' as Tool, icon: TOOL_META.review.icon },
-    { to: '/tutor', label: tq.tutor, tool: 'tutor' as Tool, icon: TOOL_META.tutor.icon },
-    { to: '/podcasts', label: t.shell.make.podcast.title, tool: 'podcasts' as Tool, icon: TOOL_META.podcasts.icon },
+  const featured: { to: string; label: string; tool: Tool }[] = [
+    { to: '/lectures/new', label: t.home.record, tool: 'lectures' },
+    { to: '/lectures/review', label: tq.review, tool: 'review' },
+    { to: '/tutor', label: tq.tutor, tool: 'tutor' },
+    { to: '/podcasts', label: t.shell.make.podcast.title, tool: 'podcasts' },
   ];
   const items = [
-    { to: '/lectures/new?tab=upload', label: tq.upload, icon: Upload, tint: 'from-violet-400 to-violet-700' },
-    { to: '/videos', label: t.shell.make.video.title, ...meta('videos') },
-    { to: '/exams', label: tq.exams, ...meta('exams') },
-    { to: '/play', label: tq.games, ...meta('games') },
-    { to: '/groups', label: tq.groups, ...meta('groups') },
-    { to: '/grader', label: tq.grade, ...meta('grader') },
+    { to: '/lectures/new?tab=upload', label: tq.upload, icon: Upload },
+    { to: '/videos', label: t.shell.make.video.title, icon: TOOL_META.videos.icon },
+    { to: '/exams', label: tq.exams, icon: TOOL_META.exams.icon },
+    { to: '/play', label: tq.games, icon: TOOL_META.games.icon },
+    { to: '/groups', label: tq.groups, icon: TOOL_META.groups.icon },
+    { to: '/grader', label: tq.grade, icon: TOOL_META.grader.icon },
   ];
   return (
     <nav aria-labelledby="quick-title" className="space-y-4">
       <h2 id="quick-title" className="font-display text-2xl font-bold">{tq.title}</h2>
-      <ul className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {featured.map((it) => (
+      <ul className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {featured.map((it, i) => (
           <li key={it.to} className="min-w-0">
-            <Link to={it.to} className="group flex h-full flex-col gap-2 rounded-[1.75rem] border border-line bg-surface p-2.5 pb-4 shadow-[var(--shadow-soft)] pressable lift">
-              <span className={`flex aspect-[5/4] items-center justify-center rounded-[1.25rem] ${TOOL_META[it.tool].soft}`}>
-                <it.icon className="tool-icon size-12 sm:size-14" weight="duotone" aria-hidden="true" />
-              </span>
-              <span className="px-1.5 font-display text-[17px] font-bold leading-tight sm:text-lg">{it.label}</span>
+            <Link to={it.to} className={`group flex h-full min-h-36 flex-col justify-between gap-3 rounded-[var(--radius-card)] p-4 shadow-[var(--shadow-soft)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-[0.97] ${BUBBLE[i]}`}>
+              <ToolArt tool={it.tool} size={60} className="-ms-1 -mt-1" />
+              <span className="font-display text-lg font-bold leading-tight">{it.label}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-6">
+      <ul className="flex flex-wrap gap-2">
         {items.map((it) => (
           <li key={it.to} className="min-w-0">
-            <Link to={it.to} className="group flex flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center text-[13px] font-semibold leading-tight transition-colors hover:bg-surface sm:text-sm">
-              <KeyTile icon={it.icon} tint={it.tint} size="lg" />
-              <span className="line-clamp-2">{it.label}</span>
+            <Link to={it.to} className="flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-bold ring-1 ring-line/70 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-surface-2 active:scale-[0.96]">
+              <it.icon className="size-5 shrink-0 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />
+              <span className="truncate">{it.label}</span>
             </Link>
           </li>
         ))}

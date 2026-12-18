@@ -9,7 +9,7 @@ export const ListSection = ({ title, footer, children, className }: { title?: st
   return (
     <section aria-labelledby={title ? id : undefined} className={cn('space-y-2', className)}>
       {title && <h2 id={id} className="px-1 font-display text-lg font-bold">{title}</h2>}
-      <div className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
+      <div className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70">
         {children}
       </div>
       {footer && <div className="px-4 text-sm text-muted">{footer}</div>}
@@ -31,10 +31,10 @@ interface RowBase {
 const RowInner = ({ icon: Icon, label, value, danger, hint, trailing }: RowBase & { trailing?: ReactNode }) => (
   <>
     {Icon && (
-      // A small keycap: blue for settings and options, rose for destructive rows.
-      <span className={cn('key-tile relative flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br text-white',
-        danger ? 'from-rose-400 to-rose-600' : 'from-brand-400 to-brand-700')} aria-hidden="true">
-        <Icon className="relative size-[18px]" weight="fill" />
+      // A soft disc with a two-tone icon: blue for settings and options, rose for destructive rows.
+      <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full',
+        danger ? 'bg-rose-50 text-rose-600 [--icon-duo:var(--color-rose-200)] dark:bg-rose-500/15 dark:text-rose-300' : 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200')} aria-hidden="true">
+        <Icon className="size-5" weight="duotone" />
       </span>
     )}
     <span className="min-w-0 flex-1">

@@ -19,6 +19,6 @@ export const KeyTile = ({ icon: Icon, tint, size = 'md', className }: {
   icon: IconType; tint: string; size?: keyof typeof SIZES; className?: string;
 }) => (
   <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-gradient-to-br text-white', SIZES[size], tint, className)}>
-    <Icon className="relative" weight="fill" />
+    <Icon className="relative" weight="duotone" />
   </span>
 );
