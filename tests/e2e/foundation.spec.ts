@@ -11,7 +11,7 @@ test('signed-out visitors are sent to sign-in', async ({ page }) => {
 test('onboarding → home with what to do next, and the four pillars one tap away', async ({ page }) => {
   await onboard(page, { name: 'Maya' });
   await expect(page.getByRole('heading', { name: 'Hi, Maya' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Next up' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today’s plan' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true }).first();
   for (const name of ['Learn', 'Lectures', 'Video lessons', 'Podcasts']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();

@@ -98,7 +98,7 @@ export const ru: Dict = {
     breakOver: 'Перерыв закончился. Ещё один подход?', again: 'Ещё фокус',
   },
   home: {
-    dailyTitle: 'Цели на день', goalDone: 'Готово', goalTodo: 'Пока нет', record: 'Записать лекцию', more: 'Ещё',
+    plan: 'План на сегодня', start: 'Начать', dailyTitle: 'Цели на день', goalDone: 'Готово', goalTodo: 'Пока нет', record: 'Записать лекцию', more: 'Ещё',
     noRecent: 'Лекций пока нет', noRecentBody: 'Запишите или загрузите лекцию, чтобы получить конспект, тест и карточки.',
     today: 'Сегодня', doneOf: (n: number, m: number) => `Готово ${n}/${m}`, nextUp: 'Дальше', tools: 'Инструменты',
     daily: {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, Mic, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
@@ -19,6 +19,7 @@ import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folder
 import { useDragReorder } from './useDragReorder';
 import { useDueCount } from './reviews';
 import { UpNextBanner } from '@/features/schedule/UpNext';
+import { IconTile } from '@/ui/IconTile';
 import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
 import { StarBurst } from '@/ui/Feedback';
@@ -174,7 +175,7 @@ export default function LecturesPage() {
 
       {items?.length === 0 && (
         <Card className="flex flex-col items-center gap-4 p-10 text-center">
-          <img src="/brand/art/lecture.webp" alt="" width={176} height={176} className="-mb-2 -mt-4 select-none" draggable={false} />
+          <IconTile icon={Mic} tint="from-brand-500 to-brand-700" size="lg" />
           <div>
             <h2 className="text-lg font-semibold">{t.lectures.empty}</h2>
             <p className="mt-1 max-w-md text-muted">{t.lectures.emptyBody}</p>

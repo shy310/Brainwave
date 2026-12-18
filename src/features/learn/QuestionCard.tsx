@@ -96,11 +96,13 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
 
   return (
     <div className="space-y-4">
-      <Rich text={question.prompt} className="text-lg" />
+      <Rich text={question.prompt} className="font-display text-xl font-bold leading-snug sm:text-2xl" />
 
       <form onSubmit={submit} className="space-y-3">
         {question.kind === 'choice' ? (
-          <div role="radiogroup" aria-label={t.quiz.yourAnswer} className="grid gap-2">
+          <div role="radiogroup" aria-label={t.quiz.yourAnswer}
+            // Short answers sit two by two, like answer tiles; anything longer (or with maths) gets a full row.
+            className={cn('grid gap-2.5', question.options.every((o) => o.length <= 24 && !o.includes('$')) && 'grid-cols-2')}>
             {question.options.map((opt, i) => {
               const isAnswer = answered && i === question.correctIndex;
               const isWrongPick = answered && i === choice && !verdict.correct;
@@ -108,17 +110,17 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                 <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered}
                   onClick={() => setChoice(i)}
                   className={cn(
-                    'flex min-h-13 items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-start font-medium transition-[background-color,border-color,transform] duration-200',
+                    'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-start font-semibold transition-[background-color,border-color,box-shadow,transform] duration-200',
                     !answered && (choice === i ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30' : 'border-line bg-surface hover:border-brand-200 hover:bg-surface-2 active:scale-[0.99]'),
                     // Right answer: mint (dashed when it wasn't the one picked). Wrong pick: coral. Each also has its mark, never colour alone.
                     isAnswer && (verdict.correct ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40' : 'border-dashed border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'),
                     isWrongPick && 'animate-shake border-coral-400 bg-coral-50 dark:bg-coral-700/20',
                     answered && !isAnswer && !isWrongPick && 'border-line opacity-60',
                   )}>
-                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold',
+                  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold',
                     // Once checked, the marker takes the result's colour (green right, red wrong), not the selection colour.
                     isAnswer ? 'border-emerald-600 bg-emerald-600 text-white' : isWrongPick ? 'border-coral-500 bg-coral-500 text-white'
-                      : choice === i ? 'border-brand-500 bg-brand-500 text-white' : 'border-line text-muted')}>
+                      : choice === i ? 'border-brand-600 bg-brand-600 text-white' : 'border-transparent bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200')}>
                     {isAnswer ? <DrawCheck className="size-4" />
                       : isWrongPick ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
                   </span>
@@ -145,12 +147,12 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
 
         {!answered && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" loading={checking}
+            <Button type="submit" size="lg" loading={checking} className="min-w-36 rounded-full font-display text-lg"
               disabled={question.kind === 'choice' ? choice === null : !typed.trim()}>
               {checking ? (question.kind === 'open' ? t.quiz.grading : t.quiz.checking) : t.quiz.check}
             </Button>
             {hintsShown < hints.length && (
-              <Button variant="ghost" icon={<Lightbulb className="size-4" />} onClick={() => setHintsShown((n) => n + 1)}>
+              <Button variant="ghost" className="rounded-full" icon={<Lightbulb className="size-4 text-accent-500" weight="fill" />} onClick={() => setHintsShown((n) => n + 1)}>
                 {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
               </Button>
             )}

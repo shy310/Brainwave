@@ -71,7 +71,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   return (
     <Card className="space-y-5 p-6">
       <div className="space-y-2">
-        <h2 ref={heading} tabIndex={-1} className="text-sm font-medium text-muted outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold text-muted outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
         <div className="flex gap-1" aria-hidden="true">
           {questions.map((_, i) => (
             <span key={i} className={cn('h-2 flex-1 rounded-full transition-colors duration-300',

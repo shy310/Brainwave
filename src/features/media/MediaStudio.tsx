@@ -144,9 +144,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
         {saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
-              {kind === 'video'
-                ? <img src="/brand/art/video.webp" alt="" width={88} height={88} className="-my-2 shrink-0 select-none" draggable={false} />
-                : <Mascot mood="curious" size={56} className="shrink-0" />}
+              <Mascot mood="curious" size={56} className="shrink-0" />
               <p className="text-muted">{s.none}</p>
             </div>
           ) : (

@@ -24,11 +24,15 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
             <h2 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-brand-700 dark:text-brand-200">
               <Sparkles className="size-4" aria-hidden="true" />{t.lectures.summary}
             </h2>
-            <div data-block="summary" className="text-[1.0625rem] leading-8 text-fg"><Rich text={notes.summary} /></div>
+            {/* Bold terms in the summary get a marker-pen underline, so the key ideas stand out at a glance. */}
+            <div data-block="summary" className="text-[1.0625rem] leading-8 text-fg [&_strong]:bg-[linear-gradient(transparent_58%,var(--color-accent-200)_58%)] dark:[&_strong]:bg-[linear-gradient(transparent_58%,rgb(254_191_70/0.3)_58%)] print:[&_strong]:bg-none"><Rich text={notes.summary} /></div>
           </section>
           {notes.sections.map((s, i) => (
             <section key={i} className="break-inside-avoid">
-              <h2 className="mb-3 font-display text-xl font-bold" dir="auto">{s.heading}</h2>
+              <h2 className="mb-3 flex items-baseline gap-3 font-display text-xl font-bold" dir="auto">
+                <span aria-hidden="true" className="flex size-7 shrink-0 translate-y-0.5 items-center justify-center self-start rounded-full bg-brand-600 font-sans text-sm font-bold text-white print:border print:border-current print:bg-transparent print:text-current">{i + 1}</span>
+                <span className="min-w-0">{s.heading}</span>
+              </h2>
               <ul className="notes-points space-y-2.5 leading-7">{s.points.map((p, j) => <li key={j} dir="auto" data-block={`s${i}.${j}`}><RichInline text={p} /></li>)}</ul>
             </section>
           ))}
