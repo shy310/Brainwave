@@ -69,7 +69,7 @@ export default function HomePage() {
             </div>
             {recent && !recent.length && (
               <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4">
-                <Mascot mood="curious" size={56} className="shrink-0" />
+                <img src="/brand/art/study.webp" alt="" width={80} height={80} className="-my-2 shrink-0 select-none" draggable={false} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t.home.noRecent}</p>
                   <p className="text-sm text-muted">{t.home.noRecentBody}</p>

@@ -80,7 +80,7 @@ export const LandingHero = () => {
 
         <Piece x={402} y={262} rot={-4} delay={430} float={4.4}>
           <div className="w-[136px] text-center">
-            <Tag tone="bg-accent-200 text-accent-600">{ta.cards}</Tag>
+            <Tag tone="bg-brand-100 text-brand-800">{ta.cards}</Tag>
             <p className="font-display text-lg font-bold">{ta.front}</p>
             <p className="mt-1 border-t border-dashed border-slate-200 pt-1 text-[12px] text-slate-500">{ta.back}</p>
           </div>
@@ -88,7 +88,7 @@ export const LandingHero = () => {
 
         <Piece x={0} y={306} rot={4} delay={520} float={4.8}>
           <div className="w-[168px]">
-            <Tag tone="bg-coral-100 text-coral-700">{ta.podcast}</Tag>
+            <Tag tone="bg-accent-200 text-accent-600">{ta.podcast}</Tag>
             <div className="flex items-center gap-2">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"><Pause className="size-4" weight="fill" /></span>
               <span className="flex h-8 flex-1 items-center gap-[3px]">
@@ -100,7 +100,7 @@ export const LandingHero = () => {
 
         <Piece x={206} y={380} rot={-3} delay={610} float={4.5}>
           <div className="w-[150px] text-center">
-            <Tag tone="bg-emerald-100 text-emerald-700">{ta.formula}</Tag>
+            <Tag tone="bg-brand-50 text-brand-800">{ta.formula}</Tag>
             {/* The quadratic formula as a real stacked fraction. */}
             <p className="inline-flex items-center gap-1.5 font-serif text-[16px] italic" dir="ltr">
               <span>x =</span>
