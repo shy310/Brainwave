@@ -253,7 +253,10 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
         animate && 'live-wave-on', interactive && 'cursor-pointer', className)}>
       <span className="wave-pose block size-full">
         <span ref={act} className="wave-act relative block size-full">
-          <svg viewBox={WAVE_VIEWBOX} className="wave-breathe block size-full overflow-visible">
+          <svg viewBox={WAVE_VIEWBOX} className="block size-full overflow-visible">
+            {/* Breathing moves a group inside the drawing, not the <svg> box: the browser redraws the vector
+                each frame instead of stretching a cached bitmap, so Wave stays sharp at any size. */}
+            <g className="wave-breathe">
             {face === 'sleepy' ? (
               // Asleep, Wave melts into the flat puddle from the sheet, standing on the same ground.
               <g transform="translate(32 637) scale(0.933) translate(-35 -510)">
@@ -278,6 +281,7 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
                 <text x={70} y={150} fontSize={96}>z</text><text x={20} y={80} fontSize={68}>z</text>
               </g>
             )}
+            </g>
           </svg>
         </span>
       </span>
