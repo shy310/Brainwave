@@ -214,7 +214,7 @@ const HowItWorks = () => {
   const t = useT();
   const th = t.landing.how;
   const icons = [Mic, BookOpenText, ClipboardCheck, GraduationCap];
-  const tones = ['bg-coral-500 text-white', 'bg-brand-600 text-white', 'bg-violet-500 text-white', 'bg-emerald-400 text-brand-950'];
+  const tones = ['bg-brand-500 text-white', 'bg-brand-700 text-white', 'bg-accent-400 text-brand-950', 'bg-brand-300 text-brand-950'];
   return (
     <section aria-labelledby="how" className="space-y-10">
       <h2 id="how" className="max-w-2xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{th.title}</h2>
@@ -259,10 +259,10 @@ const Showcase = () => {
           <p className="flex items-center gap-2 text-xs font-semibold text-violet-700 dark:text-violet-300"><Mic className="size-3.5" aria-hidden="true" />{tl.tutor.talk}</p>
         </div>
       </Feature>
-      <Feature icon={FileAudio} tone="bg-coral-500" title={tl.podcast.title} body={tl.podcast.body}>
+      <Feature icon={FileAudio} tone="bg-accent-400 !text-brand-950" title={tl.podcast.title} body={tl.podcast.body}>
         <div className="rounded-[1.5rem] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
           <div className="flex items-center gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-400 to-coral-400 text-brand-950"><FileAudio className="size-6" /></span>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-300 to-accent-500 text-brand-950"><FileAudio className="size-6" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted">{tl.podcast.now}</p>
               <p className="truncate font-semibold">{tl.podcast.ep}</p>
@@ -311,7 +311,7 @@ const Subjects = () => {
 /** Four languages, both directions: said in each language's own words. */
 const Languages = () => {
   const { t } = useI18n();
-  const hello = [['Hello', 'ltr', 'bg-brand-600 text-white'], ['שלום', 'rtl', 'bg-accent-400 text-brand-950'], ['مرحبا', 'rtl', 'bg-emerald-400 text-brand-950'], ['Привет', 'ltr', 'bg-coral-400 text-brand-950']] as const;
+  const hello = [['Hello', 'ltr', 'bg-brand-600 text-white'], ['שלום', 'rtl', 'bg-accent-400 text-brand-950'], ['مرحبا', 'rtl', 'bg-brand-300 text-brand-950'], ['Привет', 'ltr', 'bg-brand-950 text-white dark:bg-white dark:text-brand-950']] as const;
   return (
     <section aria-labelledby="langs" className="grid items-center gap-8 lg:grid-cols-2">
       <div>

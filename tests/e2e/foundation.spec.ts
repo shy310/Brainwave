@@ -60,7 +60,7 @@ test('settings: theme, language and profile', async ({ page }) => {
   await expect(page.getByText('Samuel', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: /^App language/ }).click();
-  await page.getByRole('radio', { name: 'עברית' }).click();
+  await page.getByRole('radiogroup', { name: 'App language' }).getByRole('radio', { name: 'עברית' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
