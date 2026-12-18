@@ -23,7 +23,7 @@ const COLLAPSED = 'bw.dockCollapsed';
 
 const Round = ({ a, ...props }: { a: DockAction } & React.ButtonHTMLAttributes<HTMLButtonElement> & { ref?: React.Ref<HTMLButtonElement> }) => (
   <button type="button" disabled={a.disabled} aria-label={a.name ?? a.label} title={a.name} {...props}
-    className="group flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl py-1 text-[11px] font-medium text-muted transition-colors hover:text-fg disabled:opacity-40">
+    className="group flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl py-1 text-[11px] font-bold text-muted transition-colors hover:text-fg disabled:opacity-40">
     <span className={cn('flex size-11 items-center justify-center rounded-full shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-active:scale-90 [&>svg]:size-5', a.tone)} aria-hidden="true">
       {a.icon}
     </span>
@@ -43,13 +43,13 @@ export const LectureDock = ({ actions, player }: { actions: DockAction[]; player
 
   return (
     // The page fades out behind the dock so its text never shows through the controls.
-    <div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:ms-[76px] lg:ms-64 bg-gradient-to-t from-bg from-40% via-bg/80 to-transparent px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
+    <div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-bg from-40% via-bg/80 to-transparent px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
       <div className="pointer-events-auto mx-auto max-w-lg space-y-2 animate-rise">
         {!(collapsed && player) && (
           <div role="toolbar" aria-label={t.lectures.actions.toolbar}
             // Equal columns, so every button sits the same distance apart (menus included).
             style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}
-            className="grid items-start gap-1 rounded-[1.75rem] border border-line/80 bg-surface/95 px-2 py-2.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+            className="grid items-start gap-1 rounded-[2rem] bg-surface/95 px-2 py-2.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 backdrop-blur-xl">
             {actions.map((a) => a.items
               ? (
                 <Menu key={a.key} label={a.name ?? a.label} items={a.items} above align={a.key === actions.at(-1)?.key ? 'end' : 'start'}
@@ -59,7 +59,7 @@ export const LectureDock = ({ actions, player }: { actions: DockAction[]; player
           </div>
         )}
         {player && (
-          <div className="relative rounded-[1.75rem] border border-line/80 bg-surface/95 px-4 pb-2 pt-3 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+          <div className="relative rounded-[2rem] bg-surface/95 px-4 pb-2 pt-3 shadow-[var(--shadow-float)] ring-1 ring-line/60 backdrop-blur-xl">
             <button type="button" onClick={fold} aria-label={collapsed ? t.lectures.actions.showActions : t.lectures.actions.hideActions} aria-expanded={!collapsed}
               className="absolute start-1/2 top-0 flex h-5 w-10 -translate-x-1/2 items-center justify-center rounded-full text-muted hover:text-fg rtl:translate-x-1/2">
               {collapsed ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}

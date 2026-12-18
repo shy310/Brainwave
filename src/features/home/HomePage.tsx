@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Flame, Layers, Timer, type IconType } from '@/ui/icons';
+import { Dice, Flame, Layers, Timer, type IconType } from '@/ui/icons';
+import { cn } from '@/lib/cn';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WaveScene } from '@/ui/Mascot';
-import { LiveWave } from '@/ui/LiveWave';
+import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -27,10 +28,13 @@ const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; ch
   </li>
 );
 
+/** The moods you can give Wave on Home. */
+const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'] as const satisfies readonly Expression[];
+
 /**
- * Home: hello and today's numbers, today's path (the real next steps, in order),
- * a launcher for everything else, and beside it on wide screens your streak,
- * your week and your latest lectures.
+ * Home is for fun first: Wave's stage (hello, a fun fact, Wave in whatever mood
+ * you pick), then the playground of things to make and play, and below it the
+ * study side (today's numbers, today's plan, your week, your latest lectures).
  */
 export default function HomePage() {
   const { t, locale } = useI18n();
@@ -44,33 +48,63 @@ export default function HomePage() {
   const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
   const streak = days ? streaks(days, localDay()).current : 0;
 
+  const fun = t.home.fun;
+  // A fact to start the day (the same one all day), then a new one on each tap.
+  const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
+  const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
+
   return (
-    <div className="stagger space-y-8">
-      {/* Wave says hello: a speech bubble with your name, then today's numbers as bubbles. */}
-      <header className="flex items-end gap-3 sm:gap-5">
-        <LiveWave expression={lateNight ? 'sleepy' : 'happy'} follow interactive size={84}
-          className="mascot-live -mb-1 shrink-0 sm:size-28" label={t.home.subtitle} />
-        <div className="min-w-0 flex-1 space-y-3">
-          <div className="speech relative rounded-[var(--radius-card)] rounded-es-md bg-surface px-5 py-4 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:px-6">
-            <h1 className="text-3xl font-extrabold leading-[1.05] sm:text-5xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
-            <p className="mt-1 text-base text-muted sm:text-lg">{t.home.subtitle}</p>
+    <div className="stagger space-y-10">
+      {/* Wave's stage: hello, a fun fact in a speech bubble, and Wave, whose mood you can pick. */}
+      <section aria-labelledby="hello" className="relative overflow-hidden rounded-[2.5rem] bg-surface p-5 text-fg shadow-[var(--shadow-lift)] sm:p-8">
+        <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-20 size-64 rounded-full bg-brand-500/8" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 end-10 size-72 rounded-full bg-brand-500/12" />
+        <span aria-hidden="true" className="pointer-events-none absolute end-[42%] top-8 size-4 rounded-full bg-accent-400 max-sm:hidden" />
+        <span aria-hidden="true" className="pointer-events-none absolute end-8 top-10 size-2.5 rounded-full bg-brand-600" />
+        <div className="relative grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-4">
+            <h1 id="hello" className="text-4xl font-extrabold leading-[1.02] sm:text-6xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
+            <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-brand-600 dark:text-brand-300">{fun.title}</p>
+              <p key={fact} aria-live="polite" className="mt-1 font-display text-lg font-bold leading-snug animate-fade-up sm:text-xl" dir="auto">{fun.facts[fact]}</p>
+              <button type="button" onClick={() => { setFact((f) => (f + 1) % fun.facts.length); setFace('surprised'); }}
+                className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_3px_0_var(--color-brand-800)] transition-transform duration-150 active:translate-y-0.5 active:shadow-none">
+                <Dice className="size-5" weight="fill" aria-hidden="true" />{fun.another}
+              </button>
+            </div>
+          </div>
+          <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
+            <LiveWave expression={face} follow interactive size={132} className="mascot-live relative z-10 drop-shadow-[0_14px_16px_rgb(11_37_89/0.3)] sm:size-56" />
+            {/* The spot Wave stands on. */}
+            <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
           </div>
         </div>
-      </header>
-      {/* Today's numbers: the streak, minutes toward the goal, and cards waiting. */}
-      <ul className="-mt-3 flex flex-wrap gap-2">
-        <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
-        <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
-        <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-      </ul>
+        <div role="group" aria-label={fun.mood} className="relative mt-5 flex flex-wrap items-center gap-2">
+          <span className="me-1 text-sm font-bold">{fun.mood}</span>
+          {MOOD_FACES.map((m) => (
+            <button key={m} type="button" aria-pressed={face === m} aria-label={fun.moods[m]} title={fun.moods[m]} onClick={() => setFace(m)}
+              className={cn('flex size-11 items-center justify-center rounded-full transition-[transform,background-color] duration-200 ease-[var(--ease-spring)] active:scale-90',
+                face === m ? 'scale-110 bg-surface ring-4 ring-brand-600' : 'bg-surface-2 hover:bg-brand-500/15')}>
+              <LiveWave expression={m} size={30} animate={false} />
+            </button>
+          ))}
+        </div>
+      </section>
       <UpNextBanner />
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
-        <div className="min-w-0 space-y-10">
-          {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
-          <ToolGrid />
-        </div>
+      <ToolGrid />
 
+      {/* The study side, for when you want it: today's numbers, the plan, your week and your latest lectures. */}
+      <div className="space-y-5">
+        <ul className="flex flex-wrap gap-2">
+          <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
+          <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
+          <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
+        </ul>
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
+          <div className="min-w-0">
+            {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
+          </div>
         {/* The side column: your streak and goals, your week, your latest lectures. */}
         <aside className="min-w-0 space-y-6">
           {days && <TodayCard days={days} due={due} />}
@@ -109,6 +143,7 @@ export default function HomePage() {
           </section>
           <WeekCard bare />
         </aside>
+        </div>
       </div>
     </div>
   );

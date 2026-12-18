@@ -4,6 +4,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { FlipCard } from '@/ui/FlipCard';
+import { LiveWave } from '@/ui/LiveWave';
 import { Rich } from '@/ui/Rich';
 import type { Flashcards } from '@shared/lectures';
 import { MASTERY_LEVELS, type MasteryLevel } from '@shared/srs';
@@ -63,7 +64,8 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer }: DeckProps) =
     const toReview = round.filter((i) => missed.has(i));
     return (
       <div className="space-y-4 py-6 text-center" aria-live="polite">
-        <p className="text-lg font-semibold">{t.lectures.cardsDone}</p>
+        <LiveWave expression={toReview.length ? 'determined' : 'laughing'} size={96} className="mascot-live mx-auto" />
+        <p className="font-display text-2xl font-extrabold">{t.lectures.cardsDone}</p>
         <p className="text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
         {toReview.length > 0 && (
           <div className="mx-auto max-w-md text-start">
@@ -83,7 +85,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer }: DeckProps) =
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between text-sm text-muted">
-        <span className="rounded-full bg-violet-50 px-3 py-1 font-semibold tabular-nums text-violet-700 dark:bg-violet-900/40 dark:text-violet-200">{t.lectures.cardOf(seen + 1, round.length)}</span>
+        <span className="rounded-full bg-brand-600 px-3 py-1 font-bold tabular-nums text-white">{t.lectures.cardOf(seen + 1, round.length)}</span>
         <Button variant="ghost" size="sm" icon={<Shuffle className="size-4" />} onClick={() => start(shuffled(deck.cards.length))}>
           {t.lectures.shuffle}
         </Button>
@@ -93,9 +95,10 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer }: DeckProps) =
         <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-lg' : 'font-display text-2xl font-bold')} />
       </FlipCard>
       {flipped && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => answer(false)}>{t.lectures.again}</Button>
-          <Button icon={<Check className="size-4" />} onClick={() => answer(true)}>{t.lectures.knewIt}</Button>
+        // Two big answer keys: see it again, or you knew it.
+        <div className="grid grid-cols-2 gap-3 animate-fade-up">
+          <Button size="xl" variant="secondary" icon={<RotateCcw className="size-5" weight="bold" />} onClick={() => answer(false)}>{t.lectures.again}</Button>
+          <Button size="xl" icon={<Check className="size-5" weight="bold" />} onClick={() => answer(true)}>{t.lectures.knewIt}</Button>
         </div>
       )}
     </div>

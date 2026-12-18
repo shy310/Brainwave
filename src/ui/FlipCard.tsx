@@ -17,17 +17,17 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className }: {
 }) => (
   <div className={cn('relative pb-3 [perspective:1400px]', className)}>
     {/* The rest of the deck, peeking out under the top card. */}
-    <span aria-hidden="true" className="absolute inset-x-6 bottom-0 top-6 rounded-[var(--radius-card)] border border-line bg-surface-2 shadow-[var(--shadow-soft)]" />
-    <span aria-hidden="true" className="absolute inset-x-3 bottom-1.5 top-3 rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]" />
+    {/* The rest of the deck: two coloured cards fanned out underneath, like a real pile. */}
+    <span aria-hidden="true" className="absolute inset-x-4 bottom-0 top-4 rotate-[4deg] rounded-[2rem] bg-accent-400 rtl:-rotate-[4deg]" />
+    <span aria-hidden="true" className="absolute inset-x-3 bottom-1 top-3 -rotate-[3deg] rounded-[2rem] bg-brand-400 rtl:rotate-[3deg]" />
     <button type="button" onClick={onFlip} aria-pressed={flipped}
       className="group relative block w-full rounded-[var(--radius-card)] text-center focus-visible:outline-offset-4">
       <span key={flipped ? 'back' : 'front'}
-        className={cn('flip-in flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border-2 p-6 shadow-[var(--shadow-lift)] transition-colors sm:min-h-64 sm:p-8',
-          flipped
-            ? 'border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-900/30'
-            : 'flashcard-face border-line bg-surface group-hover:border-violet-200 dark:group-hover:border-violet-800')}>
+        className={cn('flip-in flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-[2rem] p-6 shadow-[var(--shadow-lift)] transition-colors sm:min-h-72 sm:p-10',
+          // Front: a white card. Back: solid blue, so turning it over is a clear reveal.
+          flipped ? 'bg-brand-600 text-white [&_.text-muted]:text-white/75' : 'flashcard-face bg-surface')}>
         {children}
-        {hint && <span className="text-xs font-medium text-muted">{hint}</span>}
+        {hint && <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-bold text-muted">{hint}</span>}
         {meta && <span className="max-w-full truncate text-xs text-muted" dir="auto">{meta}</span>}
       </span>
     </button>

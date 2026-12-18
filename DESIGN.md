@@ -224,8 +224,9 @@ Bubbly on purpose (2027): buttons, chips and tabs are full pills, controls use 1
 
 ### App shell and navigation (`src/app/AppShell.tsx`, `CreateSheet.tsx`, `nav.tsx`)
 The 2027 shell is the same on every screen size; there is no sidebar.
-- **Top bar:** the logo, your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), Focus, language and account. It floats on the ground with a light blur and no border.
-- **The dock:** a floating white pill at the bottom (max 36rem, centred) with Home, Learn, Lectures, Video lessons and Podcasts. A Signature Blue pill slides to the open tab, whose icon turns two-tone (blue/white with a Sunshine layer). Beside it, a big round Sunshine **+** with Wave peeking over its top.
+- **Top bar:** the logo, your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), the **theme switch**, Focus, language and account. It floats on the ground with a light blur and no border.
+- **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon. Light and dark without opening Settings.
+- **The dock (candy dock):** a floating white pill at the bottom, centred. Each tab is a rounded square "sweet" in its own palette colour (Sunshine, then four blues to navy) with a white icon and a tiny bold label. The open tab's sweet pops up, tilts and grows, and a small Wave rides above it, hopping across when you switch tab (a spring on `translate`; a fade under reduced motion). After a divider, a navy **+** square opens the create sheet. Cells size from the viewport (`--cell`), and labels hide below 380px.
 - **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
 - The page column is max 64rem (`max-w-5xl`), centred.
 
@@ -246,8 +247,11 @@ Round keycap steps in a gentle zig-zag, joined by a curving line. Finished steps
 ### Stickers (`Sticker`)
 Rounded badges with a white keyline and a little lift for real numbers only: streak (sunshine), minutes today, cards due (purple).
 
-### Home
-Wave says hello beside a white speech bubble with your name, then today's numbers as three colour bubbles (Sunshine streak, blue minutes, white cards due); **Next up**, the path of today's real steps (review due cards, the latest lecture, weak spots, the exam plan, 10 minutes of study, add a lecture; finished ones first); **Quick start**, four big colour bubbles with illustrated icons (record, review, ask, listen) and a row of chips for the rest; and on wide screens a side column with your week and streak, the latest lectures and Your week.
+### Home (Wave's stage)
+Home opens for fun, not for study numbers.
+- **The stage:** a big white card with soft blue circles, holding your greeting in the display face, a big live Wave (follows the pointer, tap to react) and a pale speech bubble with a **Did you know?** fact. **Tell me another** rolls a new one and surprises Wave. A row of mood faces lets you make Wave happy, laughing, in love, starry, surprised or sleepy.
+- **Quick start, a bento playground:** a big blue **Play a game** tile, then tiles of different sizes in white and blues (record, podcasts, video, review, upload), with Ask AI the one Sunshine tile and chips for the rest.
+- **Study side, after the fun:** today's numbers as small pills, the Today's plan path on navy, and on wide screens a side column with your week, Continue and Your week.
 
 ### Tool masthead (`ToolHero`)
 Every tool's main page opens on one white bubble (radius `--radius-field`): the title in the display face (extrabold, 2–3rem), one line about the tool, its actions (`heroAction`: blue and pale-blue pills) and any stat stickers. At its end the tool's illustrated icon (`ToolArt`) sits on a big soft disc of its colour that runs off the card's corner, with a spark, and Wave peeks from beside it (eyes on the pointer, tap for a reaction). The first time a tool is opened in a visit its icon settles in and the spark twinkles.
@@ -263,8 +267,14 @@ Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's
 - **Lecture thumbnails** (`LectureThumb`): the source's icon tile; in lists it leans in (−6°, 1.06) when its row is hovered.
 - **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins. On hover the plane bobs and the road rolls.
 
+### Learn subjects
+Each subject is a big tilted sticker card (alternately ±1.5°) in its subject blue: the subject art on top, a topics chip, the name in the display face, a Sunshine mastery ring and a white round arrow. On hover the card straightens and lifts.
+
+### Lecture page
+The lecture opens on a blue cover card: the title in white extrabold, chips (folder in Sunshine), and Wave peeking from the corner reading. Tabs are a pill track with a blue sliding pill and two-tone icons; on phones only the open tab shows its word. The "Turn into" row is soft pill chips.
+
 ### Flashcards (`FlipCard`)
-A card on top of its deck (two cards peek out underneath). The front is surface with a faint purple dot grid and the question in the display face; the back is a soft purple. Turning the card plays a 260ms turn-in from the edge (a fade under reduced motion). Only the side showing is rendered.
+A card on top of a fanned deck (a Sunshine card and a blue card peek out, tilted). The front is white with the question in the display face; the back is Signature Blue with white text. Turning the card plays a 260ms turn-in from the edge (a fade under reduced motion). Only the side showing is rendered.
 
 ### Players
 The podcast player sits on the purple field: the two hosts' initials, the chapter in the display face, a small sunshine equaliser while it plays, a white play disc and white controls. The line being read is lit purple in the transcript.
@@ -283,13 +293,14 @@ A blue drop with a curled tail, two white eyes and a yellow sparkle: the same ch
 - onboarding (waving).
 
 ### Quiz answer
-- **Default:** a 2px line border and a letter badge.
-- **Selected:** a blue border and a filled blue badge.
+Wave asks the question: the prompt sits in a speech bubble beside a live Wave who thinks, then reacts (starry when right, wink when partly right, determined when wrong). Answers are chunky tiles with a bottom lip.
+- **Default:** a 2px line border, a round letter badge and a lip.
+- **Selected:** a solid blue tile with white text.
 - **Correct:** mint, with a check that draws in.
 - **Wrong pick:** coral, with an X and a short shake.
 - **Missed correct:** a dashed mint outline.
 
-The feedback panel slides up, with Wave and kind copy.
+The feedback panel slides up on a soft tint with kind copy; Wave reacts in the question above.
 
 ## Motion
 

@@ -136,6 +136,9 @@ export { SkipForward as SkipForward } from '@phosphor-icons/react/dist/csr/SkipF
 export { SlidersHorizontal as SlidersHorizontal } from '@phosphor-icons/react/dist/csr/SlidersHorizontal';
 export { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
 export { Square as Square } from '@phosphor-icons/react/dist/csr/Square';
+export { Sun as Sun } from '@phosphor-icons/react/dist/csr/Sun';
+export { Moon as Moon } from '@phosphor-icons/react/dist/csr/Moon';
+export { DiceFive as Dice } from '@phosphor-icons/react/dist/csr/DiceFive';
 export { Star as Star } from '@phosphor-icons/react/dist/csr/Star';
 export { Star as StarOff } from '@phosphor-icons/react/dist/csr/Star';
 export { Target as Target } from '@phosphor-icons/react/dist/csr/Target';

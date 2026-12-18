@@ -499,11 +499,31 @@
    like the illustrated set in public/brand/icons. */
 svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
 
-/* The dock's "+": Wave peeks over the top, and the key lifts under a fine pointer. */
+/* The dock (AppShell): equal cells so Wave can ride to the open one; the open sweet pops up and tilts. */
+nav[aria-label="Main"] { --cell: min(4.25rem, calc((100vw - 7.25rem) / 5)); }
+.dock-rider { transition: translate 420ms var(--ease-spring); }
+.dock-sweet { transition: transform 260ms var(--ease-spring), box-shadow 200ms ease; box-shadow: 0 3px 0 rgb(11 37 89 / 0.18); }
+.dock-sweet-on { transform: translateY(-6px) rotate(-8deg) scale(1.08); box-shadow: 0 8px 14px -6px rgb(11 37 89 / 0.45); }
+.group:active .dock-sweet { transform: scale(0.9); transition-duration: 100ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .dock-sweet:not(.dock-sweet-on) { transform: translateY(-3px) rotate(4deg); }
+}
+@keyframes dock-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) rotate(-8deg); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) { .dock-hop { display: block; animation: dock-hop 460ms var(--ease-out); } }
+@media (prefers-reduced-motion: reduce) { .dock-rider, .dock-sweet { transition: none; } .dock-sweet-on { transform: translateY(-6px); } }
+.theme-knob { transition: translate 320ms var(--ease-spring); }
+
+/* The dock's "+": the key lifts under a fine pointer. */
 .dock-plus { transition: transform 160ms var(--ease-out), background-color 200ms ease; }
 .dock-plus:active { transform: scale(0.94); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .dock-plus:hover { transform: translateY(-2px); }
+}
+
+/* Learn's subject stickers straighten and lift when pointed at. */
+.subject-card { transition: rotate 300ms var(--ease-spring), translate 300ms var(--ease-spring), scale 150ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .subject-card:hover { rotate: 0deg; translate: 0 -4px; }
 }
 
 /* Illustrated tool icons bounce a touch when their card is pressed or hovered. */

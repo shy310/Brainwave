@@ -16,6 +16,7 @@ import { SubjectArt } from './SubjectArt';
 
 const BAND_KEY = 'bw.learnBand';
 
+
 export default function LearnPage() {
   const { t, locale } = useI18n();
   const { profile } = useAuth();
@@ -71,39 +72,37 @@ export default function LearnPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {coursesForBand(band).map((course) => {
-            const meta = SUBJECT_META[course.subject];
+        {/* Each subject is a sticker in its own blue field with its scene popping out of the top; they sit a little
+            tilted, like cards on a table, and straighten up when you point at one. */}
+        <div className="grid gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+          {coursesForBand(band).map((course, i) => {
             const topics = courseTopics(course);
             const done = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;
+            const share = topics.length ? done / topics.length : 0;
             return (
-              <Link key={course.id} to={`/learn/course/${course.id}`} className="group rounded-[var(--radius-card)]">
-                <Card className="flex h-full flex-col overflow-hidden transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)]">
-                  {/* The subject's own field and scene; it comes alive on hover. */}
-                  <div className={cn('relative h-32 px-4 pt-3', meta.field)}>
-                    <SubjectArt subject={course.subject} className="mx-auto h-full w-full max-w-[240px]" />
+              <Link key={course.id} to={`/learn/course/${course.id}`}
+                className={cn('subject-card group relative flex min-h-[17rem] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white shadow-[var(--shadow-lift)] active:scale-[0.97]',
+                  SUBJECT_META[course.subject].field, i % 2 ? 'sm:rotate-[1.5deg]' : 'sm:-rotate-[1.5deg]')}>
+                <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 size-44 rounded-full bg-white/12" />
+                <SubjectArt subject={course.subject} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
+                <div className="relative flex flex-col gap-2">
+                  <div className="flex items-end justify-between gap-3">
+                    <h3 className="font-display text-3xl font-extrabold leading-none">{t.subjects[course.subject]}</h3>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-950 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true">
+                      <ArrowRight className="size-5 rtl:rotate-180" weight="bold" />
+                    </span>
                   </div>
-                  <div className="flex flex-1 flex-col gap-3 p-5 pt-0">
-                    <div className="flex items-end gap-3">
-                      {/* The subject's keycap sits on the edge of its scene, like a cartridge label. */}
-                      <IconTile icon={meta.icon} tint={meta.tint} size="lg" className="-mt-7 ring-4 ring-surface" />
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-xl font-bold">{t.subjects[course.subject]}</h3>
-                        <p className="text-sm text-muted">{t.learn.topics(topics.length)}</p>
-                      </div>
-                      <ArrowRight className="size-5 text-muted transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden="true" />
-                    </div>
-                    <ul className="flex-1 space-y-1 text-sm text-muted">
-                      {course.units.map((u) => <li key={u.id} className="truncate">{u.title[locale]}</li>)}
-                    </ul>
-                    <div>
-                      <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                        <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${(done / topics.length) * 100}%` }} />
-                      </div>
-                      <p className="mt-1.5 text-xs text-muted">{t.learn.mastered(done, topics.length)}</p>
-                    </div>
-                  </div>
-                </Card>
+                  <span className="-order-1 self-start inline-flex h-7 items-center rounded-full bg-black/15 px-3 text-xs font-bold">{t.learn.topics(topics.length)}</span>
+                  <p className="flex items-center gap-2 text-sm font-semibold text-white/90">
+                    {/* How much is mastered, as a little ring. */}
+                    <svg viewBox="0 0 36 36" className="size-6 -rotate-90" aria-hidden="true">
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="5" />
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="#febf46" strokeWidth="5" strokeLinecap="round"
+                        strokeDasharray={`${Math.max(0.001, share) * 88} 88`} />
+                    </svg>
+                    {t.learn.mastered(done, topics.length)}
+                  </p>
+                </div>
               </Link>
             );
           })}

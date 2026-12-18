@@ -84,7 +84,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
 
   return (
     // The day's plan as one bold card: the steps as a checklist, how far along you are, and Start.
-    <section aria-labelledby="path-title" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7">
+    <section aria-labelledby="path-title" className="relative overflow-hidden rounded-[2rem] bg-brand-900 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7 dark:bg-brand-800">
       {showWave && (
         // A soft light halo behind Wave so the blue drop stands off the blue card.
         <span aria-hidden="true" className="pointer-events-none absolute -end-4 -top-4 size-28 rounded-full bg-white/20 sm:end-4 sm:top-1/2 sm:size-52 sm:-translate-y-1/2 lg:size-60" />
@@ -95,7 +95,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
       )}
       <div className={cn('relative space-y-4', showWave && 'sm:pe-52 lg:pe-60')}>
         <div className={cn(showWave && 'pe-20 sm:pe-0')}>
-          <h2 id="path-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">{t.home.plan}</h2>
+          <h2 id="path-title" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{t.home.plan}</h2>
           <p className="mt-1 font-medium text-white/80">{firstLeft < 0 ? td.caughtUp : t.home.doneOf(doneCount, path.length)}</p>
         </div>
         <ol className="stagger -mx-2 space-y-0.5">
