@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
-import { Logo, LogoMark } from '@/ui/Logo';
+import { LogoMark } from '@/ui/Logo';
 import { LiveWave } from '@/ui/LiveWave';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
@@ -48,8 +48,9 @@ export const AppShell = () => {
       </a>
       <header className="sticky top-0 z-30 bg-bg/75 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6">
-          <Link to="/" aria-label={t.nav.home}>
-            <span className="max-[379px]:hidden" aria-hidden="true"><Logo /></span><LogoMark className="size-9 min-[380px]:hidden" />
+          <Link to="/" aria-label={t.nav.home} className="flex items-center gap-2" dir="ltr">
+            <LogoMark className="size-9" />
+            <span aria-hidden="true" className="font-display text-xl font-extrabold tracking-tight text-brand-950 max-sm:hidden dark:text-white">BrainWave</span>
           </Link>
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
             <span className="max-[379px]:hidden"><StreakSticker /></span>
