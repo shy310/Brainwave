@@ -77,3 +77,13 @@ export const router = createBrowserRouter([{
     }],
   },
 ]}]);
+
+// The five tabs are a tap away on every screen: fetch their code once the app is idle, so switching tabs never waits on the network.
+const warm = () => {
+  for (const load of [() => import('@/features/home/HomePage'), () => import('@/features/learn/LearnPage'), () => import('@/features/lectures/LecturesPage'),
+    () => import('@/features/videos/VideosPage'), () => import('@/features/podcasts/PodcastsPage')]) load().catch(() => {});
+};
+if (typeof window !== 'undefined') {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 2500);
+}

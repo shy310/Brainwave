@@ -200,7 +200,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
         <div className="absolute bottom-3 end-3 flex flex-col gap-1.5">
           {[{ icon: Plus, label: tm.zoomIn, act: () => zoom(1.25) }, { icon: Minus, label: tm.zoomOut, act: () => zoom(0.8) }, { icon: Maximize, label: tm.reset, act: () => setView({ scale: 1, x: 0, y: 0 }) }].map((b) => (
             <button key={b.label} type="button" onClick={b.act} aria-label={b.label} title={b.label}
-              className="flex size-10 items-center justify-center rounded-full border border-line bg-surface/95 shadow-sm backdrop-blur hover:bg-surface-2">
+              className="flex size-10 items-center justify-center rounded-full border border-line bg-surface/95 shadow-sm hover:bg-surface-2">
               <b.icon className="size-4" aria-hidden="true" />
             </button>
           ))}

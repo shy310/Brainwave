@@ -60,8 +60,8 @@ export default function LearnPage() {
 
       <section aria-labelledby="subjects" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="subjects" className="text-lg font-semibold">{t.bands[band]}</h2>
-          <div role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
+          <h2 id="subjects" className="shrink-0 text-lg font-semibold">{t.bands[band]}</h2>
+          <div role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
             {BANDS.map((b) => (
               <button key={b} type="button" role="radio" aria-checked={band === b} onClick={() => setBand(b)}
                 className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200',
@@ -74,7 +74,7 @@ export default function LearnPage() {
 
         {/* Each subject is a sticker in its own blue field with its scene popping out of the top; they sit a little
             tilted, like cards on a table, and straighten up when you point at one. */}
-        <div className="grid gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 pt-2 sm:grid-cols-2 2xl:grid-cols-3">
           {coursesForBand(band).map((course, i) => {
             const topics = courseTopics(course);
             const done = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;

@@ -74,7 +74,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
-            <LiveWave expression={face} follow interactive size={132} className="mascot-live relative z-10 drop-shadow-[0_14px_16px_rgb(11_37_89/0.3)] sm:size-56" />
+            <LiveWave expression={face} follow interactive size={132} className="mascot-live relative z-10 sm:size-56" />
             {/* The spot Wave stands on. */}
             <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
           </div>

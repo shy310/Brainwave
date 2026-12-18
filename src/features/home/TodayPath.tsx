@@ -91,7 +91,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
       )}
       {showWave && (
         <Mascot mood={firstLeft < 0 ? 'celebrating' : 'happy'} follow interactive size="100%"
-          className="absolute -end-2 -top-2 drop-shadow-[0_14px_22px_rgb(11_37_89/0.45)] !size-24 sm:end-6 sm:top-1/2 sm:!size-44 sm:-translate-y-1/2 lg:!size-52" />
+          className="absolute -end-2 -top-2 !size-24 sm:end-6 sm:top-1/2 sm:!size-44 sm:-translate-y-1/2 lg:!size-52" />
       )}
       <div className={cn('relative space-y-4', showWave && 'sm:pe-52 lg:pe-60')}>
         <div className={cn(showWave && 'pe-20 sm:pe-0')}>

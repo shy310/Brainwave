@@ -81,6 +81,26 @@ export const en = {
     '12': 'Grade 12', college: 'College / university',
   },
   languages: { en: 'English', he: 'עברית (Hebrew)', ar: 'العربية (Arabic)', ru: 'Русский (Russian)' },
+  buddy: {
+    title: 'Wave’s corner', poke: 'Poke Wave',
+    say: {
+      home: 'Hey! Pick one small thing and we’ll do it together.',
+      learn: 'Ooh, a new topic? I love new topics.',
+      lectures: 'All your lectures live here. Want to review one?',
+      videos: 'Popcorn time. The learning kind.',
+      podcasts: 'Headphones on. I’ll be quiet. Mostly.',
+      other: 'I’m right here if you need me.',
+    },
+    pokes: ['Hehe, that tickles!', 'Boop!', 'Again! Again!', 'You found my sparkle spot.', 'Okay, okay, back to studying!'],
+    tipTitle: 'Study tip', nextTip: 'Another tip',
+    tips: [
+      'Short sessions beat long ones. Try 25 minutes, then a break.',
+      'Explain it out loud, as if to a friend. The gaps show up fast.',
+      'Test yourself before you reread. Recalling is what makes it stick.',
+      'Mix topics in one session. It feels harder, and it works better.',
+      'Sleep is study time too. Your brain files things away overnight.',
+    ],
+  },
   focus: {
     button: 'Focus', title: 'Focus mode', minutes: (n: number) => `${n} min`,
     body: 'Hide distractions and study for a set time, then take a short break. Focus time counts toward your streak.',
