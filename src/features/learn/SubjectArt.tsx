@@ -31,7 +31,7 @@ const Science = () => (
     <ellipse cx={150} cy={56} rx={42} ry={14} fill="none" stroke={W} strokeOpacity={0.7} strokeWidth={2.5} className="art-spin" />
     <circle cx={150} cy={56} r={8} fill="#febf46" />
     <path d="M60 20 h28 M66 20 v32 l-24 44 a8 8 0 0 0 7 12 h50 a8 8 0 0 0 7 -12 l-24 -44 v-32" fill={W} fillOpacity={0.95} stroke={W} strokeWidth={3} strokeLinejoin="round" />
-    <path d="M48 92 q12 -8 26 0 t26 0 l6 10 a8 8 0 0 1 -7 10 h-50 a8 8 0 0 1 -7 -10z" fill="#0d7f5e" fillOpacity={0.85} />
+    <path d="M48 92 q12 -8 26 0 t26 0 l6 10 a8 8 0 0 1 -7 10 h-50 a8 8 0 0 1 -7 -10z" fill="#0057b0" fillOpacity={0.85} />
     <g fill={W} className="art-bubbles"><circle cx={72} cy={84} r={4} /><circle cx={84} cy={74} r={3} /><circle cx={78} cy={62} r={2.5} /></g>
   </>
 );
@@ -40,7 +40,7 @@ const Geography = () => (
   <>
     <path d="M10 112 l40 -52 l22 26 l26 -42 l44 68z" fill={W} fillOpacity={0.9} />
     <path d="M86 44 l10 -16 l12 18 l-8 -3 l-6 6z" fill="#e6f7f5" />
-    <circle cx={156} cy={52} r={30} fill="#0f766e" fillOpacity={0.6} stroke={W} strokeWidth={3} />
+    <circle cx={156} cy={52} r={30} fill="#006ad6" fillOpacity={0.6} stroke={W} strokeWidth={3} />
     <g className="art-spin-slow" fill="none" stroke={W} strokeOpacity={0.8} strokeWidth={2}>
       <ellipse cx={156} cy={52} rx={13} ry={30} /><path d="M126 52 h60 M131 37 h50 M131 67 h50" />
     </g>
@@ -63,7 +63,7 @@ const History = () => (
 
 const Coding = () => (
   <>
-    <rect x={20} y={18} width={110} height={84} rx={12} fill="#3f1d7a" fillOpacity={0.55} stroke={W} strokeWidth={3} />
+    <rect x={20} y={18} width={110} height={84} rx={12} fill="#003176" fillOpacity={0.55} stroke={W} strokeWidth={3} />
     <g fill={W}><circle cx={34} cy={30} r={3} /><circle cx={44} cy={30} r={3} /><circle cx={54} cy={30} r={3} /></g>
     <path d="M48 56 l-12 12 l12 12 M102 56 l12 12 l-12 12 M82 52 l-12 34" fill="none" stroke="#febf46" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
     <rect className="art-blink" x={88} y={84} width={10} height={4} rx={2} fill={W} />

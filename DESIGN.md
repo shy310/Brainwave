@@ -133,7 +133,8 @@ A saturated blue world on a cool sky ground, with four friendly accents that eac
 ### Tertiary
 - **Mint** (#22c997, deep #0d7f5e): correct answers, mastery progress, key points. Marks on mint use the deep shade for contrast.
 - **Coral** (#ff7468, deep #c43c2a): a wrong pick in a quiz. It is kind, never alarming red. System errors keep rose.
-- **Purple** (#8b5cf6): maths and coding fields, the quiz tag, the mascot's question mark.
+- **Deep Blue** (the `violet` tokens, #003ef0 to #003176): discovery tools (podcasts, review, concept maps), the quiz tag. It replaced purple in December 2026 so every colour in the app comes from the logo. Tailwind's `teal`, `amber`, `orange` and `slate` are also re-pointed to the logo's bright blue, sparkle yellow and navy-tinted greys.
+- **Navy chrome**: the sidebar and the phone tab bar sit on Midnight Ink (#0b2559) with the white-letter wordmark, echoing the logo.
 
 ### Neutral
 - **Navy Ink** (#0b2559): all body text and headings in light mode.

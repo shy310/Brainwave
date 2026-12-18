@@ -8,8 +8,8 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 
 // Three shades per kind, all carrying white (AA). Videos are coral, podcasts purple.
 const FIELDS: Record<MediaKind, string[]> = {
-  video: ['linear-gradient(135deg,#c43c2a,#9e2f21)', 'linear-gradient(135deg,#b4371f,#7f2a1c)', 'linear-gradient(150deg,#c43c2a,#6a2cd4)'],
-  podcast: ['linear-gradient(135deg,#7c3aed,#5524a8)', 'linear-gradient(135deg,#6a2cd4,#3f1d7a)', 'linear-gradient(150deg,#7c3aed,#0039b0)'],
+  video: ['linear-gradient(135deg,#006ad6,#003176)', 'linear-gradient(135deg,#0057b0,#0b2559)', 'linear-gradient(150deg,#006ad6,#0034c4)'],
+  podcast: ['linear-gradient(135deg,#003ef0,#002b96)', 'linear-gradient(135deg,#0034c4,#003176)', 'linear-gradient(150deg,#003ef0,#0039b0)'],
 };
 
 /**

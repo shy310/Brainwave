@@ -31,17 +31,68 @@
   --color-accent-500: #f9aa1e;
   --color-accent-600: #8a5800;
 
-  /* Creative Purple: discovery and AI moments (replaces Tailwind's violet). */
-  --color-violet-50: #f4f0ff;
-  --color-violet-100: #ebe3ff;
-  --color-violet-200: #d6c6ff;
-  --color-violet-300: #b99bfd;
-  --color-violet-400: #a07cf9;
-  --color-violet-500: #8b5cf6;
-  --color-violet-600: #7c3aed;
-  --color-violet-700: #6a2cd4;
-  --color-violet-800: #5524a8;
-  --color-violet-900: #3f1d7a;
+  /* Deep Blue (was Creative Purple): the drop's shade running into the wordmark navy.
+     Discovery and AI moments keep their own family, now inside the logo's colours. */
+  --color-violet-50: #eaf0ff;
+  --color-violet-100: #d6e2ff;
+  --color-violet-200: #adc4ff;
+  --color-violet-300: #7c9dff;
+  --color-violet-400: #4a74ff;
+  --color-violet-500: #1f52f5;
+  --color-violet-600: #003ef0;
+  --color-violet-700: #0034c4;
+  --color-violet-800: #002b96;
+  --color-violet-900: #003176;
+
+  /* Drop Blue family (replaces Tailwind's teal): the logo's bright blue, a touch lighter. */
+  --color-teal-50: #e8f4ff;
+  --color-teal-100: #cfe7ff;
+  --color-teal-200: #a3d1ff;
+  --color-teal-300: #6bb5ff;
+  --color-teal-400: #2f97ff;
+  --color-teal-500: #007efd;
+  --color-teal-600: #006ad6;
+  --color-teal-700: #0057b0;
+  --color-teal-800: #00478f;
+  --color-teal-900: #003a75;
+
+  /* Sparkle Yellow family (replaces Tailwind's amber and orange): the logo's sparkle.
+     Fills (100-500) carry navy ink; 700+ is text on white. */
+  --color-amber-50: #fff8e6;
+  --color-amber-100: #fff0cc;
+  --color-amber-200: #ffe2a3;
+  --color-amber-300: #ffd06b;
+  --color-amber-400: #febf46;
+  --color-amber-500: #f9aa1e;
+  --color-amber-600: #d98a00;
+  --color-amber-700: #8a5800;
+  --color-amber-800: #6e4600;
+  --color-amber-900: #573700;
+  --color-amber-950: #3a2400;
+  --color-orange-50: #fff8e6;
+  --color-orange-100: #fff0cc;
+  --color-orange-200: #ffe2a3;
+  --color-orange-300: #ffd06b;
+  --color-orange-400: #febf46;
+  --color-orange-500: #f9aa1e;
+  --color-orange-600: #d98a00;
+  --color-orange-700: #8a5800;
+  --color-orange-800: #6e4600;
+  --color-orange-900: #573700;
+  --color-orange-950: #3a2400;
+
+  /* Navy-tinted greys (replace Tailwind's slate), so even neutrals lean toward the wordmark navy. */
+  --color-slate-50: #f5f8fd;
+  --color-slate-100: #eaf0f8;
+  --color-slate-200: #d6e1f2;
+  --color-slate-300: #b3c3dd;
+  --color-slate-400: #8496b8;
+  --color-slate-500: #5d6f93;
+  --color-slate-600: #4b5d80;
+  --color-slate-700: #34456a;
+  --color-slate-800: #1f2f52;
+  --color-slate-900: #13213f;
+  --color-slate-950: #0a1530;
 
   /* Mint, a little fresher: success, mastery and progress (replaces Tailwind's emerald). */
   --color-emerald-50: #e8faf3;
@@ -93,14 +144,14 @@
 
 /* Semantic surface colours that flip with the theme. */
 :root {
-  --bg: #f4f8fe;
+  --bg: #edf4ff;
   --surface: #ffffff;
-  --surface-2: #e9f0fa;
-  --line: #d6e1f2;
+  --surface-2: #e2ecfb;
+  --line: #cddcf3;
   --fg: #0b2559;
   --muted: #4b5d80;
   /* The study-page ground: a faint dot grid behind the app (never behind reading surfaces). */
-  --grid-dot: rgb(0 100 230 / 0.09);
+  --grid-dot: rgb(0 100 230 / 0.12);
   --scroll-thumb: #c3d3ea;
   --scroll-thumb-hover: #80b8ff;
 }
