@@ -45,7 +45,7 @@ const books = (ctx: CanvasRenderingContext2D, x: number, y0: number, y1: number,
 
 export const drawGlide = (ctx: CanvasRenderingContext2D, s: Glide, look: Look) => {
   const sky = ctx.createLinearGradient(0, 0, 0, GH);
-  sky.addColorStop(0, look.dark ? '#0b1430' : '#b7d6ff');
+  sky.addColorStop(0, look.dark ? '#15295a' : '#b7d6ff');
   sky.addColorStop(1, look.dark ? '#1b2a55' : '#eef3fe');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, GW, GH);

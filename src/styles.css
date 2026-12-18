@@ -156,15 +156,16 @@
   --scroll-thumb-hover: #80b8ff;
 }
 .dark {
-  --bg: #071434;
-  --surface: #0c1c44;
-  --surface-2: #132755;
-  --line: #213a6e;
+  /* Lighter night (Dec 2026): a mid navy from the logo instead of near-black, so dark mode stays blue. */
+  --bg: #15295a;
+  --surface: #1d3570;
+  --surface-2: #284282;
+  --line: #36518f;
   --fg: #eaf2ff;
-  --muted: #a3b5d9;
-  --grid-dot: rgb(128 184 255 / 0.08);
-  --scroll-thumb: #2a3f6b;
-  --scroll-thumb-hover: #3d5f9e;
+  --muted: #b3c4e6;
+  --grid-dot: rgb(128 184 255 / 0.1);
+  --scroll-thumb: #3a5694;
+  --scroll-thumb-hover: #5577bd;
   color-scheme: dark;
 }
 
