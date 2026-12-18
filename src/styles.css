@@ -345,10 +345,6 @@
   }
 }
 
-/* Less transparency: frosted bars become solid. */
-@media (prefers-reduced-transparency: reduce) {
-  [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: var(--surface) !important; }
-}
 
 /* More contrast: clearer edges and secondary text. */
 @media (prefers-contrast: more) {
@@ -439,13 +435,12 @@
 /* ── Wave, the mascot (src/ui/Mascot.tsx) ───────────────────────────────────
    Wave is drawn art (public/brand/mascot), so motion moves the whole drop:
    an idle bob, a hop for excited/celebrating, a sway for waving. */
-@keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes mascot-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, 0.92); } 45% { transform: translateY(-10%) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.04, 0.96); } }
 @keyframes mascot-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
 /* Wave first settles in (a little rise from 96%, never from nothing), then does the mood's gesture. */
 @keyframes mascot-in { from { opacity: 0; transform: translateY(6%) scale(0.96); } }
 .mascot { transform-origin: 50% 100%; }
-.mascot-live { animation: mascot-in 320ms var(--ease-out) backwards, mascot-bob 2.4s ease-in-out 320ms 2; }
+.mascot-live { animation: mascot-in 320ms var(--ease-out) backwards; }
 .mascot-live.mascot-excited, .mascot-live.mascot-celebrating { animation: mascot-in 320ms var(--ease-out) backwards, mascot-hop 0.9s var(--ease-spring) 320ms 3; }
 .mascot-live.mascot-waving { animation: mascot-in 320ms var(--ease-out) backwards, mascot-sway 1.6s ease-in-out 320ms 3; }
 @media (prefers-reduced-motion: reduce) {
@@ -459,30 +454,54 @@
 }
 @media (prefers-reduced-motion: reduce) { .group:hover .tool-icon { transform: none; } }
 
-/* ── Live Wave (src/ui/LiveWave.tsx): the eyes change, blink and look around ──
-   Every part moves inside its own box (transform-box: fill-box). */
+/* ── Live Wave (src/ui/LiveWave.tsx): Wave breathes, blinks, glances and reacts ──
+   Layers: .live-wave (the caller's box) > .wave-pose (the face's body language) > .wave-act
+   (one-off moves from JS: hop, wiggle, lean) > svg.wave-breathe (idle breathing). Body moves are
+   transforms on HTML boxes, so the compositor runs them; blinks are CSS, glances and idle moves come
+   from one shared JS ticker. All of it holds still while Wave is off screen ([data-off]) or the tab is hidden.
+   Every part inside the drawing moves in its own box (transform-box: fill-box). */
 .live-wave :is(.wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
-.wave-follow { transition: translate 220ms var(--ease-out); }
+.wave-pose, .wave-act, .wave-breathe { transform-origin: 50% 92%; }
+.wave-follow { transition: translate 260ms var(--ease-out); }
 .wave-look-down { translate: 0 22px; }
 .wave-look-up { translate: 0 -18px; }
 .wave-look-side { translate: 20px 0; }
+.wave-particle { position: absolute; left: 50%; top: 40%; pointer-events: none; overflow: visible; }
 @media (prefers-reduced-motion: no-preference) {
-  /* A new face pops in from a squint. */
+  .wave-act { transition: rotate 500ms var(--ease-out); }
+  /* Each face has its own body language; the body springs from one to the next. */
+  .wave-pose { transition: transform 480ms var(--ease-spring); }
+  [data-face='sad'] > .wave-pose { transform: translateY(3%) scale(1.05, 0.92); }
+  [data-face='surprised'] > .wave-pose { transform: translateY(-4%) scale(0.95, 1.07); }
+  [data-face='thinking'] > .wave-pose { transform: rotate(-7deg); }
+  [data-face='confused'] > .wave-pose { transform: rotate(8deg); }
+  [data-face='determined'] > .wave-pose { transform: translateY(-2%) scale(1.03); }
+  /* Breathing: a slow squash and stretch from the bottom. Happy faces bounce instead. */
+  @keyframes wave-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.965); } }
+  @keyframes wave-bounce {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    12% { transform: translateY(0) scale(1.05, 0.94); }
+    40% { transform: translateY(-6%) scale(0.97, 1.04); }
+    70% { transform: translateY(0) scale(1.03, 0.97); }
+  }
+  .live-wave-on .wave-breathe { animation: wave-breathe 3.4s ease-in-out var(--breathe-delay, 0s) infinite; }
+  /* Blinks on an uneven beat: one, a quick double, one. Each Wave runs it at its own speed (8.5-12.5 s). */
+  @keyframes wave-blink {
+    0%, 1.8%, 41%, 42.8%, 44.8%, 46.6%, 74%, 75.8%, 100% { transform: scale(1, 1); }
+    0.9%, 41.9%, 45.7%, 74.9% { transform: scale(1.06, 0.08); }
+  }
+  .live-wave-on .wave-eyes[data-blink] { animation: wave-pop 220ms var(--ease-out), wave-blink var(--blink, 10s) linear var(--blink-delay, 0s) infinite; }
+  .live-wave-on:is([data-face='happy'], [data-face='laughing'], [data-face='starry'], [data-face='love']) .wave-breathe { animation: wave-bounce 1.6s ease-in-out infinite; }
+  .live-wave-on[data-face='sleepy'] .wave-breathe { animation-duration: 5s; }
+  /* A new face pops in from a squint, like a blink. */
   @keyframes wave-pop { from { transform: scale(1.1, 0.15); } }
   .live-wave .wave-eyes { animation: wave-pop 220ms var(--ease-out); }
-  /* A blink every few seconds: 120 ms shut, never in step with another Wave. */
-  @keyframes wave-blink { 0%, 93%, 100% { transform: scale(1, 1); } 95.5% { transform: scale(1.05, 0.08); } }
-  .live-wave-on .wave-blink { animation: wave-pop 220ms var(--ease-out), wave-blink 4.6s linear 1.2s infinite; }
-  .live-wave-on .wave-blink:nth-of-type(1) { animation-delay: 0s, 1.7s; }
-  /* Now and then Wave glances to the side and back. */
-  @keyframes wave-glance { 0%, 70%, 100% { transform: translate(0, 0); } 74%, 82% { transform: translate(-16px, 4px); } 86%, 94% { transform: translate(14px, -2px); } }
-  .live-wave-on .wave-look:not([class*='wave-look-']) { animation: wave-glance 9s cubic-bezier(0.77, 0, 0.175, 1) 3s infinite; }
-  @keyframes wave-twinkle { 0%, 80%, 100% { transform: scale(1) rotate(0); } 88% { transform: scale(1.25) rotate(45deg); } }
-  .live-wave-on .wave-sparkle { animation: wave-twinkle 5s var(--ease-out) 2s infinite; }
   @keyframes wave-tear { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
   .live-wave-on .wave-tear { animation: wave-tear 1.8s ease-out infinite; }
   @keyframes wave-zzz { 0% { transform: translate(0, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(18px, -30px); opacity: 0; } }
   .live-wave-on .wave-zzz { animation: wave-zzz 2.6s ease-out infinite; }
+  /* Off screen: everything holds still. */
+  .live-wave[data-off] :is(.wave-breathe, .wave-eyes, .wave-tear, .wave-zzz) { animation-play-state: paused; }
 }
 
 /* The tab you land on: its icon gives one small, quick pop (tapped tens of times a day, so it stays subtle). */
@@ -499,18 +518,18 @@
    like the illustrated set in public/brand/icons. */
 svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
 
-/* The dock (AppShell): equal cells so Wave can ride to the open one; the open sweet pops up and tilts. */
-nav[aria-label="Main"] { --cell: min(4.25rem, calc((100vw - 7.25rem) / 5)); }
-.dock-rider { transition: translate 420ms var(--ease-spring); }
-.dock-sweet { transition: transform 260ms var(--ease-spring), box-shadow 200ms ease; box-shadow: 0 3px 0 rgb(11 37 89 / 0.18); }
-.dock-sweet-on { transform: translateY(-6px) rotate(-8deg) scale(1.08); box-shadow: 0 8px 14px -6px rgb(11 37 89 / 0.45); }
-.group:active .dock-sweet { transform: scale(0.9); transition-duration: 100ms; }
+/* The tab bar (AppShell): equal cells so the pill (and Wave on it) can slide to the open one. */
+nav[aria-label="Main"] { --cell: min(4.5rem, calc((100vw - 6.5rem) / 5)); }
+.tab-pill { transition: translate 420ms var(--ease-spring); }
+.tab-item { transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
+.tab-icon { transition: transform 160ms var(--ease-out); }
+.tab-item:active .tab-icon { transform: scale(0.86); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .group:hover .dock-sweet:not(.dock-sweet-on) { transform: translateY(-3px) rotate(4deg); }
+  .tab-item:not([aria-current]):hover .tab-icon { transform: translateY(-2px) rotate(-6deg); }
 }
-@keyframes dock-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) rotate(-8deg); } 100% { transform: translateY(0); } }
-@media (prefers-reduced-motion: no-preference) { .dock-hop { display: block; animation: dock-hop 460ms var(--ease-out); } }
-@media (prefers-reduced-motion: reduce) { .dock-rider, .dock-sweet { transition: none; } .dock-sweet-on { transform: translateY(-6px); } }
+@keyframes dock-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-12px) rotate(-10deg); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) { .dock-hop { animation: dock-hop 460ms var(--ease-out); } }
+@media (prefers-reduced-motion: reduce) { .tab-pill { transition: none; } }
 .theme-knob { transition: translate 320ms var(--ease-spring); }
 
 /* The dock's "+": the key lifts under a fine pointer. */

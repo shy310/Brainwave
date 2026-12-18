@@ -247,7 +247,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
 
             {phase === 'ready' && (
               <div className="absolute inset-0 flex items-end justify-center bg-slate-950/10 p-3" dir="auto">
-                <div className="w-full space-y-2.5 rounded-3xl bg-surface/95 p-4 text-center shadow-[var(--shadow-lift)] backdrop-blur animate-pop-in">
+                <div className="w-full space-y-2.5 rounded-3xl bg-surface/95 p-4 text-center shadow-[var(--shadow-lift)] animate-pop-in">
                   <p className="font-semibold">{tg[id].body}</p>
                   <p className="text-sm text-muted">{tg[id].controls}</p>
                   {best > 0 && <p className="text-sm text-muted">{tg.best(best)}</p>}

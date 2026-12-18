@@ -346,7 +346,7 @@ export default function LecturePage() {
       <header className="relative overflow-hidden rounded-[var(--radius-field)] bg-brand-600 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7">
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 -end-8 size-36 rounded-full bg-white/15 sm:size-44" />
         <LiveWave expression="neutral" look="down" follow interactive size={72}
-          className="mascot-live absolute bottom-2 end-3 drop-shadow-[0_10px_16px_rgb(11_37_89/0.4)] sm:end-6 sm:size-24" />
+          className="mascot-live absolute bottom-2 end-3 sm:end-6 sm:size-24" />
         {renaming ? (
           <form className="relative flex gap-2 pe-20 sm:pe-28" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
             <Input aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
@@ -384,7 +384,7 @@ export default function LecturePage() {
       {!transcript && lecture.status === 'ready' ? <Alert>{t.lectures.emptyTranscript}</Alert> : (
         <>
           {/* The tabs stay in reach while you read: they stick under the top bar. */}
-          <div className="sticky top-16 z-20 -mx-4 bg-bg/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 print:hidden">
+          <div className="sticky top-16 z-20 -mx-4 bg-bg/95 px-4 py-2 sm:-mx-6 sm:px-6 print:hidden">
             <Segmented fill label={title} value={tab} onChange={setTab}
               options={TABS.map((v) => ({ value: v, label: t.lectures.tabsView[v], icon: TAB_ICON[v] }))} />
           </div>

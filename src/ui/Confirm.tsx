@@ -61,7 +61,7 @@ export const ConfirmHost = () => {
     <dialog ref={ref} role="alertdialog" aria-labelledby={id} aria-modal="true"
       onCancel={(e) => { e.preventDefault(); settle(false); }}
       onClick={(e) => { if (e.target === e.currentTarget) settle(false); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)] backdrop:bg-slate-950/45 backdrop:backdrop-blur-[2px] open:animate-pop-in">
+      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)] backdrop:bg-slate-950/45 open:animate-pop-in">
       {p && (
         <div className="space-y-5 p-6 text-center">
           <span className={cn('mx-auto flex size-12 items-center justify-center rounded-2xl',

@@ -76,7 +76,7 @@ export const FocusBar = () => {
   if (message && announced.current !== message) announced.current = message;
 
   return (
-    <div className="sticky top-16 z-30 border-b border-line bg-surface/95 backdrop-blur-xl" role="region" aria-label={tf.title}>
+    <div className="sticky top-16 z-30 border-b border-line bg-surface/95" role="region" aria-label={tf.title}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
         {running ? (
           <>

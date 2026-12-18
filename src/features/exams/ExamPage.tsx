@@ -201,7 +201,7 @@ const MockTimer = ({ minutes }: { minutes: number }) => {
   const total = minutes * 60;
   const low = left <= total * 0.2;
   return (
-    <div role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-16 z-10 space-y-1.5 rounded-xl border border-line bg-surface/90 px-3 py-2 backdrop-blur">
+    <div role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-16 z-10 space-y-1.5 rounded-xl border border-line bg-surface px-3 py-2">
       <p className={cn('flex items-center justify-between text-sm font-medium tabular-nums', low ? 'text-amber-700 dark:text-amber-300' : 'text-muted')}>
         <span>{left ? t.exams.predict.timeLeft : t.exams.predict.timeUp}</span>
         <span aria-live={low ? 'polite' : 'off'}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>

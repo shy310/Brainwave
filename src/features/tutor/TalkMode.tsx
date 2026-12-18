@@ -151,7 +151,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
   const status = phase === 'listening' ? (mic.text || tt.listening) : phase === 'thinking' ? tt.thinking : phase === 'speaking' ? tt.speaking : mic.supported ? tt.tap : tt.noMic;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tt.title} className="fixed inset-0 z-[70] flex flex-col bg-bg/95 backdrop-blur-xl animate-pop-in print:hidden">
+    <div role="dialog" aria-modal="true" aria-label={tt.title} className="fixed inset-0 z-[70] flex flex-col bg-bg/95 animate-pop-in print:hidden">
       <div className="flex items-center gap-2 px-4 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{tt.title}</h2>

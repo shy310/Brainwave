@@ -222,13 +222,14 @@ Bubbly on purpose (2027): buttons, chips and tabs are full pills, controls use 1
 - **Style:** 1px line border, surface fill, 14px corners, 44px tall. Hover tints the border blue.
 - **Focus:** blue border plus a 4px blue ring at 15%. The caret is brand blue.
 
-### App shell and navigation (`src/app/AppShell.tsx`, `CreateSheet.tsx`, `nav.tsx`)
-The 2027 shell is the same on every screen size; there is no sidebar.
-- **Top bar:** the logo, your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), the **theme switch**, Focus, language and account. It floats on the ground with a light blur and no border.
-- **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon. Light and dark without opening Settings.
-- **The dock (candy dock):** a floating white pill at the bottom, centred. Each tab is a rounded square "sweet" in its own palette colour (Sunshine, then four blues to navy) with a white icon and a tiny bold label. The open tab's sweet pops up, tilts and grows, and a small Wave rides above it, hopping across when you switch tab (a spring on `translate`; a fade under reduced motion). After a divider, a navy **+** square opens the create sheet. Cells size from the viewport (`--cell`), and labels hide below 380px.
+### App shell and navigation (`src/app/AppShell.tsx`, `WaveBuddy.tsx`, `CreateSheet.tsx`, `nav.tsx`)
+One shell that changes shape with the screen: a bottom tab bar on phones and tablets, a side column on wide screens (`lg`, 1024px+), and Wave's corner on the far side from `xl` (1280px+).
+- **Top bar:** the logo (the app icon plus the wordmark from `sm`), your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), the **theme switch**, Focus, language and account. Solid ground colour (95%), no blur: blurred bars repaint on every scroll frame and made phones lag.
+- **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon.
+- **Tab bar** (`nav aria-label="Main"`): a floating white capsule (navy in dark) with the five places, each an icon over a tiny bold label. One Signature Blue **pill** slides to the open place on a spring (`translate`, 420ms) and the icon turns filled and white; a small live Wave rides on the pill and hops when you switch. The navy **+** sits apart as its own circle and opens the create sheet. Cells size from the viewport (`--cell`); labels hide below 380px. On `lg` the same element becomes a column at the start: rows of icon and label, the pill sliding vertically, Wave at the row's end, and **+ New** as a full-width button under it. Pages with their own bottom dock (a lecture) hide it on phones only.
+- **Wave's corner** (`WaveBuddy`, `xl` only, hidden while focusing and on pages with their own dock): a big live Wave that says something about where you are (a line per tab), changes face per place, answers pokes with a different line and a burst of sparks, plus a navy **Study tip** card with **Another tip**. Decoration; nothing in it is needed to use the app.
 - **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
-- The page column is max 64rem (`max-w-5xl`), centred.
+- The page column is max 64rem (`max-w-5xl`), centred in the space left between the side column and Wave's corner.
 
 ### Keycaps (`KeyTile`, `.key-tile`)
 The 2.0 signature object. A chunky tile of colour: a two-stop gradient (the tool's or subject's `tile`), a glossy top, a darker lip along the bottom and a soft cast shadow. Inside a pressed `.group` it sinks 2px onto its lip. `IconTile` renders the same look, so every tile in the app is a keycap.
@@ -286,14 +287,17 @@ The podcast player sits on the purple field: the two hosts' initials, the chapte
 One bold shape, like the top-chart icons (Snapchat, Mimo, Duolingo): the whole tile is Wave's face. Blue body with a soft gradient, two big white pill eyes in the middle, the tail curling in at the top-right corner with the Sunshine spark. Made with Higgsfield from Wave's own art. `public/brand/app-icon.png` is the 1024px master; every size is rendered from it. Android's adaptive and the web's maskable icons shrink the art (70% and 86%) over a blurred copy of itself, so the tail and spark survive the mask. The same icon is the header logo (`LogoMark`), with BrainWave in the display face beside it from 640px up; phones show the icon alone.
 
 ### Wave (signature)
-A blue drop with a curled tail, two white eyes and a yellow sparkle: the same character as the logo, drawn as flat vector poses in `public/brand/mascot/` (front, neutral, happy, wink, flat, surprised, sleepy, squish, waving, bouncing, peeking, side, side2, back). Each of the ten moods maps to a pose in `src/ui/Mascot.tsx`: happy, excited and celebrating (bouncing), curious (peeking), thinking (flat), encouraging (wink), confused (surprised), reading (neutral), sleeping (squish), waving. Idle motion (a bob, a hop, a sway) runs only with `prefers-reduced-motion: no-preference`. It is `aria-hidden` unless it carries a label. Where it appears:
-- the landing (waving);
-- Home (happy, or sleeping after midnight);
-- the lesson start (reading) and lesson writing (thinking);
-- quiz feedback (excited or encouraging) and results (celebrating or encouraging);
-- empty states (curious);
-- 404 and errors (confused);
-- onboarding (waving).
+A blue drop with a curled tail, two white eyes (no pupils, no mouth) and a yellow sparkle: the same character as the logo. Live Wave (`src/ui/LiveWave.tsx`) is vector art that is **alive** everywhere it appears:
+- **Art style:** flat, exactly as the expression sheet in `public/brand/mascot/`: two blues (Drop Blue body, Drop Shade crescent and tail), white eyes, the Sunshine sparkle. No gradients, gloss or shadows on Wave. Neutral, happy, wink, thinking (a dash and a pill), surprised (rings) and sleepy (melted into a flat puddle) use the sheet's own shapes (`src/ui/waveFaces.ts`, generated from the pose SVGs). The body is the sheet's front pose (`front.svg`, in `src/ui/waveBody.ts`): one smooth round bottom with a single dark crescent, no notches or extra lobes.
+- **Breathing:** a slow squash and stretch from the bottom (3.4s); happy faces (happy, laughing, starry, love) bounce instead; sleepy breathes slower.
+- **Blinks** on an uneven CSS beat (one, a quick double, one), each Wave at its own speed so no two blink together.
+- **Glances and idle moves** from one shared 2.5s ticker: the eyes look around; bigger Waves (56px+ or interactive) now and then hop, wiggle, stretch or peek at the sparkle.
+- **Body language per face:** sad slumps, surprised stretches up, thinking tilts back, confused tilts the other way, determined stands tall (a spring between them).
+- **Mouse:** `follow` Waves track the pointer with their eyes and lean toward it; interactive Waves perk up on hover.
+- **Tap:** a hop, a new happy face for 1.5s and a burst of sparks (hearts for love); four quick taps and Wave gets the giggles.
+- **Faces not on the sheet**, drawn in the same line weight: love hearts, starry sparkles, sad (soft tilted pills and a tear), determined (shorter steady pills), confused (one big pill, one small raised), laughing (> <). No eyebrows, no question marks.
+- Everything stops while Wave is off screen (IntersectionObserver) or the tab is hidden, and under reduced motion Wave holds still.
+Full-body gestures (waving, side, back...) are the drawn poses in `public/brand/mascot/`, used through `src/ui/Mascot.tsx`, which maps moods to faces. It is `aria-hidden` unless it carries a label.
 
 ### Quiz answer
 Wave asks the question: the prompt sits in a speech bubble beside a live Wave who thinks, then reacts (starry when right, wink when partly right, determined when wrong). Answers are chunky tiles with a bottom lip.
@@ -313,8 +317,9 @@ Tokens live in `src/styles.css`: `--dur-press` 140ms, `--dur-hover` 200ms, `--du
 |---|---|---|
 | Press a tactile button | sinks 2px onto its lip, one brainwave pulse ring | every tap, 140ms |
 | Hover a card / row | lifts 2px, its tile leans in | fine pointers only, 200–240ms |
-| Move between pages | content rises 8px and fades in | every navigation, 400ms, no spring |
-| Sidebar | a clipped highlight slides to the open page | every navigation, 300ms clip-path |
+| Move between pages | content rises 6px and fades in; the five tabs' code is fetched while idle so a tab never waits | every navigation, 260ms, no spring |
+| Tab bar | the blue pill slides to the open place, Wave hops on it | every navigation, 420ms spring |
+| Wave | breathes, blinks, glances, idles; reacts to hover and tap | always, paused off screen |
 | Open a tool | its keycap settles in, the spark twinkles twice | first visit per session only |
 | Open Home or a course | the "now" step rings twice (scale + fade) | each visit, 2 rings |
 | Press a keycap or path step | sinks 2–3px onto its lip | every tap, 140ms |
@@ -324,7 +329,7 @@ Tokens live in `src/styles.css`: `--dur-press` 140ms, `--dur-hover` 200ms, `--du
 | Finish a quiz | Wave celebrates, one confetti burst | rare |
 | Podcast playing | sunshine equaliser | while playing; still under reduced motion |
 
-Everything is transform, opacity or clip-path. Under `prefers-reduced-motion` movement stops and only fades remain.
+Everything is transform, opacity or clip-path, and no fixed or sticky bar uses `backdrop-filter`. Under `prefers-reduced-motion` movement stops and only fades remain.
 
 ## Do's and Don'ts
 

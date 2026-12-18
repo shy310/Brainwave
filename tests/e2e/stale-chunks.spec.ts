@@ -2,10 +2,11 @@ import { test, expect, onboard } from './fixtures';
 import { en } from '../../src/i18n/en';
 
 test('a page whose code is gone after an update reloads once, then shows a friendly screen (not a crash)', async ({ page }) => {
-  await onboard(page);
   let blocked = 0;
   // Pretend the app was redeployed: the Podcasts page's old code file no longer exists.
+  // Blocked from the start, so the idle tab prefetch can't have loaded it either.
   await page.route(/\/assets\/PodcastsPage-[\w-]+\.js$/, (route) => { blocked++; return route.fulfill({ status: 404, body: 'gone' }); });
+  await onboard(page);
   const loads: string[] = [];
   page.on('load', () => loads.push(page.url()));
   await page.getByRole('link', { name: en.nav.podcasts, exact: true }).first().click();
