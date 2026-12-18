@@ -466,20 +466,12 @@
 .wave-look-down { translate: 0 22px; }
 .wave-look-up { translate: 0 -18px; }
 .wave-look-side { translate: 20px 0; }
-/* Depth: the eyes' darker copy, and a soft contact shadow under bigger Waves that stays on the ground. */
-.wave-eyes-shade [fill="#fff"] { fill: #0030c0; }
-.wave-eyes-shade [stroke="#fff"] { stroke: #0030c0; }
-.wave-eyes-shade { opacity: 0.45; }
-.wave-eyes-shade .wave-tear { display: none; }
-.wave-shadow { position: absolute; left: 22%; right: 22%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(11 37 89 / 0.28), rgb(11 37 89 / 0)); }
-.dark .wave-shadow { background: radial-gradient(closest-side, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0)); }
 .wave-particle { position: absolute; left: 50%; top: 40%; pointer-events: none; overflow: visible; }
 @media (prefers-reduced-motion: no-preference) {
   .wave-act { transition: rotate 500ms var(--ease-out); }
   /* Each face has its own body language; the body springs from one to the next. */
   .wave-pose { transition: transform 480ms var(--ease-spring); }
   [data-face='sad'] > .wave-pose { transform: translateY(3%) scale(1.05, 0.92); }
-  [data-face='sleepy'] > .wave-pose { transform: rotate(-5deg) scale(1.03, 0.95); }
   [data-face='surprised'] > .wave-pose { transform: translateY(-4%) scale(0.95, 1.07); }
   [data-face='thinking'] > .wave-pose { transform: rotate(-7deg); }
   [data-face='confused'] > .wave-pose { transform: rotate(8deg); }

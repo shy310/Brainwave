@@ -288,14 +288,14 @@ One bold shape, like the top-chart icons (Snapchat, Mimo, Duolingo): the whole t
 
 ### Wave (signature)
 A blue drop with a curled tail, two white eyes (no pupils, no mouth) and a yellow sparkle: the same character as the logo. Live Wave (`src/ui/LiveWave.tsx`) is vector art that is **alive** everywhere it appears:
-- **Depth:** the same drop and blues, lit from the top left: a soft white glow, the far side rolling into Drop Shade, a glossy highlight, eyes set a little into the body (a darker copy under each), and a soft contact shadow on the ground under bigger Waves. No new colours.
+- **Art style:** flat, exactly as the expression sheet in `public/brand/mascot/`: two blues (Drop Blue body, Drop Shade crescent and tail), white eyes, the Sunshine sparkle. No gradients, gloss or shadows on Wave. Neutral, happy, wink, thinking (a dash and a pill), surprised (rings) and sleepy (melted into a flat puddle) use the sheet's own shapes (`src/ui/waveFaces.ts`, generated from the pose SVGs).
 - **Breathing:** a slow squash and stretch from the bottom (3.4s); happy faces (happy, laughing, starry, love) bounce instead; sleepy breathes slower.
 - **Blinks** on an uneven CSS beat (one, a quick double, one), each Wave at its own speed so no two blink together.
 - **Glances and idle moves** from one shared 2.5s ticker: the eyes look around; bigger Waves (56px+ or interactive) now and then hop, wiggle, stretch or peek at the sparkle.
-- **Body language per face:** sad slumps, sleepy leans, surprised stretches up, thinking tilts back, confused tilts the other way, determined stands tall (a spring between them).
+- **Body language per face:** sad slumps, surprised stretches up, thinking tilts back, confused tilts the other way, determined stands tall (a spring between them).
 - **Mouse:** `follow` Waves track the pointer with their eyes and lean toward it; interactive Waves perk up on hover.
 - **Tap:** a hop, a new happy face for 1.5s and a burst of sparks (hearts for love); four quick taps and Wave gets the giggles.
-- **Expressions:** neutral pills, happy arcs, wink, thinking (looking up, one eye narrowed), surprised (tall ovals), sleepy, love hearts, sad (soft tilted eyes and a tear), determined (slant-topped pills), starry, confused (one big eye, one small raised), laughing (> <). No eyebrows, no question marks.
+- **Faces not on the sheet**, drawn in the same line weight: love hearts, starry sparkles, sad (soft tilted pills and a tear), determined (shorter steady pills), confused (one big pill, one small raised), laughing (> <). No eyebrows, no question marks.
 - Everything stops while Wave is off screen (IntersectionObserver) or the tab is hidden, and under reduced motion Wave holds still.
 Full-body gestures (waving, side, back...) are the drawn poses in `public/brand/mascot/`, used through `src/ui/Mascot.tsx`, which maps moods to faces. It is `aria-hidden` unless it carries a label.
 

@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { WAVE_BODY, WAVE_SHADE, WAVE_SPARKLE, WAVE_TAIL, WAVE_VIEWBOX } from './waveBody';
+import { SHEET_EYES, SLEEPY_BODY, SLEEPY_EYES } from './waveFaces';
 
 /**
  * Wave as live vector art: the drawn body from public/brand/mascot, with eyes
@@ -21,46 +22,42 @@ const L = 238; // eye centres in the body's coordinates
 const R = 350;
 const Y = 306;
 const W = '#fff';
-const stroke = { fill: 'none', stroke: W, strokeWidth: 22, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+const stroke = { fill: 'none', stroke: W, strokeWidth: 17, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 const pill = (cx: number, h = 112, rot = 0, dy = 0) => (
   <rect x={cx - 23.5} y={Y + dy - h / 2} width={47} height={h} rx={23.5} fill={W} transform={rot ? `rotate(${rot} ${cx} ${Y + dy})` : undefined} />
 );
-/** A pill whose top is cut on a slant, lower on the inner side: a focused look without eyebrows. */
-const slant = (cx: number, innerRight: boolean) => {
-  const hi = Y - 54; const lo = Y - 28;
-  return <path fill={W} stroke={W} strokeWidth={8} strokeLinejoin="round"
-    d={`M${cx - 21} ${innerRight ? hi : lo} L${cx + 21} ${innerRight ? lo : hi} V${Y + 32} A21 21 0 0 1 ${cx - 21} ${Y + 32} Z`} />;
-};
 const heart = (cx: number) => (
   <path fill={W} d={`M${cx} ${Y + 40} C${cx - 70} ${Y - 5} ${cx - 45} ${Y - 60} ${cx} ${Y - 25} C${cx + 45} ${Y - 60} ${cx + 70} ${Y - 5} ${cx} ${Y + 40}Z`} />
 );
 const star = (cx: number) => (
   <path fill={W} d={`M${cx} ${Y - 58} Q${cx + 9} ${Y - 9} ${cx + 52} ${Y} Q${cx + 9} ${Y + 9} ${cx} ${Y + 58} Q${cx - 9} ${Y + 9} ${cx - 52} ${Y} Q${cx - 9} ${Y - 9} ${cx} ${Y - 58}Z`} />
 );
-const arc = (cx: number, up: boolean) => (
-  <path {...stroke} d={up ? `M${cx - 42} ${Y + 14} Q${cx} ${Y - 46} ${cx + 42} ${Y + 14}` : `M${cx - 42} ${Y - 12} Q${cx} ${Y + 44} ${cx + 42} ${Y - 12}`} />
-);
+/** A face drawn on the expression sheet (public/brand/mascot), shape for shape. */
+const sheet = (face: keyof typeof SHEET_EYES) => <>
+  {SHEET_EYES[face].white.map((d, i) => <path key={i} d={d} fill={W} />)}
+  {SHEET_EYES[face].holes.map((d, i) => <path key={`h${i}`} d={d} fill="#007EFD" />)}
+</>;
 
 /** Faces whose eyes are open shapes, so they blink. */
 const BLINKS: ReadonlySet<Expression> = new Set(['neutral', 'thinking', 'surprised', 'sad', 'determined', 'confused', 'love', 'starry']);
 
 const EYES: Record<Expression, ReactNode> = {
-  neutral: <>{pill(L)}{pill(R)}</>,
-  happy: <>{arc(L, true)}{arc(R, true)}</>,
-  wink: <>{pill(L)}<path {...stroke} d={`M${R + 30} ${Y - 38} L${R - 24} ${Y} L${R + 30} ${Y + 38}`} /></>,
-  // Looking up and to the side, one eye narrowed: mulling it over.
-  thinking: <>{pill(L + 16, 72, 0, -30)}{pill(R + 16, 98, 0, -24)}</>,
-  // Wide, tall eyes.
-  surprised: <><ellipse cx={L} cy={Y - 6} rx={31} ry={66} fill={W} /><ellipse cx={R} cy={Y - 6} rx={31} ry={66} fill={W} /></>,
-  sleepy: <>{arc(L, false)}{arc(R, false)}</>,
+  // The six faces on the sheet are the drawn ones.
+  neutral: sheet('neutral'),
+  happy: sheet('happy'),
+  wink: sheet('wink'),
+  thinking: sheet('thinking'),
+  surprised: sheet('surprised'),
+  sleepy: SLEEPY_EYES.map((d, i) => <path key={i} d={d} fill={W} />),
   love: <>{heart(L)}{heart(R)}</>,
   // Soft eyes tilted down at the outer corners, and a tear.
   sad: <>
     {pill(L, 84, 16, 10)}{pill(R, 84, -16, 10)}
     <path className="wave-tear" fill="#9cc9ff" d={`M${R + 32} ${Y + 44} q-18 28 0 38 q18 -10 0 -38Z`} />
   </>,
-  determined: <>{slant(L, true)}{slant(R, false)}</>,
+  // Shorter, steady eyes: focused.
+  determined: <>{pill(L, 88, 0, 6)}{pill(R, 88, 0, 6)}</>,
   starry: <>{star(L)}{star(R)}</>,
   // One eye big, one small and raised.
   confused: <>{pill(L, 112)}{pill(R + 4, 66, 10, -22)}</>,
@@ -131,7 +128,6 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
   // Breathe and blink out of step with every other Wave.
   const [rhythm] = useState(() => ({ '--breathe-delay': `${-rand(0, 3.4)}s`, '--blink': `${rand(8.5, 12.5)}s`, '--blink-delay': `${-rand(0, 8)}s` }));
   const face = tapFace ?? expression;
-  const id = useId().replace(/:/g, '');
   const px = typeof size === 'number' ? size : 96;
   const big = interactive || px >= 56;
 
@@ -255,38 +251,24 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
       onPointerEnter={interactive ? (e) => { if (e.pointerType === 'mouse') move('perk'); } : undefined}
       className={cn('live-wave mascot inline-block shrink-0 select-none align-middle', typeof size === 'number' && 'size-[var(--wave-size)]',
         animate && 'live-wave-on', interactive && 'cursor-pointer', className)}>
-      <span className="wave-pose relative block size-full">
-        {big && <span className="wave-shadow" />}
+      <span className="wave-pose block size-full">
         <span ref={act} className="wave-act relative block size-full">
           <svg viewBox={WAVE_VIEWBOX} className="wave-breathe block size-full overflow-visible">
-            {/* Depth from light, in the logo's own blues and white: a soft glow up top, the far side
-                rolling into shade, and a glossy highlight. The shape stays the drawn drop. */}
-            <defs>
-              <clipPath id={`${id}c`}><path d={WAVE_BODY} /></clipPath>
-              <radialGradient id={`${id}l`} cx="34%" cy="38%" r="68%">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
-                <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
-                <stop offset="0.78" stopColor="#003EF0" stopOpacity="0" />
-                <stop offset="1" stopColor="#003EF0" stopOpacity="0.7" />
-              </radialGradient>
-            </defs>
-            <path d={WAVE_BODY} fill="#007EFD" />
-            <g clipPath={`url(#${id}c)`}>
-              <rect x="32" y="35" width="575" height="602" fill={`url(#${id}l)`} />
+            {face === 'sleepy' ? (
+              // Asleep, Wave melts into the flat puddle from the sheet, standing on the same ground.
+              <g transform="translate(32 637) scale(0.933) translate(-35 -510)">
+                {SLEEPY_BODY.map(([d, fill], i) => <path key={i} d={d} fill={fill} className={fill === '#FEBF46' ? 'wave-sparkle' : undefined} />)}
+              </g>
+            ) : (<>
+              <path d={WAVE_BODY} fill="#007EFD" />
               <path d={WAVE_SHADE} fill="#003EF0" />
-              <ellipse className="wave-gloss" cx="96" cy="390" rx="20" ry="52" transform="rotate(18 96 390)" fill="#fff" opacity="0.32" />
-              <ellipse cx="132" cy="262" rx="9" ry="11" fill="#fff" opacity="0.45" />
-            </g>
-            <path d={WAVE_TAIL} fill="#003EF0" />
-            <path ref={sparkle} className="wave-sparkle" d={WAVE_SPARKLE} fill="#FEBF46" />
-            <g className={cn('wave-look', look && `wave-look-${look}`)}>
+              <path d={WAVE_TAIL} fill="#003EF0" />
+              <path ref={sparkle} className="wave-sparkle" d={WAVE_SPARKLE} fill="#FEBF46" />
+            </>)}
+            <g className={cn('wave-look', look && `wave-look-${look}`)} transform={face === 'sleepy' ? 'translate(32 637) scale(0.933) translate(-35 -510)' : undefined}>
               <g ref={eyes} className="wave-follow">
                 {/* Keyed by face so a new expression pops in. */}
-                <g key={face} className="wave-eyes" data-blink={BLINKS.has(face) ? '' : undefined}>
-                  {/* The eyes sit a little into the drop: a darker copy just below each one. */}
-                  <g className="wave-eyes-shade" transform="translate(0 8)" aria-hidden="true">{EYES[face]}</g>
-                  {EYES[face]}
-                </g>
+                <g key={face} className="wave-eyes" data-blink={BLINKS.has(face) ? '' : undefined}>{EYES[face]}</g>
               </g>
             </g>
             {face === 'sleepy' && (
