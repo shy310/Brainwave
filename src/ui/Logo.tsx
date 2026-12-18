@@ -1,12 +1,9 @@
 import { cn } from '@/lib/cn';
 
-/**
- * The app mark: Wave, the blue drop with the yellow sparkle (public/brand/mascot/front.svg).
- * Used where only a square fits: the compact header, the collapsed sidebar.
- */
+/** The app mark: the app icon (Wave's face filling a rounded tile), as in the header. */
 export const LogoMark = ({ className }: { className?: string }) => (
-  <img src="/brand/mascot/front.svg" alt="" aria-hidden="true" draggable={false}
-    className={cn('size-8 shrink-0 select-none object-contain', className)} />
+  <img src="/icons/icon-192.png" alt="" aria-hidden="true" draggable={false}
+    className={cn('size-8 shrink-0 select-none rounded-[28%] shadow-[0_2px_6px_rgb(11_37_89/0.18)]', className)} />
 );
 
 /**
