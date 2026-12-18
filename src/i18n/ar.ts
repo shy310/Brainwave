@@ -95,7 +95,7 @@ export const ar: Dict = {
     breakOver: 'انتهت الاستراحة. مستعد لجولة أخرى؟', again: 'تركيز مرة أخرى',
   },
   home: {
-    dailyTitle: 'الأهداف اليومية', goalDone: 'أُنجز', goalTodo: 'ليس بعد', record: 'سجّل محاضرة', more: 'المزيد',
+    plan: 'خطة اليوم', start: 'ابدأ', dailyTitle: 'الأهداف اليومية', goalDone: 'أُنجز', goalTodo: 'ليس بعد', record: 'سجّل محاضرة', more: 'المزيد',
     noRecent: 'لا توجد محاضرات بعد', noRecentBody: 'سجّل محاضرة أو ارفعها لتحصل على ملخص واختبار وبطاقات.',
     today: 'اليوم', doneOf: (n: number, m: number) => `أُنجز ${n}/${m}`, nextUp: 'التالي', tools: 'الأدوات',
     daily: {

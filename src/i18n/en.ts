@@ -90,7 +90,7 @@ export const en = {
     breakOver: 'Break’s over. Ready for another round?', again: 'Focus again',
   },
   home: {
-    dailyTitle: 'Daily goals', goalDone: 'Done', goalTodo: 'Not yet', record: 'Record a lecture', more: 'More',
+    plan: 'Today\u2019s plan', start: 'Start', dailyTitle: 'Daily goals', goalDone: 'Done', goalTodo: 'Not yet', record: 'Record a lecture', more: 'More',
     noRecent: 'No lectures yet', noRecentBody: 'Record or upload one to get notes, a quiz and flashcards.',
     today: 'Today', doneOf: (n: number, m: number) => `Done ${n}/${m}`, nextUp: 'Next up', tools: 'Tools',
     daily: {

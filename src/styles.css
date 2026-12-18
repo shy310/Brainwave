@@ -447,13 +447,22 @@
 @keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes mascot-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, 0.92); } 45% { transform: translateY(-10%) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.04, 0.96); } }
 @keyframes mascot-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
+/* Wave first settles in (a little rise from 96%, never from nothing), then does the mood's gesture. */
+@keyframes mascot-in { from { opacity: 0; transform: translateY(6%) scale(0.96); } }
 .mascot { transform-origin: 50% 100%; }
-.mascot-live { animation: mascot-bob 2.4s ease-in-out 2; }
-.mascot-live.mascot-excited, .mascot-live.mascot-celebrating { animation: mascot-hop 0.9s var(--ease-spring) 3; }
-.mascot-live.mascot-waving { animation: mascot-sway 1.6s ease-in-out 3; }
+.mascot-live { animation: mascot-in 320ms var(--ease-out) backwards, mascot-bob 2.4s ease-in-out 320ms 2; }
+.mascot-live.mascot-excited, .mascot-live.mascot-celebrating { animation: mascot-in 320ms var(--ease-out) backwards, mascot-hop 0.9s var(--ease-spring) 320ms 3; }
+.mascot-live.mascot-waving { animation: mascot-in 320ms var(--ease-out) backwards, mascot-sway 1.6s ease-in-out 320ms 3; }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-live { animation: none !important; }
+  .mascot-live { animation: fade-in 200ms ease both !important; }
 }
+
+/* A home tool card's icon grows a touch when its card is hovered. */
+@media (hover: hover) and (pointer: fine) {
+  .tool-icon { transition: transform 200ms var(--ease-out); }
+  .group:hover .tool-icon { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .group:hover .tool-icon { transform: none; } }
 
 /* A pressed primary button sends out one brainwave pulse (Button.tsx sets data-pulse). */
 @keyframes bw-pulse { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.5); } }

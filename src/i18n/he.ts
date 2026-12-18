@@ -91,7 +91,7 @@ export const he: Dict = {
     breakOver: 'ההפסקה נגמרה. מוכנים לסבב נוסף?', again: 'עוד סבב ריכוז',
   },
   home: {
-    dailyTitle: 'יעדים יומיים', goalDone: 'הושלם', goalTodo: 'עוד לא', record: 'להקליט הרצאה', more: 'עוד',
+    plan: 'התוכנית להיום', start: 'מתחילים', dailyTitle: 'יעדים יומיים', goalDone: 'הושלם', goalTodo: 'עוד לא', record: 'להקליט הרצאה', more: 'עוד',
     noRecent: 'עדיין אין הרצאות', noRecentBody: 'הקליטו או העלו הרצאה כדי לקבל סיכום, בוחן וכרטיסיות.',
     today: 'היום', doneOf: (n: number, m: number) => `הושלמו ${n}/${m}`, nextUp: 'הדבר הבא', tools: 'כלים',
     daily: {

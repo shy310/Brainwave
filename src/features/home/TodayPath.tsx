@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarClock, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
-import { useI18n } from '@/i18n';
-import { StudyPath, type PathStep } from '@/ui/StudyPath';
-import { TOOL_META } from '@/ui/tools';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router';
+import { ArrowRight, BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
+import { cn } from '@/lib/cn';
 import { Mascot } from '@/ui/Mascot';
+import { useI18n } from '@/i18n';
+import type { PathStep } from '@/ui/StudyPath';
+import { TOOL_META } from '@/ui/tools';
 import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/activity';
 import { nextExam, type Exam } from '@shared/exam';
 import { findTopic } from '@shared/curriculum';
@@ -77,17 +79,58 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
     status: d ? t.home.goalDone : i === firstLeft ? t.home.nextUp : t.home.goalTodo,
   }));
 
+  const doneCount = path.filter((s) => s.state === 'done').length;
+  const now = path[firstLeft];
+
   return (
-    <section aria-labelledby="path-title" className="space-y-5">
-      <h2 id="path-title" className="font-display text-2xl font-bold">{t.home.nextUp}</h2>
-      {firstLeft < 0 && (
-        // Everything on the path is done today.
-        <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-emerald-50 p-4 dark:bg-emerald-900/25">
-          <Mascot mood="celebrating" size={72} className="shrink-0" />
-          <p className="font-display text-lg font-bold">{td.caughtUp}</p>
-        </div>
+    // The day's plan as one bold card: the steps as a checklist, how far along you are, and Start.
+    <section aria-labelledby="path-title" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgb(255_255_255/0.22)_1.2px,transparent_1.6px)] [background-size:18px_18px]" />
+      {showWave && (
+        <Mascot pose="front" mood={firstLeft < 0 ? 'celebrating' : 'happy'} size="100%"
+          className="pointer-events-none absolute -end-2 -top-2 !size-24 sm:end-6 sm:top-1/2 sm:!size-44 sm:-translate-y-1/2 lg:!size-52" />
       )}
-      <StudyPath steps={path} label={t.home.nextUp} showWave={showWave} />
+      <div className={cn('relative space-y-4', showWave && 'sm:pe-52 lg:pe-60')}>
+        <div className={cn(showWave && 'pe-20 sm:pe-0')}>
+          <h2 id="path-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">{t.home.plan}</h2>
+          <p className="mt-1 font-medium text-white/80">{firstLeft < 0 ? td.caughtUp : t.home.doneOf(doneCount, path.length)}</p>
+        </div>
+        <ol className="stagger -mx-2 space-y-0.5">
+          {path.map((s) => {
+            const Icon = s.icon;
+            return (
+              <li key={s.key}>
+                <Link to={s.to} className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/10 focus-visible:outline-white">
+                  <span aria-hidden="true" className={cn('flex size-8 shrink-0 items-center justify-center rounded-full border-2',
+                    s.state === 'done' ? 'border-accent-400 bg-accent-400 text-brand-950' : s.state === 'now' ? 'border-white bg-white text-brand-700' : 'border-white/40 text-white/80')}>
+                    {s.state === 'done' ? <Check className="size-4" weight="bold" /> : <Icon className="size-4" weight="fill" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block truncate font-semibold', s.state === 'done' && 'text-white/70 line-through decoration-white/40')} dir="auto">{s.title}</span>
+                    {s.sub && <span className="block truncate text-sm text-white/70" dir="auto">{s.sub}</span>}
+                  </span>
+                  {s.state === 'now'
+                    ? <span className="shrink-0 rounded-full bg-accent-400 px-2.5 py-1 text-xs font-bold text-brand-950">{s.status}</span>
+                    : <span className="sr-only">{s.status}</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="h-2.5 min-w-32 flex-1 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+            {/* Fills from empty on arrival. It scales, not widens, so it stays on the compositor; the ratio
+                rides in a variable because an inline `scale` would beat the starting style. */}
+            <div className="h-full origin-left rounded-full bg-accent-400 transition-[scale] duration-500 ease-[var(--ease-out)] [scale:var(--fill)_1] starting:scale-x-0 motion-reduce:transition-none rtl:origin-right"
+              style={{ '--fill': doneCount / Math.max(1, path.length) } as CSSProperties} />
+          </div>
+          {now && (
+            <Link to={now.to} className="btn-lip inline-flex items-center gap-2 rounded-full bg-accent-400 px-6 py-3 font-display text-lg font-bold text-brand-950 [--lip:var(--color-accent-600)] hover:bg-accent-300">
+              {t.home.start}<ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      </div>
     </section>
   );
 };

@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Layers, Timer } from '@/ui/icons';
+import { Flame, Layers, Timer, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Mascot } from '@/ui/Mascot';
-import { Sticker } from '@/ui/Sticker';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -16,7 +15,16 @@ import { useDueCount } from '@/features/lectures/reviews';
 import { lectureTitle } from '@/features/lectures/LecturesPage';
 import { LectureThumb } from '@/features/lectures/LectureThumb';
 import { dateLocale } from '@shared/locales';
-import { DAILY_MINUTES, localDay, type DayActivity } from '@shared/activity';
+import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
+import type { ReactNode } from 'react';
+
+/** One of today's numbers: a soft icon chip and a short phrase. */
+const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
+  <li className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 ps-2 pe-4 shadow-[var(--shadow-soft)]">
+    <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className="size-5" weight="fill" aria-hidden="true" /></span>
+    <span className="text-sm font-semibold">{children}</span>
+  </li>
+);
 
 /**
  * Home: hello and today's numbers, today's path (the real next steps, in order),
@@ -33,6 +41,7 @@ export default function HomePage() {
   useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(() => setRecent([])); }, []);
   useEffect(() => { activityRepo.list().then(setDays).catch(() => setDays([])); }, []);
   const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
+  const streak = days ? streaks(days, localDay()).current : 0;
 
   return (
     <div className="stagger space-y-8">
@@ -42,11 +51,12 @@ export default function HomePage() {
             <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
             <p className="mt-1.5 text-lg text-muted">{t.home.subtitle}</p>
           </div>
-          {/* Today's numbers, as stickers: minutes toward the goal, and cards waiting. */}
-          <div className="flex flex-wrap gap-2">
-            <Sticker icon={Timer} tone="plain" label={t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}>{minutes}/{DAILY_MINUTES}</Sticker>
-            {due > 0 && <Sticker icon={Layers} tone="purple" label={t.home.daily.reviewDue(due)}>{due}</Sticker>}
-          </div>
+          {/* Today's numbers: the streak, minutes toward the goal, and cards waiting. */}
+          <ul className="flex flex-wrap gap-2.5">
+            <Stat icon={Flame} tone="bg-accent-200 text-accent-600 dark:bg-accent-400/20 dark:text-accent-300">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
+            <Stat icon={Timer} tone="bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
+            <Stat icon={Layers} tone="bg-violet-100 text-violet-700 dark:bg-violet-400/20 dark:text-violet-200">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
+          </ul>
         </div>
         {/* Wave lives on the path beside the next step; after midnight it naps here instead, gently suggesting the same. */}
         {lateNight && <Mascot mood="sleeping" size={96} className="-my-3 shrink-0 max-sm:size-20" />}
@@ -69,7 +79,7 @@ export default function HomePage() {
             </div>
             {recent && !recent.length && (
               <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4">
-                <img src="/brand/art/study.webp" alt="" width={80} height={80} className="-my-2 shrink-0 select-none" draggable={false} />
+                <Mascot mood="curious" size={56} className="shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t.home.noRecent}</p>
                   <p className="text-sm text-muted">{t.home.noRecentBody}</p>

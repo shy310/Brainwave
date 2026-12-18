@@ -11,7 +11,7 @@ test('home: today\'s path, the launcher straight to the task, recent lectures', 
     [lecture('a', 'Newest', 0), lecture('b', 'Middle', 1), lecture('c', 'Older', 2), lecture('d', 'Oldest', 3)]);
   await page.reload();
   // Cards are due, so today's path starts with reviewing them, and that step is "now".
-  const next = page.getByRole('region', { name: en.home.nextUp });
+  const next = page.getByRole('region', { name: en.home.plan });
   const review = next.getByRole('link', { name: new RegExp(en.home.hero.review(4)) });
   await expect(review).toHaveAttribute('href', '/lectures/review');
   await expect(review).toContainText(en.home.nextUp);
