@@ -6,9 +6,9 @@ import { CAR_H, CAR_W, CAR_Y, H as RH, LANE_W, W as RW, laneX, type Rush } from 
 
 export interface Look { dark: boolean; reduced: boolean }
 
-const BOOKS = ['#2356e8', '#ffc23d', '#ff6b5e', '#14b8a6'];
-const SPINES = ['#17327a', '#8f5f00', '#a8322a', '#0b6e63'];
-const CARS = ['#ff6b5e', '#14b8a6', '#ffc23d', '#8b5cf6'];
+const BOOKS = ['#0064e6', '#febf46', '#ff6b5e', '#007efd'];
+const SPINES = ['#003176', '#8f5f00', '#0039b0', '#0057b0'];
+const CARS = ['#ff6b5e', '#007efd', '#febf46', '#3d98ff'];
 
 const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
   ctx.beginPath();
@@ -45,7 +45,7 @@ const books = (ctx: CanvasRenderingContext2D, x: number, y0: number, y1: number,
 
 export const drawGlide = (ctx: CanvasRenderingContext2D, s: Glide, look: Look) => {
   const sky = ctx.createLinearGradient(0, 0, 0, GH);
-  sky.addColorStop(0, look.dark ? '#0b1430' : '#bcd2ff');
+  sky.addColorStop(0, look.dark ? '#0b1430' : '#b7d6ff');
   sky.addColorStop(1, look.dark ? '#1b2a55' : '#eef3fe');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, GW, GH);
@@ -81,7 +81,7 @@ export const drawGlide = (ctx: CanvasRenderingContext2D, s: Glide, look: Look) =
   ctx.translate(PLANE_X, s.y);
   ctx.rotate(Math.max(-0.5, Math.min(0.9, s.vy / 700)));
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#17327a';
+  ctx.strokeStyle = '#003176';
   ctx.lineWidth = 1.5;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -149,7 +149,7 @@ const cone = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(x - 7, y - 1, 14, 5);
-  ctx.fillStyle = '#c2410c';
+  ctx.fillStyle = '#f9aa1e';
   ctx.fillRect(x - 16, y + 11, 32, 5);
 };
 
@@ -184,6 +184,6 @@ export const drawRush = (ctx: CanvasRenderingContext2D, s: Rush, look: Look) => 
   }
 
   if (s.safe > 0 && Math.floor(s.safe * 10) % 2 === 0) ctx.globalAlpha = 0.35;
-  car(ctx, s.x, CAR_Y, '#2356e8', true);
+  car(ctx, s.x, CAR_Y, '#0064e6', true);
   ctx.globalAlpha = 1;
 };

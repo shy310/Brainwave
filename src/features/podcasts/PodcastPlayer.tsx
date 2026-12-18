@@ -83,13 +83,13 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
   return (
     <div className="space-y-5">
       {/* The player on the podcast's purple field, the way a listening app shows "now playing". */}
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#7c3aed,#3f1d7a)] p-5 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#003ef0,#003176)] p-5 text-white shadow-[var(--shadow-lift)] sm:p-6">
         <div className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-white/8" aria-hidden="true" />
         <div className="relative flex items-center gap-4">
           {/* The two hosts, side by side. */}
           <span className="flex shrink-0 -space-x-3 rtl:space-x-reverse" aria-hidden="true">
             {script.hosts.slice(0, 2).map((h, n) => (
-              <span key={n} className={cn('flex size-12 items-center justify-center rounded-full font-display text-lg font-bold ring-[3px] ring-[#5b2aa8]', n ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-violet-700')}>
+              <span key={n} className={cn('flex size-12 items-center justify-center rounded-full font-display text-lg font-bold ring-[3px] ring-[#002b96]', n ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-violet-700')}>
                 {h.name.charAt(0)}
               </span>
             ))}

@@ -25,7 +25,7 @@ export const GameArt = ({ game, className }: { game: GameId; className?: string 
       </>
     ) : (
       <>
-        <defs><linearGradient id="g-road" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7468" /><stop offset="1" stopColor="#c43c2a" /></linearGradient></defs>
+        <defs><linearGradient id="g-road" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset="1" stopColor="#006ad6" /></linearGradient></defs>
         <rect width="320" height="120" fill="url(#g-road)" />
         <path d="M110 120 L140 0 H180 L210 120 Z" fill="#0b2559" fillOpacity={0.35} />
         <g className="game-lanes" stroke="#fff" strokeOpacity={0.8} strokeWidth="3" strokeDasharray="10 12">

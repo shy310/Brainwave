@@ -76,10 +76,10 @@ export const AppShell = () => {
 
       {/* Phones: a floating tab pill (the highlight slides to the open tab) and the round "+" beside it. */}
       <nav aria-label="Main" className={cn('fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-2 md:hidden print:hidden', (focusing || noTabs) && 'hidden')}>
-        <ul className="relative grid min-w-0 flex-1 grid-cols-5 rounded-[1.75rem] border border-line/80 bg-surface/90 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+        <ul className="relative grid min-w-0 flex-1 grid-cols-5 rounded-[1.75rem] border border-white/10 bg-brand-950 p-1.5 shadow-[var(--shadow-lift)]">
           {tabIndex >= 0 && (
             <li aria-hidden="true" style={{ '--i': tabIndex } as React.CSSProperties}
-              className="pointer-events-none absolute inset-y-1.5 start-1.5 w-[calc((100%-0.75rem)/5)] translate-x-[calc(var(--i)*100%)] rounded-[1.375rem] bg-brand-500/12 transition-transform duration-300 ease-[var(--ease-out)] rtl:-translate-x-[calc(var(--i)*100%)] dark:bg-brand-400/15" />
+              className="pointer-events-none absolute inset-y-1.5 start-1.5 w-[calc((100%-0.75rem)/5)] translate-x-[calc(var(--i)*100%)] rounded-[1.375rem] bg-white/12 transition-transform duration-300 ease-[var(--ease-out)] rtl:-translate-x-[calc(var(--i)*100%)]" />
           )}
           {NAV.map((item, i) => {
             const Icon = TOOL_META[item.tool].icon;
@@ -88,7 +88,7 @@ export const AppShell = () => {
               <li key={item.to} className="relative min-w-0">
                 <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined}
                   className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[11px] font-semibold transition-colors duration-200',
-                    on ? 'text-brand-700 dark:text-brand-300' : 'text-muted active:text-fg')}>
+                    on ? 'text-accent-400' : 'text-white/75 active:text-white')}>
                   <Icon className="size-[22px]"
                     weight={on ? 'fill' : 'bold'} aria-hidden="true" />
                   <span className="line-clamp-2 px-0.5 text-center leading-tight max-[379px]:sr-only">{item.label(t)}</span>
