@@ -90,6 +90,20 @@ export const en = {
     breakOver: 'Break’s over. Ready for another round?', again: 'Focus again',
   },
   home: {
+    fun: {
+      title: 'Did you know?', another: 'Tell me another', mood: 'Make Wave feel…', playTitle: 'Play a game', playBody: 'Quick games made from your own cards',
+      moods: { happy: 'Happy', laughing: 'Silly', love: 'In love', starry: 'Starry-eyed', surprised: 'Surprised', sleepy: 'Sleepy' },
+      facts: [
+        'Octopuses have three hearts and blue blood.',
+        'Honey never spoils: 3,000-year-old honey from Egyptian tombs was still good.',
+        'A day on Venus is longer than its whole year.',
+        'Bananas are berries, but strawberries are not.',
+        'Your brain uses about a fifth of your body’s energy.',
+        'Sharks were swimming around before trees existed.',
+        'There are more possible chess games than atoms in the known universe.',
+        'Wombats make cube-shaped poop.',
+      ],
+    },
     plan: 'Today\u2019s plan', start: 'Start', dailyTitle: 'Daily goals', goalDone: 'Done', goalTodo: 'Not yet', record: 'Record a lecture', more: 'More',
     noRecent: 'No lectures yet', noRecentBody: 'Record or upload one to get notes, a quiz and flashcards.',
     today: 'Today', doneOf: (n: number, m: number) => `Done ${n}/${m}`, nextUp: 'Next up', tools: 'Tools',

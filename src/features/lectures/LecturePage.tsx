@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, Check, Clapperboard, Copy, Download, FileDown, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
+import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { Loading } from '@/ui/Wave';
+import { LiveWave } from '@/ui/LiveWave';
+import { ToolArt } from '@/ui/ToolArt';
 import { ListRow, ListSection } from '@/ui/List';
 import { publicUrl } from '@/lib/platform';
 import { useI18n, useT } from '@/i18n';
@@ -15,7 +17,6 @@ import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
-import { LectureThumb } from './LectureThumb';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, SUMMARY_MODES, withEmoji, type Flashcards, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
@@ -56,6 +57,7 @@ import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
 
 const TABS = ['notes', 'transcript', 'quiz', 'cards'] as const;
+const TAB_ICON = { notes: NotebookText, transcript: AudioLines, quiz: ListChecks, cards: Layers } as const;
 type Tab = (typeof TABS)[number];
 
 
@@ -318,14 +320,14 @@ export default function LecturePage() {
     if (saved) void patch({ notes: saved }); else void generate('notes', m);
   };
   const dockActions: DockAction[] = [
-    { key: 'share', label: t.lectures.share.share, icon: <Share2 />, tone: 'bg-[#fff3c9] text-brand-700 dark:bg-[#2a2410] dark:text-accent-300', disabled: !lecture.notes, items: [
+    { key: 'share', label: t.lectures.share.share, icon: <Share2 weight="duotone" />, tone: 'bg-accent-400 text-brand-950 [--icon-duo:white]', disabled: !lecture.notes, items: [
       { label: t.lectures.actions.link, icon: <Link2 />, onSelect: () => openShare('link') },
       { label: t.lectures.shareGroup.button, icon: <Users />, onSelect: () => openShare('group') },
     ] },
-    { key: 'ask', label: t.lectures.askPanel.open, icon: <MessageCircleQuestion />, tone: 'bg-brand-600 text-white', onSelect: (el) => ask.current?.open(el) },
-    { key: 'customize', label: to.customize, icon: <SlidersHorizontal />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => openCustomize() },
-    { key: 'copy', label: copied ? t.lectures.copied : t.lectures.copy, icon: <Copy />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
-    { key: 'more', label: t.lectures.actions.more, name: to.title, icon: <MoreHorizontal />, tone: 'bg-surface-2 text-fg ring-1 ring-line', onSelect: () => setSheet('options') },
+    { key: 'ask', label: t.lectures.askPanel.open, icon: <MessageCircleQuestion weight="duotone" />, tone: 'bg-brand-600 text-white', onSelect: (el) => ask.current?.open(el) },
+    { key: 'customize', label: to.customize, icon: <SlidersHorizontal weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => openCustomize() },
+    { key: 'copy', label: copied ? t.lectures.copied : t.lectures.copy, icon: <Copy weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
+    { key: 'more', label: t.lectures.actions.more, name: to.title, icon: <MoreHorizontal weight="duotone" />, tone: 'bg-surface-2 text-fg ring-1 ring-line', onSelect: () => setSheet('options') },
   ];
 
   const copyNotes = async () => {
@@ -340,31 +342,32 @@ export default function LecturePage() {
     <div className={cn('mx-auto max-w-3xl space-y-6', lecture.audio_path ? 'pb-64' : 'pb-32')}>
       <BackLink to="/lectures" label={t.lectures.title} />
 
-      <header className="space-y-2">
+      {/* The lecture's cover: one blue bubble with the title, its details as chips and Wave reading along. */}
+      <header className="relative overflow-hidden rounded-[var(--radius-field)] bg-brand-600 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7">
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 -end-8 size-36 rounded-full bg-white/15 sm:size-44" />
+        <LiveWave expression="neutral" look="down" follow interactive size={72}
+          className="mascot-live absolute bottom-2 end-3 drop-shadow-[0_10px_16px_rgb(11_37_89/0.4)] sm:end-6 sm:size-24" />
         {renaming ? (
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
+          <form className="relative flex gap-2 pe-20 sm:pe-28" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
             <Input aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
-            <Button type="submit">{t.lectures.save}</Button>
+            <Button type="submit" variant="sun">{t.lectures.save}</Button>
           </form>
         ) : (
-          <div className="flex items-start gap-4">
-            <LectureThumb source={lecture.source} size="md" className="mt-1 max-sm:hidden" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <h1 className="text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{title}</h1>
-              {/* Where it came from, how long, when, and its folder: small chips under the title. */}
-              <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                {videoId ? (
-                  <a href={youtubeUrl(videoId)} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center rounded-full bg-coral-50 px-2.5 font-semibold text-coral-700 hover:underline dark:bg-coral-700/25 dark:text-coral-200">{t.lectures.yt.watch}</a>
-                ) : <span className="inline-flex h-7 items-center rounded-full bg-surface-2 px-2.5 font-medium text-fg">{t.lectures.sources[lecture.source]}</span>}
-                {lecture.duration_sec > 0 && <span className="inline-flex h-7 items-center rounded-full bg-surface-2 px-2.5 tabular-nums">{t.lectures.minutes(Math.max(1, Math.round(lecture.duration_sec / 60)))}</span>}
-                <span className="inline-flex h-7 items-center rounded-full bg-surface-2 px-2.5 tabular-nums">{new Date(lecture.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                {folder && (
-                  <button type="button" onClick={() => setSheet('move')} className="inline-flex h-7 max-w-[12rem] items-center gap-1 rounded-full bg-brand-50 px-2.5 font-medium text-brand-800 hover:bg-brand-100 dark:bg-brand-900/40 dark:text-brand-100">
-                    <FolderIcon className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{folder.name}</span>
-                  </button>
-                )}
-              </p>
-            </div>
+          <div className="relative min-w-0 space-y-3 pe-20 sm:pe-32">
+            <h1 className="text-3xl font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-4xl" dir="auto">{title}</h1>
+            {/* Where it came from, how long, when, and its folder: small chips under the title. */}
+            <p className="flex flex-wrap items-center gap-1.5 text-sm">
+              {videoId ? (
+                <a href={youtubeUrl(videoId)} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center rounded-full bg-white px-3 font-bold text-coral-700 hover:underline">{t.lectures.yt.watch}</a>
+              ) : <span className="inline-flex h-7 items-center rounded-full bg-brand-800 px-3 font-semibold">{t.lectures.sources[lecture.source]}</span>}
+              {lecture.duration_sec > 0 && <span className="inline-flex h-7 items-center rounded-full bg-brand-800 px-3 tabular-nums">{t.lectures.minutes(Math.max(1, Math.round(lecture.duration_sec / 60)))}</span>}
+              <span className="inline-flex h-7 items-center rounded-full bg-brand-800 px-3 tabular-nums">{new Date(lecture.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              {folder && (
+                <button type="button" onClick={() => setSheet('move')} className="inline-flex h-7 max-w-[12rem] items-center gap-1 rounded-full bg-accent-400 px-3 font-bold text-brand-950 hover:bg-accent-300">
+                  <FolderIcon className="size-3.5 shrink-0" weight="fill" aria-hidden="true" /><span className="truncate">{folder.name}</span>
+                </button>
+              )}
+            </p>
           </div>
         )}
       </header>
@@ -383,7 +386,7 @@ export default function LecturePage() {
           {/* The tabs stay in reach while you read: they stick under the top bar. */}
           <div className="sticky top-16 z-20 -mx-4 bg-bg/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 print:hidden">
             <Segmented fill label={title} value={tab} onChange={setTab}
-              options={TABS.map((v) => ({ value: v, label: t.lectures.tabsView[v] }))} />
+              options={TABS.map((v) => ({ value: v, label: t.lectures.tabsView[v], icon: TAB_ICON[v] }))} />
           </div>
 
           {error && <Alert tone="error">{error}</Alert>}
@@ -407,7 +410,7 @@ export default function LecturePage() {
                 {/* The notes' style is a setting of the notes: a chip that opens Customize, not a second row of tabs. */}
                 <div className="flex justify-end">
                   <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
                     <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
                     {t.lectures.summaryModes[notesMode(lecture.notes)]}
                   </button>
@@ -422,7 +425,7 @@ export default function LecturePage() {
                 <EditWithAi selection={editing} notes={lecture.notes} title={lecture.title} onClose={() => setEditing(null)}
                   onDone={(edit) => editing && onEdited(editing, edit)} />
                 {written && (
-                  <div role="status" className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:ms-[76px] lg:ms-64 print:hidden">
+                  <div role="status" className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 print:hidden">
                     <div className="flex items-center gap-3 rounded-full bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg shadow-[var(--shadow-lift)] animate-pop-in">
                       <span>{t.lectures.edit.done}</span>
                       <button type="button" onClick={() => { void patch(written.undo); setWritten(null); }}
@@ -433,16 +436,16 @@ export default function LecturePage() {
                 {groupSharing && <ShareToGroupPanel lecture={lecture} />}
                 {sharing && <SharePanel lectureId={id} token={lecture.share_token ?? null} demo={demo} note={shareNote}
                   onChange={(token, note) => { setLecture((l) => (l ? { ...l, share_token: token } : l)); setShareNote(note); }} />}
-                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4 text-sm text-muted">
+                <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-card)] bg-surface-2/70 p-3 text-sm text-muted">
                   <span>{t.lectures.turnInto}:</span>
-                  <Link to={`/videos?lecture=${id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-fg hover:bg-surface-2">
-                    <Clapperboard className="size-4" aria-hidden="true" />{t.lectures.video}
+                  <Link to={`/videos?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <Clapperboard className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.video}
                   </Link>
-                  <Link to={`/podcasts?lecture=${id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-fg hover:bg-surface-2">
-                    <Headphones className="size-4" aria-hidden="true" />{t.lectures.podcast}
+                  <Link to={`/podcasts?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <Headphones className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.podcast}
                   </Link>
-                  <Link to={`/lectures/${id}/cheatsheet`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-fg hover:bg-surface-2">
-                    <ScrollText className="size-4" aria-hidden="true" />{t.lectures.cheat.short}
+                  <Link to={`/lectures/${id}/cheatsheet`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <ScrollText className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.cheat.short}
                   </Link>
                 </div>
               </article>
@@ -475,7 +478,8 @@ export default function LecturePage() {
                   <Button icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
                 </>} />
             ) : (
-              <Card className="flex flex-col items-center gap-3 p-8">
+              <Card className="flex flex-col items-center gap-4 p-8">
+                <ToolArt tool="exams" size={96} />
                 <Button size="lg" icon={<Sparkles className="size-5" />} onClick={() => generate('quiz')}>{t.lectures.makeQuiz}</Button>
               </Card>
             )
@@ -484,7 +488,7 @@ export default function LecturePage() {
           {tab === 'cards' && (
             busy === 'cards' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingCards} /></Card>
             : lecture.flashcards?.cards.length || cardView === 'list' ? (
-              <Card className="space-y-4 p-6">
+              <Card className="space-y-5 p-5 sm:p-6">
                 {mastery && <MasteryBar counts={mastery} />}
                 <Segmented fill label={t.lectures.tabsView.cards} value={cardView} onChange={setCardView}
                   options={[{ value: 'study', label: t.lectures.cardEdit.study }, { value: 'list', label: t.lectures.cardEdit.all(lecture.flashcards?.cards.length ?? 0) }]} />
@@ -494,12 +498,13 @@ export default function LecturePage() {
                 ) : lecture.flashcards?.cards.length ? (
                   <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
-                <div className="border-t border-line pt-3">
+                <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={() => generate('cards')}>{t.lectures.newCards}</Button>
                 </div>
               </Card>
             ) : (
-              <Card className="flex flex-col items-center gap-3 p-8">
+              <Card className="flex flex-col items-center gap-4 p-8">
+                <ToolArt tool="review" size={96} />
                 <Button size="lg" icon={<Sparkles className="size-5" />} onClick={() => generate('cards')}>{t.lectures.makeCards}</Button>
                 <Button variant="ghost" size="sm" onClick={() => setCardView('list')}>{t.lectures.cardEdit.own}</Button>
               </Card>

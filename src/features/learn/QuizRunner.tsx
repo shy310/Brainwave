@@ -3,7 +3,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Mascot } from '@/ui/Mascot';
+import { Mascot, WaveScene } from '@/ui/Mascot';
 import type { Question } from '@shared/learn';
 import { QuestionCard } from './QuestionCard';
 import { MASTERY_SCORE } from './progress';
@@ -46,17 +46,17 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
 
   if (done) {
     return (
-      <Card className="relative space-y-5 overflow-hidden p-8 text-center animate-fade-up" aria-live="polite">
+      <Card className="relative space-y-5 overflow-hidden p-8 text-center animate-fade-up sm:p-10" aria-live="polite">
         {/* One burst of confetti for a mastered quiz; a calm, encouraging Wave otherwise. */}
         {score >= MASTERY_SCORE && <Confetti />}
-        <Mascot mood={score >= MASTERY_SCORE ? 'celebrating' : 'encouraging'} size={132} className="mx-auto" />
+        {score >= MASTERY_SCORE ? <WaveScene scene="win" size={176} className="mx-auto" /> : <Mascot mood="determined" size={132} className="mx-auto" />}
         <div>
           <h2 className="text-2xl font-bold">{t.quiz.resultTitle}</h2>
-          <p className="mt-1 font-display text-5xl font-extrabold tabular-nums text-brand-700 dark:text-brand-200">{score}%</p>
+          <p className="mx-auto mt-3 flex size-32 items-center justify-center rounded-full bg-accent-400 font-display text-5xl font-extrabold tabular-nums text-brand-950 shadow-[0_6px_0_var(--color-accent-600)]">{score}%</p>
           <p className="mt-1 text-muted">{t.quiz.score(correct, questions.length)}</p>
         </div>
         <div className="mx-auto flex max-w-xs justify-center gap-1" aria-hidden="true">
-          {results.map((ok, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', ok ? 'bg-emerald-400' : 'bg-coral-400')} />)}
+          {results.map((ok, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', ok ? 'bg-emerald-400' : 'bg-coral-400')} />)}
         </div>
         <p>{score >= MASTERY_SCORE ? t.quiz.masteredMsg : t.quiz.keepGoing}</p>
         {resultActions && <div className="flex flex-wrap justify-center gap-2">{resultActions}</div>}
@@ -69,12 +69,12 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   const answeredCurrent = results.length > index;
 
   return (
-    <Card className="space-y-5 p-6">
-      <div className="space-y-2">
-        <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold text-muted outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
-        <div className="flex gap-1" aria-hidden="true">
+    <Card className="space-y-5 p-5 sm:p-7">
+      <div className="flex items-center gap-3">
+        <h2 ref={heading} tabIndex={-1} className="shrink-0 rounded-full bg-brand-600 px-3 py-1 text-sm font-bold tabular-nums text-white outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
+        <div className="flex flex-1 gap-1.5" aria-hidden="true">
           {questions.map((_, i) => (
-            <span key={i} className={cn('h-2 flex-1 rounded-full transition-colors duration-300',
+            <span key={i} className={cn('h-3 flex-1 rounded-full transition-colors duration-300',
               i < results.length ? (results[i] ? 'bg-emerald-400' : 'bg-coral-400') : i === index ? 'bg-brand-500' : 'bg-surface-2')} />
           ))}
         </div>

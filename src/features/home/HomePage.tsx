@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Flame, Layers, Timer, type IconType } from '@/ui/icons';
+import { Dice, Flame, Layers, Timer, type IconType } from '@/ui/icons';
+import { cn } from '@/lib/cn';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { Mascot } from '@/ui/Mascot';
+import { WaveScene } from '@/ui/Mascot';
+import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -18,18 +20,21 @@ import { dateLocale } from '@shared/locales';
 import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
 import type { ReactNode } from 'react';
 
-/** One of today's numbers: a soft icon chip and a short phrase. */
+/** One of today's numbers: a coloured bubble with a two-tone icon and a short phrase. */
 const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
-  <li className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 ps-2 pe-4 shadow-[var(--shadow-soft)]">
-    <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className="size-5" weight="fill" aria-hidden="true" /></span>
-    <span className="text-sm font-semibold">{children}</span>
+  <li className={`flex items-center gap-2 rounded-full py-2 ps-2.5 pe-4 ${tone}`}>
+    <Icon className="size-5 shrink-0" weight="duotone" aria-hidden="true" />
+    <span className="text-sm font-bold">{children}</span>
   </li>
 );
 
+/** The moods you can give Wave on Home. */
+const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'] as const satisfies readonly Expression[];
+
 /**
- * Home: hello and today's numbers, today's path (the real next steps, in order),
- * a launcher for everything else, and beside it on wide screens your streak,
- * your week and your latest lectures.
+ * Home is for fun first: Wave's stage (hello, a fun fact, Wave in whatever mood
+ * you pick), then the playground of things to make and play, and below it the
+ * study side (today's numbers, today's plan, your week, your latest lectures).
  */
 export default function HomePage() {
   const { t, locale } = useI18n();
@@ -43,32 +48,63 @@ export default function HomePage() {
   const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
   const streak = days ? streaks(days, localDay()).current : 0;
 
+  const fun = t.home.fun;
+  // A fact to start the day (the same one all day), then a new one on each tap.
+  const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
+  const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
+
   return (
-    <div className="stagger space-y-8">
-      <header className="flex items-center gap-4">
-        <div className="min-w-0 flex-1 space-y-3">
-          <div>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
-            <p className="mt-1.5 text-lg text-muted">{t.home.subtitle}</p>
+    <div className="stagger space-y-10">
+      {/* Wave's stage: hello, a fun fact in a speech bubble, and Wave, whose mood you can pick. */}
+      <section aria-labelledby="hello" className="relative overflow-hidden rounded-[2.5rem] bg-surface p-5 text-fg shadow-[var(--shadow-lift)] sm:p-8">
+        <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-20 size-64 rounded-full bg-brand-500/8" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 end-10 size-72 rounded-full bg-brand-500/12" />
+        <span aria-hidden="true" className="pointer-events-none absolute end-[42%] top-8 size-4 rounded-full bg-accent-400 max-sm:hidden" />
+        <span aria-hidden="true" className="pointer-events-none absolute end-8 top-10 size-2.5 rounded-full bg-brand-600" />
+        <div className="relative grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-4">
+            <h1 id="hello" className="text-4xl font-extrabold leading-[1.02] sm:text-6xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
+            <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-brand-600 dark:text-brand-300">{fun.title}</p>
+              <p key={fact} aria-live="polite" className="mt-1 font-display text-lg font-bold leading-snug animate-fade-up sm:text-xl" dir="auto">{fun.facts[fact]}</p>
+              <button type="button" onClick={() => { setFact((f) => (f + 1) % fun.facts.length); setFace('surprised'); }}
+                className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_3px_0_var(--color-brand-800)] transition-transform duration-150 active:translate-y-0.5 active:shadow-none">
+                <Dice className="size-5" weight="fill" aria-hidden="true" />{fun.another}
+              </button>
+            </div>
           </div>
-          {/* Today's numbers: the streak, minutes toward the goal, and cards waiting. */}
-          <ul className="flex flex-wrap gap-2.5">
-            <Stat icon={Flame} tone="bg-accent-200 text-accent-600 dark:bg-accent-400/20 dark:text-accent-300">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
-            <Stat icon={Timer} tone="bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
-            <Stat icon={Layers} tone="bg-violet-100 text-violet-700 dark:bg-violet-400/20 dark:text-violet-200">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-          </ul>
+          <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
+            <LiveWave expression={face} follow interactive size={132} className="mascot-live relative z-10 drop-shadow-[0_14px_16px_rgb(11_37_89/0.3)] sm:size-56" />
+            {/* The spot Wave stands on. */}
+            <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
+          </div>
         </div>
-        {/* Wave lives on the path beside the next step; after midnight it naps here instead, gently suggesting the same. */}
-        {lateNight && <Mascot mood="sleeping" size={96} className="-my-3 shrink-0 max-sm:size-20" />}
-      </header>
+        <div role="group" aria-label={fun.mood} className="relative mt-5 flex flex-wrap items-center gap-2">
+          <span className="me-1 text-sm font-bold">{fun.mood}</span>
+          {MOOD_FACES.map((m) => (
+            <button key={m} type="button" aria-pressed={face === m} aria-label={fun.moods[m]} title={fun.moods[m]} onClick={() => setFace(m)}
+              className={cn('flex size-11 items-center justify-center rounded-full transition-[transform,background-color] duration-200 ease-[var(--ease-spring)] active:scale-90',
+                face === m ? 'scale-110 bg-surface ring-4 ring-brand-600' : 'bg-surface-2 hover:bg-brand-500/15')}>
+              <LiveWave expression={m} size={30} animate={false} />
+            </button>
+          ))}
+        </div>
+      </section>
       <UpNextBanner />
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
-        <div className="min-w-0 space-y-10">
-          {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={!lateNight} />}
-          <ToolGrid />
-        </div>
+      <ToolGrid />
 
+      {/* The study side, for when you want it: today's numbers, the plan, your week and your latest lectures. */}
+      <div className="space-y-5">
+        <ul className="flex flex-wrap gap-2">
+          <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
+          <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
+          <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
+        </ul>
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
+          <div className="min-w-0">
+            {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
+          </div>
         {/* The side column: your streak and goals, your week, your latest lectures. */}
         <aside className="min-w-0 space-y-6">
           {days && <TodayCard days={days} due={due} />}
@@ -78,8 +114,8 @@ export default function HomePage() {
               {!!recent?.length && <Link to="/lectures" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.seeAll}</Link>}
             </div>
             {recent && !recent.length && (
-              <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line bg-surface/60 p-4">
-                <Mascot mood="curious" size={56} className="shrink-0" />
+              <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line/70">
+                <WaveScene scene="read" size={84} className="-my-2" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t.home.noRecent}</p>
                   <p className="text-sm text-muted">{t.home.noRecentBody}</p>
@@ -87,10 +123,10 @@ export default function HomePage() {
               </div>
             )}
             {!!recent?.length && (
-              <ul className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
+              <ul className="space-y-2">
                 {recent.slice(0, 5).map((l) => (
-                  <li key={l.id} className="border-b border-line last:border-0">
-                    <Link to={`/lectures/${l.id}`} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2">
+                  <li key={l.id}>
+                    <Link to={`/lectures/${l.id}`} className="group flex items-center gap-3 rounded-[1.25rem] bg-surface px-3 py-2.5 ring-1 ring-line/70 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] hover:shadow-[var(--shadow-soft)] active:scale-[0.98]">
                       <LectureThumb source={l.source} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>
@@ -107,6 +143,7 @@ export default function HomePage() {
           </section>
           <WeekCard bare />
         </aside>
+        </div>
       </div>
     </div>
   );

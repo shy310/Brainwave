@@ -8,7 +8,7 @@ type Size = 'sm' | 'md' | 'lg' | 'xl';
 // Primary and danger buttons are tactile: a darker lip underneath that the press squashes (see .btn-lip).
 const VARIANTS: Record<Variant, string> = {
   primary: 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700',
-  secondary: 'btn-lip bg-surface text-fg border border-line [--lip:var(--line)] hover:bg-surface-2 hover:border-brand-200 dark:hover:border-brand-800',
+  secondary: 'btn-lip bg-surface text-fg ring-1 ring-inset ring-line [--lip:var(--line)] hover:bg-surface-2 hover:ring-brand-200 dark:hover:ring-brand-700',
   ghost: 'text-fg hover:bg-surface-2 active:scale-[0.97]',
   danger: 'btn-lip bg-rose-600 text-white [--lip:var(--color-rose-800)] hover:bg-rose-500',
   // On a Signature Blue field: Sunshine for the main action, an outlined white one beside it.
@@ -16,8 +16,8 @@ const VARIANTS: Record<Variant, string> = {
   onColor: 'text-white ring-1 ring-inset ring-white/50 hover:bg-brand-700 active:scale-[0.97]',
 };
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm gap-1.5',
-  md: 'h-11 px-4 text-sm gap-2',
+  sm: 'h-9 px-3.5 text-sm gap-1.5',
+  md: 'h-11 px-5 text-sm gap-2',
   lg: 'h-12 px-6 text-base gap-2',
   xl: 'h-14 px-7 text-lg gap-2.5',
 };
@@ -50,7 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       aria-busy={loading || undefined}
       className={cn(
         // The press scales down smoothly (it used to snap: only colours were transitioned).
-        'relative inline-flex items-center justify-center rounded-[var(--radius-control)] font-semibold select-none',
+        'relative inline-flex items-center justify-center rounded-full font-bold select-none',
         'transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--dur-press)] ease-out',
         'disabled:opacity-50 disabled:pointer-events-none',
         VARIANTS[variant], SIZES[size], block && 'w-full', className,

@@ -9,8 +9,8 @@ const SIZES = {
 } as const;
 
 /**
- * A feature icon on a keycap tile (the 2.0 look, see KeyTile and `.key-tile`):
- * gradient, glossy top, a darker lip and a cast shadow, with a duotone glyph.
+ * A feature icon on a flat tile (see KeyTile and `.key-tile`): one solid colour
+ * from `tint` and a filled glyph.
  * `tint` is the gradient, e.g. "from-brand-500 to-brand-700".
  */
 export const IconTile = ({ icon: Icon, tint, size = 'md', className }: {

@@ -10,15 +10,15 @@ const SIZES = {
 } as const;
 
 /**
- * The 2.0 signature: a chunky keycap of colour. A two-stop gradient (`tint`,
- * e.g. TOOL_META.x.tile), a glossy top, a darker lip along the bottom and a soft
- * cast shadow. Inside a `.group` that is pressed, it sinks onto its lip.
+ * A flat tile of colour: the middle of `tint` (a two-stop gradient,
+ * e.g. TOOL_META.x.tile) as one solid fill, see `.key-tile`. The icon tilts
+ * under the pointer and squeezes when its `.group` is pressed.
  * Decorative: the label next to it carries the meaning.
  */
 export const KeyTile = ({ icon: Icon, tint, size = 'md', className }: {
   icon: IconType; tint: string; size?: keyof typeof SIZES; className?: string;
 }) => (
   <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-gradient-to-br text-white', SIZES[size], tint, className)}>
-    <Icon className="relative" weight="fill" />
+    <Icon className="relative" weight="duotone" />
   </span>
 );

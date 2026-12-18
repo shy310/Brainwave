@@ -118,9 +118,9 @@
   --color-coral-700: #9e2f21;
 
   /* Radii follow hierarchy: controls, cards, brand fields. */
-  --radius-control: 0.875rem;
-  --radius-card: 1.25rem;
-  --radius-field: 2rem;
+  --radius-control: 1rem;
+  --radius-card: 1.75rem;
+  --radius-field: 2.25rem;
   /* Shadows are tinted with the navy ink, never grey. */
   --shadow-soft: 0 1px 2px rgb(11 37 89 / 0.05), 0 10px 28px -14px rgb(11 37 89 / 0.2);
   --shadow-lift: 0 2px 6px rgb(11 37 89 / 0.07), 0 22px 44px -18px rgb(11 37 89 / 0.3);
@@ -144,14 +144,14 @@
 
 /* Semantic surface colours that flip with the theme. */
 :root {
-  --bg: #edf4ff;
+  /* 2027 look: a clean pale-blue ground, white bubbles and hairlines that almost disappear. */
+  --bg: #f1f6ff;
   --surface: #ffffff;
-  --surface-2: #e2ecfb;
-  --line: #cddcf3;
+  --surface-2: #e6effd;
+  --line: #dde7f7;
   --fg: #0b2559;
   --muted: #4b5d80;
   /* The study-page ground: a faint dot grid behind the app (never behind reading surfaces). */
-  --grid-dot: rgb(0 100 230 / 0.12);
   --scroll-thumb: #c3d3ea;
   --scroll-thumb-hover: #80b8ff;
 }
@@ -160,10 +160,9 @@
   --bg: #15295a;
   --surface: #1d3570;
   --surface-2: #284282;
-  --line: #36518f;
+  --line: #2f4a88;
   --fg: #eaf2ff;
   --muted: #b3c4e6;
-  --grid-dot: rgb(128 184 255 / 0.1);
   --scroll-thumb: #3a5694;
   --scroll-thumb-hover: #5577bd;
   color-scheme: dark;
@@ -215,10 +214,6 @@
   body {
     @apply bg-bg text-fg font-sans antialiased;
     min-height: 100dvh;
-    /* The study-page ground: a faint dot grid, like squared paper. Reading surfaces sit on solid cards above it. */
-    background-image: radial-gradient(var(--grid-dot) 1.1px, transparent 1.3px);
-    background-size: 22px 22px;
-    background-attachment: fixed;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   /* Display type: headings carry the brand voice. */
@@ -464,6 +459,80 @@
 }
 @media (prefers-reduced-motion: reduce) { .group:hover .tool-icon { transform: none; } }
 
+/* ── Live Wave (src/ui/LiveWave.tsx): the eyes change, blink and look around ──
+   Every part moves inside its own box (transform-box: fill-box). */
+.live-wave :is(.wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
+.wave-follow { transition: translate 220ms var(--ease-out); }
+.wave-look-down { translate: 0 22px; }
+.wave-look-up { translate: 0 -18px; }
+.wave-look-side { translate: 20px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* A new face pops in from a squint. */
+  @keyframes wave-pop { from { transform: scale(1.1, 0.15); } }
+  .live-wave .wave-eyes { animation: wave-pop 220ms var(--ease-out); }
+  /* A blink every few seconds: 120 ms shut, never in step with another Wave. */
+  @keyframes wave-blink { 0%, 93%, 100% { transform: scale(1, 1); } 95.5% { transform: scale(1.05, 0.08); } }
+  .live-wave-on .wave-blink { animation: wave-pop 220ms var(--ease-out), wave-blink 4.6s linear 1.2s infinite; }
+  .live-wave-on .wave-blink:nth-of-type(1) { animation-delay: 0s, 1.7s; }
+  /* Now and then Wave glances to the side and back. */
+  @keyframes wave-glance { 0%, 70%, 100% { transform: translate(0, 0); } 74%, 82% { transform: translate(-16px, 4px); } 86%, 94% { transform: translate(14px, -2px); } }
+  .live-wave-on .wave-look:not([class*='wave-look-']) { animation: wave-glance 9s cubic-bezier(0.77, 0, 0.175, 1) 3s infinite; }
+  @keyframes wave-twinkle { 0%, 80%, 100% { transform: scale(1) rotate(0); } 88% { transform: scale(1.25) rotate(45deg); } }
+  .live-wave-on .wave-sparkle { animation: wave-twinkle 5s var(--ease-out) 2s infinite; }
+  @keyframes wave-tear { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+  .live-wave-on .wave-tear { animation: wave-tear 1.8s ease-out infinite; }
+  @keyframes wave-zzz { 0% { transform: translate(0, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(18px, -30px); opacity: 0; } }
+  .live-wave-on .wave-zzz { animation: wave-zzz 2.6s ease-out infinite; }
+}
+
+/* The tab you land on: its icon gives one small, quick pop (tapped tens of times a day, so it stays subtle). */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tab-pop { from { transform: scale(0.82) translateY(2px); } }
+  .tab-pop { animation: tab-pop 220ms var(--ease-spring); }
+}
+/* Wave's scenes (public/brand/scenes) rise in once, like the mascot. */
+@media (prefers-reduced-motion: no-preference) {
+  .wave-scene { animation: mascot-in 360ms var(--ease-out) backwards; transform-origin: 50% 100%; }
+}
+
+/* Two-tone icons: every duotone icon's soft layer is solid Sunshine, so line icons read blue-and-yellow
+   like the illustrated set in public/brand/icons. */
+svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
+
+/* The dock (AppShell): equal cells so Wave can ride to the open one; the open sweet pops up and tilts. */
+nav[aria-label="Main"] { --cell: min(4.25rem, calc((100vw - 7.25rem) / 5)); }
+.dock-rider { transition: translate 420ms var(--ease-spring); }
+.dock-sweet { transition: transform 260ms var(--ease-spring), box-shadow 200ms ease; box-shadow: 0 3px 0 rgb(11 37 89 / 0.18); }
+.dock-sweet-on { transform: translateY(-6px) rotate(-8deg) scale(1.08); box-shadow: 0 8px 14px -6px rgb(11 37 89 / 0.45); }
+.group:active .dock-sweet { transform: scale(0.9); transition-duration: 100ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .dock-sweet:not(.dock-sweet-on) { transform: translateY(-3px) rotate(4deg); }
+}
+@keyframes dock-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) rotate(-8deg); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) { .dock-hop { display: block; animation: dock-hop 460ms var(--ease-out); } }
+@media (prefers-reduced-motion: reduce) { .dock-rider, .dock-sweet { transition: none; } .dock-sweet-on { transform: translateY(-6px); } }
+.theme-knob { transition: translate 320ms var(--ease-spring); }
+
+/* The dock's "+": the key lifts under a fine pointer. */
+.dock-plus { transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+.dock-plus:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dock-plus:hover { transform: translateY(-2px); }
+}
+
+/* Learn's subject stickers straighten and lift when pointed at. */
+.subject-card { transition: rotate 300ms var(--ease-spring), translate 300ms var(--ease-spring), scale 150ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .subject-card:hover { rotate: 0deg; translate: 0 -4px; }
+}
+
+/* Illustrated tool icons bounce a touch when their card is pressed or hovered. */
+.tool-art { transition: transform 220ms var(--ease-spring); }
+.group:active .tool-art { transform: scale(0.94); transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .tool-art { transform: rotate(-6deg) scale(1.06); }
+}
+
 /* A pressed primary button sends out one brainwave pulse (Button.tsx sets data-pulse). */
 @keyframes bw-pulse { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.5); } }
 .btn-lip[data-pulse]::after {
@@ -516,7 +585,7 @@
   .group:hover .tool-tile-hover { transform: rotate(-6deg) scale(1.06); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .masthead-first .key-tile { animation: masthead-in 520ms var(--ease-spring) 60ms backwards; }
+  .masthead-first .key-tile, .masthead-first .tool-art { animation: masthead-in 520ms var(--ease-spring) 60ms backwards; }
   .masthead-tile .masthead-spark { animation: masthead-spark 1.6s ease-in-out 500ms 2; transform-origin: center; }
 }
 
@@ -564,7 +633,6 @@
 @keyframes flip-fade { from { opacity: 0; } }
 .flip-in { animation: flip-in 260ms var(--ease-out) both; transform-origin: center; backface-visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .flip-in { animation: flip-fade 160ms ease-out both; } }
-.flashcard-face { background-image: radial-gradient(color-mix(in oklab, var(--color-violet-500) 14%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; }
 
 /* The podcast player's little equaliser while it plays (state, not decoration); still under reduced motion. */
 @keyframes podcast-eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
@@ -573,18 +641,16 @@
 
 
 /* ── Playful Intelligence 2.0 primitives ──────────────────────────────────── */
-/* Keycap tiles (src/ui/KeyTile.tsx): a glossy top, a darker lip along the bottom, a soft cast shadow.
-   Inside a pressed .group they sink onto the lip. */
-.key-tile {
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -4px 0 rgb(0 0 0 / 0.18), 0 2px 3px rgb(11 37 89 / 0.12), 0 10px 18px -10px rgb(11 37 89 / 0.45);
-  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+/* Icon tiles (src/ui/KeyTile.tsx, IconTile.tsx): flat. One solid colour (the middle of the tint),
+   no gloss, no lip, no cast shadow. The icon inside does the moving: a small tilt and lift under
+   the pointer, a quick press when tapped. */
+.key-tile { background-image: none; background-color: color-mix(in oklab, var(--tw-gradient-from) 45%, var(--tw-gradient-to)); }
+.key-tile > svg { transition: transform 200ms var(--ease-out); }
+.group:active .key-tile > svg { transform: scale(0.9); transition-duration: 100ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .key-tile > svg { transform: translateY(-2px) rotate(-8deg) scale(1.08); }
 }
-.key-tile::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 52%);
-}
-.group:active .key-tile { transform: translateY(2px); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(11 37 89 / 0.12), 0 4px 8px -6px rgb(11 37 89 / 0.4); }
-.dark .key-tile { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 10px 18px -10px rgb(0 0 0 / 0.7); }
+@media (prefers-reduced-motion: reduce) { .group:active .key-tile > svg { transform: none; } }
 
 /* Path steps (src/ui/StudyPath.tsx): round keycaps. The step to do now pulses once when the path appears. */
 .path-node {

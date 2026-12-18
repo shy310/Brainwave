@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { LiveWave } from './LiveWave';
 
 /**
  * The brainwave: BrainWave's signature line (the logo's waveform, the
@@ -40,9 +41,9 @@ export const WaveLoader = ({ className, label }: { className?: string; label?: s
   </span>
 );
 
-/** A page or section that is still loading: the brainwave travels beside the words. */
+/** A page or section that is still loading: Wave thinks while the brainwave travels beside the words. */
 export const Loading = ({ label, className }: { label: string; className?: string }) => (
   <p role="status" className={cn('flex items-center gap-3 py-2 text-sm font-medium text-muted', className)}>
-    <WaveLoader />{label}
+    <LiveWave expression="thinking" size={36} className="mascot-live" /><WaveLoader />{label}
   </p>
 );

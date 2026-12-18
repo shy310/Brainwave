@@ -199,15 +199,15 @@ A hybrid: surfaces are flat white cards on the periwinkle ground, with soft navy
 
 ## Shapes
 
-Friendly and rounded, without becoming bubbly. Controls use 14px corners, cards 20px, large fields 32px, and chips and tabs are full pills. Answer options use 16px corners with a 2px border, so state changes read as a change of outline. The brainwave appears as a rounded sine stroke: the wavy lower edge of coloured fields, dashed step connectors and the loader.
+Bubbly on purpose (2027): buttons, chips and tabs are full pills, controls use 16px corners, cards 28px and large fields 36px. Answer options use 16px corners with a 2px border, so state changes read as a change of outline. The brainwave appears as a rounded sine stroke: the wavy lower edge of coloured fields, dashed step connectors and the loader.
 
 ## Components
 
 ### Buttons
-- **Shape:** 14px corners (`--radius-control`), 44px tall (xl: 56px).
+- **Shape:** fully round pills (`rounded-full`), 44px tall (xl: 56px).
 - **Primary:** blue with white text and a deep-blue lip. On press the button sinks 2px and the lip shrinks. A short brainwave pulse ring expands from the press.
 - **Sun:** sunshine with navy text, for the single hero call to action.
-- **Secondary:** white with a line border and a line-coloured lip.
+- **Secondary:** white with a hairline ring and a line-coloured lip.
 - **Ghost / onColor:** text-only buttons, or a white outline on blue fields.
 - **Hover:** fine pointers only, a 1px lift and a darker fill (200ms). A lighter fill would drop white text below AA.
 
@@ -215,19 +215,20 @@ Friendly and rounded, without becoming bubbly. Controls use 14px corners, cards 
 - **Style:** full pills, 36px. Unselected chips sit on the sunk surface (or transparent inside a sunk track); the selected chip is blue with white text and a soft shadow.
 
 ### Cards / Containers
-- **Corner Style:** 20px. **Background:** surface. **Border:** 1px line. **Shadow:** soft at rest, lift on hover with a 2px rise. **Padding:** 20–24px.
+- **Corner Style:** 28px. **Background:** surface. **Border:** none; a hairline ring in a soft line colour. **Shadow:** soft at rest, lift on hover with a 2px rise. **Padding:** 20–24px.
 - **Subject card:** a 128px subject field with its scene, then title (display), topic count, units, and a mint mastery bar.
 
 ### Inputs / Fields
 - **Style:** 1px line border, surface fill, 14px corners, 44px tall. Hover tints the border blue.
 - **Focus:** blue border plus a 4px blue ring at 15%. The caret is brand blue.
 
-### App shell and navigation (`src/app/AppShell.tsx`, `Sidebar.tsx`, `CreateSheet.tsx`, `nav.tsx`)
-- **Desktop (lg):** a 256px sidebar: the logo, a blue **+ New** key, then every page in three groups (Learn and create · Study · Help), each with its tool's small keycap. A soft pill slides to the open page (one layer clipped to the link, so it moves on the GPU).
-- **Tablet (md–lg):** the same as a 76px icon rail; labels become tooltips and screen-reader text.
-- **Top bar:** your streak sticker, Focus, language and account; on phones also the logo and a **Study** grid button that opens the study tools as a sheet.
-- **Phones:** a floating pill with Home, Learn, Lectures, Video lessons and Podcasts, and a separate round **+** keycap beside it.
-- **+ New** opens one sheet with every way to make something: record, upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
+### App shell and navigation (`src/app/AppShell.tsx`, `CreateSheet.tsx`, `nav.tsx`)
+The 2027 shell is the same on every screen size; there is no sidebar.
+- **Top bar:** the logo, your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), the **theme switch**, Focus, language and account. It floats on the ground with a light blur and no border.
+- **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon. Light and dark without opening Settings.
+- **The dock (candy dock):** a floating white pill at the bottom, centred. Each tab is a rounded square "sweet" in its own palette colour (Sunshine, then four blues to navy) with a white icon and a tiny bold label. The open tab's sweet pops up, tilts and grows, and a small Wave rides above it, hopping across when you switch tab (a spring on `translate`; a fade under reduced motion). After a divider, a navy **+** square opens the create sheet. Cells size from the viewport (`--cell`), and labels hide below 380px.
+- **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
+- The page column is max 64rem (`max-w-5xl`), centred.
 
 ### Keycaps (`KeyTile`, `.key-tile`)
 The 2.0 signature object. A chunky tile of colour: a two-stop gradient (the tool's or subject's `tile`), a glossy top, a darker lip along the bottom and a soft cast shadow. Inside a pressed `.group` it sinks 2px onto its lip. `IconTile` renders the same look, so every tile in the app is a keycap.
@@ -246,22 +247,34 @@ Round keycap steps in a gentle zig-zag, joined by a curving line. Finished steps
 ### Stickers (`Sticker`)
 Rounded badges with a white keyline and a little lift for real numbers only: streak (sunshine), minutes today, cards due (purple).
 
-### Home
-Hello and today's stickers; **Next up**, the path of today's real steps (review due cards, the latest lecture, weak spots, the exam plan, 10 minutes of study, add a lecture; finished ones first); **Quick start**, a launcher of ten keycaps; and on wide screens a side column with your week and streak, the latest lectures and Your week.
+### Home (Wave's stage)
+Home opens for fun, not for study numbers.
+- **The stage:** a big white card with soft blue circles, holding your greeting in the display face, a big live Wave (follows the pointer, tap to react) and a pale speech bubble with a **Did you know?** fact. **Tell me another** rolls a new one and surprises Wave. A row of mood faces lets you make Wave happy, laughing, in love, starry, surprised or sleepy.
+- **Quick start, a bento playground:** a big blue **Play a game** tile, then tiles of different sizes in white and blues (record, podcasts, video, review, upload), with Ask AI the one Sunshine tile and chips for the rest.
+- **Study side, after the fun:** today's numbers as small pills, the Today's plan path on navy, and on wide screens a side column with your week, Continue and Your week.
 
 ### Tool masthead (`ToolHero`)
-Every tool's main page opens on a compact masthead: the tool's big keycap, tilted −6° on a soft halo of its colour with a spark, the title in the display face (extrabold, 2.1–3rem), one line about the tool, its actions (`heroAction`: a blue key, then white keys) and any stat stickers. There is no coloured field, so the page's own content starts high. The first time a tool is opened in a visit its keycap settles in and the spark twinkles; after that the masthead simply appears.
+Every tool's main page opens on one white bubble (radius `--radius-field`): the title in the display face (extrabold, 2–3rem), one line about the tool, its actions (`heroAction`: blue and pale-blue pills) and any stat stickers. At its end the tool's illustrated icon (`ToolArt`) sits on a big soft disc of its colour that runs off the card's corner, with a spark, and Wave peeks from beside it (eyes on the pointer, tap for a reaction). The first time a tool is opened in a visit its icon settles in and the spark twinkles.
+
+### Illustrated icons (`ToolArt`, `public/brand/icons`)
+Flat, chunky blue-and-Sunshine icons made with Higgsfield (record, learn, videos, podcasts, review, exams). They mark the big tools in the masthead, Home's bubbles, the + sheet and the tools sheet; tools without one fall back to their flat colour tile. Line icons elsewhere use Phosphor; every `duotone` icon's soft layer is painted solid Sunshine (`svg[data-icon] [opacity="0.2"]`, override with `--icon-duo`), so the two sets read as one family.
 
 ### Page header (`PageHeader`)
-Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's tile, the title in the display face and chips or a line of detail. No field: the item's own content is the colour.
+Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's illustrated icon (or tile), the title in the display face and chips or a line of detail. No field: the item's own content is the colour.
 
 ### Covers, thumbnails and cartridges
 - **Media covers** (`Cover`): generated from the item's id. Videos are 16:9 coral with a white play disc and a sunshine brainwave; podcasts are square purple with sound bars, one of them sunshine. Three shades per kind, so a library never looks like one card repeated.
 - **Lecture thumbnails** (`LectureThumb`): the source's icon tile; in lists it leans in (−6°, 1.06) when its row is hovered.
 - **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins. On hover the plane bobs and the road rolls.
 
+### Learn subjects
+Each subject is a big tilted sticker card (alternately ±1.5°) in its subject blue: the subject art on top, a topics chip, the name in the display face, a Sunshine mastery ring and a white round arrow. On hover the card straightens and lifts.
+
+### Lecture page
+The lecture opens on a blue cover card: the title in white extrabold, chips (folder in Sunshine), and Wave peeking from the corner reading. Tabs are a pill track with a blue sliding pill and two-tone icons; on phones only the open tab shows its word. The "Turn into" row is soft pill chips.
+
 ### Flashcards (`FlipCard`)
-A card on top of its deck (two cards peek out underneath). The front is surface with a faint purple dot grid and the question in the display face; the back is a soft purple. Turning the card plays a 260ms turn-in from the edge (a fade under reduced motion). Only the side showing is rendered.
+A card on top of a fanned deck (a Sunshine card and a blue card peek out, tilted). The front is white with the question in the display face; the back is Signature Blue with white text. Turning the card plays a 260ms turn-in from the edge (a fade under reduced motion). Only the side showing is rendered.
 
 ### Players
 The podcast player sits on the purple field: the two hosts' initials, the chapter in the display face, a small sunshine equaliser while it plays, a white play disc and white controls. The line being read is lit purple in the transcript.
@@ -280,13 +293,14 @@ A blue drop with a curled tail, two white eyes and a yellow sparkle: the same ch
 - onboarding (waving).
 
 ### Quiz answer
-- **Default:** a 2px line border and a letter badge.
-- **Selected:** a blue border and a filled blue badge.
+Wave asks the question: the prompt sits in a speech bubble beside a live Wave who thinks, then reacts (starry when right, wink when partly right, determined when wrong). Answers are chunky tiles with a bottom lip.
+- **Default:** a 2px line border, a round letter badge and a lip.
+- **Selected:** a solid blue tile with white text.
 - **Correct:** mint, with a check that draws in.
 - **Wrong pick:** coral, with an X and a short shake.
 - **Missed correct:** a dashed mint outline.
 
-The feedback panel slides up, with Wave and kind copy.
+The feedback panel slides up on a soft tint with kind copy; Wave reacts in the question above.
 
 ## Motion
 

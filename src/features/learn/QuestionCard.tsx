@@ -13,7 +13,7 @@ import type { GradeAnswer } from '@shared/grading';
 import { useAiTask } from './useAiTask';
 import { DrawCheck } from '@/ui/Feedback';
 import { WhyWrong } from './WhyWrong';
-import { Mascot } from '@/ui/Mascot';
+import { LiveWave } from '@/ui/LiveWave';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
 
@@ -96,7 +96,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
 
   return (
     <div className="space-y-4">
-      <Rich text={question.prompt} className="font-display text-xl font-bold leading-snug sm:text-2xl" />
+      {/* Wave asks the question in a speech bubble, and reacts once you've answered. */}
+      <div className="flex items-start gap-3">
+        <LiveWave expression={!answered ? 'thinking' : verdict.correct ? 'starry' : verdict.grade?.verdict === 'partial' ? 'wink' : 'determined'}
+          size={extras ? 56 : 40} className="mascot-live mt-1 shrink-0 sm:size-16" />
+        <div className="min-w-0 flex-1 rounded-[1.5rem] rounded-ss-md bg-surface-2 px-4 py-3 sm:px-5 sm:py-4">
+          <Rich text={question.prompt} className="font-display text-xl font-bold leading-snug sm:text-2xl" />
+        </div>
+      </div>
 
       <form onSubmit={submit} className="space-y-3">
         {question.kind === 'choice' ? (
@@ -110,17 +117,18 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                 <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered}
                   onClick={() => setChoice(i)}
                   className={cn(
-                    'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-start font-semibold transition-[background-color,border-color,box-shadow,transform] duration-200',
-                    !answered && (choice === i ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30' : 'border-line bg-surface hover:border-brand-200 hover:bg-surface-2 active:scale-[0.99]'),
-                    // Right answer: mint (dashed when it wasn't the one picked). Wrong pick: coral. Each also has its mark, never colour alone.
-                    isAnswer && (verdict.correct ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40' : 'border-dashed border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'),
-                    isWrongPick && 'animate-shake border-coral-400 bg-coral-50 dark:bg-coral-700/20',
-                    answered && !isAnswer && !isWrongPick && 'border-line opacity-60',
+                    'flex min-h-16 items-center gap-3 rounded-[1.25rem] border-2 px-3.5 py-3 text-start font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out)]',
+                    // The picked tile turns solid blue, like a pressed key.
+                    !answered && (choice === i ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_0_var(--color-brand-800)]' : 'border-line bg-surface shadow-[0_3px_0_var(--line)] hover:border-brand-300 active:translate-y-0.5 active:shadow-none'),
+                    // Right answer: solid mint (dashed mint when it wasn't the one picked). Wrong pick: solid coral. Each also has its mark, never colour alone.
+                    isAnswer && (verdict.correct ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-dashed border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40'),
+                    isWrongPick && 'animate-shake border-coral-600 bg-coral-600 text-white',
+                    answered && !isAnswer && !isWrongPick && 'border-line opacity-55',
                   )}>
-                  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold',
-                    // Once checked, the marker takes the result's colour (green right, red wrong), not the selection colour.
-                    isAnswer ? 'border-emerald-600 bg-emerald-600 text-white' : isWrongPick ? 'border-coral-500 bg-coral-500 text-white'
-                      : choice === i ? 'border-brand-600 bg-brand-600 text-white' : 'border-transparent bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200')}>
+                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold',
+                    // On a solid tile the marker is white; otherwise a soft blue disc with the letter.
+                    isAnswer && verdict.correct ? 'bg-white text-emerald-700' : isAnswer ? 'bg-emerald-600 text-white' : isWrongPick ? 'bg-white text-coral-700'
+                      : choice === i ? 'bg-white text-brand-700' : 'bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200')}>
                     {isAnswer ? <DrawCheck className="size-4" />
                       : isWrongPick ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
                   </span>
@@ -170,13 +178,11 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
 
       {answered && (
         <div className="space-y-4 animate-fade-up" aria-live="polite">
-          <div className={cn('rounded-2xl border-2 p-4',
-            verdict.correct ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40'
-              : verdict.grade?.verdict === 'partial' ? 'border-accent-300 bg-accent-200/50 dark:border-accent-600/50 dark:bg-accent-600/15'
-                : 'border-coral-200 bg-coral-50 dark:border-coral-700/50 dark:bg-coral-700/15')}>
-            <p className="flex items-center gap-2 font-display text-lg font-bold">
-              {/* Wave reacts: pleased when right, encouraging when not. Mistakes are part of learning. */}
-              <Mascot mood={verdict.correct ? 'excited' : 'encouraging'} size={44} className="-my-1 shrink-0" />
+          <div className={cn('rounded-[1.5rem] p-4 sm:p-5',
+            verdict.correct ? 'bg-emerald-100 dark:bg-emerald-950/50'
+              : verdict.grade?.verdict === 'partial' ? 'bg-accent-200/70 dark:bg-accent-600/15'
+                : 'bg-coral-100 dark:bg-coral-700/20')}>
+            <p className="flex items-center gap-2 font-display text-xl font-bold">
               {verdict.correct ? <DrawCheck className="size-5 text-emerald-600" /> : <X className="size-5 text-coral-600" aria-hidden="true" />}
               {verdict.correct ? t.quiz.correct : verdict.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect}
               {verdict.grade && <span className="ms-auto tabular-nums">{t.quiz.outOf100(verdict.grade.score)}</span>}

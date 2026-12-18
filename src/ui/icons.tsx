@@ -21,7 +21,8 @@ export type { IconWeight };
 // Icons are decoration: the button or link around them carries the name. Phosphor spreads
 // extra context values onto every <svg>, so this hides them all from screen readers (as
 // Lucide did); a call site can still pass aria-hidden={false} with its own label.
-const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const };
+// `data-icon` lets the stylesheet paint every duotone icon's soft layer Sunshine yellow (see styles.css).
+const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const, 'data-icon': '' };
 /** Bold, 24px, decorative icons everywhere unless a call site says otherwise. */
 export const IconProvider = ({ children }: { children: ReactNode }) => <IconContext.Provider value={DEFAULTS}>{children}</IconContext.Provider>;
 
@@ -135,6 +136,9 @@ export { SkipForward as SkipForward } from '@phosphor-icons/react/dist/csr/SkipF
 export { SlidersHorizontal as SlidersHorizontal } from '@phosphor-icons/react/dist/csr/SlidersHorizontal';
 export { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
 export { Square as Square } from '@phosphor-icons/react/dist/csr/Square';
+export { Sun as Sun } from '@phosphor-icons/react/dist/csr/Sun';
+export { Moon as Moon } from '@phosphor-icons/react/dist/csr/Moon';
+export { DiceFive as Dice } from '@phosphor-icons/react/dist/csr/DiceFive';
 export { Star as Star } from '@phosphor-icons/react/dist/csr/Star';
 export { Star as StarOff } from '@phosphor-icons/react/dist/csr/Star';
 export { Target as Target } from '@phosphor-icons/react/dist/csr/Target';
