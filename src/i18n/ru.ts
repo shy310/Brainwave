@@ -27,7 +27,7 @@ export const ru: Dict = {
     },
   },
   common: {
-    delete: 'Удалить', leave: 'Выйти', remove: 'Убрать',
+    delete: 'Удалить', leave: 'Выйти', remove: 'Убрать', replace: 'Заменить',
     loading: 'Загрузка…', save: 'Сохранить', saving: 'Сохраняем…', saved: 'Сохранено', cancel: 'Отмена',
     continue: 'Продолжить', back: 'Назад', tryAgain: 'Попробовать снова',
     close: 'Закрыть', or: 'или', open: 'Открыть',
@@ -487,7 +487,7 @@ export const ru: Dict = {
     reminders: 'Задания и напоминания', regenerate: 'Написать заново', copy: 'Копировать', copied: 'Скопировано', download: 'Скачать',
     interrupted: 'Расшифровка остановилась до конца — сохранённое ниже.', useWhatWeHave: 'Использовать сохранённое',
     makeQuiz: 'Сделать тест по лекции', makingQuiz: 'Пишем тест…', newQuiz: 'Новый тест',
-    makeCards: 'Сделать карточки', makingCards: 'Делаем карточки…', newCards: 'Новый набор',
+    makeCards: 'Сделать карточки', makingCards: 'Делаем карточки…', newCards: 'Новый набор', confirmNewCards: (n: number) => `Заменить ваши карточки (${n}) новым набором? Прогресс по ним сбросится.`,
     cardOf: (i: number, n: number) => `Карточка ${i} из ${n}`, flip: 'Нажмите, чтобы перевернуть', knewIt: 'Знаю', again: 'Ещё раз',
     cardsDone: 'Вы прошли все карточки!',
     cardsResult: (knew: number, total: number) => `С первого раза: ${knew} из ${total}.`,

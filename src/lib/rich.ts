@@ -20,13 +20,19 @@ export type Block =
 // Inline tokens, in priority order: code, display-ish \( \), $math$, **bold**, *em*.
 const INLINE = /(`[^`\n]+`)|\\\((.+?)\\\)|(?<![\\$\w])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)|\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![*\w])/g;
 
+const BARE_TEX = /(\\(?:var)?(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|infty|leq|geq|neq|approx|pm|cdot|times|to)(?![a-zA-Z]))/;
+
 export const parseInline = (text: string): Inline[] => {
   const out: Inline[] = [];
   const pushText = (s: string) => {
     const lines = s.split('\n');
     lines.forEach((line, i) => {
       if (i > 0) out.push({ t: 'br' });
-      if (line) out.push({ t: 'text', v: line });
+      // Models sometimes leave `\epsilon` outside $…$: show it as math, not as the word.
+      line.split(BARE_TEX).forEach((part, j) => {
+        if (j % 2) out.push({ t: 'math', v: part });
+        else if (part) out.push({ t: 'text', v: part });
+      });
     });
   };
   let last = 0;

@@ -115,7 +115,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
           {/* Slides from the class can go with pasted notes too. */}
           <SlidesPicker value={slides} onChange={onSlides} />
           <Textarea aria-label={t.lectures.textPlaceholder} placeholder={t.lectures.textPlaceholder} rows={10} dir="auto"
-            value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus />
+            value={text} onChange={(e) => { setText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus />
           <Button size="lg" block loading={busy} onClick={() => void fromText()}>{t.lectures.create}</Button>
           <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{td.file}</button>
         </div>
@@ -128,7 +128,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
           <form onSubmit={(e) => void fromLink(e)} className="flex gap-2">
             <div className="relative min-w-0 flex-1">
               <Link2 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input type="text" inputMode="url" aria-label={td.link} placeholder={td.linkPlaceholder} value={link} onChange={(e) => setLink(e.target.value)}
+              <Input type="text" inputMode="url" aria-label={td.link} placeholder={td.linkPlaceholder} value={link} onChange={(e) => { setLink(e.target.value); setError(''); }}
                 className="ps-9" dir="ltr" autoComplete="off" />
             </div>
             <Button type="submit" variant="secondary" disabled={!link.trim()}>{td.read}</Button>

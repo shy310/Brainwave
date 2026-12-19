@@ -30,4 +30,11 @@ describe('rich text parser', () => {
   it('keeps html as plain text', () => {
     expect(parseInline('<img src=x onerror=alert(1)>')).toEqual([{ t: 'text', v: '<img src=x onerror=alert(1)>' }]);
   });
+
+  it('shows bare Greek letters left outside $…$ as math', () => {
+    expect(parseInline('The (\\epsilon, \\delta) rule, not \\epsilonx')).toEqual([
+      { t: 'text', v: 'The (' }, { t: 'math', v: '\\epsilon' }, { t: 'text', v: ', ' },
+      { t: 'math', v: '\\delta' }, { t: 'text', v: ') rule, not \\epsilonx' },
+    ]);
+  });
 });
