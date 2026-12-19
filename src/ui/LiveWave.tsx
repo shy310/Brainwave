@@ -120,7 +120,8 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
   style?: CSSProperties;
 }) => {
   const box = useRef<HTMLSpanElement>(null);
-  const act = useRef<HTMLSpanElement>(null);
+  const host = useRef<HTMLSpanElement>(null);
+  const act = useRef<SVGGElement>(null);
   const eyes = useRef<SVGGElement>(null);
   const sparkle = useRef<SVGPathElement>(null);
   const [tapFace, setTapFace] = useState<Expression | null>(null);
@@ -209,8 +210,8 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
 
   // A little burst of sparks (or hearts) flies out of Wave, then the pieces remove themselves.
   const burst = (hearts: boolean) => {
-    const host = act.current;
-    if (!host || calm() || typeof host.animate !== 'function') return;
+    const el = host.current;
+    if (!el || calm() || typeof el.animate !== 'function') return;
     const s = Math.max(10, px * 0.14);
     for (let i = 0; i < 6; i++) {
       const a = (-90 + (i - 2.5) * 30 + rand(-8, 8)) * (Math.PI / 180);
@@ -222,7 +223,7 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
       const path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', hearts ? HEART : SPARK);
       path.setAttribute('fill', i % 2 ? '#FEBF46' : '#80b8ff');
-      p.appendChild(path); host.appendChild(p);
+      p.appendChild(path); el.appendChild(p);
       const x = Math.cos(a) * dist; const y = Math.sin(a) * dist;
       p.animate([
         { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0 },
@@ -251,12 +252,12 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
       onPointerEnter={interactive ? (e) => { if (e.pointerType === 'mouse') move('perk'); } : undefined}
       className={cn('live-wave mascot inline-block shrink-0 select-none align-middle', typeof size === 'number' && 'size-[var(--wave-size)]',
         animate && 'live-wave-on', interactive && 'cursor-pointer', className)}>
-      <span className="wave-pose block size-full">
-        <span ref={act} className="wave-act relative block size-full">
+      <span ref={host} className="relative block size-full">
           <svg viewBox={WAVE_VIEWBOX} className="block size-full overflow-visible">
-            {/* Breathing moves a group inside the drawing, not the <svg> box: the browser redraws the vector
-                each frame instead of stretching a cached bitmap, so Wave stays sharp at any size. */}
-            <g className="wave-breathe">
+            {/* Every movement (body language, moves, lean, breathing) transforms groups inside the drawing, never
+                an HTML box: the browser then redraws the vector each frame instead of stretching a cached bitmap,
+                so Wave stays sharp at any size. */}
+            <g className="wave-pose"><g ref={act} className="wave-act"><g className="wave-breathe">
             {face === 'sleepy' ? (
               // Asleep, Wave melts into the flat puddle from the sheet, standing on the same ground.
               <g transform="translate(32 637) scale(0.933) translate(-35 -510)">
@@ -281,9 +282,8 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
                 <text x={70} y={150} fontSize={96}>z</text><text x={20} y={80} fontSize={68}>z</text>
               </g>
             )}
-            </g>
+            </g></g></g>
           </svg>
-        </span>
       </span>
     </span>
   );

@@ -455,13 +455,12 @@
 @media (prefers-reduced-motion: reduce) { .group:hover .tool-icon { transform: none; } }
 
 /* ── Live Wave (src/ui/LiveWave.tsx): Wave breathes, blinks, glances and reacts ──
-   Layers: .live-wave (the caller's box) > .wave-pose (the face's body language) > .wave-act
-   (one-off moves from JS: hop, wiggle, lean) > svg > g.wave-breathe (idle breathing). The endless
-   breathing runs inside the SVG so the vector is redrawn sharp (a scaled <svg> box would be a stretched
-   bitmap and look blurry); one-off moves are transforms on HTML boxes; blinks are CSS, glances and idle moves come
+   Layers inside the caller's box (.live-wave) and its SVG: g.wave-pose (the face's body language) > g.wave-act (one-off moves from JS: hop,
+   wiggle, lean) > g.wave-breathe (idle breathing). All movement stays inside the SVG so the vector is redrawn
+   sharp (a transformed HTML box would be a stretched, blurry bitmap); blinks are CSS, glances and idle moves come
    from one shared JS ticker. All of it holds still while Wave is off screen ([data-off]) or the tab is hidden.
    Every part inside the drawing moves in its own box (transform-box: fill-box). */
-.live-wave :is(.wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
+.live-wave :is(.wave-pose, .wave-act, .wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
 .live-wave .wave-pose, .live-wave .wave-act, .live-wave .wave-breathe { transform-origin: 50% 92%; }
 .wave-follow { transition: translate 260ms var(--ease-out); }
 .wave-look-down { translate: 0 22px; }
@@ -472,11 +471,11 @@
   .wave-act { transition: rotate 500ms var(--ease-out); }
   /* Each face has its own body language; the body springs from one to the next. */
   .wave-pose { transition: transform 480ms var(--ease-spring); }
-  [data-face='sad'] > .wave-pose { transform: translateY(3%) scale(1.05, 0.92); }
-  [data-face='surprised'] > .wave-pose { transform: translateY(-4%) scale(0.95, 1.07); }
-  [data-face='thinking'] > .wave-pose { transform: rotate(-7deg); }
-  [data-face='confused'] > .wave-pose { transform: rotate(8deg); }
-  [data-face='determined'] > .wave-pose { transform: translateY(-2%) scale(1.03); }
+  [data-face='sad'] .wave-pose { transform: translateY(3%) scale(1.05, 0.92); }
+  [data-face='surprised'] .wave-pose { transform: translateY(-4%) scale(0.95, 1.07); }
+  [data-face='thinking'] .wave-pose { transform: rotate(-7deg); }
+  [data-face='confused'] .wave-pose { transform: rotate(8deg); }
+  [data-face='determined'] .wave-pose { transform: translateY(-2%) scale(1.03); }
   /* Breathing: a slow squash and stretch from the bottom. Happy faces bounce instead. */
   @keyframes wave-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.965); } }
   @keyframes wave-bounce {
