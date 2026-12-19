@@ -10,7 +10,8 @@ const FACE: Record<Place, Expression> = { home: 'wink', learn: 'starry', lecture
 /**
  * Wave's corner, on wide screens only: Wave stands at the side of every page,
  * says something about where you are, reacts when you poke it, and keeps a
- * study tip handy. Decoration and fun; nothing here is needed to use the app.
+ * study tip handy. On Home, Wave is already big in the middle, so the corner keeps only the tip.
+ * Decoration and fun; nothing here is needed to use the app.
  */
 export const WaveBuddy = () => {
   const t = useT();
@@ -33,7 +34,7 @@ export const WaveBuddy = () => {
 
   return (
     <aside aria-label={tb.title} className="fixed end-6 top-20 z-20 hidden w-72 xl:block print:hidden">
-      <div className="relative rounded-[2rem] bg-surface px-5 pb-4 pt-5 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
+      {place !== 'home' && <div className="relative mb-4 rounded-[2rem] bg-surface px-5 pb-4 pt-5 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           <span className="absolute -end-10 -top-10 size-36 rounded-full bg-brand-500/8" />
         </span>
@@ -45,8 +46,8 @@ export const WaveBuddy = () => {
           className="relative mx-auto mt-2 block rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
           <LiveWave key={place} expression={FACE[place]} size={150} follow interactive className="mascot-live relative z-[1]" />
         </button>
-      </div>
-      <div className="mt-4 rounded-[1.75rem] bg-brand-900 p-5 text-white shadow-[var(--shadow-soft)] dark:bg-brand-800">
+      </div>}
+      <div className="rounded-[1.75rem] bg-brand-900 p-5 text-white shadow-[var(--shadow-soft)] dark:bg-brand-800">
         <p className="text-xs font-extrabold uppercase tracking-wider text-accent-300">{tb.tipTitle}</p>
         <p key={tip} className="mt-1.5 animate-fade-in font-semibold leading-snug">{tb.tips[tip]}</p>
         <button type="button" onClick={() => setTip((i) => (i + 1) % tb.tips.length)}

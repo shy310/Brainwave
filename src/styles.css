@@ -396,6 +396,42 @@
   .lift, .lift:hover, .lift:active { transform: none; }
 }
 
+/* ── Screens open in motion: every page settles in piece by piece, on every screen of the app ──
+   The page fades in; its top-level sections rise in one after another (70 ms apart), and the items of
+   its grids and lists follow (50 ms apart). Transform and opacity only, fill "backwards" so nothing is
+   left transformed afterwards. Reduced motion: none. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-fade { from { opacity: 0; } }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes rise-in-sm { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+  .page-in { animation: page-fade 200ms ease-out backwards; }
+  /* A page is one wrapper (its sections are its children) or a fragment (its sections sit right here). */
+  /* Skipped: anything holding a fixed bar (it would ride along while the section moves) and anything with its own entrance. */
+  .page-in > :only-child > :not(:has(.fixed), [class*='animate-']), .page-in > :not(:only-child, :has(.fixed), [class*='animate-']) { animation: rise-in 560ms var(--ease-out) backwards; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(2) { animation-delay: 70ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(3) { animation-delay: 140ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(4) { animation-delay: 210ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(5) { animation-delay: 280ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(6) { animation-delay: 350ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(7) { animation-delay: 420ms; }
+  :is(.page-in > :only-child, .page-in) > :nth-child(8) { animation-delay: 490ms; }
+  .page-in > :only-child > :nth-child(n+9), .page-in > :not(:only-child):nth-child(n+9) { animation-delay: 560ms; }
+  .page-in :is(.grid, .stagger) > :not(:has(.fixed), [class*='animate-']) { animation: rise-in-sm 500ms var(--ease-out) backwards; }
+  .page-in :is(.grid, .stagger) > :nth-child(1) { animation-delay: 160ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(2) { animation-delay: 210ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(3) { animation-delay: 260ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(4) { animation-delay: 310ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(5) { animation-delay: 360ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(6) { animation-delay: 410ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(7) { animation-delay: 460ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(8) { animation-delay: 510ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(9) { animation-delay: 560ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(10) { animation-delay: 610ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(11) { animation-delay: 660ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(12) { animation-delay: 710ms; }
+  .page-in :is(.grid, .stagger) > :nth-child(n+13) { animation-delay: 760ms; }
+}
+
 /* AI text still streaming in ends in a soft blinking cursor. */
 @keyframes caret-blink { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
 .ai-streaming > div > p:last-child::after,
@@ -476,23 +512,24 @@
   [data-face='thinking'] .wave-pose { transform: rotate(-7deg); }
   [data-face='confused'] .wave-pose { transform: rotate(8deg); }
   [data-face='determined'] .wave-pose { transform: translateY(-2%) scale(1.03); }
-  /* Breathing: a slow squash and stretch from the bottom. Happy faces bounce instead. */
-  @keyframes wave-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.965); } }
-  @keyframes wave-bounce {
-    0%, 100% { transform: translateY(0) scale(1, 1); }
-    12% { transform: translateY(0) scale(1.05, 0.94); }
-    40% { transform: translateY(-6%) scale(0.97, 1.04); }
-    70% { transform: translateY(0) scale(1.03, 0.97); }
+  /* Breathing: a slow squash and stretch from the bottom, on big Waves only (small ones just blink).
+     It runs inside the SVG, so it repaints: stepped at ~7 redraws a second (each step is under a pixel,
+     so it still reads as smooth) instead of 60, which keeps idle pages light on slow phones. */
+  @keyframes wave-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    25%, 75% { transform: scale(1.015, 0.9825); }
+    50% { transform: scale(1.03, 0.965); }
   }
-  .live-wave-on .wave-breathe { animation: wave-breathe 3.4s ease-in-out var(--breathe-delay, 0s) infinite; }
+  .live-wave-big .wave-breathe { animation: wave-breathe 3.4s steps(6, jump-none) var(--breathe-delay, 0s) infinite; }
   /* Blinks on an uneven beat: one, a quick double, one. Each Wave runs it at its own speed (8.5-12.5 s). */
   @keyframes wave-blink {
     0%, 1.8%, 41%, 42.8%, 44.8%, 46.6%, 74%, 75.8%, 100% { transform: scale(1, 1); }
     0.9%, 41.9%, 45.7%, 74.9% { transform: scale(1.06, 0.08); }
   }
   .live-wave-on .wave-eyes[data-blink] { animation: wave-pop 220ms var(--ease-out), wave-blink var(--blink, 10s) linear var(--blink-delay, 0s) infinite; }
-  .live-wave-on:is([data-face='happy'], [data-face='laughing'], [data-face='starry'], [data-face='love']) .wave-breathe { animation: wave-bounce 1.6s ease-in-out infinite; }
-  .live-wave-on[data-face='sleepy'] .wave-breathe { animation-duration: 5s; }
+  /* Happy faces breathe quicker; sleepy ones slower. */
+  .live-wave-big:is([data-face='happy'], [data-face='laughing'], [data-face='starry'], [data-face='love']) .wave-breathe { animation-duration: 2.2s; }
+  .live-wave-big[data-face='sleepy'] .wave-breathe { animation-duration: 5s; }
   /* A new face pops in from a squint, like a blink. */
   @keyframes wave-pop { from { transform: scale(1.1, 0.15); } }
   .live-wave .wave-eyes { animation: wave-pop 220ms var(--ease-out); }

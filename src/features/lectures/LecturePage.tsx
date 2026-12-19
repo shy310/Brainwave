@@ -402,7 +402,7 @@ export default function LecturePage() {
           )}
 
           {/* Keyed by tab, so each tab's content settles in when you switch. */}
-          <div ref={content} key={tab} className="space-y-6 animate-tab-in">
+          <div ref={content} key={tab} className="space-y-6 page-in">
           {tab === 'notes' && (
             busy === 'notes' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.writingNotes} /></Card>
             : lecture.notes ? (

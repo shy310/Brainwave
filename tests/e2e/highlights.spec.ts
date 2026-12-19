@@ -63,7 +63,15 @@ for (const lang of ['en', 'he'] as const) {
     await expect(list.getByRole('listitem').first()).toContainText('Exam question!');
     await expect.poll(() => painted(page, 'bw-yellow')).toBe(1);
 
-    // Tap a highlight to recolour or remove it.
+    // Tap a highlight to recolour or remove it, once the page has risen into place.
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((a) => /^(rise-in|rise-in-sm|page-fade)$/.test((a as CSSAnimation).animationName))
+      .map((a) => a.finished)));
+    // Bring it clear of the fixed dock; let the scroll event pass first (scrolling closes the toolbar).
+    await page.evaluate(() => new Promise((done) => {
+      document.querySelector('[data-block="s0.0"]')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    }));
     const box = await page.evaluate(() => {
       const li = document.querySelector('[data-block="s0.0"]')!;
       const r = document.createRange();

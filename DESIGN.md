@@ -227,7 +227,7 @@ One shell that changes shape with the screen: a bottom tab bar on phones and tab
 - **Top bar:** the logo (the app icon plus the wordmark from `sm`), your streak sticker, a **grid** button (every study and help tool as a sheet of illustrated icons), the **theme switch**, Focus, language and account. Solid ground colour (95%), no blur: blurred bars repaint on every scroll frame and made phones lag.
 - **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon.
 - **Tab bar** (`nav aria-label="Main"`): a floating white capsule (navy in dark) with the five places, each an icon over a tiny bold label. One Signature Blue **pill** slides to the open place on a spring (`translate`, 420ms) and the icon turns filled and white; a small live Wave rides on the pill and hops when you switch. The navy **+** sits apart as its own circle and opens the create sheet. Cells size from the viewport (`--cell`); labels hide below 380px. On `lg` the same element becomes a column at the start: rows of icon and label, the pill sliding vertically, Wave at the row's end, and **+ New** as a full-width button under it. Pages with their own bottom dock (a lecture) hide it on phones only.
-- **Wave's corner** (`WaveBuddy`, `xl` only, hidden while focusing and on pages with their own dock): a big live Wave that says something about where you are (a line per tab), changes face per place, answers pokes with a different line and a burst of sparks, plus a navy **Study tip** card with **Another tip**. Decoration; nothing in it is needed to use the app.
+- **Wave's corner** (`WaveBuddy`, `xl` only, hidden while focusing and on pages with their own dock; on Home only the tip card, since Wave is already big in the middle): a big live Wave that says something about where you are (a line per tab), changes face per place, answers pokes with a different line and a burst of sparks, plus a navy **Study tip** card with **Another tip**. Decoration; nothing in it is needed to use the app.
 - **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
 - The page column is max 64rem (`max-w-5xl`), centred in the space left between the side column and Wave's corner.
 
@@ -289,7 +289,7 @@ One bold shape, like the top-chart icons (Snapchat, Mimo, Duolingo): the whole t
 ### Wave (signature)
 A blue drop with a curled tail, two white eyes (no pupils, no mouth) and a yellow sparkle: the same character as the logo. Live Wave (`src/ui/LiveWave.tsx`) is vector art that is **alive** everywhere it appears:
 - **Art style:** flat, exactly as the expression sheet in `public/brand/mascot/`: two blues (Drop Blue body, Drop Shade crescent and tail), white eyes, the Sunshine sparkle. No gradients, gloss or shadows on Wave. Neutral, happy, wink, thinking (a dash and a pill), surprised (rings) and sleepy (melted into a flat puddle) use the sheet's own shapes (`src/ui/waveFaces.ts`, generated from the pose SVGs). The body is the sheet's front pose (`front.svg`, in `src/ui/waveBody.ts`): one smooth round bottom with a single dark crescent, no notches or extra lobes.
-- **Breathing:** a slow squash and stretch from the bottom (3.4s); happy faces (happy, laughing, starry, love) bounce instead; sleepy breathes slower.
+- **Breathing:** big Waves only (56px+ or interactive): a slow squash and stretch from the bottom (3.4s, stepped), quicker for happy faces (2.2s), slower when sleepy (5s). Small Waves just blink.
 - **Blinks** on an uneven CSS beat (one, a quick double, one), each Wave at its own speed so no two blink together.
 - **Glances and idle moves** from one shared 2.5s ticker: the eyes look around; bigger Waves (56px+ or interactive) now and then hop, wiggle, stretch or peek at the sparkle.
 - **Body language per face:** sad slumps, surprised stretches up, thinking tilts back, confused tilts the other way, determined stands tall (a spring between them).
@@ -317,9 +317,9 @@ Tokens live in `src/styles.css`: `--dur-press` 140ms, `--dur-hover` 200ms, `--du
 |---|---|---|
 | Press a tactile button | sinks 2px onto its lip, one brainwave pulse ring | every tap, 140ms |
 | Hover a card / row | lifts 2px, its tile leans in | fine pointers only, 200–240ms |
-| Move between pages | content rises 6px and fades in; the five tabs' code is fetched while idle so a tab never waits | every navigation, 260ms, no spring |
+| Open any screen (and switch lecture tabs) | the page fades in, its sections rise 24px one after another (70ms apart), then the items of its grids and lists (50ms apart); sections holding a fixed bar and elements with their own entrance are skipped. The five tabs' code is fetched while idle so a tab never waits | every navigation, 560ms per piece, no spring |
 | Tab bar | the blue pill slides to the open place, Wave hops on it | every navigation, 420ms spring |
-| Wave | breathes, blinks, glances, idles; reacts to hover and tap | always, paused off screen |
+| Wave | big Waves breathe (stepped, ~7 redraws a second: it repaints, so it stays light), every Wave blinks and glances; big ones idle (hop, wiggle, stretch); reacts to hover and tap. All movement transforms groups inside the SVG, so Wave is always drawn sharp | always, paused off screen |
 | Open a tool | its keycap settles in, the spark twinkles twice | first visit per session only |
 | Open Home or a course | the "now" step rings twice (scale + fade) | each visit, 2 rings |
 | Press a keycap or path step | sinks 2–3px onto its lip | every tap, 140ms |

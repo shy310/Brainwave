@@ -251,7 +251,7 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
       onClick={interactive ? react : undefined}
       onPointerEnter={interactive ? (e) => { if (e.pointerType === 'mouse') move('perk'); } : undefined}
       className={cn('live-wave mascot inline-block shrink-0 select-none align-middle', typeof size === 'number' && 'size-[var(--wave-size)]',
-        animate && 'live-wave-on', interactive && 'cursor-pointer', className)}>
+        animate && 'live-wave-on', animate && big && 'live-wave-big', interactive && 'cursor-pointer', className)}>
       <span ref={host} className="relative block size-full">
           <svg viewBox={WAVE_VIEWBOX} className="block size-full overflow-visible">
             {/* Every movement (body language, moves, lean, breathing) transforms groups inside the drawing, never

@@ -87,8 +87,19 @@ export default function SearchPage() {
     ) : <Fragment key={i}>{part}</Fragment>;
   });
 
+  // Opening a result before the address caught up (it waits 300ms after typing) would lose the query
+  // on Back: write it into this history entry first. Kept out of the router so the new page's
+  // navigation isn't interrupted.
+  const keepQuery = (e: React.MouseEvent) => {
+    const q = query.trim();
+    if (!q || params.get('q') === q || !(e.target as Element).closest('a')) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', q);
+    window.history.replaceState(window.history.state, '', url);
+  };
+
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-5" onClickCapture={keepQuery}>
       <ToolHero tool="search" back={{ to: '/lectures', label: t.lectures.title }} title={ts.title} subtitle={ts.subtitle} />
 
       <form onSubmit={ask} role="search" className="space-y-2">
