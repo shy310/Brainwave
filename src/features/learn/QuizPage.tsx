@@ -87,7 +87,7 @@ export default function QuizPage() {
 
       {quiz.loading && (
         <Card className="flex items-center gap-4 p-5" aria-busy="true">
-          <Mascot mood="thinking" size={64} className="shrink-0" />
+          <Mascot mood="reading" size={64} className="shrink-0" />
           <span className="flex items-center gap-3 font-medium text-muted">{t.quiz.writing}<WaveLoader /></span>
         </Card>
       )}

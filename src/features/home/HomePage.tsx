@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WaveScene } from '@/ui/Mascot';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
+import { useWaveWork } from '@/lib/jobs';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -52,6 +53,7 @@ export default function HomePage() {
   // A fact to start the day (the same one all day), then a new one on each tap.
   const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
   const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
+  const work = useWaveWork();
 
   return (
     <div className="stagger space-y-10">
@@ -74,7 +76,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
-            <LiveWave expression={face} follow interactive size={132} className="mascot-live relative z-10 sm:size-56" />
+            <LiveWave expression={face} doing={work} follow interactive size={132} className="mascot-live relative z-10 sm:size-56" />
             {/* The spot Wave stands on. */}
             <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
           </div>
