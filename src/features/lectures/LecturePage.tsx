@@ -402,7 +402,7 @@ export default function LecturePage() {
           )}
 
           {/* Keyed by tab, so each tab's content settles in when you switch. */}
-          <div ref={content} key={tab} className="space-y-6 animate-tab-in">
+          <div ref={content} key={tab} className="space-y-6 page-in">
           {tab === 'notes' && (
             busy === 'notes' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.writingNotes} /></Card>
             : lecture.notes ? (
@@ -499,7 +499,11 @@ export default function LecturePage() {
                   <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
                 <div className="flex justify-center pt-1">
-                  <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={() => generate('cards')}>{t.lectures.newCards}</Button>
+                  <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {
+                    // A new set replaces this one and its progress, so ask first.
+                    const n = lecture.flashcards?.cards.length ?? 0;
+                    if (!n || await askConfirm({ message: t.lectures.confirmNewCards(n), action: 'replace' })) void generate('cards');
+                  }}>{t.lectures.newCards}</Button>
                 </div>
               </Card>
             ) : (

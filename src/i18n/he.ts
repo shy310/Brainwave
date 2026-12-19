@@ -20,7 +20,7 @@ export const he: Dict = {
     },
   },
   common: {
-    delete: 'מחיקה', leave: 'יציאה', remove: 'הסרה',
+    delete: 'מחיקה', leave: 'יציאה', remove: 'הסרה', replace: 'החלפה',
     loading: 'טוען…', save: 'שמירה', saving: 'שומר…', saved: 'נשמר', cancel: 'ביטול',
     continue: 'המשך', back: 'חזרה', tryAgain: 'נסו שוב',
     close: 'סגירה', or: 'או', open: 'פתיחה',
@@ -480,7 +480,7 @@ export const he: Dict = {
     reminders: 'שיעורי בית ותזכורות', regenerate: 'לכתוב מחדש', copy: 'העתקה', copied: 'הועתק', download: 'הורדה',
     interrupted: 'התמלול נעצר לפני הסוף — מה שנשמר מופיע למטה.', useWhatWeHave: 'להשתמש במה שנשמר',
     makeQuiz: 'בוחן על ההרצאה', makingQuiz: 'כותבים לכם בוחן…', newQuiz: 'בוחן חדש',
-    makeCards: 'יצירת כרטיסיות', makingCards: 'מכינים כרטיסיות…', newCards: 'סט חדש',
+    makeCards: 'יצירת כרטיסיות', makingCards: 'מכינים כרטיסיות…', newCards: 'סט חדש', confirmNewCards: (n: number) => `להחליף את ${n} הכרטיסיות שלך בסט חדש? ההתקדמות בהן תתאפס.`,
     cardOf: (i: number, n: number) => `כרטיס ${i} מתוך ${n}`, flip: 'הקישו כדי להפוך', knewIt: 'ידעתי', again: 'שוב',
     cardsResult: (knew: number, total: number) => `ידעת ${knew} מתוך ${total} כבר בפעם הראשונה.`,
     cardsToReview: 'כדאי לעבור על אלה שוב:', reviewMissed: 'לתרגל את אלה שפספסתי',

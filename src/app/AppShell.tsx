@@ -74,8 +74,9 @@ export const AppShell = () => {
         <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
           <ClassReminders />
           <RecoveryBanner />
-          {/* Each page settles in when you move between them: short, so tabs feel instant. */}
-          <div key={pathname} className="animate-tab-in">
+          {/* Each page settles in when you move between them: it fades in and its sections and items
+              rise in one after another (styles.css, "Screens open in motion"). */}
+          <div key={pathname} className="page-in">
             <Outlet />
           </div>
         </main>

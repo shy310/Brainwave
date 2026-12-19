@@ -50,9 +50,13 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
     return () => window.removeEventListener('keydown', onKey);
   }, [q]);
 
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => card.current?.focus(), [q]);
+
   const right = answered && picked === q.correct;
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="game-q" className="max-h-full w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-lift)] animate-pop-in">
+    // Focus the card, not answer 1: a Space held from flying would "click" it on keyup.
+    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-lift)] animate-pop-in">
       <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-400' : 'text-brand-700 dark:text-brand-300')}>
         {ask === 'rescue' ? <Siren className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
         {ask === 'rescue' ? tg.rescue : tg.checkpoint}
@@ -69,7 +73,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
           const isRight = answered && i === q.correct;
           const isWrongPick = answered && !right && i === picked;
           return (
-            <button key={i} type="button" disabled={answered} onClick={() => choose(i)} autoFocus={i === 0}
+            <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
               className={cn('pressable flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
                 !answered && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                 isRight && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',

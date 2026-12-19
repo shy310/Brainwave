@@ -133,7 +133,7 @@ export default function TopicPage() {
             <p className="rounded-2xl bg-brand-50 px-5 py-4 text-xl font-medium leading-relaxed text-brand-800 dark:bg-brand-900/40 dark:text-brand-100"><RichInline text={lesson.data.hook} /></p>
             {lesson.data.sections.map((s, i) => (
               <section key={i} className="space-y-2">
-                {s.heading && <h2 className="text-xl font-semibold">{s.heading}</h2>}
+                {s.heading && <h2 className="text-xl font-semibold"><RichInline text={s.heading} /></h2>}
                 <Rich text={s.body} />
               </section>
             ))}

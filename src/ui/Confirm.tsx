@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
-import { LogOut, Trash2, TriangleAlert } from '@/ui/icons';
+import { LogOut, RefreshCw, Trash2, TriangleAlert } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from './Button';
@@ -8,7 +8,7 @@ import { animateOut, resetAnimations } from './motion';
 export interface ConfirmOptions {
   message: string;
   /** The word on the confirm button: what will happen ("Delete", "Leave"). */
-  action: 'delete' | 'leave' | 'remove';
+  action: 'delete' | 'leave' | 'remove' | 'replace';
 }
 
 interface Pending extends ConfirmOptions { resolve: (ok: boolean) => void }
@@ -34,7 +34,7 @@ const settle = (ok: boolean) => {
   p?.resolve(ok);
 };
 
-const ICON = { delete: Trash2, remove: Trash2, leave: LogOut } as const;
+const ICON = { delete: Trash2, remove: Trash2, leave: LogOut, replace: RefreshCw } as const;
 
 /** Mounted once at the root; shows whatever askConfirm() is waiting on. */
 export const ConfirmHost = () => {

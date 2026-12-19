@@ -59,6 +59,10 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByRole('img', { name: tg.lives(1) })).toBeVisible();
 
     await untilQuestion(page);
+    // A Space still held from flying must not pick an answer.
+    await expect(question(page)).toBeFocused();
+    await page.keyboard.press(' ');
+    await expect(question(page).getByRole('button').first()).toBeEnabled();
     const last = await prompt(page);
     const wrongKey = (await question(page).getByRole('button').allTextContents()).findIndex((b) => !b.endsWith(CARDS[last])) + 1;
     await page.keyboard.press(String(wrongKey));

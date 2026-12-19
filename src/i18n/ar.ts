@@ -24,7 +24,7 @@ export const ar: Dict = {
     },
   },
   common: {
-    delete: 'حذف', leave: 'مغادرة', remove: 'إزالة',
+    delete: 'حذف', leave: 'مغادرة', remove: 'إزالة', replace: 'استبدال',
     loading: 'جارٍ التحميل…', save: 'حفظ', saving: 'جارٍ الحفظ…', saved: 'تم الحفظ', cancel: 'إلغاء',
     continue: 'متابعة', back: 'رجوع', tryAgain: 'حاول مرة أخرى',
     close: 'إغلاق', or: 'أو', open: 'فتح',
@@ -484,7 +484,7 @@ export const ar: Dict = {
     reminders: 'الواجبات والتذكيرات', regenerate: 'اكتب مجددًا', copy: 'نسخ', copied: 'تم النسخ', download: 'تنزيل',
     interrupted: 'توقف التفريغ قبل النهاية، وما حُفظ موجود أدناه.', useWhatWeHave: 'استخدم ما حُفظ',
     makeQuiz: 'أنشئ اختبارًا من هذه المحاضرة', makingQuiz: 'جارٍ كتابة اختبارك…', newQuiz: 'اختبار جديد',
-    makeCards: 'أنشئ بطاقات', makingCards: 'جارٍ إنشاء البطاقات…', newCards: 'مجموعة جديدة',
+    makeCards: 'أنشئ بطاقات', makingCards: 'جارٍ إنشاء البطاقات…', newCards: 'مجموعة جديدة', confirmNewCards: (n: number) => `استبدال بطاقاتك الـ${n} بمجموعة جديدة؟ سيُعاد تعيين تقدّمها.`,
     cardOf: (i: number, n: number) => `البطاقة ${i} من ${n}`, flip: 'اضغط للقلب', knewIt: 'كنت أعرفها', again: 'مرة أخرى',
     cardsDone: 'مررت على كل البطاقات!',
     cardsResult: (knew: number, total: number) => `عرفت ${knew} من ${total} من المحاولة الأولى.`,

@@ -19,7 +19,7 @@ export const en = {
     },
   },
   common: {
-    delete: 'Delete', leave: 'Leave', remove: 'Remove',
+    delete: 'Delete', leave: 'Leave', remove: 'Remove', replace: 'Replace',
     loading: 'Loading…', save: 'Save', saving: 'Saving…', saved: 'Saved', cancel: 'Cancel',
     continue: 'Continue', back: 'Back', tryAgain: 'Try again',
     close: 'Close', or: 'or', open: 'Open',
@@ -481,7 +481,7 @@ export const en = {
     reminders: 'Homework & reminders', regenerate: 'Write again', copy: 'Copy', copied: 'Copied', download: 'Download',
     interrupted: 'Transcription stopped before the end — what was saved is below.', useWhatWeHave: 'Use what was saved',
     makeQuiz: 'Make a quiz from this lecture', makingQuiz: 'Writing your quiz…', newQuiz: 'New quiz',
-    makeCards: 'Make flashcards', makingCards: 'Making flashcards…', newCards: 'New set',
+    makeCards: 'Make flashcards', makingCards: 'Making flashcards…', newCards: 'New set', confirmNewCards: (n: number) => `Replace your ${n} cards with a new set? Their progress resets.`,
     cardOf: (i: number, n: number) => `Card ${i} of ${n}`, flip: 'Tap to flip', knewIt: 'I knew it', again: 'Again',
     cardsDone: 'You went through every card!',
     cardsResult: (knew: number, total: number) => `You knew ${knew} of ${total} on the first try.`,
