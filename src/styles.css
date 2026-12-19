@@ -451,14 +451,12 @@
 
 /* ── Wave, the mascot (src/ui/Mascot.tsx) ───────────────────────────────────
    Wave is drawn art (public/brand/mascot), so motion moves the whole drop:
-   an idle bob, a hop for excited/celebrating, a sway for waving. */
-@keyframes mascot-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, 0.92); } 45% { transform: translateY(-10%) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.04, 0.96); } }
+   a sway for waving. (Live faces hop inside their own drawing: LiveWave's `cheer`.) */
 @keyframes mascot-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
 /* Wave first settles in (a little rise from 96%, never from nothing), then does the mood's gesture. */
 @keyframes mascot-in { from { opacity: 0; transform: translateY(6%) scale(0.96); } }
 .mascot { transform-origin: 50% 100%; }
 .mascot-live { animation: mascot-in 320ms var(--ease-out) backwards; }
-.mascot-live.mascot-excited, .mascot-live.mascot-celebrating { animation: mascot-in 320ms var(--ease-out) backwards, mascot-hop 0.9s var(--ease-spring) 320ms 3; }
 .mascot-live.mascot-waving { animation: mascot-in 320ms var(--ease-out) backwards, mascot-sway 1.6s ease-in-out 320ms 3; }
 @media (prefers-reduced-motion: reduce) {
   .mascot-live { animation: fade-in 200ms ease both !important; }
@@ -477,12 +475,15 @@
    sharp (a transformed HTML box would be a stretched, blurry bitmap); blinks are CSS, glances and idle moves come
    from one shared JS ticker. All of it holds still while Wave is off screen ([data-off]) or the tab is hidden.
    Every part inside the drawing moves in its own box (transform-box: fill-box). */
-.live-wave :is(.wave-pose, .wave-act, .wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz) { transform-box: fill-box; transform-origin: center; }
+.live-wave :is(.wave-pose, .wave-act, .wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz, .wave-prop, .wave-glass, .wave-note, .wave-hand) { transform-box: fill-box; transform-origin: center; }
+.live-wave :is(.wave-prop, .wave-hand) { transform-origin: 50% 100%; }
 .live-wave .wave-pose, .live-wave .wave-act, .live-wave .wave-breathe { transform-origin: 50% 92%; }
 .wave-follow { transition: translate 260ms var(--ease-out); }
 .wave-look-down { translate: 0 22px; }
 .wave-look-up { translate: 0 -18px; }
 .wave-look-side { translate: 20px 0; }
+.wave-look-read { translate: 0 32px; }
+.wave-look-scan { translate: 16px 4px; }
 .wave-particle { position: absolute; left: 50%; top: 40%; pointer-events: none; overflow: visible; }
 @media (prefers-reduced-motion: no-preference) {
   .wave-act { transition: rotate 500ms var(--ease-out); }
@@ -518,8 +519,28 @@
   .live-wave-on .wave-tear { animation: wave-tear 1.8s ease-out infinite; }
   @keyframes wave-zzz { 0% { transform: translate(0, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(18px, -30px); opacity: 0; } }
   .live-wave-on .wave-zzz { animation: wave-zzz 2.6s ease-out infinite; }
+  /* Props: Wave takes one out (it rises from behind and settles), works with it, puts it away (JS), then
+     holds up the finished page with a spring (a rare, happy moment). */
+  @keyframes wave-prop-in { from { transform: translateY(26%) scale(0.92); opacity: 0; } }
+  .live-wave .wave-prop { animation: wave-prop-in 420ms var(--ease-out) backwards; }
+  @keyframes wave-hand-in { from { transform: translateY(30%) rotate(-10deg) scale(0.9); opacity: 0; } }
+  .live-wave .wave-hand { animation: wave-hand-in 520ms var(--ease-spring) backwards; }
+  /* Reading: the eyes run along a line, then drop to the next. */
+  @keyframes wave-read { 0%, 100% { translate: -18px 30px; } 40% { translate: 18px 30px; } 48% { translate: -18px 38px; } 88% { translate: 18px 38px; } }
+  .live-wave-on .wave-look-read { animation: wave-read 3.2s var(--ease-in-out, ease-in-out) infinite; }
+  /* Searching: the glass sweeps up over Wave's eye and back, and the eyes go with it. */
+  @keyframes wave-glass { 0%, 12% { transform: translate(0, 0) rotate(0); } 45%, 62% { transform: translate(-78px, -118px) rotate(-8deg); } 88%, 100% { transform: translate(0, 0) rotate(0); } }
+  .live-wave-on .wave-glass { animation: wave-glass 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  @keyframes wave-scan { 0%, 12%, 88%, 100% { translate: 16px 4px; } 45%, 62% { translate: 8px -6px; } }
+  .live-wave-on .wave-look-scan { animation: wave-scan 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  /* Listening: a gentle sway to the beat, notes drifting up. */
+  @keyframes wave-groove { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .live-wave-on.live-wave-groove .wave-breathe { animation: wave-groove 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  @keyframes wave-note { 0% { transform: translate(0, 16px); opacity: 0; } 25%, 65% { opacity: 1; } 100% { transform: translate(10px, -44px); opacity: 0; } }
+  .live-wave-on .wave-note { animation: wave-note 2.4s ease-out infinite; }
+  .live-wave-on .wave-note-2 { animation-delay: -1.2s; }
   /* Off screen: everything holds still. */
-  .live-wave[data-off] :is(.wave-breathe, .wave-eyes, .wave-tear, .wave-zzz) { animation-play-state: paused; }
+  .live-wave[data-off] :is(.wave-breathe, .wave-eyes, .wave-tear, .wave-zzz, .wave-look, .wave-glass, .wave-note) { animation-play-state: paused; }
 }
 
 /* The tab you land on: its icon gives one small, quick pop (tapped tens of times a day, so it stays subtle). */

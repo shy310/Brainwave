@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn';
-import { LiveWave, type Expression } from './LiveWave';
+import { LiveWave, type Expression, type WaveProp } from './LiveWave';
 
 /**
  * Wave, BrainWave's mascot: a blue drop with a curled tail and a yellow sparkle,
@@ -34,7 +34,7 @@ const FACE: Record<Exclude<Mood, 'waving'>, Expression> = {
 
 export const mascotSrc = (pose: Pose) => `/brand/mascot/${pose}.svg`;
 
-export const Mascot = ({ mood = 'happy', pose, size = 96, animate = true, follow, interactive, label, className }: {
+export const Mascot = ({ mood = 'happy', pose, size = 96, animate = true, follow, interactive, doing, label, className }: {
   mood?: Mood;
   /** Show a specific drawn pose instead of the live face. */
   pose?: Pose;
@@ -45,12 +45,15 @@ export const Mascot = ({ mood = 'happy', pose, size = 96, animate = true, follow
   follow?: boolean;
   /** Tap Wave and it reacts. */
   interactive?: boolean;
+  /** Wave works with this prop (reading takes out a book by itself). */
+  doing?: WaveProp;
   label?: string;
   className?: string;
 }) => {
   const cls = cn('mascot shrink-0 select-none', animate && 'mascot-live', `mascot-${mood}`, className);
   if (!pose && mood !== 'waving') {
-    return <LiveWave expression={FACE[mood]} look={mood === 'reading' ? 'down' : undefined} size={size} animate={animate}
+    return <LiveWave expression={FACE[mood]} doing={doing ?? (mood === 'reading' ? 'book' : undefined)} cheer={mood === 'excited' || mood === 'celebrating'}
+      size={size} animate={animate}
       follow={follow} interactive={interactive} label={label} className={cls} />;
   }
   return (

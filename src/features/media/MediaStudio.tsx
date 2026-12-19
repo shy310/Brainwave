@@ -138,8 +138,8 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} loading={working} disabled={!resolved && prompt.trim().length < 3}
                 onClick={() => create()}>{working ? s.writing : s.create}</Button>
-              {/* While the AI writes, Wave thinks beside the button. */}
-              {working && <Mascot mood="thinking" size={56} className="-my-3" />}
+              {/* While the AI writes, Wave works beside the button: reading up for a video, listening for a podcast. */}
+              {working && <Mascot mood="thinking" doing={kind === 'podcast' ? 'headphones' : 'book'} size={56} className="-my-3" />}
               {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
             </div>
           </div>

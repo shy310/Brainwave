@@ -103,7 +103,7 @@ export default function TopicPage() {
 
       {!lesson.data && !lesson.loading && (
         <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <Mascot mood={lesson.error ? 'confused' : 'reading'} size={120} />
+          <Mascot mood={lesson.error ? 'confused' : 'curious'} size={120} />
           <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
           <Button size="lg" icon={<Sparkles className="size-5" />} onClick={generate}>
@@ -115,7 +115,7 @@ export default function TopicPage() {
       {lesson.loading && (
         <Card className="space-y-4 p-6" aria-busy="true">
           <div className="flex items-center gap-3">
-            <Mascot mood="thinking" size={72} className="shrink-0" />
+            <Mascot mood="reading" size={72} className="shrink-0" />
             <p className="flex flex-col gap-1.5 font-medium text-muted" role="status">{t.learn.writingLesson}<WaveLoader /></p>
           </div>
           {[80, 95, 70, 88].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface-2" style={{ width: `${w}%` }} />)}

@@ -1,3 +1,4 @@
+import type { WaveProp } from '@/ui/waveProps';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -50,3 +51,11 @@ export const dismissJob = (key: string) => { jobs = jobs.filter((j) => j.key !==
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const useJobs = () => useSyncExternalStore(subscribe, () => jobs, () => jobs);
+
+/** What Wave holds while each kind of work runs: it watches videos through a magnifier, listens with headphones, reads for the rest. */
+const PROP: Record<JobKind, WaveProp> = { youtube: 'magnifier', video: 'magnifier', podcast: 'headphones', notes: 'book', quiz: 'book', cards: 'book' };
+/** The prop for the first job still running, if any: pass it to Wave's `doing`. */
+export const useWaveWork = (): WaveProp | undefined => {
+  const job = useJobs().find((j) => j.state === 'running');
+  return job && PROP[job.kind];
+};

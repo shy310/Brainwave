@@ -339,7 +339,7 @@ export default function LecturePage() {
       {/* The lecture's cover: one blue bubble with the title, its details as chips and Wave reading along. */}
       <header className="relative overflow-hidden rounded-[var(--radius-field)] bg-brand-600 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7">
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 -end-8 size-36 rounded-full bg-white/15 sm:size-44" />
-        <LiveWave expression="neutral" look="down" follow interactive size={72}
+        <LiveWave expression="neutral" look="down" doing={busy ? 'book' : undefined} follow interactive size={72}
           className="mascot-live absolute bottom-2 end-3 sm:end-6 sm:size-24" />
         {renaming ? (
           <form className="relative flex gap-2 pe-20 sm:pe-28" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
