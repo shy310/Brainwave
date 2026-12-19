@@ -80,6 +80,8 @@ test('browse, take a lesson and a quiz, and see progress saved', async ({ page }
   await page.getByRole('button', { name: 'Start quiz' }).click();
 
   await expect(page.getByText('Question 1 of 3')).toBeVisible();
+  // The quiz asks about the lesson the student just read.
+  expect(calls.quiz[0]).toMatchObject({ input: { difficulty: 'normal', lesson: expect.stringContaining('Putting together') } });
   await page.getByRole('radio', { name: /4/ }).click();
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByText('Correct!')).toBeVisible();

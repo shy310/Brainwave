@@ -45,6 +45,11 @@ const request = (model: string, o: ChatOptions) =>
       max_tokens: Math.min(o.maxTokens ?? 4096, 16000),
       temperature: o.temperature ?? 0.4,
       stream: o.stream ?? false,
+      // Flash models think at length by default: hundreds of hidden tokens per call,
+      // which made a reply about 2.5x slower and 6x dearer. Low effort keeps the answers.
+      ...(env.reasoning !== 'off' ? { reasoning: { effort: env.reasoning, exclude: true } } : {}),
+      // Of the providers serving the model, prefer the one that writes fastest.
+      provider: { sort: 'throughput' },
       ...(o.jsonSchema
         ? { response_format: { type: 'json_schema', json_schema: { name: o.jsonSchema.name, strict: false, schema: o.jsonSchema.schema } } }
         : {}),

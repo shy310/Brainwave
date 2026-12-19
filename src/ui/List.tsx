@@ -9,7 +9,7 @@ export const ListSection = ({ title, footer, children, className }: { title?: st
   return (
     <section aria-labelledby={title ? id : undefined} className={cn('space-y-2', className)}>
       {title && <h2 id={id} className="px-1 font-display text-lg font-bold">{title}</h2>}
-      <div className="stagger divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70">
+      <div className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70">
         {children}
       </div>
       {footer && <div className="px-4 text-sm text-muted">{footer}</div>}

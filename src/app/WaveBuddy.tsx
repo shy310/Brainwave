@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useT } from '@/i18n';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
+import { useJobs } from '@/lib/jobs';
 import { NAV, activeItem } from './nav';
+import { JobsCard } from './JobsTray';
 
 type Place = 'home' | 'learn' | 'lectures' | 'videos' | 'podcasts' | 'other';
 const FACE: Record<Place, Expression> = { home: 'wink', learn: 'starry', lectures: 'neutral', videos: 'surprised', podcasts: 'love', other: 'happy' };
@@ -11,6 +13,7 @@ const FACE: Record<Place, Expression> = { home: 'wink', learn: 'starry', lecture
  * Wave's corner, on wide screens only: Wave stands at the side of every page,
  * says something about where you are, reacts when you poke it, and keeps a
  * study tip handy. On Home, Wave is already big in the middle, so the corner keeps only the tip.
+ * While AI work runs in the background (a YouTube lecture, notes…), it shows here in Wave's place.
  * Decoration and fun; nothing here is needed to use the app.
  */
 export const WaveBuddy = () => {
@@ -21,6 +24,7 @@ export const WaveBuddy = () => {
   const place: Place = item ? (item.tool as Place) : 'other';
   const [poke, setPoke] = useState<number | null>(null);
   const [tip, setTip] = useState(() => Math.floor(Math.random() * tb.tips.length));
+  const jobs = useJobs();
 
   // A new place: Wave says something new.
   useEffect(() => setPoke(null), [place]);
@@ -34,7 +38,9 @@ export const WaveBuddy = () => {
 
   return (
     <aside aria-label={tb.title} className="fixed end-6 top-20 z-20 hidden w-72 xl:block print:hidden">
-      {place !== 'home' && <div className="relative mb-4 rounded-[2rem] bg-surface px-5 pb-4 pt-5 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
+      {/* Something being made in the background takes Wave's spot, so you can see it from anywhere. */}
+      {jobs.length > 0 && <JobsCard jobs={jobs} />}
+      {place !== 'home' && !jobs.length && <div className="relative mb-4 rounded-[2rem] bg-surface px-5 pb-4 pt-5 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           <span className="absolute -end-10 -top-10 size-36 rounded-full bg-brand-500/8" />
         </span>

@@ -10,6 +10,11 @@ import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { SceneView } from './SceneView';
+import { LiveWave, type Expression } from '@/ui/LiveWave';
+import type { SceneKind } from '@shared/media';
+
+/** Wave narrates from the corner, with a face to fit the scene. */
+const NARRATOR: Record<SceneKind, Expression> = { title: 'happy', bullets: 'neutral', equation: 'thinking', steps: 'determined', graph: 'surprised', flow: 'wink', summary: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5];
 
@@ -36,7 +41,8 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
   const voice: Voice = !voiceOn ? null : cloud ? { cloud: VOICE_PAIRS[locale][0] } : voices[0] ?? null;
   const units = useMemo(() => script.scenes.flatMap((scene, si) => {
     const sentences = splitSentences(scene.narration);
-    return sentences.map((text, k) => ({ text, scene: si, k, n: sentences.length, voice, pauseAfter: k === sentences.length - 1 ? 700 : 120 }));
+    // Each scene stays up a moment after its last sentence, so its picture can sink in.
+    return sentences.map((text, k) => ({ text, scene: si, k, n: sentences.length, voice, pauseAfter: k === sentences.length - 1 ? 1600 : 250 }));
   }), [script, voice]);
   const { index, playing, ended, play, pause, seek, toggle } = usePlayback(units as Unit[], rate);
 
@@ -87,6 +93,11 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
         <div key={sceneIndex} className="relative h-full animate-fade-in" aria-live="polite">
           {scene && <SceneView scene={scene} progress={progress} />}
         </div>
+        {started && !ended && scene && (
+          <div className="pointer-events-none absolute bottom-[2cqw] end-[2cqw] size-[11cqw]" aria-hidden="true">
+            <LiveWave expression={NARRATOR[scene.kind]} size="100%" />
+          </div>
+        )}
 
         {/* Scenes are full of text, so captions go under the picture; only fullscreen puts them on it. */}
         {showCaption && isFullscreen && (

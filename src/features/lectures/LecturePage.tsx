@@ -8,9 +8,10 @@ import { ToolArt } from '@/ui/ToolArt';
 import { ListRow, ListSection } from '@/ui/List';
 import { publicUrl } from '@/lib/platform';
 import { useI18n, useT } from '@/i18n';
-import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
+import { dismissJob, useJobs } from '@/lib/jobs';
+import { lectureTranscript, startLectureJob } from './lectureJobs';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -19,9 +20,8 @@ import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
-import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, SUMMARY_MODES, withEmoji, type Flashcards, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
+import { SUMMARY_MODES, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
 import { useAuth } from '@/features/auth/AuthProvider';
-import type { Quiz } from '@shared/learn';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
 import { CardList } from './CardList';
 import type { CardState as SrsState } from '@shared/srs';
@@ -38,14 +38,14 @@ import { rate, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './LecturesPage';
-import { notesMode, switchNotes, withNewNotes } from './notesVersions';
-import { lectureRepo, transcriptOf, type Lecture, type LecturePatch } from './repo';
+import { notesMode, switchNotes } from './notesVersions';
+import { lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';
 import { copyNotes as copyNotesToClipboard } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
-import { markedSegments, transcriptWithMarks } from '@shared/marks';
+import { markedSegments } from '@shared/marks';
 import { ImportantMoments } from './ImportantMoments';
 import { youtubeId, youtubeUrl } from '@shared/youtube';
 import { Highlighter } from './Highlighter';
@@ -83,7 +83,6 @@ export default function LecturePage() {
   const recordingUrl = useRecordingUrl({ id, audio_path: lecture?.audio_path });
   /** Set by the new-lecture page when the kept recording couldn't be saved. */
   const recordingProblem = (useLocation().state as { recordingProblem?: 'too-big' | 'limit' } | null)?.recordingProblem;
-  const [busy, setBusy] = useState<'' | 'notes' | 'quiz' | 'cards'>('');
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -193,12 +192,7 @@ export default function LecturePage() {
     void a.play().catch(() => {});
   }, []);
   // Marked moments go to the AI with a ⭐ in front, so the notes, quiz and cards give them extra weight.
-  const transcript = useMemo(() => (lecture ? (lecture.marks?.length ? transcriptWithMarks(lecture.segments, lecture.marks) : transcriptOf(lecture)) : ''), [lecture]);
-  const input = useMemo(() => lecture && ({
-    transcript: transcript.slice(0, MAX_TRANSCRIPT_CHARS),
-    slides: lecture.slides_text?.slice(0, MAX_SLIDES_CHARS) || undefined,
-    title: lecture.title || undefined,
-  }), [lecture, transcript]);
+  const transcript = useMemo(() => (lecture ? lectureTranscript(lecture) : ''), [lecture]);
 
   /**
    * Make notes, a quiz or flashcards. For notes, `mode` picks the style (else
@@ -206,31 +200,31 @@ export default function LecturePage() {
    * changed, so notes saved in other styles are dropped.
    */
   const generate = useCallback(async (kind: 'notes' | 'quiz' | 'cards', mode?: SummaryMode, fresh = false) => {
-    if (!input || transcript.length < 20) return;
-    setBusy(kind);
+    if (!lecture || transcript.length < 20) return;
     setError('');
     try {
+      // A job: it keeps going (and saves) if the student leaves this page; the side panel shows it.
+      const p = await startLectureJob(lecture, kind, { mode: mode ?? lecture.notes?.mode ?? profile?.summary_mode ?? undefined, fresh, untitled: t.lectures.untitled });
+      setLecture((l) => (l ? { ...l, ...p } : l));
       if (kind === 'notes') {
-        const current = lecture?.notes ?? null;
-        const notes = await callAi<Notes>('lectureNotes', { ...input, mode: mode ?? current?.mode ?? profile?.summary_mode ?? 'detailed' });
-        // Titles get the notes' emoji too (🧬 Cell division), so lectures are easy to tell apart.
-        await patch({ notes: withNewNotes(current, notes, !fresh), title: lecture?.title ? withEmoji(lecture.title, notes.title) : notes.title.slice(0, 200) });
         setWrote((n) => n + 1);
-        void notifyIfAway(t.notify.notesReady, lecture?.title || notes.title, `/lectures/${id}`, (p) => navigate(p));
-      } else if (kind === 'quiz') {
-        const quiz = await callAi<Quiz>('lectureQuiz', { ...input, count: 6 });
-        await patch({ quiz });
-        setQuizRound((r) => r + 1);
-      } else {
-        const flashcards = await callAi<Flashcards>('flashcards', { ...input, count: 15 });
-        await patch({ flashcards });
-      }
+        void notifyIfAway(t.notify.notesReady, p.title || lecture?.title || '', `/lectures/${id}`, (path) => navigate(path));
+      } else if (kind === 'quiz') setQuizRound((r) => r + 1);
     } catch (err) {
       setError(toMessage(err));
-    } finally {
-      setBusy('');
     }
-  }, [input, transcript, patch, lecture?.title, lecture?.notes, profile?.summary_mode, toMessage, t, id, navigate]);
+  }, [lecture, transcript, profile?.summary_mode, toMessage, t, id, navigate]);
+
+  // Work started here (maybe before the student left and came back): show it running, and the result once it's in.
+  const lectureJobs = useJobs().filter((j) => j.key.startsWith(`${id}:`));
+  const busy = (['notes', 'quiz', 'cards'] as const).find((k) => lectureJobs.some((j) => j.key === `${id}:${k}` && j.state === 'running')) ?? '';
+  const finished = lectureJobs.filter((j) => j.state !== 'running').map((j) => `${j.key}@${j.startedAt}`).join();
+  useEffect(() => {
+    if (!finished) return;
+    lectureRepo.get(id).then((l) => { if (l) setLecture(l); }).catch(() => {});
+    // Seen here, so the side panel can let them go.
+    finished.split(',').forEach((k) => dismissJob(k.slice(0, k.lastIndexOf('@'))));
+  }, [finished, id]);
 
   /** Make again whatever was made from the old transcript. */
   const updateFromEdits = async () => {

@@ -75,6 +75,38 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByRole('link', { name: tl.yt.watch })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=WUvTyaaNkzM');
   });
 
+  test(`a YouTube lecture keeps going on the side while you do something else (${lang})`, async ({ page }) => {
+    await page.route('**/api/youtube/info?id=*', (route) => route.fulfill({ json: { title: 'The essence of calculus', channel: '3Blue1Brown' } }));
+    let release = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/api/ai/youtubeTranscript', async (route) => {
+      await held;
+      await route.fulfill({ json: { data: { speech: true, segments: [{ start: 0, text: 'Welcome to calculus.' }, { start: 42, text: 'Derivatives measure change.' }] } } });
+    });
+    await page.route('**/api/ai/lectureNotes', (r) => r.fulfill({ json: { data: {
+      title: 'Calculus', summary: 'Derivatives measure how fast things change.', mode: 'detailed',
+      sections: [{ heading: 'Rates', points: ['A derivative is a rate of change'] }], keyTerms: [], reminders: [] } } }));
+    await onboard(page, { hebrew: lang === 'he' });
+    await page.goto('/lectures/new?tab=youtube');
+    await page.getByLabel(tl.yt.label).fill('https://youtu.be/WUvTyaaNkzM');
+    await expect(page.getByText('The essence of calculus')).toBeVisible();
+    await page.getByRole('button', { name: tl.yt.go }).click();
+    await expect(page.getByText(tl.yt.reading)).toBeVisible();
+
+    // Leave without being asked to stay: it goes on in the side panel (a chip on smaller screens).
+    await page.getByRole('link', { name: t.nav.learn }).first().click();
+    await expect(page).toHaveURL(/\/learn$/);
+    const wide = (page.viewportSize()?.width ?? 0) >= 1280;
+    if (wide) await expect(page.getByText(t.jobs.doing.youtube)).toBeVisible();
+    else await expect(page.getByRole('button', { name: t.jobs.count(1) })).toBeVisible();
+
+    // Done (with its notes written too): open it from there.
+    release();
+    await page.getByRole('link', { name: t.jobs.open }).first().click();
+    await expect(page).toHaveURL(/\/lectures\/(?!new)[\w-]+$/);
+    await expect(page.getByText('A derivative is a rate of change')).toBeVisible();
+  });
+
   test(`a lecture from a Word or PowerPoint file, or pasted text (${lang})`, async ({ page }) => {
     await page.route('**/api/ai/lectureNotes', (r) => r.fulfill({ status: 503, json: { error: 'off' } }));
     await onboard(page, { hebrew: lang === 'he' });

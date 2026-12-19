@@ -112,7 +112,8 @@ export default function NewLecturePage() {
   const [sourceBusy, setSourceBusy] = useState(false);
   const busy = phase !== 'setup' || sourceBusy;
   /** Something would be lost or interrupted by leaving now. */
-  const guarded = busy && phase !== 'checking' && phase !== 'preflight';
+  // A YouTube lecture is a job that goes on without this page, so leaving then is fine.
+  const guarded = busy && phase !== 'checking' && phase !== 'preflight' && !(mode === 'youtube' && phase === 'setup');
   const recordingActive = phase === 'recording' || phase === 'paused';
   const leaving = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>

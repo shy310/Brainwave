@@ -20,6 +20,7 @@ import { useFocus } from '@/features/focus/focus';
 import { useTabBarHidden } from './chrome';
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 import { WaveBuddy } from './WaveBuddy';
+import { JobsChip } from './JobsTray';
 
 /**
  * The app's frame, the same on every screen: a slim top bar (logo, streak,
@@ -121,6 +122,8 @@ export const AppShell = () => {
         </button>
       </nav>
       {!focusing && !noTabs && <WaveBuddy />}
+      {/* Wide screens show background work in Wave's corner; elsewhere (and where that corner is hidden), a chip. */}
+      {!focusing && <JobsChip className={noTabs ? undefined : 'xl:hidden'} />}
 
       <CreateSheet open={sheet === 'create'} onClose={() => setSheet(null)} />
       <StudySheet open={sheet === 'study'} onClose={() => setSheet(null)} />
