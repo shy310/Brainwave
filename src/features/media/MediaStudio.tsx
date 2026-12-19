@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Sparkles, X, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { runJob } from '@/lib/jobs';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -63,17 +64,22 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
   const base = kind === 'video' ? '/videos' : '/podcasts';
 
   useEffect(() => { mediaRepo.list(kind).then(setSaved).catch(() => setSaved([])); }, [kind]);
+  const here = useRef(true);
+  useEffect(() => () => { here.current = false; }, []);
 
   const create = async (text = prompt) => {
     const source = resolved?.source ?? (text.trim().length >= 3 ? { prompt: text.trim() } : null);
     if (!source) return;
     setWorking(true);
     setError('');
+    const origin = resolved?.origin ?? { type: 'prompt' as const, label: text.trim() };
     try {
-      const script = await callAi<{ title: string }>(op, { source, length }, undefined, { locale: language });
-      const origin = resolved?.origin ?? { type: 'prompt' as const, label: text.trim() };
-      const media = await mediaRepo.create({ kind, title: script.title.slice(0, 200), origin, locale: language, script });
-      navigate(`${base}/${media.id}`);
+      // A job: it goes on if the student leaves, and the side panel offers to open it when ready.
+      const media = await runJob(`${kind}:${Date.now()}`, { kind, title: origin.label, href: base }, async () => {
+        const script = await callAi<{ title: string }>(op, { source, length }, undefined, { locale: language });
+        return mediaRepo.create({ kind, title: script.title.slice(0, 200), origin, locale: language, script });
+      }, (m) => `${base}/${m.id}`);
+      if (here.current) navigate(`${base}/${media.id}`);
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
       setWorking(false);
@@ -134,6 +140,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
                 onClick={() => create()}>{working ? s.writing : s.create}</Button>
               {/* While the AI writes, Wave thinks beside the button. */}
               {working && <Mascot mood="thinking" size={56} className="-my-3" />}
+              {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
             </div>
           </div>
         </Card>

@@ -10,7 +10,10 @@ import { Card } from '@/ui/Card';
 import { Mascot } from '@/ui/Mascot';
 import { WaveLoader } from '@/ui/Wave';
 import { findTopic } from '@shared/curriculum';
-import { DIFFICULTIES, type Difficulty, type Quiz } from '@shared/learn';
+import { type Quiz } from '@shared/learn';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { DifficultyPicker } from './DifficultyPicker';
+import { lessonKey, lessonText, readLesson, useDifficulty } from './lessonCache';
 import { BackLink } from './CoursePage';
 import { QuizRunner } from './QuizRunner';
 import { useProgress } from './ProgressProvider';
@@ -25,9 +28,10 @@ export default function QuizPage() {
   const { topicId = '' } = useParams();
   const { t, locale } = useI18n();
   const { recordQuiz, recordPractice } = useProgress();
+  const { profile } = useAuth();
   const quiz = useAiTask<Quiz>();
   const [count, setCount] = useState<(typeof COUNTS)[number]>('5');
-  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const [difficulty, setDifficulty] = useDifficulty();
   const [round, setRound] = useState(0);
 
   const ref = findTopic(topicId);
@@ -42,7 +46,10 @@ export default function QuizPage() {
   const meta = SUBJECT_META[ref.course.subject];
   const start = async () => {
     setRound((r) => r + 1);
-    await quiz.run((signal) => callAi<Quiz>('quiz', { topicId, count: Number(count), difficulty }, signal));
+    // Ask about what the student's lesson taught, when they've read one.
+    const grade = profile?.grade ?? '9';
+    const read = readLesson(lessonKey(topicId, locale, grade, difficulty)) ?? readLesson(lessonKey(topicId, locale, grade, 'normal'));
+    await quiz.run((signal) => callAi<Quiz>('quiz', { topicId, count: Number(count), difficulty, ...(read && { lesson: lessonText(read) }) }, signal));
   };
 
   return (
@@ -71,19 +78,7 @@ export default function QuizPage() {
           </div>
           <div className="space-y-2">
             <p className="text-sm font-semibold">{t.quiz.difficulty}</p>
-            <div role="radiogroup" aria-label={t.quiz.difficulty} className="grid grid-cols-3 gap-2 sm:max-w-md">
-              {DIFFICULTIES.map((d, i) => (
-                <button key={d} type="button" role="radio" aria-checked={difficulty === d} onClick={() => setDifficulty(d)}
-                  className={cn('flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-sm font-semibold min-[400px]:flex-row min-[400px]:gap-2 transition-[border-color,background-color,transform] duration-200 active:scale-[0.97]',
-                    difficulty === d ? 'border-brand-500 bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-brand-100' : 'border-line bg-surface hover:border-brand-200 dark:hover:border-brand-800')}>
-                  {/* One, two or three bars: how hard, at a glance. */}
-                  <span className="flex items-end gap-0.5" aria-hidden="true">
-                    {[0, 1, 2].map((b) => <span key={b} className={cn('w-1 rounded-full', ['h-2', 'h-3', 'h-4'][b], b <= i ? 'bg-current' : 'bg-line')} />)}
-                  </span>
-                  {t.quiz.levels[d]}
-                </button>
-              ))}
-            </div>
+            <DifficultyPicker value={difficulty} onChange={setDifficulty} />
           </div>
           {quiz.error && <Alert tone="error">{quiz.error}</Alert>}
           <Button size="lg" onClick={start}>{quiz.error ? t.common.tryAgain : t.quiz.start}</Button>

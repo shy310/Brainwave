@@ -23,13 +23,13 @@ colors:
   night-surface: "#1d3570"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Bricolage Grotesque, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -168,10 +168,10 @@ Every field passes 4.5:1 with white (sunshine fields carry navy, 9.8:1). Lecture
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (with Rubik, IBM Plex Sans Arabic)
+**Display Font:** Varela Round (with Rubik, IBM Plex Sans Arabic)
 **Body Font:** Rubik (with IBM Plex Sans Arabic for Arabic)
 
-**Character:** Bricolage's rounded, slightly quirky grotesque gives headings a voice. Rubik keeps body text friendly and highly legible in Latin, Hebrew and Cyrillic.
+**Character:** Varela Round's soft, round letters make headings playful and friendly (one weight: titles never fake bold). Rubik keeps body text friendly and highly legible in Latin, Hebrew and Cyrillic.
 
 ### Hierarchy
 - **Display** (700–800, 2.25–3.75rem, 1.05–1.1): page titles (`h1`), the landing headline, quiz scores. Letter-spacing −0.02em, optical sizing on.
@@ -228,6 +228,7 @@ One shell that changes shape with the screen: a bottom tab bar on phones and tab
 - **Theme switch** (`ThemeToggle`): a pill `role="switch"` track (pale Sunshine in light, deep blue in dark) with a white knob that springs across and shows a sun or a moon.
 - **Tab bar** (`nav aria-label="Main"`): a floating white capsule (navy in dark) with the five places, each an icon over a tiny bold label. One Signature Blue **pill** slides to the open place on a spring (`translate`, 420ms) and the icon turns filled and white; a small live Wave rides on the pill and hops when you switch. The navy **+** sits apart as its own circle and opens the create sheet. Cells size from the viewport (`--cell`); labels hide below 380px. On `lg` the same element becomes a column at the start: rows of icon and label, the pill sliding vertically, Wave at the row's end, and **+ New** as a full-width button under it. Pages with their own bottom dock (a lecture) hide it on phones only.
 - **Wave's corner** (`WaveBuddy`, `xl` only, hidden while focusing and on pages with their own dock; on Home only the tip card, since Wave is already big in the middle): a big live Wave that says something about where you are (a line per tab), changes face per place, answers pokes with a different line and a burst of sparks, plus a navy **Study tip** card with **Another tip**. Decoration; nothing in it is needed to use the app.
+- **Working on the side** (`src/lib/jobs.ts`, `JobsTray.tsx`): a YouTube import, notes, quiz, flashcards, a video or a podcast keeps going when you leave the page. While anything is working or ready, the **Working on it** card takes Wave's corner (a spinner per job, then **Open**). Below `xl` it is a small pill above the tab bar that opens itself when something is ready. Jobs live until a reload.
 - **+** opens one sheet with every way to make something: record (a Sunshine bubble, first and full width), upload, YouTube, a document, a video lesson, a podcast, the tutor. Its tiles settle in 40ms apart.
 - The page column is max 64rem (`max-w-5xl`), centred in the space left between the side column and Wave's corner.
 
@@ -273,12 +274,16 @@ Each subject is a big tilted sticker card (alternately ±1.5°) in its subject b
 
 ### Lecture page
 The lecture opens on a blue cover card: the title in white extrabold, chips (folder in Sunshine), and Wave peeking from the corner reading. Tabs are a pill track with a blue sliding pill and two-tone icons; on phones only the open tab shows its word. The "Turn into" row is soft pill chips.
+Notes sections can carry one **visual** the app draws (`NoteVisual`), on a soft `surface-2` panel under the points: a **flow** (numbered steps with arrows, stacked on phones), a small **table** (blue header rule), or a **graph** of y = f(x) in page colours. The AI adds one only where a picture explains better than words; visuals that can't be drawn are dropped.
 
 ### Flashcards (`FlipCard`)
 A card on top of a fanned deck (a Sunshine card and a blue card peek out, tilted). The front is white with the question in the display face; the back is Signature Blue with white text. Turning the card plays a 260ms turn-in from the edge (a fade under reduced motion). Only the side showing is rendered.
 
+### Difficulty (`DifficultyPicker`)
+Easier / Normal / Harder as a pill radiogroup above **Start** on a Learn lesson and on the quiz setup. The choice is remembered on the device and the lesson is made again for that level; Learn quizzes ask only about the lesson just read.
+
 ### Players
-The podcast player sits on the purple field: the two hosts' initials, the chapter in the display face, a small sunshine equaliser while it plays, a white play disc and white controls. The line being read is lit purple in the transcript.
+The podcast player sits on the purple field: the two hosts' initials, the chapter in the display face, a small sunshine equaliser while it plays, a white play disc and white controls. The line being read is lit purple in the transcript. While it plays, the speaking host's disc grows with a Sunshine ring and their line shows big on the stage. Video scenes hold 1.6s after their last sentence, and a small Wave in the corner changes face with the scene.
 
 ### Loading
 `Loading` / `WaveLoader`: the brainwave travelling beside the words, never a bare spinner. Where the AI is writing something big (a quiz, a video, an episode), Wave thinks beside the button.
@@ -317,7 +322,7 @@ Tokens live in `src/styles.css`: `--dur-press` 140ms, `--dur-hover` 200ms, `--du
 |---|---|---|
 | Press a tactile button | sinks 2px onto its lip, one brainwave pulse ring | every tap, 140ms |
 | Hover a card / row | lifts 2px, its tile leans in | fine pointers only, 200–240ms |
-| Open any screen (and switch lecture tabs) | the page fades in, its sections rise 24px one after another (70ms apart), then the items of its grids and lists (50ms apart); sections holding a fixed bar and elements with their own entrance are skipped. The five tabs' code is fetched while idle so a tab never waits | every navigation, 560ms per piece, no spring |
+| Open any screen (and switch lecture tabs) | a quiet settle: the page fades in (150ms) and its sections rise 8px, 40ms apart, all in place by 420ms; grids and lists come in with their section, not item by item; sections holding a fixed bar and elements with their own entrance are skipped. The five tabs' code is fetched while idle so a tab never waits | every navigation, 300ms per piece, no spring |
 | Tab bar | the blue pill slides to the open place, Wave hops on it | every navigation, 420ms spring |
 | Wave | big Waves breathe (stepped, ~7 redraws a second: it repaints, so it stays light), every Wave blinks and glances; big ones idle (hop, wiggle, stretch); reacts to hover and tap. All movement transforms groups inside the SVG, so Wave is always drawn sharp | always, paused off screen |
 | Open a tool | its keycap settles in, the spark twinkles twice | first visit per session only |

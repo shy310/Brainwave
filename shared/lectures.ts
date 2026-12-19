@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { QuizSchema } from './learn.js';
+import { compilePlot } from './math/plot.js';
 
 export const LECTURE_LANGUAGES = ['auto', 'en', 'he', 'ar', 'ru'] as const;
 export type LectureLanguage = (typeof LECTURE_LANGUAGES)[number];
@@ -67,12 +68,45 @@ export const NotesInputSchema = LectureTextInputSchema.extend({
   mode: z.enum(SUMMARY_MODES).default('detailed'),
 });
 
+/**
+ * A picture for one notes section, drawn by the app: a flow of steps, a small
+ * table, or a graph of y = fn(x). One flat shape; fields a kind doesn't use stay empty.
+ */
+export const NoteVisualSchema = z.object({
+  kind: z.enum(['flow', 'table', 'graph']),
+  title: z.string().max(160),
+  /** flow: the steps in order. */
+  items: z.array(z.string().max(200)).max(6),
+  /** table: the header row first, then up to 6 rows of the same width (2–4 cells). */
+  rows: z.array(z.array(z.string().max(200)).max(4)).max(7),
+  /** graph: y as a function of x in plain math, e.g. "x^2 - 2*x". */
+  fn: z.string().max(200),
+  xMin: z.number().min(-1000).max(1000),
+  xMax: z.number().min(-1000).max(1000),
+});
+export type NoteVisual = z.infer<typeof NoteVisualSchema>;
+
+/** Keep a visual only if it can be drawn; otherwise the section goes without one. */
+export const sanitizeNoteVisual = (v: NoteVisual | undefined): NoteVisual | undefined => {
+  if (!v) return undefined;
+  const items = v.items.map((i) => i.trim()).filter(Boolean);
+  if (v.kind === 'flow') return items.length >= 2 ? { ...v, items } : undefined;
+  if (v.kind === 'table') {
+    const width = v.rows[0]?.length ?? 0;
+    const rows = v.rows.filter((r) => r.length === width && r.some((c) => c.trim()));
+    return width >= 2 && rows.length >= 2 ? { ...v, rows } : undefined;
+  }
+  return compilePlot(v.fn) && v.xMax > v.xMin ? v : undefined;
+};
+
 export const NotesSchema = z.object({
   title: z.string().min(1).max(200),
   summary: z.string().min(1).max(3000),
   sections: z.array(z.object({
     heading: z.string().max(200),
     points: z.array(z.string().max(1500)).min(1).max(15),
+    /** Only where a picture explains better than words; most sections have none. */
+    visual: NoteVisualSchema.optional(),
   })).min(1).max(20),
   keyTerms: z.array(z.object({ term: z.string().max(200), definition: z.string().max(1000) })).max(30),
   /** Homework, deadlines and exam hints the lecturer mentioned. */

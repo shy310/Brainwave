@@ -17,28 +17,35 @@ const describeTopic = (id: string) => {
   return `Subject: ${ref.course.subject}. Unit: ${ref.unit.title.en}. Topic: ${ref.topic.title.en} — ${ref.topic.description.en}`;
 };
 
+const LEVEL = {
+  easier: 'gentle — plain words, small steps, build confidence with the basics',
+  normal: 'on level for the grade',
+  harder: 'challenging — deeper ideas, multi-step and applied',
+} as const;
+
 const system = (ctx: OpContext, role: string) => ({ role: 'system' as const, content: `${role}\n\n${audience(ctx)}` });
 
 export const lessonOp = defineOp({
   name: 'lesson',
-  input: z.object({ topicId }),
+  input: z.object({ topicId, difficulty: z.enum(DIFFICULTIES).default('normal') }),
   output: LessonSchema,
   cost: 2,
   maxTokens: 6000,
   temperature: 0.6,
-  build: ({ topicId }, ctx) => [
+  build: ({ topicId, difficulty }, ctx) => [
     system(ctx, 'You are BrainWave, an expert teacher who writes short, vivid, interactive lessons.'),
     {
       role: 'user',
       content: `${describeTopic(topicId)}
 
 Write a lesson that takes about 5 minutes to read.
+Level: ${LEVEL[difficulty]}.
 - "title": the topic title.
 - "hook": 1–2 sentences that make the student curious (a question, surprising fact or everyday situation).
 - "sections": 2–4 short sections, each with a "heading" and a "body" of 1–3 short paragraphs or a list. Build from intuition to the precise idea. Bold the key terms.
 - "example": one fully worked example — "problem", 2–5 "steps" (each a short sentence or line of math), and the final "answer". For non-math subjects use a short scenario or source and reason through it.
 - "keyPoints": 3–5 one-line takeaways.
-- "checkpoint": one quick question to check understanding.
+- "checkpoint": one quick question on exactly what this lesson taught, answerable from it.
 
 ${QUESTION_RULES}`,
     },
@@ -56,20 +63,22 @@ export const quizOp = defineOp({
     topicId,
     count: z.number().int().min(3).max(10).default(5),
     difficulty: z.enum(DIFFICULTIES).default('normal'),
+    /** The lesson the student read, so the quiz tests what it taught. */
+    lesson: z.string().max(8000).optional(),
   }),
   output: QuizSchema,
   cost: 2,
   maxTokens: 7000,
   temperature: 0.7,
-  build: ({ topicId, count, difficulty }, ctx) => [
+  build: ({ topicId, count, difficulty, lesson }, ctx) => [
     system(ctx, 'You are BrainWave, an expert teacher who writes fair, accurate quiz questions.'),
     {
       role: 'user',
       content: `${describeTopic(topicId)}
 
 Write ${count + 2} quiz questions on this topic (a few extra so any flawed ones can be dropped).
-Difficulty: ${difficulty === 'easier' ? 'gentle — build confidence with the basics' : difficulty === 'harder' ? 'challenging — multi-step and applied' : 'on level for the grade'}.
-Mix kinds: about half "choice" and half "input". Order from easier to harder.
+Difficulty: ${LEVEL[difficulty]}.
+${lesson ? `The student just read this lesson. Ask ONLY about what it teaches — its ideas, terms, methods and kinds of examples. Don't test anything it didn't cover.\n"""\n${lesson}\n"""\n` : ''}Mix kinds: about half "choice" and half "input". Order from easier to harder.
 
 ${QUESTION_RULES}`,
     },

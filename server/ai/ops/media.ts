@@ -43,7 +43,10 @@ Visual kinds and the fields they use (leave unused fields empty: "", [], and xMi
 - "graph": "heading" + "fn" (y in terms of x in plain math like "x^2 - 2*x" or "sin(x)") + sensible "xMin"/"xMax". Only for math/science where a graph genuinely helps.
 - "flow": "heading" + 2–5 "items" that form a process or cause-and-effect chain.
 - "summary": "heading" + 3–5 key takeaways. Use for the last scene.
-Vary the visuals. Start with a hook, build intuition before formulas, include at least one concrete worked example, and end with the summary.
+Vary the visuals. Start with a hook, build intuition before formulas, and end with the summary.
+Teach, don't list: every scene explains WHY or HOW, not just WHAT. Give each abstract idea a vivid analogy or real-life case, and include at least two concrete worked examples (for maths and science, real numbers computed step by step).
+Just before the summary, add a "Quick check" scene ("bullets"): the narrator asks the viewer one question, says "pause and think", then gives and explains the answer.
+Narration speaks to the viewer ("you"), warm and lively, like a favourite teacher — never a dry reading of the on-screen text.
 On-screen text (heading, items) must be short — a few words to one line.`,
     },
   ],

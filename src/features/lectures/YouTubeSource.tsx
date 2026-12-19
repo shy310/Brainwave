@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MonitorPlay } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi, getApi } from '@/lib/api';
@@ -10,8 +10,12 @@ import { Shimmer } from '@/ui/Feedback';
 import { Spinner } from '@/ui/Spinner';
 import { MAX_TRANSCRIPT_CHARS } from '@shared/lectures';
 import { youtubeId, youtubeUrl, type YoutubeTranscript } from '@shared/youtube';
+import { runJob } from '@/lib/jobs';
 import { lectureRepo } from './repo';
+import { startLectureJob } from './lectureJobs';
 import type { SourceProps } from './PdfSource';
+
+class NoSpeech extends Error {}
 
 type Info = { id: string; title: string; channel: string } | { id: string; error: 'unavailable' };
 
@@ -44,22 +48,33 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
     return () => ctl.abort();
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Still on this page when the video is read? Then open the lecture; else the side panel shows it ready.
+  const here = useRef(true);
+  useEffect(() => () => { here.current = false; }, []);
+
   const make = async () => {
     if (!id || !info || 'error' in info) return;
     setError('');
     setReading(true);
     onBusy(true);
+    const name = title.trim() || info.title;
     try {
-      const out = await callAi<YoutubeTranscript>('youtubeTranscript', { videoId: id, language });
-      if (!out.speech || !out.segments.length) { setError(ty.noSpeech); return; }
-      let used = 0;
-      const segments = out.segments.filter((s) => (used += s.text.length) <= MAX_TRANSCRIPT_CHARS);
-      const lecture = await lectureRepo.create({
-        title: title.trim() || info.title, source: 'youtube', language, status: 'ready', segments,
-        duration_sec: Math.round((segments.at(-1)?.start ?? 0) + 30), source_url: youtubeUrl(id),
-      });
-      onDone(lecture.id);
+      // A job: it goes on if the student leaves, and writes the notes too, so the lecture is ready to read.
+      const lecture = await runJob(`yt:${id}`, { kind: 'youtube', title: name || youtubeUrl(id), href: '/lectures/new' }, async () => {
+        const out = await callAi<YoutubeTranscript>('youtubeTranscript', { videoId: id, language });
+        if (!out.speech || !out.segments.length) throw new NoSpeech();
+        let used = 0;
+        const segments = out.segments.filter((s) => (used += s.text.length) <= MAX_TRANSCRIPT_CHARS);
+        const made = await lectureRepo.create({
+          title: name, source: 'youtube', language, status: 'ready', segments,
+          duration_sec: Math.round((segments.at(-1)?.start ?? 0) + 30), source_url: youtubeUrl(id),
+        });
+        if (!here.current) void startLectureJob(made, 'notes', { untitled: t.lectures.untitled }).catch(() => {});
+        return made;
+      }, (made) => `/lectures/${made.id}`);
+      if (here.current) onDone(lecture.id);
     } catch (err) {
+      if (err instanceof NoSpeech) { setError(ty.noSpeech); return; }
       console.error(err);
       setError(`${toMessage(err) ? `${toMessage(err)} ` : ''}${ty.failed}`);
     } finally {

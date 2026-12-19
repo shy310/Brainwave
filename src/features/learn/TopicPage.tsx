@@ -5,6 +5,8 @@ import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { callAi } from '@/lib/api';
 import { storage } from '@/lib/storage';
+import { DifficultyPicker } from './DifficultyPicker';
+import { lessonKey, readLesson, useDifficulty } from './lessonCache';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -13,7 +15,7 @@ import { Rich, RichInline } from '@/ui/Rich';
 import { Mascot } from '@/ui/Mascot';
 import { WaveLoader } from '@/ui/Wave';
 import { findTopic } from '@shared/curriculum';
-import { LessonSchema, type Lesson } from '@shared/learn';
+import { type Lesson } from '@shared/learn';
 import { BackLink } from './CoursePage';
 import { QuestionCard } from './QuestionCard';
 import { SUBJECT_META } from './subjects';
@@ -21,15 +23,6 @@ import { useProgress } from './ProgressProvider';
 import { topicStatus } from './progress';
 import { StatusText } from './StatusBadge';
 import { useAiTask } from './useAiTask';
-
-const lessonKey = (topicId: string, locale: string, grade: string) => `bw.lesson.${topicId}.${locale}.${grade}`;
-
-const readCached = (key: string): Lesson | null => {
-  try {
-    const parsed = LessonSchema.safeParse(JSON.parse(storage.get(key) ?? 'null'));
-    return parsed.success ? parsed.data : null;
-  } catch { return null; }
-};
 
 export const linkButton = 'relative inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors';
 
@@ -40,11 +33,12 @@ export default function TopicPage() {
   const { progress, markLesson, recordPractice } = useProgress();
   const lesson = useAiTask<Lesson>();
   const ref = findTopic(topicId);
-  const key = lessonKey(topicId, locale, profile?.grade ?? '9');
+  const [difficulty, setDifficulty] = useDifficulty();
+  const key = lessonKey(topicId, locale, profile?.grade ?? '9', difficulty);
 
   useEffect(() => {
     lesson.reset();
-    const cached = readCached(key);
+    const cached = readLesson(key);
     if (cached) lesson.setData(cached);
   }, [key]);
 
@@ -61,7 +55,7 @@ export default function TopicPage() {
   const status = topicStatus(p);
 
   const generate = async () => {
-    const result = await lesson.run((signal) => callAi<Lesson>('lesson', { topicId }, signal));
+    const result = await lesson.run((signal) => callAi<Lesson>('lesson', { topicId, difficulty }, signal));
     if (result) storage.set(key, JSON.stringify(result));
   };
 
@@ -110,6 +104,7 @@ export default function TopicPage() {
       {!lesson.data && !lesson.loading && (
         <Card className="flex flex-col items-center gap-4 p-8 text-center">
           <Mascot mood={lesson.error ? 'confused' : 'reading'} size={120} />
+          <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
           <Button size="lg" icon={<Sparkles className="size-5" />} onClick={generate}>
             {lesson.error ? t.common.tryAgain : t.learn.startLesson}

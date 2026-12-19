@@ -81,6 +81,11 @@ export const en = {
     '12': 'Grade 12', college: 'College / university',
   },
   languages: { en: 'English', he: 'עברית (Hebrew)', ar: 'العربية (Arabic)', ru: 'Русский (Russian)' },
+  jobs: {
+    title: 'Working on it', canLeave: 'You can leave this page — it keeps going on the side.', open: 'Open', dismiss: 'Dismiss', ready: 'Ready', failed: 'Didn’t work',
+    count: (n: number) => (n === 1 ? '1 thing working' : `${n} things working`),
+    doing: { youtube: 'Watching the video…', notes: 'Writing notes…', quiz: 'Making a quiz…', cards: 'Making flashcards…', video: 'Making the video…', podcast: 'Making the podcast…' },
+  },
   buddy: {
     title: 'Wave’s corner', poke: 'Poke Wave',
     say: {
@@ -399,7 +404,7 @@ export const en = {
     yt: {
       label: 'YouTube link', placeholder: 'https://youtube.com/watch?v=…', hint: 'Paste a link to a lecture or lesson on YouTube. We write down what’s said and turn it into notes.',
       bad: 'That doesn’t look like a YouTube link.', finding: 'Finding the video…', unavailable: 'This video is private or unavailable.', by: (channel: string) => `by ${channel}`,
-      go: 'Make the lecture', reading: 'Watching the video… this can take a minute or two.', noSpeech: 'Nobody seems to talk in this video.',
+      go: 'Make the lecture', reading: 'Watching the video… this can take a minute or two. You can leave — it keeps going on the side.', noSpeech: 'Nobody seems to talk in this video.',
       failed: 'Couldn’t read this video. If it’s long (over about 45 minutes), paste its transcript instead: on YouTube, open “…more” → “Show transcript”, copy it, and use “Paste text” in Document.',
       watch: 'Watch on YouTube', watchAt: (time: string) => `Watch on YouTube at ${time}`,
     },

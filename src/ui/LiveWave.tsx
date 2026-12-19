@@ -278,7 +278,7 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
               </g>
             </g>
             {face === 'sleepy' && (
-              <g className="wave-zzz" fill="#FEBF46" fontFamily="Bricolage Grotesque, sans-serif" fontWeight={800}>
+              <g className="wave-zzz" fill="#FEBF46" fontFamily="Varela Round, Rubik, sans-serif" fontWeight={800}>
                 <text x={70} y={150} fontSize={96}>z</text><text x={20} y={80} fontSize={68}>z</text>
               </g>
             )}

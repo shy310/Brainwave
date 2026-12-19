@@ -8,7 +8,8 @@ const q = (over: Record<string, unknown>) => ({
 const NOTES = {
   title: 'Derivatives, week 3',
   summary: 'We met the **derivative** as an instantaneous rate of change.',
-  sections: [{ heading: 'The definition', points: ['$f\'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}$', 'It is the slope of the tangent line.'] }],
+  sections: [{ heading: 'The definition', points: ['$f\'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}$', 'It is the slope of the tangent line.'],
+    visual: { kind: 'graph', title: 'The curve $y = x^2$', items: [], rows: [], fn: 'x^2', xMin: -3, xMax: 3 } }],
   keyTerms: [{ term: 'Tangent line', definition: 'A line touching the curve at one point.' }],
   reminders: ['Problem set 3 is due Sunday.'],
 };
@@ -57,6 +58,8 @@ test('paste a lecture, get notes, transcript, quiz, flashcards and answers', asy
   await expect(page.getByRole('heading', { level: 1, name: 'Derivatives, week 3' })).toBeVisible();
   await expect(page.getByText('Problem set 3 is due Sunday.')).toBeVisible();
   await expect(page.locator('.katex').first()).toBeVisible();
+  // Sections can carry a picture the app draws: here a graph of the curve.
+  await expect(page.locator('[data-visual="graph"] svg path').first()).toBeVisible();
   expect(calls.lectureNotes[0].input.transcript).toBe(LECTURE_TEXT);
 
   await page.getByRole('radio', { name: 'Transcript' }).click();

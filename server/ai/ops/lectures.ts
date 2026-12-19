@@ -10,7 +10,7 @@ import { sanitizeQuestions } from '../../../shared/math/validate.js';
 import { candidateTopics, cleanTopicIds } from '../../../shared/topicMatch.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import { z } from 'zod';
-import { groupSegments } from '../../../shared/lectures.js';
+import { groupSegments, sanitizeNoteVisual } from '../../../shared/lectures.js';
 import {
   FlashcardsInputSchema, FlashcardsSchema, ImageTextInputSchema, LectureQuizInputSchema, NotesInputSchema, NotesSchema,
   SlidesInputSchema, SlidesTextSchema, TranscribeInputSchema, TranscriptPieceSchema, type LectureLanguage, type SummaryMode,
@@ -153,6 +153,13 @@ const NOTES_STYLE: Record<SummaryMode, string> = {
 - "reminders": exam hints, homework, deadlines and readings the lecturer mentioned. Empty if none.`,
 };
 
+/** When a section gets a picture, and how each kind is filled in. */
+const NOTES_VISUALS = `- "visual" (optional, per section): add one ONLY where a picture explains the section better than words — roughly one section in three, never decorative, never repeating the points word for word. Leave it out otherwise. Kinds:
+  - "flow": a process, cycle or cause → effect chain; "items" = 2–6 short steps in order.
+  - "table": a comparison or small data set; "rows" = header row first, then 2–6 rows, all 2–4 cells wide.
+  - "graph": a math or science function the section is about; "fn" = y in plain math using x (e.g. "x^2 - 2*x", "sin(x)", "2^x"), with "xMin" < "xMax".
+  Give it a short "title". Fields the kind doesn't use: empty arrays, "" and 0.`;
+
 export const lectureNotesOp = defineOp({
   name: 'lectureNotes',
   input: NotesInputSchema,
@@ -170,11 +177,16 @@ export const lectureNotesOp = defineOp({
       content: `${lectureBlock(transcript, slides, title)}
 
 ${NOTES_STYLE[mode]}
+${NOTES_VISUALS}
 Use only what is in the lecture (and slides). Fix obvious transcription errors silently. Do not include a "mode" field.${topicChoices(transcript, slides, title)}`,
     },
   ],
   post: ({ practice, mistakes, ...notes }, input) => ({
     ...notes,
+    sections: notes.sections.map(({ visual, ...s }) => {
+      const v = sanitizeNoteVisual(visual);
+      return v ? { ...s, visual: v } : s;
+    }),
     // Practice questions and common mistakes belong to exam prep only.
     ...(input.mode === 'exam' ? { practice: practice ?? [], mistakes: mistakes ?? [] } : {}),
     mode: input.mode,

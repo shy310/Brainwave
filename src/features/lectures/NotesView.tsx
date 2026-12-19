@@ -6,6 +6,7 @@ import { findTopic } from '@shared/curriculum';
 import { Alert } from '@/ui/Alert';
 import { Rich, RichInline } from '@/ui/Rich';
 import type { Notes } from '@shared/lectures';
+import { NoteVisual } from './NoteVisual';
 
 /**
  * Lecture notes as one document: a lead summary, sections, key terms, practice
@@ -34,6 +35,7 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
                 <span className="min-w-0">{s.heading}</span>
               </h2>
               <ul className="notes-points space-y-2.5 leading-7">{s.points.map((p, j) => <li key={j} dir="auto" data-block={`s${i}.${j}`}><RichInline text={p} /></li>)}</ul>
+              {s.visual && <NoteVisual visual={s.visual} />}
             </section>
           ))}
           {notes.keyTerms.length > 0 && (

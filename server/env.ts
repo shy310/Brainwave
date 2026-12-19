@@ -10,6 +10,8 @@ export const env = {
   fallbackModel: process.env.OPENROUTER_FALLBACK_MODEL ?? 'openai/gpt-4o-mini',
   /** Fallback for requests with audio, PDFs or video, which the text fallback can't read. */
   mediaFallbackModel: process.env.OPENROUTER_MEDIA_FALLBACK_MODEL ?? 'google/gemini-3.5-flash-lite',
+  /** How hard the model thinks before it answers: minimal, low, medium, high, or off (the model's default). */
+  reasoning: (process.env.OPENROUTER_REASONING ?? 'low').trim().toLowerCase(),
   /**
    * How lecture audio is transcribed:
    *  - 'llm' (default): an audio-capable chat model, with a cleanup prompt.

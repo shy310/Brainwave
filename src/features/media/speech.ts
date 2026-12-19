@@ -104,7 +104,10 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
   u.rate = opts.rate;
   u.pitch = opts.pitch ?? 1;
   u.onend = finish;
-  u.onerror = finish;
+  // An error (no voice allowed yet, interrupted…) still leaves the caption up for its reading time,
+  // so a video never races through its scenes.
+  const startedAt = Date.now();
+  u.onerror = () => { clearTimeout(safety); safety = setTimeout(finish, Math.max(0, expected - (Date.now() - startedAt))); };
   // Some browsers occasionally never fire onend — never let playback hang.
   safety = setTimeout(finish, expected * 2.5 + 4000);
   speechSynthesis.cancel();

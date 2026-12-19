@@ -89,7 +89,10 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
           {/* The two hosts, side by side. */}
           <span className="flex shrink-0 -space-x-3 rtl:space-x-reverse" aria-hidden="true">
             {script.hosts.slice(0, 2).map((h, n) => (
-              <span key={n} className={cn('flex size-12 items-center justify-center rounded-full font-display text-lg font-bold ring-[3px] ring-[#002b96]', n ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-violet-700')}>
+              <span key={n} className={cn('relative flex size-12 items-center justify-center rounded-full font-display text-lg font-bold ring-[3px] transition-[transform,box-shadow] duration-300',
+                n ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-violet-700',
+                // The host who's talking steps forward.
+                playing && script.lines[index]?.speaker === n ? 'z-10 scale-110 ring-accent-400' : 'ring-[#002b96]')}>
                 {h.name.charAt(0)}
               </span>
             ))}
@@ -107,6 +110,13 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
             </p>
           </div>
         </div>
+
+        {/* What's being said right now, big on the stage. */}
+        {script.lines[index] && (
+          <p key={index} className="relative mt-4 line-clamp-3 min-h-[4.5rem] text-lg font-semibold leading-snug animate-fade-in" dir="auto">
+            <span className="text-accent-300">{script.hosts[script.lines[index].speaker]?.name}: </span>{script.lines[index].text}
+          </p>
+        )}
 
         <input type="range" min={0} max={script.lines.length - 1} value={index} onChange={(e) => jump(Number(e.target.value))}
           aria-label={t.podcasts.transcript} className="relative mt-5 w-full accent-accent-400" />
