@@ -453,7 +453,7 @@ export const ru: Dict = {
     transcribeFile: 'Расшифровать', chooseAnother: 'Выбрать другой файл',
     unknownLength: 'Не удалось узнать длину файла — проверим её, пока готовим звук.',
     pdfHint: 'Слайды, конспект лекции или глава учебника в PDF. Текст читается на устройстве; отсканированные страницы читает ИИ (1 единица за страницу).',
-    choosePdf: 'Выбрать PDF', pdfPages: (n: number) => count(n, 'страница', 'страницы', 'страниц'),
+    addPdf: 'Добавить ещё PDF', removePdf: (name: string) => `Убрать ${name}`, choosePdf: 'Выбрать PDF', pdfPages: (n: number) => count(n, 'страница', 'страницы', 'страниц'),
     pages: 'Страницы', pagesHint: 'Например, 1-12, 15', allPages: 'Все', noPages: 'Ни одной', pageN: (n: number) => `Страница ${n}`,
     selectedPages: (n: number) => `${pl(n, 'Выбрана', 'Выбрано', 'Выбрано')} ${count(n, 'страница', 'страницы', 'страниц')}`, tooManyPages: (max: number) => `Выберите не больше ${max} страниц.`,
     makeNotes: 'Сделать конспект', readingPage: (done: number, total: number) => `Читаем страницу ${done} из ${total}…`,

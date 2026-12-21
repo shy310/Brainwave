@@ -446,7 +446,7 @@ export const he: Dict = {
     transcribeFile: 'תמלול', chooseAnother: 'בחירת קובץ אחר',
     unknownLength: 'לא הצלחנו לקרוא את אורך הקובץ, אז נבדוק אותו בזמן הכנת השמע.',
     pdfHint: 'מצגת, סיכום הרצאה או פרק מספר כקובץ PDF. הטקסט נקרא במכשיר שלך; עמודים סרוקים נקראים על ידי הבינה המלאכותית (יחידה אחת לעמוד).',
-    choosePdf: 'בחירת PDF', pdfPages: (n: number) => (n === 1 ? 'עמוד אחד' : `${n} עמודים`),
+    addPdf: 'הוספת PDF נוסף', removePdf: (name: string) => `הסרת ${name}`, choosePdf: 'בחירת PDF', pdfPages: (n: number) => (n === 1 ? 'עמוד אחד' : `${n} עמודים`),
     pages: 'עמודים', pagesHint: 'למשל 1-12, 15', allPages: 'הכול', noPages: 'כלום', pageN: (n: number) => `עמוד ${n}`,
     selectedPages: (n: number) => (n === 1 ? 'נבחר עמוד אחד' : `נבחרו ${n} עמודים`), tooManyPages: (max: number) => `אפשר לבחור עד ${max} עמודים.`,
     makeNotes: 'יצירת סיכום', readingPage: (done: number, total: number) => `קוראים עמוד ${done} מתוך ${total}…`,
