@@ -66,6 +66,44 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText('0:02')).toHaveCount(0); // documents have no times
   });
 
+  test(`several PDFs make one lecture, in order (${lang})`, async ({ page }) => {
+    const calls: { op: string; input: Record<string, unknown> }[] = [];
+    await page.route('**/api/ai/*', (route) => {
+      const op = new URL(route.request().url()).pathname.split('/').pop()!;
+      calls.push({ op, input: (route.request().postDataJSON() as { input: Record<string, unknown> }).input });
+      if (op === 'lectureNotes') return route.fulfill({ json: { data: NOTES } });
+      return route.fulfill({ status: 404, json: { error: 'no' } });
+    });
+    await onboard(page, { hebrew: lang === 'he' });
+    await page.goto('/lectures/new');
+    await page.getByRole('radio', { name: t.lectures.modes.document }).click();
+    let chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: t.lectures.doc.choose }).click();
+    await (await chooser).setFiles([
+      makePdf(['Lesson one: sets', 'Unions and intersections'], { name: 'lesson-1.pdf' }),
+      makePdf(['Lesson two: functions'], { name: 'lesson-2.pdf' }),
+    ]);
+    await expect(page.getByText(t.lectures.selectedPages(3))).toBeVisible({ timeout: 15_000 });
+
+    // Add a third, then remove the second.
+    chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: t.lectures.addPdf }).click();
+    await (await chooser).setFiles(makePdf(['Lesson three: limits', 'Epsilon and delta'], { name: 'lesson-3.pdf' }));
+    await expect(page.getByText(t.lectures.selectedPages(5))).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: t.lectures.removePdf('lesson-2') }).click();
+    // Only page 1 of the third file.
+    await page.getByRole('textbox', { name: `${t.lectures.pages}: lesson-3` }).fill('1');
+    await expect(page.getByText(t.lectures.selectedPages(3))).toBeVisible();
+    await page.getByRole('button', { name: t.lectures.makeNotes }).click();
+
+    await expect(page).toHaveURL(/\/lectures\/(?!new)[\w-]+$/, { timeout: 20_000 });
+    const transcript = String(calls.find((c) => c.op === 'lectureNotes')!.input.transcript);
+    expect(transcript).not.toContain('Lesson two');
+    expect(transcript).not.toContain('Epsilon');
+    const order = ['lesson-1', 'Lesson one', 'Unions and intersections', 'lesson-3', 'Lesson three'].map((s) => transcript.indexOf(s));
+    expect(order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1]))).toBe(true);
+  });
+
   test(`a lecture from photos (${lang})`, async ({ page }) => {
     const photos: unknown[] = [];
     await page.route('**/api/ai/*', (route) => {

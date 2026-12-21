@@ -446,7 +446,7 @@ export const en = {
     transcribeFile: 'Transcribe', chooseAnother: 'Choose another file',
     unknownLength: 'We couldn’t read the length of this file, so we’ll check it while preparing the audio.',
     pdfHint: 'Slides, lecture notes or a textbook chapter as a PDF. Text is read on your device; scanned pages are read by the AI (1 unit per page).',
-    choosePdf: 'Choose a PDF', pdfPages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
+    addPdf: 'Add another PDF', removePdf: (name: string) => `Remove ${name}`, choosePdf: 'Choose a PDF', pdfPages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
     pages: 'Pages', pagesHint: 'For example 1-12, 15', allPages: 'All', noPages: 'None', pageN: (n: number) => `Page ${n}`,
     selectedPages: (n: number) => (n === 1 ? '1 page chosen' : `${n} pages chosen`), tooManyPages: (max: number) => `Choose up to ${max} pages.`,
     makeNotes: 'Make notes', readingPage: (done: number, total: number) => `Reading page ${done} of ${total}…`,

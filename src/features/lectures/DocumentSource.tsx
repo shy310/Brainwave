@@ -51,7 +51,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
     setError('');
     const first = files[0];
     const kind = docKind(first.name, first.type);
-    if (kind === 'pdf') { setPicked({ kind, files: [first] }); return; }
+    if (kind === 'pdf') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'pdf') }); return; }
     if (kind === 'image') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'image') }); return; }
     if (first.size > MAX_DOC_BYTES) { setError(t.lectures.fileTooBig); return; }
     setBusy(true);

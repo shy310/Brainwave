@@ -450,7 +450,7 @@ export const ar: Dict = {
     transcribeFile: 'فرّغه', chooseAnother: 'اختر ملفًا آخر',
     unknownLength: 'لم نتمكن من قراءة مدة هذا الملف، لذا سنتحقق منها أثناء تجهيز الصوت.',
     pdfHint: 'شرائح أو ملاحظات محاضرة أو فصل من كتاب بصيغة PDF. يُقرأ النص على جهازك؛ والصفحات الممسوحة يقرؤها الذكاء الاصطناعي (وحدة لكل صفحة).',
-    choosePdf: 'اختر ملف PDF', pdfPages: (n: number) => count(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'),
+    addPdf: 'أضف ملف PDF آخر', removePdf: (name: string) => `إزالة ${name}`, choosePdf: 'اختر ملف PDF', pdfPages: (n: number) => count(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'),
     pages: 'الصفحات', pagesHint: 'مثال: 1-12، 15', allPages: 'الكل', noPages: 'لا شيء', pageN: (n: number) => `الصفحة ${n}`,
     selectedPages: (n: number) => `تم اختيار ${count(n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة')}`, tooManyPages: (max: number) => `اختر حتى ${max} صفحة.`,
     makeNotes: 'أنشئ ملخصات', readingPage: (done: number, total: number) => `جارٍ قراءة الصفحة ${done} من ${total}…`,
