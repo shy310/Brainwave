@@ -743,3 +743,27 @@ svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400));
   .create-grid > li:nth-child(4) { animation-delay: 120ms; } .create-grid > li:nth-child(5) { animation-delay: 160ms; }
   .create-grid > li:nth-child(n + 6) { animation-delay: 200ms; }
 }
+
+/* Video lessons: things come onto the stage when the teacher names them (src/features/videos/stage). */
+@keyframes stage-draw { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes stage-pen { 0% { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes stage-pop { from { opacity: 0; transform: scale(0.7); } }
+.stage-lit { filter: drop-shadow(0 0 0.35em rgb(254 191 70 / 0.55)); transition: filter 300ms ease; }
+.stage-draw { stroke-dasharray: 1.05 1; animation: stage-draw 700ms cubic-bezier(0.45, 0, 0.3, 1) both; }
+.stage-pen { offset-rotate: 0deg; animation: stage-pen 700ms cubic-bezier(0.45, 0, 0.3, 1) both; }
+.stage-pop { animation: stage-pop 420ms var(--ease-spring) backwards; }
+.stage-head { animation: fade-in 160ms ease 380ms backwards; }
+.stage-fade { animation: fade-in 400ms ease backwards; }
+.stage-dot { transform-box: fill-box; transform-origin: center; animation: stage-pop 320ms var(--ease-spring) backwards; }
+.stage-item { opacity: 0; transform: translateY(0.4em); }
+.stage-on { opacity: 1; transform: none; transition: opacity 320ms ease, transform 420ms var(--ease-out); }
+/* The position bar: a real range input over the drawn chapters. */
+.lesson-bar { appearance: none; background: none; cursor: pointer; }
+.lesson-bar::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 999px; background: var(--color-brand-600); border: 3px solid #fff; box-shadow: var(--shadow-soft); }
+.lesson-bar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--color-brand-600); border: 3px solid #fff; box-shadow: var(--shadow-soft); }
+.lesson-bar::-moz-range-track { background: none; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-draw, .stage-pop, .stage-head, .stage-fade, .stage-dot { animation: none !important; }
+  .stage-pen { display: none; }
+  .stage-on { transition: none; }
+}

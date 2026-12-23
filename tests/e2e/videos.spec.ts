@@ -34,18 +34,19 @@ test('make a video from a request, play it, jump scenes and ask about a moment',
 
   await expect(page.getByRole('heading', { level: 1, name: 'Parabolas in two minutes' })).toBeVisible();
   expect(calls.videoScript[0].input).toEqual({ source: { prompt: 'parabolas' }, length: 'long' });
-  await expect(page.getByText('Meet the parabola')).toBeVisible();
+  await expect(page.getByTestId('stage').getByText('Meet the parabola')).toBeVisible();
 
   // Play: captions show the narration sentence by sentence.
-  await page.getByRole('button', { name: 'Play' }).first().click();
-  await expect(page.getByText('Throw a ball and watch its path.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await expect(page.locator('p', { hasText: 'Throw a ball and watch its path.' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Pause' }).click();
 
   await page.getByRole('button', { name: 'Next scene' }).click();
-  await expect(page.getByText('Scene 2 of 4').first()).toBeVisible();
-  await expect(page.locator('.katex-display')).toBeVisible();
+  const stage = page.getByTestId('stage');
+  await expect(stage.getByRole('heading', { name: 'The simplest parabola' })).toBeVisible();
+  await expect(stage.locator('.katex')).toBeVisible();
   await page.getByRole('button', { name: 'Next scene' }).click();
-  await expect(page.locator('svg[role="img"] path')).toHaveCount(1);
+  await expect(stage.getByRole('img', { name: 'y = x^2' }).locator('path')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Ask about this moment' }).click();
   await page.getByRole('button', { name: 'Give me another example' }).click();
@@ -76,7 +77,7 @@ test('the video player fits a phone in Hebrew', async ({ page }) => {
   await page.getByRole('button', { name: 'מה זו נגזרת?' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Parabolas in two minutes' })).toBeVisible();
   await page.getByRole('button', { name: 'לסצנה הבאה' }).click();
-  await expect(page.getByText('סצנה 2 מתוך 4').first()).toBeVisible();
+  await expect(page.getByTestId('stage').getByRole('heading', { name: 'The simplest parabola' })).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
@@ -87,11 +88,99 @@ test('on a phone, captions sit under the video so they are readable and never co
   await page.goto('/videos');
   await page.getByLabel('What do you want to learn?').fill('parabolas');
   await page.getByRole('button', { name: 'Make the video' }).click();
-  await page.getByRole('button', { name: 'Play' }).first().click();
-  const caption = page.getByText('Throw a ball and watch its path.');
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  const caption = page.locator('p', { hasText: 'Throw a ball and watch its path.' }).first();
   await expect(caption).toBeVisible();
-  const frame = await page.locator('.aspect-video').first().boundingBox();
+  const frame = await page.getByTestId('stage').boundingBox();
   const box = await caption.boundingBox();
   expect(box!.y).toBeGreaterThanOrEqual(frame!.y + frame!.height); // below the picture, not on it
   expect(parseFloat(await caption.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
 });
+
+// ── The lesson engine, with the example lesson that comes with the app ──────
+
+const lineOf = (page: Page, text: string) => page.locator('details p button', { hasText: text }).first();
+const openParts = (page: Page, name = 'What’s said, part by part') => page.locator('summary', { hasText: name }).click();
+
+test('a new student can watch an example: things appear when they are said, and the lesson waits at a question', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos');
+  await page.getByRole('link', { name: 'Watch an example' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'What does a speedometer measure?' })).toBeVisible();
+  const stage = page.getByTestId('stage');
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await expect(stage.locator('svg[data-icon]')).toHaveCount(0); // the car comes with the word "sixty"
+  await expect(stage.locator('svg[data-icon]')).toBeVisible();
+
+  // Jump to the end of the question: the lesson stops there and waits.
+  await openParts(page);
+  await page.getByLabel('Speed').selectOption('2');
+  await lineOf(page, 'If the gap keeps shrinking').click();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 9000 });
+  await page.waitForTimeout(1200);
+  await expect(stage.getByText('Which speed are we closing in on?')).toBeVisible();
+
+  // A wrong answer explains why it is tempting; the right one leads on.
+  await stage.getByRole('button', { name: '0', exact: true }).click();
+  await expect(stage.getByText('It is tempting, because the gap goes to zero.')).toBeVisible();
+  await stage.getByRole('button', { name: '4', exact: true }).click();
+  await expect(stage.getByText('That’s it.')).toBeVisible();
+  await stage.getByRole('button', { name: 'Go on' }).click();
+  await expect(stage.getByRole('heading', { name: 'Speed is steepness' })).toBeVisible();
+
+  // The end: what to do next, with the takeaways still on the board.
+  await lineOf(page, 'Your dashboard has been doing calculus').click();
+  await expect(page.getByText('That’s the whole idea.')).toBeVisible({ timeout: 12_000 });
+  await expect(stage.getByText('Shrink the gap, and the average speed')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Make your own lesson' })).toBeVisible();
+});
+
+test('the lesson remembers where the student stopped, and the keyboard moves through it', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example');
+  await openParts(page);
+  await lineOf(page, 'The ruler tips up').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('details [aria-current]')).toContainText('Further on it is steeper');
+  await page.getByLabel('Position in the lesson').press('ArrowLeft');
+  await expect(page.locator('details [aria-current]')).toContainText('The ruler tips up');
+  await page.reload();
+  await page.getByRole('button', { name: /Carry on from \d:\d\d/ }).click();
+  await expect(page.getByTestId('stage').getByRole('heading', { name: 'Speed is steepness' })).toBeVisible();
+});
+
+test('on an iPhone, full screen fills the window and can be left again', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined, configurable: true }); });
+  await onboard(page);
+  await page.goto('/videos/example');
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  const box = await page.getByTestId('stage').locator('xpath=../..').boundingBox();
+  expect(box!.width).toBe(page.viewportSize()!.width);
+  expect(box!.height).toBe(page.viewportSize()!.height);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
+});
+
+for (const [lang, width] of [['en', 320], ['he', 390], ['ar', 390], ['ru', 820]] as const) {
+  test(`every picture of the example fits the stage (${lang}, ${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await onboard(page);
+    await page.evaluate((l) => { localStorage.setItem('bw.locale', l); const p = JSON.parse(localStorage.getItem('bw.demoProfile')!); localStorage.setItem('bw.demoProfile', JSON.stringify({ ...p, locale: l })); }, lang);
+    await page.goto('/videos/example');
+    await page.locator('summary').last().click();
+    const lines = page.locator('details p button');
+    const n = await lines.count();
+    expect(n).toBeGreaterThan(15);
+    for (let i = 0; i < n; i++) {
+      await lines.nth(i).evaluate((el) => (el as HTMLElement).click());
+      await page.waitForTimeout(60);
+      // Nothing readable may stick out of the picture.
+      const out = await page.getByTestId('stage').evaluate((el) => {
+        const s = el.getBoundingClientRect();
+        return [...el.querySelectorAll('h3, li, p, button, .katex, [dir="auto"]')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < s.left - 1 || r.right > s.right + 1 || r.top < s.top - 1 || r.bottom > s.bottom + 1); }).map((x) => x.textContent);
+      });
+      expect(out, `sentence ${i + 1}`).toEqual([]);
+    }
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+}

@@ -652,6 +652,10 @@ export const ar: Dict = {
     replay: 'شاهد مجددًا', ask: 'اسأل عن هذه اللحظة', askTitle: 'اسأل عن هذه اللحظة',
     askEmpty: 'ما الذي تريد فهمه بشكل أفضل؟', askStarters: ['اشرح هذا الجزء مرة أخرى ببساطة', 'أعطني مثالًا آخر', 'لماذا هذا صحيح؟'],
     delete: 'حذف الفيديو', confirmDelete: 'حذف هذا الفيديو؟', notFound: 'لم نعثر على هذا الفيديو.',
+    sayAgain: 'أعد ما قيل', exitFullscreen: 'الخروج من ملء الشاشة', position: 'الموضع في الدرس', at: (time: string, total: string) => `${time} من ${total}`,
+    parts: 'ما يقال، جزءًا بعد جزء', about: (min: number) => `حوالي ${min} د`, startLesson: 'ابدأ الدرس', carryOn: (time: string) => `تابع من ${time}`, startOver: 'ابدأ من البداية',
+    yourTurn: 'دورك', goOn: 'لنكمل', skipQuestion: 'تخطَّ السؤال', right: 'هذا هو', notYet: 'ليس تمامًا',
+    finished: 'هذه هي الفكرة كاملة.', quizTopic: 'اختبر نفسك في هذا الموضوع', openLecture: 'العودة إلى المحاضرة', example: 'شاهد مثالًا', exampleLabel: 'درس كمثال', makeOwn: 'أنشئ درسك الخاص',
     watchVideo: 'شاهد درس فيديو', loadingSource: 'جارٍ التحميل…',
   },
   podcasts: {

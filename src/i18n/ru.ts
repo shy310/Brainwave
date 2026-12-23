@@ -655,6 +655,10 @@ export const ru: Dict = {
     replay: 'Смотреть снова', ask: 'Спросить об этом моменте', askTitle: 'Вопрос об этом моменте',
     askEmpty: 'Что хотите понять лучше?', askStarters: ['Объясни эту часть ещё раз, проще', 'Дай ещё пример', 'Почему это так?'],
     delete: 'Удалить видео', confirmDelete: 'Удалить это видео?', notFound: 'Такое видео не найдено.',
+    sayAgain: 'Повторить фразу', exitFullscreen: 'Выйти из полноэкранного режима', position: 'Место в уроке', at: (time: string, total: string) => `${time} из ${total}`,
+    parts: 'Текст урока по частям', about: (min: number) => `Около ${min} мин`, startLesson: 'Начать урок', carryOn: (time: string) => `Продолжить с ${time}`, startOver: 'Начать сначала',
+    yourTurn: 'Ваша очередь', goOn: 'Дальше', skipQuestion: 'Пропустить вопрос', right: 'Верно', notYet: 'Пока нет',
+    finished: 'Вот и вся идея.', quizTopic: 'Проверить себя по этой теме', openLecture: 'Вернуться к лекции', example: 'Посмотреть пример', exampleLabel: 'Урок-пример', makeOwn: 'Создать свой урок',
     watchVideo: 'Смотреть видеоурок', loadingSource: 'Загрузка…',
   },
   podcasts: {

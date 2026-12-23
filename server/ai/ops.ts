@@ -20,6 +20,8 @@ export interface AiOp<I = unknown, O = unknown> {
   input: ZodType<I>;
   /** When set, the reply must be JSON matching this schema. */
   output?: ZodType<O>;
+  /** The model may leave out fields that have a default: shorter answers when most fields are unused. */
+  sparse?: boolean;
   /** Quota units this call costs. */
   cost: number;
   maxTokens: number;
@@ -29,6 +31,12 @@ export interface AiOp<I = unknown, O = unknown> {
   build: (input: I, ctx: OpContext) => ChatMessage[];
   /** Optional deterministic post-processing (e.g. drop invalid quiz items). */
   post?: (output: O, input: I) => O;
+  /**
+   * Judge an answer that has the right shape: return the cleaned answer (what the student gets) and what is wrong with it, worst first.
+   * With problems, the model gets one chance to put them right; the better answer is used.
+   * `usable: false` means it must not reach a student at all.
+   */
+  review?: (output: O, input: I, ctx: OpContext) => { output: object; problems: string[]; usable: boolean };
   /** Replace the standard structured call entirely (e.g. a speech-to-text endpoint). */
   run?: (input: I, ctx: OpContext) => Promise<O>;
 }

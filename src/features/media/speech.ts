@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { Locale } from '@shared/locales';
 import type { CloudVoice } from '@shared/tts';
+import { estimateMs } from '@shared/speech';
 import { audioElement, loadSpeech } from './cloudVoice';
 
 /** A natural server voice, a built-in device voice, or none (timed captions). */
@@ -13,15 +14,7 @@ const isCloud = (v: Voice): v is { cloud: CloudVoice } => Boolean(v && 'cloud' i
 
 export const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-/** Split narration into sentences so long texts don't get cut off and pausing is precise. */
-export const splitSentences = (text: string): string[] => {
-  const parts = text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g) ?? [];
-  const out = parts.map((s) => s.trim()).filter(Boolean);
-  return out.length ? out : [text.trim()].filter(Boolean);
-};
-
-/** How long a sentence takes to say, for timing captions when there is no voice. */
-export const estimateMs = (text: string, rate = 1) => Math.max(1200, (text.split(/\s+/).length * 380) / rate + 250);
+export { estimateMs, splitSentences } from '@shared/speech';
 
 const matchesLocale = (v: SpeechSynthesisVoice, locale: Locale) => {
   const lang = v.lang.toLowerCase();
@@ -54,13 +47,20 @@ export const useVoices = (locale: Locale): SpeechSynthesisVoice[] => {
 /**
  * Say one sentence. Calls `onEnd` exactly once when it finishes (or when the
  * fallback timer runs out). Returns a function that stops it without calling onEnd.
+ * `onProgress` hears how far into the sentence the voice is (0–1), so pictures
+ * can appear with the right word: from the audio itself for natural voices,
+ * from the device's word events, or from the clock.
  */
-export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: number }, onEnd: () => void): (() => void) => {
+export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: number; onProgress?: (at: number) => void }, onEnd: () => void): (() => void) => {
   let done = false;
   let safety: ReturnType<typeof setTimeout> | undefined;
-  const finish = () => { if (!done) { done = true; clearTimeout(safety); onEnd(); } };
+  let ticker: ReturnType<typeof setInterval> | undefined;
+  const quiet = () => { done = true; clearTimeout(safety); clearInterval(ticker); };
+  const finish = () => { if (!done) { quiet(); onEnd(); } };
   const expected = estimateMs(text, opts.rate);
   const voice = opts.voice;
+  const follow = (at: () => number) => { if (opts.onProgress && !done) { clearInterval(ticker); ticker = setInterval(() => opts.onProgress!(Math.min(1, Math.max(0, at()))), 60); } };
+  const byClock = () => { const from = Date.now(); follow(() => (Date.now() - from) / expected); };
 
   if (isCloud(voice)) {
     const audio = audioElement();
@@ -70,6 +70,7 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
     const fallback = () => {
       if (done || stopDevice) return;
       clearTimeout(safety);
+      clearInterval(ticker);
       stopDevice = speak(text, { ...opts, voice: deviceVoiceFor(voice.cloud) }, finish);
     };
     safety = setTimeout(finish, expected * 3 + 15000);
@@ -80,11 +81,12 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
       audio.onerror = fallback;
       audio.src = url;
       audio.playbackRate = opts.rate;
+      // The files start with a breath and end with a short silence.
+      follow(() => (audio.duration > 0.6 ? (audio.currentTime - 0.1) / (audio.duration - 0.45) : 0));
       void audio.play().catch(fallback);
     }).catch(fallback);
     return () => {
-      done = true;
-      clearTimeout(safety);
+      quiet();
       stopDevice?.();
       audio.onended = null;
       audio.onerror = null;
@@ -95,7 +97,8 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
 
   if (!voice || !hasSpeech()) {
     safety = setTimeout(finish, expected);
-    return () => { done = true; clearTimeout(safety); };
+    byClock();
+    return quiet;
   }
 
   const u = new SpeechSynthesisUtterance(text);
@@ -104,15 +107,19 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
   u.rate = opts.rate;
   u.pitch = opts.pitch ?? 1;
   u.onend = finish;
+  // The clock runs until the first word event; devices that send none keep the clock.
+  let heard = 0;
+  u.onstart = byClock;
+  u.onboundary = (e) => { heard = Math.max(heard, e.charIndex / Math.max(1, text.length)); follow(() => heard); opts.onProgress?.(heard); };
   // An error (no voice allowed yet, interrupted…) still leaves the caption up for its reading time,
   // so a video never races through its scenes.
   const startedAt = Date.now();
-  u.onerror = () => { clearTimeout(safety); safety = setTimeout(finish, Math.max(0, expected - (Date.now() - startedAt))); };
+  u.onerror = () => { if (done) return; byClock(); clearTimeout(safety); safety = setTimeout(finish, Math.max(0, expected - (Date.now() - startedAt))); };
   // Some browsers occasionally never fire onend — never let playback hang.
   safety = setTimeout(finish, expected * 2.5 + 4000);
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
-  return () => { done = true; clearTimeout(safety); speechSynthesis.cancel(); };
+  return () => { quiet(); speechSynthesis.cancel(); };
 };
 
 /** Start downloading a sentence before it is needed, so there is no gap. */

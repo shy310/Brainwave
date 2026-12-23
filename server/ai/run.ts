@@ -21,8 +21,8 @@ const simplify = (node: unknown): unknown => {
 };
 
 /** JSON Schema for the model: plain types, required fields and enums only. */
-export const toModelSchema = (schema: z.ZodType): Record<string, unknown> =>
-  simplify(z.toJSONSchema(schema, { target: 'draft-7', unrepresentable: 'any' })) as Record<string, unknown>;
+export const toModelSchema = (schema: z.ZodType, sparse = false): Record<string, unknown> =>
+  simplify(z.toJSONSchema(schema, { target: 'draft-7', unrepresentable: 'any', io: sparse ? 'input' : 'output' })) as Record<string, unknown>;
 
 /** Upstream errors that mean "this request shape is not supported" — worth retrying without a schema. */
 const schemaRejected = (err: unknown) =>
@@ -35,9 +35,9 @@ const schemaRejected = (err: unknown) =>
  */
 export const runStructured = async <I, O>(op: AiOp<I, O>, input: I, ctx: OpContext): Promise<O> => {
   if (!op.output) throw new Error(`${op.name} has no output schema`);
-  const modelSchema = toModelSchema(op.output);
+  const modelSchema = toModelSchema(op.output, op.sparse);
   // The full schema, with size limits, used to trim over-long answers before validating.
-  const fullSchema = z.toJSONSchema(op.output, { target: 'draft-7', unrepresentable: 'any' });
+  const fullSchema = z.toJSONSchema(op.output, { target: 'draft-7', unrepresentable: 'any', io: op.sparse ? 'input' : 'output' });
   // The schema also goes in the prompt, so the reply has the right shape even
   // when a provider ignores or rejects response_format.
   const shape = `Reply with ONLY one JSON object (no Markdown fences, no commentary) matching this JSON Schema:\n${JSON.stringify(modelSchema)}`;
@@ -65,14 +65,31 @@ export const runStructured = async <I, O>(op: AiOp<I, O>, input: I, ctx: OpConte
   };
 
   let lastError = '';
+  let best: { output: O; problems: string[] } | undefined;
   let msgs = messages;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const text = await ask(msgs, true);
+    let text: string;
+    // When the repair call itself fails (busy, out of time), an answer that already works is better than an error.
+    try { text = await ask(msgs, true); } catch (err) { if (best) break; throw err; }
     let parsed: unknown;
     try { parsed = parseJson(text); } catch (e) { lastError = (e as Error).message; parsed = undefined; }
     if (parsed !== undefined) {
       const result = op.output.safeParse(fitToSchema(parsed, fullSchema));
-      if (result.success) return op.post ? op.post(result.data, input) : result.data;
+      if (result.success) {
+        const data = op.post ? op.post(result.data, input) : result.data;
+        if (!op.review) return data;
+        const { output: cleaned, problems, usable } = op.review(data, input, ctx);
+        const output = cleaned as O;
+        if (usable && (!best || problems.length < best.problems.length)) best = { output, problems };
+        if (!problems.length) return output;
+        lastError = problems.join('; ');
+        msgs = [
+          ...messages,
+          { role: 'assistant', content: text },
+          { role: 'user', content: `A careful reviewer checked that answer and found:\n${problems.slice(0, 12).map((p) => `- ${p}`).join('\n')}\nFix every point, keep what was good, and reply with the whole corrected JSON.` },
+        ];
+        continue;
+      }
       lastError = result.error.issues.slice(0, 5).map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
     }
     msgs = [
@@ -80,6 +97,10 @@ export const runStructured = async <I, O>(op: AiOp<I, O>, input: I, ctx: OpConte
       { role: 'assistant', content: text.slice(0, 4000) },
       { role: 'user', content: `That reply was not valid (${lastError}). Reply again with ONLY valid JSON matching the schema.` },
     ];
+  }
+  if (best) {
+    if (best.problems.length) console.warn(`AI reply for ${op.name} used with problems:`, best.problems.slice(0, 5).join('; '));
+    return best.output;
   }
   console.error(`AI reply for ${op.name} failed validation:`, lastError);
   throw new AiError('The AI returned something unexpected. Please try again.', 502, 422);

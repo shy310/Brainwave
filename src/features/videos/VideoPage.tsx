@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Trash2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
@@ -9,57 +9,78 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
 import { mediaRepo, type Media } from '@/features/media/repo';
-import type { VideoScript } from '@shared/media';
+import { prepareLesson, sceneText, toVideoLesson } from '@shared/videoLesson';
+import { linkButton } from '@/ui/linkButton';
+import { cn } from '@/lib/cn';
+import { watched } from './watched';
 import { VideoPlayer } from './VideoPlayer';
 import { askConfirm } from '@/ui/Confirm';
 
 export default function VideoPage() {
   const { id = '' } = useParams();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useNavigate();
-  const [video, setVideo] = useState<Media<VideoScript> | null | undefined>(undefined);
+  const [video, setVideo] = useState<Media | null | undefined>(undefined);
   const [askScene, setAskScene] = useState<number | null>(null);
   const askRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { mediaRepo.get<VideoScript>(id).then(setVideo).catch(() => setVideo(null)); }, [id]);
+  // "example" is a lesson that comes with the app, so a new student can see one before making one.
+  const example = id === 'example';
+  useEffect(() => {
+    if (!example) { mediaRepo.get(id).then(setVideo).catch(() => setVideo(null)); return; }
+    let alive = true;
+    void import('@shared/examples/lessons').then(({ LESSON_EXAMPLES, fullLesson }) => {
+      const script = prepareLesson(fullLesson(LESSON_EXAMPLES[locale]), locale).lesson;
+      if (alive) setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
+    });
+    return () => { alive = false; };
+  }, [id, example, locale, t]);
+  const lesson = useMemo(() => toVideoLesson(video?.script), [video]);
 
   const context = useCallback(() => {
-    const scenes = video?.script.scenes ?? [];
+    const scenes = lesson?.scenes ?? [];
     const s = scenes[askScene ?? 0];
     return {
       mode: 'explain' as const,
       material: {
         kind: 'video' as const,
         title: video?.title ?? '',
-        focus: s ? [s.heading, ...s.items, s.latex, s.narration].filter(Boolean).join('\n') : '',
-        text: scenes.map((sc, i) => `Scene ${i + 1} — ${sc.heading}: ${sc.narration}`).join('\n'),
+        focus: s ? sceneText(s) : '',
+        text: scenes.map((sc, i) => `Scene ${i + 1}: ${sceneText(sc)}`).join('\n'),
       },
     };
-  }, [video, askScene]);
+  }, [video, lesson, askScene]);
 
   if (video === undefined) return <Loading label={t.common.loading} />;
-  if (video === null) return <Alert tone="error">{t.videos.notFound}</Alert>;
+  if (video === null || !lesson) return <Alert tone="error">{t.videos.notFound}</Alert>;
 
   const remove = async () => {
     if (!(await askConfirm({ message: t.videos.confirmDelete, action: 'delete' }))) return;
     await mediaRepo.remove(id);
+    watched.set(id, 0);
     navigate('/videos', { replace: true });
   };
+
+  const link = cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700');
+  const { type, ref } = video.origin;
+  const after = example ? <Link to="/videos" className={link}>{t.videos.makeOwn}</Link>
+    : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.videos.quizTopic}</Link>
+    : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.videos.openLecture}</Link> : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <PageHeader tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
-        actions={<Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
+        actions={!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
 
-      <VideoPlayer script={video.script} locale={video.locale}
+      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} after={after}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {askScene !== null && (
         <Card ref={askRef} className="space-y-3 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">
-              {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{video.script.scenes[askScene]?.heading}</span>
+              {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{lesson.scenes[askScene]?.heading}</span>
             </h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskScene(null)}>
               <X className="size-4" aria-hidden="true" />

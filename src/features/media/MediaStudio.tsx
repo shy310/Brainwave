@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Sparkles, X, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -35,6 +35,8 @@ interface Props {
   icon: IconType;
   /** Unused: the tool's colours come from TOOL_META. */
   tint?: string;
+  /** Something to look at while the list is still empty. */
+  example?: ReactNode;
 }
 
 const LANGUAGE_KEY = 'bw.mediaLanguage';
@@ -42,7 +44,7 @@ const LANGUAGE_KEY = 'bw.mediaLanguage';
 const LANGUAGE_NAMES: Record<Locale, string> = NATIVE_NAME;
 
 /** Shared "make a video / podcast" page: pick a source, make it, list saved ones. */
-export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
+export const MediaStudio = ({ kind, op, strings: s, icon: Icon, example }: Props) => {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const toMessage = useAiError();
@@ -152,7 +154,8 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon }: Props) => {
           : saved.length === 0 ? (
             <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
               {kind === 'video' ? <Mascot mood="curious" size={56} className="shrink-0" /> : <WaveScene scene="listen" size={88} className="-my-3" />}
-              <p className="text-muted">{s.none}</p>
+              <p className="min-w-0 flex-1 text-muted">{s.none}</p>
+              {example}
             </div>
           ) : (
             <ul className={cn('grid gap-x-4 gap-y-6', kind === 'video' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4')}>

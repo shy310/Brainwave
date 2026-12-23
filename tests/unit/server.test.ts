@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { z } from 'zod';
+import { LESSON_EXAMPLES } from '../../shared/examples/lessons';
 
 // Configure a local, non-production server with no Supabase and demo mode on.
 process.env.NODE_ENV = 'test';
@@ -44,6 +45,10 @@ const mockModel = (replies: string[]) => {
 
 const post = (path: string, body: unknown) =>
   realFetch(`${base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** What was sent to the model, call by call. */
+const modelCalls = (spy: ReturnType<typeof mockModel>) =>
+  spy.mock.calls.filter((c) => !String(c[0]).startsWith(base)).map((c) => JSON.parse(String(c[1]!.body)) as { messages: { content: string }[] });
 
 describe('AI gateway', () => {
   it('reports health', async () => {
@@ -364,15 +369,38 @@ describe('lecture operations', () => {
 });
 
 describe('video operations', () => {
-  const sc = (over: Record<string, unknown>) => ({ kind: 'title', heading: 'H', items: [], latex: '', fn: '', xMin: -5, xMax: 5, narration: 'Hello.', ...over });
+  const ask = () => post('/api/ai/videoScript', { input: { source: { prompt: 'parabolas' } } });
+  type Reply = { data: { v: number; scenes: { kind: string; items: { text: string }[] }[] } };
+  const good = LESSON_EXAMPLES.en;
+  const wrongMath = { ...good, scenes: good.scenes.map((s) => (s.kind === 'math' ? { ...s, items: s.items?.map((x) => (x.id === 'a' ? { ...x, text: '$8/2 = 5$', check: '8/2 = 5' } : x)) } : s)) };
 
-  it('makes every scene drawable', async () => {
-    mockModel([JSON.stringify({ title: 'Parabolas', scenes: [
-      sc({ kind: 'title' }), sc({ kind: 'graph', fn: 'process.exit()', items: ['a'] }), sc({ kind: 'graph', fn: 'x^2' }),
-    ] })]);
-    const res = await post('/api/ai/videoScript', { input: { source: { prompt: 'parabolas' } } });
-    const { data } = await res.json() as { data: { scenes: { kind: string }[] } };
-    expect(data.scenes.map(s => s.kind)).toEqual(['title', 'bullets', 'graph']);
+  it('a good lesson passes the first time', async () => {
+    const spy = mockModel([JSON.stringify(good)]);
+    const { data } = await (await ask()).json() as Reply;
+    expect(data.v).toBe(2);
+    expect(data.scenes.map((s) => s.kind)).toEqual(good.scenes.map((s) => s.kind));
+    expect(modelCalls(spy)).toHaveLength(1);
+  });
+
+  it('a lesson with a wrong calculation goes back once, with the reason, and the corrected one is used', async () => {
+    const spy = mockModel([JSON.stringify(wrongMath), JSON.stringify(good)]);
+    const { data } = await (await ask()).json() as Reply;
+    expect(modelCalls(spy)).toHaveLength(2);
+    expect(modelCalls(spy)[1].messages.at(-1)!.content).toContain('8/2 = 5');
+    expect(JSON.stringify(data)).not.toContain('8/2 = 5');
+    expect(JSON.stringify(data)).toContain('9-1');
+  });
+
+  it('when the second try is no better, the lesson is used without the wrong line', async () => {
+    mockModel([JSON.stringify(wrongMath), JSON.stringify(wrongMath)]);
+    const { data } = await (await ask()).json() as Reply;
+    expect(data.scenes).toHaveLength(good.scenes.length);
+    expect(JSON.stringify(data)).not.toContain('8/2 = 5');
+  });
+
+  it('a lesson in the wrong language or with nothing to show never reaches the student', async () => {
+    mockModel([JSON.stringify(LESSON_EXAMPLES.ru), JSON.stringify(LESSON_EXAMPLES.ru)]);
+    expect((await ask()).status).toBe(502);
   });
 
   it('needs exactly one source and a real topic', async () => {

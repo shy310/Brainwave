@@ -649,6 +649,10 @@ export const en = {
     replay: 'Watch again', ask: 'Ask about this moment', askTitle: 'Ask about this moment',
     askEmpty: 'What would you like to understand better?', askStarters: ['Explain this part again, more simply', 'Give me another example', 'Why is this true?'],
     delete: 'Delete video', confirmDelete: 'Delete this video?', notFound: 'We couldn’t find that video.',
+    sayAgain: 'Say that again', exitFullscreen: 'Leave full screen', position: 'Position in the lesson', at: (time: string, total: string) => `${time} of ${total}`,
+    parts: 'What’s said, part by part', about: (min: number) => `About ${min} min`, startLesson: 'Start the lesson', carryOn: (time: string) => `Carry on from ${time}`, startOver: 'Start from the beginning',
+    yourTurn: 'Your turn', goOn: 'Go on', skipQuestion: 'Skip the question', right: 'That’s it', notYet: 'Not quite',
+    finished: 'That’s the whole idea.', quizTopic: 'Test yourself on this topic', openLecture: 'Back to the lecture', example: 'Watch an example', exampleLabel: 'An example lesson', makeOwn: 'Make your own lesson',
     watchVideo: 'Watch a video lesson', loadingSource: 'Loading…',
   },
   podcasts: {

@@ -1,0 +1,45 @@
+import { useEffect, useRef, useState } from 'react';
+import type { LessonColor } from '@shared/videoLesson';
+
+/** The chalk colours on the navy stage; each reads at 7:1 or more on it. */
+export const INK: Record<LessonColor, string> = {
+  white: '#ffffff', yellow: '#febf46', blue: '#80b8ff', green: '#6fe0a8', red: '#ff9d8f', purple: '#c6b8ff',
+};
+
+export const stillMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export interface Spot { x: number; y: number }
+const MOVE_MS = 1100;
+const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** Glides every thing from where it is to where it should be, so arrows, graphs and tangents can follow it exactly. */
+export const useGlide = (target: Record<string, Spot>): Record<string, Spot> => {
+  const [at, setAt] = useState(target);
+  const now = useRef(target);
+  const key = JSON.stringify(target);
+  useEffect(() => {
+    const to = JSON.parse(key) as Record<string, Spot>;
+    const from = now.current;
+    const moving = Object.keys(to).filter((id) => from[id] && (from[id].x !== to[id].x || from[id].y !== to[id].y));
+    if (!moving.length || stillMotion()) { now.current = to; setAt(to); return; }
+    const start = performance.now();
+    let frame = 0;
+    const step = (t: number) => {
+      const k = ease(Math.min(1, (t - start) / MOVE_MS));
+      const next = { ...to };
+      for (const id of moving) next[id] = { x: from[id].x + (to[id].x - from[id].x) * k, y: from[id].y + (to[id].y - from[id].y) * k };
+      now.current = next;
+      setAt(next);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [key]);
+  return at;
+};
+
+/** The things that were already there when a scene opened don't get drawn again. */
+export const useStill = (shown: Set<string>) => {
+  const first = useRef(shown);
+  return (id: string) => first.current.has(id);
+};

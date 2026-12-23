@@ -1,4 +1,4 @@
-// Natural narration voices served by our API (Microsoft Azure neural voices).
+// Natural narration voices served by our API (see server/tts.ts).
 // Audio is fetched one sentence at a time, prefetched ahead, and kept in the
 // browser's Cache Storage so replaying a lesson costs nothing.
 

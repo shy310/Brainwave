@@ -1,6 +1,6 @@
 import { ArrowRight } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
-import { Graph } from '@/features/videos/SceneView';
+import { Graph } from '@/features/videos/Graph';
 import type { NoteVisual as Visual } from '@shared/lectures';
 
 /** The picture under a notes section: a flow of steps, a small table, or a graph. */
@@ -30,7 +30,7 @@ export const NoteVisual = ({ visual }: { visual: Visual }) => {
           </table>
         </div>
       )}
-      {visual.kind === 'graph' && <div className="mx-auto aspect-[16/9] max-w-md" dir="ltr"><Graph fn={visual.fn} xMin={visual.xMin} xMax={visual.xMax} paper /></div>}
+      {visual.kind === 'graph' && <div className="mx-auto aspect-[16/9] max-w-md" dir="ltr"><Graph fn={visual.fn} xMin={visual.xMin} xMax={visual.xMax} /></div>}
     </figure>
   );
 };

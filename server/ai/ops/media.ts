@@ -1,8 +1,12 @@
 import { defineOp } from '../ops.js';
 import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
+import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
+import { PICTURES } from '../../../shared/pictures.js';
+import { LessonScriptSchema, inLanguage, prepareLesson } from '../../../shared/videoLesson.js';
+import type { Locale } from '../../../shared/locales.js';
 import { findTopic } from '../../../shared/curriculum.js';
-import { VideoInputSchema, VideoScriptSchema, sanitizeScene, type MediaSource } from '../../../shared/media.js';
+import { VideoInputSchema, type MediaSource } from '../../../shared/media.js';
 
 /** Describe what the video/podcast should teach, for the prompt. */
 export const describeSource = (source: MediaSource): string => {
@@ -17,38 +21,69 @@ export const describeSource = (source: MediaSource): string => {
   return `Teach what the student asked for: """${source.prompt}"""\nIf the request is not a learning topic, or is harmful, teach a closely related safe learning topic instead.`;
 };
 
+/** An example lesson as the model should write it: only the fields each scene uses. */
+const exampleFor = (locale: Locale) => JSON.stringify(LESSON_EXAMPLES[locale]);
+
 export const videoScriptOp = defineOp({
   name: 'videoScript',
   input: VideoInputSchema,
-  output: VideoScriptSchema,
+  output: LessonScriptSchema,
+  sparse: true,
   cost: 2,
-  maxTokens: 9000,
+  maxTokens: 14_000,
   temperature: 0.6,
   build: ({ source, length }, ctx) => [
     {
       role: 'system',
-      content: `You are BrainWave, an expert teacher who scripts short animated explainer videos (like the best educational YouTube channels): one clear idea at a time, concrete examples, a friendly spoken voice.\n\n${audience(ctx)}`,
+      content: `You are BrainWave's teacher. You plan short video lessons in which a drawing builds up on a board exactly while you talk about it, the way the best explainer channels do. You know the subject deeply, you know which mistake students really make in it, and you never waste a second.\n\n${audience(ctx)}`,
     },
     {
       role: 'user',
       content: `${describeSource(source)}
 
-Write a ${length === 'long' ? '4–6 minute video with 8–12 scenes' : '2–3 minute video with 5–7 scenes'}.
-Each scene has ONE visual ("kind") and "narration" — 1–4 short spoken sentences (what the narrator says while the visual is on screen). Narration is read aloud by a text-to-speech voice: write it the way people speak, with no Markdown, no LaTeX and no symbols — say "x squared", not "x^2".
-Visual kinds and the fields they use (leave unused fields empty: "", [], and xMin -5 / xMax 5):
-- "title": "heading" (+ optional subtitle in items[0]). Use for the opening scene.
-- "bullets": "heading" + 2–5 short "items" (they appear one by one as the narrator speaks).
-- "equation": "heading" + "latex" (one display formula, LaTeX without $).
-- "steps": "heading" + 2–6 "items", each one step of a worked example (LaTeX allowed inside $...$).
-- "graph": "heading" + "fn" (y in terms of x in plain math like "x^2 - 2*x" or "sin(x)") + sensible "xMin"/"xMax". Only for math/science where a graph genuinely helps.
-- "flow": "heading" + 2–5 "items" that form a process or cause-and-effect chain.
-- "summary": "heading" + 3–5 key takeaways. Use for the last scene.
-Vary the visuals. Start with a hook, build intuition before formulas, and end with the summary.
-Teach, don't list: every scene explains WHY or HOW, not just WHAT. Give each abstract idea a vivid analogy or real-life case, and include at least two concrete worked examples (for maths and science, real numbers computed step by step).
-Just before the summary, add a "Quick check" scene ("bullets"): the narrator asks the viewer one question, says "pause and think", then gives and explains the answer.
-Narration speaks to the viewer ("you"), warm and lively, like a favourite teacher — never a dry reading of the on-screen text.
-On-screen text (heading, items) must be short — a few words to one line.`,
+Write a lesson of ${length === 'long' ? '4–6 minutes: 11–15 scenes' : '2–3 minutes: 7–9 scenes'}. Each scene is ONE picture plus "say", 25–65 spoken words.
+
+THE LESSON
+1. "hook": open with a puzzle, a surprising fact or a contradiction from the student's own world. The first sentence is already the puzzle. Never greet, never say what the lesson is about, never "today we will".
+2. One concrete case with real numbers, names or objects, BEFORE any definition or formula.
+3. The picture that makes the idea click, built piece by piece. Then the rule or the name, as a summary of what was just seen.
+4. A "question" scene in the middle, answerable by thinking about what was shown. Each wrong option is a mistake students really make, and its reply says why it is tempting and where it breaks. Never say only "wrong".
+5. The usual mistake: what people believe, and why it fails.
+6. "recap": answer the puzzle from the start, 2–4 short items. End on one memorable sentence, not on "good luck" or "see you".
+One idea per scene, and each scene follows from the one before ("but then…", "so…"), not "next" or "another point".
+Give the parts of the lesson short names in "chapter" (set it on the first scene of each part, 3–5 parts, otherwise "").
+
+THE VOICE
+"say" is read aloud. Short sentences, everyday words, "you". Write numbers and maths as words that sound right ("x squared", "three quarters"). No Markdown, no LaTeX, no lists. Don't read the board aloud: the voice explains, the board shows. Vary how sentences begin. No filler ("let's dive in", "it is important to note", "in conclusion").
+
+THE TIMING
+Everything on the board has a short "id" (latin letters and digits, no spaces). Put {id} inside "say" right before the words it belongs to; it appears at that moment, and mentioning it again makes it glow. {id>x,y} slides it to a new place, {-id} takes it away. The first thing should appear in the first sentence, and no sentence should pass with nothing happening for long. {id} itself is never spoken, so the sentence must read well without it.
+
+THE PICTURES ("kind")
+Use at least four different kinds, and more than half of the scenes must draw something. Choose the kind that fits the thought:
+- "board": free drawing with "shapes" on a board 100 wide and 50 high (y goes down). shape "icon" (with "icon" from the list below), "circle", "box", "text", "arrow" (with "from" and "to" ids), "path" ("points": "10,40 30,20 50,40", for outlines, waves, rays), "dots" ("n" things to count), "fraction" ("n" of "of" parts). Put things that belong together close together, leave space, at most 7 shapes, labels of 1–3 words. With "keep": true the next board goes on with the same drawing: list only the NEW shapes.
+- "graph": "xMin", "xMax" and shapes "curve" ("fn" in plain maths: "x^2 - 2*x", "sin(x)"), and on it "point" (at "x"), "tangent" (at "x"), "area" (from "x" to "x2"). Heights are computed for you. Slide a point with {p>3}.
+- "line": a number line from "xMin" to "xMax" with "point" (at "x"), "jump" (from "x" to "x2") and "area". Good for counting, negatives, fractions.
+- "math": "items", one line of a calculation each: "text" with LaTeX in $...$, "note" = why this step. For every line that can be computed, put the calculation in "check" as plain maths, like "3*4 + 2 = 14". It is verified by a program.
+- "compare": two "columns" names; each item has "text" (left) and "note" (right).
+- "timeline": items with "note" = when, "text" = what happened.
+- "bars": items with "value" (a number) and "note" = its unit. Only true numbers.
+- "flow": 2–5 items, one leads to the next. "cycle": 3–6 items that return to the start.
+- "code": "code"; the cues are {L1}, {L2}… for its lines.
+- "term": "heading" is a new word, items[0].text its meaning in plain words.
+- "list": only when nothing else fits, at most once.
+- "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number.
+Colours: white, yellow, blue, green, red, purple. A colour means the same thing in the whole lesson.
+Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.
+
+CORRECTNESS comes before everything. Compute every number. If you are not sure of a date, a figure or a quote, leave it out. Don't invent studies.
+
+Here is a good lesson${ctx.locale === 'en' ? '' : ' in this language'}, on another topic and for grade ${EXAMPLE_LEVEL[ctx.locale]}. Learn from its craft (the timing, the questions, how it explains the mistake), and don't copy its words, structure or level. Leave out the fields a scene doesn't use, as it does.
+${exampleFor(ctx.locale)}`,
     },
   ],
-  post: (script) => ({ ...script, scenes: script.scenes.map(sanitizeScene) }),
+  review: (lesson, _input, ctx) => {
+    const { lesson: output, problems } = prepareLesson(lesson, ctx.locale);
+    return { output, problems, usable: output.scenes.length >= 4 && inLanguage(output.scenes.map((s) => s.say).join(' '), ctx.locale) };
+  },
 });

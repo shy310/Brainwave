@@ -1,129 +1,239 @@
-import { useMemo } from 'react';
-import katex from 'katex';
-import { ArrowRight, CheckCircle2 } from '@/ui/icons';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Check } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
-import { samplePlot } from '@shared/math/plot';
-import type { Scene } from '@shared/media';
+import type { Picture } from '@shared/pictures';
+import type { LessonItem, LessonScene, Stage } from '@shared/videoLesson';
+import { PICTURE } from './pictures';
+import { Board } from './stage/Board';
+import { INK } from './stage/ink';
+import { NumberLine, Plot } from './stage/Plot';
 
-/** How many list items are visible, given how far the narration of this scene has got (0–1). */
-export const visibleItems = (count: number, progress: number) => Math.max(1, Math.min(count, Math.ceil(progress * count)));
+/** Shrinks its content when it would not fit: long formulas and long lists stay whole on a small phone. */
+const Fit = ({ children, className, wide }: { children: ReactNode; className?: string; /** One-line content that may be wider than the stage. */ wide?: boolean }) => {
+  const outer = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const o = outer.current, i = inner.current;
+      if (!o || !i || !i.scrollHeight) return;
+      setScale(Math.max(0.4, Math.min(1, o.clientHeight / i.scrollHeight, o.clientWidth / i.offsetWidth, o.clientWidth / i.scrollWidth)));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(outer.current!); watch.observe(inner.current!);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div ref={outer} className="flex min-h-0 w-full flex-1 items-center justify-center">
+      <div ref={inner} className={cn(wide ? 'w-max min-w-full shrink-0' : 'w-full', className)} style={scale < 1 ? { transform: `scale(${scale})` } : undefined}>{children}</div>
+    </div>
+  );
+};
 
-const Item = ({ shown, children, className }: { shown: boolean; children: React.ReactNode; className?: string }) => (
-  <div className={cn('transition-[opacity,transform] duration-500', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0', className)} aria-hidden={!shown}>
-    {children}
+/** Room for a drawing twice as wide as it is high, as big as fits; everything in it is sized by its width. */
+const Canvas = ({ children }: { children: ReactNode }) => (
+  <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]" dir="ltr">
+    <div className="relative aspect-[2/1] w-[min(100cqw,200cqh)] [container-type:inline-size]">{children}</div>
   </div>
 );
 
-/** y = fn(x) as an SVG. `paper` draws it still, in page colours, for notes and print. */
-export const Graph = ({ fn, xMin, xMax, paper }: { fn: string; xMin: number; xMax: number; paper?: boolean }) => {
-  const { paths, yMin, yMax } = useMemo(() => {
-    const lines = samplePlot(fn, xMin, xMax);
-    const ys = lines.flat().map((p) => p.y);
-    let lo = Math.min(...ys, 0), hi = Math.max(...ys, 0);
-    if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
-    const pad = (hi - lo) * 0.1;
-    lo -= pad; hi += pad;
-    const W = 160, H = 90;
-    const sx = (x: number) => ((x - xMin) / (xMax - xMin)) * W;
-    const sy = (y: number) => H - ((y - lo) / (hi - lo)) * H;
-    return {
-      yMin: lo, yMax: hi,
-      paths: lines.map((l) => l.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(2)},${sy(p.y).toFixed(2)}`).join(' ')),
-    };
-  }, [fn, xMin, xMax]);
-  const W = 160, H = 90;
-  const x0 = ((0 - xMin) / (xMax - xMin)) * W;
-  const y0 = H - ((0 - yMin) / (yMax - yMin)) * H;
+const show = (on: boolean) => cn('stage-item', on && 'stage-on');
+const Pic = ({ name, className, color }: { name: string; className?: string; color?: string }) => {
+  const Icon = PICTURE[name as Picture];
+  return Icon ? <Icon weight="duotone" className={className} style={{ color, '--icon-duo': color && `${color}40` } as CSSProperties} aria-hidden="true" /> : null;
+};
+const BIG = 'text-[clamp(1rem,4.4cqw,3rem)] leading-snug', MID = 'text-[clamp(0.9375rem,3.5cqw,2.4rem)] leading-snug', NOTE = 'text-[clamp(0.8125rem,2.7cqw,1.75rem)] leading-snug text-white/75';
+
+interface ViewProps { scene: LessonScene; stage: Stage }
+const has = (stage: Stage, it: LessonItem) => stage.shown.has(it.id);
+
+const Lines = ({ scene, stage }: ViewProps) => {
+  const recap = scene.kind === 'recap';
   return (
-    <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="h-full w-full" role="img" aria-label={`y = ${fn}`}>
-      {[...Array(9)].map((_, i) => <line key={`v${i}`} x1={(i * W) / 8} x2={(i * W) / 8} y1={0} y2={H} className={paper ? 'stroke-line' : 'stroke-white/10'} strokeWidth={0.3} />)}
-      {[...Array(5)].map((_, i) => <line key={`h${i}`} y1={(i * H) / 4} y2={(i * H) / 4} x1={0} x2={W} className={paper ? 'stroke-line' : 'stroke-white/10'} strokeWidth={0.3} />)}
-      {x0 >= 0 && x0 <= W && <line x1={x0} x2={x0} y1={0} y2={H} className={paper ? 'stroke-muted' : 'stroke-white/50'} strokeWidth={0.5} />}
-      {y0 >= 0 && y0 <= H && <line y1={y0} y2={y0} x1={0} x2={W} className={paper ? 'stroke-muted' : 'stroke-white/50'} strokeWidth={0.5} />}
-      <text x={2} y={H - 2} className={paper ? 'fill-muted' : 'fill-white/60'} fontSize={4}>{xMin}</text>
-      <text x={W - 2} y={H - 2} textAnchor="end" className={paper ? 'fill-muted' : 'fill-white/60'} fontSize={4}>{xMax}</text>
-      {paths.map((d, i) => paper
-        ? <path key={i} d={d} fill="none" className="stroke-brand-600 dark:stroke-brand-300" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-        : <path key={i} d={d} fill="none" className="stroke-accent-400 [animation:draw_2.4s_ease-out_forwards]" strokeWidth={1.4}
-            strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />)}
-    </svg>
+    <Fit className="px-[2cqw]">
+      <ul className={cn('mx-auto w-fit max-w-full space-y-[0.7em] text-start', scene.items.length > 4 ? MID : BIG)}>
+        {scene.items.map((it) => (
+          <li key={it.id} className={cn('flex items-start gap-[0.6em]', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
+            {recap ? <Check className="mt-[0.15em] size-[1.1em] shrink-0 text-accent-400" aria-hidden="true" />
+              : it.icon ? <Pic name={it.icon} className="size-[1.6em] shrink-0" color={INK.yellow} />
+              : <span className="mt-[0.5em] size-[0.4em] shrink-0 rounded-full bg-accent-400" aria-hidden="true" />}
+            <span className="min-w-0 font-semibold" dir="auto"><RichInline text={it.text} />{it.note && <span className={cn('block font-normal', NOTE)}><RichInline text={it.note} /></span>}</span>
+          </li>
+        ))}
+      </ul>
+    </Fit>
   );
 };
 
-const Equation = ({ latex }: { latex: string }) => {
-  const html = useMemo(() => katex.renderToString(latex, { displayMode: true, throwOnError: false, strict: 'ignore', trust: false }), [latex]);
-  return <div dir="ltr" className="max-w-full overflow-x-auto overflow-y-hidden text-[4.5cqw] animate-fade-up" dangerouslySetInnerHTML={{ __html: html }} />;
-};
-
-/** One animated video scene. Drawn on a 16:9 stage; sizes scale with the stage. */
-export const SceneView = ({ scene, progress }: { scene: Scene; progress: number }) => {
-  const shown = visibleItems(scene.items.length, progress);
-  const heading = scene.heading && (
-    <h3 className={cn('font-semibold tracking-tight animate-fade-up', scene.kind === 'title' ? 'text-[6.5cqw] leading-tight' : 'text-[4cqw]')} dir="auto">
-      <RichInline text={scene.heading} />
-    </h3>
-  );
-
-  switch (scene.kind) {
-    case 'title':
-      return (
-        <div className="flex h-full flex-col items-center justify-center gap-[2cqw] px-[8cqw] text-center">
-          {heading}
-          {scene.items[0] && <p className="text-[max(11px,2.6cqw)] text-white/75 animate-fade-up [animation-delay:300ms]" dir="auto"><RichInline text={scene.items[0]} /></p>}
-        </div>
-      );
-    case 'equation':
-      return (
-        <div className="flex h-full flex-col items-center justify-center gap-[3cqw] px-[6cqw] text-center">
-          {heading}
-          <Equation latex={scene.latex} />
-          {scene.items[0] && <p className="text-[max(11px,2.4cqw)] text-white/75" dir="auto"><RichInline text={scene.items[0]} /></p>}
-        </div>
-      );
-    case 'graph':
-      return (
-        <div className="flex h-full flex-col gap-[1.5cqw] px-[6cqw] py-[5cqw]">
-          {heading}
-          <p className="text-[max(11px,2.4cqw)] text-white/70" dir="ltr">y = {scene.fn}</p>
-          <div className="min-h-0 flex-1" dir="ltr"><Graph fn={scene.fn} xMin={scene.xMin} xMax={scene.xMax} /></div>
-        </div>
-      );
-    case 'flow':
-      return (
-        <div className="flex h-full flex-col justify-center gap-[4cqw] px-[6cqw]">
-          {heading}
-          <div className="flex items-center justify-center gap-[1.5cqw]">
-            {scene.items.map((it, i) => (
-              <div key={i} className="flex items-center gap-[1.5cqw]">
-                {i > 0 && <Item shown={i < shown}><ArrowRight className="size-[3.5cqw] text-accent-400 rtl:rotate-180" aria-hidden="true" /></Item>}
-                <Item shown={i < shown} className="rounded-[1.5cqw] border border-white/20 bg-white/10 px-[2cqw] py-[1.5cqw] text-center text-[max(11px,2.4cqw)] font-medium">
-                  <span dir="auto"><RichInline text={it} /></span>
-                </Item>
-              </div>
-            ))}
+const Maths = ({ scene, stage }: ViewProps) => {
+  const last = scene.items.filter((it) => has(stage, it)).at(-1)?.id;
+  const lit = stage.focus ?? last;
+  return (
+    <Fit wide className="px-[1cqw]">
+      <div className={cn('mx-auto flex w-max flex-col items-center gap-[0.9em] whitespace-nowrap', scene.items.length > 3 ? 'text-[clamp(1.05rem,4cqw,2.6rem)]' : 'text-[clamp(1.2rem,5cqw,3.4rem)]')}>
+        {scene.items.map((it) => (
+          <div key={it.id} className={cn('flex flex-col items-center gap-[0.15em] transition-opacity duration-300', show(has(stage, it)))} style={has(stage, it) && it.id !== lit ? { opacity: 0.62 } : undefined} aria-hidden={!has(stage, it)}>
+            <span dir="auto"><RichInline text={it.text} /></span>
+            {it.note && <span className={NOTE} dir="auto"><RichInline text={it.note} /></span>}
           </div>
-        </div>
-      );
-    default: {
-      const numbered = scene.kind === 'steps';
-      const check = scene.kind === 'summary';
-      return (
-        <div className="flex h-full flex-col justify-center gap-[3cqw] px-[8cqw]">
-          {heading}
-          <ul className="space-y-[1.8cqw]">
-            {scene.items.map((it, i) => (
-              <li key={i} aria-hidden={i >= shown} dir="auto"
-                className={cn('flex items-start gap-[1.5cqw] text-[max(11px,3cqw)] leading-snug transition-[opacity,transform] duration-500', i < shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
-                  {numbered ? <span className="flex size-[4cqw] shrink-0 items-center justify-center rounded-full bg-accent-500 text-[max(11px,2.2cqw)] font-bold text-slate-950">{i + 1}</span>
-                    : check ? <CheckCircle2 className="mt-[0.3cqw] size-[3.4cqw] shrink-0 text-emerald-400" aria-hidden="true" />
-                    : <span className="mt-[1.2cqw] size-[1.2cqw] shrink-0 rounded-full bg-accent-400" aria-hidden="true" />}
-                  <span className="min-w-0"><RichInline text={it} /></span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      );
+        ))}
+      </div>
+    </Fit>
+  );
+};
+
+const Compare = ({ scene, stage }: ViewProps) => (
+  <Fit>
+    <div className={cn('grid grid-cols-2 gap-x-[2cqw] gap-y-[1.6cqw]', MID)}>
+      {[0, 1].map((c) => <p key={c} className={cn('rounded-2xl px-[2cqw] py-[1.2cqw] text-center font-display font-bold text-brand-950', c ? 'bg-accent-400' : 'bg-brand-200')} dir="auto"><RichInline text={scene.columns[c] ?? ''} /></p>)}
+      {scene.items.flatMap((it) => [it.text, it.note].map((text, c) => (
+        <p key={`${it.id}${c}`} className={cn('flex items-center justify-center rounded-2xl bg-white/10 px-[2cqw] py-[1.4cqw] text-center', show(has(stage, it)), stage.focus === it.id && 'bg-white/20')} style={{ transitionDelay: c ? '220ms' : undefined }} aria-hidden={!has(stage, it)} dir="auto">
+          <span><RichInline text={text} /></span>
+        </p>
+      )))}
+    </div>
+  </Fit>
+);
+
+const Timeline = ({ scene, stage }: ViewProps) => (
+  <Fit className="px-[1cqw]">
+    <ol className={cn('relative mx-auto w-fit max-w-full space-y-[0.75em]', MID)}>
+      {scene.items.map((it, i) => (
+        <li key={it.id} className={cn('relative grid grid-cols-[auto_auto_1fr] items-center gap-x-[0.8em]', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
+          <span className="min-w-[5em] text-end font-display font-bold text-accent-400" dir="auto">{it.note}</span>
+          <span className="relative flex size-[1em] items-center justify-center" aria-hidden="true">
+            {i > 0 && <span className="absolute bottom-1/2 h-[calc(100%+1.6em)] w-[0.14em] bg-white/35" />}
+            <span className={cn('relative size-[0.8em] rounded-full border-[0.18em] border-accent-400 transition-colors duration-300', stage.focus === it.id ? 'bg-accent-400' : 'bg-brand-950')} />
+          </span>
+          <span className="font-semibold" dir="auto"><RichInline text={it.text} /></span>
+        </li>
+      ))}
+    </ol>
+  </Fit>
+);
+
+const Bars = ({ scene, stage }: ViewProps) => {
+  const max = Math.max(...scene.items.map((x) => x.value), 1e-9);
+  const colors = [INK.yellow, INK.blue, INK.green, INK.purple, INK.red];
+  return (
+    <Fit>
+      <div className={cn('space-y-[0.7em]', MID)}>
+        {scene.items.map((it, i) => (
+          <div key={it.id} className={show(has(stage, it))} aria-hidden={!has(stage, it)}>
+            <p className="font-semibold" dir="auto"><RichInline text={it.text} /></p>
+            <div className="mt-[0.2em] flex items-center gap-[0.6em]">
+              <span className="h-[1.5em] max-w-[78%] rounded-e-lg rounded-s-sm transition-[width] duration-[900ms] ease-[var(--ease-out)] motion-reduce:transition-none"
+                style={{ width: has(stage, it) ? `max(0.3em, ${(it.value / max) * 78}%)` : 0, background: colors[i % colors.length] }} aria-hidden="true" />
+              <span className="shrink-0 font-display font-bold tabular-nums" dir="auto">{it.value.toLocaleString('en-US', { maximumFractionDigits: 3 })} {it.note}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Fit>
+  );
+};
+
+const Flow = ({ scene, stage }: ViewProps) => (
+  <Fit>
+    <ol className={cn('flex flex-wrap items-stretch justify-center gap-y-[0.8em]', MID)}>
+      {scene.items.map((it, i) => (
+        <li key={it.id} className={cn('flex items-center', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
+          {i > 0 && <svg viewBox="0 0 24 12" className="w-[1.9em] shrink-0 px-[0.2em] rtl:-scale-x-100" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" fill="none" stroke={INK.yellow} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></svg>}
+          <span className={cn('flex h-full max-w-[11em] flex-col items-center justify-center gap-[0.3em] rounded-2xl bg-white/10 px-[0.9em] py-[0.6em] text-center font-semibold transition-colors duration-300', stage.focus === it.id && 'bg-brand-600')} dir="auto">
+            {it.icon && <Pic name={it.icon} className="size-[2em]" color={INK.yellow} />}<span><RichInline text={it.text} /></span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </Fit>
+);
+
+/** Steps that come back to the start, on a ring, clockwise. */
+const Cycle = ({ scene, stage }: ViewProps) => {
+  const n = scene.items.length;
+  const spot = (i: number) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / n; return { x: 50 + 33 * Math.cos(a), y: 25 + 18 * Math.sin(a) }; };
+  return (
+    <Canvas>
+      <svg viewBox="0 0 100 50" className="absolute inset-0 size-full" aria-hidden="true">
+        {scene.items.map((it, i) => {
+          const from = -Math.PI / 2 + (2 * Math.PI * (i + 0.36)) / n, to = -Math.PI / 2 + (2 * Math.PI * (i + 0.64)) / n;
+          const p = (a: number) => [50 + 33 * Math.cos(a), 25 + 18 * Math.sin(a)];
+          const [x1, y1] = p(from), [x2, y2] = p(to), angle = (Math.atan2(18 * Math.cos(to), -33 * Math.sin(to)) * 180) / Math.PI;
+          // The arrow to the next step comes with that step; the last one closes the ring at the end.
+          const on = i < n - 1 ? has(stage, scene.items[i + 1]) : scene.items.every((x) => has(stage, x));
+          return on && <g key={it.id} className="stage-fade"><path d={`M${x1},${y1}A33,18 0 0 1 ${x2},${y2}`} fill="none" stroke={INK.yellow} strokeWidth={0.8} strokeLinecap="round" /><path transform={`translate(${x2} ${y2}) rotate(${angle})`} d="M-2.2,-1.5L0.4,0L-2.2,1.5" fill="none" stroke={INK.yellow} strokeWidth={0.8} strokeLinecap="round" strokeLinejoin="round" /></g>;
+        })}
+      </svg>
+      {scene.items.map((it, i) => (
+        <span key={it.id} className="absolute w-[27cqw] -translate-x-1/2 -translate-y-1/2" style={{ left: `${spot(i).x}%`, top: `${spot(i).y * 2}%` } as CSSProperties} aria-hidden={!has(stage, it)}>
+          <span className={cn('mx-auto flex w-fit items-center gap-[1cqw] rounded-[2cqw] bg-brand-800 px-[1.6cqw] py-[1cqw] text-center text-[3.2cqw] font-semibold leading-[1.15]', show(has(stage, it)), stage.focus === it.id && 'bg-brand-600')} dir="auto">
+            {it.icon && <Pic name={it.icon} className="size-[4.4cqw] shrink-0" color={INK.yellow} />}<span><RichInline text={it.text} /></span>
+          </span>
+        </span>
+      ))}
+    </Canvas>
+  );
+};
+
+const Code = ({ scene, stage }: ViewProps) => {
+  const notes = new Map(scene.items.map((it) => [it.id, it.text]));
+  return (
+    <Fit>
+      <pre className="mx-auto w-fit rounded-2xl bg-black/35 px-[2.5cqw] py-[1.8cqw] font-mono text-[clamp(0.8125rem,2.9cqw,1.9rem)] leading-[1.65]" dir="ltr">
+        {scene.code.split('\n').map((line, i) => {
+          const id = `l${i + 1}`, on = stage.focus === id;
+          return <code key={id} className={cn('-mx-[1cqw] block rounded-lg px-[1cqw] transition-[background-color,opacity] duration-300', on ? 'bg-brand-600' : stage.focus && 'opacity-60')}><span className="me-[1.2em] inline-block w-[1.2em] select-none text-end text-white/50">{i + 1}</span>{line || ' '}{on && notes.get(id) && <span className="ms-[1.5em] font-sans text-accent-300" dir="auto">{notes.get(id)}</span>}</code>;
+        })}
+      </pre>
+    </Fit>
+  );
+};
+
+/** One big idea in words: the opening puzzle, or a new term with its meaning. */
+const Words = ({ scene, stage }: ViewProps) => {
+  const [first, ...rest] = scene.items;
+  return (
+    <Fit className="flex flex-col items-center gap-[2.4cqw] px-[4cqw] text-center">
+      {first?.icon && has(stage, first) && <Pic name={first.icon} className="size-[17cqw] stage-pop" color={INK.yellow} />}
+      <h3 className="font-display text-[clamp(1.5rem,7cqw,4.75rem)] font-bold leading-[1.08]" dir="auto"><RichInline text={scene.heading} /></h3>
+      {[first, ...rest].filter(Boolean).map((it) => it.text && <p key={it.id} className={cn(MID, 'text-white/85', show(has(stage, it)))} aria-hidden={!has(stage, it)} dir="auto"><RichInline text={it.text} /></p>)}
+    </Fit>
+  );
+};
+
+const BODY = { board: Board, graph: Plot, line: NumberLine } as const;
+
+/** One scene of a lesson, exactly as it is at this moment (`stage`). Sizes follow the stage's width. */
+export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
+  /** Sits at the end of the heading row (Wave, the teacher). */
+  aside?: ReactNode;
+  /** Takes the picture's place (a question). */
+  children?: ReactNode;
+}) => {
+  const body = useMemo(() => {
+    switch (scene.kind) {
+      case 'board': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
+      case 'math': return <Maths scene={scene} stage={stage} />;
+      case 'compare': return <Compare scene={scene} stage={stage} />;
+      case 'timeline': return <Timeline scene={scene} stage={stage} />;
+      case 'bars': return <Bars scene={scene} stage={stage} />;
+      case 'flow': return <Flow scene={scene} stage={stage} />;
+      case 'cycle': return <Cycle scene={scene} stage={stage} />;
+      case 'code': return <Code scene={scene} stage={stage} />;
+      case 'hook': case 'term': return <Words scene={scene} stage={stage} />;
+      case 'question': return null;
+      default: return <Lines scene={scene} stage={stage} />;
     }
-  }
+  }, [scene, stage]);
+  const own = scene.kind === 'hook' || scene.kind === 'term';
+  return (
+    <div className="flex h-full flex-col gap-[1.2cqw] p-[3cqw]">
+      <div className="flex min-h-[8cqw] items-center justify-between gap-[2cqw]">
+        {own ? <span /> : <h3 className="min-w-0 font-display text-[clamp(1.0625rem,4.4cqw,3rem)] font-bold leading-tight" dir="auto"><RichInline text={scene.heading} /></h3>}
+        <span className="size-[8cqw] shrink-0" aria-hidden="true">{aside}</span>
+      </div>
+      {children ?? body}
+    </div>
+  );
 };

@@ -648,6 +648,10 @@ export const he: Dict = {
     replay: 'לצפות שוב', ask: 'שאלה על הרגע הזה', askTitle: 'שאלה על הרגע הזה',
     askEmpty: 'מה תרצו להבין טוב יותר?', askStarters: ['הסבירו את החלק הזה שוב, בפשטות', 'תנו לי עוד דוגמה', 'למה זה נכון?'],
     delete: 'מחיקת הסרטון', confirmDelete: 'למחוק את הסרטון?', notFound: 'לא מצאנו את הסרטון.',
+    sayAgain: 'לשמוע שוב', exitFullscreen: 'יציאה ממסך מלא', position: 'המיקום בשיעור', at: (time: string, total: string) => `${time} מתוך ${total}`,
+    parts: 'מה נאמר, חלק אחרי חלק', about: (min: number) => (min === 1 ? 'כדקה' : `כ־${min} דקות`), startLesson: 'להתחיל את השיעור', carryOn: (time: string) => `להמשיך מ־${time}`, startOver: 'להתחיל מההתחלה',
+    yourTurn: 'תורכם', goOn: 'ממשיכים', skipQuestion: 'לדלג על השאלה', right: 'בדיוק', notYet: 'עוד לא',
+    finished: 'זה כל הרעיון.', quizTopic: 'לבחון את עצמכם בנושא', openLecture: 'חזרה להרצאה', example: 'לצפות בדוגמה', exampleLabel: 'שיעור לדוגמה', makeOwn: 'ליצור שיעור משלכם',
     watchVideo: 'לצפייה בשיעור וידאו', loadingSource: 'טוען…',
   },
   podcasts: {

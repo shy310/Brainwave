@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { compilePlot, samplePlot } from '../../shared/math/plot';
-import { MediaSourceSchema, sanitizeScene, type Scene } from '../../shared/media';
+import { MediaSourceSchema } from '../../shared/media';
+import { fullLesson, type LessonDraft } from '../../shared/examples/lessons';
+import { prepareLesson } from '../../shared/videoLesson';
 
-const scene = (over: Partial<Scene>): Scene => ({ kind: 'title', heading: 'H', items: [], latex: '', fn: '', xMin: -5, xMax: 5, narration: 'Hi.', ...over });
+const kindOf = (scene: Partial<LessonDraft['scenes'][number]>) => prepareLesson(fullLesson({ title: 'T', scenes: [{ kind: 'term', heading: 'H', say: 'Hi.', ...scene }] })).lesson.scenes[0].kind;
 
 describe('plots', () => {
   it('compiles plain math in x and refuses anything else', () => {
@@ -23,11 +25,12 @@ describe('plots', () => {
 
 describe('scenes', () => {
   it('falls back when a visual cannot be drawn', () => {
-    expect(sanitizeScene(scene({ kind: 'graph', fn: 'evil()', latex: 'y=x' })).kind).toBe('equation');
-    expect(sanitizeScene(scene({ kind: 'graph', fn: 'x', xMin: 3, xMax: 1, items: ['a'] })).kind).toBe('bullets');
-    expect(sanitizeScene(scene({ kind: 'equation', latex: ' ' })).kind).toBe('title');
-    expect(sanitizeScene(scene({ kind: 'steps', items: ['', ' '] })).kind).toBe('title');
-    expect(sanitizeScene(scene({ kind: 'graph', fn: 'x^2' })).kind).toBe('graph');
+    const curve = (fn: string) => [{ id: 'c', shape: 'curve' as const, fn }];
+    expect(kindOf({ kind: 'graph', shapes: curve('evil()'), items: [{ text: '$y=x$' }] })).toBe('list');
+    expect(kindOf({ kind: 'graph', shapes: curve('evil()') })).toBe('term');
+    expect(kindOf({ kind: 'math', items: [{ text: ' ' }] })).toBe('term');
+    expect(kindOf({ kind: 'cycle', items: [{ text: 'a' }, { text: 'b' }] })).toBe('list');
+    expect(kindOf({ kind: 'graph', shapes: curve('x^2'), xMin: 3, xMax: 1 })).toBe('graph'); // the range is repaired
   });
 
   it('needs exactly one source', () => {
@@ -57,6 +60,7 @@ import { cleanSpoken, sanitizePodcast } from '../../shared/media';
 
 describe('podcasts', () => {
   it('strips Markdown and LaTeX from spoken lines', () => {
+    expect(cleanSpoken('A coffee is $5 and **two** are $10.')).toBe('A coffee is $5 and two are $10.');
     expect(cleanSpoken('So **x squared** is $x^2$ \\cdot fun # yes')).toBe('So x squared is x^2 fun yes');
   });
 

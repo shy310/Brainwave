@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { prefetch, speak, type Voice } from './speech';
 
-export interface Unit { text: string; voice: Voice; pitch?: number; pauseAfter?: number }
+export interface Unit {
+  text: string; voice: Voice; pitch?: number; pauseAfter?: number;
+  /** Moments inside the sentence (0–1, in order) when something should happen; `cue` counts how many have passed. */
+  cues?: number[];
+  /** Stop after this sentence and wait (a question): `held` is true until `go()`. */
+  hold?: boolean;
+}
 
 /**
  * Plays a list of text units one after another with speech (or timed captions),
  * and lets the UI pause, resume and jump. Resuming restarts the current sentence.
  */
-export const usePlayback = (units: Unit[], rate: number) => {
-  const [index, setIndex] = useState(0);
+export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
+  const [index, setIndex] = useState(startAt);
+  const [cue, setCue] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [held, setHeld] = useState(false);
   const [ended, setEnded] = useState(false);
   const unitsRef = useRef(units);
   unitsRef.current = units;
@@ -20,9 +28,14 @@ export const usePlayback = (units: Unit[], rate: number) => {
     if (!unit) { setPlaying(false); setEnded(true); return; }
     let gap: ReturnType<typeof setTimeout> | undefined;
     for (const next of unitsRef.current.slice(index + 1, index + 3)) prefetch(next.text, next.voice);
-    const stop = speak(unit.text, { voice: unit.voice, rate, pitch: unit.pitch }, () => {
+    const cues = unit.cues ?? [];
+    const onProgress = cues.length ? (at: number) => setCue((c) => Math.max(c, cues.filter((x) => x <= at).length)) : undefined;
+    onProgress?.(0);
+    const stop = speak(unit.text, { voice: unit.voice, rate, pitch: unit.pitch, onProgress }, () => {
+      setCue(cues.length);
+      if (unit.hold) { setPlaying(false); setHeld(true); return; }
       gap = setTimeout(() => {
-        if (index + 1 < unitsRef.current.length) setIndex(index + 1);
+        if (index + 1 < unitsRef.current.length) { setIndex(index + 1); setCue(0); }
         else { setPlaying(false); setEnded(true); }
       }, unit.pauseAfter ?? 150);
     });
@@ -32,14 +45,26 @@ export const usePlayback = (units: Unit[], rate: number) => {
   useEffect(() => () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); }, []);
 
   const play = useCallback(() => {
-    if (ended) { setIndex(0); setEnded(false); }
+    if (ended) { setIndex(0); setCue(0); setEnded(false); }
     setPlaying(true);
   }, [ended]);
   const pause = useCallback(() => setPlaying(false), []);
-  const seek = useCallback((i: number) => {
+  /** Jump to a unit. While paused, everything that belongs to its sentence is already there, so looking around shows whole pictures. */
+  const seek = useCallback((i: number, opts: { play?: boolean } = {}) => {
+    const to = Math.max(0, Math.min(i, unitsRef.current.length - 1));
+    const run = opts.play ?? playing;
     setEnded(false);
-    setIndex(Math.max(0, Math.min(i, unitsRef.current.length - 1)));
-  }, []);
+    setHeld(false);
+    setCue(run ? 0 : unitsRef.current[to]?.cues?.length ?? 0);
+    setIndex(to);
+    if (opts.play) setPlaying(true);
+  }, [playing]);
+  /** Carry on after a hold. */
+  const go = useCallback(() => {
+    setHeld(false);
+    setCue(0);
+    if (index + 1 < unitsRef.current.length) { setIndex(index + 1); setPlaying(true); } else setEnded(true);
+  }, [index]);
 
-  return { index, playing, ended, play, pause, seek, toggle: playing ? pause : play };
+  return { index, cue, playing, held, ended, play, pause, seek, go, toggle: playing ? pause : play };
 };
