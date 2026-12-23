@@ -96,9 +96,9 @@ export default function CalendarPage() {
         <Card className="p-3 sm:p-4">
           <div className="mb-2 flex items-center gap-1">
             <h2 className="flex-1 px-2 text-lg font-semibold capitalize" aria-live="polite">{monthName}</h2>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
           </div>
           <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center">
             {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}

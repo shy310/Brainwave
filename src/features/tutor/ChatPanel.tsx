@@ -188,7 +188,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
         <div className="flex items-end gap-2">
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" className="hidden"
             onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = ''; }} />
-          <Button variant="ghost" size="sm" className="size-10 shrink-0 px-0" aria-label={t.tutor.attach} title={t.tutor.attach}
+          <Button variant="ghost" size="icon" aria-label={t.tutor.attach} title={t.tutor.attach}
             onClick={() => fileInput.current?.click()} disabled={streaming || readingFile}>
             <Paperclip className="size-5" aria-hidden="true" />
           </Button>
@@ -196,11 +196,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
             aria-label={t.tutor.placeholder} placeholder={t.tutor.placeholder} maxLength={8000}
             className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-fg placeholder:text-muted/70 focus:outline-none [field-sizing:content]" />
           {streaming ? (
-            <Button type="button" variant="secondary" size="sm" className="size-10 shrink-0 px-0" aria-label={t.tutor.stop} onClick={() => abort.current?.abort()}>
+            <Button type="button" variant="secondary" size="icon" aria-label={t.tutor.stop} onClick={() => abort.current?.abort()}>
               <Square className="size-4" aria-hidden="true" />
             </Button>
           ) : (
-            <Button type="submit" size="sm" className="size-10 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim() && !attachment}>
+            <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim() && !attachment}>
               <ArrowUp className="size-5" aria-hidden="true" />
             </Button>
           )}

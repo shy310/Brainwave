@@ -9,6 +9,7 @@ export const ar: Dict = {
   nav: {
     home: 'الرئيسية', learn: 'تعلّم', lectures: 'المحاضرات', videos: 'دروس الفيديو',
     podcasts: 'البودكاست', settings: 'الإعدادات', signOut: 'تسجيل الخروج', menu: 'القائمة', account: 'الحساب',
+    skip: 'تخطَّ إلى المحتوى', main: 'القائمة الرئيسية',
   },
   shell: {
     create: 'جديد', createTitle: 'ماذا تريد أن تصنع؟', study: 'المذاكرة', studyTitle: 'أدوات المذاكرة',

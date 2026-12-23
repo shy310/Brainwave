@@ -61,7 +61,7 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
   return (
     <div className="space-y-3">
       {back && <BackLink to={back.to} label={back.label} />}
-      <header className={cn('relative overflow-hidden rounded-[var(--radius-field)] bg-surface p-5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:p-7', className)}>
+      <header className={cn('relative min-h-32 overflow-hidden rounded-[var(--radius-field)] bg-surface p-5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:min-h-44 sm:p-7', className)}>
         <span className={cn('masthead-tile pointer-events-none absolute -end-6 -top-6 flex size-32 items-center justify-center rounded-full sm:-end-4 sm:top-1/2 sm:size-48 sm:-translate-y-1/2', meta.soft, first && 'masthead-first')} aria-hidden="true">
           <ToolArt tool={tool} size={64} className="-translate-x-2 translate-y-2 sm:size-24! sm:translate-0 rtl:translate-x-2" />
           <svg viewBox="0 0 20 20" className="masthead-spark absolute start-6 top-8 size-4 sm:start-4 sm:top-6 sm:size-6">

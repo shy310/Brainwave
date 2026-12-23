@@ -12,6 +12,7 @@ export const ru: Dict = {
   nav: {
     home: 'Главная', learn: 'Учёба', lectures: 'Лекции', videos: 'Видеоуроки',
     podcasts: 'Подкасты', settings: 'Настройки', signOut: 'Выйти', menu: 'Меню', account: 'Аккаунт',
+    skip: 'Перейти к содержанию', main: 'Главное меню',
   },
   shell: {
     create: 'Новое', createTitle: 'Что хотите создать?', study: 'Занятия', studyTitle: 'Инструменты для занятий',

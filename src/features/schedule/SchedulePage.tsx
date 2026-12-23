@@ -106,10 +106,10 @@ export default function SchedulePage() {
                     {ts.remindOption(s.remindMinutes)}{s.folderId && folders.find((f) => f.id === s.folderId) ? ` · ${folders.find((f) => f.id === s.folderId)!.name}` : ''}
                   </p>
                 </div>
-                <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={`${ts.edit}: ${s.name}`} onClick={() => { setDraft({ ...s }); setError(''); }}>
+                <Button variant="ghost" size="icon" aria-label={`${ts.edit}: ${s.name}`} onClick={() => { setDraft({ ...s }); setError(''); }}>
                   <Pencil className="size-4" aria-hidden="true" />
                 </Button>
-                <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={`${ts.remove}: ${s.name}`} onClick={() => void remove(s)}>
+                <Button variant="ghost" size="icon" aria-label={`${ts.remove}: ${s.name}`} onClick={() => void remove(s)}>
                   <Trash2 className="size-4" aria-hidden="true" />
                 </Button>
               </Card>

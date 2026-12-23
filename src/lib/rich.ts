@@ -1,6 +1,8 @@
 // A tiny, safe Markdown + LaTeX parser for AI text. It produces a tree that the
 // <Rich> component renders as React elements — raw HTML is never interpreted.
 
+import { INLINE } from '@shared/plain';
+
 export type Inline =
   | { t: 'text'; v: string }
   | { t: 'strong'; c: Inline[] }
@@ -16,9 +18,6 @@ export type Block =
   | { t: 'code'; lang: string; v: string }
   | { t: 'math'; v: string }
   | { t: 'quote'; c: Inline[] };
-
-// Inline tokens, in priority order: code, display-ish \( \), $math$, **bold**, *em*.
-const INLINE = /(`[^`\n]+`)|\\\((.+?)\\\)|(?<![\\$\w])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)|\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![*\w])/g;
 
 const BARE_TEX = /(\\(?:var)?(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|infty|leq|geq|neq|approx|pm|cdot|times|to)(?![a-zA-Z]))/;
 

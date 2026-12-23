@@ -5,6 +5,7 @@ export const he: Dict = {
   nav: {
     home: 'בית', learn: 'לימוד', lectures: 'הרצאות', videos: 'שיעורי וידאו',
     podcasts: 'פודקאסטים', settings: 'הגדרות', signOut: 'התנתקות', menu: 'תפריט', account: 'חשבון',
+    skip: 'דילוג לתוכן', main: 'תפריט ראשי',
   },
   shell: {
     create: 'חדש', createTitle: 'מה תרצו ליצור?', study: 'תרגול', studyTitle: 'כלי תרגול',
@@ -27,14 +28,14 @@ export const he: Dict = {
   },
   auth: {
     welcomeTitle: 'ללמוד כל דבר, בדרך שלך.',
-    welcomeBody: 'שיעורים שמתאימים את עצמם אליך, סיכומי הרצאות שנכתבים בשבילך, ושיעורי וידאו ופודקאסטים מכל חומר שאת/ה לומד/ת.',
+    welcomeBody: 'שיעורים שמתאימים את עצמם אליך, סיכומי הרצאות שנכתבים בשבילך, ושיעורי וידאו ופודקאסטים מכל חומר שלומדים.',
     signInTitle: 'התחברות',
     signUpTitle: 'יצירת חשבון',
     email: 'אימייל', password: 'סיסמה',
     passwordHint: 'לפחות 8 תווים',
     signIn: 'התחברות', signUp: 'יצירת חשבון',
     google: 'המשך עם Google',
-    haveAccount: 'כבר יש לך חשבון?', noAccount: 'חדש/ה ב-BrainWave?',
+    haveAccount: 'כבר יש לך חשבון?', noAccount: 'פעם ראשונה ב-BrainWave?',
     switchToSignIn: 'התחברות', switchToSignUp: 'יצירת חשבון',
     checkEmail: 'בדקו את תיבת הדואר (וגם את תיקיית הספאם) לקישור לאישור האימייל, ואז התחברו.',
     forgot: 'שכחת סיסמה?',
@@ -73,7 +74,7 @@ export const he: Dict = {
     title: 'בואו נתחיל',
     subtitle: 'כך BrainWave יוכל להסביר ברמה המתאימה לך.',
     name: 'איך לקרוא לך?', namePlaceholder: 'השם הפרטי שלך',
-    grade: 'מה את/ה לומד/ת?', language: 'שפת האפליקציה',
+    grade: 'באיזו כיתה לומדים?', language: 'שפת האפליקציה',
     finish: 'מתחילים ללמוד',
   },
   grades: {
@@ -247,7 +248,7 @@ export const he: Dict = {
     empty: 'עוד לא הצטרפת לקבוצה. צרו קבוצה והזמינו את החברים לכיתה.',
     create: 'קבוצה חדשה', name: 'שם הקבוצה', namePlaceholder: 'למשל: קבוצת לימוד חדו״א', make: 'יצירה',
     join: 'הצטרפות עם קישור או קוד', joinPlaceholder: 'הדביקו את קישור ההזמנה או את הקוד', joinGo: 'הצטרפות',
-    members: (n: number) => (n === 1 ? 'משתתף אחד' : `${n} משתתפים`), owner: 'מנהל/ת', you: 'את/ה',
+    members: (n: number) => (n === 1 ? 'משתתף אחד' : `${n} משתתפים`), owner: 'ניהול הקבוצה', you: 'אני',
     invite: 'הזמנת חברים לכיתה', inviteHint: 'כל מי שיש לו את הקישור יכול להצטרף לקבוצה.', copy: 'העתקת הקישור', copied: 'הקישור הועתק', send: 'שליחה…',
     newLink: 'יצירת קישור חדש', newLinkDone: 'הקישור החדש מוכן. הקודם כבר לא עובד.',
     shared: 'שותף עם הקבוצה', noShares: 'עוד לא שותף כלום. שתפו סיכום מאחת ההרצאות שלכם.',
@@ -260,7 +261,7 @@ export const he: Dict = {
     rename: 'שינוי שם', deleteGroup: 'מחיקת הקבוצה', confirmDelete: 'למחוק את הקבוצה ואת כל מה ששותף בה?',
     joinTitle: (name: string) => `הצטרפות ל„${name}”`, joinBody: (n: number) => (n === 1 ? 'משתתף אחד עד עכשיו.' : `${n} משתתפים עד עכשיו.`),
     joinButton: 'הצטרפות לקבוצה', badInvite: 'ההזמנה הזו לא עובדת. בקשו קישור חדש.',
-    notFound: 'הקבוצה לא קיימת או שאינך חבר/ה בה.',
+    notFound: 'הקבוצה לא קיימת או שאינכם חברים בה.',
     tabs: { notes: 'סיכום', cards: 'כרטיסיות', quiz: 'בוחן' },
   },
   schedule: {
@@ -325,7 +326,7 @@ export const he: Dict = {
     title: 'הגדרות',
     profile: 'פרופיל', appearance: 'מראה', theme: 'ערכת נושא',
     themeLight: 'בהירה', themeDark: 'כהה', themeSystem: 'לפי המכשיר',
-    account: 'חשבון', signedInAs: (email: string) => `מחובר/ת בתור ${email}`,
+    account: 'חשבון', signedInAs: (email: string) => `החשבון המחובר: ${email}`,
     edit: 'עריכה', editProfile: 'עריכת פרופיל', lectureLanguage: 'שפת ההרצאות', notesLanguage: 'שפת הסיכומים', notesLanguageHint: 'השפה שבה ה-AI כותב סיכומים, בחנים וכרטיסיות. האפליקציה עצמה נשארת בשפה שלה.', sameAsApp: 'כמו האפליקציה', off: 'כבוי', reminderValue: (time: string) => `פועל, ${time}`,
     support: 'עזרה ומשוב', signOutHint: 'אפשר להתחבר שוב בכל רגע.',
     study: 'לימוד',
@@ -391,7 +392,7 @@ export const he: Dict = {
     about: 'נושא', noTopic: 'כל נושא', you: 'את/ה', name: 'BrainWave',
     emptyTitle: 'על מה אתם עובדים?',
     starters: ['עזרו לי להבין את הנושא', 'בדקו את התשובה שלי לתרגיל', 'תנו לי שאלה אחת לתרגול'],
-    styleLabel: 'איך אני אוהב/ת ללמוד', styleHint: 'המורה משתמש בזה במצב "מותאם אישית". למשל: "תשובות קצרות עם דוגמאות מהחיים".',
+    styleLabel: 'איך נוח לי ללמוד', styleHint: 'המורה משתמש בזה במצב "מותאם אישית". למשל: "תשובות קצרות עם דוגמאות מהחיים".',
   },
   lectures: {
     title: 'הרצאות', subtitle: 'הקליטו או העלו שיעור וקבלו תמלול, סיכום, בוחן וכרטיסיות.',
@@ -614,7 +615,7 @@ export const he: Dict = {
     },
     review: {
       title: 'חזרה על כרטיסיות', due: (n: number) => (n === 1 ? 'כרטיסייה אחת לחזרה' : `${n} כרטיסיות לחזרה`), start: 'לחזור עכשיו',
-      explain: 'כרטיסיות שאת/ה יודע/ת חוזרות אחרי פערים שהולכים וגדלים; כאלה שפספסת חוזרות בקרוב. כמה דקות ביום מספיקות.',
+      explain: 'כרטיסיות שכבר יודעים חוזרות אחרי פערים שהולכים וגדלים; כאלה שפספסתם חוזרות בקרוב. כמה דקות ביום מספיקות.',
       none: 'הכול מעודכן — אין כרגע מה לחזור עליו.',
       noCards: 'עוד אין כרטיסיות. צרו כרטיסיות בהרצאה והן יופיעו כאן.',
       left: (n: number) => `נשארו ${n}`, isNew: 'חדשה',

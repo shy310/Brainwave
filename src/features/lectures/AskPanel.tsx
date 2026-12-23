@@ -135,7 +135,7 @@ export const AskPanel = ({ sessionKey, context, within, hidden, handle }: Props)
             <div className="flex items-center gap-2 border-b border-line px-4 py-3">
               <h2 className="flex-1 font-semibold">{ta.title}</h2>
               <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
-              <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={ta.close} onClick={() => setOpen(false)}>
+              <Button variant="ghost" size="icon" aria-label={ta.close} onClick={() => setOpen(false)}>
                 <X className="size-5" aria-hidden="true" />
               </Button>
             </div>

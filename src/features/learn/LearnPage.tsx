@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -16,7 +16,6 @@ import { SubjectArt } from './SubjectArt';
 
 const BAND_KEY = 'bw.learnBand';
 
-
 export default function LearnPage() {
   const { t, locale } = useI18n();
   const { profile } = useAuth();
@@ -26,6 +25,14 @@ export default function LearnPage() {
     return isBand(saved) ? saved : bandForGrade(profile?.grade ?? '9');
   });
   const setBand = (b: Band) => { setBandState(b); storage.set(BAND_KEY, b); };
+
+  // On a phone the levels scroll sideways: start with the student's own one in view.
+  const levels = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = levels.current;
+    const on = row?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (row && on) row.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - (row.getBoundingClientRect().left + row.clientWidth / 2);
+  }, [band]);
 
   const recent = useMemo(() => Object.values(progress)
     .filter((p) => topicStatus(p) === 'learning' && findTopic(p.topic_id))
@@ -61,7 +68,7 @@ export default function LearnPage() {
       <section aria-labelledby="subjects" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 id="subjects" className="shrink-0 text-lg font-semibold">{t.bands[band]}</h2>
-          <div role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
+          <div ref={levels} role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
             {BANDS.map((b) => (
               <button key={b} type="button" role="radio" aria-checked={band === b} onClick={() => setBand(b)}
                 className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200',

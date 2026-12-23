@@ -9,7 +9,7 @@ for (const lang of ['en', 'he'] as const) {
   test(`focus mode: hides navigation, counts down, chimes into a break, and counts the minutes (${lang})`, async ({ page }) => {
     await page.clock.install();
     await onboard(page, { hebrew: lang === 'he' });
-    const nav = page.getByRole('navigation', { name: 'Main' });
+    const nav = page.getByRole('navigation', { name: t.nav.main });
 
     await page.getByRole('button', { name: new RegExp(tf.title + '|' + tf.button) }).first().click();
     await page.getByRole('dialog', { name: tf.title }).getByRole('button', { name: tf.minutes(25) }).click();

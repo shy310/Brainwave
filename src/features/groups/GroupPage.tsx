@@ -76,7 +76,7 @@ export default function GroupPage() {
           <div className="flex items-start gap-3">
             <IconTile icon={Users} tint={TOOL_META.groups.tile} size="md" className="mt-0.5" />
             <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{group.name}</h1>
-            {isOwner && <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tg.rename} onClick={() => { setName(group.name); setRenaming(true); }}><Pencil className="size-4" aria-hidden="true" /></Button>}
+            {isOwner && <Button variant="ghost" size="icon" aria-label={tg.rename} onClick={() => { setName(group.name); setRenaming(true); }}><Pencil className="size-4" aria-hidden="true" /></Button>}
           </div>
         )}
         <p className="ps-[3.75rem] text-sm font-medium text-teal-700 dark:text-teal-300">{tg.members(members.length)}</p>
@@ -126,7 +126,7 @@ export default function GroupPage() {
                 </div>
                 <Link to={`/groups/${id}/s/${s.id}`} className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">{tg.open}</Link>
                 {(s.shared_by === user?.id || isOwner) && (
-                  <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={`${tg.removeShare}: ${s.title}`} onClick={() => void run(async () => { await groupsRepo.unshare(s.id); await load(); })}>
+                  <Button variant="ghost" size="icon" aria-label={`${tg.removeShare}: ${s.title}`} onClick={() => void run(async () => { await groupsRepo.unshare(s.id); await load(); })}>
                     <Trash2 className="size-4" aria-hidden="true" />
                   </Button>
                 )}
@@ -144,7 +144,7 @@ export default function GroupPage() {
               <span className="min-w-0 flex-1 truncate" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>
               {m.role === 'owner' && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tg.owner}</span>}
               {isOwner && m.user_id !== user?.id && (
-                <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tg.removeMember(m.display_name)}
+                <Button variant="ghost" size="icon" aria-label={tg.removeMember(m.display_name)}
                   onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await load(); }); }); }}>
                   <UserMinus className="size-4" aria-hidden="true" />
                 </Button>

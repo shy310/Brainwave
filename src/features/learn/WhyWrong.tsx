@@ -87,7 +87,7 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
       {!streaming && asked < MAX_FOLLOW_UPS && (
         <form onSubmit={followUp} className="flex gap-2">
           <Input aria-label={tw.followUp} placeholder={tw.followUp} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} dir="auto" className="h-10" />
-          <Button type="submit" size="sm" className="size-10 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim()}>
+          <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
             <ArrowUp className="size-5" aria-hidden="true" />
           </Button>
         </form>

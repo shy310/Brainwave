@@ -103,10 +103,10 @@ export default function PodcastPage() {
                 {mp3 ? t.podcasts.preparingMp3(mp3.done, mp3.total) : t.podcasts.downloadMp3}
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.podcasts.downloadScript} title={t.podcasts.downloadScript} onClick={download}>
+            <Button variant="ghost" size="icon" aria-label={t.podcasts.downloadScript} title={t.podcasts.downloadScript} onClick={download}>
               <Download className="size-4" aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.podcasts.delete} onClick={remove}>
+            <Button variant="ghost" size="icon" aria-label={t.podcasts.delete} onClick={remove}>
               <Trash2 className="size-4" aria-hidden="true" />
             </Button>
           </div>
@@ -122,7 +122,7 @@ export default function PodcastPage() {
               <h2 className="font-semibold">{t.podcasts.askTitle}</h2>
               <p className="line-clamp-2 text-sm text-muted" dir="auto">{episode.script.lines[askLine]?.text}</p>
             </div>
-            <Button variant="ghost" size="sm" className="size-9 shrink-0 px-0" aria-label={t.common.close} onClick={() => setAskLine(null)}>
+            <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskLine(null)}>
               <X className="size-4" aria-hidden="true" />
             </Button>
           </div>

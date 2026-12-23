@@ -4,6 +4,7 @@ export const en = {
   nav: {
     home: 'Home', learn: 'Learn', lectures: 'Lectures', videos: 'Video lessons',
     podcasts: 'Podcasts', settings: 'Settings', signOut: 'Sign out', menu: 'Menu', account: 'Account',
+    skip: 'Skip to content', main: 'Main menu',
   },
   shell: {
     create: 'New', createTitle: 'What do you want to make?', study: 'Study', studyTitle: 'Study tools',

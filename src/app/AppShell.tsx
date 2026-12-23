@@ -45,7 +45,7 @@ export const AppShell = () => {
   return (
     <div className={cn('min-h-dvh', focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
-        Skip to content
+        {t.nav.skip}
       </a>
       <header className="sticky top-0 z-30 bg-bg/95 print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6 lg:max-w-none">
@@ -86,7 +86,7 @@ export const AppShell = () => {
       {/* The tab bar: a floating capsule on phones, a column at the side on wide screens. A blue pill
           slides to the open place and Wave rides on it, hopping along when you go somewhere else.
           The "+" sits apart, for making something new. */}
-      <nav aria-label="Main" className={cn('pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex items-end justify-center gap-2 px-3 print:hidden',
+      <nav aria-label={t.nav.main} className={cn('tab-bar pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex items-end justify-center gap-2 px-3 print:hidden',
         'lg:inset-x-auto lg:bottom-auto lg:start-4 lg:top-20 lg:w-56 lg:flex-col lg:items-stretch lg:px-0', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
         <div className="pointer-events-auto rounded-full bg-surface p-1.5 shadow-[var(--shadow-float)] ring-1 ring-line/70 lg:rounded-[1.75rem] lg:p-2 dark:bg-brand-950">
           <ul className="relative flex lg:flex-col">

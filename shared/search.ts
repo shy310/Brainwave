@@ -1,6 +1,7 @@
 // Search across every lecture: transcripts (with times) and notes. Pure and
 // tested; works the same for English, Hebrew, Arabic and Russian.
 import { z } from 'zod';
+import { plain } from './plain.js';
 import type { Notes, Segment } from './lectures.js';
 
 export interface SearchableLecture { id: string; title: string; segments: Segment[]; notes: Notes | null; created_at: string }
@@ -31,9 +32,9 @@ export const passages = (l: SearchableLecture): Passage[] => {
   const base = { lectureId: l.id, lectureTitle: l.title };
   const out: Passage[] = l.segments.filter((s) => s.text.trim()).map((s) => ({ ...base, kind: 'transcript' as const, start: s.start, text: s.text.trim() }));
   if (l.notes) {
-    if (l.notes.summary) out.push({ ...base, kind: 'notes', text: l.notes.summary });
-    for (const sec of l.notes.sections) for (const p of sec.points) out.push({ ...base, kind: 'notes', text: `${sec.heading}: ${p}` });
-    for (const k of l.notes.keyTerms) out.push({ ...base, kind: 'notes', text: `${k.term} — ${k.definition}` });
+    if (l.notes.summary) out.push({ ...base, kind: 'notes', text: plain(l.notes.summary) });
+    for (const sec of l.notes.sections) for (const p of sec.points) out.push({ ...base, kind: 'notes', text: plain(`${sec.heading}: ${p}`) });
+    for (const k of l.notes.keyTerms) out.push({ ...base, kind: 'notes', text: plain(`${k.term} — ${k.definition}`) });
   }
   return out;
 };

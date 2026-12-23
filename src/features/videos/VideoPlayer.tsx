@@ -137,13 +137,13 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button variant="ghost" size="sm" className="size-10 px-0" aria-label={t.videos.prevScene} onClick={() => goScene(sceneIndex - 1)} disabled={sceneIndex === 0}>
+          <Button variant="ghost" size="icon" aria-label={t.videos.prevScene} onClick={() => goScene(sceneIndex - 1)} disabled={sceneIndex === 0}>
             <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
           </Button>
-          <Button size="sm" className="size-10 px-0" aria-label={playing ? t.videos.pause : t.videos.play} onClick={() => { primeAudio(); if (started) toggle(); else start(); }}>
+          <Button size="icon" aria-label={playing ? t.videos.pause : t.videos.play} onClick={() => { primeAudio(); if (started) toggle(); else start(); }}>
             {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
           </Button>
-          <Button variant="ghost" size="sm" className="size-10 px-0" aria-label={t.videos.nextScene} onClick={() => goScene(sceneIndex + 1)} disabled={sceneIndex >= script.scenes.length - 1}>
+          <Button variant="ghost" size="icon" aria-label={t.videos.nextScene} onClick={() => goScene(sceneIndex + 1)} disabled={sceneIndex >= script.scenes.length - 1}>
             <ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" />
           </Button>
           <span className="px-1 text-sm tabular-nums text-muted">{t.videos.scene(sceneIndex + 1, script.scenes.length)}</span>
@@ -154,14 +154,14 @@ export const VideoPlayer = ({ script, locale, onAsk }: Props) => {
               className="h-9 rounded-lg border border-line bg-surface px-2 text-sm" title={t.videos.speed}>
               {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
             </select>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-pressed={captions} aria-label={t.videos.captions} title={t.videos.captions} onClick={() => setCaptions((c) => !c)}>
+            <Button variant="ghost" size="icon" aria-pressed={captions} aria-label={t.videos.captions} title={t.videos.captions} onClick={() => setCaptions((c) => !c)}>
               <Captions className={cn('size-5', !captions && 'opacity-40')} aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-pressed={voiceOn} aria-label={voiceOn ? t.videos.voiceOn : t.videos.voiceOff} title={voiceOn ? t.videos.voiceOn : t.videos.voiceOff}
+            <Button variant="ghost" size="icon" aria-pressed={voiceOn} aria-label={voiceOn ? t.videos.voiceOn : t.videos.voiceOff} title={voiceOn ? t.videos.voiceOn : t.videos.voiceOff}
               onClick={() => setVoiceOn((v) => !v)}>
               {voiceOn ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
             </Button>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.videos.fullscreen} title={t.videos.fullscreen} onClick={fullscreen}>
+            <Button variant="ghost" size="icon" aria-label={t.videos.fullscreen} title={t.videos.fullscreen} onClick={fullscreen}>
               <Maximize className="size-5" aria-hidden="true" />
             </Button>
             {onAsk && (

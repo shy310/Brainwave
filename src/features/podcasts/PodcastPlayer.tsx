@@ -203,7 +203,7 @@ export const PodcastPlayer = ({ script, locale, title, onAsk, listener }: Props)
                 <span className={cn('block', i === index && 'font-medium')} dir="auto">{l.text}</span>
               </button>
               {onAsk && (
-                <Button variant="ghost" size="sm" className="size-8 shrink-0 px-0 opacity-70 group-hover:opacity-100" aria-label={t.podcasts.askLine} title={t.podcasts.askLine}
+                <Button variant="ghost" size="icon" className="opacity-70 group-hover:opacity-100" aria-label={t.podcasts.askLine} title={t.podcasts.askLine}
                   onClick={() => { pause(); onAsk(i); }}>
                   <MessageCircleQuestion className="size-4" aria-hidden="true" />
                 </Button>

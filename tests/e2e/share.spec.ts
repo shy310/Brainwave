@@ -26,7 +26,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText('Problem set 3 is due Sunday.')).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
     // No app menus on the printed page.
-    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: t.nav.main })).toHaveCount(0);
     if (lang === 'he') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByRole('button', { name: t.lectures.share.print })).toBeHidden();

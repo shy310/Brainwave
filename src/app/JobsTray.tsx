@@ -50,7 +50,7 @@ export const JobsCard = ({ jobs }: { jobs: Job[] }) => {
   const t = useT();
   return (
     <section aria-label={t.jobs.title} className="mb-4 rounded-[2rem] bg-surface p-4 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
-      <h2 className="mb-2.5 px-1 text-xs font-extrabold uppercase tracking-wider text-muted">{t.jobs.title}</h2>
+      <h2 className="mb-2.5 px-1 text-sm font-bold text-muted">{t.jobs.title}</h2>
       <JobList jobs={jobs} />
     </section>
   );

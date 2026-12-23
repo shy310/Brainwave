@@ -82,7 +82,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
           <h2 className="font-semibold">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
           <p className="text-sm text-muted">{asked ? asked.question : th.body}</p>
         </div>
-        <Button variant="ghost" size="sm" className="size-9 shrink-0 px-0" aria-label={th.lower} title={th.lower} onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={th.lower} title={th.lower} onClick={onClose}>
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
@@ -112,7 +112,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
           <form onSubmit={submit} className="flex gap-2">
             <Input aria-label={th.type} placeholder={th.type} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} dir="auto"
               autoFocus={!mic.supported} className="h-11 bg-surface" />
-            <Button type="submit" className="size-11 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim()}>
+            <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
               <ArrowUp className="size-5" aria-hidden="true" />
             </Button>
           </form>

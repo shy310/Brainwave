@@ -50,7 +50,7 @@ export default function VideoPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <PageHeader tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
-        actions={<Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
+        actions={<Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
 
       <VideoPlayer script={video.script} locale={video.locale}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
@@ -61,7 +61,7 @@ export default function VideoPage() {
             <h2 className="font-semibold">
               {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{video.script.scenes[askScene]?.heading}</span>
             </h2>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={t.common.close} onClick={() => setAskScene(null)}>
+            <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskScene(null)}>
               <X className="size-4" aria-hidden="true" />
             </Button>
           </div>

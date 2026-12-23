@@ -331,6 +331,11 @@
 }
 @keyframes panel-in { from { transform: translateX(var(--panel-from, 100%)); } to { transform: none; } }
 [dir="rtl"] { --panel-from: -100%; }
+
+/* A text box keeps the page's side (its padding, icons and "…"), and each line of text still finds its own direction.
+   With plain dir="auto", an empty box counts as left-to-right, which put the "…" at the wrong end in Hebrew and Arabic. */
+input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plaintext; }
+[dir="rtl"] input[dir="auto"] { text-align: right; } /* next to its icon, not under the clear button */
 .animate-panel-in { animation: panel-in 380ms cubic-bezier(0.32, 0.72, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .animate-panel-in { animation: none; } }
 /* AI text that is still being written in (see writeIn.ts). */
@@ -559,7 +564,7 @@
 svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
 
 /* The tab bar (AppShell): equal cells so the pill (and Wave on it) can slide to the open one. */
-nav[aria-label="Main"] { --cell: min(4.5rem, calc((100vw - 6.5rem) / 5)); }
+.tab-bar { --cell: min(4.5rem, calc((100vw - 6.5rem) / 5)); }
 .tab-pill { transition: translate 420ms var(--ease-spring); }
 .tab-item { transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
 .tab-icon { transition: transform 160ms var(--ease-out); }

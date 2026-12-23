@@ -157,7 +157,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
           <h2 className="font-semibold">{tt.title}</h2>
           <p className="truncate text-sm text-muted" dir="auto">{title}</p>
         </div>
-        <Button variant="ghost" size="sm" className="size-10 px-0" aria-label={tt.end} onClick={onClose}><X className="size-5" aria-hidden="true" /></Button>
+        <Button variant="ghost" size="icon" aria-label={tt.end} onClick={onClose}><X className="size-5" aria-hidden="true" /></Button>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-6">

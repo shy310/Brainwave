@@ -12,7 +12,7 @@ test('onboarding → home with what to do next, and the four pillars one tap awa
   await onboard(page, { name: 'Maya' });
   await expect(page.getByRole('heading', { name: 'Hi, Maya' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Today’s plan' })).toBeVisible();
-  const nav = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true }).first();
+  const nav = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true }).first();
   for (const name of ['Learn', 'Lectures', 'Video lessons', 'Podcasts']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
@@ -63,6 +63,17 @@ test('settings: theme, language and profile', async ({ page }) => {
   await page.getByRole('radiogroup', { name: 'App language' }).getByRole('radio', { name: 'עברית' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
+
+for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
+  test(`the tab bar gives every place the same room (${locale})`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the tab bar is a side menu on wide screens');
+    await onboard(page, { locale });
+    const widths = await page.locator('.tab-bar li a').evaluateAll((a) => a.map((x) => Math.round(x.getBoundingClientRect().width)));
+    expect(widths).toHaveLength(5);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(44);
+  });
+}
 
 test('account menu works with the keyboard and signs out', async ({ page }) => {
   await onboard(page);
