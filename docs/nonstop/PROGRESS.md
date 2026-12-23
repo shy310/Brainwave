@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 4 (tutor): maths workspace and new tutor instructions are in. Next: use the app as a student again, then cycle 5 (more fun).
+Cycle 5 (fun): Dive and Make the number are in. Next: cycle 6, a student's walk through the whole app on slow internet and a small phone.
 
 ## Done
 
@@ -54,6 +54,12 @@ Cycle 4 (tutor): maths workspace and new tutor instructions are in. Next: use th
 - `shared/math/expr.ts` reads and prints school maths. `shared/math/steps.ts` checks lines, names mistakes and gives the next move. `shared/math/practice.ts` makes exercises. All tested in `tests/unit/steps.test.ts`.
 - `src/features/tutor/MathPage.tsx` is the workspace; `shared/workspace.ts` is what the tutor is told about it.
 
+- Full browser suite on 6b0f9a4 plus the chat fix: 417 passed, 5 skipped, 0 failed.
+
+### Cycle 5: games
+- Dive helps the student who thinks they know it: it shows the gap between feeling sure and being right. Make the number helps the new student who has no lectures yet. Both beat polishing the old games, which only test reflexes between questions.
+- Rules: `src/features/game/dive.ts`, `shared/numbers.ts` (tests in `tests/unit/puzzles.test.ts`). Pages: `DivePage.tsx`, `NumbersPage.tsx`.
+
 ## Next
 
 - Cycle 4: tutor. Then fun, look and feel, launch, and back to videos and podcasts.
@@ -66,6 +72,7 @@ Cycle 4 (tutor): maths workspace and new tutor instructions are in. Next: use th
 - Fonts are served by the app, not by Google (faster, and no visitor data goes to Google).
 - Lesson pictures are drawn by code from a small set of shapes, not by AI images: exact, free, sharp, and they can move in time with the voice.
 - The maths in a lesson is checked by code. A false line is left out, and a question whose answer doesn't fit its own calculation is dropped.
+- Dive scores don't go on group boards: the database only accepts the two old games, and it keeps the game free of pressure.
 - The habits in "Watch out for" stay in the browser (`bw.slips`). Missed exercises use the existing weak spots table, so no database change was needed.
 - The step checker calls a line wrong only when a number proves it. Everything else is "can't check".
 - Podcast sources of the facts in the example episodes: Roediger & Karpicke 2006 (memory), the IAU definition of 2006 (Pluto), Ibn al-Haytham's Book of Optics (light).

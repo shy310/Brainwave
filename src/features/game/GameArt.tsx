@@ -3,13 +3,35 @@ import { cn } from '@/lib/cn';
 
 /**
  * Each game's cartridge art: Glide is a paper plane on a blue sky with its
- * dashed flight path; Lane Rush is a three-lane road with a car and coins.
+ * dashed flight path; Lane Rush is a three-lane road with a car and coins;
+ * Dive is the sea getting darker; Make the number is tiles that add up.
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" className={cn('game-art block', className)} aria-hidden="true">
-    {game === 'glide' ? (
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+    {game === 'dive' ? (
+      <>
+        <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
+        <rect width="320" height="120" fill="url(#g-sea)" />
+        <path d="M0 14 Q20 4 40 14 T80 14 T120 14 T160 14 T200 14 T240 14 T280 14 T320 14 V0 H0Z" fill="#dbeaff" />
+        <path d="M70 24 C 84 56, 150 46, 176 74" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 10" />
+        <g fill="#fff"><circle cx="198" cy="56" r="5" fillOpacity={0.8} /><circle cx="206" cy="46" r="3.5" fillOpacity={0.7} /><circle cx="200" cy="34" r="2.5" fillOpacity={0.6} /></g>
+        <circle cx="184" cy="76" r="11" fill="#fff" /><circle cx="184" cy="76" r="5" fill="#febf46" />
+        <g fill="#febf46"><circle cx="34" cy="98" r="3" /><circle cx="262" cy="84" r="3.5" /><circle cx="292" cy="106" r="2.5" /><circle cx="238" cy="108" r="2" /></g>
+      </>
+    ) : game === 'numbers' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g fontFamily="Varela Round, sans-serif" fontSize="30" fontWeight="700" textAnchor="middle">
+          <rect x="30" y="34" width="52" height="52" rx="15" fill="#0064e6" /><text x="56" y="71" fill="#fff">6</text>
+          <text x="104" y="70" fill="#febf46">×</text>
+          <rect x="126" y="34" width="52" height="52" rx="15" fill="#0064e6" /><text x="152" y="71" fill="#fff">4</text>
+          <text x="201" y="70" fill="#febf46">=</text>
+          <rect x="224" y="28" width="68" height="64" rx="18" fill="#febf46" /><text x="258" y="71" fill="#0b2559">24</text>
+        </g>
+      </>
+    ) : game === 'glide' ? (
       <>
         <defs><linearGradient id="g-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset="1" stopColor="#003ef0" /></linearGradient></defs>
         <rect width="320" height="120" fill="url(#g-sky)" />

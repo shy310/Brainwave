@@ -67,3 +67,18 @@ Not found: good studies on the best length for study podcasts. Marketing blogs d
 
 Only search results and abstracts were read for some of these, not the full papers. No App Store reviews of ThetaWise were found.
 
+## Cycle 5: games where the thinking is the game
+
+| Source | What we took from it |
+|---|---|
+| [Kahoot, Blooket and Gimkit compared](https://ahaslides.com/blog/kahoot-vs-blooket-vs-gimkit/) and [another comparison](https://www.jotform.com/blog/blooket-vs-gimkit/) | "Kahoot pays for speed, Blooket for luck, Gimkit for strategy." We had speed only. Dive adds strategy without a clock. |
+| [Habgood's thesis on intrinsic integration](https://eprints.nottingham.ac.uk/10385) | Put the learning in the game's own moves instead of stopping the game for a quiz. In Make the number, the sums are the moves. (We read the abstract, not the results.) |
+| [Hypercorrection lasts a week, but confident errors return](https://pubmed.ncbi.nlm.nih.gov/21989771/) and [the same effect in a real course](https://pubmed.ncbi.nlm.nih.gov/29781391/) | Mistakes you were sure about get corrected best, but come back if not practised. So Dive asks how sure you are, points those mistakes out and puts missed cards back in Review. |
+| [Why Wordle went viral](https://www.smithsonianmag.com/smart-news/heres-why-the-word-game-wordle-went-viral-180979439/) and [the psychology behind it](https://www.cnbc.com/2022/02/15/bite-sized-fun-the-psychology-behind-your-sudden-wordle-obsession.html) | Three minutes, the same puzzle for everyone, nothing asked of you. Hence three puzzles a day, the same for everyone on a level. |
+| [Quitting Duolingo over energy](https://www.androidauthority.com/quitting-duolingo-energy-system-3599842/) and [the XP boost trap](https://androidauthority.com/duolingo-xp-boost-ux-trap-3674572) | Being stopped mid-lesson and rushing for points drive people away. No energy, no boosts, no lost streak here. |
+| [Engadget on Finch](https://www.engadget.com/apps/this-self-care-virtual-pet-is-helping-me-get-my-act-together-160027169.html) and [Slate's criticism](https://slate.com/technology/2026/09/finch-app-self-care-wellness-review.html) | No scolding keeps people. "Your pet misses you" messages made one writer quit. Yesterday's unfinished puzzles disappear without a word. |
+| [Kao et al., CHI 2024, 1,699 players](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d) | Not knowing if you'll succeed is what pulls people in, and overloaded effects likely get in the way. One clear movement per answer. |
+| [Gamification meta-analysis](https://link.springer.com/article/10.1007/s10648-025-10108-1) | Effects vary a lot by design; points and badges alone are not a safe bet. |
+
+The search found no Reddit threads or reviews written by students themselves about these games.
+

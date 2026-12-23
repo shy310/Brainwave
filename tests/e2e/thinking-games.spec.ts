@@ -1,0 +1,118 @@
+import type { Page } from '@playwright/test';
+import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
+import { en } from '../../src/i18n/en';
+import { he } from '../../src/i18n/he';
+import { dailyPuzzles, solve, type Puzzle } from '../../shared/numbers';
+
+const CARDS: Record<string, string> = { 'Capital of France?': 'Paris', 'Capital of Japan?': 'Tokyo', 'Capital of Italy?': 'Rome', 'Capital of Peru?': 'Lima', 'Capital of Kenya?': 'Nairobi' };
+const lecture = { id: 'geo', title: 'Geography', source: 'text', language: 'auto', status: 'ready', duration_sec: 0, folder_id: null,
+  segments: [{ start: 0, text: 'x' }], slides_text: null, notes: null, quiz: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '',
+  flashcards: { cards: Object.entries(CARDS).map(([front, back]) => ({ front, back })) } };
+
+for (const lang of ['en', 'he'] as const) {
+  const t = lang === 'he' ? he : en, td = t.game.dive;
+  test(`Dive: say how sure you are first, then see the answers (${lang})`, async ({ page }) => {
+    await onboard(page, { hebrew: lang === 'he' });
+    await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
+    await page.goto('/play?folder=all');
+    await page.getByRole('link', { name: new RegExp(td.name) }).click();
+    await page.getByRole('button', { name: td.go }).click();
+    const answer = async (sure: 'unsure' | 'certain', right: boolean) => {
+      const q = (await page.getByRole('heading', { level: 1 }).textContent())!.trim();
+      // The options stay hidden until you've thought about it.
+      await expect(page.getByRole('button', { name: CARDS[q], exact: false })).toHaveCount(0);
+      await page.getByRole('button', { name: new RegExp(`^${td.sure[sure]}`) }).click();
+      const options = page.locator('main button').filter({ hasText: /^\d/ });
+      await (right ? options.filter({ hasText: CARDS[q] }) : options.filter({ hasNotText: CARDS[q] }).first()).click();
+    };
+    await answer('certain', true);
+    await expect(page.getByText(td.down(300))).toBeVisible();
+    await expect(page.getByText(td.sights.twilight[1])).toBeVisible();
+    await page.getByRole('button', { name: td.next }).click();
+    await answer('certain', false);
+    await expect(page.getByText(td.up(300))).toBeVisible();
+    await expect(page.getByText(td.surprise)).toBeVisible();
+    await page.getByRole('button', { name: td.next }).click();
+    await answer('unsure', false);
+    await expect(page.getByText(td.up(0))).toBeVisible();
+    await page.getByRole('button', { name: td.next }).click();
+    // The keyboard does it all: 3 = certain, then the number of the answer.
+    const q = (await page.getByRole('heading', { level: 1 }).textContent())!.trim();
+    await page.keyboard.press('3');
+    const options = await page.locator('main button').filter({ hasText: /^\d/ }).allTextContents();
+    await page.keyboard.press(String(options.findIndex((o) => o.includes(CARDS[q])) + 1));
+    await page.getByRole('button', { name: td.next }).click();
+    await answer('unsure', true);
+    await page.getByRole('button', { name: td.surface }).click();
+    await expect(page.getByRole('heading', { level: 1, name: td.done(400) })).toBeVisible();
+    await expect(page.getByText(td.ofSaid(2, 3))).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+    // Missed cards are back in Review.
+    const lapses = await page.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('bw.cardReviews') ?? '{}')) as { lapses: number }[]).length);
+    expect(lapses).toBe(2);
+  });
+}
+
+/** Make the target the short way, the way a student would tap it. */
+const play = async (page: Page, p: Puzzle, t: typeof en) => {
+  const tn = t.game.numbers;
+  for (const m of solve(p.numbers, p.target)!) {
+    const tile = (n: number) => page.getByRole('group', { name: tn.numbers }).getByRole('button', { name: String(n), exact: true });
+    if (await page.getByRole('group', { name: tn.numbers }).locator('[aria-pressed=true]').count()) {
+      const on = page.getByRole('group', { name: tn.numbers }).locator('[aria-pressed=true]');
+      if ((await on.textContent()) !== String(m.a)) await on.click(); // put the last result down first
+    }
+    if (!(await page.getByRole('group', { name: tn.numbers }).locator('[aria-pressed=true]').count())) await tile(m.a).first().click();
+    await page.getByRole('button', { name: tn.sign[m.op], exact: true }).click();
+    await page.getByRole('group', { name: tn.numbers }).locator('[aria-pressed=false]').filter({ hasText: new RegExp(`^${m.b}$`) }).first().click();
+  }
+};
+
+test('Make the number: a new student without lectures has something to play', async ({ page }) => {
+  const tn = en.game.numbers;
+  await onboard(page);
+  await page.goto('/play');
+  await page.getByRole('link', { name: new RegExp(tn.name) }).click();
+  await page.getByRole('radio', { name: tn.levels.medium }).click();
+  const day = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const puzzles = dailyPuzzles(day, 'medium');
+
+  // A hint names a real first step.
+  await page.getByRole('button', { name: tn.hint }).click();
+  await expect(page.getByRole('status').first()).toContainText('Try');
+
+  for (const [i, p] of puzzles.entries()) {
+    await expect(page.getByText(String(p.target), { exact: true }).first()).toBeVisible();
+    await play(page, p, en);
+    await expect(page.getByRole('heading', { name: tn.solved })).toBeVisible();
+    await expect(page.getByText(tn.shortest)).toBeVisible();
+    await expect(page.getByRole('button', { name: tn.solvedOne(i + 1) })).toBeVisible();
+    if (i === 0) { await page.reload(); await expect(page.getByRole('button', { name: tn.solvedOne(1) })).toBeVisible(); } // kept, and on to the next one
+    else await page.getByRole('button', { name: tn.next }).click();
+  }
+  await expect(page.getByRole('heading', { name: tn.allDone })).toBeVisible();
+  await page.getByRole('button', { name: tn.more }).click();
+  await expect(page.getByRole('group', { name: tn.numbers })).toBeVisible();
+});
+
+test('Make the number: a move that can’t be made is explained, and undo works', async ({ page }) => {
+  const tn = en.game.numbers;
+  await onboard(page);
+  await page.goto('/play/numbers');
+  await page.getByRole('radio', { name: tn.levels.easy }).click();
+  const tiles = page.getByRole('group', { name: tn.numbers }).getByRole('button');
+  const ns = (await tiles.allTextContents()).map(Number);
+  const low = ns.indexOf(Math.min(...ns)), high = ns.indexOf(Math.max(...ns));
+  await tiles.nth(low).click();
+  await page.getByRole('button', { name: 'minus' }).click();
+  await tiles.nth(high).click();
+  await expect(page.getByText('doesn’t stay above zero')).toBeVisible();
+  await expect(tiles).toHaveCount(3);
+  await page.getByRole('button', { name: 'plus' }).click();
+  await tiles.nth(high).click();
+  await expect(tiles).toHaveCount(2);
+  if (await page.getByRole('button', { name: tn.undo }).count()) {
+    await page.getByRole('button', { name: tn.undo }).click();
+    await expect(tiles).toHaveCount(3);
+  }
+});

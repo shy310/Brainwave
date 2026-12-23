@@ -267,7 +267,7 @@ Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's
 ### Covers, thumbnails and cartridges
 - **Media covers** (`Cover`): generated from the item's id. Videos are 16:9 coral with a white play disc and a sunshine brainwave; podcasts are square purple with sound bars, one of them sunshine. Three shades per kind, so a library never looks like one card repeated.
 - **Lecture thumbnails** (`LectureThumb`): the source's icon tile; in lists it leans in (−6°, 1.06) when its row is hovered.
-- **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins. On hover the plane bobs and the road rolls.
+- **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins; Dive is the sea getting darker with a dotted path down; Make the number is blue tiles that make a sunshine one. On hover the plane bobs and the road rolls.
 
 ### Learn subjects
 Each subject is a big tilted sticker card (alternately ±1.5°) in its subject blue: the subject art on top, a topics chip, the name in the display face, a Sunshine mastery ring and a white round arrow. On hover the card straightens and lifts.

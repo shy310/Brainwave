@@ -6,6 +6,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
+- **Two new games.** Games → Dive and Make the number. The second one works without any lecture.
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It needs no AI.
 - **The app opens much faster** on phones: the main file is about six times smaller.
 - Everything else: CHANGES.md.

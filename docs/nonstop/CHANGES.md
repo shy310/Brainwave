@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 5: games for thinking
+
+- **Dive** (Games → Dive). Read the question, answer in your head, and say how sure you are before the answers appear. Being honest pays best, and a test proves it. No clock and no lives. On the way down you meet real things at their real depth.
+- **Make the number** (Games → Make the number). A few numbers and a target, three new puzzles every day and as many more as you like. It needs no lectures, so a new student can play straight away. Code solves every puzzle, so hints are always right.
+- At the end of a dive you see how well you judged yourself, and missed flashcards come back in Review.
+- **Tutor:** if a reply fails, "Try again" sends your question again.
+
 ## Cycle 4: a tutor for real work
 
 - **Maths workspace** (AI tutor → "Maths workspace", or `/tutor/math`). You write your own steps and every line is checked by calculation, not by AI, so it works without credits. Try `2(x + 3) = 10` and then the wrong line `2x + 3 = 10`.

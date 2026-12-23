@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
-import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send } from '@/ui/icons';
+import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send, Waves } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
@@ -16,7 +16,8 @@ import { buildGame } from './game';
 import { GAMES, bestKey, type GameId } from './PlayPage';
 import { GameArt } from './GameArt';
 
-const LOOK: Record<GameId, { icon: typeof Send; tile: string }> = {
+const LOOK: Record<GameId | 'dive', { icon: typeof Send; tile: string }> = {
+  dive: { icon: Waves, tile: 'from-brand-600 to-brand-900' },
   glide: { icon: Send, tile: 'from-sky-400 to-brand-600' },
   rush: { icon: CarFront, tile: 'from-coral-400 to-coral-600' },
 };
@@ -91,6 +92,18 @@ export default function GamesPage() {
     <div className="stagger mx-auto max-w-2xl space-y-6">
       <ToolHero tool="games" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
 
+      {/* Always there, also for a student without a single lecture. */}
+      <Link to="/play/numbers" className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
+        <GameArt game="numbers" className="h-28 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
+        <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-xl font-bold">{tg.numbers.name}</span>
+            <span className="block text-sm text-muted">{tg.numbers.body} {tg.needNothing}.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+        </span>
+      </Link>
+
       {!options && <Loading label={t.common.loading} />}
       {options && options.all === 0 && <Alert>{tg.notEnough}</Alert>}
 
@@ -120,13 +133,13 @@ export default function GamesPage() {
             {!chosen && <p className="px-1 text-sm font-medium text-muted" role="status">{tg.chooseFirst}</p>}
             {chosen && selectedCount === 0 && <Alert>{tg.notEnough}</Alert>}
             <div className="grid gap-3 sm:grid-cols-2">
-              {GAMES.map((g) => {
+              {(['dive', ...GAMES] as const).map((g) => {
                 const { icon: Icon, tile } = LOOK[g];
-                const best = Number(storage.get(bestKey(g))) || 0;
+                const best = Number(storage.get(g === 'dive' ? 'bw.dive.best' : bestKey(g))) || 0;
                 const ready = chosen && selectedCount > 0;
                 const body = (
                   <>
-                    <GameArt game={g} className="h-28 w-full sm:h-32" />
+                    <GameArt game={g} className={cn('w-full', g === 'dive' ? 'h-32 sm:h-36' : 'h-28 sm:h-32')} />
                     <span className="flex items-center gap-3 p-4">
                       <span className={`key-tile relative -mt-10 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ring-4 ring-surface ${tile}`}>
                         <Icon className="relative size-7" aria-hidden="true" />
@@ -134,13 +147,13 @@ export default function GamesPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-xl font-bold">{tg[g].name}</span>
                         <span className="block text-sm text-muted">{tg[g].body}</span>
-                        {best > 0 && <span className="mt-1.5 inline-flex rounded-full bg-accent-200 px-2 py-0.5 text-xs font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300">{tg.best(best)}</span>}
+                        {best > 0 && <span className="mt-1.5 inline-flex rounded-full bg-accent-200 px-2 py-0.5 text-xs font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300">{g === 'dive' ? tg.dive.best(best) : tg.best(best)}</span>}
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
                     </span>
                   </>
                 );
-                const cls = 'group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]';
+                const cls = cn('group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]', g === 'dive' && 'sm:col-span-2');
                 return ready
                   ? <Link key={g} to={`/play/${g}?${query}`} className={cn(cls, 'pressable lift transition-shadow')}>{body}</Link>
                   : <div key={g} className={cn(cls, 'opacity-50 grayscale-[40%]')} aria-disabled="true">{body}</div>;
@@ -148,11 +161,14 @@ export default function GamesPage() {
             </div>
           </section>
 
-          <ol className="space-y-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm shadow-[var(--shadow-soft)]">
+          <section className="space-y-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm shadow-[var(--shadow-soft)]">
+            <h2 className="font-display text-base font-bold">{tg.glide.name} · {tg.rush.name}</h2>
+            <ol className="space-y-2">
             {tg.how.map((h, i) => (
               <li key={i} className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-orange-50 font-display text-xs font-bold text-orange-700 dark:bg-orange-900/30 dark:text-orange-200" aria-hidden="true">{i + 1}</span><span className="pt-0.5">{h}</span></li>
             ))}
-          </ol>
+            </ol>
+          </section>
         </>
       )}
     </div>
