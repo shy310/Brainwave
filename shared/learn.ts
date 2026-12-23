@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
+export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
 
 // ── Questions ──────────────────────────────────────────────────────────────
 // One flat shape for every question so the AI's structured output stays simple:
@@ -26,9 +28,6 @@ export type Question = z.infer<typeof QuestionSchema>;
 
 export const QuizSchema = z.object({ questions: z.array(QuestionSchema).min(1).max(12) });
 export type Quiz = z.infer<typeof QuizSchema>;
-
-export const DIFFICULTIES = ['easier', 'normal', 'harder'] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
 
 // ── Lessons ────────────────────────────────────────────────────────────────
 
@@ -58,18 +57,6 @@ export const GradeSchema = z.object({ correct: z.boolean(), feedback: z.string()
 export type GradeResult = z.infer<typeof GradeSchema>;
 
 // ── Tutor ──────────────────────────────────────────────────────────────────
-
-export const TUTOR_MODES = ['tutor', 'explain', 'custom'] as const;
-export type TutorMode = (typeof TUTOR_MODES)[number];
-
-/** ~3 MB of base64 — keeps requests under the server's 4 MB body limit. */
-export const MAX_ATTACHMENT_CHARS = 3_000_000;
-
-/** Text read from a big PDF in the browser, sent instead of the file. */
-export const MAX_ATTACHMENT_TEXT = 150_000;
-/** Pictures of the first pages of a big scanned PDF. */
-export const MAX_ATTACHMENT_PAGES = 3;
-export const MAX_ATTACHMENT_PAGE_CHARS = 900_000;
 
 export const AttachmentSchema = z.discriminatedUnion('kind', [
   z.object({

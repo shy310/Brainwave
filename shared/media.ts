@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { compilePlot } from './math/plot.js';
 import { LOCALES } from './locales.js';
+import { LENGTHS } from './limits.js';
+export { LENGTHS, MEDIA_KINDS, type MediaLength, type MediaKind } from './limits.js';
 
 // ── Video lessons ──────────────────────────────────────────────────────────
 // A video is a list of animated scenes. Every scene has narration (spoken and
@@ -30,9 +32,6 @@ export const VideoScriptSchema = z.object({
 });
 export type VideoScript = z.infer<typeof VideoScriptSchema>;
 
-export const LENGTHS = ['short', 'long'] as const;
-export type MediaLength = (typeof LENGTHS)[number];
-
 /** What a video or podcast is about: a curriculum topic, a lecture, or a free request. */
 export const MediaSourceSchema = z.object({
   topicId: z.string().max(60).optional(),
@@ -57,9 +56,6 @@ export const sanitizeScene = (s: Scene): Scene => {
 };
 
 // ── Saved media (videos now, podcasts next) ────────────────────────────────
-
-export const MEDIA_KINDS = ['video', 'podcast'] as const;
-export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /** Where a saved video/podcast came from, for display and links. */
 export interface MediaOrigin { type: 'topic' | 'lecture' | 'prompt'; ref?: string; label: string }

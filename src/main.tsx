@@ -2,12 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { router } from './app/router';
-import { I18nProvider } from './i18n';
+import { I18nProvider, initialLocale, loadDict } from './i18n';
+import { isChunkError, reloadOnce } from './app/chunks';
 import { ConfirmHost } from './ui/Confirm';
 import { ThemeProvider } from './app/ThemeProvider';
 import { IconProvider } from './ui/icons';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { ErrorBoundary } from './app/ErrorBoundary';
+import type { Locale } from '@shared/locales';
 import './styles.css';
 import { registerServiceWorker } from './features/schedule/webPush';
 
@@ -15,11 +17,11 @@ registerServiceWorker();
 // iOS Safari only shows :active (the pressed look) on touch when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 
-createRoot(document.getElementById('root')!).render(
+const start = (locale: Locale) => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <IconProvider>
     <ThemeProvider>
-      <I18nProvider>
+      <I18nProvider initial={locale}>
         <ErrorBoundary>
           <AuthProvider>
             <RouterProvider router={router} />
@@ -31,3 +33,12 @@ createRoot(document.getElementById('root')!).render(
     </IconProvider>
   </StrictMode>,
 );
+
+// The student's language is fetched before the first render (index.html starts the download early).
+const locale = initialLocale();
+loadDict(locale).then(() => start(locale), (err) => {
+  // The file is gone because the app was just updated: load the new version once.
+  if (isChunkError(err) && reloadOnce()) return;
+  console.error(err);
+  (window as unknown as { bootFailed?: () => void }).bootFailed?.();
+});

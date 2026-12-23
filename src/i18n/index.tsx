@@ -1,15 +1,26 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { en, type Dict } from './en';
-import { he } from './he';
-import { ar } from './ar';
-import { ru } from './ru';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Dict } from './en';
 import { isLocale, isRtl, localeFromBrowser, type Locale } from '@shared/locales';
 import { storage } from '@/lib/storage';
 
-const DICTS: Record<Locale, Dict> = { en, he, ar, ru };
+// Each language is its own file, and only the student's is downloaded: `loadDict`
+// runs before the first render (main.tsx), and again when they pick another one.
+const LOADERS: Record<Locale, () => Promise<Dict>> = {
+  en: () => import('./en').then((m) => m.en),
+  he: () => import('./he').then((m) => m.he),
+  ar: () => import('./ar').then((m) => m.ar),
+  ru: () => import('./ru').then((m) => m.ru),
+};
+const loaded = new Map<Locale, Dict>();
+export const loadDict = async (locale: Locale): Promise<Dict> => {
+  const dict = loaded.get(locale) ?? await LOADERS[locale]();
+  loaded.set(locale, dict);
+  return dict;
+};
+
 const KEY = 'bw.locale';
 
-const initialLocale = (): Locale => {
+export const initialLocale = (): Locale => {
   const saved = storage.get(KEY);
   if (isLocale(saved)) return saved;
   return localeFromBrowser(typeof navigator !== 'undefined' ? navigator.language : undefined);
@@ -24,23 +35,28 @@ interface I18n {
 
 const Ctx = createContext<I18n | null>(null);
 
-export const I18nProvider = ({ children }: { children: ReactNode }) => {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+/** `initial` must already be loaded (see main.tsx). */
+export const I18nProvider = ({ initial, children }: { initial: Locale; children: ReactNode }) => {
+  const [lang, setLang] = useState<{ locale: Locale; t: Dict }>(() => ({ locale: initial, t: loaded.get(initial)! }));
+  // Tapping two languages quickly: the last one wins, whichever file arrives first.
+  const wanted = useRef(initial);
 
   const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
+    wanted.current = l;
     storage.set(KEY, l);
+    loadDict(l).then(
+      (t) => { if (wanted.current === l) setLang((cur) => (cur.locale === l ? cur : { locale: l, t })); },
+      // Offline: stay in the current language. The choice is saved, so the next visit uses it.
+      (err) => console.warn(`Language "${l}" could not be loaded`, err),
+    );
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
-  }, [locale]);
+    document.documentElement.lang = lang.locale;
+    document.documentElement.dir = isRtl(lang.locale) ? 'rtl' : 'ltr';
+  }, [lang.locale]);
 
-  const value = useMemo<I18n>(
-    () => ({ locale, dir: isRtl(locale) ? 'rtl' : 'ltr', t: DICTS[locale], setLocale }),
-    [locale, setLocale],
-  );
+  const value = useMemo<I18n>(() => ({ locale: lang.locale, dir: isRtl(lang.locale) ? 'rtl' : 'ltr', t: lang.t, setLocale }), [lang, setLocale]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };
 

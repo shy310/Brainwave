@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
-import { ProfileSchema, type Profile, type ProfileUpdate } from '@shared/profile';
+import { parseProfile } from '@shared/parseProfile';
+import type { Profile, ProfileUpdate } from '@shared/profile';
 
 const DEMO_KEY = 'bw.demoProfile';
 
@@ -20,14 +21,19 @@ export const withoutMissingColumn = (patch: ProfileUpdate, error: { code?: strin
   return rest;
 };
 
+const valid = (data: unknown): Profile => {
+  const p = parseProfile(data);
+  if (!p) throw new Error('The profile is not valid.');
+  return p;
+};
+
 /** Profiles live in Supabase; in demo mode they live in this browser. */
 export const profileRepo = {
   async get(userId: string): Promise<Profile | null> {
     if (!supabase) {
       const raw = storage.get(DEMO_KEY);
       if (!raw) return null;
-      const parsed = ProfileSchema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : null;
+      return parseProfile(JSON.parse(raw));
     }
     const { data, error } = await supabase
       .from('profiles')
@@ -36,14 +42,13 @@ export const profileRepo = {
       .eq('id', userId)
       .maybeSingle();
     if (error) throw error;
-    const parsed = ProfileSchema.safeParse(data);
-    return parsed.success ? parsed.data : null;
+    return parseProfile(data);
   },
 
   async update(userId: string, patch: ProfileUpdate): Promise<Profile> {
     if (!supabase) {
       const current = (await profileRepo.get(userId)) ?? { id: userId, display_name: 'Student', grade: '9', locale: 'en', onboarded: false };
-      const next = ProfileSchema.parse({ ...current, ...patch });
+      const next = valid({ ...current, ...patch });
       storage.set(DEMO_KEY, JSON.stringify(next));
       return next;
     }
@@ -55,7 +60,7 @@ export const profileRepo = {
         // '*' keeps working before and after a migration adds a column.
         .select('*')
         .single();
-      if (!error) return ProfileSchema.parse(data);
+      if (!error) return valid(data);
       // A newer setting whose migration hasn't been run: save the rest, so signing up never gets stuck.
       const smaller = attempt < OPTIONAL_COLUMNS.length ? withoutMissingColumn(rest, error) : null;
       if (!smaller) throw error;

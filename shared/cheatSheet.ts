@@ -2,9 +2,8 @@
 // exam — dense bullets, two columns, or tables. The AI writes the content;
 // tidying it is done here (pure, tested).
 import { z } from 'zod';
-
-export const CHEAT_FORMATS = ['bullets', 'columns', 'tables'] as const;
-export type CheatFormat = (typeof CHEAT_FORMATS)[number];
+import { CHEAT_FORMATS, type CheatFormat } from './limits.js';
+export { CHEAT_FORMATS, type CheatFormat } from './limits.js';
 
 export const CheatSheetInputSchema = z.object({
   title: z.string().max(200).optional(),

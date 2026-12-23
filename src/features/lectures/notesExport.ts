@@ -1,13 +1,19 @@
-import { en } from '@/i18n/en';
-import { he } from '@/i18n/he';
-import { ar } from '@/i18n/ar';
-import { ru } from '@/i18n/ru';
 import { isRtl, type Locale } from '@shared/locales';
 import type { Notes } from '@shared/lectures';
 
 export interface NotesLabels { summary: string; keyTerms: string; reminders: string; practice: string; mistakes: string }
 
-const DICTS = { en, he, ar, ru } as const;
+/**
+ * The headings in every language, kept here because notes can be in a language
+ * the app isn't using (only the app's own language is loaded). The unit test
+ * checks that they match the dictionaries.
+ */
+const LABELS: Record<Locale, NotesLabels> = {
+  en: { summary: 'Summary', keyTerms: 'Key terms', reminders: 'Homework & reminders', practice: 'Practice questions', mistakes: 'Common mistakes' },
+  he: { summary: 'תקציר', keyTerms: 'מושגים חשובים', reminders: 'שיעורי בית ותזכורות', practice: 'שאלות לתרגול', mistakes: 'טעויות נפוצות' },
+  ar: { summary: 'الخلاصة', keyTerms: 'مصطلحات أساسية', reminders: 'الواجبات والتذكيرات', practice: 'أسئلة تدريبية', mistakes: 'أخطاء شائعة' },
+  ru: { summary: 'Кратко', keyTerms: 'Ключевые термины', reminders: 'Задания и напоминания', practice: 'Вопросы для практики', mistakes: 'Частые ошибки' },
+};
 
 /** The language the notes are written in, from their script (so headings match the text, not the app). */
 export const notesLocale = (n: Pick<Notes, 'summary' | 'sections'>, fallback: Locale): Locale => {
@@ -21,10 +27,7 @@ export const notesLocale = (n: Pick<Notes, 'summary' | 'sections'>, fallback: Lo
   return n2 > 0 ? best : fallback;
 };
 
-export const notesLabels = (locale: Locale): NotesLabels => {
-  const l = DICTS[locale].lectures;
-  return { summary: l.summary, keyTerms: l.keyTerms, reminders: l.reminders, practice: l.practice, mistakes: l.mistakes };
-};
+export const notesLabels = (locale: Locale): NotesLabels => LABELS[locale];
 
 /** The notes as Markdown, for the .md download. */
 export const notesToMarkdown = (title: string, n: Notes, labels: NotesLabels) => [
