@@ -73,6 +73,12 @@ export const MAX_ATTACHMENT_PAGE_CHARS = 900_000;
 export const LENGTHS = ['short', 'long'] as const;
 export type MediaLength = (typeof LENGTHS)[number];
 
+export const PODCAST_LENGTHS = ['quick', 'short', 'long'] as const;
+export type PodcastLength = (typeof PODCAST_LENGTHS)[number];
+/** What kind of episode: friends talking, two sides, a true story, or practice for an exam. */
+export const PODCAST_STYLES = ['chat', 'debate', 'story', 'exam'] as const;
+export type PodcastStyle = (typeof PODCAST_STYLES)[number];
+
 export const MEDIA_KINDS = ['video', 'podcast'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 

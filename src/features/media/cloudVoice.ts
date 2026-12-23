@@ -66,6 +66,48 @@ export const loadSpeech = (text: string, voice: CloudVoice): Promise<Blob> => {
   return p;
 };
 
+/** Where the voice starts and ends inside a clip, in seconds. */
+export interface SpeechBounds { start: number; end: number }
+
+/** The first and last moment louder than a whisper, with a little air around them. */
+export const findSpeech = (samples: Float32Array, rate: number): SpeechBounds | null => {
+  const block = Math.max(1, Math.round(rate / 100));
+  let peak = 0;
+  const loud: number[] = [];
+  for (let i = 0; i < samples.length; i += block) {
+    let sum = 0;
+    const n = Math.min(block, samples.length - i);
+    for (let j = 0; j < n; j++) sum += samples[i + j] ** 2;
+    loud.push(Math.sqrt(sum / n));
+    peak = Math.max(peak, loud[loud.length - 1]);
+  }
+  if (peak < 0.001) return null;
+  const heard = (x: number) => x > peak * 0.03;
+  const first = loud.findIndex(heard), last = loud.findLastIndex(heard);
+  return { start: Math.max(0, first / 100 - 0.04), end: Math.min(samples.length / rate, (last + 1) / 100 + 0.09) };
+};
+
+let decoder: OfflineAudioContext | null = null;
+const bounds = new WeakMap<Blob, Promise<SpeechBounds | null>>();
+/**
+ * Voice files begin and end with silence of different lengths. Knowing where
+ * the words are lets us choose the pauses ourselves and time pictures exactly.
+ */
+export const speechBounds = (blob: Blob): Promise<SpeechBounds | null> => {
+  let p = bounds.get(blob);
+  if (!p) {
+    p = (async () => {
+      try {
+        decoder ??= new OfflineAudioContext(1, 1, 24_000);
+        const audio = await decoder.decodeAudioData(await blob.arrayBuffer());
+        return findSpeech(audio.getChannelData(0), audio.sampleRate);
+      } catch { return null; }
+    })();
+    bounds.set(blob, p);
+  }
+  return p;
+};
+
 // One shared <audio> element. It is "unlocked" during a tap so phones allow
 // later sentences to play automatically.
 let shared: HTMLAudioElement | null = null;

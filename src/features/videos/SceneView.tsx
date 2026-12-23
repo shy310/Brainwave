@@ -157,7 +157,7 @@ const Cycle = ({ scene, stage }: ViewProps) => {
     <Canvas>
       <svg viewBox="0 0 100 50" className="absolute inset-0 size-full" aria-hidden="true">
         {scene.items.map((it, i) => {
-          const from = -Math.PI / 2 + (2 * Math.PI * (i + 0.36)) / n, to = -Math.PI / 2 + (2 * Math.PI * (i + 0.64)) / n;
+          const from = -Math.PI / 2 + (2 * Math.PI * (i + (n > 4 ? 0.42 : 0.36))) / n, to = -Math.PI / 2 + (2 * Math.PI * (i + (n > 4 ? 0.6 : 0.64))) / n;
           const p = (a: number) => [50 + 33 * Math.cos(a), 25 + 18 * Math.sin(a)];
           const [x1, y1] = p(from), [x2, y2] = p(to), angle = (Math.atan2(18 * Math.cos(to), -33 * Math.sin(to)) * 180) / Math.PI;
           // The arrow to the next step comes with that step; the last one closes the ring at the end.

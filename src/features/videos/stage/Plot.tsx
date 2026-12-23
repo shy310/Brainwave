@@ -8,7 +8,7 @@ import { INK, useGlide, useStill } from './ink';
 import { Label } from './Label';
 import { Stroke } from './Board';
 
-const L = 7, R = 97, T = 3, B = 44;
+const L = 7, R = 97, T = 6, B = 44;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Round steps (1, 2, 5, 10…) for about `count` marks. */
@@ -142,7 +142,9 @@ export const NumberLine = ({ scene, stage }: { scene: LessonScene; stage: Stage 
         const h = s.shape === 'jump' ? clamp(Math.abs(sx(s.x2) - sx(s.x)) * 0.55, 6, 22) * 0.75 + 5.5 : 6;
         // Neighbours too close for two labels side by side: the second one goes a row higher.
         const crowd = s.shape === 'point' ? all.slice(0, i).filter((q) => q.shape === 'point' && Math.abs(sx(q.x) - x) < 12).length : 0;
-        return <Label key={s.id} x={x} y={Math.max(3, y - h - crowd * 8)} text={s.label} color={INK[s.color]} still={isStill(s.id)} lit={stage.focus === s.id} />;
+        // Where a jump lands or leaves, the arc needs the room above: the name goes under the numbers.
+        const under = s.shape === 'point' && all.some((q) => q.shape === 'jump' && (q.x === s.x || q.x2 === s.x));
+        return <Label key={s.id} x={x} y={under ? y + 11 + crowd * 5 : Math.max(3, y - h - crowd * 8)} text={s.label} color={INK[s.color]} still={isStill(s.id)} lit={stage.focus === s.id} />;
       })}
     </>
   );

@@ -14,14 +14,13 @@ import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { RichInline } from '@/ui/Rich';
 import { SceneView } from './SceneView';
 import { QuestionView } from './QuestionView';
-import { watched } from './watched';
+import { clock, watched } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
 const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', question: 'thinking', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
-const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
 interface Props {
   /** Remembers where the student stopped. */
@@ -56,7 +55,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
       const last = k === beats[si].length - 1;
       const ms = estimateMs(b.text);
       // Each scene stays up a moment after its last sentence, so its picture can sink in.
-      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? 900 : 250, hold: last && scene.kind === 'question', from, ms };
+      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? 1000 : 320, hold: last && scene.kind === 'question', from, ms };
       from += ms + unit.pauseAfter;
       return unit;
     }));

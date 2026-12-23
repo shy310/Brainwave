@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { z } from 'zod';
+import { BAD_TALK, PODCAST_EXAMPLES } from '../../shared/examples/podcasts';
 import { LESSON_EXAMPLES } from '../../shared/examples/lessons';
 
 // Configure a local, non-production server with no Supabase and demo mode on.
@@ -432,9 +433,38 @@ describe('podcast operations', () => {
 
   it('writes hosts and lines in the student language', async () => {
     const { podcastScriptOp } = await import('../../server/ai/ops/podcast');
-    const msgs = podcastScriptOp.build({ source: { topicId: 'sci-mid-t2' }, length: 'long' }, { userId: 'u', demo: true, locale: 'he', grade: '8' });
-    expect(String(msgs[1].content)).toContain('Write all lines in Hebrew');
+    const msgs = podcastScriptOp.build({ source: { topicId: 'sci-mid-t2' }, length: 'long', style: 'debate' }, { userId: 'u', demo: true, locale: 'he', grade: '8' });
+    expect(String(msgs[1].content)).toContain('Write everything in Hebrew');
+    expect(String(msgs[1].content)).toContain('a friendly argument');
+    expect(String(msgs[1].content)).toContain('פלוטו'); // the example is in the student's language
     expect(String(msgs[1].content)).toContain('Genetics & Heredity');
+  });
+});
+
+describe('podcast repair', () => {
+  const ask = (input = {}) => post('/api/ai/podcastScript', { input: { source: { prompt: 'memory' }, length: 'quick', ...input } });
+  const good = PODCAST_EXAMPLES.en;
+  const flat = { ...good, lines: good.lines.map((l, i) => (i === 0 ? { ...l, text: `${BAD_TALK.en[0]} ${l.text}` } : i === 4 ? { ...l, text: BAD_TALK.en[2] } : l)) };
+  const wrong = { ...good, lines: good.lines.map((l) => (l.check ? { ...l, text: 'Fifty points gone.', check: '83 - 40 = 50' } : l)) };
+
+  it('a script that sounds generated goes back once, with what is wrong', async () => {
+    const spy = mockModel([JSON.stringify(flat), JSON.stringify(good)]);
+    const { data } = await (await ask()).json() as { data: { lines: { text: string }[] } };
+    expect(modelCalls(spy)).toHaveLength(2);
+    const note = modelCalls(spy)[1].messages.at(-1)!.content;
+    expect(note).toContain('greeting');
+    expect(note).toContain('deep dive');
+    expect(data.lines[0].text).toBe(good.lines[0].text);
+  });
+
+  it('is used anyway when the second try is no better: it is dull, not false', async () => {
+    mockModel([JSON.stringify(flat), JSON.stringify(flat)]);
+    expect((await ask()).status).toBe(200);
+  });
+
+  it('never gives a student a wrong calculation', async () => {
+    mockModel([JSON.stringify(wrong), JSON.stringify(wrong)]);
+    expect((await ask()).status).toBe(502);
   });
 });
 

@@ -3,16 +3,19 @@
 Branch: `nonstop-upgrade` (made from `main` at 1b1a849). Never push to `main`.
 A new session continues from here: read this file, then RESEARCH.md, then carry on with "Now".
 
+Draft pull request (test link in its Vercel comment): https://github.com/shy310/Brainwave/pull/108
+
 ## How to run it here (no keys, no credits)
 
 - App in demo mode: `npm run build && PORT=4173 ALLOW_DEMO_MODE=true npx tsx server/dev.ts`, then open http://localhost:4173.
-- Browser tests use that same port: `npx playwright test --workers=4 --trace off` (AI answers are mocked in the tests).
+- Browser tests use that same port: `npx playwright test --workers=4 --trace off --reporter=line` (about 9 minutes; AI answers are mocked). They serve `dist/`, so build first and don't rebuild while they run.
 - Everything quick: `npm run check` (types, unit tests, build).
-- Database tests: `npm run test:db` (needs a local PostgreSQL).
+- Database tests: `npm run test:db` (needs a local PostgreSQL; set `PSQL="psql -h … -p … -U postgres"` for another one).
+- Look at every page as different students: `npx tsx scripts/walk/walk.ts <folder> [he-dark-phone …] [--only=/videos]`.
 
 ## Now
 
-Cycle 1: check everything and fix the known problems.
+Cycle 3 (podcasts): engine, styles, checks, player and example episodes are in. Left: full browser suite, then cycle 4 (smarter tutor).
 
 ## Done
 
@@ -26,16 +29,42 @@ Cycle 1: check everything and fix the known problems.
 - A start-up screen with Wave, and a clear message (4 languages) when the app can't be downloaded, instead of a blank page.
 - `npm run check` exists now.
 
+- Upgrades: pdfjs-dist 6 and everything else with a warning (`npm audit`: 0). README and CLAUDE.md are true again.
+- Fixed: search missed notes with Markdown in them, a recovery bug, unequal tabs in other languages, "$5" losing its sign, mixed-direction titles, and more (see CHANGES.md).
+- Full browser suite on 23a7389: 369 passed, 5 skipped, 0 failed. Database tests passed. The Vercel preview built.
+
+### Cycle 2: video lessons
+- `shared/videoLesson.ts`: the lesson format (v2), cleaning, checking, and what is on the picture at any moment.
+- `shared/speech.ts`: `{id}` cues inside the spoken text. `shared/board.ts`: the layout that keeps labels apart (tested).
+- `src/features/videos/`: `VideoPlayer`, `SceneView`, `stage/` (board, graph, number line), `QuestionView`.
+- `server/ai/ops/media.ts`: new instructions. `review` in `server/ai/run.ts`: a flawed script goes back once with the reasons, then the better one is used.
+- `shared/examples/lessons.ts`: a good lesson in each language: shown to the AI, watched by new students (`/videos/example`), played by the tests.
+
+- Full browser suite on 026410d: 383 passed, 5 skipped, 0 failed.
+
+### Cycle 3: podcasts
+- `shared/podcast.ts`: format, pauses between lines, and checks (greeting, stock phrases, reflex agreement, one host talking too much, repeated openers, no question for the listener, false calculations). Same repair step as videos.
+- `shared/examples/podcasts.ts`: a good episode per language, each in another style, and bad lines to avoid. Used in the AI instructions, the tests and `/podcasts/example`.
+- `src/features/podcasts/PodcastPlayer.tsx`: new player. `src/features/media/place.ts`: remembers the place. `sting.ts`: chapter sound made in code.
+- Natural voices: silence around each clip is cut (`speechBounds` in `cloudVoice.ts`), so pauses are ours. Videos use it too.
+
 ## Next
 
-- pdfjs-dist to version 6 (security), other vulnerable packages, README and CLAUDE.md.
-- Go through every page in the browser as different students.
-- Cycles 2–3: video lessons and podcasts.
+- Cycle 4: tutor. Then fun, look and feel, launch, and back to videos and podcasts.
+- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones, `public/sw.js` caches nothing (no offline page), Google sign-in in the Android app.
 
 ## Decisions
 
 - Graphs: our own parser instead of loading mathjs later, so drawing stays instant and works on the server too. It also draws `x(x-2)`, which mathjs refused (those graphs were silently dropped before).
 
+- Fonts are served by the app, not by Google (faster, and no visitor data goes to Google).
+- Lesson pictures are drawn by code from a small set of shapes, not by AI images: exact, free, sharp, and they can move in time with the voice.
+- The maths in a lesson is checked by code. A false line is left out, and a question whose answer doesn't fit its own calculation is dropped.
+- Podcast sources of the facts in the example episodes: Roediger & Karpicke 2006 (memory), the IAU definition of 2006 (Pluto), Ibn al-Haytham's Book of Optics (light).
+- The podcast's silence for thinking is 4.5 seconds and moves on by itself, because people listen with the phone in their pocket. In videos the question waits.
+- No countdown at questions, no sound effects on answers.
+- Old saved lessons are converted when opened, never rewritten in the database.
+
 ## Problems
 
-- (none open)
+- Not testable here: real AI scripts, real voices, a real iPhone or Android phone.

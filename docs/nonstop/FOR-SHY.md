@@ -1,0 +1,27 @@
+# For Shy
+
+Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
+
+## 1. The best changes
+
+- **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits.
+- **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
+- **The app opens much faster** on phones: the main file is about six times smaller.
+- Everything else: CHANGES.md.
+
+## 2. What you must do yourself
+
+- Nothing for the changes so far: no database files, no settings.
+
+## 3. What to try with real AI (I only used fake answers and voices)
+
+- Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true?
+- Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
+- Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
+- A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
+- On a real iPhone: full screen, and the voice after locking the screen.
+
+## 4. Ready to go live?
+
+- The code: yes as far as I could test here. Please do the checks in part 3 first.
+- Risk: new video lessons are saved in a new format. If you go back to the old version later, videos made in the meantime won't play there (nothing is lost; they play again in the new version).

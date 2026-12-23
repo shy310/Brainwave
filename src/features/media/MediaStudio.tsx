@@ -10,7 +10,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Textarea } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
-import { LENGTHS, type MediaKind, type MediaLength } from '@shared/media';
+import type { MediaKind } from '@shared/limits';
 import { LOCALES, NATIVE_NAME, type Locale } from '@shared/locales';
 import { mediaRepo, type Media } from './repo';
 import { useMediaSource } from './useMediaSource';
@@ -23,7 +23,7 @@ import { Cover } from './Cover';
 
 export interface StudioStrings {
   title: string; subtitle: string; createTitle: string; promptLabel: string; promptPlaceholder: string;
-  from: string; language: string; length: string; lengths: Record<MediaLength, string>; create: string; writing: string;
+  from: string; language: string; length: string; lengths: Record<string, string>; create: string; writing: string;
   saved: string; none: string; suggestions: string[]; loadingSource: string;
 }
 
@@ -35,6 +35,10 @@ interface Props {
   icon: IconType;
   /** Unused: the tool's colours come from TOOL_META. */
   tint?: string;
+  /** The lengths to choose from (the server knows them by these names). */
+  lengths: readonly string[];
+  /** Kinds of episode to choose from, the first one is the default. */
+  styles?: { label: string; options: { value: string; label: string; hint: string }[] };
   /** Something to look at while the list is still empty. */
   example?: ReactNode;
 }
@@ -44,13 +48,14 @@ const LANGUAGE_KEY = 'bw.mediaLanguage';
 const LANGUAGE_NAMES: Record<Locale, string> = NATIVE_NAME;
 
 /** Shared "make a video / podcast" page: pick a source, make it, list saved ones. */
-export const MediaStudio = ({ kind, op, strings: s, icon: Icon, example }: Props) => {
+export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles, example }: Props) => {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const toMessage = useAiError();
   const { resolved, loading: sourceLoading, clear } = useMediaSource();
   const [prompt, setPrompt] = useState('');
-  const [length, setLength] = useState<MediaLength>('short');
+  const [length, setLength] = useState('short');
+  const [style, setStyle] = useState(styles?.options[0].value ?? '');
   // The language of the video or podcast: the app's language unless the student picked another last time.
   const [language, setLanguage] = useState<Locale>(() => {
     try { const v = localStorage.getItem(LANGUAGE_KEY); if (LOCALES.includes(v as Locale)) return v as Locale; } catch { /* storage blocked */ }
@@ -78,7 +83,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, example }: Props
     try {
       // A job: it goes on if the student leaves, and the side panel offers to open it when ready.
       const media = await runJob(`${kind}:${Date.now()}`, { kind, title: origin.label, href: base }, async () => {
-        const script = await callAi<{ title: string }>(op, { source, length }, undefined, { locale: language });
+        const script = await callAi<{ title: string }>(op, { source, length, ...(styles && { style }) }, undefined, { locale: language });
         return mediaRepo.create({ kind, title: script.title.slice(0, 200), origin, locale: language, script });
       }, (m) => `${base}/${m.id}`);
       if (here.current) navigate(`${base}/${media.id}`);
@@ -134,8 +139,15 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, example }: Props
             </div>
             <div className="space-y-1.5">
               <p className="text-sm font-semibold">{s.length}</p>
-              <Segmented label={s.length} value={length} onChange={setLength} options={LENGTHS.map((l) => ({ value: l, label: s.lengths[l] }))} />
+              <Segmented label={s.length} value={length} onChange={setLength} options={lengths.map((l) => ({ value: l, label: s.lengths[l] }))} />
             </div>
+            {styles && (
+              <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                <p className="text-sm font-semibold">{styles.label}</p>
+                <Segmented label={styles.label} value={style} onChange={setStyle} options={styles.options} />
+                <p className="text-sm text-muted">{styles.options.find((o) => o.value === style)?.hint}</p>
+              </div>
+            )}
             {error && <Alert tone="error" className="sm:col-span-2">{error}</Alert>}
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} loading={working} disabled={!resolved && prompt.trim().length < 3}
@@ -152,9 +164,9 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, example }: Props
         <h2 id="saved-media" className="font-display text-xl font-bold">{s.saved}</h2>
         {saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
-            <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
+            <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
               {kind === 'video' ? <Mascot mood="curious" size={56} className="shrink-0" /> : <WaveScene scene="listen" size={88} className="-my-3" />}
-              <p className="min-w-0 flex-1 text-muted">{s.none}</p>
+              <p className="flex-[1_1_8rem] text-muted">{s.none}</p>
               {example}
             </div>
           ) : (

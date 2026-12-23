@@ -12,7 +12,7 @@ import { mediaRepo, type Media } from '@/features/media/repo';
 import { prepareLesson, sceneText, toVideoLesson } from '@shared/videoLesson';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
-import { watched } from './watched';
+import { watched } from '@/features/media/place';
 import { VideoPlayer } from './VideoPlayer';
 import { askConfirm } from '@/ui/Confirm';
 

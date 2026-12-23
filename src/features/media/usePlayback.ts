@@ -7,6 +7,8 @@ export interface Unit {
   cues?: number[];
   /** Stop after this sentence and wait (a question): `held` is true until `go()`. */
   hold?: boolean;
+  /** The pause after this sentence is time for the listener to answer: `waiting` is true meanwhile. */
+  think?: boolean;
 }
 
 /**
@@ -17,6 +19,7 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
   const [index, setIndex] = useState(startAt);
   const [cue, setCue] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [held, setHeld] = useState(false);
   const [ended, setEnded] = useState(false);
   const unitsRef = useRef(units);
@@ -34,12 +37,13 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
     const stop = speak(unit.text, { voice: unit.voice, rate, pitch: unit.pitch, onProgress }, () => {
       setCue(cues.length);
       if (unit.hold) { setPlaying(false); setHeld(true); return; }
+      if (unit.think) setWaiting(true);
       gap = setTimeout(() => {
         if (index + 1 < unitsRef.current.length) { setIndex(index + 1); setCue(0); }
         else { setPlaying(false); setEnded(true); }
       }, unit.pauseAfter ?? 150);
     });
-    return () => { stop(); clearTimeout(gap); };
+    return () => { stop(); clearTimeout(gap); setWaiting(false); };
   }, [playing, index, rate]);
 
   useEffect(() => () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); }, []);
@@ -66,5 +70,5 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
     if (index + 1 < unitsRef.current.length) { setIndex(index + 1); setPlaying(true); } else setEnded(true);
   }, [index]);
 
-  return { index, cue, playing, held, ended, play, pause, seek, go, toggle: playing ? pause : play };
+  return { index, cue, playing, held, waiting, ended, play, pause, seek, go, toggle: playing ? pause : play };
 };

@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { BAD_TALK, PODCAST_EXAMPLES, PODCAST_EXAMPLE_STYLE } from '../../shared/examples/podcasts';
+import { THINK_MS, gapBefore, preparePodcast, wordRange, PodcastScriptSchema, type PodcastLine, type PodcastScript } from '../../shared/podcast';
+import { checkEquation } from '../../shared/videoLesson';
+import { LOCALES, type Locale } from '../../shared/locales';
+
+const check = (script: PodcastScript, locale: Locale, more = {}) => preparePodcast(script, { locale, length: 'quick', style: PODCAST_EXAMPLE_STYLE[locale], ...more });
+const change = (locale: Locale, edit: (lines: PodcastLine[]) => PodcastLine[]): PodcastScript => ({ ...PODCAST_EXAMPLES[locale], lines: edit(PODCAST_EXAMPLES[locale].lines.map((l) => ({ ...l }))) });
+
+describe.each(LOCALES)('the example episode (%s)', (locale) => {
+  const script = PODCAST_EXAMPLES[locale];
+  it('passes its own checks and changes nothing but the defaults', () => {
+    const { problems, usable, script: out } = check(script, locale);
+    expect(problems).toEqual([]);
+    expect(usable).toBe(true);
+    expect(out.lines.map((l) => l.text)).toEqual(script.lines.map((l) => l.text));
+    expect(PodcastScriptSchema.safeParse(script).success).toBe(true);
+  });
+  it('only claims calculations that are true and can be computed', () => {
+    for (const l of script.lines) if (l.check) expect(checkEquation(l.check), l.check).toBe(true);
+  });
+  it('is about two minutes long', () => {
+    const [from, to] = wordRange('quick', locale);
+    const n = script.lines.map((l) => l.text).join(' ').split(/\s+/).length;
+    expect(n).toBeGreaterThan(from * 0.85);
+    expect(n).toBeLessThan(to * 1.25);
+  });
+  it('a generated-sounding version is caught', () => {
+    const [hello, praise, agree, sum] = BAD_TALK[locale];
+    const bad = change(locale, (ls) => [{ speaker: 0, text: hello, chapter: 'x' }, { speaker: 1, text: praise, chapter: '' }, { speaker: 0, text: agree, chapter: '' }, { speaker: 1, text: sum, chapter: '' }, { speaker: 0, text: agree, chapter: '' }, ...ls]);
+    const text = check(bad, locale).problems.join('\n');
+    expect(text).toContain('greeting');
+    expect(text).toContain('Stock phrases');
+    expect(text).toContain('start by agreeing');
+    expect(text).toContain('is said 2 times');
+  });
+});
+
+describe('podcast checks', () => {
+  it('a false calculation or the wrong language is never usable', () => {
+    const lie = change('ru', (ls) => ls.map((l) => (l.check?.startsWith('1200') ? { ...l, check: '1200 * 20/100 = 200' } : l)));
+    expect(check(lie, 'ru')).toMatchObject({ usable: false });
+    expect(check(lie, 'ru').problems[0]).toContain('is false');
+    expect(check(PODCAST_EXAMPLES.en, 'he').usable).toBe(false);
+    // Something the checker can't compute is not called false.
+    expect(check(change('en', (ls) => ls.map((l, i) => (i ? l : { ...l, check: 'four readings = one night' }))), 'en').usable).toBe(true);
+  });
+  it('a lecture with a listener is not a conversation', () => {
+    const lecture = change('en', (ls) => ls.map((l, i) => (l.speaker ? { ...l, text: `Point ${i}: ${'The brain stores what it uses and lets go of the rest over time. '.repeat(7)}` } : { ...l, text: 'Go on.' })));
+    const { problems, script } = check(lecture, 'en');
+    expect(problems.join('\n')).toMatch(/Daniel does \d+% of the talking/);
+    expect(problems.join('\n')).toContain('is a speech of');
+    // Even then the transcript is cut into readable turns.
+    expect(Math.max(...script.lines.map((l) => l.text.split(' ').length))).toBeLessThanOrEqual(55);
+  });
+  it('counts openers, names, missing questions and missing length', () => {
+    const tics = change('en', (ls) => ls.map((l, i) => ({ ...l, pace: '' as const, text: i % 3 ? l.text : `So wait, Maya, ${l.text}` })));
+    const text = check(tics, 'en', { length: 'long' }).problems.join('\n');
+    expect(text).toContain('begin with "so wait"');
+    expect(text).toContain('names');
+    expect(text).toContain('No question for the listener');
+    expect(text).toMatch(/Only \d+ words/);
+  });
+  it('directions for actors are not read aloud', () => {
+    const acted = change('en', (ls) => ls.map((l, i) => (i === 1 ? { ...l, text: '[laughs] What’s a *leans in* ribosome?' } : i === 2 ? { ...l, text: '(sighs) It’s small.' } : l)));
+    const { script } = check(acted, 'en');
+    expect(script.lines[1].text).toBe('What’s a ribosome?');
+    expect(script.lines[2].text).toBe('It’s small.');
+  });
+  it('pauses fit what happens, and time to think does not shrink with the speed', () => {
+    const l = (speaker: number, pace?: PodcastLine['pace'], chapter = ''): PodcastLine => ({ speaker, text: 'x', chapter, pace });
+    const lines = [l(0), l(1, 'quick'), l(0), l(1, 'beat'), l(0, ''), l(0), l(1, 'think'), l(0, '', 'New')];
+    const g = lines.map((_, i) => gapBefore(lines, i));
+    expect(g[0]).toBe(0);
+    expect(g[1]).toBeLessThan(g[2]);
+    expect(g[2]).toBeLessThan(g[5]);
+    expect(g[5]).toBeLessThan(g[3]);
+    expect(g[3]).toBeLessThan(g[7]);
+    expect(gapBefore(lines, 6, 2)).toBe(THINK_MS);
+    expect(gapBefore(lines, 3, 2)).toBe(g[3] / 2);
+  });
+});

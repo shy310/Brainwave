@@ -56,7 +56,8 @@ describe('narration', () => {
   });
 });
 
-import { cleanSpoken, sanitizePodcast } from '../../shared/media';
+import { cleanSpoken } from '../../shared/media';
+import { preparePodcast } from '../../shared/podcast';
 
 describe('podcasts', () => {
   it('strips Markdown and LaTeX from spoken lines', () => {
@@ -65,10 +66,25 @@ describe('podcasts', () => {
   });
 
   it('cleans lines and always starts with a chapter', () => {
-    const p = sanitizePodcast({
+    const p = preparePodcast({
       title: 'Ep', hosts: [{ name: 'Maya', role: '' }, { name: 'Sam', role: '' }],
       lines: [{ speaker: 0, text: 'Hi!', chapter: '' }, { speaker: 1, text: '**', chapter: '' }, { speaker: 1, text: 'Hello.', chapter: ' Part 2 ' }],
-    });
-    expect(p.lines).toEqual([{ speaker: 0, text: 'Hi!', chapter: 'Ep' }, { speaker: 1, text: 'Hello.', chapter: 'Part 2' }]);
+    }, { locale: 'en' }).script;
+    expect(p.lines).toMatchObject([{ speaker: 0, text: 'Hi!', chapter: 'Ep' }, { speaker: 1, text: 'Hello.', chapter: 'Part 2' }]);
+    expect(p.lines).toHaveLength(2);
+  });
+});
+
+import { findSpeech } from '../../src/features/media/cloudVoice';
+
+describe('silence around a voice file', () => {
+  it('finds where the words are', () => {
+    const rate = 8000, clip = new Float32Array(rate * 2);
+    for (let i = rate * 0.5; i < rate * 1.2; i++) clip[i] = Math.sin(i / 3) * 0.3;
+    for (let i = 0; i < rate * 0.4; i++) clip[i] = 0.002 * Math.sin(i); // hiss before the first word
+    const b = findSpeech(clip, rate)!;
+    expect(b.start).toBeCloseTo(0.46, 1);
+    expect(b.end).toBeCloseTo(1.29, 1);
+    expect(findSpeech(new Float32Array(800), rate)).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Locale } from '@shared/locales';
 import type { CloudVoice } from '@shared/tts';
 import { estimateMs } from '@shared/speech';
-import { audioElement, loadSpeech } from './cloudVoice';
+import { audioElement, loadSpeech, speechBounds } from './cloudVoice';
 
 /** A natural server voice, a built-in device voice, or none (timed captions). */
 export type Voice = { cloud: CloudVoice } | SpeechSynthesisVoice | null;
@@ -74,15 +74,22 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
       stopDevice = speak(text, { ...opts, voice: deviceVoiceFor(voice.cloud) }, finish);
     };
     safety = setTimeout(finish, expected * 3 + 15000);
-    loadSpeech(text, voice.cloud).then((blob) => {
+    loadSpeech(text, voice.cloud).then(async (blob) => {
+      const words = await speechBounds(blob);
       if (done) return;
       url = URL.createObjectURL(blob);
       audio.onended = finish;
       audio.onerror = fallback;
       audio.src = url;
       audio.playbackRate = opts.rate;
-      // The files start with a breath and end with a short silence.
-      follow(() => (audio.duration > 0.6 ? (audio.currentTime - 0.1) / (audio.duration - 0.45) : 0));
+      // Only the words are played; the silence around them is ours to choose.
+      if (words && words.start > 0.08) audio.currentTime = words.start;
+      clearInterval(ticker);
+      ticker = setInterval(() => {
+        const from = words?.start ?? 0.1, to = words?.end ?? audio.duration - 0.35;
+        if (to > from) opts.onProgress?.(Math.min(1, Math.max(0, (audio.currentTime - from) / (to - from))));
+        if (words && audio.currentTime >= words.end) { audio.pause(); finish(); }
+      }, 40);
       void audio.play().catch(fallback);
     }).catch(fallback);
     return () => {
@@ -124,5 +131,5 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
 
 /** Start downloading a sentence before it is needed, so there is no gap. */
 export const prefetch = (text: string, voice: Voice) => {
-  if (isCloud(voice)) void loadSpeech(text, voice.cloud).catch(() => {});
+  if (isCloud(voice)) void loadSpeech(text, voice.cloud).then(speechBounds).catch(() => {});
 };
