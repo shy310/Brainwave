@@ -10,7 +10,7 @@ import { Logo } from '@/ui/Logo';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { FlashcardDeck } from './Flashcards';
 import { NotesView } from './NotesView';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import { lectureRepo, type SharedLecture } from './repo';
 
 /** Notes someone shared with a link. Anyone can open it; no sign-in. */

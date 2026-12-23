@@ -46,7 +46,7 @@ const bigPdf = async (file: File): Promise<Attachment> => {
     }
     return { kind: 'pdfText', name: file.name, text, pages };
   } finally {
-    void pdf.destroy();
+    void pdf.loadingTask.destroy();
   }
 };
 

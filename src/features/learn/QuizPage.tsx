@@ -17,7 +17,7 @@ import { lessonKey, lessonText, readLesson, useDifficulty } from './lessonCache'
 import { BackLink } from './CoursePage';
 import { QuizRunner } from './QuizRunner';
 import { useProgress } from './ProgressProvider';
-import { linkButton } from './TopicPage';
+import { linkButton } from '@/ui/linkButton';
 import { useAiTask } from './useAiTask';
 import { SUBJECT_META } from './subjects';
 import { SubjectArt } from './SubjectArt';

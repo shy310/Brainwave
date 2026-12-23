@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link } from 'react-router';
@@ -9,15 +9,13 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { QuizRunner } from '@/features/learn/QuizRunner';
-import { linkButton } from '@/features/learn/TopicPage';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
-import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
-import { rate, reviewRepo } from '@/features/lectures/reviews';
-import { buildGame, type GameQuestion } from '@/features/game/game';
-import { isWeakCard, openMistakes, weakSession, type Mistake } from '@shared/mistakes';
-import type { CardState } from '@shared/srs';
+import { linkButton } from '@/ui/linkButton';
+import { rate } from '@/features/lectures/reviews';
+import type { GameQuestion } from '@/features/game/game';
+import { weakSession, type Mistake } from '@shared/mistakes';
 import type { Question } from '@shared/learn';
-import { loadMistakes, recordQuizAnswer } from './mistakeRepo';
+import { recordQuizAnswer } from './mistakeRepo';
+import { useWeakSpots } from './useWeakSpots';
 
 type Item = { kind: 'mistake'; m: Mistake; q: Question } | { kind: 'card'; g: GameQuestion; q: Question };
 
@@ -25,25 +23,6 @@ const cardQuestion = (g: GameQuestion, from: (t: string) => string): Question =>
   kind: 'choice', prompt: g.prompt, options: g.options, correctIndex: g.correct, answer: g.options[g.correct] ?? '',
   accepted: [], check: '', hint: '', explanation: from(g.from),
 });
-
-/** The weak spots: what's on the list, and short practice rounds until they stick. */
-export const useWeakSpots = () => {
-  const { t, locale } = useI18n();
-  const [data, setData] = useState<{ mistakes: Mistake[]; cards: GameQuestion[]; states: Map<string, CardState> } | null>(null);
-  const load = useCallback(() => {
-    Promise.all([loadMistakes(), lectureRepo.studyMaterial('all'), reviewRepo.list()]).then(([ms, pool, states]) => {
-      const title = (l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale);
-      const cards = buildGame(pool, title, Math.random, 500).filter((g) => g.card && isWeakCard(states.get(g.card.key)));
-      setData({ mistakes: openMistakes(ms), cards, states });
-    }).catch(() => setData({ mistakes: [], cards: [], states: new Map() }));
-  }, [t, locale]);
-  useEffect(() => {
-    load();
-    window.addEventListener('bw-mistakes', load);
-    return () => window.removeEventListener('bw-mistakes', load);
-  }, [load]);
-  return data;
-};
 
 export default function WeakSpotsPage() {
   const { t } = useI18n();

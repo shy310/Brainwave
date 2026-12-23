@@ -6,7 +6,7 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Spinner } from '@/ui/Spinner';
 import { NotesView } from './NotesView';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import { lectureRepo, type Lecture } from './repo';
 import { dateLocale } from '@shared/locales';
 

@@ -21,7 +21,7 @@ import { FlashcardDeck } from './Flashcards';
 import { rate, reviewRepo } from './reviews';
 import { cardKey, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import { lectureRepo, transcriptOf, type StudyLecture } from './repo';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
 

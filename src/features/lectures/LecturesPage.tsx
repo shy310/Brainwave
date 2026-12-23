@@ -12,7 +12,8 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
-import { linkButton } from '@/features/learn/TopicPage';
+import { linkButton } from '@/ui/linkButton';
+import { lectureTitle } from './title';
 import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
@@ -29,9 +30,6 @@ import { ListSection } from '@/ui/List';
 import { askConfirm } from '@/ui/Confirm';
 
 const VIEW_KEY = 'bw.lectures.view';
-
-export const lectureTitle = (l: Pick<LectureSummary, 'title' | 'created_at'>, untitled: string, locale: string) =>
-  l.title || `${untitled} · ${new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}`;
 
 const chip = (active: boolean) => cn(
   'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors',

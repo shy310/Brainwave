@@ -13,7 +13,7 @@ import { Input, Select } from '@/ui/Field';
 import { BackLink } from '@/features/learn/CoursePage';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { lectureRepo, type Lecture, type LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { lectureShare } from './share';
 import { groupsRepo, type Group, type Member, type Share } from './groupsRepo';
 import { dateLocale } from '@shared/locales';

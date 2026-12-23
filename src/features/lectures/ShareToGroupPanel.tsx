@@ -9,7 +9,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Select } from '@/ui/Field';
 import { Spinner } from '@/ui/Spinner';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import type { Lecture } from './repo';
 
 /** Share this lecture's notes, flashcards and quiz with one of the student's study groups. */

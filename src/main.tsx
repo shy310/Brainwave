@@ -10,6 +10,8 @@ import { IconProvider } from './ui/icons';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import type { Locale } from '@shared/locales';
+import '@fontsource-variable/rubik/index.css';
+import '@fontsource/varela-round/index.css';
 import './styles.css';
 import { registerServiceWorker } from './features/schedule/webPush';
 

@@ -16,7 +16,7 @@ import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { CHEAT_FORMATS, type CheatFormat, type CheatSheet } from '@shared/cheatSheet';
 import { lectureRepo, studyText, type Lecture } from './repo';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 
 /** The cheat sheet as plain text, for copying. */
 export const sheetText = (title: string, s: CheatSheet) => [

@@ -16,7 +16,7 @@ import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { layoutMap, type ConceptMap } from '@shared/conceptMap';
 import { lectureRepo, studyText, type Lecture } from './repo';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 
 const PAD = 120;
 const MIN_SCALE = 0.35, MAX_SCALE = 2.5;

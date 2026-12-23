@@ -9,7 +9,7 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { ListSection } from '@/ui/List';
 import { DrawCheck } from '@/ui/Feedback';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { folderRepo, type Folder } from '@/features/lectures/folders';
 import { buildGame } from './game';

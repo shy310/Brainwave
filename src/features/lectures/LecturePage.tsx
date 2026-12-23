@@ -37,7 +37,7 @@ import { ShareToGroupPanel } from './ShareToGroupPanel';
 import { rate, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
 import { lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';

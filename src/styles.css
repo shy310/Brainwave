@@ -4,10 +4,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Text: Rubik covers Latin, Hebrew and Cyrillic; Arabic letters come from IBM Plex Sans Arabic.
+  /* Served by the app itself (@fontsource, SIL Open Font License): no request to Google, works offline.
+     Text: Rubik covers Latin, Hebrew, Arabic and Cyrillic; the browser downloads only the scripts on the page.
      Display: Varela Round (Latin, Hebrew) — round and playful; Arabic and Russian fall back to Rubik. */
-  --font-sans: "Rubik", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Varela Round", "Rubik", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Rubik Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Varela Round", "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Brand blue, taken from the logo and Wave the drop (2026-12): #007efd is the drop's
      bright blue, #003ef0 its shaded underside, #003176 the wordmark navy. Every value is

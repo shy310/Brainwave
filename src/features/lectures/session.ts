@@ -138,9 +138,11 @@ export class LectureSession {
     const index = this.draft.nextIndex;
     const duration = samples.length / SAMPLE_RATE;
     const meta = { draftId: this.draft.id, index, start, duration };
-    if (!isSilent(samples)) await this.store.putPiece(meta, toPcm16(samples));
-    await this.patchDraft({ nextIndex: index + 1, duration: Math.max(this.draft.duration, start + duration) });
-    if (!isSilent(samples)) this.queue.add(meta);
+    const silent = isSilent(samples);
+    // The stored draft is updated together with the piece; this is the copy in memory.
+    await this.store.putPiece(meta, silent ? null : toPcm16(samples));
+    this.draft = { ...this.draft, nextIndex: index + 1, duration: Math.max(this.draft.duration, start + duration) };
+    if (!silent) this.queue.add(meta);
   }
 
   /** The audio recorded since the last piece, saved every few seconds. */

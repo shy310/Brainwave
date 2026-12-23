@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { buildGame, shuffle, type GameQuestion } from './game';
 

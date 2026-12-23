@@ -23,28 +23,28 @@ colors:
   night-surface: "#1d3570"
 typography:
   display:
-    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
   title:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.3
@@ -168,8 +168,8 @@ Every field passes 4.5:1 with white (sunshine fields carry navy, 9.8:1). Lecture
 
 ## Typography
 
-**Display Font:** Varela Round (with Rubik, IBM Plex Sans Arabic)
-**Body Font:** Rubik (with IBM Plex Sans Arabic for Arabic)
+**Display Font:** Varela Round (with Rubik for Arabic and Russian)
+**Body Font:** Rubik (all four languages). Both are served by the app (`@fontsource`, SIL OFL 1.1), never from Google
 
 **Character:** Varela Round's soft, round letters make headings playful and friendly (one weight: titles never fake bold). Rubik keeps body text friendly and highly legible in Latin, Hebrew and Cyrillic.
 

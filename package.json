@@ -23,13 +23,15 @@
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource/varela-round": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.118.0",
     "express": "^4.22.3",
     "jose": "^6.2.15",
     "katex": "^0.19.1",
     "mathjs": "^15.2.0",
-    "pdfjs-dist": "^5.7.284",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5",
@@ -54,9 +56,12 @@
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vite": "^7.3.7",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }

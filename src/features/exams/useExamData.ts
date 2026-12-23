@@ -3,7 +3,7 @@ import { useI18n } from '@/i18n';
 import { localDay } from '@shared/activity';
 import { daysUntil, readiness, type Exam } from '@shared/exam';
 import type { CardState } from '@shared/srs';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { reviewCards, reviewRepo } from '@/features/lectures/reviews';
 import { examLectures } from './examRepo';

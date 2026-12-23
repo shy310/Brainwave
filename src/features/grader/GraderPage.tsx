@@ -14,7 +14,7 @@ import { Rich } from '@/ui/Rich';
 import { MAX_GRADED_ANSWER, type GradeAnswer } from '@shared/grading';
 import { MAX_SLIDES_CHARS } from '@shared/lectures';
 import { lectureRepo, transcriptOf, type LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { addAttempt, graderRepo, loadTasks, taskId, type Task } from './history';
 import { dateLocale } from '@shared/locales';
 

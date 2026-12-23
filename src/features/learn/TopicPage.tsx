@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { linkButton } from '@/ui/linkButton';
 import { Rich, RichInline } from '@/ui/Rich';
 import { Mascot } from '@/ui/Mascot';
 import { WaveLoader } from '@/ui/Wave';
@@ -23,8 +24,6 @@ import { useProgress } from './ProgressProvider';
 import { topicStatus } from './progress';
 import { StatusText } from './StatusBadge';
 import { useAiTask } from './useAiTask';
-
-export const linkButton = 'relative inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors';
 
 export default function TopicPage() {
   const { topicId = '' } = useParams();

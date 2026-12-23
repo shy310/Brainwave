@@ -8,8 +8,9 @@ type PdfDoc = import('pdfjs-dist').PDFDocumentProxy;
 
 /** Load a PDF. pdf.js is only downloaded when someone opens a PDF. */
 export const loadPdf = async (file: Blob): Promise<PdfDoc> => {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+  // The "legacy" build also runs on older phones and browsers (it brings its own polyfills).
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const worker = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
 };

@@ -128,11 +128,32 @@ export const audioStore = {
     return all.filter((d) => d.owner === owner).sort((a, b) => b.createdAt - a.createdAt);
   },
 
-  /** Save a piece's audio. It stays until `commitPiece` saves its text. */
-  async putPiece(meta: PieceMeta, pcm: Int16Array) {
-    const t = await tx([PIECES, AUDIO], 'readwrite');
-    t.objectStore(PIECES).put(meta);
-    t.objectStore(AUDIO).put({ draftId: meta.draftId, index: meta.index, pcm });
+  /**
+   * Save a piece's audio (null: a silent piece, nothing to keep). It stays until `commitPiece` saves its text.
+   * The checkpoint holds the same audio up to now, and the draft counts the pieces: both change in the same
+   * transaction, so closing the app at any moment can't leave a minute twice or overwrite one.
+   */
+  async putPiece(meta: PieceMeta, pcm: Int16Array | null) {
+    const t = await tx([PIECES, AUDIO, CHECKPOINTS, DRAFTS], 'readwrite');
+    if (pcm) {
+      t.objectStore(PIECES).put(meta);
+      t.objectStore(AUDIO).put({ draftId: meta.draftId, index: meta.index, pcm });
+    }
+    const end = meta.start + meta.duration;
+    const cpReq = t.objectStore(CHECKPOINTS).get(meta.draftId);
+    cpReq.onsuccess = () => {
+      const cp = cpReq.result as { start: number } | undefined;
+      if (cp && cp.start < end) t.objectStore(CHECKPOINTS).delete(meta.draftId);
+    };
+    const draftReq = t.objectStore(DRAFTS).get(meta.draftId);
+    draftReq.onsuccess = () => {
+      const draft = draftReq.result as Draft | undefined;
+      if (draft) {
+        t.objectStore(DRAFTS).put({
+          ...draft, nextIndex: Math.max(draft.nextIndex, meta.index + 1), duration: Math.max(draft.duration, end), updatedAt: Date.now(),
+        });
+      }
+    };
     await done(t);
   },
 
@@ -187,18 +208,24 @@ export const audioStore = {
 
   /**
    * Turn a leftover checkpoint into a regular piece (after a crash). Done in
-   * one transaction so the audio is never in neither place.
+   * one transaction so the audio is never in neither place. A checkpoint whose
+   * audio is already in a piece (drafts from older versions) is dropped.
    */
   async promoteCheckpoint(draftId: string, index: number): Promise<PieceMeta | null> {
-    const t = await tx([CHECKPOINTS, PIECES, AUDIO, DRAFTS], 'readwrite');
+    const t = await tx([CHECKPOINTS, PIECES, AUDIO, SEGMENTS, DRAFTS], 'readwrite');
     let meta: PieceMeta | null = null;
+    const starts: number[] = [];
+    for (const name of [PIECES, SEGMENTS]) {
+      const all = t.objectStore(name).getAll(range(draftId));
+      all.onsuccess = () => { for (const row of all.result as { start: number }[]) starts.push(row.start); };
+    }
     const cpReq = t.objectStore(CHECKPOINTS).get(draftId);
     cpReq.onsuccess = () => {
       const cp = cpReq.result as { start: number; pcm: Int16Array } | undefined;
       const draftReq = t.objectStore(DRAFTS).get(draftId);
       draftReq.onsuccess = () => {
         const draft = draftReq.result as Draft | undefined;
-        if (cp && cp.pcm.length && draft) {
+        if (cp && cp.pcm.length && draft && !starts.some((start) => start >= cp.start)) {
           meta = { draftId, index, start: cp.start, duration: cp.pcm.length / 16_000 };
           t.objectStore(PIECES).put(meta);
           t.objectStore(AUDIO).put({ draftId, index, pcm: cp.pcm });

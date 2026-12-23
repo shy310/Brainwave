@@ -39,10 +39,10 @@ One place that goes from "I sat in this lecture" to "I'm ready for the exam": re
 
 ## Brand Commitments
 
-- Name: BrainWave. Logo: a blue rounded-square app icon with a waveform and a small accent dot (`src/ui/Logo.tsx`, `public/favicon.svg`).
+- Name: BrainWave. Logo: Wave's face as the app icon plus the wordmark (`src/ui/Logo.tsx`, `public/brand/`).
 - Blue is the primary brand colour.
 - Creative direction "Playful Intelligence" (pinned by the owner): playful but not childish, colourful but not chaotic, animated but not distracting, professional but not boring. Suitable for every age at once.
-- A blue brain mascot with expressive, wavy arms is to be created, consistent with the logo; it appears at chosen moments only.
+- The mascot is Wave, a blue drop with a curled tail and a yellow sparkle (`public/brand/mascot/`, `src/ui/LiveWave.tsx`); it appears at chosen moments only.
 
 ## Evidence on Hand
 

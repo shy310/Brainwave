@@ -51,7 +51,7 @@ export const SlidesPicker = ({ value, onChange }: { value: Slides | null; onChan
       console.error(err);
       setError(err instanceof ApiError || err instanceof TypeError ? toMessage(err) : t.lectures.slidesFailed);
     } finally {
-      void pdf?.destroy();
+      void pdf?.loadingTask.destroy();
       setReading(null);
     }
   };

@@ -11,7 +11,7 @@ import { FlipCard } from '@/ui/FlipCard';
 import { Mascot } from '@/ui/Mascot';
 import { Rich } from '@/ui/Rich';
 import { buildQueue, preview, type CardState, type Rating } from '@shared/srs';
-import { lectureTitle } from './LecturesPage';
+import { lectureTitle } from './title';
 import { lectureRepo } from './repo';
 import { rate, reviewCards, reviewRepo, type ReviewCard } from './reviews';
 import { dateLocale } from '@shared/locales';

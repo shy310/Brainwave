@@ -10,8 +10,8 @@ import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/a
 import { nextExam, type Exam } from '@shared/exam';
 import { findTopic } from '@shared/curriculum';
 import type { LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
-import { useWeakSpots } from '@/features/weak/WeakSpotsPage';
+import { lectureTitle } from '@/features/lectures/title';
+import { useWeakSpots } from '@/features/weak/useWeakSpots';
 import { examRepo } from '@/features/exams/examRepo';
 import { useExamStatus } from '@/features/exams/useExamData';
 import { useProgress } from '@/features/learn/ProgressProvider';

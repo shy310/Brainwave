@@ -15,7 +15,7 @@ import { UpNextBanner } from '@/features/schedule/UpNext';
 import { activityRepo } from '@/features/stats/activity';
 import { lectureRepo, type LectureSummary } from '@/features/lectures/repo';
 import { useDueCount } from '@/features/lectures/reviews';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { LectureThumb } from '@/features/lectures/LectureThumb';
 import { dateLocale } from '@shared/locales';
 import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';

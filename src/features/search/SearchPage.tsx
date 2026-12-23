@@ -51,8 +51,15 @@ export default function SearchPage() {
 
   useEffect(() => { lectureRepo.searchable().then(setLectures).catch(() => setLectures([])); }, []);
   // Keep the query in the address, so Back returns to the same results.
+  // This page stays on screen while the next one downloads. By then the address belongs to that page:
+  // writing the query into it would throw away the moment (?t=95) the student just opened.
+  const home = useRef(window.location.pathname);
   useEffect(() => {
-    const id = setTimeout(() => setParams(deferred.trim() ? { q: deferred.trim() } : {}, { replace: true }), 300);
+    const id = setTimeout(() => {
+      const q = deferred.trim();
+      if (window.location.pathname !== home.current || (new URLSearchParams(window.location.search).get('q') ?? '') === q) return;
+      setParams(q ? { q } : {}, { replace: true });
+    }, 300);
     return () => clearTimeout(id);
   }, [deferred, setParams]);
 
