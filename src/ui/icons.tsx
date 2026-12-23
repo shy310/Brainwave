@@ -127,6 +127,7 @@ export { Scroll as ScrollText } from '@phosphor-icons/react/dist/csr/Scroll';
 export { MagnifyingGlass as Search } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 export { PaperPlaneTilt as Send } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
 export { GearSix as Settings } from '@phosphor-icons/react/dist/csr/GearSix';
+export { CloudSlash as CloudOff } from '@phosphor-icons/react/dist/csr/CloudSlash';
 export { ArrowUUpLeft as Undo2 } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
 export { Waves } from '@phosphor-icons/react/dist/csr/Waves';
 export { ShareNetwork as Share2 } from '@phosphor-icons/react/dist/csr/ShareNetwork';

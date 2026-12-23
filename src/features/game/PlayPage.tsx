@@ -11,7 +11,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/features/learn/CoursePage';
-import { rate, reviewRepo } from '@/features/lectures/reviews';
+import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
 import { track } from '@/features/stats/activity';
 import { LIVES, answer, crash, newRun, score, type Ask, type Run } from './game';
 import { flap, recoverGlide, startGlide, stepGlide, PLANE_R, PLANE_X, W, H, type Glide } from './glide';
@@ -160,10 +160,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     if (!ask) return;
     const q = deck[ask.index];
     // A missed flashcard comes back soon in Review.
-    if (!right && q?.card) {
-      reviews.current ??= reviewRepo.list();
-      void reviews.current.then((st) => rate(st, q.card!, 'again'));
-    }
+    if (!right && q?.card) void rateFrom(reviews, q.card, 'again');
     const r = answer(runRef.current, ask.kind, right, ask.index);
     setRunBoth(r);
     setAsk(null);

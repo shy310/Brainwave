@@ -18,7 +18,7 @@ import { QuizRunner } from '@/features/learn/QuizRunner';
 import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, type Flashcards } from '@shared/lectures';
 import type { Quiz } from '@shared/learn';
 import { FlashcardDeck } from './Flashcards';
-import { rate, reviewRepo } from './reviews';
+import { rateFrom } from './reviews';
 import { cardKey, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './title';
@@ -83,8 +83,7 @@ export default function StudyFolderPage() {
   const onCardAnswer = (i: number, knew: boolean) => {
     const card = deck.deck.cards[i], lectureId = deck.owners[i];
     if (!card) return;
-    reviewStates.current ??= reviewRepo.list();
-    void reviewStates.current.then((st) => rate(st, { key: cardKey(lectureId, card.front), lectureId }, knew ? 'good' : 'again'));
+    void rateFrom(reviewStates, { key: cardKey(lectureId, card.front), lectureId }, knew ? 'good' : 'again');
   };
 
   const missing = (lectures ?? []).filter((l) => (tab === 'cards' ? !l.flashcards?.cards.length : !l.quiz?.questions.length));

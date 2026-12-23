@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
@@ -21,6 +21,7 @@ import { useTabBarHidden } from './chrome';
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 import { WaveBuddy } from './WaveBuddy';
 import { JobsChip } from './JobsTray';
+import { OfflineBar } from './OfflineBar';
 
 /**
  * The app's frame, the same on every screen: a slim top bar (logo, streak,
@@ -37,6 +38,10 @@ export const AppShell = () => {
   const focusing = useFocus()?.phase === 'focus';
   const noTabs = useTabBarHidden();
   useEnsurePush();
+  useEffect(() => {
+    const later = setTimeout(() => { void import('@/features/lectures/keepRecent').then((m) => m.keepRecent()).catch(() => {}); }, 6_000);
+    return () => clearTimeout(later);
+  }, []);
   const { pathname } = useLocation();
   const tab = activeItem(NAV, pathname);
   const tabIndex = tab ? NAV.indexOf(tab) : -1;
@@ -75,6 +80,7 @@ export const AppShell = () => {
         <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
           <ClassReminders />
           <RecoveryBanner />
+          <OfflineBar />
           {/* Each page settles in when you move between them: it fades in and its sections and items
               rise in one after another (styles.css, "Screens open in motion"). */}
           <div key={pathname} className="page-in">

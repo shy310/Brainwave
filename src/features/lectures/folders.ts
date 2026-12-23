@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { withCopy } from '@/lib/copies';
 
 export interface Folder { id: string; name: string; position: number; created_at: string }
 
@@ -14,12 +15,15 @@ const byPosition = (a: Folder, b: Folder) => a.position - b.position || a.create
 export const folderRepo = {
   async list(): Promise<Folder[]> {
     if (!supabase) return readDemo().sort(byPosition);
-    const { data, error } = await supabase.from('lecture_folders').select('id, name, position, created_at').order('position');
-    if (error) {
-      if (error.code === '42P01' || error.code === 'PGRST205') return []; // folders migration not run yet
-      throw error;
-    }
-    return (data as Folder[]).sort(byPosition);
+    const db = supabase;
+    return withCopy('folders', async () => {
+      const { data, error } = await db.from('lecture_folders').select('id, name, position, created_at').order('position');
+      if (error) {
+        if (error.code === '42P01' || error.code === 'PGRST205') return []; // folders migration not run yet
+        throw error;
+      }
+      return (data as Folder[]).sort(byPosition);
+    });
   },
 
   async create(name: string, position: number): Promise<Folder> {

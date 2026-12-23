@@ -1,6 +1,9 @@
 import { supabase } from '@/lib/supabase';
 import { audioStore } from './audioStore';
 import { storage } from '@/lib/storage';
+import { withCopy } from '@/lib/copies';
+import { isConnectionError } from '@/lib/connection';
+import { lectureSaved, saveLectureLater, waiting } from '@/lib/outbox';
 import { track } from '@/features/stats/activity';
 import type { SavedNotes } from './notesVersions';
 import type { SearchableLecture } from '@shared/search';
@@ -79,18 +82,27 @@ const LIST_COLUMNS = 'id, title, source, status, duration_sec, created_at';
 /** True when a query failed because a column (from a migration not run yet) doesn't exist. */
 const missingColumn = (error: { code?: string } | null) => error?.code === '42703' || error?.code === 'PGRST204';
 
-/** Lectures live in Supabase; in demo mode they live in this browser. */
+/** Changes made without internet that the server doesn't have yet are shown as done. */
+const withWaiting = <T extends { id: string }>(l: T): T => ({ ...l, ...(waiting().lectures[l.id] as Partial<T> | undefined) });
+
+/**
+ * Lectures live in Supabase; in demo mode they live in this browser. What a student with an account
+ * opened stays readable without internet (src/lib/copies.ts).
+ */
 export const lectureRepo = {
   async list(): Promise<LectureSummary[]> {
     if (!supabase) return readDemo().sort((a, b) => b.created_at.localeCompare(a.created_at));
-    // Newest columns first; fall back when a migration hasn't been run yet.
-    for (const cols of [`${LIST_COLUMNS}, folder_id, favorite`, `${LIST_COLUMNS}, folder_id`, LIST_COLUMNS]) {
-      const { data, error } = await supabase.from('lectures').select(cols).order('created_at', { ascending: false });
-      if (missingColumn(error)) continue;
-      if (error) throw error;
-      return data as unknown as LectureSummary[];
-    }
-    return [];
+    const db = supabase;
+    return (await withCopy('lectures', async () => {
+      // Newest columns first; fall back when a migration hasn't been run yet.
+      for (const cols of [`${LIST_COLUMNS}, folder_id, favorite`, `${LIST_COLUMNS}, folder_id`, LIST_COLUMNS]) {
+        const { data, error } = await db.from('lectures').select(cols).order('created_at', { ascending: false });
+        if (missingColumn(error)) continue;
+        if (error) throw error;
+        return data as unknown as LectureSummary[];
+      }
+      return [];
+    })).map(withWaiting);
   },
 
   /** Every lecture's transcript and notes, for searching across all of them. */
@@ -108,19 +120,26 @@ export const lectureRepo = {
         .filter((l) => folder === 'all' || (folder === 'none' ? !l.folder_id : l.folder_id === folder))
         .filter((l) => l.status === 'ready');
     }
-    let q = supabase.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
-    if (folder === 'none') q = q.is('folder_id', null);
-    else if (folder !== 'all') q = q.eq('folder_id', folder);
-    const { data, error } = await q.order('created_at');
-    if (error) throw error;
-    return data as StudyLecture[];
+    const db = supabase;
+    return (await withCopy(`study:${folder}`, async () => {
+      let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
+      if (folder === 'none') q = q.is('folder_id', null);
+      else if (folder !== 'all') q = q.eq('folder_id', folder);
+      const { data, error } = await q.order('created_at');
+      if (error) throw error;
+      return data as StudyLecture[];
+    })).map(withWaiting);
   },
 
   async get(id: string): Promise<Lecture | null> {
     if (!supabase) return readDemo().find((l) => l.id === id) ?? null;
-    const { data, error } = await supabase.from('lectures').select('*').eq('id', id).maybeSingle();
-    if (error) throw error;
-    return data as Lecture | null;
+    const db = supabase;
+    const lecture = await withCopy(`lecture:${id}`, async () => {
+      const { data, error } = await db.from('lectures').select('*').eq('id', id).maybeSingle();
+      if (error) throw error;
+      return data as Lecture | null;
+    });
+    return lecture && withWaiting(lecture);
   },
 
   async create(input: NewLecture): Promise<Lecture> {
@@ -147,14 +166,18 @@ export const lectureRepo = {
     return data as Lecture;
   },
 
+  /** Save a change. Without internet it's kept on this device and sent when the connection is back. */
   async update(id: string, patch: LecturePatch): Promise<void> {
     const updated_at = new Date().toISOString();
     if (!supabase) {
       writeDemo(readDemo().map((l) => (l.id === id ? { ...l, ...patch, updated_at } : l)));
       return;
     }
-    const { error } = await supabase.from('lectures').update({ ...patch, updated_at }).eq('id', id);
-    if (error) throw error;
+    // An earlier change still waiting goes along, so it can't arrive later and undo this one.
+    const { error } = await supabase.from('lectures').update({ ...waiting().lectures[id], ...patch, updated_at }).eq('id', id);
+    if (!error) { lectureSaved(id); return; }
+    if (!isConnectionError(error)) throw error;
+    saveLectureLater(id, { ...patch, updated_at });
   },
 
   /** Turn on a share link. Needs an account (demo lectures live only in this browser). */

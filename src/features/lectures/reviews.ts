@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { withCopy } from '@/lib/copies';
+import { isConnectionError } from '@/lib/connection';
+import { saveRow, waiting } from '@/lib/outbox';
 import { cardKey, dueCount, review, type CardState, type Rating } from '@shared/srs';
 import type { StudyLecture } from './repo';
 import { track } from '@/features/stats/activity';
@@ -24,18 +27,27 @@ const toRow = (s: CardState) => ({
 export const reviewRepo = {
   async list(): Promise<Map<string, CardState>> {
     if (!supabase) return new Map(Object.entries(readDemo()));
-    const { data, error } = await supabase.from('card_reviews').select('card_key, lecture_id, box, due_at, reviews, lapses, last_at, first_at');
-    if (error) {
-      console.warn('Card reviews unavailable (migration 0010 not run?)', error.message);
-      return new Map();
+    const db = supabase;
+    const rows = await withCopy('reviews', async () => {
+      const { data, error } = await db.from('card_reviews').select('card_key, lecture_id, box, due_at, reviews, lapses, last_at, first_at');
+      // No connection isn't "nothing reviewed yet": treating every card as new would overwrite real progress.
+      if (error && isConnectionError(error)) throw error;
+      if (error) console.warn('Card reviews unavailable (migration 0010 not run?)', error.message);
+      return (data ?? []) as Row[];
+    });
+    const all = new Map(rows.map((r) => [r.card_key, fromRow(r)]));
+    // Answers the server doesn't have yet.
+    for (const { table, row } of Object.values(waiting().rows)) {
+      if (table !== 'card_reviews') continue;
+      const mine = fromRow(row as unknown as Row);
+      if (mine.last >= (all.get(mine.key)?.last ?? 0)) all.set(mine.key, mine);
     }
-    return new Map((data as Row[]).map((r) => [r.card_key, fromRow(r)]));
+    return all;
   },
 
   async save(s: CardState) {
     if (!supabase) { storage.set(DEMO_KEY, JSON.stringify({ ...readDemo(), [s.key]: s })); return; }
-    const { error } = await supabase.from('card_reviews').upsert(toRow(s));
-    if (error) console.warn('Could not save the card review', error.message);
+    saveRow('card_reviews', toRow(s));
   },
 };
 
@@ -64,6 +76,16 @@ export const rate = async (states: Map<string, CardState>, card: { key: string; 
   track({ cards: 1 });
   await reviewRepo.save(next);
   return next;
+};
+
+/** Record a rating from a game or a lecture, loading the review history once per page (kept in `states`). */
+export const rateFrom = (states: { current: Promise<Map<string, CardState>> | null }, card: { key: string; lectureId: string }, rating: Rating) => {
+  states.current ??= reviewRepo.list();
+  return states.current.then((st) => rate(st, card, rating).then(() => st), (err: unknown) => {
+    states.current = null; // try again with the next card
+    console.warn('Review history not available, so this answer was not counted', err);
+    return null;
+  });
 };
 
 /** How many flashcards are due for review now, across all lectures (0 while loading or on error). */

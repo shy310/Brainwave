@@ -56,8 +56,46 @@ const earlyLanguage = (): Plugin => ({
   },
 });
 
+/**
+ * app-files.json, for the service worker (public/sw.js): which files this version has, which ones the
+ * page itself names, and which make the main pages work without internet (they're downloaded quietly
+ * after the first visit). Formulas, graphs and other heavy tools are stored when they're first used.
+ */
+const OFFLINE_PAGES = ['home/HomePage', 'lectures/LecturesPage', 'lectures/LecturePage', 'lectures/ReviewPage', 'game/GamesPage', 'game/NumbersPage', 'game/DivePage'];
+const appFiles = (): Plugin => ({
+  name: 'brainwave-app-files',
+  generateBundle: {
+    order: 'post',
+    handler(_options, bundle) {
+      const chunks = Object.values(bundle).filter((f) => f.type === 'chunk');
+      const entry = chunks.find((c) => c.isEntry);
+      if (!entry) return;
+      const offline = new Set<string>();
+      const add = (file: string) => {
+        if (offline.has(file)) return;
+        offline.add(file);
+        const chunk = bundle[file];
+        if (chunk?.type !== 'chunk') return;
+        chunk.viteMetadata?.importedCss.forEach((css) => offline.add(css));
+        chunk.imports.forEach(add);
+      };
+      add(entry.fileName);
+      const page = [entry.fileName];
+      for (const name of OFFLINE_PAGES) {
+        const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(`/src/features/${name}.tsx`));
+        if (!chunk) throw new Error(`Page not found for offline use: ${name}`);
+        add(chunk.fileName);
+      }
+      const url = (f: string) => `/${f}`;
+      this.emitFile({ type: 'asset', fileName: 'app-files.json', source: JSON.stringify({
+        page: page.map(url), offline: [...offline].map(url), all: Object.keys(bundle).filter((f) => f.startsWith('assets/')).map(url),
+      }) });
+    },
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phosphorWeights(), earlyLanguage()],
+  plugins: [react(), tailwindcss(), phosphorWeights(), earlyLanguage(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

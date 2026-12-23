@@ -94,8 +94,8 @@ export default function LearnPage() {
                 <SubjectArt subject={course.subject} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
                 <div className="relative flex flex-col gap-2">
                   <div className="flex items-end justify-between gap-3">
-                    <h3 className="font-display text-3xl font-extrabold leading-none">{t.subjects[course.subject]}</h3>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-950 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true">
+                    <h3 className="font-display text-xl font-extrabold leading-none min-[360px]:text-3xl">{t.subjects[course.subject]}</h3>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-950 transition-transform duration-200 max-[359px]:hidden group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true">
                       <ArrowRight className="size-5 rtl:rotate-180" weight="bold" />
                     </span>
                   </div>

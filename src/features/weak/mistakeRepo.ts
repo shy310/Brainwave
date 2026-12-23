@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { withCopy } from '@/lib/copies';
+import { isConnectionError } from '@/lib/connection';
+import { saveRow, waiting } from '@/lib/outbox';
 import { mistakeKey, recordAnswer, type Mistake } from '@shared/mistakes';
 import type { Question } from '@shared/learn';
 
@@ -14,19 +17,25 @@ const toRow = (m: Mistake) => ({ key: m.key, lecture_id: m.lectureId, question: 
 export const mistakeRepo = {
   async list(): Promise<Mistake[]> {
     if (!supabase) return Object.values(readDemo());
-    const { data, error } = await supabase.from('mistakes').select('key, lecture_id, question, wrong, streak, last_wrong, resolved');
-    if (error) { console.warn('Weak spots unavailable (migration 0022 not run?)', error.message); return []; }
-    return (data as Row[]).map(fromRow);
+    const db = supabase;
+    const rows = await withCopy('mistakes', async () => {
+      const { data, error } = await db.from('mistakes').select('key, lecture_id, question, wrong, streak, last_wrong, resolved');
+      if (error && isConnectionError(error)) throw error;
+      if (error) console.warn('Weak spots unavailable (migration 0022 not run?)', error.message);
+      return (data ?? []) as Row[];
+    });
+    const all = new Map(rows.map((r) => [r.key, r]));
+    for (const { table, row } of Object.values(waiting().rows)) if (table === 'mistakes') all.set(String(row.key), row as unknown as Row);
+    return [...all.values()].map(fromRow);
   },
   async save(m: Mistake): Promise<void> {
     if (!supabase) { storage.set(DEMO_KEY, JSON.stringify({ ...readDemo(), [m.key]: m })); return; }
-    const { error } = await supabase.from('mistakes').upsert(toRow(m));
-    if (error) console.warn('Could not save the weak spot', error.message);
+    saveRow('mistakes', toRow(m));
   },
 };
 
 let cache: Promise<Map<string, Mistake>> | null = null;
-const all = () => (cache ??= mistakeRepo.list().then((l) => new Map(l.map((m) => [m.key, m]))).catch(() => new Map()));
+const all = () => (cache ??= mistakeRepo.list().then((l) => new Map(l.map((m) => [m.key, m]))).catch(() => { cache = null; return new Map<string, Mistake>(); }));
 /** Forget the cached list (after signing out, in tests). */
 export const resetMistakes = () => { cache = null; };
 

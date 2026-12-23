@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 6: bad internet
+
+- **Fixed a serious bug:** if the connection dropped while the app was starting, a student with an account was sent to the first-time questions. Finishing them would have overwritten their name, grade and settings.
+- **Fixed three silent losses:** cards reviewed, quiz mistakes and changes to notes made on a bad connection used to disappear without a word. Now they wait on the device and are sent when the internet is back. A newer answer from another device is never overwritten.
+- **The app opens without internet.** Your ten newest lectures, and the last forty you opened, can be read, reviewed and played offline. Try it: open the app, wait ten seconds, turn on flight mode, reload.
+- Returning students get in at once, even when the server is slow to answer.
+- Signing out deletes the lecture copies from the device.
+- On very small phones, titles no longer break in the middle of a word (mostly Russian and Arabic).
+
 ## Cycle 5: games for thinking
 
 - **Dive** (Games → Dive). Read the question, answer in your head, and say how sure you are before the answers appear. Being honest pays best, and a test proves it. No clock and no lives. On the way down you meet real things at their real depth.

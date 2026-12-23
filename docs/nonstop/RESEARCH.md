@@ -82,3 +82,17 @@ Only search results and abstracts were read for some of these, not the full pape
 
 The search found no Reddit threads or reviews written by students themselves about these games.
 
+## Cycle 6: bad internet
+
+Read as search results, not full pages.
+
+| Source | What we took from it |
+|---|---|
+| [Pew: teens and homework, 2018](https://www.pewresearch.org/fact-tank/2018/10/26/nearly-one-in-five-teens-cant-always-finish-their-homework-because-of-the-digital-divide/) and [Education Week on Pew 2022](https://www.edweek.org/technology/the-homework-gap-persists-tech-equity-is-one-big-reason-why/2022/06) | 17% of US teens sometimes couldn't finish homework because of their computer or internet; 22% sometimes do it on a phone. Offline isn't a rare case. |
+| [Skritter forum: offline reviews lost](https://forum.skritter.com/t/syncing-after-offline-study-doesnt-work/3048) | A student cleared 160 reviews offline and lost them. Answers are written on the device first. |
+| [Anki forum: losing reviews when syncing](https://forums.ankiweb.net/t/losing-review-data-when-syncing-without-warning/43493) | Two devices, and the older one wins. Ours compares times; the newer answer stays. |
+| [Spotify community: offline doesn't open](https://community.spotify.com/t5/Ongoing-Issues/Users-on-Android-devices-can-t-play-content-in-Offline-mode/idi-p/7012899) | Black screen without internet although the music is on the phone. The app itself must open, not only its content. |
+| [web.dev: offline UX](https://web.dev/articles/offline-ux-design-guidelines) | Say what still works in plain words, don't grey everything out, treat very slow as offline. |
+| [Chrome: app shell](https://developer.chrome.com/docs/workbox/app-shell-model) and [a stale index.html bug](https://www.github.com/facebook/create-react-app/issues/7700) | Ask the internet for the page first, and replace the stored app only when all its new files are there. |
+| [web.dev: storage](https://web.dev/articles/storage-for-the-web) | Safari may delete stored data after 7 days without a visit, unless the app is on the Home Screen. So offline is a convenience; the server stays the truth. |
+| [Ink & Switch: local-first](https://inkandswitch.com/local-first/) | "No spinners": a known student gets in at once and the check runs behind. |

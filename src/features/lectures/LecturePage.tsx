@@ -13,6 +13,8 @@ import { useAiError } from '@/lib/useAiError';
 import { dismissJob, useJobs } from '@/lib/jobs';
 import { lectureTranscript, startLectureJob } from './lectureJobs';
 import { Alert } from '@/ui/Alert';
+import { NoConnection } from '@/ui/NoConnection';
+import { isConnectionError } from '@/lib/connection';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
@@ -34,7 +36,7 @@ import { NotesView } from './NotesView';
 import { notifyIfAway } from '@/features/schedule/notify';
 import { AskPanel, type AskPanelHandle } from './AskPanel';
 import { ShareToGroupPanel } from './ShareToGroupPanel';
-import { rate, reviewRepo } from './reviews';
+import { rateFrom, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './title';
@@ -71,6 +73,9 @@ export default function LecturePage() {
   const [groupSharing, setGroupSharing] = useState(false);
   const [shareNote, setShareNote] = useState('');
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  /** No connection, and no copy of this lecture on this device. */
+  const [unreachable, setUnreachable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('notes');
   const audio = useRef<HTMLAudioElement>(null);
   // Opened from search at a moment (?t=seconds): show it in the transcript, and cue the recording there.
@@ -115,7 +120,7 @@ export default function LecturePage() {
   useEffect(() => {
     if (tab !== 'cards' || !hasCards) return;
     reviewStates.current ??= reviewRepo.list();
-    void reviewStates.current.then((st) => setCardStates(new Map(st))).catch(() => {});
+    void reviewStates.current.then((st) => setCardStates(new Map(st))).catch(() => { reviewStates.current = null; });
   }, [tab, hasCards]);
   const mastery = useMemo(() => lecture?.flashcards && cardStates
     ? masteryCounts(lecture.flashcards.cards.map((c) => cardStates.get(cardKey(id, c.front)))) : null, [lecture?.flashcards, cardStates, id]);
@@ -135,17 +140,15 @@ export default function LecturePage() {
   const onCardAnswer = (i: number, knew: boolean) => {
     const card = lecture?.flashcards?.cards[i];
     if (!card) return;
-    reviewStates.current ??= reviewRepo.list();
-    void reviewStates.current.then(async (st) => {
-      await rate(st, { key: cardKey(id, card.front), lectureId: id }, knew ? 'good' : 'again');
-      setCardStates(new Map(st));
-    });
+    void rateFrom(reviewStates, { key: cardKey(id, card.front), lectureId: id }, knew ? 'good' : 'again')
+      .then((st) => { if (st) setCardStates(new Map(st)); });
   };
 
   useEffect(() => {
-    lectureRepo.get(id).then(setLecture).catch(() => setLecture(null));
+    setUnreachable(false);
+    lectureRepo.get(id).then(setLecture).catch((err) => { if (isConnectionError(err)) setUnreachable(true); else setLecture(null); });
     folderRepo.list().then(setFolders).catch(() => setFolders([]));
-  }, [id]);
+  }, [id, attempt]);
 
   const patch = useCallback(async (p: LecturePatch) => {
     setLecture((l) => (l ? { ...l, ...p } : l));
@@ -270,6 +273,7 @@ export default function LecturePage() {
   const videoId = lecture?.source === 'youtube' && lecture.source_url ? youtubeId(lecture.source_url) : null;
   const openVideoAt = videoId ? (start: number) => { window.open(youtubeUrl(videoId, start), '_blank', 'noopener'); } : undefined;
 
+  if (unreachable) return <NoConnection hint={t.errors.lectureNotHere} onRetry={() => setAttempt((n) => n + 1)} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
   if (lecture === null) return <Alert tone="error">{t.lectures.notFound}</Alert>;
 

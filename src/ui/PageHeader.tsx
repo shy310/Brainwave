@@ -62,17 +62,17 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
     <div className="space-y-3">
       {back && <BackLink to={back.to} label={back.label} />}
       <header className={cn('relative min-h-32 overflow-hidden rounded-[var(--radius-field)] bg-surface p-5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:min-h-44 sm:p-7', className)}>
-        <span className={cn('masthead-tile pointer-events-none absolute -end-6 -top-6 flex size-32 items-center justify-center rounded-full sm:-end-4 sm:top-1/2 sm:size-48 sm:-translate-y-1/2', meta.soft, first && 'masthead-first')} aria-hidden="true">
-          <ToolArt tool={tool} size={64} className="-translate-x-2 translate-y-2 sm:size-24! sm:translate-0 rtl:translate-x-2" />
+        <span className={cn('masthead-tile pointer-events-none absolute -end-6 -top-6 flex size-28 min-[360px]:size-32 items-center justify-center rounded-full sm:-end-4 sm:top-1/2 sm:size-48 sm:-translate-y-1/2', meta.soft, first && 'masthead-first')} aria-hidden="true">
+          <ToolArt tool={tool} size={64} className="max-[359px]:size-12! -translate-x-2 translate-y-2 sm:size-24! sm:translate-0 rtl:translate-x-2" />
           <svg viewBox="0 0 20 20" className="masthead-spark absolute start-6 top-8 size-4 sm:start-4 sm:top-6 sm:size-6">
             <path d="M10 0 q1.6 8.4 10 10 q-8.4 1.6 -10 10 q-1.6 -8.4 -10 -10 q8.4 -1.6 10 -10 z" fill={meta.spark} />
           </svg>
         </span>
         <LiveWave expression={TOOL_FACE[tool]} follow interactive size={40}
-          className="mascot-live absolute end-[5.5rem] top-[4.25rem] sm:end-40 sm:top-auto sm:bottom-5 sm:size-14" />
-        <div className="relative min-w-0 space-y-3 pe-28 sm:pe-56">
+          className="mascot-live absolute end-3 top-[5.25rem] min-[360px]:end-[5.5rem] min-[360px]:top-[4.25rem] sm:end-40 sm:top-auto sm:bottom-5 sm:size-14" />
+        <div className="relative min-w-0 space-y-3 pe-[4.5rem] min-[360px]:pe-28 sm:pe-56">
           <div className="space-y-1.5">
-            <h1 className="text-[2rem] font-extrabold leading-[1.02] sm:text-5xl" dir="auto">{title}</h1>
+            <h1 className="text-[1.6rem] font-extrabold leading-[1.02] min-[360px]:text-[2rem] sm:text-5xl" dir="auto">{title}</h1>
             {subtitle && <p className="max-w-[60ch] text-base text-muted sm:text-lg">{subtitle}</p>}
           </div>
         </div>

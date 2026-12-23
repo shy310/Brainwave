@@ -11,7 +11,7 @@ import { linkButton } from '@/ui/linkButton';
 import { Loading } from '@/ui/Wave';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/ui/PageHeader';
-import { rate, reviewRepo } from '@/features/lectures/reviews';
+import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
 import { track } from '@/features/stats/activity';
 import { DiveScene } from './DiveScene';
 import { METRES, QUESTIONS, SIGHTS, SURE, dive, newDive, newSights, tally, type Dive, type SightId, type Sure } from './dive';
@@ -63,7 +63,7 @@ export default function DivePage() {
     setPicked(i); setD(after); setSights((s) => [...s, ...found]); setLatest(found); setChange(after.depth - d.depth);
     if (found.length) storage.set(SEEN, JSON.stringify([...new Set([...seenBefore(), ...found])]));
     // A missed flashcard comes back soon in Review.
-    if (!right && q.card) { reviews.current ??= reviewRepo.list(); void reviews.current.then((st) => rate(st, q.card!, 'again')); }
+    if (!right && q.card) void rateFrom(reviews, q.card, 'again');
   };
   const goOn = () => {
     setPicked(null); setSure(null);

@@ -3,6 +3,7 @@ import { AppShell } from './AppShell';
 import { RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
 import { ProgressProvider } from '@/features/learn/ProgressProvider';
 import { RouteError } from './RouteError';
+import { isOffline } from '@/lib/connection';
 import { isChunkError, reloadOnce } from './chunks';
 
 // Pages are code-split: each loads only when visited. If the code file is gone
@@ -12,7 +13,7 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => async ()
     return { Component: (await load()).default };
   } catch (err) {
     const to = router.state.navigation.location;
-    if (isChunkError(err) && reloadOnce(to ? `${to.pathname}${to.search}${to.hash}` : undefined)) return new Promise<never>(() => {}); // loading the new version
+    if (isChunkError(err) && !isOffline() && reloadOnce(to ? `${to.pathname}${to.search}${to.hash}` : undefined)) return new Promise<never>(() => {}); // loading the new version
     throw err;
   }
 };

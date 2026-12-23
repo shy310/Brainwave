@@ -46,5 +46,6 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 
 ## 5. Development Guidelines
 * Run `npm run check` (types, unit tests, build) before committing. `npm run build` alone does not check types.
+* `npm run test:account` tests real accounts on bad connections with a stand-in for Supabase. A failed request must never look like "no data" (see `src/lib/connection.ts`), and answers go through `src/lib/outbox.ts`.
 * The first download must stay small (`tests/e2e/first-load.spec.ts` fails above its limit). A page file (`*Page.tsx`) should export only the page: helpers other pages need go in their own file.
 * Keep commit messages descriptive and include co-author trailers if applicable.

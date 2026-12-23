@@ -26,9 +26,16 @@ export const needsHomeScreen = () => {
 /** Reminders on this device come by push, so the in-tab timers stay quiet (no doubles). */
 export const pushActive = () => storage.get(ACTIVE) === '1';
 
+/** The service worker shows reminders and lets the app open without internet (public/sw.js). */
 export const registerServiceWorker = () => {
-  if (!pushSupported()) return;
+  if (!import.meta.env.PROD || isNativeApp() || !('serviceWorker' in navigator)) return;
   void navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Service worker not registered', err));
+  // What this visit already downloaded (the student's language, fonts, pictures) is kept for offline use too.
+  void navigator.serviceWorker.ready.then((reg) => {
+    const files = performance.getEntriesByType('resource').map((r) => new URL(r.name))
+      .filter((u) => u.origin === location.origin && /^\/(assets|brand|icons)\//.test(u.pathname)).map((u) => u.pathname);
+    reg.active?.postMessage({ keep: [...new Set(files)] });
+  });
 };
 
 const timeZone = () => {

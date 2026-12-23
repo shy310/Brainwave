@@ -1,0 +1,83 @@
+/**
+ * BrainWave as a student with a real account sees it, without a real Supabase: the built app, and a
+ * small stand-in for the parts of Supabase it calls (sign-in tokens and tables, kept in memory).
+ * Each test uses its own student, so tests can run at the same time.
+ *
+ *   POST /__test/<user>  { tables?, down?, denied? }   set the student's rows, or make their requests fail
+ *   GET  /__test/<user>  what's saved for the student, and the requests that changed something
+ */
+import path from 'node:path';
+import express, { type Request, type Response } from 'express';
+
+type Row = Record<string, unknown>;
+interface Student { tables: Record<string, Row[]>; down: boolean; writes: { method: string; path: string; body: unknown }[] }
+const students = new Map<string, Student>();
+const student = (id: string) => {
+  let s = students.get(id);
+  if (!s) students.set(id, s = { tables: {}, down: false, writes: [] });
+  return s;
+};
+const KEY: Record<string, string> = { card_reviews: 'card_key', mistakes: 'key', profiles: 'id' };
+
+const app = express();
+app.use(express.json({ limit: '5mb' }));
+
+app.route('/__test/:user')
+  .post((req, res) => { Object.assign(student(req.params.user), req.body); res.json({}); })
+  .get((req, res) => { res.json(student(req.params.user)); });
+
+const who = (req: Request) => (req.headers.authorization ?? '').replace('Bearer ', '');
+/** No connection: the request ends without an answer. */
+const cut = (req: Request, res: Response) => { req.socket.destroy(); res.destroy(); };
+
+app.post('/auth/v1/token', (req, res) => {
+  const id = String((req.body as { refresh_token?: string }).refresh_token ?? '');
+  if (student(id).down) return cut(req, res);
+  res.json(session(id));
+});
+app.post('/auth/v1/logout', (_req, res) => { res.status(204).end(); });
+export const session = (id: string, expiresIn = 3600) => ({
+  access_token: id, refresh_token: id, token_type: 'bearer', expires_in: expiresIn,
+  expires_at: Math.floor(Date.now() / 1000) + expiresIn,
+  user: { id, email: 'student@example.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' },
+});
+
+app.all('/rest/v1/*', (req, res) => {
+  const s = student(who(req));
+  if (s.down) return cut(req, res);
+  const name = req.path.replace('/rest/v1/', '');
+  if (req.method !== 'GET') s.writes.push({ method: req.method, path: name, body: req.body });
+  if (name.startsWith('rpc/')) return res.json(null);
+  const rows = (s.tables[name] ??= []);
+  const wanted = (row: Row) => Object.entries(req.query).every(([k, v]) => {
+    const value = String(v);
+    if (value.startsWith('eq.')) return String(row[k]) === value.slice(3);
+    if (value.startsWith('in.(')) return value.slice(4, -1).split(',').map((x) => x.replace(/^"|"$/g, '')).includes(String(row[k]));
+    return true;
+  });
+  let found = rows.filter(wanted);
+  if (req.method === 'POST') {
+    found = [req.body as Row | Row[]].flat().map((row) => {
+      const key = KEY[name] ?? 'id';
+      const old = rows.find((r) => r[key] === row[key]);
+      if (old) return Object.assign(old, row);
+      const made = { ...row };
+      rows.push(made);
+      return made;
+    });
+  }
+  if (req.method === 'PATCH') found.forEach((r) => Object.assign(r, req.body));
+  if (req.method === 'DELETE') s.tables[name] = rows.filter((r) => !found.includes(r));
+  if (String(req.headers.accept).includes('pgrst.object')) {
+    if (found.length !== 1) return res.status(406).json({ code: 'PGRST116', message: 'no rows', details: null, hint: null });
+    return res.json(found[0]);
+  }
+  res.json(found);
+});
+app.all('/api/*', (_req, res) => { res.status(503).json({ error: 'unavailable' }); });
+
+const dist = path.resolve('dist-account');
+app.use(express.static(dist));
+app.use((_req, res) => { res.sendFile(path.join(dist, 'index.html')); });
+const port = Number(process.env.PORT);
+app.listen(port, () => console.log(`Account test server on http://localhost:${port}`));

@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 5 (fun): Dive and Make the number are in. Next: cycle 6, a student's walk through the whole app on slow internet and a small phone.
+Cycle 6 (bad internet) is built. Next: cycle 7, look and feel (small phones first), then back to videos and podcasts.
 
 ## Done
 
@@ -60,6 +60,13 @@ Cycle 5 (fun): Dive and Make the number are in. Next: cycle 6, a student's walk 
 - Dive helps the student who thinks they know it: it shows the gap between feeling sure and being right. Make the number helps the new student who has no lectures yet. Both beat polishing the old games, which only test reflexes between questions.
 - Rules: `src/features/game/dive.ts`, `shared/numbers.ts` (tests in `tests/unit/puzzles.test.ts`). Pages: `DivePage.tsx`, `NumbersPage.tsx`.
 
+- Full suite on the games: 424 passed, 5 skipped, 1 failed (Hebrew "AI limit reached" recording test, while other work kept the machine busy; see below for the rerun).
+
+### Cycle 6: bad internet
+- Helps the student on a bus, or with bad home internet. Better than a new feature, because answers were being lost.
+- `npm run test:account` runs the app with a stand-in for Supabase (`tests/account/server.ts`). Demo tests can't see account bugs.
+- `src/lib/account.ts` (who uses this device), `copies.ts` (what can be read offline), `outbox.ts` (what waits to be sent), `public/sw.js` + `app-files.json` from `vite.config.ts` (the app itself).
+
 ## Next
 
 - Cycle 4: tutor. Then fun, look and feel, launch, and back to videos and podcasts.
@@ -73,6 +80,8 @@ Cycle 5 (fun): Dive and Make the number are in. Next: cycle 6, a student's walk 
 - Lesson pictures are drawn by code from a small set of shapes, not by AI images: exact, free, sharp, and they can move in time with the voice.
 - The maths in a lesson is checked by code. A false line is left out, and a question whose answer doesn't fit its own calculation is dropped.
 - Dive scores don't go on group boards: the database only accepts the two old games, and it keeps the game free of pressure.
+- A lecture changed offline and on another device: the later save wins for each field (as before with two open tabs).
+- After the first visit about 530 kB is downloaded quietly for offline use; only the basics when the phone saves data.
 - The habits in "Watch out for" stay in the browser (`bw.slips`). Missed exercises use the existing weak spots table, so no database change was needed.
 - The step checker calls a line wrong only when a number proves it. Everything else is "can't check".
 - Podcast sources of the facts in the example episodes: Roediger & Karpicke 2006 (memory), the IAU definition of 2006 (Pluto), Ibn al-Haytham's Book of Optics (light).

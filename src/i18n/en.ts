@@ -756,6 +756,10 @@ export const en = {
   },
   notFound: { title: 'Page not found', body: "We couldn't find that page.", home: 'Go home' },
   errors: {
+    noConnection: 'We can’t reach BrainWave right now.', noConnectionHint: 'Your work is safe. Check your internet connection and try again.',
+    lectureNotHere: 'This lecture isn’t saved on this device yet. Open it once with internet, and it will work offline too.',
+    offlineBar: 'You’re offline. Your recent lectures still work, and your answers are saved when you’re back online.',
+    pageNotHere: 'This page needs internet the first time you open it.',
     updated: 'BrainWave was just updated.', updatedHint: 'Reload to get the new version.', notFound: 'We couldn’t find that page.', home: 'Go home', 
     boundary: 'Something went wrong on this page.', reload: 'Reload',
     ai: 'The AI couldn’t answer just now. Please try again.',

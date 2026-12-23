@@ -2,6 +2,8 @@ import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
 import { useT } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Mascot } from '@/ui/Mascot';
+import { isOffline } from '@/lib/connection';
+import { NoConnection } from '@/ui/NoConnection';
 import { isChunkError } from './chunks';
 
 /** Shown instead of a page that failed: friendly, in the app's language, with a way out. */
@@ -9,6 +11,7 @@ export const RouteError = () => {
   const t = useT();
   const err = useRouteError();
   const updated = isChunkError(err);
+  if (updated && isOffline()) return <NoConnection hint={t.errors.pageNotHere} onRetry={() => window.location.reload()} />;
   if (!updated) console.error(err);
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (

@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { isConnectionError } from '@/lib/connection';
+import { countLater } from '@/lib/outbox';
 import { bumpDay, localDay, type ActivityDelta, type DayActivity } from '@shared/activity';
 import { isFocusing } from '@/features/focus/focus';
 
@@ -17,7 +19,8 @@ export const activityRepo = {
     const { error } = await supabase.rpc('bump_study_day', {
       p_day: day, p_minutes: delta.minutes ?? 0, p_cards: delta.cards ?? 0, p_quizzes: delta.quizzes ?? 0, p_lectures: delta.lectures ?? 0,
     });
-    if (error) console.warn('Study activity not saved (migration 0011 not run?)', error.message);
+    if (error && isConnectionError(error)) countLater(day, { ...delta });
+    else if (error) console.warn('Study activity not saved (migration 0011 not run?)', error.message);
   },
 
   async list(sinceDays = 400): Promise<DayActivity[]> {

@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './AuthProvider';
 import { FullPageSpinner } from '@/ui/Spinner';
+import { NoConnection } from '@/ui/NoConnection';
 import { useT } from '@/i18n';
 
 /** Signed-in, onboarded students only. */
@@ -18,10 +19,11 @@ const rememberReturnTo = (path: string) => {
 };
 
 export const RequireAuth = () => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, unreachable, retry } = useAuth();
   const t = useT();
   const location = useLocation();
   if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (unreachable) return <NoConnection onRetry={retry} />;
   if (!user) { rememberReturnTo(location.pathname + location.search); return <Navigate to="/signin" replace state={{ from: location.pathname }} />; }
   if (!profile?.onboarded) { rememberReturnTo(location.pathname + location.search); return <Navigate to="/onboarding" replace />; }
   return <Outlet />;
@@ -29,18 +31,20 @@ export const RequireAuth = () => {
 
 /** Signed-in students who still need onboarding. */
 export const RequireUser = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, unreachable, retry } = useAuth();
   const t = useT();
   if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (unreachable) return <NoConnection onRetry={retry} />;
   if (!user) return <Navigate to="/signin" replace />;
   return <Outlet />;
 };
 
 /** Pages for signed-out visitors (sign-in). */
 export const RequireGuest = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, unreachable, retry } = useAuth();
   const t = useT();
   if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (unreachable) return <NoConnection onRetry={retry} />;
   if (user) return <Navigate to={takeReturnTo()} replace />;
   return <Outlet />;
 };
