@@ -61,6 +61,13 @@ test('the tutor gets the checked lines and what went wrong lately', async ({ pag
   await page.getByRole('textbox', { name: 'Ask a question…' }).fill('And now?');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toBeVisible();
+
+  // The question isn't lost: one press sends it again, once.
+  reply = 'data: {"text":"Look at the sign."}\n\ndata: [DONE]\n\n';
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('Look at the sign.')).toBeVisible();
+  await expect(page.getByText('And now?')).toHaveCount(1);
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('the work is still there after a refresh, and keys type into the box', async ({ page }) => {

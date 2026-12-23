@@ -42,10 +42,12 @@ interface Props {
   onMessagesChange?: (count: number) => void;
   /** Inside a panel (not a full page): the message box sits at the bottom of the panel. */
   inPanel?: boolean;
+  /** Part of a page, under or beside something else: takes only the height it needs. */
+  inline?: boolean;
 }
 
 /** Streaming tutor chat: message list, attachments and composer. */
-export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, context, emptyTitle, starters, onMessagesChange, inPanel }, ref) => {
+export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, context, emptyTitle, starters, onMessagesChange, inPanel, inline }, ref) => {
   const t = useT();
   const { progress } = useProgress();
   const toMessage = useAiError();
@@ -55,13 +57,15 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
   const [streaming, setStreaming] = useState(false);
   const [readingFile, setReadingFile] = useState(false);
   const [error, setError] = useState('');
+  /** The message that got no reply, so it can be sent again without typing it again. */
+  const [failed, setFailed] = useState<{ content: string; file: Attachment | null; before: Message[] } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
   useImperativeHandle(ref, () => ({
-    reset: () => { abort.current?.abort(); setMessages([]); setError(''); setAttachment(null); },
+    reset: () => { abort.current?.abort(); setMessages([]); setError(''); setFailed(null); setAttachment(null); },
     hasMessages: () => messages.length > 0,
     prefill: (text: string) => {
       setDraft(text);
@@ -83,18 +87,18 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
   }, [messages, sessionKey, onMessagesChange]);
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [messages.length, streaming]);
 
-  const send = async (text: string) => {
+  const send = async (text: string, file = attachment, before = messages) => {
     const content = text.trim();
-    if ((!content && !attachment) || streaming) return;
+    if ((!content && !file) || streaming) return;
     setError('');
+    setFailed(null);
     const userTurn: Message = {
-      role: 'user', content: content || attachment?.name || '',
-      file: attachment ? { kind: attachment.kind, name: attachment.name } : undefined,
+      role: 'user', content: content || file?.name || '',
+      file: file ? { kind: file.kind, name: file.name } : undefined,
     };
-    const history = [...messages, userTurn];
+    const history = [...before, userTurn];
     setMessages([...history, { role: 'assistant', content: '' }]);
     setDraft('');
-    const sentAttachment = attachment;
     setAttachment(null);
     setStreaming(true);
     const ctrl = new AbortController();
@@ -105,7 +109,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
         misses: openMistakes(await loadMistakes()).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
         ...context(),
         messages: history.map(({ role, content }) => ({ role, content })),
-        attachment: sentAttachment ?? undefined,
+        attachment: file ?? undefined,
       }, (chunk) => {
         setMessages((m) => {
           const copy = m.slice();
@@ -116,7 +120,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
       }, ctrl.signal);
     } catch (err) {
       const msg = toMessage(err);
-      if (msg) setError(msg);
+      if (msg) { setError(msg); setFailed({ content: text, file, before }); }
       setMessages((m) => (m[m.length - 1]?.role === 'assistant' && !m[m.length - 1].content ? m.slice(0, -1) : m));
     } finally {
       setStreaming(false);
@@ -144,9 +148,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
 
   return (
     <div className="flex flex-col gap-4">
-      <section aria-live="polite" aria-busy={streaming} className="min-h-[40vh] space-y-4">
+      <section aria-live="polite" aria-busy={streaming} className={cn('space-y-4', !inline && 'min-h-[40vh]')}>
         {messages.length === 0 && (
-          <div className="flex flex-col items-center gap-4 py-10 text-center">
+          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-10')}>
             <Mascot mood="waving" size={48} />
             <h2 className="font-display text-lg font-bold">{emptyTitle}</h2>
             <div className="flex flex-wrap justify-center gap-2">
@@ -174,12 +178,19 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
             </div>
           </div>
         ))}
-        <div ref={bottom} />
+        <div ref={bottom} className={cn(inline && 'scroll-mb-44')} />
       </section>
 
-      {error && <Alert tone="error">{error}</Alert>}
+      {error && (
+        <Alert tone="error">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="min-w-0 flex-[1_1_12rem]">{error}</span>
+            {failed && <Button size="sm" variant="secondary" onClick={() => void send(failed.content, failed.file, failed.before)}>{t.common.tryAgain}</Button>}
+          </span>
+        </Alert>
+      )}
 
-      <form onSubmit={onSubmit} className={cn(messages.length ? 'sticky z-10' : 'relative', 'space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4')}>
+      <form onSubmit={onSubmit} className={cn(inline ? 'relative @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'relative', 'space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4')}>
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (
           <p className="flex items-center gap-2 px-2 pt-1 text-sm">
