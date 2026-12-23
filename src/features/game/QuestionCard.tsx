@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, Siren } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { play } from '@/lib/sound';
 import { RichInline } from '@/ui/Rich';
 import { DrawCheck } from '@/ui/Feedback';
 import { SECONDS, type Ask, type GameQuestion } from './game';
@@ -24,6 +25,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   const choose = (choice: number | null) => {
     if (answered) return;
     setPicked(choice);
+    play(choice === q.correct ? 'right' : 'wrong');
     setTimeout(() => done.current(choice === q.correct), FEEDBACK_MS);
   };
   const chooseRef = useRef(choose);

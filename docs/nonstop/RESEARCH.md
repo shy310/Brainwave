@@ -96,3 +96,18 @@ Read as search results, not full pages.
 | [Chrome: app shell](https://developer.chrome.com/docs/workbox/app-shell-model) and [a stale index.html bug](https://www.github.com/facebook/create-react-app/issues/7700) | Ask the internet for the page first, and replace the stored app only when all its new files are there. |
 | [web.dev: storage](https://web.dev/articles/storage-for-the-web) | Safari may delete stored data after 7 days without a visit, unless the app is on the Home Screen. So offline is a convenience; the server stays the truth. |
 | [Ink & Switch: local-first](https://inkandswitch.com/local-first/) | "No spinners": a known student gets in at once and the check runs behind. |
+
+## Cycle 7: answers that feel good
+
+Read as search results, not full pages.
+
+| Source | What we took from it |
+|---|---|
+| [Kornell & Bjork 2008](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/Kornell_Bjork_2008_Memory.pdf) | Students drop cards too early because they feel they know them. Our cards never leave for good, and you can't swipe one away before you've seen the answer. |
+| [Successive relearning, 2022](https://journals.sagepub.com/doi/full/10.1177/09637214221100484) | Recalling a card right once on several days beats three times on one day. That's what Review already does. |
+| [GoodNotes: undo for flashcards](https://feedback.goodnotes.com/forums/191274-customer-suggestions-for-goodnotes-apple/suggestions/48997634-enable-non-shuffle-and-an-undo-button-for-smart-fl) | People swipe by accident before they have read the card. |
+| [Anki: correct a mistaken answer](https://forums.ankiweb.net/t/ability-to-correct-a-mistaken-response-on-previous-card/67960), [undo in AnkiWeb](https://forums.ankiweb.net/t/add-undo-button-when-reviewing-in-ankiweb/70304.md) | Many threads ask for this one button. We had none. |
+| [Anki: gestures by accident](https://forums.ankiweb.net/t/prevention-of-gesture-detection-on-ankidroid/66548.md) | Up and down must still scroll; a short pull springs back. |
+| [Juul & Begy: juicy feedback](https://adk.elsevierpure.com/en/publications/good-feedback-for-bad-players-a-preliminary-study-of-juicy-interf) and [KIT: too much feedback](https://publikationen.bibliothek.kit.edu/1000171104/152952099) | People like lively feedback but can do worse with it, and too much lowers motivation. One soft sound per answer, no shaking, no fireworks per card. |
+| [Khan Academy: clashing sounds](https://support.khanacademy.org/hc/de/community/posts/41797151480205/comments/41928668252301) | Only one sound at a time. |
+| [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements) | Everything a swipe does also has a button and a key. |

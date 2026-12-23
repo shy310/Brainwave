@@ -36,7 +36,7 @@ import { NotesView } from './NotesView';
 import { notifyIfAway } from '@/features/schedule/notify';
 import { AskPanel, type AskPanelHandle } from './AskPanel';
 import { ShareToGroupPanel } from './ShareToGroupPanel';
-import { rateFrom, reviewRepo } from './reviews';
+import { rateFrom, unrateFrom, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './title';
@@ -142,6 +142,10 @@ export default function LecturePage() {
     if (!card) return;
     void rateFrom(reviewStates, { key: cardKey(id, card.front), lectureId: id }, knew ? 'good' : 'again')
       .then((st) => { if (st) setCardStates(new Map(st)); });
+  };
+  const onCardUndo = (i: number) => {
+    const card = lecture?.flashcards?.cards[i];
+    if (card) void unrateFrom(reviewStates, { key: cardKey(id, card.front), lectureId: id }).then((st) => { if (st) setCardStates(new Map(st)); });
   };
 
   useEffect(() => {
@@ -494,7 +498,7 @@ export default function LecturePage() {
                   <CardList deck={lecture.flashcards ?? null} states={cardStates} keyOf={(front) => cardKey(id, front)}
                     onChange={(flashcards) => void patch({ flashcards })} onRenamed={(from, to) => void moveProgress(from, to)} />
                 ) : lecture.flashcards?.cards.length ? (
-                  <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} />
+                  <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} onUndo={onCardUndo} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
                 <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {

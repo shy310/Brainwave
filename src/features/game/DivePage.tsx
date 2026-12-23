@@ -4,6 +4,7 @@ import { ArrowRight, Check, RotateCcw, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
+import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -60,6 +61,7 @@ export default function DivePage() {
     const right = i === q.correct;
     const after = dive(d, { index: order[at], sure, right });
     const found = newSights(d, after);
+    play(right ? 'right' : 'wrong');
     setPicked(i); setD(after); setSights((s) => [...s, ...found]); setLatest(found); setChange(after.depth - d.depth);
     if (found.length) storage.set(SEEN, JSON.stringify([...new Set([...seenBefore(), ...found])]));
     // A missed flashcard comes back soon in Review.
@@ -69,6 +71,7 @@ export default function DivePage() {
     setPicked(null); setSure(null);
     if (!order || n < order.length) return;
     setOver(true);
+    play('done');
     track({ quizzes: 1 });
     if (d.deepest > best) { setBest(d.deepest); setRecord(true); storage.set(BEST, String(d.deepest)); }
   };

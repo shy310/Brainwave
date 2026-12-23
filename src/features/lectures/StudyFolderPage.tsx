@@ -18,7 +18,7 @@ import { QuizRunner } from '@/features/learn/QuizRunner';
 import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, type Flashcards } from '@shared/lectures';
 import type { Quiz } from '@shared/learn';
 import { FlashcardDeck } from './Flashcards';
-import { rateFrom } from './reviews';
+import { rateFrom, unrateFrom } from './reviews';
 import { cardKey, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './title';
@@ -84,6 +84,10 @@ export default function StudyFolderPage() {
     const card = deck.deck.cards[i], lectureId = deck.owners[i];
     if (!card) return;
     void rateFrom(reviewStates, { key: cardKey(lectureId, card.front), lectureId }, knew ? 'good' : 'again');
+  };
+  const onCardUndo = (i: number) => {
+    const card = deck.deck.cards[i], lectureId = deck.owners[i];
+    if (card) void unrateFrom(reviewStates, { key: cardKey(lectureId, card.front), lectureId });
   };
 
   const missing = (lectures ?? []).filter((l) => (tab === 'cards' ? !l.flashcards?.cards.length : !l.quiz?.questions.length));
@@ -157,7 +161,7 @@ export default function StudyFolderPage() {
           {tab === 'cards' && deck.deck.cards.length > 0 && (
             <Card className="space-y-3 p-6">
               <p className="text-sm text-muted">{ts.cardsFrom(deck.deck.cards.length, deck.lectures)}</p>
-              <FlashcardDeck deck={deck.deck} labels={deck.labels} onAnswer={onCardAnswer} onFinish={(knew, total) => remember({ cards: { knew, total } })} />
+              <FlashcardDeck deck={deck.deck} labels={deck.labels} onAnswer={onCardAnswer} onUndo={onCardUndo} onFinish={(knew, total) => remember({ cards: { knew, total } })} />
             </Card>
           )}
 

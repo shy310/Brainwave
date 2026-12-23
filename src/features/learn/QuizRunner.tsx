@@ -1,9 +1,11 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Mascot, WaveScene } from '@/ui/Mascot';
+import { SoundToggle } from '@/ui/SoundToggle';
 import type { Question } from '@shared/learn';
 import { QuestionCard } from './QuestionCard';
 import { MASTERY_SCORE } from './progress';
@@ -41,6 +43,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       onFinish?.(score);
       track({ quizzes: 1 });
       setDone(true);
+      play('done');
     }
   };
 
@@ -78,6 +81,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
               i < results.length ? (results[i] ? 'bg-emerald-400' : 'bg-coral-400') : i === index ? 'bg-brand-500' : 'bg-surface-2')} />
           ))}
         </div>
+        <SoundToggle />
       </div>
       <QuestionCard
         key={index}
@@ -85,7 +89,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
         topicId={topicId}
         context={context}
         onAnswered={(ok) => {
-          if (results.length <= index) onQuestion?.(question, ok);
+          if (results.length <= index) { onQuestion?.(question, ok); play(ok ? 'right' : 'wrong'); }
           setResults((r) => (r.length > index ? r : [...r, ok]));
         }}
         onPractice={onPractice}

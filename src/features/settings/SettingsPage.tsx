@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, Mail, Mic, Palette, Trash2 } from '@/ui/icons';
+import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, Mail, Mic, Palette, Trash2, Volume2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
@@ -14,6 +14,7 @@ import { GRADES, type Grade } from '@shared/grades';
 import { NATIVE_NAME, LOCALES, type Locale } from '@shared/locales';
 import { LECTURE_LANGUAGES, SUMMARY_MODES, type LectureLanguage, type SummaryMode } from '@shared/lectures';
 import { supabase } from '@/lib/supabase';
+import { setSounds, useSounds } from '@/lib/sound';
 import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
 import { StudyReminderControl, useStudyReminder } from './StudyReminderControl';
 
@@ -79,6 +80,7 @@ export default function SettingsPage() {
   const { profile, user, demo, updateProfile, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
   const reminder = useStudyReminder();
+  const sounds = useSounds();
   const [editing, setEditing] = useState(false);
   const name = profile?.display_name ?? '';
   const mode = profile?.summary_mode ?? 'detailed';
@@ -141,6 +143,13 @@ export default function SettingsPage() {
         </ExpandRow>
         <ExpandRow icon={Palette} label={ts.theme} value={themes.find((x) => x.value === theme)?.label}>
           <Segmented<Theme> label={ts.theme} value={theme} onChange={setTheme} options={themes} />
+        </ExpandRow>
+        <ExpandRow icon={Volume2} label={ts.sounds} value={sounds ? ts.on : ts.off}>
+          <div className="space-y-2">
+            <Segmented<'on' | 'off'> label={ts.sounds} value={sounds ? 'on' : 'off'} onChange={(v) => setSounds(v === 'on')}
+              options={[{ value: 'on', label: ts.on }, { value: 'off', label: ts.off }]} />
+            <p className="text-sm text-muted">{ts.soundsHint}</p>
+          </div>
         </ExpandRow>
       </ListSection>
 

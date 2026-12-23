@@ -266,6 +266,8 @@
   .stagger > :nth-child(5) { animation-delay: 200ms; }
   .stagger > :nth-child(6) { animation-delay: 250ms; }
   .stagger > :nth-child(n + 7) { animation-delay: 300ms; }
+  /* Without motion there's nothing to wait for: the delay alone would hide the last sections for a moment. */
+  @media (prefers-reduced-motion: reduce) { .stagger > * { animation: none !important; } }
   /* Things you tap press down a little: quick in, quick out. */
   .pressable { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out); }
   .pressable:active { transform: scale(0.98); }
@@ -695,6 +697,8 @@ svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400));
 /* Flashcards (src/ui/FlipCard.tsx): the side being shown turns in from the edge; a faint dot grid on the front. */
 @keyframes flip-in { from { opacity: 0.4; transform: rotateY(-70deg) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes flip-fade { from { opacity: 0; } }
+/* While a flashcard is swiped off the screen (useSwipe). */
+html[data-swiping] #root { overflow-x: clip; }
 .flip-in { animation: flip-in 260ms var(--ease-out) both; transform-origin: center; backface-visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .flip-in { animation: flip-fade 160ms ease-out both; } }
 

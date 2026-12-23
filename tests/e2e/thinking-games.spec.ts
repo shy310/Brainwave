@@ -79,7 +79,7 @@ test('Make the number: a new student without lectures has something to play', as
 
   // A hint names a real first step.
   await page.getByRole('button', { name: tn.hint }).click();
-  await expect(page.getByRole('status').first()).toContainText('Try');
+  await expect(page.getByRole('status').filter({ hasText: /^Try/ })).toBeVisible();
 
   for (const [i, p] of puzzles.entries()) {
     await expect(page.getByText(String(p.target), { exact: true }).first()).toBeVisible();

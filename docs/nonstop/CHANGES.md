@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 7: answers that feel good
+
+- **Swipe flashcards** towards your answer, in a lecture, a folder and Review. A swipe before the answer shows only turns the card.
+- **Undo** a wrong tap or swipe. It puts the card back as it was.
+- **Keyboard:** Space turns the card, 1–3 answer, Ctrl+Z undoes.
+- **Answer sounds** in cards, quizzes and games. Off at first, because phones are open in class; turn them on with the speaker next to the card or in Settings → Appearance.
+- **Review fits a small phone:** the card and its answers are on one screen, without scrolling. Before, the answers were hidden behind the tab bar.
+- With "reduce motion" on, the lower half of some pages no longer appears late.
+
 ## Cycle 6: bad internet
 
 - **Fixed a serious bug:** if the connection dropped while the app was starting, a student with an account was sent to the first-time questions. Finishing them would have overwritten their name, grade and settings.

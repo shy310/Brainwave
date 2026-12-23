@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 6 (bad internet) is built. Next: cycle 7, look and feel (small phones first), then back to videos and podcasts.
+Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and podcasts.
 
 ## Done
 
@@ -66,6 +66,13 @@ Cycle 6 (bad internet) is built. Next: cycle 7, look and feel (small phones firs
 - Helps the student on a bus, or with bad home internet. Better than a new feature, because answers were being lost.
 - `npm run test:account` runs the app with a stand-in for Supabase (`tests/account/server.ts`). Demo tests can't see account bugs.
 - `src/lib/account.ts` (who uses this device), `copies.ts` (what can be read offline), `outbox.ts` (what waits to be sent), `public/sw.js` + `app-files.json` from `vite.config.ts` (the app itself).
+- Full suites on cycle 6: demo 427 passed, 9 skipped, 2 failed (one test, both sizes: it took the first status region, now the offline bar; it asks for the hint itself now). Account 11 of 11. The Hebrew recording test passed again, so it was the busy machine.
+
+### Cycle 7: answers that feel good
+- Helps every student who reviews cards on a phone. Better than a new game: Review is used daily, and its answer keys were under the tab bar.
+- `src/ui/useSwipe.ts` (drag), `useCardKeys.ts` (keyboard), `src/lib/sound.ts` (sounds, off at first). Undo is `unrate` in `reviews.ts`.
+- Decision: you can't swipe a card away before you've seen its answer. A swipe goes towards the key of that answer, so it is mirrored in Hebrew and Arabic.
+- Decision: sounds start off. A web page can't always tell that a phone is on silent.
 
 ## Next
 

@@ -3,6 +3,7 @@ import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Undo2 } from '@/ui/ico
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
+import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
@@ -50,6 +51,7 @@ export default function NumbersPage() {
 
   const pickLevel = (l: NumbersLevel) => { save({ ...saved, level: l }); setFree(null); setAt(Math.max(0, (saved.done[l] ?? [null]).indexOf(null))); };
   const solved = (moves: number) => {
+    play('right');
     if (free) return;
     const next = done.map((x, i) => (i === at ? (x === null ? moves : Math.min(x, moves)) : x));
     if (done[at] === null && next.every((x) => x !== null)) track({ quizzes: 1 });

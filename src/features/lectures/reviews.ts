@@ -69,13 +69,35 @@ export const reviewCards = (lectures: StudyLecture[], title: (l: StudyLecture) =
   return out;
 };
 
+/** The last answer, so a slip can be taken back: what the card was before it. */
+let last: { key: string; before: CardState | undefined } | null = null;
+/** A card taken back is answered again; it still counts once in the day's activity. */
+let counted: string | null = null;
+
 /** Record a rating now and return the new state. */
 export const rate = async (states: Map<string, CardState>, card: { key: string; lectureId: string }, rating: Rating) => {
-  const next = review(states.get(card.key), rating, Date.now(), card.key, card.lectureId);
+  last = { key: card.key, before: states.get(card.key) };
+  const next = review(last.before, rating, Date.now(), card.key, card.lectureId);
   states.set(card.key, next);
-  track({ cards: 1 });
+  if (counted !== card.key) track({ cards: 1 });
+  counted = null;
   await reviewRepo.save(next);
   return next;
+};
+
+/**
+ * Take back the last answer. The card is as it was before; a card that was new
+ * is stored as due now, because a stored answer can't be unstored offline.
+ */
+export const unrate = async (states: Map<string, CardState>, card: { key: string; lectureId: string }) => {
+  if (last?.key !== card.key) return;
+  const now = Date.now();
+  const { before } = last;
+  last = null;
+  counted = card.key;
+  if (before) states.set(card.key, before); else states.delete(card.key);
+  // The time of taking it back, so it wins over the answer it replaces.
+  await reviewRepo.save(before ? { ...before, last: now } : { key: card.key, lectureId: card.lectureId, box: 0, due: now, reviews: 0, lapses: 0, last: now, first: now });
 };
 
 /** Record a rating from a game or a lecture, loading the review history once per page (kept in `states`). */
@@ -87,6 +109,10 @@ export const rateFrom = (states: { current: Promise<Map<string, CardState>> | nu
     return null;
   });
 };
+
+/** Take back the last answer given through `rateFrom`. */
+export const unrateFrom = (states: { current: Promise<Map<string, CardState>> | null }, card: { key: string; lectureId: string }) =>
+  (states.current ?? Promise.resolve(null)).then((st) => (st ? unrate(st, card).then(() => st) : null), () => null);
 
 /** How many flashcards are due for review now, across all lectures (0 while loading or on error). */
 export const useDueCount = () => {
