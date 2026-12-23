@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
-import { useSearchParams } from 'react-router';
-import { AudioLines, Plus, X } from '@/ui/icons';
+import { Link, useSearchParams } from 'react-router';
+import { AudioLines, ChevronRight, Plus, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Button } from '@/ui/Button';
@@ -60,6 +60,12 @@ export default function TutorPage() {
           </p>
         )}
       </div>
+
+      <Link to="/tutor/math" className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
+        <span dir="ltr" aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">x²</span>
+        <span className="min-w-0 flex-1"><span className="block font-bold">{t.tutor.board.open}</span><span className="block text-sm text-muted">{t.tutor.board.openHint}</span></span>
+        <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+      </Link>
 
       <ChatPanel ref={chat} sessionKey={`bw.tutorChat.${topicId}`} context={context}
         emptyTitle={t.tutor.emptyTitle} starters={t.tutor.starters} onMessagesChange={setCount} />

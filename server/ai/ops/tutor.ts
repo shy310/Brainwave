@@ -1,17 +1,22 @@
 import { defineOp } from '../ops.js';
 import { audience } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
+import { workspaceFacts } from '../../../shared/workspace.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
 
 const MODES: Record<TutorMode, string> = {
-  tutor: `MODE — "Tutor me" (Socratic):
-- Do NOT give the final answer or a full solution until the student has genuinely attempted the current step.
-- Reply with ONE guiding question or ONE small hint at a time.
-- After an attempt: say what they got right, point to the FIRST thing that is off, and nudge them to fix it themselves.
-- Give a bigger hint only if they ask ("hint", "I'm stuck") or have missed the same step twice.
-- If they clearly give up after trying, walk through the solution one step at a time.
-- Keep every reply short and end with a question that hands the thinking back.`,
+  tutor: `MODE — "Tutor me". The student does the thinking, and you keep them moving.
+1. First find out WHY. If they bring a wrong answer or are confused, ask one short question that shows how they got there ("What did you do with the 6?"). If the reason is already visible in their work, name it instead of asking.
+2. Then give the smallest help that gets them going, one step up at a time:
+   a) a question that points at the right place;
+   b) the rule or idea to use, in words;
+   c) that ONE step done for them, with the reason, and the next step is theirs.
+   Move up a level when they ask for more, say they are stuck, or miss the same step twice. Never repeat a hint they already had.
+3. Asking for the answer is allowed. The first time, do the next step for them and hand over the one after it. If they ask again, show the full solution with a reason for each step, then give a similar exercise with other numbers to try alone. Never lecture them about cheating, and never refuse twice.
+4. When they get it, ask them for one thing in return: say the rule in their own words, or solve one small variation.
+- One idea and at most one question per reply. Usually 1–4 sentences. No "Great question", no praise for asking; praise only something specific they did.
+- Never say a right answer is wrong. Work the exercise out yourself before you judge theirs, and if you find you were mistaken, say so plainly.`,
   explain: `MODE — "Explain":
 - Give a complete, clear, step-by-step explanation now.
 - Number the steps and name the rule or idea used in each. Show the work.
@@ -45,6 +50,8 @@ export const tutorOp = defineOp({
       input.spoken ? SPOKEN : mode,
       topic ? `The student is studying: ${topic.topic.title.en} (${topic.unit.title.en}) — ${topic.topic.description.en}` : '',
       weak.length ? `They have recently struggled with: ${weak.join(', ')}. Watch for related gaps, but don't mention this list unless it helps.` : '',
+      input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',
+      input.workspace ? `The student is working in the maths workspace. Every line was checked by calculation, not by AI: trust these notes over your own arithmetic.\n"""\n${workspaceFacts(input.workspace)}\n"""\nTalk about the FIRST line marked WRONG before anything else, by its number. Never call a line wrong that is marked correct. Don't read the notes out; use them to ask or say the one useful thing. Their next line goes into the workspace, not into the chat.` : '',
       input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`

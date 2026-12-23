@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { WorkspaceSchema } from './workspace.js';
 import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
 export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
 
@@ -93,6 +94,10 @@ export const TutorInputSchema = z.object({
   topicId: z.string().max(60).optional(),
   /** Topics the student is struggling with (from their progress). */
   weakTopicIds: z.array(z.string().max(60)).max(5).optional(),
+  /** Questions they answered wrong lately, so the tutor knows what is still shaky. */
+  misses: z.array(z.string().max(300)).max(5).optional(),
+  /** Their working in the maths workspace, already checked by code. */
+  workspace: WorkspaceSchema.optional(),
   attachment: AttachmentSchema.optional(),
   /** Ground the tutor in a lecture the student recorded or uploaded. */
   lecture: z.object({ title: z.string().max(200), text: z.string().max(200_000) }).optional(),

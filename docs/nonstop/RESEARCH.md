@@ -50,3 +50,20 @@ Not found: honest student reviews of NotebookLM's video overviews. They are one 
 | In podcast apps people love silence trimming, a sleep timer, chapters and remembered settings, and wish for transcripts and saved moments. | [Overcast](https://apps.apple.com/nz/app/overcast-podcast-app/id888422857), [Pocket Casts](https://apps.apple.com/us/app/id414834813), [Castro review](https://www.macstories.net/reviews/castro-3-review-the-castro-youve-always-wanted/) | Sleep timer, chapters with their length, speed and place remembered, transcript. |
 
 Not found: good studies on the best length for study podcasts. Marketing blogs disagree with each other, so the student chooses.
+
+## Cycle 4: a tutor that finds the mistake and doesn't refuse
+
+| Source | What we took from it |
+|---|---|
+| [MindShift: students didn't want Khanmigo's questions either](https://www.kqed.org/mindshift/66662/students-didnt-get-answers-from-khanmigo-they-didnt-want-its-questions-either) and [Chalkbeat on the study](https://www.chalkbeat.org/2026/08/25/ai-tutoring-students-khanmigo-khan-academy-engagement-study/) | When the tutor kept refusing and asking, students stopped using it. Ours may ask first, then does the next step for them, and never refuses twice. |
+| [Chalkbeat: Sal Khan reflects](https://www.chalkbeat.org/2026/04/09/sal-khan-reflects-on-ai-in-schools-and-khanmigo/) | Help has to be where the work is, not in a separate chat. So help sits on the line of the exercise. |
+| [Bastani et al., PNAS 2025](https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html) | Students with an unrestricted chatbot did 17% worse once it was taken away; hints largely removed the harm. The full answer is the last step, not the first. |
+| [LLMs cannot spot math errors (EMNLP 2025)](https://aclanthology.org/2025.emnlp-main.553/) | Models often can't find the first wrong step, even with the solution in front of them. So code checks the lines, not AI. |
+| [Stepwise verification (EMNLP 2024)](https://arxiv.org/abs/2407.09136) | Feedback gets better and invents less when a checker tells the tutor where the mistake is. The tutor receives our checker's notes. |
+| [Revisiting the hint button (LAK 2026)](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/bmclaren/pubs/AnEtAl-RevisitingTheHintButton-LAK2026.pdf) | Clicking through hints to the answer goes with learning less. Hints come one at a time, and a step written for you is marked "with help". |
+| [Refraction hint study (2014)](https://grail.cs.washington.edu/wp-content/uploads/2015/08/orourke2014hsm.pdf) | Hints that appear by themselves can hurt. Ours come only when asked for. |
+| [Partly worked hints (2020)](https://arxiv.org/pdf/2010.04124) | A step done for you, with the next one yours, is harder to misuse than a full solution. |
+| [Symbolab](https://apps.apple.com/us/app/symbolab-math-problem-solver/id876942533) and [Photomath](https://support.google.com/photomath/answer/14328660?hl=en) | They show their own solution. Students praise finding out where *they* went wrong, which is what the workspace does. |
+
+Only search results and abstracts were read for some of these, not the full papers. No App Store reviews of ThetaWise were found.
+

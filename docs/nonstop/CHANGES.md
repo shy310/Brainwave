@@ -1,5 +1,15 @@
 # What's new
 
+## Cycle 4: a tutor for real work
+
+- **Maths workspace** (AI tutor → "Maths workspace", or `/tutor/math`). You write your own steps and every line is checked by calculation, not by AI, so it works without credits. Try `2(x + 3) = 10` and then the wrong line `2x + 3 = 10`.
+- It finds the line where the mistake happened, lets you look for it first, and names it only when you ask. It knows 15 usual mistakes, such as a lost minus or a root of a sum.
+- It handles fractions, equations, inequalities, quadratics, brackets, formulas and pairs of equations. If it can't decide, it says so instead of guessing.
+- Hints come one step at a time. The last one writes the step for you.
+- Mistakes come back: the exercise goes to your weak spots, and habits you repeat show up under "Watch out for" with practice made for them.
+- **The tutor itself** first asks how you got there, then helps a bit more each time, and doesn't refuse forever. It knows your checked lines and what you got wrong lately.
+- Fixed: an empty AI reply left the chat loading forever.
+
 ## Cycle 3: podcasts
 
 - **Two people, not one voice in two parts.** They interrupt, doubt, joke and change their mind. Try it without AI: Podcasts → "Listen to an example" (or `/podcasts/example`). Each language has its own episode: memory (English), Pluto (Hebrew), how we see (Arabic), percentages (Russian).

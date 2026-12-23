@@ -13,6 +13,8 @@ import { WaveLoader } from '@/ui/Wave';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
 import type { Attachment, ChatTurn, TutorInput } from '@shared/learn';
+import { openMistakes } from '@shared/mistakes';
+import { loadMistakes } from '@/features/weak/mistakeRepo';
 import { toAttachment } from './files';
 
 interface Message extends ChatTurn { file?: { kind: Attachment['kind']; name: string } }
@@ -100,6 +102,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
     try {
       await streamAi('tutor', {
         weakTopicIds: weakTopics(progress),
+        misses: openMistakes(await loadMistakes()).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
         ...context(),
         messages: history.map(({ role, content }) => ({ role, content })),
         attachment: sentAttachment ?? undefined,

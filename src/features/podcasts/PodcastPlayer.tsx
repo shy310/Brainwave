@@ -170,7 +170,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, afte
         <p className="sr-only">{hosts.map((h) => h.name).join(' · ')}</p>
 
         {/* The two hosts at their table. Whoever speaks leans in, and what they say comes from their side. */}
-        <div className="mt-2 grid min-h-[13rem] content-center gap-3 sm:min-h-[12rem]">
+        <div className="mt-2 grid min-h-[13rem] content-start gap-3 sm:min-h-[12rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
               <h2 className="font-display text-lg font-bold">{tp.takeaways}</h2>

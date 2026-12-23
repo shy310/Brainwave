@@ -6,6 +6,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
+- **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It needs no AI.
 - **The app opens much faster** on phones: the main file is about six times smaller.
 - Everything else: CHANGES.md.
 
@@ -16,6 +17,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 ## 3. What to try with real AI (I only used fake answers and voices)
 
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true?
+- Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.

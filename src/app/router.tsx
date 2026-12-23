@@ -47,6 +47,7 @@ export const router = createBrowserRouter([{
         { path: 'learn/topic/:topicId', lazy: page(() => import('@/features/learn/TopicPage')) },
         { path: 'learn/topic/:topicId/quiz', lazy: page(() => import('@/features/learn/QuizPage')) },
         { path: 'tutor', lazy: page(() => import('@/features/tutor/TutorPage')) },
+        { path: 'tutor/math', lazy: page(() => import('@/features/tutor/MathPage')) },
         { path: 'grader', lazy: page(() => import('@/features/grader/GraderPage')) },
         { path: 'practice', lazy: page(() => import('@/features/weak/WeakSpotsPage')) },
         { path: 'search', lazy: page(() => import('@/features/search/SearchPage')) },

@@ -63,6 +63,8 @@ export const streamAi = async (
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '', full = '';
+  // A reply without a word in it is a failure; otherwise the page would wait for it forever.
+  const finish = () => { if (!full && !signal?.aborted) throw new ApiError('empty_reply', 502); return full; };
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -73,13 +75,13 @@ export const streamAi = async (
       const line = ev.trim();
       if (!line.startsWith('data: ')) continue;
       const payload = line.slice(6);
-      if (payload === '[DONE]') return full;
+      if (payload === '[DONE]') return finish();
       const msg = JSON.parse(payload) as { text?: string; error?: string };
       if (msg.error) throw new ApiError(msg.error, 502);
       if (msg.text) { full += msg.text; onText(msg.text); }
     }
   }
-  return full;
+  return finish();
 };
 
 /** Natural-voice narration for one sentence, as MP3. */
