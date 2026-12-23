@@ -169,7 +169,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
           <Mic className={cn('relative size-12 transition-opacity', phase === 'idle' || phase === 'listening' ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
         </button>
         <p className="min-h-6 max-w-md text-center text-lg font-medium" aria-live="polite" dir="auto">{status}</p>
-        {error && <p className="max-w-md text-center text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+        {error && <p className="max-w-md text-center text-sm text-rose-600 dark:text-rose-300">{error}</p>}
       </div>
 
       {/* What was said, so you can read along. */}

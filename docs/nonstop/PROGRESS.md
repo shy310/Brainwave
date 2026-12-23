@@ -72,12 +72,13 @@ Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and pod
 - Helps every student who reviews cards on a phone. Better than a new game: Review is used daily, and its answer keys were under the tab bar.
 - `src/ui/useSwipe.ts` (drag), `useCardKeys.ts` (keyboard), `src/lib/sound.ts` (sounds, off at first). Undo is `unrate` in `reviews.ts`.
 - Decision: you can't swipe a card away before you've seen its answer. A swipe goes towards the key of that answer, so it is mirrored in Hebrew and Arabic.
+- The accessibility test failed about 1 time in 10 on Settings. Cause: with reduced motion the entrance delay stayed, so the test sometimes looked before the last rows appeared. Behind it was a real fault: red text in dark mode was too faint (4.2:1, needs 4.5:1), in 19 places. Commit 7a71bbf went out with that test failing; the next one fixes it.
 - Decision: sounds start off. A web page can't always tell that a phone is on silent.
 
 ## Next
 
-- Cycle 4: tutor. Then fun, look and feel, launch, and back to videos and podcasts.
-- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones, `public/sw.js` caches nothing (no offline page), Google sign-in in the Android app.
+- Cycle 8: videos and podcasts again. Then look and feel, and launch.
+- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones, Google sign-in in the Android app.
 
 ## Decisions
 
@@ -93,7 +94,7 @@ Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and pod
 - The step checker calls a line wrong only when a number proves it. Everything else is "can't check".
 - Podcast sources of the facts in the example episodes: Roediger & Karpicke 2006 (memory), the IAU definition of 2006 (Pluto), Ibn al-Haytham's Book of Optics (light).
 - The podcast's silence for thinking is 4.5 seconds and moves on by itself, because people listen with the phone in their pocket. In videos the question waits.
-- No countdown at questions, no sound effects on answers.
+- No countdown at questions in videos and podcasts. Answer sounds only in cards, quizzes and games, and only if turned on (changed in cycle 7).
 - Old saved lessons are converted when opened, never rewritten in the database.
 
 ## Problems

@@ -18,13 +18,13 @@ export const JobList = ({ jobs, onOpen }: { jobs: Job[]; onOpen?: () => void }) 
         return (
           <li key={j.key} className="flex items-center gap-3 rounded-2xl bg-surface-2/70 p-2.5">
             <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl',
-              j.state === 'error' ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
+              j.state === 'error' ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
               {j.state === 'running' ? <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 : j.state === 'error' ? <AlertTriangle className="size-5" aria-hidden="true" /> : <Icon className="size-5" weight="duotone" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold" dir="auto">{j.title}</p>
-              <p className={cn('truncate text-xs', j.state === 'error' ? 'text-rose-600 dark:text-rose-400' : 'text-muted')} title={j.error}>
+              <p className={cn('truncate text-xs', j.state === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')} title={j.error}>
                 {j.state === 'running' ? tj.doing[j.kind] : j.state === 'done' ? tj.ready : j.error || tj.failed}
               </p>
             </div>

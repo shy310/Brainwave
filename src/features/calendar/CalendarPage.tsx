@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link } from 'react-router';
@@ -76,6 +76,29 @@ export default function CalendarPage() {
     void deadlineRepo.remove(d.id).catch(() => {});
   };
 
+  // One Tab stop for the month; the arrows move a day or a week, Page Up and Down a month.
+  const tabStop = grid.includes(day) ? day : `${month}-01`;
+  const onGridKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const forward = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
+    const days = { ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 7, ArrowUp: -7 }[e.key];
+    const months = { PageDown: 1, PageUp: -1 }[e.key];
+    if ((!days && !months) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const d = new Date(`${tabStop}T12:00:00`);
+    if (days) d.setDate(d.getDate() + days);
+    else {
+      const date = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months!);
+      d.setDate(Math.min(date, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // 31 January → 28 February
+    }
+    const to = localDay(d);
+    const el = e.currentTarget;
+    setDay(to);
+    setMonth(to.slice(0, 7));
+    requestAnimationFrame(() => el.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus());
+  };
+
   const row = 'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2';
   const icon = 'flex size-8 shrink-0 items-center justify-center rounded-[10px]';
   const taskLabel = (p: PlanItem) => p.task.kind === 'learn'
@@ -100,19 +123,21 @@ export default function CalendarPage() {
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
             <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
           </div>
-          <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center">
-            {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}
-            {grid.map((d) => {
+          <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center" onKeyDown={onGridKey}>
+            <div role="row" className="contents">
+              {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}
+            </div>
+            {Array.from({ length: grid.length / 7 }, (_, week) => <div key={week} role="row" className="contents">{grid.slice(week * 7, week * 7 + 7).map((d) => {
               const items = itemsOn(d, all);
               // Daily flashcard review isn't marked (it would be every day); learning and practice are.
               const dots = [items.classes.length && 'class', items.exams.length && 'exam', items.deadlines.some((x) => !x.done) && 'deadline', items.plan.some((p) => p.task.kind !== 'review') && 'plan'].filter(Boolean) as (keyof typeof DOT)[];
               const label = new Date(`${d}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
               return (
-                <button key={d} type="button" role="gridcell" aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
+                <button key={d} type="button" role="gridcell" data-day={d} tabIndex={d === tabStop ? 0 : -1} aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
                   aria-label={dots.length ? `${label}: ${dots.map((x) => tc.kinds[x]).join(', ')}` : label}
                   onClick={() => setDay(d)}
                   className={cn('pressable flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
-                    d.slice(0, 7) !== month && 'text-muted/60',
+                    d.slice(0, 7) !== month && 'text-muted',
                     d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-brand-700 ring-2 ring-brand-500/40 dark:text-brand-300' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5" aria-hidden="true">
@@ -120,7 +145,7 @@ export default function CalendarPage() {
                   </span>
                 </button>
               );
-            })}
+            })}</div>)}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted" aria-hidden="true">
             {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-1.5"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}

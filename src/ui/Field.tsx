@@ -12,7 +12,7 @@ export const Field = ({ label, hint, error, children }: FieldProps) => {
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-fg">{label}</label>
       {children(id, describedBy)}
-      {error ? <p id={`${id}-err`} className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+      {error ? <p id={`${id}-err`} className="text-sm text-rose-600 dark:text-rose-300">{error}</p>
         : hint ? <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p> : null}
     </div>
   );

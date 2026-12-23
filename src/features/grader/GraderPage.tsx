@@ -24,7 +24,7 @@ interface Draft { question: string; answer: string; rubric: string; lectureId: s
 const TONE = {
   correct: 'text-emerald-600 dark:text-emerald-400',
   partial: 'text-amber-600 dark:text-amber-400',
-  incorrect: 'text-rose-600 dark:text-rose-400',
+  incorrect: 'text-rose-600 dark:text-rose-300',
 } as const;
 
 /** Paste any answer or essay and get a score, criteria, feedback and an improved version. */

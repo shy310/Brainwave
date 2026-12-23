@@ -85,7 +85,7 @@ export default function SchedulePage() {
           </div>
           {/* The note gets the full width, not a squeezed column beside the button. */}
           <PushNote className="text-sm text-muted" />
-          {blocked && <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{ts.blocked}</p>}
+          {blocked && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{ts.blocked}</p>}
         </Card>
       )}
 

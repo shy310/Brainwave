@@ -8,6 +8,8 @@
 - **Answer sounds** in cards, quizzes and games. Off at first, because phones are open in class; turn them on with the speaker next to the card or in Settings → Appearance.
 - **Review fits a small phone:** the card and its answers are on one screen, without scrolling. Before, the answers were hidden behind the tab bar.
 - With "reduce motion" on, the lower half of some pages no longer appears late.
+- Red text is easier to read in dark mode.
+- Calendar: use the arrow keys to move between days, Page Up and Page Down between months. Screen readers now read it as a proper table.
 
 ## Cycle 6: bad internet
 

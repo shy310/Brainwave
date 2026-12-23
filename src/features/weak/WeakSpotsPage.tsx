@@ -65,7 +65,7 @@ export default function WeakSpotsPage() {
         <EmptyState icon={Target} body={tw.empty} />
       ) : (
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400"><Target className="size-7" aria-hidden="true" /></span>
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-300"><Target className="size-7" aria-hidden="true" /></span>
           <div className="space-y-1">
             <p className="text-2xl font-semibold">{tw.count(total)}</p>
             <ul className="text-sm text-muted">

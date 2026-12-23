@@ -529,7 +529,7 @@ export default function NewLecturePage() {
                 <p className="text-6xl font-semibold tracking-tight tabular-nums" aria-live="off">{formatTime(elapsed)}</p>
                 <div className="flex items-center justify-center gap-6">
                   <button type="button" onClick={() => void discardRecording()} aria-label={t.lectures.discard} title={t.lectures.discard}
-                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-rose-600 transition-transform duration-150 hover:bg-line active:scale-95 dark:text-rose-400">
+                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-rose-600 transition-transform duration-150 hover:bg-line active:scale-95 dark:text-rose-300">
                     <Trash2 className="size-6" aria-hidden="true" />
                   </button>
                   <button type="button" onClick={stopRecording} aria-label={t.lectures.stop} title={t.lectures.stop}

@@ -217,7 +217,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
             {swatches((c) => update({ color: c }), current.color)}
             <span className="flex-1" />
             <button type="button" onClick={() => { onChange(highlights.filter((h) => h.id !== current.id)); setEditing(null); }}
-              aria-label={th.remove} title={th.remove} className="flex size-8 items-center justify-center rounded-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-400">
+              aria-label={th.remove} title={th.remove} className="flex size-8 items-center justify-center rounded-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-300">
               <Trash2 className="size-4" aria-hidden="true" />
             </button>
           </div>

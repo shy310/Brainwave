@@ -59,7 +59,7 @@ export const ContextMenu = ({ menu, onClose }: { menu: ContextMenuState | null; 
         <button key={i} type="button" role="menuitem" tabIndex={-1}
           onClick={() => { onClose(); it.onSelect(); }}
           className={cn('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
-            it.danger && 'text-rose-600 dark:text-rose-400', it.danger && i > 0 && 'mt-1 border-t border-line pt-3')}>
+            it.danger && 'text-rose-600 dark:text-rose-300', it.danger && i > 0 && 'mt-1 border-t border-line pt-3')}>
           <span className={cn('[&>svg]:size-4', it.danger ? '' : 'text-muted')} aria-hidden="true">{it.icon}</span>{it.label}
         </button>
       ))}

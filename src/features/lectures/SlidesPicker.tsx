@@ -72,7 +72,7 @@ export const SlidesPicker = ({ value, onChange }: { value: Slides | null; onChan
       ) : (
         <Button variant="secondary" size="sm" icon={<FileText className="size-4" />} onClick={() => input.current?.click()}>{t.lectures.addSlides}</Button>
       )}
-      {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
     </div>
   );
 };

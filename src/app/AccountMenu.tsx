@@ -43,7 +43,7 @@ export const AccountMenu = () => {
             <Settings className="size-4" aria-hidden="true" /> {t.nav.settings}
           </Link>
           <button role="menuitem" type="button" onClick={() => { setOpen(false); signOut(); }}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-rose-600 hover:bg-surface-2 dark:text-rose-400">
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-rose-600 hover:bg-surface-2 dark:text-rose-300">
             <LogOut className="size-4 rtl:rotate-180" aria-hidden="true" /> {t.nav.signOut}
           </button>
         </div>

@@ -45,7 +45,7 @@ export const StudyReminderControl = () => {
           : <Button onClick={() => void turnOn()}>{tn.turnOn}</Button>}
       </div>
       {r.enabled && <p className="text-sm text-muted">{tn.on(r.time)}</p>}
-      {blocked && <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{tn.blocked}</p>}
+      {blocked && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{tn.blocked}</p>}
       {r.enabled && <PushNote className="text-sm text-muted" />}
     </div>
   );

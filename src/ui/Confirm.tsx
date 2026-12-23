@@ -65,7 +65,7 @@ export const ConfirmHost = () => {
       {p && (
         <div className="space-y-5 p-6 text-center">
           <span className={cn('mx-auto flex size-12 items-center justify-center rounded-2xl',
-            p.action === 'leave' ? 'bg-brand-500/12 text-brand-700 dark:text-brand-300' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400')}>
+            p.action === 'leave' ? 'bg-brand-500/12 text-brand-700 dark:text-brand-300' : 'bg-rose-500/12 text-rose-600 dark:text-rose-300')}>
             <Icon className={cn('size-6', p.action === 'leave' && 'rtl:rotate-180')} aria-hidden="true" />
           </span>
           <p id={id} className="text-lg font-semibold leading-snug" dir="auto">{p.message}</p>
