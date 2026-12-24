@@ -7,7 +7,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 None of these needs AI or credits.
 
 - **Video lessons.** `/videos/example` (stop at "You drive" and drag the point). They can now also draw geometry, maps, molecules, circuits, forces, heredity, chance, a heart or a cell, the Moon, a walk with its graph, and running programs: `/videos/example-moon` (for young children too), `/videos/example-walk`, `/videos/example-seasons`, `/videos/example-heart`, `/videos/example-corner`, `-summer`, `-flame`, `-lights`, `-push`, `-peas`, `-loop`, `-six`.
-- **Podcasts.** Podcasts → "Listen to an example". The hosts wait for your answer and react to it. "On the go" is for the bus.
+- **Podcasts.** Podcasts → "Listen to an example". A second one, a true story, is under "More examples". The hosts wait for your answer and react to it. "On the go" is for the bus.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
 - **It fits a first-grader now.** Settings → grade 1, then look at Home and play "Make ten".

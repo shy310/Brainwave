@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 68 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 69 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 69: a true story to listen to
+
+- For the student who heard the one example and wants another before making their own. Better than another setting for podcasts: there was only one episode in each language that works without the AI.
+- `shared/examples/pump.ts` (same turns, tones and answer in all four languages; a test keeps it so), `src/features/podcasts/examples.ts` (`loadExample`, `isExample`). A third episode is one file and one line in `EXAMPLE_IDS`.
+- The script check said one host did 76% of the talking. The other one got real objections; the check stayed as it is.
+- Decision: the popular ending ("the handle came off and it stopped") is wrong, and the episode says so. In Arabic the brewery makes "malt drink" instead of beer.
+- The episode is for the ear and has not been heard with real voices.
 
 ### Cycle 68: a word list from a photo
 

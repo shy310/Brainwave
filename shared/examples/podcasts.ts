@@ -8,7 +8,7 @@ import type { Guess, Pace, PodcastScript } from '../podcast.js';
 import type { Tone } from '../tone.js';
 
 type Turn = [speaker: 0 | 1, text: string, more?: { chapter?: string; pace?: Pace; tone?: Tone; check?: string; guess?: Guess }];
-const episode = (title: string, hosts: [[string, string], [string, string]], takeaways: string[], turns: Turn[], cards: [front: string, back: string, check?: string][]): PodcastScript => ({
+export const episode = (title: string, hosts: [[string, string], [string, string]], takeaways: string[], turns: Turn[], cards: [front: string, back: string, check?: string][]): PodcastScript => ({
   title,
   hosts: hosts.map(([name, role]) => ({ name, role })),
   lines: turns.map(([speaker, text, more]) => ({ speaker, text, chapter: more?.chapter ?? '', ...(more?.pace && { pace: more.pace }), ...(more?.tone && { tone: more.tone }), ...(more?.check && { check: more.check }), ...(more?.guess && { guess: more.guess }) })),

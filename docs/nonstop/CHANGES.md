@@ -1,5 +1,9 @@
 # What's new
 
+## Cycle 69: a true story to listen to
+
+- **A second podcast to hear right away**, in all four languages: "The street where the brewers stayed healthy". London, 1854, cholera: why did nobody die in the brewery? It isn't the beer. The listener finds the real reason before the hosts say it. Open `/podcasts/example-pump`, search for "cholera", or go to "More examples" under the first episode.
+
 ## Cycle 68: a word list from a photo
 
 - **Photograph the page instead of typing it.** Word lists → New list → "From a photo" (up to four photos). The words land in the table you already know. The photo stays in sight and moves along to the word you are looking at.

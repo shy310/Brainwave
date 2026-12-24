@@ -6,6 +6,7 @@ import { mediaRepo } from '@/features/media/repo';
 import { useMediaSource } from '@/features/media/useMediaSource';
 import type { MediaOrigin, MediaSource } from '@shared/media';
 import type { PodcastScript } from '@shared/podcast';
+import { isExample, loadExample } from './examples';
 
 export interface GuestSource { key: string; source: MediaSource; origin: MediaOrigin; title: string; back: string }
 
@@ -22,7 +23,7 @@ export const useGuestSource = (): { from: GuestSource | null; picked: boolean; l
     let alive = true;
     setHeard(undefined);
     const use = (script: PodcastScript | undefined) => { if (alive) setHeard(script ? { id: episode, title: script.title, text: script.lines.map((l) => `${script.hosts[l.speaker]?.name}: ${l.text}`).join('\n').slice(0, 80_000) } : null); };
-    if (episode === 'example') void import('@shared/examples/podcasts').then((m) => use(m.PODCAST_EXAMPLES[locale]));
+    if (isExample(episode)) void loadExample(episode, locale).then((e) => use(e.script));
     else mediaRepo.get<PodcastScript>(episode).then((m) => use(m?.script)).catch(failOr(() => { if (alive) setHeard(null); }));
     return () => { alive = false; };
   }, [episode, locale, attempt, failOr]);

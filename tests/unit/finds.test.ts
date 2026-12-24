@@ -7,6 +7,7 @@ import { SAMPLES } from '@shared/codeBoard';
 import { makeExercise, type ExerciseKind } from '@shared/math/practice';
 import { EXAMPLE_IDS, loadExample } from '@/features/videos/examples';
 import { FIND_TEXTS } from '@/features/search/findTexts';
+import { EXAMPLE_IDS as EPISODE_IDS } from '@/features/podcasts/examples';
 import { FIND_IDS, FINDS, easyToMiss, findsFor, findTools, repaired, type FindId } from '@/features/search/finds';
 import { searchTopics } from '@/features/search/topics';
 
@@ -19,6 +20,7 @@ describe('what search can open', () => {
     for (const id of FIND_IDS) {
       const path = FINDS[id].to.split('?')[0];
       if (path.startsWith('/videos/')) expect(EXAMPLE_IDS, id).toContain(path.slice('/videos/'.length));
+      else if (path.startsWith('/podcasts/example')) expect(EPISODE_IDS, id).toContain(path.slice('/podcasts/'.length));
       else expect(routes, id).toContain(path);
     }
   });

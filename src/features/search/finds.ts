@@ -12,7 +12,7 @@ export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonWalk'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
-  | 'videos' | 'podcasts' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
+  | 'videos' | 'podcasts' | 'episodePump' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
 export interface Find {
   to: string; tool: Tool;
@@ -78,6 +78,7 @@ export const FINDS: Record<FindId, Find> = {
   pdf: { to: '/lectures/new?tab=pdf', tool: 'lectures' },
   videos: { to: '/videos', tool: 'videos' },
   podcasts: { to: '/podcasts', tool: 'podcasts' },
+  episodePump: { to: '/podcasts/example-pump', tool: 'podcasts', topics: at('hist-h-t2') },
   guest: { to: '/podcasts/guest', tool: 'podcasts' },
   ear: { to: '/lectures/review?ear', tool: 'review' },
   learn: { to: '/learn', tool: 'learn' },

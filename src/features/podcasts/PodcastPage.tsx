@@ -2,7 +2,7 @@ import { NotThere } from '@/ui/NotThere';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Download, FileAudio, Trash2, X } from '@/ui/icons';
+import { Download, FileAudio, Play, Trash2, X } from '@/ui/icons';
 import { Cover } from '@/features/media/Cover';
 import { useI18n } from '@/i18n';
 import { saveFile } from '@/lib/share';
@@ -29,6 +29,7 @@ import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { isExample, loadExample } from './examples';
 
 const scriptText = (p: PodcastScript) =>
   p.lines.map((l) => `${l.chapter ? `\n## ${l.chapter}\n` : ''}${p.hosts[l.speaker]?.name}: ${l.text}`).join('\n').trim();
@@ -41,21 +42,23 @@ export default function PodcastPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const [episode, setEpisode] = useState<Media<PodcastScript> | null | undefined>(undefined);
+  const [others, setOthers] = useState<{ to: string; title: string }[]>([]);
   const [askLine, setAskLine] = useState<number | null>(null);
   const askRef = useRef<HTMLDivElement>(null);
   const cloud = useCloudVoices();
   const [mp3, setMp3] = useState<{ done: number; total: number } | null>(null);
   const [mp3Error, setMp3Error] = useState(false);
 
-  // "example" is an episode that comes with the app, so a new student can hear one before making one.
-  const example = id === 'example';
+  // An "example…" is an episode that comes with the app, so a new student can hear one before making one.
+  const example = isExample(id);
   const { failed, failOr, attempt, retry } = useFailed();
   useEffect(() => {
     if (!example) { mediaRepo.get<PodcastScript>(id).then(setEpisode).catch(failOr(() => setEpisode(null))); return; }
     let alive = true;
-    void import('@shared/examples/podcasts').then(({ PODCAST_EXAMPLES }) => {
-      const script = PODCAST_EXAMPLES[locale];
-      if (alive) setEpisode({ id, kind: 'podcast', title: script.title, origin: { type: 'prompt', label: t.podcasts.exampleLabel }, locale, script, created_at: '' });
+    void loadExample(id, locale).then(({ script, others: more }) => {
+      if (!alive) return;
+      setOthers(more);
+      setEpisode({ id, kind: 'podcast', title: script.title, origin: { type: 'prompt', label: t.podcasts.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
   }, [id, example, locale, t, attempt, failOr]);
@@ -149,10 +152,22 @@ export default function PodcastPage() {
         </Card>
       )}
 
-      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `example.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
+      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `${id}.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
         onAsk={(i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {cards.length > 0 && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
+
+      {example && others.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">{t.videos.otherExamples}</h2>
+          {others.map((o) => (
+            <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+              <Play className="size-5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       <GuestInvite episode={id} />
 
