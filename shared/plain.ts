@@ -1,5 +1,7 @@
+import { regex } from './regex.js';
+
 // Inline tokens, in priority order: code, display-ish \( \), $math$, **bold**, *em*.
-export const INLINE = /(`[^`\n]+`)|\\\((.+?)\\\)|(?<![\\$\w])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)|\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![*\w])/g;
+export const INLINE = regex(String.raw`(\x60[^\x60\n]+\x60)|\\\((.+?)\\\)|(?<![\\$\w])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)|\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![*\w])`, 'g');
 
 /**
  * AI text without its Markdown and math marks, for places that show plain text

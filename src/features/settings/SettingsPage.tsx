@@ -97,7 +97,7 @@ export default function SettingsPage() {
 
       {/* Who you are: tap Edit to change it. */}
       <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-semibold text-white" aria-hidden="true">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-brand-700 text-xl font-semibold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
         <div className="min-w-0 flex-1">

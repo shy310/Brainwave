@@ -18,7 +18,7 @@ const SIZES = {
 export const KeyTile = ({ icon: Icon, tint, size = 'md', className }: {
   icon: IconType; tint: string; size?: keyof typeof SIZES; className?: string;
 }) => (
-  <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-gradient-to-br text-white', SIZES[size], tint, className)}>
+  <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-linear-to-br text-white', SIZES[size], tint, className)}>
     {/* Half the tile, also when a page makes the tile bigger on wide screens. */}
     <Icon className="relative size-1/2" weight="duotone" />
   </span>

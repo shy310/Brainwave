@@ -37,6 +37,7 @@ Cycle 34: not chosen yet. Idea: forces in video lessons (arrows to scale, what t
 - Decision: batteries and wires without resistance, bulbs that don't change with heat, as in school books. A short circuit is never drawn as if it were fine; the bench says that it's dangerous in real life.
 - Decision: no exact numbers before the guess unless the student asks for them.
 - Not tested with real AI: whether the model writes circuits and cues well.
+- Checked on commit 3d969bf: account suite 44 passed; whole demo suite 767 passed, 9 skipped, 0 failed; CI green.
 
 ### Cycle 31: word lists
 

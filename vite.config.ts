@@ -140,6 +140,8 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:3000' },
   },
   build: {
+    // As far back as phones and tablets that schools still use: iOS 15 (iPhone 7, iPad Air 2), Chrome 99.
+    target: ['chrome99', 'edge99', 'firefox97', 'safari15.4'],
     // mathjs (~650 kB) is only loaded when a typed answer is checked.
     chunkSizeWarningLimit: 700,
     rollupOptions: {

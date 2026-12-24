@@ -8,6 +8,7 @@
 // every name and label.
 import { BOARD_H, BOARD_W, crosses, measure, outside, overlap, type Box } from './board.js';
 import { compilePlot } from './math/plot.js';
+import { regex } from './regex.js';
 
 export interface P { x: number; y: number }
 interface Drawn {
@@ -306,10 +307,11 @@ export const solveFigure = (shapes: Drawn[], before?: Solved): Solved => {
   return { geo, points, loose, problems };
 };
 
+const NAMES = regex(String.raw`(?<![\p{L}\d])[\p{Lu}\p{Lo}][\p{Lu}\p{Lo}\d'′]*(?![\p{L}])`, 'gu');
 /** Which corners to name: only when the lesson speaks of them. A small child's triangle needs no letters. */
 export const mentioned = (names: string[], text: string): Set<string> => {
   const all = new Set(names), out = new Set<string>();
-  for (const [token] of text.matchAll(/(?<![\p{L}\d])[\p{Lu}\p{Lo}][\p{Lu}\p{Lo}\d'′]*(?![\p{L}])/gu)) {
+  for (const [token] of text.matchAll(NAMES)) {
     const parts = token.match(/\p{L}[\d'′]*/gu) ?? [];
     if (parts.every((x) => all.has(x))) for (const x of parts) out.add(x);
   }

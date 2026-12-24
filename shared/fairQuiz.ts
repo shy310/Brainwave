@@ -3,11 +3,12 @@
  * AI-written questions often fail at both (docs/nonstop/RESEARCH.md, cycle 26).
  */
 import type { Question } from './learn.js';
+import { regex } from './regex.js';
 
 type Rand = () => number;
 
 /** Texts that point at an answer by its place ("option B", "the second answer"). Moving the answers would make them wrong. */
-const PLACE = new RegExp([
+const PLACE = regex([
   String.raw`(?<!\p{L})(options?|answers?|choices?)\s*\(?[A-F]\)?(?![\p{L}\p{N}])`, String.raw`(?<!\p{L})(both|neither|either)\s+\(?[A-F]\)?\s+(and|nor|or)\s`,
   String.raw`(?<!\p{L})(first|second|third|fourth|last)\s+(option|answer|choice)`,
   String.raw`(תשובה|תשובות|אפשרות)\s+[א-ו]['׳]?(?!\p{L})`, String.raw`(תשובה|אפשרות)\s+ה(ראשונה|שנייה|שניה|שלישית|רביעית|אחרונה)`,
@@ -15,7 +16,7 @@ const PLACE = new RegExp([
   String.raw`(?<!\p{L})(вариант\p{L}*|ответ\p{L}*)\s+[А-ЕA-F](?![\p{L}\p{N}])`, String.raw`(перв|втор|трет|четв[её]рт|последн)\p{L}*\s+(вариант|ответ)`,
 ].join('|'), 'iu');
 // Case matters for the single letters: "answer a question" doesn't point at anything.
-const LOWER = /(?<!\p{L})([Oo]ptions?|[Aa]nswers?|[Cc]hoices?|[Ee]ither|[Bb]oth|[Nn]either)\s+a\s|([Вв]ариант\p{L}*|[Оо]твет\p{L}*)\s+[а-е]\s/gu;
+const LOWER = regex(String.raw`(?<!\p{L})([Oo]ptions?|[Aa]nswers?|[Cc]hoices?|[Ee]ither|[Bb]oth|[Nn]either)\s+a\s|([Вв]ариант\p{L}*|[Оо]твет\p{L}*)\s+[а-е]\s`, 'gu');
 // Quizzes saved long ago can miss a field.
 const pointsAtPlace = (q: Question) =>
   [q.prompt, q.explanation, q.hint, ...(q.moreHints ?? []), ...(q.whyNot ?? []), ...q.options].some((s) => s && PLACE.test(s.replace(LOWER, ' ')));

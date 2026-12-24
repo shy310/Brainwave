@@ -51,8 +51,8 @@ export const StudyPath = ({ steps, label, showWave = true, className }: {
           <Link to={s.to} className="group relative flex min-w-0 flex-1 items-center gap-4 rounded-[28px] focus-visible:outline-offset-4"
             style={{ marginInlineStart: OFFSETS[i % OFFSETS.length] }}>
             <span className={cn('path-node relative flex shrink-0 items-center justify-center rounded-full',
-              s.state === 'done' && 'bg-gradient-to-br from-emerald-300 to-emerald-500 text-white',
-              s.state === 'now' && cn('bg-gradient-to-br text-white', s.tint),
+              s.state === 'done' && 'bg-linear-to-br from-emerald-300 to-emerald-500 text-white',
+              s.state === 'now' && cn('bg-linear-to-br text-white', s.tint),
               s.state === 'todo' && 'border-2 border-line bg-surface text-muted')}
               style={{ width: NODE, height: NODE }} aria-hidden="true">
               {s.state === 'done' ? <Check className="size-8" /> : <s.icon className="size-7" weight={s.state === 'now' ? 'fill' : 'bold'} />}

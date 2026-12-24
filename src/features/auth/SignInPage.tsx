@@ -263,7 +263,7 @@ const Showcase = () => {
       <Feature icon={FileAudio} tone="bg-accent-400 !text-brand-950" title={tl.podcast.title} body={tl.podcast.body}>
         <div className="rounded-[1.5rem] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
           <div className="flex items-center gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-300 to-accent-500 text-brand-950"><FileAudio className="size-6" /></span>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-accent-300 to-accent-500 text-brand-950"><FileAudio className="size-6" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted">{tl.podcast.now}</p>
               <p className="truncate font-semibold">{tl.podcast.ep}</p>

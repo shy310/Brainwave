@@ -2,6 +2,7 @@
 // language models are poor at finding the first wrong step (see RESEARCH.md,
 // cycle 4). A line is only called wrong when a number proves it; when this
 // can't decide, it says "unsure".
+import { regex } from '../regex.js';
 import type { SLIPS, STEP_STATUSES } from '../workspace.js';
 import { brokenDerivatives, derivativeDone, derivativeMove, type RuleMove } from './derivatives.js';
 import { asFraction, bin, derived, evalExpr, hasPrime, isPrime, neat, negate, niceNumber, nodes, num, parseExpr, show, sumOf, termsOf, tidyMath, varsOf, type Expr } from './expr.js';
@@ -22,8 +23,8 @@ export type StepStatus = (typeof STEP_STATUSES)[number];
 export interface StepCheck { status: StepStatus; slip?: SlipId; /** The solutions that went missing or came in. */ values?: string[] }
 
 const REL = /[=<>≤≥≠]/;
-const OR = /\s*(?:\bor\b|∨|(?<!\p{L})(?:או|أو|او|или)(?!\p{L})|;)\s*/iu;
-const AND = /\s*(?:\band\b|∧|&|(?<!\p{L})(?:וגם|و|и)(?!\p{L}))\s*/iu;
+const OR = regex(String.raw`\s*(?:\bor\b|∨|(?<!\p{L})(?:או|أو|او|или)(?!\p{L})|;)\s*`, 'iu');
+const AND = regex(String.raw`\s*(?:\band\b|∧|&|(?<!\p{L})(?:וגם|و|и)(?!\p{L}))\s*`, 'iu');
 
 /** Read one line of working. Null when it isn't maths this can check. */
 export const readLine = (raw: string, decimalComma = false): Line | null => {
