@@ -26,6 +26,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Six new games.** Games → Where is it?, Light it up (guess what a circuit does, or build one), Push and pull (what do these forces do?), Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
+- **Notes can be read out loud.** Open a lecture → "Read to me", then tap a part further down. "Aa" next to it makes letters bigger and wider. It's free and needs no AI.
 - **Word lists.** The grid button at the top → "Word lists" → "Fill in an example". Write a word with one letter wrong and see what it says. For a spelling test, paste only the words. It needs no AI.
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
 - **Your own Python, slowly.** AI tutor → "Code, step by step" → "Swap two numbers. Or not?". Guess each line. It needs no AI.
@@ -65,6 +66,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
+- On your own phone, press "Read to me" in Hebrew notes and in notes with formulas. This uses the phone's voice and costs nothing. Is it pleasant enough? Natural voices would sound better, but the one set now costs 40 dollars per million letters on OpenRouter (about 16 cents for notes of two pages); tell me if you want them there.
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.

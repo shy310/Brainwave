@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 37: easier to read
+
+- **Read to me.** Open a lecture's notes (the example works too) → "Read to me". Your device reads them out loud, the part being read is lit, and the page follows. Tap any part to go on from there. It remembers where you stopped. Lessons in Learn and notes that classmates share have it too. It's free and needs no AI.
+- **Formulas are said as words**: "E equals m c squared", not "dollar E". In Hebrew, Arabic and Russian too.
+- **Bigger letters and more space.** The "Aa" button next to it. Space grows between letters, words and lines together, because that's what helps; a special font doesn't.
+- **On small phones no word is cut in two any more** ("Scienc-e", "remi-nder"), and "Both sides" no longer slides sideways.
+
 ## Cycle 36: forces
 
 - **Video lessons can show forces.** Open `/videos/example-push`: "Does a moving thing need a push?" You see who pushes and how hard, with arrows to scale, and the thing really moves that way. A dot stays behind at every beat, so you can see whether it gets faster.

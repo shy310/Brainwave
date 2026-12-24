@@ -506,3 +506,15 @@ Read as search results and summaries, not full papers.
 - A big Finnish study with 335 students used diagrams of who acts on whom ([paper](https://jyx.jyu.fi/bitstreams/55b4bab0-16bd-45eb-9235-d6e3d137380b/download)). I didn't see its result.
 - The facts about Voyager 1 in the lesson (launched 1977, about 17 km a second, no engine driving it since) are from general knowledge, not from a source I opened.
 - Not found: students writing about this themselves.
+
+## Cycle 37: reading and listening
+
+Read as search results and summaries; most papers themselves I couldn't open here.
+
+- **Fonts for dyslexia help through their spacing, not their shapes** ([2016](https://pubmed.ncbi.nlm.nih.gov/27194598/), [2018](https://pubmed.ncbi.nlm.nih.gov/30094714/)). There is a [meta-analysis from 2026 with 15 studies](https://strathprints.strath.ac.uk/97732/1/Azzarello-etal-AD-2026-Does-font-improve-reading-in-dyslexic-children-meta-analysis.pdf); I didn't get to see its verdict. The same was said of an [Arabic font](https://ijaes2011.net/index.php/IJAES/article/download/827/726/7275).
+- **Extra space helps**: 13% faster with dyslexia, 5% without ([Anglia Ruskin](https://www.aru.ac.uk/news/extra-spacing-can-boost-childrens-reading-speed)). But wider letters without wider gaps between words slow reading down ([2020](https://link.springer.com/10.1007/s11881-020-00194-x)). → Letters, words and lines grow together.
+- **Hebrew**: more space helped second graders understand, and third graders rather not; best is what each child chooses ([2025](https://www.mdpi.com/2227-7102/15/10/1306)). → A setting, off by default.
+- **"Bionic" bold half-words don't work** ([VU](https://pubmed.ncbi.nlm.nih.gov/38723450/), [2,074 readers at Readwise](https://blog.readwise.io/bionic-reading-results/)). → Not built.
+- **Reading aloud** helped children with reading difficulties understand more; highlighting the words made no clear difference ([2023](https://pubmed.ncbi.nlm.nih.gov/37119436/), [2017, more careful](https://pmc.ncbi.nlm.nih.gov/articles/PMC5494021)). Minds wander less ([2021](https://iris.unisr.it//retrieve/handle/20.500.11768/121195/271315/Computer%20Assisted%20Learning%20-%202021.pdf)). For everybody together the gain is small ([30 studies](https://files.eric.ed.gov/fulltext/EJ1403866.pdf)). → We light the whole part, to find the place again, and promise nothing.
+- **What students say**: they love Speechify for long texts and as second-language readers, and hate its price and surprise charges ([reviews](https://speechify.com/reviews/t/student/), [Trustpilot](https://ie.trustpilot.com/review/speechify.com)). → Free, with the device's voice.
+- **With ADHD**: one part at a time, and something that marks the line ([DEV](https://dev.to/stanlymt/reading-tools-that-actually-help-with-adhd-1c53), [ADDA](https://add.org/reading-comprehension-college-student-adhd/)). → The rest steps back while one part is lit.

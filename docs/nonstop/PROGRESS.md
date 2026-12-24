@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 36 is built. Next: the full test runs for it, then cycle 37: walk through the app as different students with screenshots (last done in cycle 33), then choose. Idea: podcasts (last touched in cycle 30).
+Cycle 37 is built. Next: the full test runs for it, then cycle 38: podcasts (last touched in cycle 30).
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 37: easier to read
+- For the student with dyslexia, ADHD, tired eyes or a second language. Better than improving something that exists, because notes are the heart of the app and couldn't be heard at all.
+- `src/features/reading/`: `ReadingTools.tsx` (the buttons, the player, size and spacing), `parts.ts` (what is read, in which order and language), `readTexts.ts`. An element with `data-read` is a part; `<Rich readAs="…">` gives its paragraphs such ids. `shared/say.ts` turns formulas and signs into words.
+- Decision: the device's own voice reads, also where natural voices are switched on. Notes are long and natural voices cost money; they only step in where the device has no voice for the language. Without any voice the light moves at reading pace, and the player says why it's silent.
+- Decision: no dyslexia font and no "bionic" bold letters. Studies found that they don't help; space does (RESEARCH.md). Arabic letters are joined, so there only words and lines move apart.
+- Answers to the practice questions are not read, because that would give them away.
+- Narrow phones: `scripts/walk/broken.ts` finds words cut in two, the walker reports them, and `tests/e2e/whole-words-narrow.spec.ts` checks eight pages in four languages at 320 px.
+- Not tested: real voices. The tests use a stand-in for the device's voice.
 
 ### Cycle 36: forces
 - For the student who believes that everything that moves is being pushed: the wrong idea in physics that survives teaching most. Better than improving something that exists, because until now a physics video could only write "F = ma".
