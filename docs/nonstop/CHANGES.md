@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 47: you're the guest
+
+- **A podcast where the student explains.** Podcasts → open an episode → "You're the guest" under the player, or a lecture → "Be the guest", or search "interview". Maya, who has never learned it, asks five short questions, and each one follows from the last answer. Talk or type.
+- She never says right or wrong while you explain. Afterwards you see what came across (in your own words), what to put right, and what a listener would still miss.
+- "Keep it as an episode" saves the interview as a podcast with two voices, the corrections at the end, and flashcards.
+- Talking is no longer cut off at the first pause here. What you said can be corrected before you send it.
+- A reload or a lost connection loses nothing. It needs AI: six small calls for a whole interview.
+
 ## Cycle 46: plan an essay
 
 - **From the question to a text you wrote yourself.** AI tutor → "Plan an essay" (or search "essay"). Paste the question and it tells you what "to what extent" or "compare" really asks. Then your answer in one sentence, your points with what shows them and why that matters, and someone who disagrees.

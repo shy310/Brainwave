@@ -88,6 +88,8 @@ for (const width of [320, 1280]) {
     await page.goto('/videos');
     await page.getByLabel('What do you want to learn?').fill('forces');
     await page.getByRole('button', { name: 'Make the video' }).click();
+    // The page before has something to unfold as well.
+    await expect(stageOf(page)).toBeVisible();
     await page.locator('summary').last().click();
     const lines = page.locator('details p button').filter({ hasText: 'And off it goes' });
     await expect(lines).toHaveCount(HARD.length);

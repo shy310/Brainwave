@@ -2,7 +2,7 @@ import { NotThere } from '@/ui/NotThere';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, PenLine, ScrollText } from '@/ui/icons';
+import { AlertTriangle, AudioLines, Mic, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, PenLine, ScrollText } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { Loading } from '@/ui/Wave';
 import { LiveWave } from '@/ui/LiveWave';
@@ -52,6 +52,7 @@ import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
 import { isTimed, lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';
+import { GUEST_TEXTS } from '@/features/podcasts/guestTexts';
 import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
@@ -470,6 +471,9 @@ export default function LecturePage() {
                   </Link>
                   <Link to={`/podcasts?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
                     <Headphones className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.podcast}
+                  </Link>
+                  <Link to={`/podcasts/guest?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <Mic className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{GUEST_TEXTS[locale].open}
                   </Link>
                   <Link to={`/lectures/${id}/cheatsheet`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
                     <ScrollText className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.cheat.short}

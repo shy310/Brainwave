@@ -13,3 +13,4 @@ import './ops/examPredict.js';
 import './ops/cheatSheet.js';
 import './ops/notesEdit.js';
 import './ops/whyWrong.js';
+import './ops/guest.js';

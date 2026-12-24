@@ -18,9 +18,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 46 (planning an essay) is built. Next: the full test run on it, then cycle 47. Ideas: podcasts again (last: 43), the Android app, first visit, the small things listed under "Next".
+Cycles 46 (planning an essay) and 47 (you're the guest) are built. Next: the full test run on both, then cycle 48. Ideas: the Android app, first visit, weak spots, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 47: the student is the guest
+- For the student who listens to three episodes, nods, and can't say any of it in the oral exam. Better than another podcast style, because explaining to somebody who asks back is what studies find to work, and the app only had "From memory" (writing alone).
+- `shared/guest.ts` (the two answers of the AI and their checks), `shared/interview.ts` (the small part the page needs, and turning the interview into an episode), `server/ai/ops/guest.ts` (`guestAsk`, `guestEnd`), `src/features/podcasts/GuestPage.tsx`, `Interview.tsx`, `useGuestSource.ts`, `guestTexts.ts`. Page `/podcasts/guest` with `?lecture=`, `?episode=` or `?topic=`.
+- Checks by code: one question at a time, not asked before, no verdict in the middle ("Exactly!"); every sentence "you said" must really be in an answer, else it is dropped, because being corrected for something you never said is worst of all; the lecture's words are the lecture's.
+- Decision: no score. The corrections come first, then what came across.
+- Decision: the saved episode ends with the corrections, spoken by the host, so listening again never teaches the mistake.
+- Kept on the device in `bw.guestChat.*`, removed when signing out like chats.
+- `useDictation` has `long`: it goes on listening after a pause until the student stops it. The other places are as before.
+- Tests: `tests/unit/guest.test.ts`, `tests/e2e/guest.spec.ts` (four languages at 320 px).
+- Not tested: real AI, real speech recognition. In FOR-SHY, part 3.
+- Checked on d191177 (cycles 43 to 45): 45 account tests passed; 933 browser tests passed, 9 skipped, 4 failed. Three were one test that opened the wrong list before the video page had arrived (repaired). The fourth was real: in Settings, "Язык конспектов" broke in the middle of a word on a narrow phone. Fixed for all lists.
 
 ### Cycle 46: planning an essay
 - For the student of history or literature who stares at an empty page. Better than one more tool for maths, because the app had a grader for finished essays and nothing for the hours before.

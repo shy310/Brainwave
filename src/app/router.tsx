@@ -94,6 +94,7 @@ export const router = createBrowserRouter([{
         { path: 'videos', lazy: page(() => import('@/features/videos/VideosPage')) },
         { path: 'videos/:id', lazy: page(() => import('@/features/videos/VideoPage')) },
         { path: 'podcasts', lazy: page(() => import('@/features/podcasts/PodcastsPage')) },
+        { path: 'podcasts/guest', lazy: page(() => import('@/features/podcasts/GuestPage')) },
         { path: 'podcasts/:id', lazy: page(() => import('@/features/podcasts/PodcastPage')) },
         { path: 'settings', lazy: page(() => import('@/features/settings/SettingsPage')) },
         { path: '*', lazy: page(() => import('./NotFoundPage')) },

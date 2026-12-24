@@ -37,11 +37,12 @@ const RowInner = ({ icon: Icon, label, value, danger, hint, trailing }: RowBase 
         <Icon className="size-5" weight="duotone" />
       </span>
     )}
-    <span className="min-w-0 flex-1">
+    {/* Wide enough for a long word (Russian, 320 px); the value gives way first. */}
+    <span className="min-w-[6.5rem] flex-1">
       <span className={cn('block font-medium', danger && 'text-rose-600 dark:text-rose-300')}>{label}</span>
       {hint && <span className="mt-0.5 block text-sm text-muted">{hint}</span>}
     </span>
-    {value != null && <span className="max-w-[45%] shrink-0 truncate text-end text-sm text-muted">{value}</span>}
+    {value != null && <span className="min-w-0 max-w-[45%] truncate text-end text-sm text-muted">{value}</span>}
     {trailing}
   </>
 );

@@ -12,7 +12,7 @@ export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
-  | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
+  | 'videos' | 'podcasts' | 'guest' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
 export interface Find {
   to: string; tool: Tool;
@@ -66,6 +66,7 @@ export const FINDS: Record<FindId, Find> = {
   pdf: { to: '/lectures/new?tab=pdf', tool: 'lectures' },
   videos: { to: '/videos', tool: 'videos' },
   podcasts: { to: '/podcasts', tool: 'podcasts' },
+  guest: { to: '/podcasts/guest', tool: 'podcasts' },
   learn: { to: '/learn', tool: 'learn' },
   settings: { to: '/settings', tool: 'settings' },
   privacy: { to: '/privacy', tool: 'settings' },

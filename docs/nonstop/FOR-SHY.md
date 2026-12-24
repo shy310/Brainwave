@@ -15,6 +15,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And heredity.** Open `/videos/example-peas`: how two round peas get a wrinkled child.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
 - **Examples from your own world.** Podcasts → "Examples from your world" → type football, or whatever you like. New podcasts, videos and the tutor may take an example from it (making one needs real AI).
+- **Now you are the guest.** Under any episode → "You're the guest": a host who knows nothing asks you to explain it. The page opens without AI; the interview needs real AI (part 3).
 - **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
@@ -44,7 +45,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Only for the Android app: in Supabase → Authentication → URL Configuration → Redirect URLs, add `com.brainwave.app://signin`. Without it, Google sign-in in the app ends in the browser instead of the app. The website doesn't need it.
 - Database: run `supabase/migrations/0032_ai_reports.sql` (Supabase → SQL Editor → paste → Run). Reports from students then appear in Table Editor → `ai_reports`. Look there often. Without it they only go to the Vercel log ("AI report").
 - Database: also run `supabase/migrations/0033_exam_progress.sql`, so the ticks in an exam's plan appear on all of a student's devices. Without it they stay on the device where they were made.
-- Database: also run `supabase/migrations/0034_essays.sql`, so essays appear on all of a student's devices. Without it they stay on one device, and signing out there keeps them there.
+- Database: also run `supabase/migrations/0034_essays.sql`, so essays appear on all of a student's devices. Without it they stay on one device.
 - Before launch, read the new privacy page (`/privacy`) and let someone who knows the law check it. I described what the code does; I'm not a lawyer, and it doesn't name you or a company. Two things are yours to decide: may children under 13 use it (parents' permission, stricter Google Play rules), and do you want to add terms of use.
 - Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
 - Turn on two-step sign-in for your GitHub, Vercel, Supabase, OpenRouter and Google accounts, if it isn't on yet. The biggest school data theft came through one account without it.
@@ -71,6 +72,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Get a question wrong in a lecture quiz, then tap "Hear what you missed". Does the episode explain your mistake without making you feel bad?
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
+- Be the guest once, by voice, about a real lecture. Say one wrong thing on purpose. Does Maya ask something that makes you notice, without saying "wrong"? Is it put right at the end? Does the microphone go on when you pause? One interview is about six small AI calls.
 - Say in Settings → "What you like" that you like football and baking, then make a podcast about speed and one about the French Revolution. In the first an example from football could fit; in the second it should probably be left out. Does it ever feel forced, or wrong about the sport?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.

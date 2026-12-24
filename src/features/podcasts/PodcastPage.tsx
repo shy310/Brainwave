@@ -17,6 +17,7 @@ import type { PodcastScript } from '@shared/podcast';
 import { VOICE_PAIRS } from '@shared/tts';
 import { loadSpeech, useCloudVoices } from '@/features/media/cloudVoice';
 import { PodcastPlayer } from './PodcastPlayer';
+import { GuestInvite } from './GuestInvite';
 import { listened, moments } from '@/features/media/place';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
@@ -148,6 +149,8 @@ export default function PodcastPage() {
         onAsk={(i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {cards.length > 0 && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
+
+      <GuestInvite episode={id} />
 
       <div className="flex flex-wrap items-center gap-1">
         {cloud && (
