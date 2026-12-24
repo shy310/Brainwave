@@ -1,5 +1,6 @@
 import { expect, hasHorizontalOverflow, onboard, test } from './fixtures';
 import { violations } from './axe';
+import { WORD_TEXTS } from '../../src/features/words/wordTexts';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 import { ar } from '../../src/i18n/ar';
@@ -17,6 +18,11 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
       ['/videos/gone', t.videos.notFound, '/videos', t.videos.title],
       ['/podcasts/gone', t.podcasts.notFound, '/podcasts', t.podcasts.title],
       ['/exams/gone', t.exams.notFound, '/exams', t.exams.title],
+      ['/groups/gone', t.groups.notFound, '/groups', t.groups.title],
+      ['/words/gone', WORD_TEXTS[locale].notFound, '/words', WORD_TEXTS[locale].back],
+      ['/learn/course/gone', t.learn.courseNotFound, '/learn', t.learn.backToLearn],
+      ['/learn/topic/gone', t.learn.topicNotFound, '/learn', t.learn.backToLearn],
+      ['/learn/topic/gone/quiz', t.learn.topicNotFound, '/learn', t.learn.backToLearn],
       ...['', '/map', '/cheatsheet', '/recall', '/print'].map((x) => [`/lectures/gone${x}`, ...lecture]),
     ]) {
       await page.goto(path);

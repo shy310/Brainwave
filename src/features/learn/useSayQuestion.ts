@@ -61,6 +61,8 @@ export const useSayQuestion = (q: Question, main: boolean) => {
     },
     sayOption: (i: number) => { begun.current = true; if (can && on()) say(bitsOf(i, q.options[i] ?? '', lang)); else stop(); },
     sayHint: (hint: string) => { if (can && on()) say(bitsOf('more', hint, lang)); else stop(); },
+    /** Wrong, but there is one more try: what to think about. */
+    sayAgain: (word: string, help: string) => { if (can && on()) say([...bitsOf('more', word, locale), ...(help ? bitsOf('more', help, lang) : [])], 600); else stop(); },
     /** Right or not, why this one was wrong, the right answer, and the explanation. */
     sayVerdict: (word: string, right: boolean, choice: number | null, feedback: string | undefined, answerWas: string) => {
       if (!can || !on()) { stop(); return; }

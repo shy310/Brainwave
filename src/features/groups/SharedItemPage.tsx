@@ -1,8 +1,8 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { useParams } from 'react-router';
 import { useI18n } from '@/i18n';
-import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/Wave';
 import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
@@ -40,7 +40,7 @@ export default function SharedItemPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (item === undefined) return <Loading label={t.common.loading} />;
-  if (!item) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to={`/groups/${id}`} label={tg.title} /><Alert tone="error">{tg.notFound}</Alert></div>;
+  if (!item) return <NotThere message={tg.notFound} to={`/groups/${id}`} label={tg.title} />;
 
   const { share, group } = item;
   const tabs = (['notes', 'cards', 'quiz'] as const).filter((x) => (x === 'notes' ? share.notes : x === 'cards' ? share.flashcards?.cards.length : share.quiz?.questions.length));

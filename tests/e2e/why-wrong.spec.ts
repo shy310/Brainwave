@@ -1,4 +1,5 @@
 import { test, expect, onboard } from './fixtures';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -36,6 +37,7 @@ for (const lang of ['en', 'he'] as const) {
     // A wrong one does: it explains from the lecture, then takes a follow-up.
     await page.getByRole('radio', { name: /An area/ }).click();
     await page.getByRole('button', { name: t.quiz.check }).click();
+    await page.getByRole('button', { name: RETRY_TEXTS[lang].show }).click();
     await page.getByRole('button', { name: tw.ask }).click();
     const box = page.getByRole('region', { name: tw.title });
     await expect(box.getByText('A derivative is a rate of change.', { exact: false })).toBeVisible();
@@ -70,6 +72,8 @@ test('a wrong answer is explained at once, without asking the AI, and nothing is
   }
   await page.getByRole('radio', { name: 'Respiration' }).click();
   await page.getByRole('button', { name: en.quiz.check }).click();
+  await expect(page.getByText(whyNot[1])).toBeVisible();
+  await page.getByRole('button', { name: RETRY_TEXTS.en.show }).click();
   await expect(page.getByText(whyNot[1])).toBeVisible();
   await expect(page.getByText(whyNot[2])).toBeHidden();
   await page.getByText(en.quiz.others).click();

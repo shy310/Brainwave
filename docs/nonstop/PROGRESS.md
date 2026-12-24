@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 56 are built and pushed. A full test run on cycles 54–56 comes next, then cycle 57. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 57 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 57: a second look
+- For every student who misses a question: the moment after a mistake is when help works best, and we filled it by showing the answer. Better than a new tool, because every quiz in the app gains from it.
+- `QuestionCard`: after a first wrong answer it shows `whyNot` for that answer, or the next hint when the reason would say the answer (`shared/givesAway.ts`). `QuizRunner` passes `seen` in the second round, where the answers were read already.
+- Decisions: the first answer counts for the score and the weak spots. No second look in a mock exam (`alone`), with two answers to choose from, or for written answers (they are graded in full).
+- `ChatPanel` prop `page`: its box belongs to the whole page, so it stays at the bottom of the screen.
+- Older tests that answered wrongly now also press "Show the answer"; what they check is the same.
+- `MAX_GRADED_ANSWER` is 16,000. A long text costs up to twice the input tokens it did.
 
 ### Cycle 56: pictures with names in video lessons
 - For the student whose lesson is about a cell or the heart: until now such a lesson was circles and lists. Better than a new tool, because every biology video gains from it.

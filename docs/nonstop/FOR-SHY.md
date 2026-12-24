@@ -13,6 +13,7 @@ None of these needs AI or credits.
 - **"Name the part"**, a new game: cell, flower, heart, eye. Games → Name the part.
 - **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
 - **Go on where you stopped**: play a video or podcast for a bit, leave, and open Videos, Podcasts or the home page.
+- **A wrong answer gets a second look**: a reason or a hint, and one more try before the answer. Answer something wrong in the example lecture's quiz.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
 - **Wave reads quiz questions aloud**, by itself up to grade 2.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".

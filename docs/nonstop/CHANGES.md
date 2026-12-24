@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 57: a second look, and a tutor page that starts with your question
+
+- **A wrong quiz answer gets a second look.** Before the right answer appears, Wave says why this one is wrong, or gives a hint, and you can try once more. "Show the answer" is one tap away. The first answer still counts for the score, and exams stay without help. Try it: Lectures → the example lecture → Quiz → answer something wrong.
+- **AI tutor:** the question box is always on the screen, also on a tablet. The maths, code and essay workspaces are three small tiles on a phone, and make room once you are talking.
+- **Links to something deleted** now show Wave and a way back everywhere: groups, word lists, courses and topics too.
+- The grader and the essay writer take texts twice as long (16,000 characters, about 2,500 words).
+
 ## Cycle 56: video lessons that can show a heart
 
 - **"Why your heart is two pumps."** The tenth example lesson, in four languages: every part of the heart gets its name when the voice says it, and you see the blood run its two rounds. Video lessons → examples, or `/videos/example-heart`. It uses no credits.

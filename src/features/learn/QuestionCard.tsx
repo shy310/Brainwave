@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Lightbulb, ListOrdered, Square, Volume2, Repeat, TrendingDown, X } from '@/ui/icons';
-import { useT } from '@/i18n';
+import { useI18n } from '@/i18n';
+import { play } from '@/lib/sound';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
@@ -11,11 +12,14 @@ import { Spinner } from '@/ui/Spinner';
 import { Alert } from '@/ui/Alert';
 import type { GradeResult, Question, Steps } from '@shared/learn';
 import type { GradeAnswer } from '@shared/grading';
+import { givesAway } from '@shared/givesAway';
+import { RETRY_TEXTS } from './retryTexts';
 import { useAiTask } from './useAiTask';
 import { DrawCheck } from '@/ui/Feedback';
 import { WhyWrong } from './WhyWrong';
 import { Stuck } from './Stuck';
 import { useSayQuestion } from './useSayQuestion';
+import { reducedMotion } from '@/ui/motion';
 import { LiveWave } from '@/ui/LiveWave';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
@@ -23,14 +27,16 @@ interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
 interface Props {
   question: Question;
   topicId?: string;
-  /** Called once, when the student checks their answer. */
+  /** Called once, with the student's first answer. A second look doesn't change it. */
   onAnswered?: (correct: boolean, given: string) => void;
   /** Rendered after answering (e.g. a Next button). */
   footer?: ReactNode;
   /** Offer worked steps and practice questions after answering. */
   extras?: boolean;
-  /** An exam: no "I'm stuck". */
+  /** An exam: no "I'm stuck", and no second look. */
   alone?: boolean;
+  /** The student has seen the answer before: a wrong one is explained at once. */
+  seen?: boolean;
   onPractice?: () => void;
   /** Course text written answers are graded against (e.g. the lecture). */
   context?: string;
@@ -38,13 +44,21 @@ interface Props {
   main?: boolean;
 }
 
-export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, onPractice, context, main }: Props) => {
-  const t = useT();
+export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, seen, onPractice, context, main }: Props) => {
+  const { t, locale } = useI18n();
+  const tr = RETRY_TEXTS[locale];
   const inputId = useId();
   const [choice, setChoice] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [checking, setChecking] = useState(false);
+  /** The first answer, when it was wrong and the right one hasn't been shown yet. */
+  const [miss, setMiss] = useState<{ choice: number | null; typed: string; feedback?: string; help: string; hintAt?: number } | null>(null);
+  const missNote = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (miss) {
+    missNote.current?.focus({ preventScroll: true });
+    missNote.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  } }, [miss]);
   /** How many hints are showing; each one gives a little more away. */
   const [hintsShown, setHintsShown] = useState(0);
   const [gradeError, setGradeError] = useState('');
@@ -59,9 +73,33 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
   const finish = (v: Verdict) => {
+    const first = !miss;
+    // A wrong answer gets one more look, with a hint, before the right one is shown. Written answers are graded in full
+    // instead, and with two answers to choose from there would be nothing left to think about.
+    if (first && !v.correct && !alone && !seen && (question.kind === 'choice' ? question.options.length > 2 : question.kind !== 'open')) {
+      const why = choice !== null ? question.whyNot?.[choice] ?? '' : v.feedback ?? '';
+      const useHint = !why || givesAway(why, question);
+      const help = useHint ? hints[hintsShown] ?? '' : why;
+      if (useHint && help) setHintsShown(hintsShown + 1);
+      setMiss({ choice, typed: typed.trim(), feedback: v.feedback, help, hintAt: useHint ? hintsShown : undefined });
+      setChoice(null);
+      voice.sayAgain(tr.oneMore, help);
+      onAnswered?.(false, choice !== null ? question.options[choice] ?? '' : typed.trim());
+      return;
+    }
     setVerdict(v);
-    voice.sayVerdict(v.correct ? t.quiz.correct : v.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect, v.correct, choice, v.feedback, t.quiz.answerWas);
-    onAnswered?.(v.correct, choice !== null ? question.options[choice] ?? '' : typed.trim());
+    if (!first) play(v.correct ? 'right' : 'wrong');
+    voice.sayVerdict(v.correct ? (first ? t.quiz.correct : tr.fixed) : v.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect, v.correct, choice, v.feedback, t.quiz.answerWas);
+    if (first) onAnswered?.(v.correct, choice !== null ? question.options[choice] ?? '' : typed.trim());
+  };
+
+  /** Enough thought: the right answer, and what was wrong with the first one. */
+  const show = () => {
+    if (!miss) return;
+    setChoice(miss.choice);
+    setTyped(miss.typed);
+    setVerdict({ correct: false, feedback: miss.feedback });
+    voice.sayVerdict(t.quiz.incorrect, false, miss.choice, miss.feedback, t.quiz.answerWas);
   };
 
   const submit = async (e?: FormEvent) => {
@@ -139,13 +177,16 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
             {question.options.map((opt, i) => {
               const isAnswer = answered && i === question.correctIndex;
               const isWrongPick = answered && i === choice && !verdict.correct;
+              /** Tried already: still there to compare with, but not to pick. */
+              const tried = i === miss?.choice && !isWrongPick;
               return (
-                <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered}
+                <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
                   onClick={() => { setChoice(i); voice.sayOption(i); }}
                   className={cn(
                     'flex min-h-16 items-center gap-3 rounded-[1.25rem] border-2 px-3.5 py-3 text-start font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out)]',
                     // The picked tile turns solid blue, like a pressed key.
-                    !answered && (choice === i ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_0_var(--color-brand-800)]' : 'border-line bg-surface shadow-[0_3px_0_var(--line)] hover:border-brand-300 active:translate-y-0.5 active:shadow-none'),
+                    tried && !answered && 'border-dashed border-coral-500 bg-coral-50 text-muted dark:bg-coral-500/15',
+                    !answered && !tried && (choice === i ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_0_var(--color-brand-800)]' : 'border-line bg-surface shadow-[0_3px_0_var(--line)] hover:border-brand-300 active:translate-y-0.5 active:shadow-none'),
                     // Right answer: solid mint (dashed mint when it wasn't the one picked). Wrong pick: solid coral. Each also has its mark, never colour alone.
                     isAnswer && (verdict.correct ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-dashed border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40'),
                     voice.at === i && 'saying',
@@ -154,10 +195,10 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                   )}>
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold',
                     // On a solid tile the marker is white; otherwise a soft blue disc with the letter.
-                    isAnswer && verdict.correct ? 'bg-white text-emerald-700' : isAnswer ? 'bg-emerald-600 text-white' : isWrongPick ? 'bg-white text-coral-700'
+                    isAnswer && verdict.correct ? 'bg-white text-emerald-700' : isAnswer ? 'bg-emerald-600 text-white' : isWrongPick ? 'bg-white text-coral-700' : tried ? 'bg-coral-600 text-white'
                       : choice === i ? 'bg-white text-brand-700' : 'bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200')}>
                     {isAnswer ? <DrawCheck className="size-4" />
-                      : isWrongPick ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
+                      : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
                   </span>
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><RichInline text={opt} /></span>
                 </button>
@@ -180,12 +221,20 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           </div>
         )}
 
+        {miss && !answered && (
+          <div className="scroll-mb-48 scroll-mt-40 rounded-[1.25rem] bg-accent-200/70 px-4 py-3 animate-fade-up dark:bg-accent-600/15">
+            <p ref={missNote} tabIndex={-1} className="font-display text-lg font-bold outline-none">{tr.oneMore}</p>
+            {miss.help && <p className="mt-0.5" dir="auto"><RichInline text={miss.help} /></p>}
+          </div>
+        )}
+
         {!answered && (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" size="lg" loading={checking} className="min-w-36 rounded-full font-display text-lg"
-              disabled={question.kind === 'choice' ? choice === null : !typed.trim()}>
+              disabled={question.kind === 'choice' ? choice === null : !typed.trim() || typed.trim() === miss?.typed}>
               {checking ? (question.kind === 'open' ? t.quiz.grading : t.quiz.checking) : t.quiz.check}
             </Button>
+            {miss && <Button variant="secondary" className="rounded-full" disabled={checking} onClick={show}>{tr.show}</Button>}
             {hintsShown < hints.length && (
               <Button variant="ghost" className="rounded-full" icon={<Lightbulb className="size-4 text-accent-500" weight="fill" />} onClick={() => { setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
                 {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
@@ -196,7 +245,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
       </form>
 
       {gradeError && !answered && <Alert tone="error">{gradeError}</Alert>}
-      {!answered && hints.slice(0, hintsShown).map((h, i) => (
+      {!answered && hints.slice(0, hintsShown).map((h, i) => i !== miss?.hintAt && (
         <Alert key={i}>
           {hints.length > 1 && <p className="mb-0.5 text-xs font-semibold">{t.quiz.hintOf(i + 1, hints.length)}</p>}
           <RichInline text={h} />
@@ -213,7 +262,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                 : 'bg-coral-100 dark:bg-coral-700/20')}>
             <p className="flex items-center gap-2 font-display text-xl font-bold">
               {verdict.correct ? <DrawCheck className="size-5 text-emerald-600" /> : <X className="size-5 text-coral-600" aria-hidden="true" />}
-              {verdict.correct ? t.quiz.correct : verdict.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect}
+              {verdict.correct ? (miss ? tr.fixed : t.quiz.correct) : verdict.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect}
               {verdict.grade && <span className="ms-auto tabular-nums">{t.quiz.outOf100(verdict.grade.score)}</span>}
             </p>
             {verdict.feedback && <p className="mt-1 text-sm" dir="auto">{verdict.feedback}</p>}

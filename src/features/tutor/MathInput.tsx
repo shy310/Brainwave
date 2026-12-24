@@ -53,7 +53,7 @@ export const MathInput = ({ label, value, onChange, onEnter, onEscape, placehold
         ))}
         {!more && (
           <button type="button" aria-label={t.tutor.board.moreKeys} title={t.tutor.board.moreKeys} onPointerDown={(e) => e.preventDefault()} onClick={() => { setMore(true); box.current?.focus(); }}
-            className="flex h-10 min-w-9 items-center justify-center rounded-xl px-2 text-muted transition-colors hover:bg-surface-2 active:scale-95 pointer-coarse:h-11 pointer-coarse:min-w-11">
+            className="flex h-10 min-w-9 items-center justify-center rounded-xl border border-line px-2 text-fg transition-colors hover:bg-surface-2 active:scale-95 pointer-coarse:h-11 pointer-coarse:min-w-11">
             <Ellipsis className="size-5" aria-hidden="true" />
           </button>
         )}

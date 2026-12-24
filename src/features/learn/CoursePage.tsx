@@ -1,6 +1,6 @@
+import { NotThere } from '@/ui/NotThere';
 import { useParams } from 'react-router';
 import { useI18n } from '@/i18n';
-import { Alert } from '@/ui/Alert';
 import { findCourse } from '@shared/curriculum';
 import { SUBJECT_META } from './subjects';
 import { useProgress } from './ProgressProvider';
@@ -19,13 +19,7 @@ export default function CoursePage() {
   const { t, locale } = useI18n();
   const { progress } = useProgress();
   const course = findCourse(courseId);
-  if (!course) return (
-    <div className="space-y-4">
-      <BackLink to="/learn" label={t.learn.backToLearn} />
-      <h1 className="sr-only">{t.learn.courseNotFound}</h1>
-      <Alert tone="error">{t.learn.courseNotFound}</Alert>
-    </div>
-  );
+  if (!course) return <NotThere message={t.learn.courseNotFound} to="/learn" label={t.learn.backToLearn} />;
   const meta = SUBJECT_META[course.subject];
   // The one topic to do next: the first in the course that isn't mastered yet.
   const nowId = course.units.flatMap((u) => u.topics).find((tp) => topicStatus(progress[tp.id]) !== 'mastered')?.id;

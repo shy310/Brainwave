@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
+import { cn } from '@/lib/cn';
 import { Link, useSearchParams } from 'react-router';
 import { AudioLines, ChevronRight, History, Plus, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -61,8 +62,9 @@ const Tutor = ({ topicId }: { topicId: string }) => {
     topicId: topic ? topicId : undefined,
   }), [mode, custom, topic, topicId]);
 
+  // As tall as the screen under the top bar, so the message box stands at the bottom from the start.
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-3xl flex-col gap-4 sm:min-h-[calc(100svh-8rem)]">
       <PageHeader tool="tutor" title={t.tutor.title} subtitle={t.tutor.subtitle} titleClassName="text-2xl sm:text-3xl" actions={(
         <>
           <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
@@ -73,7 +75,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
 
       <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Segmented label={t.tutor.mode} value={mode} onChange={setMode} options={TUTOR_MODES.map((m) => ({ value: m, label: t.tutor.modes[m] }))} />
+          <Segmented fill label={t.tutor.mode} value={mode} onChange={setMode} options={TUTOR_MODES.map((m) => ({ value: m, label: t.tutor.modes[m] }))} />
           <p className="text-sm text-muted">{t.tutor.modeHelp[mode]}</p>
         </div>
         {mode === 'custom' && (
@@ -93,17 +95,18 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Small on a phone, so the question comes first; gone there once you are talking. */}
+      <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
-          <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
-            <span dir="ltr" aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
-            <span className="min-w-0 flex-1"><span className="block font-bold">{words.open}</span><span className="block text-sm text-muted">{words.openHint}</span></span>
-            <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+          <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-3 max-sm:text-center shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
+            <span dir="ltr" aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
+            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-xs">{words.open}</span><span className="mt-0.5 block text-sm leading-snug text-muted max-sm:sr-only">{words.openHint}</span></span>
+            <ChevronRight className="size-5 shrink-0 text-muted max-lg:hidden transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
           </Link>
         ))}
       </div>
 
-      <ChatPanel ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
+      <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={t.tutor.starters} onMessagesChange={setCount} />
       <EarlierChats open={listing} onClose={() => { setListing(false); setEarlier(tutorChats()); }} current={chatId} onOpen={openChat} />

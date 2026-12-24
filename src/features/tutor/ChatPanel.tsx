@@ -71,13 +71,15 @@ interface Props {
   inPanel?: boolean;
   /** Part of a page, under or beside something else: takes only the height it needs. */
   inline?: boolean;
+  /** The chat is the page (the tutor): its box stays at the bottom of the screen, whatever stands above the chat. */
+  page?: boolean;
 }
 
 /** Streaming tutor chat: message list, attachments and composer. */
 export const ChatPanel = forwardRef<ChatPanelHandle, Props>((props, ref) => <Chat key={props.sessionKey} {...props} ref={ref} />);
 ChatPanel.displayName = 'ChatPanel';
 
-const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline }, ref) => {
+const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline, page }, ref) => {
   const t = useT();
   const { progress } = useProgress();
   const toMessage = useAiError();
@@ -212,8 +214,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
   const docked = !inPanel && !inline && noTabs;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className={cn('flex flex-col gap-4', !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
+    // On its own page the box belongs to the whole page, not only to the chat: it stays in sight above it too.
+    <div className={page ? 'contents' : 'flex flex-col gap-4'}>
+      <div className={cn('flex flex-col gap-4', page ? cn('flex-1', !messages.length && 'justify-center') : !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
       <section aria-live="polite" aria-busy={streaming} className="space-y-4">
         {messages.length === 0 && (
           <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10')}>

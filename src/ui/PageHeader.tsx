@@ -8,7 +8,7 @@ import { ToolArt } from './ToolArt';
 
 /** Back to the page this one belongs to: a quiet pill whose arrow nudges on hover. */
 export const BackLink = ({ to, label, className }: { to: string; label: string; className?: string }) => (
-  <Link to={to} className={cn('group -ms-2.5 inline-flex h-9 max-w-full items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-muted transition-colors duration-200 hover:bg-surface-2 hover:text-fg', className)}>
+  <Link to={to} className={cn('group -ms-2.5 max-sm:-mt-3 inline-flex h-9 max-w-full items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-muted transition-colors duration-200 hover:bg-surface-2 hover:text-fg', className)}>
     <ChevronLeft className="size-4 shrink-0 transition-transform duration-200 ease-[var(--ease-out)] group-hover:-translate-x-0.5 rtl:rotate-180 rtl:group-hover:translate-x-0.5" aria-hidden="true" />
     <span className="truncate" dir="auto">{label}</span>
   </Link>

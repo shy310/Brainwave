@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Link, useParams } from 'react-router';
@@ -46,13 +47,7 @@ export default function TopicPage() {
   }, [key]);
   const parts = useMemo(() => (lesson.data ? lessonParts(lesson.data, locale, t.learn) : []), [lesson.data, locale, t]);
 
-  if (!ref) return (
-    <div className="space-y-4">
-      <BackLink to="/learn" label={t.learn.backToLearn} />
-      <h1 className="sr-only">{t.learn.topicNotFound}</h1>
-      <Alert tone="error">{t.learn.topicNotFound}</Alert>
-    </div>
-  );
+  if (!ref) return <NotThere message={t.learn.topicNotFound} to="/learn" label={t.learn.backToLearn} />;
   const { topic, unit, course } = ref;
   const meta = SUBJECT_META[course.subject];
   const p = progress[topicId];

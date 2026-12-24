@@ -16,6 +16,7 @@ const QUESTIONS = [
   q('What is $3 \\cdot 4$?', ['$12$', '$7$', '$34$'], 'Three groups of four.'),
   q('Who wrote Hamlet?', ['Shakespeare', 'Dickens', 'Austen'], 'Around the year 1600.'),
 ];
+const SHOW = new RegExp(`^(${Object.values(RETRY_TEXTS).map((x) => x.show).join('|')})$`);
 const RIGHT = ['Jupiter', '12', 'Shakespeare'];
 const lecture = { id: 'mix', title: 'Mixed', source: 'text', language: 'auto', status: 'ready', duration_sec: 0, folder_id: null, segments: [{ start: 0, text: 'x' }],
   slides_text: null, notes: null, flashcards: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '', quiz: { questions: QUESTIONS } };
@@ -26,11 +27,13 @@ const open = async (page: Page, t: typeof en) => {
   await page.getByRole('radio', { name: t.lectures.tabsView.quiz }).click();
 };
 /** Answer the question on screen; right or wrong. */
-const answer = async (page: Page, t: typeof en, right: boolean) => {
+const answer = async (page: Page, t: typeof en, right: boolean, again = false) => {
   const options = page.getByRole('radiogroup', { name: t.quiz.yourAnswer }).getByRole('radio');
   const good = options.filter({ hasText: new RegExp(RIGHT.join('|')) });
   if (right) await good.click(); else await options.filter({ hasNotText: new RegExp(RIGHT.join('|')) }).first().click();
   await page.getByRole('button', { name: t.quiz.check, exact: true }).click();
+  // The first time round a wrong answer gets a second look before the right one is told.
+  if (!right && !again) await page.getByRole('button', { name: SHOW }).click();
   await page.getByRole('button', { name: new RegExp(`^(${t.quiz.next}|${t.quiz.finish})`) }).click();
 };
 
@@ -57,7 +60,7 @@ test('missed questions can be tried again until they are right, and the first sc
   await expect(page.getByRole('heading', { name: 'Question 1 of 2' })).toBeFocused();
   await expect(page.getByText('Which planet is the largest?')).toBeVisible();
   await answer(page, en, true);
-  await answer(page, en, false);
+  await answer(page, en, false, true);
   await expect(page.getByText('This time you got 1 of 2.')).toBeVisible();
   await expect(page.getByText('33%')).toBeVisible();
   await expect(missed.getByText('Right on the second try')).toHaveCount(1);

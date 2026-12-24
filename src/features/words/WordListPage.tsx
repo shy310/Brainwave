@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Check, PenLine, Play, Trash2, Volume2 } from '@/ui/icons';
@@ -9,7 +10,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { askConfirm } from '@/ui/Confirm';
 import { NoConnection } from '@/ui/NoConnection';
-import { BackLink, PageHeader } from '@/ui/PageHeader';
+import { PageHeader } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { Loading } from '@/ui/Wave';
 import { lectureRepo, type Lecture } from '@/features/lectures/repo';
@@ -58,7 +59,7 @@ export default function WordListPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (list === undefined) return <Loading label={t.common.loading} />;
-  if (!list || !info || !pairs.length) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to="/words" label={tx.back} /><Alert>{tx.notFound}</Alert></div>;
+  if (!list || !info || !pairs.length) return <NotThere message={tx.notFound} to="/words" label={tx.back} />;
 
   const spelling = Boolean(info.spell?.length), known = knownCount(id, pairs, states), language = languageName(info.lang, locale);
   const save = async (patch: Partial<Lecture>) => { await lectureRepo.update(id, patch); setList((l) => l && { ...l, ...patch }); };

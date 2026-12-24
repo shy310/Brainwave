@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
 import { seed } from './lecture-words-seed';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 import { ar } from '../../src/i18n/ar';
@@ -63,6 +64,7 @@ test('from a quiz with a mistake straight to an episode about it', async ({ page
   await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click();
   await page.getByRole('radiogroup', { name: en.quiz.yourAnswer }).getByRole('radio').filter({ hasNotText: 'Friction' }).first().click();
   await page.getByRole('button', { name: en.quiz.check }).click();
+  await page.getByRole('button', { name: RETRY_TEXTS.en.show }).click();
   await page.getByRole('button', { name: new RegExp(`^${en.quiz.finish}`) }).click();
   await page.getByRole('link', { name: en.mediaFocus.hear }).click();
   await expect(page.getByRole('button', { name: en.mediaFocus.wrong(2) })).toHaveAttribute('aria-pressed', 'true');

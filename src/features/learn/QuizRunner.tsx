@@ -185,6 +185,7 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, o
         topicId={topicId}
         context={context}
         alone={alone}
+        seen={!!label}
         main
         onAnswered={(ok, said) => {
           if (results.length <= index) { onQuestion?.(index, ok, said); play(ok ? 'right' : 'wrong'); }

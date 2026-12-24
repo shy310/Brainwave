@@ -3,6 +3,7 @@ import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
 import { violations } from './axe';
 import { en } from '../../src/i18n/en';
 import { WEAK_TEXTS } from '../../src/features/weak/weakTexts';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 import { he } from '../../src/i18n/he';
 import { cardKey } from '../../shared/srs';
 
@@ -22,6 +23,7 @@ const answer = async (page: Page, t: typeof en, right: boolean) => {
   if (right) await options.filter({ hasText: ANSWERS[prompt] }).click();
   else await options.filter({ hasNotText: ANSWERS[prompt] }).last().click();
   await page.getByRole('button', { name: t.quiz.check }).click();
+  if (!right) await page.getByRole('button', { name: RETRY_TEXTS[t === he ? 'he' : 'en'].show }).click();
   await page.getByRole('button', { name: new RegExp(`^(${t.quiz.next}|${t.quiz.finish})`) }).click();
 };
 

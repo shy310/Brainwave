@@ -108,7 +108,8 @@ export type CheatFormat = (typeof CHEAT_FORMATS)[number];
 
 // ── Grading ───────────────────────────────────────────────────────────────
 
-export const MAX_GRADED_ANSWER = 8000;
+/** About 2,500 words: a long school essay, or a short one at university. */
+export const MAX_GRADED_ANSWER = 16_000;
 
 // ── Profile ───────────────────────────────────────────────────────────────
 

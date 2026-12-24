@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Link2, LogOut, Pencil, RefreshCw, Share2, Trash2, UserMinus, Users } from '@/ui/icons';
@@ -52,7 +53,7 @@ export default function GroupPage() {
 
   if (failed && !data) return <NoConnection onRetry={retry} />;
   if (data === undefined) return <Loading label={t.common.loading} />;
-  if (!data) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to="/groups" label={tg.title} /><Alert tone="error">{tg.notFound}</Alert></div>;
+  if (!data) return <NotThere message={tg.notFound} to="/groups" label={tg.title} />;
 
   const { group, members, shares } = data;
   const isOwner = group.owner_id === user?.id;
