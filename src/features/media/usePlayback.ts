@@ -24,6 +24,8 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
   const [waiting, setWaiting] = useState(false);
   const [held, setHeld] = useState(false);
   const [ended, setEnded] = useState(false);
+  /** Counts the jumps, so jumping to the sentence that is being said starts it again. */
+  const [jumps, setJumps] = useState(0);
   const unitsRef = useRef(units);
   unitsRef.current = units;
 
@@ -46,7 +48,7 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
       }, typeof unit.pauseAfter === 'function' ? unit.pauseAfter() : unit.pauseAfter ?? 150);
     });
     return () => { stop(); clearTimeout(gap); setWaiting(false); };
-  }, [playing, index, rate]);
+  }, [playing, index, rate, jumps]);
 
   useEffect(() => () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); }, []);
 
@@ -63,6 +65,7 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
     setHeld(false);
     setCue(run ? 0 : unitsRef.current[to]?.cues?.length ?? 0);
     setIndex(to);
+    setJumps((n) => n + 1);
     if (opts.play) setPlaying(true);
   }, [playing]);
   /** Carry on after a hold. */

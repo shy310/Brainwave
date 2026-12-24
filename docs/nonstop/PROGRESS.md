@@ -16,9 +16,19 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 30: not chosen yet.
+Cycle 31: not chosen yet.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 30: podcasts on the go
+- For the student on the bus with the phone in a pocket who loses the thread and can't stop to write it down. Better than another podcast style, because spoken words are gone at once.
+- `src/features/podcasts/`: `OnTheGo.tsx` (the player with big buttons, a real `<dialog>`), `Moments.tsx` (what was marked), `momentTexts.ts`; `shared/moments.ts` (which line is meant, what to play again); kept in `bw.moments.<id>` (`src/features/media/place.ts`), only on this device.
+- Decision: a tap within 1.8 seconds after a line began means the line before. People react late.
+- Decision: headphone "next" and "back" mark and repeat only while the big player is open, and the screen says so. Otherwise they skip as before.
+- Decision: "Mark this" only adds. A second tap by mistake in the pocket removes nothing; "Got it" does that later.
+- Found by a screenshot script: the mark button had no name for screen readers, because a status text stood inside the button. The announcement now stands beside it.
+- The accessibility test can now be used in every browser test (`tests/e2e/axe.ts`). It also covers the running view of "Code, step by step", which was missing.
+- Not tested: real headphones, and whether phones pass their buttons on when the phone's own voices speak.
 
 ### Cycle 29: your own code, step by step
 - For the beginner whose homework prints the wrong thing and who can't see where. Better than another kind of picture for videos, because it works with their own program, at once, without AI.
@@ -28,6 +38,7 @@ Cycle 30: not chosen yet.
 - Decision: a line that gives a variable the value it already had is asked too. A browser test found that it was skipped, and in "Swap two numbers" that is the very line where it goes wrong.
 - Decision: the program and the guesses stay on this device (`bw.codeBoard`), and go away after signing out.
 - Not tested with real AI: whether the tutor uses the step well.
+- Checked: account suite 43 passed. GitHub's checks passed. Full browser suite: stopped by my own mistake after the desktop half (I built the app while it ran), nothing had failed. It runs again on cycle 30.
 
 ### Cycle 28: video lessons run their programs
 - For the beginner who can read every line and still can't say what a loop does. Better than another kind of picture: "code" scenes only lit up lines, and AI models get the values in loops wrong.

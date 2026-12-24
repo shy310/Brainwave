@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LOCALES } from '../../shared/locales';
 import { CODE_TEXTS } from '../../src/features/tutor/codeTexts';
+import { violations } from './axe';
 import { hasHorizontalOverflow, onboard } from './fixtures';
 
 const en = CODE_TEXTS.en;
@@ -125,6 +126,20 @@ test('the tutor sees the step and the wrong guess', async ({ page }) => {
   await expect(page.getByText('What does line 1 give to x?')).toBeVisible();
   expect(sent.program).toMatchObject({ line: 2, next: 3, vars: ["x = '5'", "y = '55'"], guess: { said: '10', right: "'55'" } });
 });
+
+for (const [locale, colorScheme] of [['en', 'dark'], ['ar', 'light']] as const)
+  test(`[${locale}, ${colorScheme}] no accessibility violations while a question is open and at the end`, async ({ page }) => {
+    const tx = CODE_TEXTS[locale];
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await onboard(page, { locale });
+    await page.goto('/tutor/code');
+    await press(page, tx.samples.broken.title);
+    for (let i = 0; i < 3; i++) await press(page, tx.next);
+    await expect(page.getByTestId('guess')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await press(page, tx.toEnd);
+    expect(await violations(page)).toEqual([]);
+  });
 
 test('Python in an answer of the tutor can be run slowly', async ({ page }) => {
   await page.route('**/api/ai/tutor', (route) => route.fulfill({ contentType: 'text/event-stream', body: `data: ${JSON.stringify({ text: 'Try this:\n\n```python\nfor i in range(2):\n    print(i)\n```\n' })}\n\ndata: [DONE]\n\n` }));

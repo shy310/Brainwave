@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 30: podcasts on the go
+
+- **Mark this.** Something in a podcast wasn't clear? Tap "Mark this" and keep listening. If you tap just after the next sentence began, it marks the one before.
+- **On the go** (in the podcast player). A player with three huge buttons for the bus, a walk or the gym: pause, say that again, mark. The screen stays on, and the hosts' questions get big answers. On headphones, "next" marks and "back" repeats.
+- **"You marked 3 moments"** waits under the player, also next time. Hear each one again without losing your place, let the tutor explain it, and tick it off with "Got it". The list of podcasts shows where something is still marked.
+- Try it with the example: `/podcasts/example`. No AI, no credits (only "Explain it" asks the tutor).
+
 ## Cycle 29: your own code, step by step
 
 - **Code, step by step** (AI tutor → "Code, step by step"). Paste your Python and run it one line at a time. You see what every variable holds, and you guess what comes next. Works on a phone too, with keys for the signs a phone hides.

@@ -44,6 +44,8 @@ interface Props {
   styles?: { label: string; options: { value: string; label: string; hint: string }[] };
   /** Something to look at while the list is still empty. */
   example?: ReactNode;
+  /** Something to say under a saved one. */
+  badge?: (id: string) => ReactNode;
 }
 
 const LANGUAGE_KEY = 'bw.mediaLanguage';
@@ -51,7 +53,7 @@ const LANGUAGE_KEY = 'bw.mediaLanguage';
 const LANGUAGE_NAMES: Record<Locale, string> = NATIVE_NAME;
 
 /** Shared "make a video / podcast" page: pick a source, make it, list saved ones. */
-export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles, example }: Props) => {
+export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles, example, badge }: Props) => {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const toMessage = useAiError();
@@ -189,6 +191,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                     <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] group-active:translate-y-0 group-active:scale-[0.99] motion-reduce:transform-none" />
                     <p className="mt-2.5 line-clamp-2 font-semibold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
                     <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
+                    {badge?.(m.id)}
                   </Link>
                 </li>
               ))}

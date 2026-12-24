@@ -34,7 +34,7 @@ export const YourTurn = ({ asked, guess, onPick, onGo }: { asked: string; guess?
         <p className="text-sm">{guess ? tp.guess.body : tp.yourTurnBody}</p>
       </div>
       {guess ? (
-        <div className="grid gap-2" role="group" aria-label={tp.yourTurn}>
+        <div className="grid gap-2 [@media(max-height:30rem)_and_(min-width:40rem)]:grid-cols-3" role="group" aria-label={tp.yourTurn}>
           {guess.options.map((o, i) => (
             <button key={i} type="button" onClick={() => onPick(i)}
               className="pressable min-h-12 rounded-2xl bg-white px-4 py-2.5 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 sm:text-lg">

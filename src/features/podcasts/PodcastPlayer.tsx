@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronsLeft, ChevronsRight, Hand, MessageCircleQuestion, Moon, Pause, Play, RotateCcw, SkipBack, SkipForward } from '@/ui/icons';
-import { useT } from '@/i18n';
+import { ChevronsLeft, ChevronsRight, Hand, Headphones, MessageCircleQuestion, Moon, Pause, Play, RotateCcw, SkipBack, SkipForward, Star } from '@/ui/icons';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
@@ -8,13 +8,17 @@ import type { Locale } from '@shared/locales';
 import { CHOOSE_MS, gapBefore, type PodcastScript } from '@shared/podcast';
 import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
-import { clock, listened } from '@/features/media/place';
+import { clock, listened, moments } from '@/features/media/place';
 import { sting } from '@/features/media/sting';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { RaiseHand, type AskedQuestion } from './RaiseHand';
 import { YourAnswer, YourTurn } from './YourTurn';
+import { lineMeant } from '@shared/moments';
+import { Moments } from './Moments';
+import { OnTheGo } from './OnTheGo';
+import { MOMENT_TEXTS } from './momentTexts';
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.podcastRate';
@@ -44,8 +48,9 @@ interface Props {
 }
 
 export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sources, after }: Props) => {
-  const t = useT();
+  const { t, locale: words } = useI18n();
   const tp = t.podcasts;
+  const tx = MOMENT_TEXTS[words];
   const { lines, hosts } = script;
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
@@ -113,6 +118,24 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     });
   }, [reply]);
 
+  // Marking a moment that wasn't clear, while the episode goes on.
+  const [marks, setMarks] = useState(() => moments.get(id).filter((n) => n < lines.length));
+  const [justMarked, setJustMarked] = useState(0);
+  const [go, setGo] = useState(false);
+  const began = useRef(0);
+  useEffect(() => { began.current = Date.now(); }, [index, playing]);
+  const keepMarks = (all: number[]) => { setMarks(all); moments.set(id, all); };
+  const meant = () => (playing && !waiting ? lineMeant(index, Date.now() - began.current) : index);
+  const mark = () => {
+    const at = meant();
+    if (!marks.includes(at)) keepMarks([...marks, at].sort((a, b) => a - b));
+    setJustMarked(Date.now());
+    sting('mark');
+    navigator.vibrate?.(20);
+  };
+  useEffect(() => { if (!justMarked) return; const timer = setTimeout(() => setJustMarked(0), 1600); return () => clearTimeout(timer); }, [justMarked]);
+  const again = () => { setReply(null); primeAudio(); began.current = Date.now(); seek(meant(), { play: true }); };
+
   const jump = (i: number) => { setReply(null); seek(i); };
   const playFrom = (i: number) => { setReply(null); primeAudio(); seek(i, { play: true }); };
   const press = () => {
@@ -162,18 +185,21 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     box.current.scrollTo({ top: el.offsetTop - box.current.clientHeight / 3, behavior: calm ? 'auto' : 'smooth' });
   }, [index, playing]);
 
+  const hands = useRef({ again, mark });
+  hands.current = { again, mark };
   // Headphone buttons and lock-screen controls where supported.
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({ title, artist: hosts.map((h) => h.name).join(' & '), album: 'BrainWave' });
     const handlers: [MediaSessionAction, () => void][] = [
       ['play', play], ['pause', pause],
-      ['previoustrack', () => seek(index - 1)], ['nexttrack', () => seek(index + 1)],
-      ['seekbackward', () => seek(index - 1)], ['seekforward', () => seek(index + 1)],
+      // On the go the phone is in a pocket: "next" marks and "back" repeats, as the screen says.
+      ...(['previoustrack', 'seekbackward'] as const).map((a): [MediaSessionAction, () => void] => [a, () => (go ? hands.current.again() : seek(index - 1))]),
+      ...(['nexttrack', 'seekforward'] as const).map((a): [MediaSessionAction, () => void] => [a, () => (go ? hands.current.mark() : seek(index + 1))]),
     ];
     handlers.forEach(([a, h]) => { try { navigator.mediaSession.setActionHandler(a, h); } catch { /* unsupported */ } });
     return () => handlers.forEach(([a]) => { try { navigator.mediaSession.setActionHandler(a, null); } catch { /* unsupported */ } });
-  }, [title, hosts, play, pause, seek, index]);
+  }, [title, hosts, play, pause, seek, index, go]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -181,6 +207,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       if (hand || e.ctrlKey || e.metaKey || e.altKey || el?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
       const rtl = document.documentElement.dir === 'rtl';
       if (e.key === 'k' || (e.key === ' ' && !el?.closest('button, a, summary'))) { e.preventDefault(); press(); }
+      else if (e.key === 'm' && started && !ended) mark();
       else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) jump(index + 1);
       else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) jump(index - 1);
     };
@@ -195,8 +222,16 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   const takeaways = script.takeaways ?? [];
   const answered = Object.entries(picked);
 
+  const turn = <YourTurn asked={line.text} guess={lines[index + 1]?.guess} onPick={pick} onGo={() => playFrom(index + 1)} />;
+
   return (
     <div className="space-y-5">
+      {go && (
+        <OnTheGo tx={tx} title={title} chapter={chapters[chapter]?.name} time={`${clock(now)} / ${clock(total)}`} done={total ? now / total : 0} speaking={speaking} ended={ended} asking={waiting} marks={marks.length} justMarked={justMarked > 0}
+          onPress={press} onAgain={again} onMark={mark} onClose={() => setGo(false)}>
+          {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><span className="mb-1 block text-base font-semibold text-accent-300">{hosts[line.speaker]?.name}</span>{line.text}</p>}
+        </OnTheGo>
+      )}
       <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#003ef0,#003176)] p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <p className="min-w-0 truncate font-display text-lg font-bold" dir="auto">{chapters[chapter]?.name}</p>
@@ -215,7 +250,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
               </ul>}
             </div>
           ) : waiting ? (
-            <YourTurn asked={line.text} guess={lines[index + 1]?.guess} onPick={pick} onGo={() => playFrom(index + 1)} />
+            turn
           ) : (
             <>
               <div className="flex h-[5.25rem] items-end justify-between gap-3">
@@ -282,6 +317,12 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onClick={mark} disabled={!started || ended}
+            className={cn('inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50',
+              justMarked ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
+            <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
+          </button>
+          <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
           <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
             className={cn('inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white ring-1 ring-inset ring-white/35 hover:bg-white/25')}>
@@ -299,6 +340,10 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
               {chapters.length > 1 && <option value="chapter">{tp.sleepChapter}</option>}
             </select>
           </span>
+          <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 hover:bg-white/25 active:scale-[0.97]">
+            <Headphones className="size-4" aria-hidden="true" />{tx.go}
+          </button>
         </div>
         {asleep && <p className="mt-3 text-center text-sm" role="status">{tp.asleep}</p>}
         {voicesChecked && !cloud && voices.length === 0 && <p className="mt-3 text-center text-sm">{tp.noVoice}</p>}
@@ -311,6 +356,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {after}
         </div>
       )}
+
+      <Moments tx={tx} script={script} marks={marks} at={(i) => times[i].from} unit={unit} rate={rate} playing={speaking || hand}
+        onHear={() => { setReply(null); pause(); }} onExplain={onAsk && ((i) => { pause(); onAsk(i); })} onGot={(i) => keepMarks(marks.filter((m) => m !== i))} />
 
       {hand && (
         <RaiseHand script={script} title={title} locale={locale} at={index} listener={listener} rate={rate} unit={unit}
@@ -356,7 +404,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
                 </span>
                 <div className="min-w-0 flex-1">
                 <button type="button" onClick={() => playFrom(i)} aria-current={i === index || undefined} className="w-full text-start" aria-label={`${tp.playFrom}: ${l.text}`}>
-                  <span className="block text-sm font-medium text-muted">{hosts[l.speaker]?.name}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-muted">{hosts[l.speaker]?.name}{marks.includes(i) && <Star className="size-3.5 text-accent-500" weight="fill" aria-label={tx.star} />}</span>
                   <span className={cn('block', i === index && 'font-medium')} dir="auto">{l.text}</span>
                 </button>
                 {l.guess && picked[i] !== undefined && <YourAnswer guess={l.guess} picked={picked[i]} className="mt-1.5" />}

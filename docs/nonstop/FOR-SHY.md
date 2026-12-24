@@ -10,6 +10,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And real molecules.** Open `/videos/example-flame`: why gas gets heavier when it burns.
 - **And programs that run.** Open `/videos/example-loop`: what a loop really does.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it.
+- **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
 - **An exam plan that moves with you.** Exams → add one → tick lectures off. The rest is spread over the days left.
@@ -57,6 +58,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.
+- With real headphones: open a podcast → "On the go", then press "next" and "back" on the headphones. "Next" should mark (a soft tone), "back" should repeat the sentence. With the phone's own voices some phones don't pass the buttons on; I can't test that here.
 - On a real iPhone: full screen, and the voice after locking the screen. Start a podcast, lock the phone for a minute: does it go on from line to line? I can't test that here.
 
 ## 4. Ready to go live?
