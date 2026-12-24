@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
@@ -43,9 +43,9 @@ export const AppShell = () => {
     return () => clearTimeout(later);
   }, []);
   const { pathname } = useLocation();
-  // Ctrl+K or ⌘K, as in many other apps.
+  // Ctrl+K or ⌘K, as in many other apps. It listens from the moment the page is seen, not a little later.
   const go = useNavigate();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !document.querySelector('[role="dialog"], dialog[open]')) { e.preventDefault(); void go('/search'); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
