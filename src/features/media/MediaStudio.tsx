@@ -80,7 +80,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => { mediaRepo.list(kind).then(setSaved).catch(fail); }, [kind, attempt, fail]);
   const here = useRef(true);
-  useEffect(() => () => { here.current = false; }, []);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
 
   const create = async (text = prompt) => {
     const chosen = resolved && focusInput(focus, resolved.wrong);

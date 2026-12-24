@@ -10,6 +10,7 @@
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
 import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
+import { TOO_FAR, forcesText, isNewtons, netOf, parseForces, readForcesCheck, scaleFor, shortN, wrongForces, type Pushed } from './forces.js';
 import { askedNumber, circuitText, isNumber, parseCircuit, partsOf, readCheck, short, solve, wrongAbout, type Circuit } from './circuit.js';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
 import { holds, kmBetween, kmIn, placeMap, viewOf } from './geo.js';
@@ -25,7 +26,7 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -113,6 +114,8 @@ export const LessonSceneSchema = z.object({
   ran: z.number().int().min(0).max(400).optional().catch(undefined),
   /** Computed: the strongest current and the brightest bulb of all circuits this one is compared with (circuit.ts). */
   most: z.array(z.number()).length(2).optional().catch(undefined),
+  /** Computed: how long the arrows are and how fast the film runs, one for all forces that are compared (forces.ts). */
+  scale: z.array(z.number()).length(4).optional().catch(undefined),
   question: LessonQuestionSchema.nullable().default(null).catch(null),
   /** Made from a lecture: the lecture's own words for this scene. */
   from: str(300),
@@ -132,7 +135,7 @@ export type VideoLesson = z.infer<typeof VideoLessonSchema>;
 /** What the AI fills in: the same, without what the app computes, and in plain types every provider accepts. */
 export const LessonScriptSchema = z.object({
   title: z.string().min(1).max(160),
-  scenes: z.array(LessonSceneSchema.omit({ view: true, ran: true, most: true }).extend({
+  scenes: z.array(LessonSceneSchema.omit({ view: true, ran: true, most: true, scale: true }).extend({
     question: LessonQuestionSchema.optional().catch(undefined),
     shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true, at: true, marks: true, grid: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
@@ -149,9 +152,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -171,10 +174,14 @@ export const sceneIds = (s: LessonScene): string[] => {
   if (s.kind === 'code') return s.code.split('\n').map((_, i) => `l${i + 1}`);
   if (s.kind === 'atoms') return [...atomsIds(s), ...new Set(s.items.flatMap((x) => { const e = parseReaction(x.text); return e ? [...e.left, ...e.right].map((t) => substanceId(t.formula)) : []; }))];
   if (s.kind === 'circuit') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => { const c = circuitOf(x.text); return c ? partsOf(c.net).map((p) => p.id) : []; })), ...NUMBERS];
+  if (s.kind === 'forces') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => forcesOf(x.text)?.forces.map((f) => f.id) ?? [])), ...MOVES];
   return [...s.shapes, ...s.items].map((x) => x.id);
 };
 /** What can be written on a circuit: the current, the voltage; {shine c>a} only checks what is said about the light. */
 const NUMBERS = ['amps', 'volts', 'shine'];
+/** On a thing that is pushed: all forces as one arrow, and two that let it move. */
+const MOVES = ['net', 'speed', 'go'];
+export const forcesOf = (text: string): Pushed | null => { const r = parseForces(text); return 'pushed' in r ? r.pushed : null; };
 export const circuitOf = (text: string): Circuit | null => { const r = parseCircuit(text); return 'circuit' in r ? r.circuit : null; };
 /** An "atoms" scene also has the counting under the equation, and the reaction itself: "go", once the equation is balanced. */
 const atomsIds = (s: LessonScene): string[] => {
@@ -214,6 +221,30 @@ const prepareCircuits = (items: LessonItem[], where: string, problems: string[])
     if (solve(r.circuit).short) { problems.push(`${where}: in "${it.text}" the current can go from plus to minus with nothing in its way. That is a short circuit: a real battery would get dangerously hot. Put a bulb or a resistor in the way.`); return null; }
     return { ...it, id: names.has(it.id) ? `${it.id}-${i + 1}` : it.id, text: circuitText(r.circuit) };
   }).filter((it) => it !== null);
+};
+
+/** The forces of a scene, added up by a program; what can't be read, or can't be, is left out. */
+const prepareForces = (items: LessonItem[], where: string, problems: string[]): LessonItem[] => {
+  const names = new Set([...MOVES, ...items.flatMap((it) => forcesOf(it.text)?.forces.map((f) => f.id) ?? [])]);
+  return items.slice(0, 3).map((it, i): LessonItem | null => {
+    const r = parseForces(it.text);
+    if ('error' in r) { problems.push(`${where}: '${it.text}' can't be drawn: ${r.error}. Write it like '10kg on floor moving right: push "Push" 40N right, friction "Friction" 40N left'.`); return null; }
+    return { ...it, id: names.has(it.id) ? `${it.id}-${i + 1}` : it.id, text: forcesText(r.pushed) };
+  }).filter((it) => it !== null);
+};
+
+/** Compares what is said about the forces, cue by cue, with their sum. */
+const checkForces = (s: LessonScene, where: string, problems: string[], minor: string[]) => {
+  const claims = sceneBeats(s).flatMap((b) => b.cues);
+  let now = 0;
+  for (const c of claims) {
+    const at = s.items.findIndex((it) => it.id === c.id);
+    if (at >= 0) now = at;
+    if (!c.claim || (c.id !== 'net' && c.id !== 'speed')) continue;
+    const no = wrongForces(forcesOf(s.items[now].text)!, c.id, c.claim);
+    if (no) problems.push(`${where}: a program added the forces up, and ${no}. Correct everything you say about it.`);
+  }
+  if (!claims.some((c) => c.claim)) minor.push(`${where}: write what you say about the forces into the cues, like {net=40 right} or {speed=steady}, so a program can check it.`);
 };
 
 /** Compares what is said about the circuits, cue by cue, with what they really do. */
@@ -356,7 +387,7 @@ const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: st
 };
 
 /** A question the viewer can answer, or null when its answer can't be trusted. */
-const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: Circuit): LessonQuestion | null => {
+const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: { circuit?: Circuit; pushed?: Pushed }): LessonQuestion | null => {
   if (!q) { problems.push(`${where}: a "question" scene needs its "question".`); return null; }
   // About a program: the app runs on from where the lesson stopped, and looks.
   const runs = /^\s*run\b/i.test(q.check);
@@ -372,10 +403,21 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
   // About a circuit: the app solves it, this one or the next one the lesson shows.
   const asks = readCheck(q.check);
   if (asks) {
-    const here = before?.kind === 'circuit' ? circuitOf(before.items.at(-1)!.text)! : undefined, c = asks.next ? ahead : here;
+    const here = before?.kind === 'circuit' ? circuitOf(before.items.at(-1)!.text)! : undefined, c = asks.next ? ahead?.circuit : here;
     const v = c && asks.asks ? askedNumber(c, asks.what, asks.rest) : null, right = v === null ? null : q.options.map((o) => isNumber(o, v));
     const no = !c ? `there is no circuit ${asks.next ? 'after' : 'before'} it` : !asks.asks ? wrongAbout(c, asks.what, asks.rest, asks.next ? here : undefined)
       : v === null ? `"${asks.rest}" is not a part of it` : right!.filter(Boolean).length !== 1 || !right![q.correctIndex] ? `the answer is ${short(v)}, and exactly that must be the right option, and only one` : null;
+    if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
+    q = { ...q, check: '' };
+  }
+  // About forces: the app adds them up.
+  const pushes = readForcesCheck(q.check);
+  if (pushes) {
+    const p = pushes.next ? ahead?.pushed : before?.kind === 'forces' ? forcesOf(before.items.at(-1)!.text)! : undefined;
+    const right = p && !pushes.claim ? q.options.map((o) => isNewtons(o, p)) : null;
+    const no = !p ? `there are no forces ${pushes.next ? 'after' : 'before'} it` : pushes.claim ? wrongForces(p, pushes.what, pushes.claim)
+      : pushes.what === 'speed' ? 'say what the speed does, like "speed=steady"'
+      : right!.filter(Boolean).length !== 1 || !right![q.correctIndex] ? `the answer is ${shortN(Math.hypot(...netOf(p)))} N, and exactly that must be the right option, and only one` : null;
     if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
     q = { ...q, check: '' };
   }
@@ -393,6 +435,13 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
 const nextCircuit = (rest: LessonScript['scenes'], before?: LessonScene): Circuit | undefined => {
   const seen = before?.kind === 'circuit' ? before.items.at(-1)?.text : undefined;
   for (const it of rest.find((s) => s.kind === 'circuit')?.items ?? []) { const c = circuitOf(it.text); if (c && circuitText(c) !== seen) return c; }
+  return undefined;
+};
+
+/** The same for forces. */
+const nextForces = (rest: LessonScript['scenes'], before?: LessonScene): Pushed | undefined => {
+  const seen = before?.kind === 'forces' ? before.items.at(-1)?.text : undefined;
+  for (const it of rest.find((s) => s.kind === 'forces')?.items ?? []) { const p = forcesOf(it.text); if (p && forcesText(p) !== seen) return p; }
   return undefined;
 };
 
@@ -484,6 +533,23 @@ const layCircuits = (scenes: LessonScene[]) => {
   close();
 };
 
+/** The same for forces: one length for a newton and one film speed, or two arrows or two speeds couldn't be compared. */
+const layForces = (scenes: LessonScene[]) => {
+  let group: LessonScene[] = [];
+  const close = () => {
+    if (group.length) { const scale = scaleFor(group.flatMap((s) => s.items.map((it) => forcesOf(it.text)!))); for (const s of group) s.scale = scale; }
+    group = [];
+  };
+  const newtons = (all: LessonScene[]) => all.flatMap((s) => s.items.flatMap((it) => forcesOf(it.text)!.forces.map((f) => f.n)));
+  for (const s of scenes) if (s.kind === 'forces') {
+    // A box and an aeroplane: nobody compares their arrows, and one of the two would be too small to see.
+    const all = newtons([...group, s]);
+    if (Math.max(...all) / Math.min(...all) > TOO_FAR / 2) close();
+    group.push(s);
+  } else if (s.kind !== 'question') close();
+  close();
+};
+
 /** Is this spot in that country today? null when nobody can tell. Only the server knows (server/places.ts). */
 export type InCountry = (country: string, lon: number, lat: number) => boolean | null;
 
@@ -514,13 +580,16 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
       s = { ...s, items: prepareCircuits(s.items, where, serious), shapes: [], keep: false };
       const last = scenes.findLast((x) => x.kind === 'circuit')?.items.at(-1);
       if (s.items.length) checkCircuits(s, last && circuitOf(last.text)!, where, serious, minor);
+    } else if (s.kind === 'forces') {
+      s = { ...s, items: prepareForces(s.items, where, serious), shapes: [], keep: false };
+      if (s.items.length) checkForces(s, where, serious, minor);
     } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
-      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)));
+      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)) });
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'code'].includes(scenes.at(-1)?.kind ?? ''));
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -539,6 +608,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   layFigures(scenes, figures);
   layMaps(scenes);
   layCircuits(scenes);
+  layForces(scenes);
   checkAtoms(scenes, serious);
   if (scenes[0] && !scenes[0].chapter) scenes[0].chapter = scenes[0].heading.slice(0, 60);
 
@@ -555,7 +625,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -603,7 +673,7 @@ export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
   // Molecules come with their equation; a cue for one of them is a bonus.
-  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' ? s.items.map((x) => x.id) : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' ? s.items.map((x) => x.id) : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
   const left = ids.filter((id) => !cued.has(id));
   if (!left.length || s.kind === 'code') return beats;
@@ -654,6 +724,8 @@ export const stageAt = (s: LessonScene, beats: Beat[], beat: number, cue: number
       // Without a program to run, the line at least lights up.
       if (c.do === 'run' && steps) { ran = runTo(steps, ran, c.id) ?? ran; focus = null; continue; }
       if (c.do === 'hide') { shown.delete(c.id); if (focus === c.id) focus = null; continue; }
+      // A new state of the forces: it stands still until the voice lets it go.
+      if (s.kind === 'forces' && s.items.some((it) => it.id === c.id)) for (const id of MOVES) shown.delete(id);
       shown.add(c.id);
       focus = c.id;
       if (c.do === 'move') moved.set(c.id, { x: c.x!, y: c.y });
