@@ -15,7 +15,7 @@ type Draft = Omit<Partial<LessonScene>, 'items' | 'shapes' | 'question'> & Pick<
 export interface LessonDraft { title: string; scenes: Draft[]; cards?: (Omit<KeepCard, 'check'> & { check?: string })[] }
 
 const ITEM: LessonItem = { id: '', text: '', note: '', value: 0, icon: '', check: '' };
-const SHAPE: Shape = { id: '', shape: 'icon', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', n: 0, of: 0 };
+const SHAPE: Shape = { id: '', shape: 'icon', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', given: '', n: 0, of: 0 };
 
 /** Fill in every unused field. */
 export const fullLesson = (d: LessonDraft): VideoLesson => ({
@@ -126,7 +126,7 @@ const ar: LessonDraft = {
     { kind: 'board', chapter: 'نقسم ونرى', heading: 'كعكتان متساويتان', shapes: [
       { id: 'third', shape: 'fraction', n: 0, of: 3, label: 'ثلاث قطع', x: 50, y: 11, size: 60, color: 'yellow' }, { id: 'fourth', shape: 'fraction', n: 0, of: 4, label: 'أربع قطع', x: 50, y: 34, size: 60, color: 'blue' }],
       say: 'لنجرب بكعكتين لهما الحجم نفسه. الأولى {third} نقسمها إلى ثلاث قطع متساوية. والثانية {fourth} نقسمها إلى أربع قطع متساوية. انظر جيدا إلى حجم القطعة الواحدة.' },
-    { kind: 'question', heading: 'ماذا ترى؟', question: {
+    { kind: 'question', keep: true, heading: 'ماذا ترى؟', question: {
       prompt: 'أي قطعة أكبر؟', options: ['قطعة من ثلاث', 'قطعة من أربع', 'متساويتان'], correctIndex: 0,
       replies: ['أحسنت! قسمنا على عدد أقل، فكانت كل قطعة أكبر.', 'العدد أربعة أكبر، لكن الكعكة نفسها توزعت على قطع أكثر، فصارت كل قطعة أصغر.', 'الكعكتان متساويتان، لكننا قطعنا الثانية قطعا أكثر، فكل قطعة منها أصغر.'] },
       say: 'انظر مرة أخرى وفكر. أي قطعة أكبر؟' },

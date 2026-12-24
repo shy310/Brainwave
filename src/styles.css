@@ -219,6 +219,8 @@
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   /* Display type: headings carry the brand voice. */
   /* Varela Round has one weight: never fake a bolder one (Rubik, the fallback, has real weights). */
+  /* Varela Round has no Cyrillic or Arabic, but it has digits and "?": without this they'd stand out inside a Rubik title. */
+  :lang(ru), :lang(ar) { --font-display: "Rubik Variable", ui-sans-serif, system-ui, sans-serif; }
   h1, .font-display { font-family: var(--font-display); font-synthesis-weight: none; letter-spacing: -0.01em; }
   input, textarea { caret-color: var(--color-brand-600); }
   /* Controls draw their own pressed state: no grey tap flash on phones, no double-tap delay. */

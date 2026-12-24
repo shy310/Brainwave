@@ -161,12 +161,12 @@ test('on an iPhone, full screen fills the window and can be left again', async (
   await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
 });
 
-for (const [lang, width] of [['en', 320], ['he', 390], ['ar', 390], ['ru', 820]] as const) {
-  test(`every picture of the example fits the stage (${lang}, ${width}px)`, async ({ page }) => {
+for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner']] as const) {
+  test(`every picture of ${path} fits the stage (${lang}, ${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await onboard(page);
     await page.evaluate((l) => { localStorage.setItem('bw.locale', l); const p = JSON.parse(localStorage.getItem('bw.demoProfile')!); localStorage.setItem('bw.demoProfile', JSON.stringify({ ...p, locale: l })); }, lang);
-    await page.goto('/videos/example');
+    await page.goto(`/videos/${path}`);
     await page.locator('summary').last().click();
     const lines = page.locator('details p button');
     const n = await lines.count();
@@ -184,6 +184,32 @@ for (const [lang, width] of [['en', 320], ['he', 390], ['ar', 390], ['ru', 820]]
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 }
+
+test('geometry: the figure grows, and stays in sight while the student counts on it', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example');
+  await page.getByRole('link', { name: /Another example/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'How can a tape measure check an angle?' })).toBeVisible();
+  const stage = page.getByTestId('stage');
+  await page.locator('summary').last().click();
+  await lineOf(page, 'Exactly five metres').click();
+  await expect(stage.getByText('5 m', { exact: true })).toBeVisible();
+  await lineOf(page, 'The long side gets a square too').click();
+  await expect(stage.getByText('16', { exact: true })).toBeVisible();
+  await expect(stage.getByText('5 m', { exact: true })).toBeHidden();
+  await lineOf(page, 'How many tiles does it hold').click();
+  await expect(stage.getByTestId('question-picture')).toBeVisible();
+  // Five rows of five: the green square's tiles are there to count.
+  await expect(stage.getByTestId('question-picture').locator('g[stroke="#6fe0a8"] path')).toHaveCount(4);
+  await stage.getByRole('button', { name: '20', exact: true }).click();
+  await expect(stage.getByText('Twenty is the way around the square')).toBeVisible();
+  await stage.getByRole('button', { name: '25', exact: true }).click();
+  await expect(stage.getByText('Five rows of five make twenty-five.')).toBeVisible();
+  // The next question is about something else, so the old drawing is gone.
+  await lineOf(page, 'What must the tape show across').click();
+  await expect(stage.getByRole('button', { name: '10 m' })).toBeVisible();
+  await expect(stage.getByTestId('question-picture')).toHaveCount(0);
+});
 
 // ── Answering on the picture ────────────────────────────────────────────────
 

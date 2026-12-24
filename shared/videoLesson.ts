@@ -10,6 +10,7 @@
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
+import { FIGURE_SHAPES, namesOf, placeFigure, solveFigure, type Solved } from './figure.js';
 import { KeepCardsSchema, prepareCards } from './keep.js';
 import { equivalent, parseAnswer } from './math/check.js';
 import { placeAnswers, type Place } from './math/place.js';
@@ -20,10 +21,10 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
-export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump'] as const;
+export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square'] as const;
 export const COLORS = ['white', 'yellow', 'blue', 'green', 'red', 'purple'] as const;
 export type LessonColor = (typeof COLORS)[number];
 
@@ -46,15 +47,19 @@ export const ShapeSchema = z.object({
   color: z.enum(COLORS).default('white').catch('white'),
   /** Graph: a function of x in plain maths. */
   fn: str(200),
-  /** path: "x,y x,y x,y …" drawn as one line. */
+  /** path: "x,y x,y x,y …" drawn as one line. figure: the names of its points, "A B C". */
   points: str(400),
-  /** fraction: n of `of`; dots: n. */
+  /** figure: what is known about it, "AB=3, BC=4, B=90"; for a point where it is, "mid A B". The rest is computed (figure.ts). */
+  given: str(120),
+  /** fraction: n of `of`; dots: n; polygon: its corners; segment and angle: marks for "equal". */
   n: num, of: num,
   /** Computed: came from the scene before, so it is there from the start. */
   kept: z.boolean().optional(),
   /** Computed by layoutBoard: the shape's size, and its label's place. */
   w: z.number().optional(), h: z.number().optional(),
   lx: z.number().optional(), ly: z.number().optional(), lw: z.number().optional(), lh: z.number().optional(),
+  /** Computed by placeFigure: the drawing in board units, its points' names, and squares to count. */
+  at: z.array(z.number()).max(30).optional(), marks: z.array(z.object({ t: z.string().max(12), x: z.number(), y: z.number() })).max(12).optional(), grid: z.number().optional(),
 });
 export type Shape = z.infer<typeof ShapeSchema>;
 
@@ -91,7 +96,8 @@ export const LessonSceneSchema = z.object({
   /** Go on drawing on the picture of the scene before. */
   keep: z.boolean().default(false).catch(false),
   items: z.array(ItemSchema).max(8).default([]).catch([]),
-  shapes: z.array(ShapeSchema).max(16).default([]).catch([]),
+  /** Up to 16 from the AI, and what is kept from the scene before. */
+  shapes: z.array(ShapeSchema).max(24).default([]).catch([]),
   /** Graph and number line. */
   xMin: num, xMax: num,
   /** Column names for compare. */
@@ -118,7 +124,7 @@ export const LessonScriptSchema = z.object({
   title: z.string().min(1).max(160),
   scenes: z.array(LessonSceneSchema.extend({
     question: LessonQuestionSchema.optional().catch(undefined),
-    shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true })).max(16).default([]).catch([]),
+    shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true, at: true, marks: true, grid: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
   cards: KeepCardsSchema,
 });
@@ -131,7 +137,7 @@ const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** Spoken words: no Markdown, no LaTeX; stage directions stay. */
 const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace(/\\[a-zA-Z]+/g, ' '));
 
-const isPicture = (k: LessonKind): k is 'board' | 'graph' | 'line' => k === 'board' || k === 'graph' || k === 'line';
+const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
 const isVisual = (k: LessonKind) => isPicture(k) || ['math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
@@ -170,9 +176,9 @@ const prepareItems = (s: LessonScene, where: string, problems: string[]): Lesson
   });
 };
 
-const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[]): LessonScene => {
+const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[], figures?: Map<LessonScene, Solved>): LessonScene => {
   const kept = s.keep && before && before.kind === s.kind ? finalShapes(before).map((x) => ({ ...x, kept: true })) : [];
-  const range = kept.length && before && s.kind !== 'board' ? { xMin: before.xMin, xMax: before.xMax } : { xMin: s.xMin, xMax: s.xMax };
+  const range = kept.length && before && (s.kind === 'graph' || s.kind === 'line') ? { xMin: before.xMin, xMax: before.xMax } : { xMin: s.xMin, xMax: s.xMax };
   if (s.kind === 'line' && !(range.xMax > range.xMin)) Object.assign(range, { xMin: 0, xMax: 10 });
   if (s.kind === 'graph' && !(range.xMax > range.xMin)) Object.assign(range, { xMin: -5, xMax: 5 });
   const inRange = (x: number) => x >= range.xMin && x <= range.xMax;
@@ -201,6 +207,15 @@ const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: s
       problems.push(`${where}: arrow "${sh.id}" points from "${sh.from}" to "${sh.to}", but there is no such shape.`);
       return false;
     });
+  } else if (s.kind === 'figure') {
+    shapes = shapes.filter((sh) => FIGURE_SHAPES.includes(sh.shape));
+    const drawn = kept.length ? figures?.get(before!) : undefined, solved = solveFigure(shapes, drawn);
+    for (const k of kept) solved.geo.set(k.id, drawn!.geo.get(k.id)!);
+    problems.push(...solved.problems.map((p) => `${where}: ${p}`));
+    shapes = shapes.filter((sh) => solved.geo.has(sh.id));
+    const out = { ...s, keep: kept.length > 0, shapes: [...kept, ...shapes].slice(0, 24) };
+    figures?.set(out, solved);
+    return out;
   } else if (s.kind === 'graph') {
     const curves = [...kept, ...shapes].filter((x) => x.shape === 'curve' && compilePlot(x.fn));
     shapes = shapes.filter((sh) => {
@@ -229,7 +244,7 @@ const finalShapes = (s: LessonScene): Shape[] => {
     if (c.do === 'hide') gone.add(c.id); else gone.delete(c.id);
     if (c.do === 'move') at.set(c.id, { x: c.x!, y: c.y });
   }
-  return s.shapes.filter((x) => !gone.has(x.id)).map((x) => { const to = at.get(x.id); return !to ? x : s.kind === 'board' ? moveShape(x, to.x, to.y ?? x.y) : { ...x, x: to.x }; });
+  return s.shapes.filter((x) => !gone.has(x.id)).map((x) => { const to = at.get(x.id); return !to || s.kind === 'figure' ? x : s.kind === 'board' ? moveShape(x, to.x, to.y ?? x.y) : { ...x, x: to.x }; });
 };
 
 export const parsePoints = (s: string): { x: number; y: number }[] =>
@@ -281,12 +296,30 @@ export const inLanguage = (text: string, locale: string): boolean => {
   return (text.match(/[a-z]/gi)?.length ?? 0) / letters > 0.5;
 };
 
+/** Put every figure on its board, as big as fits. When a later scene draws more on it, the player glides from one place to the other. */
+const layFigures = (scenes: LessonScene[], figures: Map<LessonScene, Solved>) => {
+  scenes.forEach((s, i) => {
+    if (s.kind !== 'figure' || s.keep) return;
+    const chain = [s];
+    let end = i + 1;
+    for (; end < scenes.length && (['question', 'place'].includes(scenes[end].kind) || (scenes[end].kind === 'figure' && scenes[end].keep)); end++) if (scenes[end].kind === 'figure') chain.push(scenes[end]);
+    // A corner has a name when any of these scenes, or the one after them, speaks of it.
+    const text = scenes.slice(i, end + 1).flatMap((x) => [x.heading, spoken(x.say), ...x.shapes.map((y) => y.label), x.question?.prompt ?? '', ...(x.question?.options ?? []), ...(x.question?.replies ?? [])]).join(' ; ');
+    for (const x of chain) {
+      const { geo } = figures.get(x)!;
+      const places = placeFigure(x.shapes.map((y) => ({ s: y, g: geo.get(y.id)! })), text);
+      x.shapes = x.shapes.map((y, k) => ({ ...y, lx: undefined, ly: undefined, lw: undefined, lh: undefined, grid: undefined, ...places[k] }));
+    }
+  });
+};
+
 /** Clean a lesson, make every scene drawable, check its maths and say what is wrong. `source` is the lecture it was made from. */
 export const prepareLesson = (raw: LessonScript, locale?: string, source?: string): Prepared => {
   const lecture = canQuote(source) ? source : undefined;
   const read = lecture ? quoteReader(lecture) : () => '';
   const serious: string[] = [], minor: string[] = [];
   const scenes: LessonScene[] = [];
+  const figures = new Map<LessonScene, Solved>();
   raw.scenes.forEach((r, i) => {
     const where = `Scene ${i + 1}`;
     let s: LessonScene = { ...r, question: r.question ?? null, chapter: clean(r.chapter), heading: clean(r.heading), say: cleanSay(r.say), columns: r.columns.map(clean).filter(Boolean), code: r.code.replace(/^\n+|\s+$/g, ''), from: r.from ? read(r.from) : '' };
@@ -298,11 +331,13 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
       const place = preparePlace(s, before, where, serious);
       if (!place) return;
       s = place;
-    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious); else s = { ...s, shapes: [], keep: false };
+    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious);
       if (!question) return;
       s.question = question;
+      // "keep": the drawing from just before stays in sight. Only when there is one.
+      s.keep = r.keep && isPicture(scenes.at(-1)?.kind ?? 'list');
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -318,6 +353,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     if (lost.length) minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
     scenes.push(s);
   });
+  layFigures(scenes, figures);
   if (scenes[0] && !scenes[0].chapter) scenes[0].chapter = scenes[0].heading.slice(0, 60);
 
   if (lecture) {
@@ -333,7 +369,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -438,7 +474,7 @@ export const lessonMs = (l: VideoLesson): number =>
 
 /** The lesson as text for the tutor, and for the transcript. */
 export const sceneText = (s: LessonScene): string => {
-  const shapes = s.shapes.map((x) => [x.label, x.fn && x.shape === 'curve' ? `y = ${x.fn}` : ''].filter(Boolean).join(': ')).filter(Boolean);
+  const shapes = s.shapes.map((x) => [s.kind === 'figure' && (x.label || x.given) ? [x.shape, namesOf(x.points).join(''), x.given].filter(Boolean).join(' ') : '', x.label, x.fn && x.shape === 'curve' ? `y = ${x.fn}` : ''].filter(Boolean).join(': ')).filter(Boolean);
   const items = s.items.map((x) => [x.text, x.note].filter(Boolean).join(' — '));
   const q = s.question ? [s.question.prompt, ...s.question.options] : [];
   return [s.heading, ...items, ...shapes, s.code, ...q, spoken(s.say)].filter(Boolean).join('\n');

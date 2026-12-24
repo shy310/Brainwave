@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 18: geometry in video lessons
+
+- **Video lessons can teach geometry.** Triangles, circles, angles, squares on a side: the AI only says what is known ("two sides are 3 and 4, the corner is square"), and the app works out the rest. A figure that can't exist, or a wrong number on it, goes back to the AI and never reaches a student. Try it without AI: `/videos/example-corner`, or "Another example" under the first example.
+- **The drawing grows.** When something is added, the figure moves back to make room, so you never lose the thread.
+- **You can look while you answer.** A question about a drawing keeps that drawing next to it. Before, the drawing disappeared just when you needed it.
+- Fixed: a drawing that grew over many scenes could disappear from a saved video.
+- Fixed: digits and question marks in Russian and Arabic titles had a different font from the words.
+
 ## Cycle 17: look and feel
 
 - **"What stuck" on Home.** "Your week" used to be a chart and four numbers. Now it starts with whether studying is working: how many cards you still knew days later, which questions you used to miss and now get right, and the card you've known longest, with its answer one tap away. In the first days it only says what's new and claims nothing. Try it: review some cards, and come back after three days or more.

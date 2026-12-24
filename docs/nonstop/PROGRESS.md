@@ -15,15 +15,22 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 17: look and feel.
+Cycle 18: videos and podcasts again.
+- Geometry in lessons (`shared/figure.ts`, `src/features/videos/stage/Figure.tsx`, scene kind `figure`) helps the student who has to prove something about a triangle and gets a drawing that lies. Better than more styles: a lesson had no way to draw a true triangle, and a wrong figure is a serious bug.
+- The AI never gives coordinates. `solveFigure` finds the points or says why it can't; labels with numbers are compared with the real length, angle or area.
+- Two triangles that fit the same facts are refused, not guessed.
+- `keep: true` on a question keeps the drawing before it in sight. Decision: only when the lesson asks for it, because an old drawing beside a new question misleads.
+- A second built-in lesson, `shared/examples/corner.ts`; two of its scenes are the AI's model.
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 17: look and feel
 - "What stuck" (`shared/stuck.ts`, `src/features/stats/StuckNote.tsx`) helps the student who studies every day and wonders whether it does anything. Better than a prettier chart: minutes don't say what you know.
 - Decision: a card counts only if it was answered right at least 3 days after it was first seen. A missed question has no date of when it was fixed, so the line says "you now get right", not "this week".
 - Decision: games begin with all lectures chosen. Choosing first was a step without a reason; most students have one or two.
 - `Sketches.tsx`: what a cheat sheet and a concept map look like, before anything is made. A drawing, not an example with invented content.
-- Tests: types clean, 677 unit tests, all 42 account tests pass. The whole browser suite is running; its result goes here.
+- Tests: types clean, 677 unit tests, all 42 account tests pass. The whole browser suite: 575 passed, 9 skipped, 0 failed.
 - Decision: no page transitions with the View Transitions API (they hold up taps, slow on weak phones).
-
-## Done (newest first, then from cycle 1 on)
 
 ### Cycle 16: the weeks before an exam
 - Lost changes come first: `saveChange`/`withChanges` in `src/lib/outbox.ts` hold what is added, changed and deleted in exams, deadlines and classes. New things get their id on the device, so sending twice can't make two.

@@ -3,7 +3,7 @@ import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Trash2, X } from '@/ui/icons';
+import { Play, Trash2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -27,17 +27,20 @@ export default function VideoPage() {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const [video, setVideo] = useState<Media | null | undefined>(undefined);
+  const [other, setOther] = useState<{ to: string; title: string } | null>(null);
   const [askScene, setAskScene] = useState<number | null>(null);
   const askRef = useRef<HTMLDivElement>(null);
 
-  // "example" is a lesson that comes with the app, so a new student can see one before making one.
-  const example = id === 'example';
+  // Two lessons come with the app, so a new student can see one before making one.
+  const example = id === 'example' || id === 'example-corner';
   const { failed, failOr, attempt, retry } = useFailed();
   useEffect(() => {
     if (!example) { mediaRepo.get(id).then(setVideo).catch(failOr(() => setVideo(null))); return; }
     let alive = true;
-    void import('@shared/examples/lessons').then(({ LESSON_EXAMPLES, fullLesson }) => {
-      const script = prepareLesson(fullLesson(LESSON_EXAMPLES[locale]), locale).lesson;
+    void Promise.all([import('@shared/examples/lessons'), import('@shared/examples/corner')]).then(([{ LESSON_EXAMPLES, fullLesson }, { CORNER_LESSON }]) => {
+      const corner = id === 'example-corner';
+      const script = prepareLesson(fullLesson((corner ? CORNER_LESSON : LESSON_EXAMPLES)[locale]), locale).lesson;
+      setOther(corner ? { to: '/videos/example', title: LESSON_EXAMPLES[locale].title } : { to: '/videos/example-corner', title: CORNER_LESSON[locale].title });
       if (alive) setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
@@ -88,10 +91,17 @@ export default function VideoPage() {
           {!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>}
         </>} />
 
-      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length ? <RememberButton /> : next}
+      <VideoPlayer key={`${id}${video.locale}`} id={example ? `${id}.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length ? <RememberButton /> : next}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
+
+      {example && other && (
+        <Link to={other.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+          <Play className="size-5 shrink-0 text-brand-600 rtl:-scale-x-100 dark:text-brand-300" aria-hidden="true" />
+          <span className="min-w-0 flex-1"><span className="block text-sm text-muted">{t.videos.otherExample}</span><span className="block font-semibold" dir="auto">{other.title}</span></span>
+        </Link>
+      )}
 
       {askScene !== null && (
         <Card ref={askRef} className="space-y-3 p-4 sm:p-6">

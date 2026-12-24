@@ -111,9 +111,9 @@ export const arrowEnds = (s: Placeable, find: (id: string) => (Placeable & Place
   return a && b ? arrowBetween(boxOf(a), boxOf(b)) : { x1: s.x, y1: s.y, x2: s.x2, y2: s.y2 };
 };
 
-const outside = (b: Box) => Math.max(0, EDGE / 2 - (b.x - b.w / 2)) + Math.max(0, b.x + b.w / 2 - (BOARD_W - EDGE / 2)) + Math.max(0, EDGE / 2 - (b.y - b.h / 2)) + Math.max(0, b.y + b.h / 2 - (BOARD_H - EDGE / 2));
+export const outside = (b: Box) => Math.max(0, EDGE / 2 - (b.x - b.w / 2)) + Math.max(0, b.x + b.w / 2 - (BOARD_W - EDGE / 2)) + Math.max(0, EDGE / 2 - (b.y - b.h / 2)) + Math.max(0, b.y + b.h / 2 - (BOARD_H - EDGE / 2));
 /** Does the line cross the box? Sampled, which is exact enough for labels. */
-const crosses = (l: { x1: number; y1: number; x2: number; y2: number }, b: Box) => {
+export const crosses = (l: { x1: number; y1: number; x2: number; y2: number }, b: Box) => {
   for (let i = 0; i <= 24; i++) {
     const x = l.x1 + ((l.x2 - l.x1) * i) / 24, y = l.y1 + ((l.y2 - l.y1) * i) / 24;
     if (Math.abs(x - b.x) < b.w / 2 && Math.abs(y - b.y) < b.h / 2) return true;

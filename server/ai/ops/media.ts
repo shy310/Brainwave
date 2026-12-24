@@ -2,6 +2,7 @@ import { defineOp } from '../ops.js';
 import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
+import { FIGURE_EXAMPLE } from '../../../shared/examples/corner.js';
 import { PICTURES } from '../../../shared/pictures.js';
 import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { canQuote, quotePrompt } from '../../../shared/quotes.js';
@@ -78,6 +79,10 @@ Everything on the board has a short "id" (latin letters and digits, no spaces). 
 THE PICTURES ("kind")
 Use at least four different kinds, and more than half of the scenes must draw something. Choose the kind that fits the thought:
 - "board": free drawing with "shapes" on a board 100 wide and 50 high (y goes down). shape "icon" (with "icon" from the list below), "circle", "box", "text", "arrow" (with "from" and "to" ids), "path" ("points": "10,40 30,20 50,40", for outlines, waves, rays), "dots" ("n" things to count), "fraction" ("n" of "of" parts). Put things that belong together close together, leave space, at most 7 shapes, labels of 1–3 words. With "keep": true the next board goes on with the same drawing: list only the NEW shapes.
+- "figure": geometry. You never give coordinates: say what is KNOWN, and a program works out every other length and angle, draws it true and checks every number you write. Shapes, with point names (capital letters) in "points":
+  "triangle" ("points": "A B C", "given": three facts, like "AB=3, BC=4, B=90" or "A=50, B=60"; the first two points lie flat), "quad" (four corners in order; "given": "AB=6, BC=4" for a rectangle, plus "A=60" for a parallelogram, or "AB=6, CD=2, h=3" for a trapezoid), "polygon" ("n" equal sides, "given": "side=2"), "circle" ("points": its centre "O", "given": "r=5"), "point" ("points": its new name, "given": "mid A B", "foot C A B" for the height from C onto AB, "on A B 0.3", "on O 60" for 60 degrees around a circle, "meet A B C D" where two lines cross), "segment" ("points": "A B"; "given": "dashed" for a helper line, "line" to run past both ends; "n": 1–3 marks for equal sides), "angle" ("points": "A B C", the corner in the middle; a right angle gets its square by itself; "n" marks for equal angles), "square" (on a side: "A B", drawn outside the figure), "area" (a filled part: "A B C").
+  A "label" on a segment is its length, on an angle its degrees ("50°"), on a square or an area its area, or a letter or "?" for the unknown. With "keep": true the next figure goes on with this one. Use it for every geometry idea instead of "path" on a board. For example:
+  ${JSON.stringify(FIGURE_EXAMPLE)}
 - "graph": "xMin", "xMax" and shapes "curve" ("fn" in plain maths: "x^2 - 2*x", "sin(x)"), and on it "point" (at "x"), "tangent" (at "x"), "area" (from "x" to "x2"). Heights are computed for you. Slide a point with {p>3}.
 - "line": a number line from "xMin" to "xMax" with "point" (at "x"), "jump" (from "x" to "x2") and "area". Good for counting, negatives, fractions.
 - "math": "items", one line of a calculation each: "text" with LaTeX in $...$, "note" = why this step. For every line that can be computed, put the calculation in "check" as plain maths, like "3*4 + 2 = 14". It is verified by a program.
@@ -89,7 +94,7 @@ Use at least four different kinds, and more than half of the scenes must draw so
 - "sentence": one sentence taken apart, for grammar and languages: each item is a word or a group of words in "text", in order, and its job or its translation in "note" ("" when it has none). The whole sentence is there from the start; a part gets its colour and its note at its cue. Parts with the same note get the same colour.
 - "term": "heading" is a new word, items[0].text its meaning in plain words.
 - "list": only when nothing else fits, at most once.
-- "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number.
+- "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number. "keep": true leaves the drawing from the scene before in sight: use it when the question is about that drawing, and only when the answer isn't written on it.
 - "place": a question the student answers with a finger, right after a "graph" or a "line" scene (it uses that picture, so leave "shapes" out). "question" has the "prompt", the right "x", a "check" in x that a program solves ("slope(x) = 4", "f(x) = 9", "x = 3/4"), and exactly three "replies": what is true at the right spot (no praise, because it is also said when the answer is shown), what it means to stop too far left, what it means to stop too far right. Say what that place would mean, don't give the answer away. When the lesson has a graph or a number line, prefer this to one of the "question" scenes. The picture before it must not already mark the answer.
 Colours: white, yellow, blue, green, red, purple. A colour means the same thing in the whole lesson.
 Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.

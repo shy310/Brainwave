@@ -35,7 +35,7 @@ export const plotRange = (shapes: Shape[], xMin: number, xMax: number): [number,
 /** The point a student is moving themselves: it follows the finger at once, without gliding. */
 export interface LivePoint { x: number; color: Shape['color']; /** Show the ruler that touches the curve there. */ ruler: boolean; label: string; lit: boolean }
 const LIVE = 'live-point', RULER = 'live-ruler';
-const BLANK: Shape = { id: LIVE, shape: 'point', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', n: 0, of: 0 };
+const BLANK: Shape = { id: LIVE, shape: 'point', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', given: '', n: 0, of: 0 };
 /** Where things stand on the stage, for a finger: x as a part of the stage's width (0–1) ↔ the picture's own numbers. */
 export const fromStage = (part: number, scene: Pick<LessonScene, 'xMin' | 'xMax'>, on: 'graph' | 'line') => {
   const [a, b] = on === 'graph' ? [L, R] : [6, 94];

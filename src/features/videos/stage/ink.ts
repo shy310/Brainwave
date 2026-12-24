@@ -38,6 +38,30 @@ export const useGlide = (target: Record<string, Spot>): Record<string, Spot> => 
   return at;
 };
 
+/** The same for whole drawings: each is a list of numbers, and slides to its new place when that list changes. */
+export const useSlide = (target: Record<string, number[]>): Record<string, number[]> => {
+  const [at, setAt] = useState(target);
+  const now = useRef(target), key = JSON.stringify(target);
+  useEffect(() => {
+    const to = JSON.parse(key) as Record<string, number[]>, from = now.current;
+    const moving = Object.keys(to).filter((id) => from[id]?.length === to[id].length && from[id].some((v, i) => v !== to[id][i]));
+    if (!moving.length || stillMotion()) { now.current = to; setAt(to); return; }
+    const start = performance.now();
+    let frame = 0;
+    const step = (t: number) => {
+      const k = ease(Math.min(1, Math.max(0, t - start) / MOVE_MS)), next = { ...to };
+      for (const id of moving) next[id] = to[id].map((v, i) => from[id][i] + (v - from[id][i]) * k);
+      now.current = next;
+      setAt(next);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [key]);
+  // A drawing that is new right now isn't in the state yet.
+  return { ...target, ...Object.fromEntries(Object.entries(at).filter(([id, v]) => target[id]?.length === v.length)) };
+};
+
 /** The things that were already there when a scene opened don't get drawn again. */
 export const useStill = (shown: Set<string>) => {
   const first = useRef(shown);

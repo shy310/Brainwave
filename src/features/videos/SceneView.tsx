@@ -6,6 +6,7 @@ import type { Picture } from '@shared/pictures';
 import type { LessonItem, LessonScene, Stage } from '@shared/videoLesson';
 import { PICTURE } from './pictures';
 import { Board } from './stage/Board';
+import { Figure } from './stage/Figure';
 import { INK } from './stage/ink';
 import { NumberLine, Plot } from './stage/Plot';
 
@@ -231,7 +232,13 @@ const Words = ({ scene, stage }: ViewProps) => {
   );
 };
 
-const BODY = { board: Board, graph: Plot, line: NumberLine } as const;
+const BODY = { board: Board, figure: Figure, graph: Plot, line: NumberLine } as const;
+
+/** Only the drawing of a scene, to look at while answering a question about it. */
+export const ScenePicture = ({ scene, stage }: ViewProps) => {
+  const Picture = scene.kind in BODY ? BODY[scene.kind as keyof typeof BODY] : null;
+  return Picture && <div className="relative aspect-[2/1] w-full [container-type:inline-size]" dir="ltr" data-testid="question-picture"><Picture scene={scene} stage={stage} /></div>;
+};
 
 /** One scene of a lesson, exactly as it is at this moment (`stage`). Sizes follow the stage's width. */
 export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
@@ -242,7 +249,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
 }) => {
   const body = useMemo(() => {
     switch (scene.kind) {
-      case 'board': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
+      case 'board': case 'figure': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
       case 'math': return <Maths scene={scene} stage={stage} />;
       case 'compare': return <Compare scene={scene} stage={stage} />;
       case 'timeline': return <Timeline scene={scene} stage={stage} />;

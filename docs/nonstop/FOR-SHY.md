@@ -5,6 +5,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 ## 1. The best changes
 
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
+- **Video lessons can draw true geometry.** Open `/videos/example-corner`: a lesson about a tape measure and a square corner. Count the tiles.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
@@ -34,6 +35,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 - **First: ask the tutor one question, upload one recording, paste one YouTube link and play one voice.** AI requests now go only to services that don't keep students' work. OpenRouter lists such a service for each of our models, but I couldn't try a real call. If something says the AI has a problem, set `OPENROUTER_ZDR=off` in Vercel and tell me.
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
+- Ask for a geometry video ("why do the angles of a triangle make 180?"). Are there real figures in it, and does what the voice says match them? The app checks the numbers on the drawing, not the spoken words.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.

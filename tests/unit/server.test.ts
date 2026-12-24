@@ -4,6 +4,7 @@ import type { Server } from 'node:http';
 import { z } from 'zod';
 import { BAD_TALK, PODCAST_EXAMPLES } from '../../shared/examples/podcasts';
 import { LESSON_EXAMPLES } from '../../shared/examples/lessons';
+import { CORNER_LESSON } from '../../shared/examples/corner';
 
 // Configure a local, non-production server with no Supabase and demo mode on.
 process.env.NODE_ENV = 'test';
@@ -392,6 +393,15 @@ describe('video operations', () => {
     expect(modelCalls(spy)[1].messages.at(-1)!.content).toContain('8/2 = 5');
     expect(JSON.stringify(data)).not.toContain('8/2 = 5');
     expect(JSON.stringify(data)).toContain('9-1');
+  });
+
+  it('a figure that can\'t exist goes back with the reason', async () => {
+    const wrong = { ...CORNER_LESSON.en, scenes: CORNER_LESSON.en.scenes.map((s) => ({ ...s, shapes: s.shapes?.map((x) => (x.id === 't' ? { ...x, given: 'CA=4, CB=3, AB=9' } : x)) })) };
+    const spy = mockModel([JSON.stringify(wrong), JSON.stringify(CORNER_LESSON.en)]);
+    const { data } = await (await ask()).json() as Reply;
+    expect(modelCalls(spy)).toHaveLength(2);
+    expect(modelCalls(spy)[1].messages.at(-1)!.content).toContain('no triangle has the sides 4, 9 and 3');
+    expect(data.scenes[1].kind).toBe('figure');
   });
 
   it('when the second try is no better, the lesson is used without the wrong line', async () => {

@@ -12,7 +12,7 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { RichInline } from '@/ui/Rich';
-import { SceneView } from './SceneView';
+import { ScenePicture, SceneView } from './SceneView';
 import { PlaceView } from './PlaceView';
 import { QuestionView } from './QuestionView';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
@@ -75,6 +75,14 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   // Scenes that go on drawing on the same picture stay mounted: nothing is drawn twice.
   let picture = sceneIndex;
   while (picture > 0 && lesson.scenes[picture].keep) picture--;
+
+  // A question about a drawing keeps that drawing in sight, as it was left.
+  const asked = scene?.kind === 'question' && scene.keep ? lesson.scenes[sceneIndex - 1] : undefined;
+  const drawing = useMemo(() => {
+    if (!asked?.shapes.length) return null;
+    const b = beats[sceneIndex - 1];
+    return <ScenePicture scene={asked} stage={{ ...stageAt(asked, b, b.length - 1, b.at(-1)?.cues.length ?? 0), focus: null }} />;
+  }, [asked, beats, sceneIndex]);
 
   const chapters = useMemo(() => {
     const starts = lesson.scenes.map((s, i) => ({ name: s.chapter, scene: i })).filter((c) => c.name);
@@ -158,7 +166,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const face: Expression = ended ? 'happy' : picked !== null ? (picked === (scene.question?.correctIndex ?? 0) ? 'starry' : 'thinking') : FACE[scene.kind] ?? 'neutral';
   const view = (
     <SceneView scene={scene} stage={stage} aside={<LiveWave expression={face} size="100%" />}>
-      {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picked={picked} onPick={pick} onGo={goOn} />)}
+      {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picture={drawing} picked={picked} onPick={pick} onGo={goOn} />)}
     </SceneView>
   );
   // The last quote stays up until the next one, so the page under the picture doesn't jump.

@@ -89,6 +89,12 @@ describe('the board', () => {
   it('separates things the AI put in one spot, or off the board', () => {
     expectTidy({ shapes: layoutBoard([shape('sun', {}), shape('leaf', { x: 52 }), shape('water', { y: 27 }), shape('soil', { x: 400, y: -90, shape: 'box' })]) as never });
   });
+  it('a board that grew over several scenes is still there after saving', () => {
+    const add = (k: number) => ({ kind: 'board' as const, keep: k > 0, say: 'More.', shapes: Array.from({ length: 6 }, (_, i) => ({ id: `s${k}x${i}`, shape: 'icon' as const, icon: 'sun', x: 10 + i * 15, y: 8 + k * 14 })) });
+    const { lesson } = one(add(0), add(1), add(2));
+    expect(lesson.scenes[2].shapes).toHaveLength(18);
+    expect(toVideoLesson(JSON.parse(JSON.stringify({ ...lesson, scenes: [...lesson.scenes, ...lesson.scenes] })))!.scenes[2].shapes).toHaveLength(18);
+  });
   it('keeps the picture still when more is drawn on it', () => {
     const { lesson } = one({ kind: 'board', say: '{a} One. {b} Two.', shapes: [{ id: 'a', shape: 'icon', icon: 'sun', label: 'Sun', x: 20, y: 20 }, { id: 'b', shape: 'icon', icon: 'tree', label: 'Tree', x: 80, y: 20 }] },
       { kind: 'board', keep: true, say: '{b>60,40} It moves.', shapes: [] }, { kind: 'board', keep: true, say: '{c} Three.', shapes: [{ id: 'c', shape: 'icon', icon: 'cloud', x: 20, y: 20 }] });

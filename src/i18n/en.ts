@@ -758,7 +758,7 @@ export const en = {
     parts: 'What’s said, part by part', about: (min: number) => `About ${min} min`, startLesson: 'Start the lesson', carryOn: (time: string) => `Carry on from ${time}`, startOver: 'Start from the beginning',
     yourTurn: 'Your turn', goOn: 'Go on', skipQuestion: 'Skip the question', right: 'That’s it', notYet: 'Not quite',
     place: { hint: 'Drag the point, or tap where it should go.', point: 'Your point', check: 'Check', showMe: 'Show me', at: (x: string) => `Your point is at ${x}.`, means: (here: string, wanted: string) => `Where you stopped it is ${here}, and we want ${wanted}.` },
-    finished: 'That’s the whole idea.', quizTopic: 'Test yourself on this topic', openLecture: 'Back to the lecture', example: 'Watch an example', exampleLabel: 'An example lesson', makeOwn: 'Make your own lesson',
+    finished: 'That’s the whole idea.', quizTopic: 'Test yourself on this topic', openLecture: 'Back to the lecture', example: 'Watch an example', otherExample: 'Another example', exampleLabel: 'An example lesson', makeOwn: 'Make your own lesson',
     watchVideo: 'Watch a video lesson', loadingSource: 'Loading…',
   },
   podcasts: {
