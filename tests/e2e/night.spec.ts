@@ -23,7 +23,7 @@ test('a first grader is shown a lesson for their age, and the Earth turns with i
   await line('Now you’re on the dark side').click();
   await expect(stage.getByTestId('sky-name')).toHaveAttribute('data-stop', 'midnight');
   // Half a turn, and the land went along.
-  expect(Math.abs((await turned()) - noon)).toBe(180);
+  await expect.poll(async () => Math.abs((await turned()) - noon)).toBe(180);
 
   await line('What comes next?').click();
   await stage.getByRole('button', { name: 'Sunset' }).click();

@@ -79,3 +79,22 @@ export const mixed = <T>(all: readonly T[], random = Math.random): T[] => {
   for (let i = out.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(random() * (i + 1))); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 };
+
+// Speed: the same walk once more, told by how fast it is in each second. Below zero means back towards home.
+
+/** The fastest anybody walks here, in metres a second. */
+export const TOP_SPEED = 3;
+export const speedsOf = (trip: Trip): number[] => trip.slice(1).map((m, i) => m - trip[i]);
+/** Where these speeds lead. Wrong ones can lead past the tree, or behind the house. */
+export const tripOf = (start: number, speeds: readonly number[]): Trip => speeds.reduce<number[]>((at, v) => [...at, at[at.length - 1] + v], [start]);
+
+/** `copy`: the distance graph drawn once more, which is what most people try first. */
+export type SpeedMiss = { kind: 'copy' } | { kind: 'stand'; from: number; to: number } | { kind: 'away'; from: number; to: number } | { kind: 'back'; from: number; to: number } | { kind: 'size'; from: number; to: number; want: number; got: number };
+export const speedMissOf = (trip: Trip, speeds: readonly number[]): SpeedMiss | null => {
+  const want = speedsOf(trip), i = want.findIndex((v, s) => v !== speeds[s]);
+  if (i < 0) return null;
+  if ([0, 1].some((late) => speeds.every((v, s) => v === Math.min(TOP_SPEED, trip[s + late])))) return { kind: 'copy' };
+  const { from, to } = legsOf(trip).find((l) => l.from <= i && i < l.to)!;
+  if (Math.sign(want[i]) !== Math.sign(speeds[i])) return { kind: want[i] === 0 ? 'stand' : want[i] > 0 ? 'away' : 'back', from, to };
+  return { kind: 'size', from, to, want: want[i], got: speeds[i] };
+};

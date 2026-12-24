@@ -21,7 +21,7 @@ const DEVICES = { phone: { width: 390, height: 780 }, small: { width: 320, heigh
 const PAGES = ['/', '/learn', '/learn/course/science-high910', '/learn/topic/sci-h-t3', '/learn/topic/sci-h-t3/quiz', '/lectures', '/lectures/new', '/words', '/essays', '/lectures/lec1',
   '/lectures/lec2', '/lectures/lec1/map', '/lectures/lec1/cheatsheet', '/lectures/lec1/recall', '/lectures/lec1/print', '/lectures/study', '/lectures/review', '/lectures/schedule',
   '/videos', '/videos/vid1', '/podcasts', '/podcasts/pod1', '/podcasts/guest', '/podcasts/guest?episode=example', '/tutor', '/grader', '/practice', '/search?q=atp', '/exams', '/exams/ex1', '/calendar',
-  '/play', '/play/lights', '/play/push', '/play/luck', '/play/ten', '/play/moon', '/play/line', '/play/trip', '/play/trip?what=read', '/play/peas', '/play/peas?what=find', '/play/parts', '/play/parts?show=heart', '/play/when', '/play/numbers', '/play/sides', '/play/where', '/tutor/math', '/tutor/code', '/play/glide', '/play/rush', '/groups', '/groups/g1', '/groups/g1/s/s1', '/settings', '/delete-account', '/nowhere'];
+  '/play', '/play/lights', '/play/push', '/play/luck', '/play/ten', '/play/moon', '/play/line', '/play/trip', '/play/trip?what=read', '/play/trip?what=speed', '/play/peas', '/play/peas?what=find', '/play/parts', '/play/parts?show=heart', '/play/when', '/play/numbers', '/play/sides', '/play/where', '/tutor/math', '/tutor/code', '/play/glide', '/play/rush', '/groups', '/groups/g1', '/groups/g1/s/s1', '/settings', '/delete-account', '/nowhere'];
 
 /** Text that doesn't fit its box and isn't meant to be shortened with "…". */
 const cutOff = (page: Page) => page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {

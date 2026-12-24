@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
 import { violations } from './axe';
 import { TRIP_TEXTS } from '../../src/features/game/tripTexts';
-import { TRIPS, storyOf, type Trip } from '../../shared/tripGame';
+import { TRIPS, speedsOf, storyOf, type Trip } from '../../shared/tripGame';
 import { en } from '../../src/i18n/en';
 
 const tx = TRIP_TEXTS.en;
@@ -85,6 +85,46 @@ test('the points follow a finger, also in one stroke, and in Hebrew the graph st
   await expect(points.nth(3)).toHaveAttribute('aria-valuenow', String(values[3]));
 });
 
+test('set the speeds: a copy of the distance line is caught, and the right ones make the walk', async ({ page }) => {
+  await firstWalks(page);
+  await page.clock.install();
+  await onboard(page);
+  await page.goto('/play/trip?what=speed');
+  await expect(button(page, tx.walkSpeeds)).toBeDisabled(); // nothing set yet
+  await draw(page, [1, 2, 3, 3, 3, 3]);
+  await button(page, tx.walkSpeeds).click();
+  await hurry(page);
+  await expect(page.getByRole('status').filter({ hasText: tx.speedMiss({ kind: 'copy' }) })).toBeVisible();
+  await expect(page.locator('[data-line=mine]')).toBeVisible();
+  for (const i of [0, 1, 2, 3]) {
+    await draw(page, speedsOf(TRIPS[i][0]));
+    await button(page, tx.walkSpeeds).click();
+    await hurry(page);
+    await expect(page.getByRole('status').filter({ hasText: tx.speedFits })).toBeVisible();
+    await button(page, i === 3 ? tx.result : tx.next).click();
+  }
+  await expect(page.getByRole('heading', { name: tx.done(3, 4) })).toBeFocused();
+  await expect(page.getByText(tx.doneBody.speed)).toBeVisible();
+  await button(page, tx.toDraw).click();
+  await expect(page.getByRole('heading', { name: tx.draw })).toBeVisible();
+});
+
+test('one finger sets several speeds in a row, above and below zero', async ({ page }) => {
+  await onboard(page, { locale: 'ar' });
+  await page.goto('/play/trip?what=speed');
+  const bars = page.getByRole('slider');
+  const at = async (i: number) => { const b = (await bars.nth(i).locator('rect').first().boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2, h: b.height }; };
+  const [a, b] = [await at(0), await at(2)], d = await at(5);
+  expect(d.x).toBeGreaterThan(a.x);
+  await page.mouse.move(a.x, a.y - a.h / 3);
+  await page.mouse.down();
+  await page.mouse.move(b.x, a.y - a.h / 3, { steps: 8 });
+  await page.mouse.up();
+  await page.mouse.click(d.x, d.y + d.h / 3);
+  const values = await bars.evaluateAll((all) => all.map((p) => Number(p.getAttribute('aria-valuenow'))));
+  expect(values).toEqual([2, 2, 2, 0, 0, -2]);
+});
+
 test('read a graph: the wrong stories are the usual misreadings, and each gets its own answer', async ({ page }) => {
   await firstWalks(page);
   await onboard(page);
@@ -118,10 +158,18 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`everything fits a 
   // What went wrong stands in sight together with the graph it is about.
   await expect(page.getByRole('status').filter({ hasText: w.miss({ kind: 'away', from: 0, to: 3 }) })).toBeInViewport({ ratio: 1 });
   expect(await violations(page)).toEqual([]);
+  await page.goto('/play/trip?what=speed');
+  await expect(button(page, w.walkSpeeds)).toBeInViewport({ ratio: 1 });
+  await draw(page, [1, 2, 3, 3, 3, 3]);
+  await button(page, w.walkSpeeds).click();
+  await hurry(page);
+  await expect(page.getByRole('status').filter({ hasText: w.speedMiss({ kind: 'copy' }) })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('graph')).toBeInViewport({ ratio: 0.9 });
+  expect(await violations(page)).toEqual([]);
   await page.goto('/play/trip?what=read');
   await page.locator('[data-reading=hill]').click();
   expect(await violations(page)).toEqual([]);
-  for (const path of ['/play/trip', '/play/trip?what=read']) {
+  for (const path of ['/play/trip', '/play/trip?what=read', '/play/trip?what=speed']) {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
     await expect(page.getByTestId('graph')).toBeVisible();

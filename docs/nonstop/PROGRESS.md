@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 77 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 78 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 78: how fast was that walk?
+
+- Helps students of grade 7 to 11 with the graph they get wrong most (see RESEARCH, cycles 76 and 77). Better than changing the other two parts, because neither shows that slope is speed.
+- `SpeedRound.tsx`; what the three parts share moved to `tripParts.tsx`; checks in `shared/tripGame.ts` (`speedMissOf`, `speedsOf`, `tripOf`).
+- Decision: bars below zero mean "back home". In English and Arabic the last card says that this is called velocity, in Russian "проекция скорости".
+- Full run 74 (8338d67): accounts 49 passed; demo suite 1,338 passed, 9 skipped, 1 failed: `night.spec.ts` on the phone: it measured the Earth before it had turned. The test now waits; the app was right.
 
 ### Cycle 77: the app doesn't pretend
 

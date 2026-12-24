@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAR, READINGS, SECONDS, TRIPS, TRIP_ROUNDS, legsOf, missOf, placeAt, storyOf, tripsFor, mixed } from '../../shared/tripGame';
+import { FAR, READINGS, SECONDS, TRIPS, TRIP_ROUNDS, legsOf, missOf, placeAt, storyOf, tripsFor, mixed, TOP_SPEED, speedMissOf, speedsOf, tripOf } from '../../shared/tripGame';
 import { TRIP_TEXTS } from '../../src/features/game/tripTexts';
 import { LOCALES } from '../../shared/locales';
 
@@ -44,5 +44,26 @@ describe('draw the walk', () => {
   it('picks one walk for each round, whatever chance says, and mixes without losing any', () => {
     for (const r of [0, 0.5, 0.999999]) tripsFor(() => r).forEach((trip, i) => expect(TRIPS[i]).toContain(trip));
     expect(mixed([1, 2, 3], () => 0.99).sort()).toEqual([1, 2, 3]);
+  });
+});
+
+describe('the speed of a walk', () => {
+  it('and the walk itself say the same, for every walk in the game', () => {
+    for (const trip of TRIPS.flat()) {
+      const speeds = speedsOf(trip);
+      expect(speeds).toHaveLength(SECONDS);
+      expect(speeds.every((v) => Math.abs(v) <= TOP_SPEED)).toBe(true); // every bar can be drawn
+      expect(tripOf(trip[0], speeds)).toEqual(trip);
+      expect(speedMissOf(trip, speeds)).toBeNull();
+    }
+  });
+  it('names what went wrong', () => {
+    const trip = [0, 2, 4, 4, 4, 2, 0];
+    expect(speedMissOf(trip, [2, 3, 3, 3, 2, 0])).toEqual({ kind: 'copy' }); // as high as the line at the end of each second
+    expect(speedMissOf(trip, [0, 2, 3, 3, 3, 2])).toEqual({ kind: 'copy' }); // or at its beginning
+    expect(speedMissOf(trip, [2, 2, 1, 0, -2, -2])).toEqual({ kind: 'stand', from: 2, to: 4 });
+    expect(speedMissOf(trip, [2, 2, 0, 0, 2, 2])).toEqual({ kind: 'back', from: 4, to: 6 });
+    expect(speedMissOf(trip, [2, -2, 0, 0, -2, -2])).toEqual({ kind: 'away', from: 0, to: 2 });
+    expect(speedMissOf(trip, [2, 1, 0, 0, -2, -2])).toEqual({ kind: 'size', from: 0, to: 2, want: 2, got: 1 });
   });
 });

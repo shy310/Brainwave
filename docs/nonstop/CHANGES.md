@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 78: how fast was that walk?
+
+- "Draw the walk" has a third part: **Set the speed**. A distance graph is given. You drag a bar for each second, and your own walk grows beside it. Try it: Games, Draw the walk, Set the speed (or `/play/trip?what=speed`).
+- The usual mistake, copying the shape of the distance line, gets its own explanation.
+
 ## Cycle 77: the app doesn't pretend
 
 - **A typed answer is no longer marked wrong because the internet dropped.** You see that it couldn't be checked, try again, or compare it with the right answer yourself. Try it: open a lecture's quiz, go offline, type an answer in words.
