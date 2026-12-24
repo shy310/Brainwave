@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { Shimmer } from '@/ui/Feedback';
+import { SumCheck } from './SumCheck';
 import type { ChatTurn } from '@shared/learn';
 import type { WhyWrongInput } from '@shared/whyWrong';
 
@@ -82,7 +83,8 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
         {turns.map((turn, i) => turn.role === 'user' ? (
           <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl bg-brand-600 px-3 py-1.5 text-sm text-white" dir="auto">{turn.content}</p>
         ) : turn.content ? (
-          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-sm leading-relaxed" /></div>
+          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-sm leading-relaxed" />
+            {!(streaming && i === turns.length - 1) && <SumCheck text={turn.content} student={[facts.given, ...(facts.options ?? []), ...turns.flatMap((x) => (x.role === 'user' ? [x.content] : []))]} />}</div>
         ) : (
           <p key={i} className="text-sm text-muted"><Shimmer text={tw.thinking} /></p>
         ))}

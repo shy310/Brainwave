@@ -17,6 +17,7 @@ import { givesAway } from '@shared/givesAway';
 import { RETRY_TEXTS } from './retryTexts';
 import { useAiTask } from './useAiTask';
 import { DrawCheck } from '@/ui/Feedback';
+import { SumCheck } from './SumCheck';
 import { WhyWrong } from './WhyWrong';
 import { Stuck } from './Stuck';
 import { useSayQuestion } from './useSayQuestion';
@@ -307,6 +308,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
             )}
             <div className="mt-3 border-t border-black/5 pt-3 text-sm dark:border-white/10">
               <Rich text={question.explanation} />
+              <SumCheck text={question.explanation} student={[typed]} />
             </div>
             {others.length > 0 && (
               <details className="mt-3 text-sm">
@@ -361,6 +363,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{s.title}</p>
                       <Rich text={s.body} className="text-sm text-muted" />
+                      <SumCheck text={s.body} />
                     </div>
                   </li>
                 ))}

@@ -6,6 +6,7 @@ import { LOCALE_NAME } from '../../../shared/locales.js';
 import {
   DIFFICULTIES, GradeSchema, LessonSchema, QuestionSchema, QuizSchema, StepsSchema, type Question,
 } from '../../../shared/learn.js';
+import { sumProblems } from '../../../shared/math/claims.js';
 import { sanitizeQuestion, sanitizeQuestions } from '../../../shared/math/validate.js';
 import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { AiError } from '../openrouter.js';
@@ -56,6 +57,10 @@ ${QUESTION_RULES}`,
     if (!checkpoint) throw new AiError('The lesson came back incomplete. Please try again.', 502);
     return { ...lesson, checkpoint: mixAnswers(checkpoint) };
   },
+  review: (out) => ({
+    output: out, usable: true,
+    problems: sumProblems([...out.sections.map((s) => s.body), ...out.example.steps, out.example.answer, ...out.keyPoints, out.checkpoint.explanation]),
+  }),
 });
 
 export const quizOp = defineOp({
@@ -124,6 +129,7 @@ ${QUESTION_RULES}`,
     if (!question) throw new AiError('Could not make a practice question. Please try again.', 502);
     return { question: mixAnswers(question) };
   },
+  review: (out) => ({ output: out, problems: sumProblems([out.question.explanation, out.question.hint]), usable: true }),
 });
 
 export const stepsOp = defineOp({
@@ -148,6 +154,7 @@ ${answer ? `The verified correct answer is: ${answer}. Your solution must reach 
 Return 2–8 "steps". Each has a short "title" naming the rule or idea used (e.g. "Isolate x") and a "body" showing the work for that step only. Then the final "answer".`,
     },
   ],
+  review: (out) => ({ output: out, problems: sumProblems([...out.steps.map((s) => s.body), out.answer]), usable: true }),
 });
 
 export const gradeOp = defineOp({

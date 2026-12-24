@@ -3,6 +3,7 @@
  * AI-written questions often fail at both (docs/nonstop/RESEARCH.md, cycle 26).
  */
 import type { Question } from './learn.js';
+import { sumProblems } from './math/claims.js';
 import { regex } from './regex.js';
 
 type Rand = () => number;
@@ -61,6 +62,8 @@ export const pickQuestions = (questions: Question[], count: number): Question[] 
 /** What the model should put right. Asked only when it is worth a second call: at least two, and more than a third. */
 export const quizProblems = (questions: Question[]): string[] => {
   const easy = questions.filter(givesAway), choices = questions.filter((q) => q.kind === 'choice').length;
+  // Wrong options and the reasons against them may hold a wrong sum on purpose; what explains the answer may not.
+  const sums = sumProblems(questions.flatMap((q) => [q.explanation, q.hint, ...(q.moreHints ?? [])]));
   return easy.length >= 2 && easy.length * 3 > choices
-    ? easy.map((q) => `"${q.prompt.slice(0, 120)}": the correct option is much longer than the others, so it can be guessed. Make all options about equally long and detailed.`) : [];
+    ? sums.concat(easy.map((q) => `"${q.prompt.slice(0, 120)}": the correct option is much longer than the others, so it can be guessed. Make all options about equally long and detailed.`)) : sums;
 };

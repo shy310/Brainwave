@@ -117,6 +117,22 @@ describe('learn operations', () => {
     expect(data.questions.some(x => x.prompt.includes('undefined'))).toBe(false);
   });
 
+  it('sends a solution with a wrong sum back once, and tells the tutor about its own slips', async () => {
+    const steps = (body: string) => JSON.stringify({ steps: [{ title: 'Multiply', body }, { title: 'Add', body: 'Then add 2.' }], answer: '44' });
+    const spy = mockModel([steps('$3 \\cdot 14 = 44$'), steps('$3 \\cdot 14 = 42$')]);
+    const res = await post('/api/ai/steps', { input: { problem: '3 * 14 + 2' } });
+    expect((await res.json() as { data: { steps: { body: string }[] } }).data.steps[0].body).toContain('42');
+    const second = spy.mock.calls.filter(c => !String(c[0]).startsWith(base))[1];
+    expect(String((second[1] as RequestInit).body)).toContain('3 × 14 is 42, not 44');
+
+    const { tutorOp } = await import('../../server/ai/ops/tutor');
+    const system = (reply: string) => String(tutorOp.build(tutorOp.input.parse({
+      messages: [{ role: 'user', content: 'help' }, { role: 'assistant', content: reply }, { role: 'user', content: 'and now?' }], mode: 'tutor',
+    }), { userId: 'u', demo: true, locale: 'en', grade: '6' })[0].content);
+    expect(system('So 3 · 14 = 44.')).toMatch(/A calculator checked your earlier replies[\s\S]*is 42, not 44/);
+    expect(system('So 3 · 14 = 42.')).not.toContain('A calculator checked');
+  });
+
   it('builds tutor prompts with mode, topic and attachments', async () => {
     const { tutorOp } = await import('../../server/ai/ops/tutor');
     const input = tutorOp.input.parse({

@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 78 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 79 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 79: the app checks the AI's sums
+
+- Helps every student who asks about maths or science. Better than another tutor feature: hardly anyone notices a chatbot's mistake (RESEARCH, cycle 79), and correct answers come first.
+- `shared/math/claims.ts` finds sums in text and works them out (no library, 2 kB). It is careful on purpose: unknowns, units, percent, remainders, rounding, mixed numbers and questions are left alone. Run over all texts in the repository it raised no false alarm in anything a student reads.
+- `SumCheck.tsx` shows the correction. `sumProblems` sends lessons, quizzes and steps back once. `slipFacts` in the tutor op tells the model.
+- Not covered: Talk mode (sums are spoken in words), equations with an unknown (the maths workspace checks those), sums written in words.
+- Accounts on cycle 78's code: 51 passed.
 
 ### Cycle 78: how fast was that walk?
 

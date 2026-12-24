@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 79: the app checks the AI's sums
+
+- Every sum the tutor writes is worked out by the app itself. A wrong one is put right under the answer ("3 · 14 = 42, not 44"). The same goes for "Why is my answer wrong?", worked steps and the explanations in quizzes.
+- Lessons, quizzes and worked steps with a wrong sum go back to the AI once, before the student sees them. The tutor is told about its own slips, so it doesn't build on them.
+- Your own mistakes are not solved for you: a sum that you wrote yourself stays yours to find.
+- How to try it: it only shows when the AI slips, so there is nothing to press. The tests make it slip.
+
 ## Cycle 78: how fast was that walk?
 
 - "Draw the walk" has a third part: **Set the speed**. A distance graph is given. You drag a bar for each second, and your own walk grows beside it. Try it: Games, Draw the walk, Set the speed (or `/play/trip?what=speed`).

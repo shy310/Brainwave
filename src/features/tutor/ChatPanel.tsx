@@ -1,5 +1,6 @@
 import { ltr } from '@/ui/ltr';
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { SumCheck } from '@/features/learn/SumCheck';
 import { ReportButton } from '@/ui/ReportButton';
 import { ArrowUp, FileText, ImageIcon, Paperclip, Square, X } from '@/ui/icons';
 import { useT } from '@/i18n';
@@ -199,6 +200,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
     }
   };
 
+  const asked = useMemo(() => messages.filter((m) => m.role === 'user').map((m) => m.content), [messages]);
   const sendRef = useRef(send);
   sendRef.current = send;
 
@@ -251,6 +253,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
               {m.role === 'user'
                 ? <p className="whitespace-pre-wrap" dir="auto">{ltr(m.content)}</p>
                 : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} underCode={streaming && i === messages.length - 1 ? undefined : slowly} />
+                  {!(streaming && i === messages.length - 1) && <SumCheck text={m.content} student={asked} />}
                   {!(streaming && i === messages.length - 1) && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => m.content} />}
                 </div> : (
                   <WaveLoader className="my-2" label={t.common.loading} />
