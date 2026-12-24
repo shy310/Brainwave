@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { useParams } from 'react-router';
-import { Copy, Printer, RefreshCw, ScrollText } from '@/ui/icons';
+import { Copy, Printer, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { printPage } from '@/lib/share';
 import { callAi } from '@/lib/api';
@@ -20,6 +20,7 @@ import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
 import { lectureTitle } from './title';
+import { SheetSketch } from './Sketches';
 
 /** The cheat sheet as plain text, for copying. */
 export const sheetText = (title: string, s: CheatSheet) => [
@@ -108,7 +109,7 @@ export default function CheatSheetPage() {
 
       {!sheet && (
         <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-brand-300"><ScrollText className="size-7" aria-hidden="true" /></span>
+          <SheetSketch format={format} busy={busy} />
           {busy ? <Shimmer text={tc.making} /> : canMake
             ? <Button size="lg" onClick={() => void make(format)}>{tc.make}</Button>
             : <p className="text-muted">{t.lectures.map.needsText}</p>}

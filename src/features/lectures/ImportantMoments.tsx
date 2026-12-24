@@ -13,16 +13,16 @@ export const ImportantMoments = ({ marks, segments, onPlay, onShow }: {
   const tm = t.lectures.marks;
   if (!marks.length || !segments.length) return null;
   return (
-    <Card className="space-y-3 border-accent-300/70 bg-accent-300/10 p-4 dark:border-accent-500/30 dark:bg-accent-500/5">
+    <Card className="space-y-3 p-4 sm:p-5">
       <div>
         <h2 className="flex items-center gap-2 font-semibold"><Star className="size-4 text-accent-500" weight="fill" />{tm.title}</h2>
         <p className="mt-0.5 text-sm text-muted">{tm.body}</p>
       </div>
-      <ol className="space-y-2">
+      <ol className="divide-y divide-line">
         {marks.map((m) => {
           const seg = segments[markSegment(segments, m)];
           return (
-            <li key={m} className="flex gap-3 rounded-xl bg-surface p-3 shadow-[var(--shadow-soft)]">
+            <li key={m} className="flex gap-3 py-3 last:pb-0">
               {onPlay ? (
                 <button type="button" onClick={() => onPlay(Math.max(0, m - 20))} aria-label={tm.play(formatTime(m))}
                   className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-accent-400 px-2 text-xs font-semibold tabular-nums text-slate-950 hover:bg-accent-300">

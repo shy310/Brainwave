@@ -15,15 +15,23 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 16: the weeks before an exam.
+Cycle 17: look and feel.
+- "What stuck" (`shared/stuck.ts`, `src/features/stats/StuckNote.tsx`) helps the student who studies every day and wonders whether it does anything. Better than a prettier chart: minutes don't say what you know.
+- Decision: a card counts only if it was answered right at least 3 days after it was first seen. A missed question has no date of when it was fixed, so the line says "you now get right", not "this week".
+- Decision: games begin with all lectures chosen. Choosing first was a step without a reason; most students have one or two.
+- `Sketches.tsx`: what a cheat sheet and a concept map look like, before anything is made. A drawing, not an example with invented content.
+- Tests: types clean, 677 unit tests, all 42 account tests pass. The whole browser suite is running; its result goes here.
+- Decision: no page transitions with the View Transitions API (they hold up taps, slow on weak phones).
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 16: the weeks before an exam
 - Lost changes come first: `saveChange`/`withChanges` in `src/lib/outbox.ts` hold what is added, changed and deleted in exams, deadlines and classes. New things get their id on the device, so sending twice can't make two.
 - The plan (`examPlan`, `learnedSoFar` in `shared/exam.ts`; `planFor` in `useExamData.ts`, used by the exam page, the calendar and Home) helps the student with three weeks and eight lectures. Better than a new feature: the old plan told them to learn lecture 1 every day.
 - Migration `0033_exam_progress.sql` (tested on the test database). Without it the ticks stay on the device.
 - Decision: ticking something doesn't pull in more work for today.
 - Found while testing: `flush` let a refusal pass unnoticed when another send was under way; a language picked offline stopped the app from starting (`bw.locale` was stored before its file was there); the exam plan pulled zod into Home (`rankLectures` now lives in `shared/exam.ts`).
 - Tests: cycle 15's full browser suite passed (555, 9 skipped). Account tests: 38 of 40 passed on the first cycle 16 code; the two failures are fixed and pass, the whole suite runs again next.
-
-## Done (newest first, then from cycle 1 on)
 
 ### Cycle 15: videos and podcasts you can check
 - Lecture quotes: for the student the night before an exam who can't tell whether the podcast says what the lecturer said. Better than more pictures or styles, because errors in AI episodes are subtle and wrong content is a serious bug.

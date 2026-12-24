@@ -10,6 +10,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
 - **An exam plan that moves with you.** Exams → add one → tick lectures off. The rest is spread over the days left.
 - **Flashcards under every video and podcast**, which come back in Review. Try them under `/videos/example`.
+- **Home shows whether studying works**: which cards you still knew days later. It needs three days of real use before it has anything to say.
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.

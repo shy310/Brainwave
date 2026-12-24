@@ -86,3 +86,22 @@ test('a video opened before is listed and plays without a connection; an unknown
   await page.getByRole('link', { name: script.title }).click({ timeout: 20_000 });
   await page.getByRole('button', { name: en.videos.startLesson }).click({ timeout: 20_000 });
 });
+
+test('weak spots and the essay helper: one failed list is said, not shown as nothing', async ({ page, student }) => {
+  await page.route('**/rest/v1/mistakes*', (r) => r.abort());
+  await student.signIn(page);
+  await page.goto('/practice');
+  await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeVisible({ timeout: 20_000 });
+  await page.unroute('**/rest/v1/mistakes*');
+  await page.getByRole('button', { name: en.common.tryAgain }).click();
+  await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeHidden();
+
+  await page.route('**/rest/v1/lectures*', (r) => r.abort());
+  await page.evaluate(() => new Promise((done) => { const r = indexedDB.deleteDatabase('bw-copies'); r.onsuccess = r.onerror = r.onblocked = done; }));
+  await page.goto('/grader');
+  const failed = page.getByRole('alert').filter({ hasText: en.errors.noConnection });
+  await expect(failed).toBeVisible({ timeout: 20_000 });
+  await page.unroute('**/rest/v1/lectures*');
+  await failed.getByRole('button', { name: en.common.tryAgain }).click();
+  await expect(page.getByLabel(en.grader.lecture)).toBeVisible();
+});

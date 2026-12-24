@@ -145,7 +145,7 @@ export const en = {
     noRecent: 'No lectures yet', noRecentBody: 'Record or upload one to get notes, a quiz and flashcards.',
     today: 'Today', doneOf: (n: number, m: number) => `Done ${n}/${m}`, nextUp: 'Next up', tools: 'Tools',
     daily: {
-      review: 'Review your cards', reviewDue: (n: number) => (n === 1 ? '1 card is waiting' : `${n} cards are waiting`), caughtUp: 'All caught up',
+      review: 'Review your cards', caughtUp: 'All caught up',
       minutes: (m: number) => `Study for ${m} minutes`, minutesSoFar: (n: number, m: number) => `${n} of ${m} min`,
       lecture: 'Add a lecture', lectureHint: 'Record, upload or paste one',
     },
@@ -337,6 +337,14 @@ export const en = {
     keepGoing: 'Study a little today to keep your streak going.', doneToday: 'You studied today — nice!',
     chart: 'Minutes studied each day', day: 'Day', minutes: 'Minutes', min: (n: number) => `${n} min`,
     totals: { minutes: 'minutes', cards: 'cards reviewed', quizzes: 'quizzes', lectures: 'lectures added' },
+    stuck: {
+      title: 'What stuck',
+      kept: (n: number) => `You still knew ${n === 1 ? 'a card' : `${n} cards`} days after first seeing ${n === 1 ? 'it' : 'them'}.`,
+      oldest: (days: number) => `You first saw this one ${days} days ago:`,
+      fixed: (n: number) => (n === 1 ? 'A question you used to miss, you now get right.' : `${n} questions you used to miss, you now get right.`),
+      fresh: (n: number) => (n === 1 ? 'One new card this week. Come back to it in a few days and see here if it stuck.' : `${n} new cards this week. Come back to them in a few days and see here which ones stuck.`),
+      look: (title: string) => `Worth another look: “${title}”`,
+    },
   },
   grader: {
     title: 'Grade my answer', subtitle: 'Get a score, feedback and an improved version of any answer or essay.',

@@ -10,7 +10,7 @@ const count = (n: number, one: string, few: string, many: string) => `${n} ${pl(
 export const ru: Dict = {
   app: { name: 'BrainWave', tagline: 'Ваш помощник в учёбе с ИИ' },
   nav: {
-    home: 'Главная', learn: 'Учёба', lectures: 'Лекции', videos: 'Видеоуроки',
+    home: 'Главная', learn: 'Учёба', lectures: 'Лекции', videos: 'Видео',
     podcasts: 'Подкасты', settings: 'Настройки', signOut: 'Выйти', menu: 'Меню', account: 'Аккаунт',
     skip: 'Перейти к содержанию', main: 'Главное меню',
   },
@@ -153,7 +153,7 @@ export const ru: Dict = {
     noRecent: 'Лекций пока нет', noRecentBody: 'Запишите или загрузите лекцию, чтобы получить конспект, тест и карточки.',
     today: 'Сегодня', doneOf: (n: number, m: number) => `Готово ${n}/${m}`, nextUp: 'Дальше', tools: 'Инструменты',
     daily: {
-      review: 'Повторить карточки', reviewDue: (n: number) => `Ждут карточек: ${n}`, caughtUp: 'Всё повторено',
+      review: 'Повторить карточки', caughtUp: 'Всё повторено',
       minutes: (m: number) => `Позаниматься ${m} минут`, minutesSoFar: (n: number, m: number) => `${n} из ${m} мин`,
       lecture: 'Добавить лекцию', lectureHint: 'Записать, загрузить или вставить',
     },
@@ -345,6 +345,14 @@ export const ru: Dict = {
     keepGoing: 'Позанимайтесь сегодня немного, чтобы не прервать серию.', doneToday: 'Сегодня вы уже занимались — отлично!',
     chart: 'Минуты занятий по дням', day: 'День', minutes: 'Минуты', min: (n: number) => `${n} мин`,
     totals: { minutes: 'минут', cards: 'карточек повторено', quizzes: 'тестов', lectures: 'лекций добавлено' },
+    stuck: {
+      title: 'Что запомнилось',
+      kept: (n: number) => `Вы помните ${count(n, 'карточку', 'карточки', 'карточек')} и спустя несколько дней после первого раза.`,
+      oldest: (days: number) => `Эту вы впервые увидели ${count(days, 'день', 'дня', 'дней')} назад:`,
+      fixed: (n: number) => `Раньше ошибались, теперь отвечаете верно: ${count(n, 'вопрос', 'вопроса', 'вопросов')}.`,
+      fresh: (n: number) => `${count(n, 'новая карточка', 'новые карточки', 'новых карточек')} за неделю. Повторите через несколько дней, и здесь будет видно, что запомнилось.`,
+      look: (title: string) => `Стоит взглянуть ещё раз: «${title}»`,
+    },
   },
   grader: {
     title: 'Оцени мой ответ', subtitle: 'Получите оценку, отзыв и улучшенную версию любого ответа или эссе.',

@@ -17,7 +17,7 @@ import { lectureRepo, type Lecture, type LectureSummary } from '@/features/lectu
 import { lectureTitle } from '@/features/lectures/title';
 import { lectureShare } from './share';
 import { useFailed } from '@/lib/useFailed';
-import { NoConnection } from '@/ui/NoConnection';
+import { NoConnection, PartFailed } from '@/ui/NoConnection';
 import { groupsRepo, type Group, type Member, type Share } from './groupsRepo';
 import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
@@ -40,10 +40,12 @@ export default function GroupPage() {
   const [error, setError] = useState('');
 
   const { failed, failOr, attempt, retry } = useFailed();
+  const mine = useFailed();
+  useEffect(() => { lectureRepo.list().then(setLectures).catch(mine.fail); }, [mine.attempt, mine.fail]);
   const load = () => groupsRepo.get(id).then(setData);
   /** After a change that went through: if only this fails, what's on screen stays, and it isn't an error of the change. */
   const refresh = () => load().catch((err) => console.warn('Could not refresh the group', err));
-  useEffect(() => { load().catch(failOr(() => setData(null))); lectureRepo.list().then(setLectures).catch(() => {}); }, [id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load().catch(failOr(() => setData(null))); }, [id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   // Who I am on the group's boards: my id, and the name the group knows me by.
   const myName = data?.members.find((m) => m.user_id === user?.id)?.display_name || profile?.display_name || '';
   const me = useMemo(() => (user ? { id: user.id, name: myName } : null), [user, myName]);
@@ -113,10 +115,10 @@ export default function GroupPage() {
           <Card className="space-y-2 p-4">
             <p className="text-sm text-muted">{tg.shareWhat}</p>
             <form onSubmit={share} className="flex flex-col gap-2 sm:flex-row">
-              <Select aria-label={tg.pickLecture} value={pick} onChange={(e) => setPick(e.target.value)}>
+              {mine.failed && !lectures.length ? <PartFailed onRetry={mine.retry} /> : <Select aria-label={tg.pickLecture} value={pick} onChange={(e) => setPick(e.target.value)}>
                 <option value="">{tg.pickLecture}</option>
                 {lectures.filter((l) => l.status === 'ready').map((l) => <option key={l.id} value={l.id}>{lectureTitle(l, t.lectures.untitled, locale)}</option>)}
-              </Select>
+              </Select>}
               <Button type="submit" disabled={!pick}>{tg.shareIt}</Button>
               <Button variant="secondary" onClick={() => setSharing(false)}>{t.common.cancel}</Button>
             </form>

@@ -164,7 +164,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
     try {
       await streamAi('tutor', {
         weakTopicIds: weakTopics(progress),
-        misses: openMistakes(await loadMistakes()).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
+        misses: openMistakes(await loadMistakes().catch(() => [])).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
         ...context(),
         ...toTurns(history, files),
       }, (chunk) => {

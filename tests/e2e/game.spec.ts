@@ -88,9 +88,9 @@ for (const lang of ['en', 'he'] as const) {
     await onboard(page, { hebrew: lang === 'he' });
     await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
     await page.goto('/play');
-    // From the Lectures page there's no folder yet: choose what the questions are about first.
-    await expect(page.getByText(tg.chooseFirst)).toBeVisible();
-    await expect(page.getByRole('link', { name: new RegExp(tg.rush.name) })).toHaveCount(0);
+    // All lectures are chosen already, so the games can be played right away.
+    await expect(page.getByRole('radio', { name: new RegExp(tg.allLectures) })).toBeChecked();
+    await expect(page.getByRole('link', { name: new RegExp(tg.rush.name) })).toBeVisible();
     await page.getByRole('radio', { name: new RegExp(tg.allLectures) }).click();
     await page.getByRole('link', { name: new RegExp(tg.rush.name) }).click();
     await page.getByRole('button', { name: tg.start }).click();
@@ -118,6 +118,9 @@ for (const lang of ['en', 'he'] as const) {
     await page.goto('/play');
     await page.getByRole('radio', { name: new RegExp(tg.pickLectures) }).click();
     await expect(page.getByText(tg.pickOne)).toBeVisible();
+    // Nothing picked yet: choose what the questions are about first.
+    await expect(page.getByText(tg.chooseFirst)).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(tg.rush.name) })).toHaveCount(0);
     await page.getByRole('checkbox', { name: /History/ }).click();
     await expect(page.getByRole('radio', { name: new RegExp(tg.pickLectures) })).toContainText(tg.questions(4));
     await page.getByRole('link', { name: new RegExp(tg.glide.name) }).click();

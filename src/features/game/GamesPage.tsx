@@ -46,8 +46,8 @@ const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
 );
 
 /**
- * The arcade. First choose what the questions are about (all lectures, a
- * folder, or hand-picked lectures), then pick a game.
+ * The arcade. The questions come from all lectures, or from a folder or
+ * hand-picked lectures; then pick a game.
  */
 export default function GamesPage() {
   const { t, locale } = useI18n();
@@ -65,9 +65,10 @@ export default function GamesPage() {
   const title = useCallback((l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale), [t, locale]);
   const count = useCallback((ls: StudyLecture[]) => buildGame(ls, title, Math.random, 500).length, [title]);
 
-  const folder = params.get('folder');
   const picked = useMemo(() => new Set((params.get('lectures') ?? '').split(',').filter(Boolean)), [params]);
   const picking = params.has('lectures');
+  // All lectures until you say otherwise, so every game can be played right away.
+  const folder = params.get('folder') ?? (picking ? null : 'all');
   const chosen = folder !== null || (picking && picked.size > 0);
 
   const options = useMemo(() => {
@@ -90,7 +91,7 @@ export default function GamesPage() {
     if (s.has(id)) s.delete(id); else s.add(id);
     set({ lectures: [...s].join(',') });
   };
-  const query = params.toString();
+  const query = (folder ? new URLSearchParams({ folder }) : params).toString();
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">

@@ -266,3 +266,19 @@ Read as search results, not full pages. No Reddit threads came up.
 | [web.dev: offline](https://web.dev/articles/offline-ux-design-guidelines), [Expensify's offline rules](https://github.com/Expensify/App/blob/main/contributingGuides/OFFLINE_UX.md) | Let people go on, keep the change, and only speak up when the server really refuses. |
 
 Not found: a study on testing against restudying in exactly the last days before an exam.
+
+## Cycle 17: look and feel
+
+Read as search results, not full pages.
+
+| Source | What we took from it |
+|---|---|
+| [Why recaps get shared](https://www.marketingbrew.com/stories/wrapped-style-recaps-spotify-strava-embark-granola), [nobody cares about your Strava year](https://dasz.substack.com/p/nobody-cares-about-your-strava-year) | People like a story about themselves, not a chart with totals. So "Your week" now begins with what stuck, and shows the actual card. |
+| [Finch, reviewed in Slate](https://slate.com/technology/2026/09/finch-app-self-care-wellness-review.html) | Loved for its character, but one reviewer felt guilty about unticked goals. So nothing here says what you didn't do. |
+| [Apple Design Awards 2026](https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/) | A winner is praised for one short moment of reflection. One card you still know is ours. |
+| [Duolingo's redesign](https://www.nbcnews.com/tech/tech-news/duolingos-update-redesign-luis-von-ahn-interview-rcna44655) | Moving everything around makes long-time users angry. So we take away repeats and leave the places alone. |
+| [Quizlet reviews](https://ca.trustpilot.com/review/www.quizlet.com?page=4) | Ads, and it's hard to find only your own cards. |
+| Emotional design: [meta-analysis, Brom 2018](https://artemis.ms.mff.cuni.cz/main/papers/emodesign_manuscript_1rev_180928_FINAL_norev.pdf), [review 2024](https://link.springer.com/article/10.1007/s10639-024-12823-8) | Friendly shapes and colours help motivation; the effect on learning is modest and disputed. Looks alone aren't a learning feature. |
+| [Material on sound](https://m2.material.io/design/sound/applying-sound-to-ui.html), [Google on earcons](https://developers.google.com/assistant/conversation-design/earcons) | Silence matters as much as sound; keep big sounds for rare moments. We add none this time. |
+| View transitions: [React Router](https://reactrouter.com/how-to/view-transitions), [web.dev](https://web.dev/articles/designing-view-transitions), [slow in WebKit with many elements](https://bugs.webkit.org/show_bug.cgi?id=274595), [Shopify: cancel them on a tap](https://shopify.dev/docs/storefronts/themes/best-practices/performance/cancel-view-transitions-on-interaction) | Nice, but they hold up taps and are slow on weak phones. We keep our short CSS fade. |
+| What looks AI-made: [21st.dev](https://21st.dev/blog/website-not-look-ai-generated), [Hacker News](https://news.ycombinator.com/item?id=49290499) | Cards inside cards, chips everywhere, number tiles, copy that fits any site. The four number tiles and the row of chips on Home are gone. |

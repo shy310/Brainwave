@@ -34,7 +34,7 @@ export const useMediaSource = () => {
     if (!lectureId) return;
     let alive = true;
     setLoading(true);
-    Promise.all([lectureRepo.get(lectureId), loadMistakes()]).then(([l, mistakes]) => {
+    Promise.all([lectureRepo.get(lectureId), loadMistakes().catch(() => [])]).then(([l, mistakes]) => {
       if (!alive) return;
       if (!l) { setMissing(true); return; }
       const transcript = transcriptOf(l);

@@ -35,7 +35,7 @@ export const mistakeRepo = {
 };
 
 let cache: Promise<Map<string, Mistake>> | null = null;
-const all = () => (cache ??= mistakeRepo.list().then((l) => new Map(l.map((m) => [m.key, m]))).catch(() => { cache = null; return new Map<string, Mistake>(); }));
+const all = () => (cache ??= mistakeRepo.list().then((l) => new Map(l.map((m) => [m.key, m]))).catch((err: unknown) => { cache = null; throw err; }));
 /** Forget the cached list (after signing out, in tests). */
 export const resetMistakes = () => { cache = null; };
 
@@ -46,7 +46,8 @@ export const resetMistakes = () => { cache = null; };
  */
 export const recordQuizAnswer = async (question: Question, lectureId: string | null, correct: boolean): Promise<void> => {
   try {
-    const map = await all();
+    // A miss is kept even when the list can't be loaded now.
+    const map = await all().catch(() => new Map<string, Mistake>());
     const key = mistakeKey(lectureId, question.prompt);
     const next = recordAnswer(map.get(key), question, lectureId, correct, Date.now());
     if (!next) return;
@@ -56,4 +57,5 @@ export const recordQuizAnswer = async (question: Question, lectureId: string | n
   } catch (err) { console.warn('Could not record the answer', err); }
 };
 
+/** Fails when the list couldn't be loaded: that isn't the same as having no weak spots. */
 export const loadMistakes = async (): Promise<Mistake[]> => [...(await all()).values()];

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { useParams } from 'react-router';
-import { Maximize, Minus, Network, Plus, RefreshCw } from '@/ui/icons';
+import { Maximize, Minus, Plus, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -19,6 +19,7 @@ import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
 import { lectureTitle } from './title';
+import { MapSketch } from './Sketches';
 
 const PAD = 120;
 const MIN_SCALE = 0.35, MAX_SCALE = 2.5;
@@ -72,8 +73,8 @@ export default function ConceptMapPage() {
       {error && <Alert tone="error">{error}</Alert>}
 
       {!map && (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-brand-300"><Network className="size-7" aria-hidden="true" /></span>
+        <Card className="flex flex-col items-center gap-6 p-4 py-8 text-center sm:p-8">
+          <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
             : <p className="text-muted">{tm.needsText}</p>}

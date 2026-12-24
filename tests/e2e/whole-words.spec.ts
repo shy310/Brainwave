@@ -3,7 +3,7 @@ import { test, expect, onboard } from './fixtures';
 const PAGES = ['/learn', '/lectures', '/videos', '/podcasts', '/tutor', '/grader', '/practice', '/exams', '/calendar', '/play', '/groups', '/lectures/review', '/settings'];
 
 for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
-  test(`titles never break in the middle of a word on a small phone (${locale})`, async ({ page }, info) => {
+  test(`titles, tabs and buttons never break in the middle of a word on a small phone (${locale})`, async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'about small phones');
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 320, height: 640 });
@@ -14,7 +14,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       broken.push(...await page.evaluate((at) => {
         const out: string[] = [];
-        for (const title of document.querySelectorAll('main h1, main h2, main h3')) {
+        for (const title of document.querySelectorAll('main h1, main h2, main h3, .tab-bar a, main button, main a')) {
           const walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
           for (let node = walk.nextNode(); node; node = walk.nextNode()) {
             // Words, and the parts of a word around a hyphen (a line may end there).

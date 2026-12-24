@@ -33,8 +33,7 @@ export default function WeakSpotsPage() {
   const [n, setN] = useState(0);
 
   const start = () => {
-    if (failed && !data) return <NoConnection onRetry={retry} />;
-  if (!data) return;
+    if (!data) return;
     const items: Item[] = weakSession<Item, Item>(
       data.mistakes.map((m) => ({ kind: 'mistake', m, q: m.question })),
       data.cards.map((g) => ({ kind: 'card', g, q: cardQuestion(g, t.game.from) })),
@@ -50,6 +49,7 @@ export default function WeakSpotsPage() {
     else if (it.g.card) void rate(data.states, it.g.card, ok ? 'good' : 'again');
   };
 
+  if (failed && !data) return <NoConnection onRetry={retry} />;
   if (!data) return <Loading label={t.common.loading} />;
   const total = data.mistakes.length + data.cards.length;
 

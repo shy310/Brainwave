@@ -12,6 +12,8 @@ import { Card } from '@/ui/Card';
 import { Field, Select, Textarea } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { MAX_GRADED_ANSWER, type GradeAnswer } from '@shared/grading';
+import { useFailed } from '@/lib/useFailed';
+import { PartFailed } from '@/ui/NoConnection';
 import { MAX_SLIDES_CHARS } from '@shared/lectures';
 import { lectureRepo, transcriptOf, type LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
@@ -45,9 +47,10 @@ export default function GraderPage() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
   const answerRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(() => {}); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(fail); }, [attempt, fail]);
   // History from every device (this browser's copy shows first).
-  useEffect(() => { graderRepo.list().then(setTasks).catch(() => {}); }, []);
+  useEffect(() => { graderRepo.list().then(setTasks).catch((err) => console.warn('Only the attempts on this device are shown', err)); }, [attempt]);
 
   // Keep the draft on this device, so nothing is lost if the page closes.
   useEffect(() => {
@@ -121,6 +124,7 @@ export default function GraderPage() {
               )}
             </Field>
           )}
+          {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" size="lg" loading={busy} icon={<Sparkles className="size-5" />} disabled={question.trim().length < 3 || !answer.trim()}>

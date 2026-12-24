@@ -40,7 +40,7 @@ export default function WarmUp({ onFace, onDone }: { onFace: (e: Expression) => 
     if (loaded.current) return;
     loaded.current = true;
     states.current = reviewRepo.list();
-    Promise.all([lectureRepo.studyMaterial('all'), states.current, loadMistakes()]).then(([pool, st, ms]) => {
+    Promise.all([lectureRepo.studyMaterial('all'), states.current, loadMistakes().catch(() => [])]).then(([pool, st, ms]) => {
       const qs = pickWarmUp(pool, st, openMistakes(ms), (l) => lectureTitle(l, t.lectures.untitled, locale), Date.now());
       if (!qs.length) { done.current(null); return; }
       setQuestions(qs.slice(0, WARM_UP - today.answered));

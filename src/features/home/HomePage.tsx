@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { Link } from 'react-router';
-import { Dice, Flame, Layers, Timer, type IconType } from '@/ui/icons';
+import { Dice } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
@@ -22,19 +22,10 @@ import { useDueCount } from '@/features/lectures/reviews';
 import { lectureTitle } from '@/features/lectures/title';
 import { LectureThumb } from '@/features/lectures/LectureThumb';
 import { dateLocale } from '@shared/locales';
-import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
-import type { ReactNode } from 'react';
+import { localDay, type DayActivity } from '@shared/activity';
 
 // Loaded apart: it needs the maths fonts, which the rest of Home doesn't.
 const WarmUp = lazy(() => import('./WarmUp'));
-
-/** One of today's numbers: a coloured bubble with a two-tone icon and a short phrase. */
-const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
-  <li className={`flex items-center gap-2 rounded-full py-2 ps-2.5 pe-4 ${tone}`}>
-    <Icon className="size-5 shrink-0" weight="duotone" aria-hidden="true" />
-    <span className="text-sm font-bold">{children}</span>
-  </li>
-);
 
 /** The moods you can give Wave on Home. */
 const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'] as const satisfies readonly Expression[];
@@ -42,7 +33,7 @@ const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'
 /**
  * Home is for fun first: Wave's stage (hello, a fun fact, Wave in whatever mood
  * you pick), then the playground of things to make and play, and below it the
- * study side (today's numbers, today's plan, your week, your latest lectures).
+ * study side (today's plan, your week, your latest lectures).
  */
 export default function HomePage() {
   const { t, locale } = useI18n();
@@ -54,8 +45,6 @@ export default function HomePage() {
   const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(fail); }, [attempt, fail]);
   useEffect(() => { activityRepo.list().then(setDays).catch(fail); }, [attempt, fail]);
-  const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
-  const streak = days ? streaks(days, localDay()).current : 0;
 
   const fun = t.home.fun;
   // A fact to start the day (the same one all day), then a new one on each tap.
@@ -128,14 +117,9 @@ export default function HomePage() {
 
       <ToolGrid />
 
-      {/* The study side, for when you want it: today's numbers, the plan, your week and your latest lectures. */}
+      {/* The study side, for when you want it: the plan, your week and your latest lectures. */}
       <div className="space-y-5">
         {failed && !(days && recent) && <NoConnection onRetry={retry} />}
-        {days && <ul className="flex flex-wrap gap-2">
-          <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
-          <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
-          <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-        </ul>}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
           <div className="min-w-0">
             {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}

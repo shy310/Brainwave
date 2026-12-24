@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 17: look and feel
+
+- **"What stuck" on Home.** "Your week" used to be a chart and four numbers. Now it starts with whether studying is working: how many cards you still knew days later, which questions you used to miss and now get right, and the card you've known longest, with its answer one tap away. In the first days it only says what's new and claims nothing. Try it: review some cards, and come back after three days or more.
+- **A shorter Home.** Three chips repeated what the header and the plan already said. They're gone; the streak is on the Today card.
+- **Games start with one tap.** All your lectures are chosen to begin with; pick some only if you want to.
+- **You see what you'll get.** A cheat sheet and a concept map show a sketch of themselves before you make them. The map's sketch has the headings of your own notes.
+- Fixed: the names of the days ran into each other in Arabic, and "Videos" broke in the middle of the word in the Russian tab bar.
+- Fixed: weak spots, the essay helper and sharing to a group acted as if you had nothing when the list couldn't be loaded. An answer to the group's daily question could get lost without a word. Now they say so and offer "Try again".
+
 ## Cycle 16: the weeks before an exam
 
 - **The exam plan knows what you've done.** Until now it started over every morning: the same first lecture each day, and all the others on the last one. Now you tick lectures off (or it notices by itself, once you've gone through half of a lecture's flashcards), and the rest is spread over the days left. Nothing scolds you for a missed day. Try it: Exams → add an exam in a week → tick the first lecture.

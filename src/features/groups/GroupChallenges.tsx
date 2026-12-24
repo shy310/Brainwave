@@ -44,12 +44,17 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
   }, [shares, groupId]);
 
   const mine = daily?.find((a) => a.userId === me.id);
+  /** An answer the server doesn't have yet: the others wouldn't see it. */
+  const [unsent, setUnsent] = useState<boolean | null>(null);
+  const send = async (correct: boolean) => {
+    setUnsent(null);
+    try { await answerDaily(groupId, correct); } catch (err) { console.warn('Could not send the answer', err); setUnsent(correct); return; }
+    setDaily((d) => [...(d ?? []), { userId: me.id, name: me.name, correct }]);
+  };
   const answer = async (i: number) => {
     if (!question || mine || picked !== null) return;
     setPicked(i);
-    const correct = i === question.correct;
-    await answerDaily(groupId, correct).catch(() => {});
-    setDaily((d) => [...(d ?? []), { userId: me.id, name: me.name, correct }]);
+    await send(i === question.correct);
   };
   const shownPick = picked ?? (mine ? (mine.correct ? question?.correct ?? -1 : -1) : null);
   const ranked = board ? rankBoard(board[game], me.id) : [];
@@ -64,6 +69,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         {today.failed ? <PartFailed onRetry={today.retry} /> : !question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
           <>
             <p className="font-semibold" dir="auto"><RichInline text={question.prompt} /></p>
+            {unsent !== null && <PartFailed onRetry={() => void send(unsent)} />}
             <div className="grid gap-2" role="group" aria-label={tc.daily}>
               {question.options.map((o, i) => {
                 const done = shownPick !== null;
