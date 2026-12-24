@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider';
-import { takeReturnTo } from './guards';
+import { takeReturnTo } from './returnTo';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';

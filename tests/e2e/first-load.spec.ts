@@ -27,6 +27,23 @@ test('the first screen downloads little', async ({ page, request }) => {
   expect(sizes.join('\n')).not.toMatch(/katex|mathjs|pdf/i);
 });
 
+test('a new visitor waits once: Home isn’t downloaded, and Wave stays until the sign-in page is there', async ({ page }) => {
+  await page.addInitScript(() => { window.requestIdleCallback = () => 0; });
+  const files: string[] = [];
+  page.on('request', (r) => files.push(r.url()));
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  await page.route(/SignInPage-.*\.js/, async (r) => { await held; await r.continue(); });
+  await page.goto('/lectures?x=1');
+  await expect(page.locator('#boot[data-on] img')).toBeVisible();
+  arrive();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).toHaveURL('/signin');
+  expect(files.filter((f) => /HomePage|LecturesPage|AppShell/.test(f))).toEqual([]);
+  // The page that was asked for isn't forgotten.
+  expect(await page.evaluate(() => sessionStorage.getItem('bw.returnTo'))).toBe('/lectures?x=1');
+});
+
 test('nothing is fetched from other companies on the first visit', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(baseURL!)) outside.push(r.url()); });

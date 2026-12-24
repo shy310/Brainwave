@@ -1,50 +1,44 @@
+import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './AuthProvider';
-import { FullPageSpinner } from '@/ui/Spinner';
+import { BootScreen } from '@/app/BootScreen';
 import { NoConnection } from '@/ui/NoConnection';
-import { useT } from '@/i18n';
+import { rememberReturnTo, takeReturnTo } from './returnTo';
+
+/** On the way to another page: Wave waits with the student until its code is here. */
+const Go = ({ to }: { to: string }) => <><BootScreen /><Navigate to={to} replace /></>;
+
+/** Read once: the page asked for is forgotten as soon as it's read, and this can render again while it loads. */
+const GoBack = () => {
+  const [to] = useState(takeReturnTo);
+  return <Go to={to} />;
+};
 
 /** Signed-in, onboarded students only. */
-const RETURN_KEY = 'bw.returnTo';
-/** Where to go after signing in (and onboarding): the page the visitor asked for. */
-export const takeReturnTo = (): string => {
-  try {
-    const to = sessionStorage.getItem(RETURN_KEY);
-    sessionStorage.removeItem(RETURN_KEY);
-    return to && to.startsWith('/') && !to.startsWith('//') ? to : '/';
-  } catch { return '/'; }
-};
-const rememberReturnTo = (path: string) => {
-  try { if (path !== '/' && path !== '/signin') sessionStorage.setItem(RETURN_KEY, path); } catch { /* ignore */ }
-};
-
 export const RequireAuth = () => {
   const { user, profile, loading, unreachable, retry } = useAuth();
-  const t = useT();
   const location = useLocation();
-  if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (loading) return <BootScreen />;
   if (unreachable) return <NoConnection onRetry={retry} />;
-  if (!user) { rememberReturnTo(location.pathname + location.search); return <Navigate to="/signin" replace state={{ from: location.pathname }} />; }
-  if (!profile?.onboarded) { rememberReturnTo(location.pathname + location.search); return <Navigate to="/onboarding" replace />; }
+  if (!user) { rememberReturnTo(location.pathname + location.search); return <Go to="/signin" />; }
+  if (!profile?.onboarded) { rememberReturnTo(location.pathname + location.search); return <Go to="/onboarding" />; }
   return <Outlet />;
 };
 
 /** Signed-in students who still need onboarding. */
 export const RequireUser = () => {
   const { user, loading, unreachable, retry } = useAuth();
-  const t = useT();
-  if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (loading) return <BootScreen />;
   if (unreachable) return <NoConnection onRetry={retry} />;
-  if (!user) return <Navigate to="/signin" replace />;
+  if (!user) return <Go to="/signin" />;
   return <Outlet />;
 };
 
 /** Pages for signed-out visitors (sign-in). */
 export const RequireGuest = () => {
   const { user, loading, unreachable, retry } = useAuth();
-  const t = useT();
-  if (loading) return <FullPageSpinner label={t.common.loading} />;
+  if (loading) return <BootScreen />;
   if (unreachable) return <NoConnection onRetry={retry} />;
-  if (user) return <Navigate to={takeReturnTo()} replace />;
+  if (user) return <GoBack />;
   return <Outlet />;
 };

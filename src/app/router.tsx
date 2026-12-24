@@ -3,6 +3,8 @@ import { AppShell } from './AppShell';
 import { RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
 import { ProgressProvider } from '@/features/learn/ProgressProvider';
 import { RouteError } from './RouteError';
+import { BootScreen } from './BootScreen';
+import { startAtSignIn } from '@/features/auth/returnTo';
 import { isOffline } from '@/lib/connection';
 import { isChunkError, reloadOnce } from './chunks';
 
@@ -18,7 +20,11 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => async ()
   }
 };
 
+if (typeof window !== 'undefined') startAtSignIn();
+
 export const router = createBrowserRouter([{
+  // While the first page's code is on its way.
+  hydrateFallbackElement: <BootScreen />,
   // Any page that fails shows a friendly screen (with Reload) instead of the router's developer message.
   errorElement: <RouteError />,
   children: [

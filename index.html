@@ -29,6 +29,7 @@
       #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; font: 600 16px/1.5 "Rubik Variable", system-ui, sans-serif; color: #0b2559; background: #f4f8fe; }
       .dark #boot { color: #fff; background: #15295a; }
       #boot img { opacity: 0; animation: boot-in .3s .35s ease-out forwards; }
+      #boot[data-on] img { opacity: 1; animation: none; }
       #boot p, #boot button { display: none; margin: 0; }
       #boot button { font: inherit; color: #fff; background: #0064e6; border: 0; border-radius: 999px; min-height: 44px; padding: 0 24px; cursor: pointer; }
       #boot[data-failed] p { display: block; }
