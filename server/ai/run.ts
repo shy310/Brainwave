@@ -32,6 +32,8 @@ const schemaRejected = (err: unknown) =>
 /** Vercel ends a request after 300 seconds; a second try needs time to finish. */
 const AGAIN_WITHIN = 120_000;
 const CUT_OFF = 'the answer stopped before its end';
+/** More than any review can find. */
+const HALF = 1000;
 
 /**
  * Run a structured operation: ask for JSON matching the op's schema, validate
@@ -72,7 +74,7 @@ export const runStructured = async <I, O>(op: AiOp<I, O>, input: I, ctx: OpConte
   };
 
   let lastError = '';
-  let best: { output: O; problems: string[] } | undefined;
+  let best: { output: O; problems: string[]; rank: number } | undefined;
   let msgs = messages;
   for (let attempt = 0; attempt < 2; attempt++) {
     let text: string, cut: boolean;
@@ -81,22 +83,33 @@ export const runStructured = async <I, O>(op: AiOp<I, O>, input: I, ctx: OpConte
     let parsed: unknown;
     try { parsed = parseJson(text); } catch (e) { lastError = (e as Error).message; parsed = undefined; }
     if (parsed === undefined && cut) { maxTokens *= 2; lastError = CUT_OFF; continue; }
+    // Nothing at all came back: just ask again. An empty turn in the conversation can be refused.
+    if (!text.trim()) { lastError = 'an empty answer'; continue; }
     if (parsed !== undefined) {
       const result = op.output.safeParse(fitToSchema(parsed, fullSchema));
       if (result.success) {
-        // The end is missing: the last questions, or the last minutes of a lecture. Ask again with twice the room, if there's time.
-        if (cut && !op.parts && attempt === 0 && Date.now() - began < AGAIN_WITHIN) {
-          maxTokens *= 2;
-          lastError = CUT_OFF;
-          try { best = { output: op.post ? op.post(result.data, input, cut) : result.data, problems: [CUT_OFF] }; } catch { /* too little of it to use */ }
+        let data: O;
+        try { data = op.post ? op.post(result.data, input, cut) : result.data; } catch (err) {
+          // Too little of it to use: what came first may still do, and a cut one gets its second try.
+          if (best) break;
+          if (!cut || op.parts) throw err;
+          maxTokens *= 2; lastError = CUT_OFF;
           continue;
         }
-        const data = op.post ? op.post(result.data, input, cut) : result.data;
-        if (cut) console.warn(`AI reply for ${op.name} used without its end`);
-        if (!op.review) return data;
-        const { output: cleaned, problems, usable } = op.review(data, input, ctx);
+        const { output: cleaned, problems, usable } = op.review ? op.review(data, input, ctx) : { output: data, problems: [] as string[], usable: true };
         const output = cleaned as O;
-        if (usable && (!best || problems.length < best.problems.length)) best = { output, problems };
+        // Without its end an answer is worse than any whole one that can be used; of two such, the later one had more room.
+        const half = cut && !op.parts;
+        const rank = problems.length + (half ? HALF : 0);
+        if (usable && (!best || rank < best.rank || (half && best.rank >= HALF))) best = { output, problems: half ? [CUT_OFF, ...problems] : problems, rank };
+        // The end is missing: the last questions, or the last cards. Ask again with twice the room, if there's time.
+        if (half) {
+          lastError = CUT_OFF;
+          if (Date.now() - began >= AGAIN_WITHIN) break;
+          maxTokens *= 2;
+          continue;
+        }
+        if (cut) console.warn(`AI reply for ${op.name} used without its end`);
         if (!problems.length) return output;
         lastError = problems.join('; ');
         msgs = [

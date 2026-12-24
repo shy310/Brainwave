@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
@@ -54,7 +54,11 @@ export default function LinePage() {
   const tx = LINE_TEXTS[locale];
   const { profile } = useAuth();
   useHideTabBar();
-  const [part, setPart] = useState<LinePart>(() => { const band = profile && gradeBand(profile.grade); return !band || band === 'early' || band === 'elementary' ? 'fractions' : band === 'middle' ? 'names' : 'below'; });
+  const [params] = useSearchParams();
+  const [part, setPart] = useState<LinePart>(() => {
+    const asked = LINE_PARTS.find((p) => p === params.get('what')), band = profile && gradeBand(profile.grade);
+    return asked ?? (!band || band === 'early' || band === 'elementary' ? 'fractions' : band === 'middle' ? 'names' : 'below');
+  });
   const [round, setRound] = useState(0);
   const go = (p: LinePart) => { setPart(p); setRound((r) => r + 1); };
   const row = useRef<HTMLDivElement>(null);

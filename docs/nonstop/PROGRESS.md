@@ -30,6 +30,7 @@ Cycles 51 to 62 are built and pushed. Ideas: the Android app, first visit, a gam
 - Decision: a mistake is only named when the place fits it (1/2 at the middle of a line to 2, a missing minus, ten times too much). Otherwise the game only says "more" or "less".
 - Decision: Russian numbers have a decimal comma.
 - Full browser run on cycle 60: accounts 49 passed; demo 1,167 passed, 9 skipped, none failed.
+- `runStructured` ranks what it got: first whole, then with few problems. Found by reading cycle 61's code again; the first version kept an unchecked half.
 - Players: play sign, seek bar and arrow keys run to the right in every language. Buttons with the words "back" and "next" still follow the reading direction.
 
 ### Cycle 61: when the AI has a bad moment

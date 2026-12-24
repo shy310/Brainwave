@@ -34,6 +34,13 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
   if (lesson.scenes.some((s) => s.kind === 'forces')) return { kind: 'find', found: found('push', locale) };
   if (lesson.scenes.some((s) => s.kind === 'atoms' && s.items.some((it) => parseReaction(it.text)?.right.length))) return { kind: 'find', found: found('sides', locale) };
 
+  // Numbers between the whole ones: the same line, with the kind of numbers the lesson was about.
+  const between = lesson.scenes.filter((s) => s.kind === 'line').flatMap((s) => s.shapes.filter((x) => x.shape === 'point' && !Number.isInteger(x.x)));
+  if (between.length) {
+    const part = between.some((x) => x.x < 0) ? 'below' : between.some((x) => x.x > 1) ? 'above' : between.some((x) => /frac|\d\/\d/.test(x.label)) ? 'fractions' : 'names';
+    return { kind: 'find', found: found('line', locale, `/play/line?what=${part}`) };
+  }
+
   // Otherwise by topic: a game or a workspace, not another film.
   const find = about.example ? Object.values(FINDS).find((f) => f.to === `/videos/${about.example}`) : undefined;
   const topics = about.topicId ? [about.topicId] : [...Object.keys(find?.topics ?? {}), ...(find?.topicsIn?.[locale] ?? [])];

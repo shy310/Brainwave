@@ -34,6 +34,15 @@ beforeAll(async () => {
     cost: 1, maxTokens: 50,
     build: i => [{ role: 'user', content: i.word }],
   });
+  defineOp({
+    name: 'testReview',
+    input: z.object({ word: z.string().min(1) }),
+    output: z.object({ list: z.array(z.string()) }),
+    cost: 1, maxTokens: 50,
+    build: i => [{ role: 'user', content: i.word }],
+    // "bad" is taken out and counts as a problem.
+    review: (out) => ({ output: { list: out.list.filter((x) => x !== 'bad') }, problems: out.list.filter((x) => x === 'bad'), usable: true }),
+  });
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -940,6 +949,22 @@ describe('when the AI has a bad moment', () => {
     expect(await (await echo()).json()).toEqual({ data: { echo: 'one two' } });
     answers(whole('{"echo":"one"', 'length'), whole('not json'));
     expect(await (await echo()).json()).toEqual({ data: { echo: 'one' } });
+  });
+
+  it('a whole answer with a small flaw beats a clean half, and a half is checked too', async () => {
+    const reviewed = async () => (await (await post('/api/ai/testReview', { input: { word: 'x' } })).json() as { data: { list: string[] } }).data.list;
+    answers(whole('{"list":["a","b"', 'length'), whole('{"list":["a","b","bad","c","bad","d"]}'));
+    expect(await reviewed()).toEqual(['a', 'b', 'c', 'd']);
+    answers(whole('{"list":["a","bad"', 'length'), whole('not json'));
+    expect(await reviewed()).toEqual(['a']);
+    answers(whole('{"list":["a"', 'length'), whole('{"list":["a","b","bad"', 'length'));
+    expect(await reviewed()).toEqual(['a', 'b']);
+  });
+
+  it('an empty answer is asked for again, without an empty turn in the conversation', async () => {
+    answers(whole(''), whole('{"echo":"hi"}'));
+    expect(await (await echo()).json()).toEqual({ data: { echo: 'hi' } });
+    expect((asked[1] as unknown as { messages: { content: string }[] }).messages.every((m) => m.content)).toBe(true);
   });
 
   it('a long video says where to go on, and the next part begins there', async () => {
