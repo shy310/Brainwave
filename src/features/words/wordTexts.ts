@@ -11,6 +11,7 @@ export interface WordTexts {
   almost: Record<Exclude<Verdict, 'right' | 'wrong'>, string>; once: string; right: string; itIs: string; yours: string; mine: string; mineSaved: string; next: string; later: string;
   progress: (n: number, of: number) => string; done: string; first: (n: number, of: number) => string; moreTime: string; more: (n: number) => string; enough: string; tomorrow: string; stop: string;
   summary: (n: number, lang: string) => string; sample: { name: string; lang: string; pairs: Pair[] };
+  photo: string; reading: string; noWords: string; photoOf: string; bigger: string; smaller: string; compare: string; unsure: string; itsRight: string; rightOf: (w: string) => string; doubts: (n: number) => string; allRight: string;
 }
 
 const pair = (word: string, meaning: string): Pair => ({ word, meaning });
@@ -19,7 +20,9 @@ const arWords = (n: number) => (n === 1 ? 'كلمة واحدة' : n === 2 ? 'ك�
 
 export const WORD_TEXTS: Record<Locale, WordTexts> = {
   en: {
-    title: 'Word lists', subtitle: 'Paste the words you have to learn, and practise until you can write them.', back: 'Word lists', make: 'New list',
+    photo: 'From a photo', reading: 'Reading your words…', noWords: 'There’s no list of words to read in this photo. Go closer, so the list fills the picture.', photoOf: 'Your photo', bigger: 'Make the photo bigger', smaller: 'Make the photo smaller',
+    compare: 'Compare the words with your photo. A letter can be read wrong.', unsure: 'Hard to read', itsRight: 'It’s right', rightOf: (w) => `“${w}” is right`, doubts: (n) => (n === 1 ? 'Compare one more word with the photo.' : `Compare ${n} more words with the photo.`), allRight: 'They’re all right',
+    title: 'Word lists', subtitle: 'Paste or photograph the words you have to learn, and practise until you can write them.', back: 'Word lists', make: 'New list',
     paste: 'Your words', pasteHint: 'One on each line: the word, then what it means. Copying from Quizlet, Anki or a table works too. For a spelling test, paste only the words.',
     file: 'Choose a file', badFile: 'This file has no text to read. Save it as .txt or .csv first.', example: 'Fill in an example', read: 'Next', nothing: 'Paste or type some words first.', tooMany: (n) => `A list holds 100 words. The last ${n} didn’t fit, so put them in a second list.`,
     check: 'Is this right?', word: 'Word', meaning: 'Meaning', swap: 'Swap the sides', add: 'Add a word', remove: (w) => `Remove ${w || 'this line'}`, missing: (n) => (n === 1 ? 'One word has no meaning yet.' : `${n} words have no meaning yet.`),
@@ -35,7 +38,9 @@ export const WORD_TEXTS: Record<Locale, WordTexts> = {
     sample: { name: 'Spanish, first words', lang: 'es', pairs: [pair('el perro', 'dog'), pair('la casa', 'house'), pair('el agua', 'water'), pair('comer', 'to eat'), pair('el niño', 'child'), pair('pequeño', 'small'), pair('la escuela', 'school'), pair('la mañana', 'morning')] },
   },
   he: {
-    title: 'רשימות מילים', subtitle: 'מדביקים את המילים שצריך ללמוד, ומתרגלים עד שיודעים לכתוב אותן.', back: 'רשימות מילים', make: 'רשימה חדשה',
+    photo: 'מתמונה', reading: 'קוראים את המילים…', noWords: 'לא מצאנו בתמונה רשימת מילים. כדאי להתקרב, כך שהרשימה תמלא את התמונה.', photoOf: 'התמונה שלכם', bigger: 'להגדיל את התמונה', smaller: 'להקטין את התמונה',
+    compare: 'משווים את המילים לתמונה. לפעמים אות נקראת לא נכון.', unsure: 'קשה לקריאה', itsRight: 'זה נכון', rightOf: (w) => `„${w}” נכון`, doubts: (n) => (n === 1 ? 'נשארה מילה אחת להשוות לתמונה.' : `נשארו ${n} מילים להשוות לתמונה.`), allRight: 'כולן נכונות',
+    title: 'רשימות מילים', subtitle: 'מדביקים או מצלמים את המילים שצריך ללמוד, ומתרגלים עד שיודעים לכתוב אותן.', back: 'רשימות מילים', make: 'רשימה חדשה',
     paste: 'המילים שלכם', pasteHint: 'מילה בכל שורה, ואחריה הפירוש. אפשר גם להעתיק מ-Quizlet, מ-Anki או מטבלה. להכתבה מדביקים רק את המילים.',
     file: 'לבחור קובץ', badFile: 'אין בקובץ הזה טקסט שאפשר לקרוא. כדאי לשמור אותו קודם כ-‎.txt או ‎.csv.', example: 'למלא דוגמה', read: 'הלאה', nothing: 'קודם מדביקים או כותבים כמה מילים.', tooMany: (n) => `ברשימה יש מקום ל-100 מילים. ${n} האחרונות לא נכנסו, אפשר לשים אותן ברשימה שנייה.`,
     check: 'זה נכון?', word: 'מילה', meaning: 'פירוש', swap: 'להחליף צדדים', add: 'להוסיף מילה', remove: (w) => `למחוק את ${w || 'השורה הזאת'}`, missing: (n) => (n === 1 ? 'למילה אחת עוד אין פירוש.' : `ל-${n} מילים עוד אין פירוש.`),
@@ -51,7 +56,9 @@ export const WORD_TEXTS: Record<Locale, WordTexts> = {
     sample: { name: 'אנגלית, מילים ראשונות', lang: 'en', pairs: [pair('friend', 'חבר'), pair('school', 'בית ספר'), pair('weather', 'מזג אוויר'), pair('to write', 'לכתוב'), pair('tomorrow', 'מחר'), pair('beautiful', 'יפה'), pair('kitchen', 'מטבח'), pair('because', 'כי')] },
   },
   ar: {
-    title: 'قوائم الكلمات', subtitle: 'الصق الكلمات التي عليك تعلّمها، وتدرّب حتى تستطيع كتابتها.', back: 'قوائم الكلمات', make: 'قائمة جديدة',
+    photo: 'من صورة', reading: 'نقرأ كلماتك…', noWords: 'لم نجد في الصورة قائمة كلمات. اقترب أكثر حتى تملأ القائمة الصورة.', photoOf: 'صورتك', bigger: 'كبّر الصورة', smaller: 'صغّر الصورة',
+    compare: 'قارن الكلمات بصورتك. قد يُقرأ حرف خطأً.', unsure: 'صعبة القراءة', itsRight: 'صحيحة', rightOf: (w) => `«${w}» صحيحة`, doubts: (n) => `بقي أن تقارن بالصورة: ${arWords(n)}.`, allRight: 'كلها صحيحة',
+    title: 'قوائم الكلمات', subtitle: 'الصق الكلمات التي عليك تعلّمها أو صوّرها، وتدرّب حتى تستطيع كتابتها.', back: 'قوائم الكلمات', make: 'قائمة جديدة',
     paste: 'كلماتك', pasteHint: 'كلمة في كل سطر وبعدها معناها. يمكنك أيضًا النسخ من Quizlet أو Anki أو من جدول. للإملاء الصق الكلمات وحدها.',
     file: 'اختر ملفًا', badFile: 'لا يوجد في هذا الملف نص يمكن قراءته. احفظه أولًا بصيغة ‎.txt أو ‎.csv.', example: 'املأ مثالًا', read: 'التالي', nothing: 'الصق أو اكتب بعض الكلمات أولًا.', tooMany: (n) => `تتّسع القائمة لـ100 كلمة. لم تدخل آخر ${arWords(n)}، فضعها في قائمة ثانية.`,
     check: 'هل هذا صحيح؟', word: 'الكلمة', meaning: 'المعنى', swap: 'بدّل الجانبين', add: 'أضف كلمة', remove: (w) => `احذف ${w || 'هذا السطر'}`, missing: (n) => `بلا معنى حتى الآن: ${arWords(n)}.`,
@@ -67,7 +74,9 @@ export const WORD_TEXTS: Record<Locale, WordTexts> = {
     sample: { name: 'الإنجليزية، كلمات أولى', lang: 'en', pairs: [pair('friend', 'صديق'), pair('school', 'مدرسة'), pair('weather', 'طقس'), pair('to write', 'يكتب'), pair('tomorrow', 'غدًا'), pair('beautiful', 'جميل'), pair('kitchen', 'مطبخ'), pair('because', 'لأن')] },
   },
   ru: {
-    title: 'Списки слов', subtitle: 'Вставьте слова, которые нужно выучить, и тренируйтесь, пока не сможете их написать.', back: 'Списки слов', make: 'Новый список',
+    photo: 'С фото', reading: 'Читаем ваши слова…', noWords: 'На фото не нашлось списка слов. Снимите ближе, чтобы список занял весь кадр.', photoOf: 'Ваше фото', bigger: 'Увеличить фото', smaller: 'Уменьшить фото',
+    compare: 'Сравните слова с фото: буква могла прочитаться неверно.', unsure: 'Плохо видно', itsRight: 'Верно', rightOf: (w) => `«${w}» — верно`, doubts: (n) => `Осталось сравнить с фото: ${n} ${ru(n, 'слово', 'слова', 'слов')}.`, allRight: 'Всё верно',
+    title: 'Списки слов', subtitle: 'Вставьте или сфотографируйте слова, которые нужно выучить, и тренируйтесь, пока не сможете их написать.', back: 'Списки слов', make: 'Новый список',
     paste: 'Ваши слова', pasteHint: 'По одному в строке: слово, потом значение. Можно скопировать из Quizlet, Anki или таблицы. Для диктанта вставьте только слова.',
     file: 'Выбрать файл', badFile: 'В этом файле нет текста, который можно прочитать. Сначала сохраните его как .txt или .csv.', example: 'Вставить пример', read: 'Дальше', nothing: 'Сначала вставьте или напишите несколько слов.', tooMany: (n) => `В списке помещается 100 слов. Последние (${n}) не вошли, сделайте для них второй список.`,
     check: 'Всё верно?', word: 'Слово', meaning: 'Значение', swap: 'Поменять стороны', add: 'Добавить слово', remove: (w) => `Удалить ${w || 'эту строку'}`, missing: (n) => `${n} ${ru(n, 'слово', 'слова', 'слов')} пока без значения.`,

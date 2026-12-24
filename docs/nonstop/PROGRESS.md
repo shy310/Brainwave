@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 67 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 68 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 68: a word list from a photo
+
+- For the student with a vocabulary test tomorrow and the list in a paper book. Better than another game: typing 25 pairs on a phone is what keeps students from using word lists at all.
+- AI op `photoWords` (`server/ai/ops/photoWords.ts`, `shared/wordPhoto.ts`). `markDoubts` in `shared/words.ts` adds doubts by code: two alphabets in one word, a digit between letters, a line in another alphabet than the rest, a missing side.
+- `src/features/words/ListPhoto.tsx` shows the photo; `ListEditor.tsx` holds the marks. A photo that was read isn't read again when a later one fails. Photos stay on the device apart from the one reading.
+- Decision: saving waits for the marked words ("They're all right" clears them together). Only fake answers were used, so how often the real model marks too much or too little is open.
 
 ### Cycle 67: a small laptop
 

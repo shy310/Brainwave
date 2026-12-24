@@ -114,6 +114,32 @@ export const turned = (pairs: Pair[]): Pair[] => pairs.map(({ word, meaning }) =
 
 export const isRtlLanguage = (lang: string) => lang === 'he' || lang === 'ar';
 
+// ── A list read from a photo ────────────────────────────────────────────────
+
+export interface ReadPair extends Pair { unsure: boolean }
+const letters = (s: string) => s.match(/\p{L}+/gu) ?? [];
+/** Signs of a misread word that need no dictionary: two alphabets inside one word, a digit between letters, a mark for "can't read". */
+const looksMisread = (s: string) => /\[\?\]|\ufffd|\p{L}\d\p{Ll}/u.test(s) || letters(s).some((w) => { const own = scriptOf(w); return own !== 'latin' && own !== 'ja' && /[a-z]/i.test(w); });
+
+/** What a model read in a photo, tidied, with every line marked that the student has to compare with the photo. Models sometimes write a word in the wrong alphabet and sound sure of it. */
+export const markDoubts = (read: ReadPair[]): ReadPair[] => {
+  const tidyText = (s: string, n: number) => clip(s.replace(/[\u200e\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim(), n);
+  const rows = read.map((r) => ({ word: tidyText(r.word, LONGEST_WORD), meaning: tidyText(r.meaning, LONGEST_MEANING), unsure: r.unsure })).filter((r) => r.word || r.meaning);
+  // A side that is nearly always in one alphabet makes the odd one out suspicious.
+  const usual = (side: 'word' | 'meaning') => {
+    const kinds = rows.map((r) => r[side]).filter((s) => letters(s).length).map(scriptOf);
+    const most = kinds.find((k) => kinds.filter((x) => x === k).length >= kinds.length * 0.7);
+    return kinds.length >= 5 ? most : undefined;
+  };
+  const [w, m] = [usual('word'), usual('meaning')];
+  const odd = (s: string, k: string | undefined) => Boolean(k && letters(s).length && scriptOf(s) !== k);
+  const someMeaning = rows.filter((r) => r.meaning).length > rows.length / 2;
+  return rows.map((r) => {
+    const unsure = r.unsure || !r.word || (someMeaning && !r.meaning) || looksMisread(r.word) || looksMisread(r.meaning) || odd(r.word, w) || odd(r.meaning, m);
+    return { word: r.word.replace(/\[\?\]/g, '').trim(), meaning: r.meaning.replace(/\[\?\]/g, '').trim(), unsure };
+  }).filter((r) => r.word || r.meaning);
+};
+
 // ── Checking a written word ─────────────────────────────────────────────────
 
 /** `right`; or almost: only the accents, only "der/die/das", or one letter; or `wrong`. Almost is never counted as right: it gets another try. */

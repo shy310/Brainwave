@@ -28,3 +28,4 @@ The most important ones are in FOR-SHY.md, part 3. I could only use fake answers
 - If anyone in the family has an old iPad or iPhone (iOS 15 or 16): open the test link, a video lesson, and a PDF. I only tried old Chrome versions and a copy of today's Safari engine, not a real old iPad.
 - On a real iPhone: full screen, and the voice after locking the screen. Start a podcast, lock the phone for a minute: does it go on from line to line? I can't test that here.
 - Ask for a video about probability ("why does a coin have no memory", "two dice"). Are the throws on the screen, and does the voice avoid saying numbers it can't know?
+- Word lists → "From a photo": photograph a real vocabulary page, and a handwritten list in Hebrew. Are the words right, and are the wrong ones marked "Hard to read"? If a wrong word is not marked, tell me which one. On Android, does the button offer the camera?

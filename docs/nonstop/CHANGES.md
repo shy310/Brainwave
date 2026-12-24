@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 68: a word list from a photo
+
+- **Photograph the page instead of typing it.** Word lists → New list → "From a photo" (up to four photos). The words land in the table you already know. The photo stays in sight and moves along to the word you are looking at.
+- **Words that were hard to read are marked**, and the list is saved only after you looked at them. A misread word would be learned by heart. This needs the AI (one use per photo); everything after it doesn't.
+
 ## Cycle 67: a small laptop
 
 - **Everything fits on a small laptop.** Many school laptops leave only about 640 pixels of height for a page. Video lessons, the podcast player, the games and the tutor hid their buttons below the edge there. Now picture, question and answers stand together. Try it: make the browser window low and open a game or `/videos/example`.

@@ -316,6 +316,18 @@ describe('lecture operations', () => {
     expect((await post('/api/ai/imageText', { input: { image: 'data:image/png;base64,<script>' } })).status).toBe(400);
   });
 
+  it('copies a word list from a photo, and marks what the student has to compare', async () => {
+    const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(400);
+    const words = [{ word: 'der Hund', meaning: 'dog', unsure: false }, { word: 'die Kat[?]e', meaning: 'cat', unsure: false }, { word: ' ', meaning: '', unsure: false }];
+    const spy = mockModel([JSON.stringify({ words })]);
+    const res = await post('/api/ai/photoWords', { input: { image: IMG } });
+    expect(await res.json()).toEqual({ data: { words: [words[0], { word: 'die Kate', meaning: 'cat', unsure: true }] } });
+    const body = JSON.parse(String(spy.mock.calls.at(-1)![1]!.body));
+    expect(JSON.stringify(body.messages)).toContain('"image_url"');
+    expect(body.messages[0].content).toMatch(/Do NOT translate/);
+    expect((await post('/api/ai/photoWords', { input: { image: 'data:application/pdf;base64,AAAA' } })).status).toBe(400);
+  });
+
   it('grades written answers against the model answer, in the student language, ignoring tricks in the answer', async () => {
     const GRADE = { score: 82, verdict: 'incorrect', criteria: [{ name: 'Correctness', score: 8, comment: 'Mostly right.' }], strengths: [], improvements: ['Mention limits.'], feedback: 'Good start.', improved: 'Model answer.' };
     const spy = mockModel([JSON.stringify(GRADE)]);

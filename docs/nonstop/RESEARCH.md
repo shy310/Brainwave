@@ -815,3 +815,12 @@ Eight searches, read as results and excerpts only.
 - **Words near the picture help**: [g = 0.63 over 58 comparisons](https://katalog.lib.cas.cz/KNAV/EdsRecord/edsair,edsair.doi...........04cb527aa23bcab8284e6ebdd56359d5). [Not every study agrees that distance matters](https://pure.tudelft.nl/ws/portalfiles/portal/213485394/Applied_Cognitive_Psychology_-_2024_-_Zhang_-_Does_presentation_size_of_instructional_materials_influence_the.pdf).
 - **Students get stuck on such screens**: [two children on Chromebooks couldn't reach the whole lesson](https://support.agilix.com/hc/en-us/community/posts/14201812855956-Scroll-Issues) of another learning site.
 - **How others handle height**: [ask for the height in CSS, add a breakpoint where something breaks](https://ishadeed.com/article/vertical-media-queries/), and [let bars that stay on top go when there is little room](https://www.w3.org/WAI/WCAG21/Techniques/css/C34). → `low:`. Idea for later: let the top bar scroll away on low screens.
+
+## Cycle 68: reading a list from a photo
+
+Four searches, read as results and excerpts only.
+
+- **Others have it, some for money**: Quizlet's [scan is for Plus subscribers](https://help.quizlet.com/hc/en-au/articles/360030936511-Creating-a-set-by-scanning-a-document); [cabuu](https://apps.apple.com/app/id1471147058) reads printed and handwritten lists and came from a school setting. [phase6](https://apps.apple.com/us/app/id441493173) sells ready lists for school books instead.
+- **Models that read pictures write wrong words and sound sure**: in a test of many scripts [most mistakes were words in the wrong alphabet](https://arxiv.org/pdf/2604.12978), and models rarely said "I can't read this". In Arabic manuscripts [invented text was a main kind of mistake](https://arxiv.org/pdf/2608.22366). → The code looks for the wrong alphabet itself; the photo stays beside the list.
+- **Mistakes in shared sets stay there**: Quizlet [says so itself](https://help.quizlet.com/hc/en-au/articles/360030894831-Typos-or-incorrect-information). → Doubtful words are looked at before the list is saved.
+- **Making cards yourself helps in some studies** ([five of six experiments, equal time](https://michellemillerphd.substack.com/p/r3-21-january-8-2024-do-students)) **and not in others** ([review: ready-made cards did better more often](https://pmc.ncbi.nlm.nih.gov/articles/PMC9485613)). → No reason to make students type; comparing each word is a first look at it.
