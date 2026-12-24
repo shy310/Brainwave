@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
 import type { Deadline } from '@shared/syllabus';
 
@@ -17,9 +19,13 @@ export type NewDeadline = Omit<Deadline, 'id' | 'done'>;
 export const deadlineRepo = {
   async list(): Promise<Deadline[]> {
     if (!supabase) return readDemo().sort(byDate);
-    const { data, error } = await supabase.from('deadlines').select(COLUMNS);
-    if (error) { console.warn('Deadlines unavailable (migration 0029 not run?)', error.message); return []; }
-    return (data as Row[]).map(fromRow).sort(byDate);
+    const db = supabase;
+    return withCopy('deadlines', async () => {
+      const { data, error } = await db.from('deadlines').select(COLUMNS);
+      if (error && isMissingTable(error)) { console.warn('Deadlines unavailable (migration 0029 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as Row[]).map(fromRow).sort(byDate);
+    });
   },
   async create(items: NewDeadline[]): Promise<Deadline[]> {
     if (!items.length) return [];

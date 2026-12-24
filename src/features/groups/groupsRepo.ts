@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
 import type { Flashcards, Notes } from '@shared/lectures';
 import type { Quiz } from '@shared/learn';
@@ -26,9 +28,13 @@ export const groupsRepo = {
       const d = read();
       return d.groups.map((g) => ({ ...g, members: d.members.filter((m) => m.group_id === g.id).length }));
     }
-    const { data, error } = await supabase.from('study_groups').select('id, name, owner_id, invite_code, created_at, group_members(count)').order('created_at', { ascending: false });
-    if (error) { console.warn('Study groups unavailable (migration 0014 not run?)', error.message); return []; }
-    return (data as (Group & { group_members: { count: number }[] })[]).map(({ group_members, ...g }) => ({ ...g, members: group_members[0]?.count ?? 0 }));
+    const db = supabase;
+    return withCopy('groups', async () => {
+      const { data, error } = await db.from('study_groups').select('id, name, owner_id, invite_code, created_at, group_members(count)').order('created_at', { ascending: false });
+      if (error && isMissingTable(error)) { console.warn('Study groups unavailable (migration 0014 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as (Group & { group_members: { count: number }[] })[]).map(({ group_members, ...g }) => ({ ...g, members: group_members[0]?.count ?? 0 }));
+    });
   },
 
   async create(name: string, displayName: string, userId: string): Promise<string> {

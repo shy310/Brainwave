@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { Link } from 'react-router';
 import { Dice, Flame, Layers, Timer, type IconType } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WaveScene } from '@/ui/Mascot';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
@@ -44,8 +47,9 @@ export default function HomePage() {
   const lateNight = new Date().getHours() < 5;
   const [recent, setRecent] = useState<LectureSummary[] | null>(null);
   const [days, setDays] = useState<DayActivity[] | null>(null);
-  useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(() => setRecent([])); }, []);
-  useEffect(() => { activityRepo.list().then(setDays).catch(() => setDays([])); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(fail); }, [attempt, fail]);
+  useEffect(() => { activityRepo.list().then(setDays).catch(fail); }, [attempt, fail]);
   const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
   const streak = days ? streaks(days, localDay()).current : 0;
 
@@ -54,6 +58,8 @@ export default function HomePage() {
   const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
   const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
   const work = useWaveWork();
+  /** A student without lectures: Wave offers one to try, which shows what BrainWave does. Facts come after that. */
+  const first = recent?.length === 0;
 
   return (
     <div className="stagger space-y-10">
@@ -67,12 +73,20 @@ export default function HomePage() {
           <div className="min-w-0 space-y-4">
             <h1 id="hello" className="text-4xl font-extrabold leading-[1.02] sm:text-6xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
             <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
+              {first ? (
+                <section aria-labelledby="first-title" className="animate-fade-up">
+                  <h2 id="first-title" className="font-display text-lg font-bold leading-snug sm:text-xl">{t.lectures.example.title}</h2>
+                  <p className="mb-3 mt-1 text-sm text-muted">{t.lectures.example.body}</p>
+                  <ExampleLectureButton variant="primary" />
+                </section>
+              ) : <>
               <p className="text-sm font-bold text-brand-600 dark:text-brand-300">{fun.title}</p>
               <p key={fact} aria-live="polite" className="mt-1 font-display text-lg font-bold leading-snug animate-fade-up sm:text-xl" dir="auto">{fun.facts[fact]}</p>
               <button type="button" onClick={() => { setFact((f) => (f + 1) % fun.facts.length); setFace('surprised'); }}
                 className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_3px_0_var(--color-brand-800)] transition-transform duration-150 active:translate-y-0.5 active:shadow-none">
                 <Dice className="size-5" weight="fill" aria-hidden="true" />{fun.another}
               </button>
+              </>}
             </div>
           </div>
           <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
@@ -98,11 +112,12 @@ export default function HomePage() {
 
       {/* The study side, for when you want it: today's numbers, the plan, your week and your latest lectures. */}
       <div className="space-y-5">
-        <ul className="flex flex-wrap gap-2">
+        {failed && !(days && recent) && <NoConnection onRetry={retry} />}
+        {days && <ul className="flex flex-wrap gap-2">
           <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
           <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
           <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-        </ul>
+        </ul>}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
           <div className="min-w-0">
             {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}

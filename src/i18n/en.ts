@@ -72,7 +72,7 @@ export const en = {
   onboarding: {
     title: "Let's set you up",
     subtitle: 'This helps BrainWave explain things at the right level.',
-    name: 'What should we call you?', namePlaceholder: 'Your first name',
+    name: 'What should we call you?', nameMissing: 'Type a name to go on. A nickname is fine.', namePlaceholder: 'Your first name',
     grade: 'What are you studying?', language: 'App language',
     finish: 'Start learning',
   },
@@ -204,7 +204,7 @@ export const en = {
     title: 'Weak spots', subtitle: 'Questions you missed and flashcards you keep forgetting, in one short practice. Get one right twice in a row and it’s off the list.',
     start: 'Practise now', count: (n: number) => (n === 1 ? '1 to practise' : `${n} to practise`),
     missed: (n: number) => (n === 1 ? '1 question you missed' : `${n} questions you missed`), cards: (n: number) => (n === 1 ? '1 flashcard you keep forgetting' : `${n} flashcards you keep forgetting`),
-    empty: 'No weak spots right now 🎉 Anything you miss in a quiz or keep forgetting in your flashcards shows up here.',
+    empty: 'No weak spots right now. Anything you miss in a quiz or keep forgetting in your flashcards shows up here.',
     again: 'Another round', done: 'Back to your lectures', home: 'Practise your weak spots',
   },
   search: {
@@ -303,7 +303,7 @@ export const en = {
     folder: 'Save lectures in', noFolder: 'No folder', remind: 'Remind me',
     remindOption: (m: number) => (m === 0 ? 'No reminder' : `${m} min before`),
     save: 'Save', empty: 'No classes yet. Add your timetable to get reminders.', endBeforeStart: 'The class must end after it starts.',
-    enable: 'Turn on reminders', enabled: 'Reminders are on.', blocked: 'Notifications are blocked. Allow them in your browser or phone settings.',
+    enable: 'Turn on reminders', enableWhy: 'Get a reminder before each class.', enabled: 'Reminders are on.', blocked: 'Notifications are blocked. Allow them in your browser or phone settings.',
     webNote: 'On the web, reminders appear while BrainWave is open in a tab. In the Android app they arrive even when it’s closed.',
     reminderTitle: (n: string) => `${n} starts soon`, reminderBody: (m: number) => `In ${m} minutes. Tap to start recording.`,
     soon: (n: string, time: string) => `${n} starts at ${time}`, on: (n: string) => `${n} is on now`, record: 'Record it',
@@ -465,6 +465,7 @@ export const en = {
   },
   lectures: {
     title: 'Lectures', subtitle: 'Record or upload a class and get a transcript, notes, a quiz and flashcards.',
+    example: { add: 'Try an example lecture', title: 'See what a lecture turns into', body: 'A short lecture about memory, with notes, a quiz and flashcards ready. Delete it whenever you like.' },
     newLecture: 'New lecture', empty: 'No lectures yet', emptyBody: 'Record your next class, upload a recording, or paste notes from a lecture.',
     untitled: 'Untitled lecture', minutes: (m: number) => `${m} min`,
     sources: { record: 'Recorded', upload: 'Uploaded', text: 'Pasted text', pdf: 'PDF', image: 'Photos', youtube: 'YouTube', document: 'Document' },

@@ -141,3 +141,21 @@ Read as search results; the plugin's own code was read in full.
 | [Downloads in a web view](https://proandroiddev.com/blob-downloads-not-working-in-android-web-view-heres-the-real-fix-243144a2a426) and [Capgo's printer](https://capgo.app/docs/plugins/printer/getting-started/) | Downloads and `window.print()` do nothing there. Android's own printing takes about 20 lines, so no extra plugin. |
 | [Google Play policies](https://developer.android.com/distribute/play-policies) | Still to read before publishing: rules for AI content and for children. |
 
+
+## Cycle 10: the first visit
+
+Read as search results, not full pages.
+
+| Source | What we took from it |
+|---|---|
+| [NN/g: empty states](https://nngroup.com/articles/empty-state-interface-design) | An empty page should say what's going on and lead to the main task. That usually works better than a forced tutorial. |
+| [NN/g: mobile onboarding](https://www.nngroup.com/articles/mobile-app-onboarding/) | Swipe-through introductions get skipped and didn't help people do tasks. So: no tour. |
+| [Smashing Magazine: empty states in onboarding](https://smashingmagazine.com/2017/02/user-onboarding-empty-states-mobile-apps) | Teams design the full page and forget the empty one. We did too. |
+| [Duolingo's tests](https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker) | Letting people try a lesson before anything else raised daily users by about 20% (the company's own number). |
+| [Fullstory: in-app onboarding](https://www.fullstory.com/blog/in-app-onboarding/) and [a playbook on sample data](https://supademo.com/content/activation) | Start with the one action that shows the value; mark samples clearly and make them easy to remove. Opinions of companies, no study. |
+| [Turbo AI's first minutes](https://screensdesign.com/showcase/turbolearn-ai-note-taker) | Account, then a rating request, then a paywall, before the first notes. We do the opposite. |
+| [Roediger & Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/) | The content of the example lecture. The search confirmed the design and the direction; the percentages are the ones already used in the English podcast example. |
+| [Google Play: AI content](https://support.google.com/googleplay/android-developer/answer/14094294) | Students must be able to report a bad AI answer without leaving the app. We don't have that yet. |
+| [Google Play: families](https://support.google.com/googleplay/android-developer/answer/9893335) and [deleting accounts](https://support.google.com/googleplay/android-developer/answer/13327111) | Stricter rules if children under 13 are in the audience. Deleting an account must also work from a web page; `/delete-account` exists. |
+
+Not found: what students themselves say about their first minutes in such apps (no Reddit results).

@@ -31,7 +31,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
   const { goals } = dailyGoals(today, due);
   const done = (id: string) => goals.find((g) => g.id === id)?.done ?? false;
 
-  const weak = useWeakSpots();
+  const { data: weak } = useWeakSpots();
   const weakTotal = weak ? weak.mistakes.length + weak.cards.length : 0;
   const [exam, setExam] = useState<Exam | null>(null);
   useEffect(() => {

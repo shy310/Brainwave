@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFailed } from '@/lib/useFailed';
 import { useI18n } from '@/i18n';
 import { localDay } from '@shared/activity';
 import { daysUntil, readiness, type Exam } from '@shared/exam';
@@ -13,13 +14,14 @@ export const useStudyPool = () => {
   const { t, locale } = useI18n();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
+  const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()])
       .then(([p, s]) => { setPool(p); setStates(s); })
-      .catch(() => setPool([]));
-  }, []);
+      .catch(fail);
+  }, [attempt, fail]);
   const title = useCallback((l: Pick<StudyLecture, 'title' | 'created_at'>) => lectureTitle(l, t.lectures.untitled, locale), [t, locale]);
-  return { pool, states, title };
+  return { pool, states, title, failed, retry };
 };
 
 export const examStatus = (exam: Exam, pool: StudyLecture[], states: Map<string, CardState>, title: (l: StudyLecture) => string, today = localDay()) => {

@@ -17,3 +17,6 @@ const subscribe = (changed: () => void) => {
   return () => { window.removeEventListener('online', changed); window.removeEventListener('offline', changed); };
 };
 export const useOffline = () => useSyncExternalStore(subscribe, isOffline, () => false);
+
+/** The database doesn't have this table (yet): a migration that hasn't been run, not a failed request. */
+export const isMissingTable = (error: { code?: string } | null | undefined): boolean => error?.code === '42P01' || error?.code === 'PGRST205';

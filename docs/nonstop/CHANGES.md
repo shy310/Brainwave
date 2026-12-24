@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 10: a clear first visit
+
+- **An example lecture** for students who have none: a short lecture about memory with notes, a quiz and flashcards ready, in all four languages. No AI, no credits. Try it as a new student: Home → "Try an example lecture". Review, Games and Search offer it too. It doesn't count as study, and can be deleted like any lecture.
+- **Fixed a bug for students with accounts:** when the connection failed, Exams, Calendar, Schedule, Groups, Games, Search and Weak spots said "you have nothing yet". Now they say there's no connection and offer "Try again". In the Android app this could also have cancelled the class reminders.
+- Exams, deadlines, the class schedule, groups and study days can now be read without internet once they've been opened.
+- The first-time questions say what's missing. Before, the button just didn't react.
+- Empty pages lead to one next step, without the same button twice.
+
 ## Cycle 9: the Android app
 
 Tested with a stand-in for the phone, not on a real one.

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link } from 'react-router';
@@ -41,12 +43,13 @@ export default function CalendarPage() {
   const [sheet, setSheet] = useState<'' | 'import' | 'deadline'>('');
   const { pool, title } = useStudyPool();
 
-  const load = () => {
-    void scheduleRepo.list().then(setClasses).catch(() => setClasses([]));
-    void examRepo.list().then(setExams).catch(() => setExams([]));
-    void deadlineRepo.list().then(setDeadlines).catch(() => setDeadlines([]));
-  };
-  useEffect(load, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  const load = useCallback(() => {
+    void scheduleRepo.list().then(setClasses).catch(fail);
+    void examRepo.list().then(setExams).catch(fail);
+    void deadlineRepo.list().then(setDeadlines).catch(fail);
+  }, [fail]);
+  useEffect(load, [load, attempt]);
 
   // Every upcoming exam's day-by-day plan, so study tasks show on their days.
   // (Only exams that have lectures to study get a plan.)
@@ -55,6 +58,7 @@ export default function CalendarPage() {
     return ids.length ? examPlan(ids, today, exam.date).flatMap((d) => d.tasks.map((task) => ({ date: d.date, exam, task }))) : [];
   }) : []), [exams, pool, today]);
 
+  if (failed && !(classes && exams && deadlines)) return <NoConnection onRetry={retry} />;
   if (!classes || !exams || !deadlines) return <Loading label={t.common.loading} />;
 
   const all = { classes, exams, deadlines, plan };

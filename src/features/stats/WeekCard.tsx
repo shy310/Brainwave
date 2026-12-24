@@ -13,7 +13,7 @@ export const WeekCard = ({ bare }: { bare?: boolean } = {}) => {
   const tw = t.week;
   const [days, setDays] = useState<DayActivity[] | null>(null);
 
-  useEffect(() => { activityRepo.list().then(setDays).catch(() => setDays([])); }, []);
+  useEffect(() => { activityRepo.list().then(setDays).catch(() => {}) /* without a connection there's no week to show */; }, []);
   if (!days) return null;
 
   const today = localDay();

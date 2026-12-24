@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
 import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send, Waves } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
@@ -52,11 +55,12 @@ export default function GamesPage() {
   const [params, setParams] = useSearchParams();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
+  const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), folderRepo.list().catch(() => [])])
       .then(([p, f]) => { setPool(p); setFolders(f); })
-      .catch(() => setPool([]));
-  }, []);
+      .catch(fail);
+  }, [attempt, fail]);
 
   const title = useCallback((l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale), [t, locale]);
   const count = useCallback((ls: StudyLecture[]) => buildGame(ls, title, Math.random, 500).length, [title]);
@@ -104,8 +108,14 @@ export default function GamesPage() {
         </span>
       </Link>
 
-      {!options && <Loading label={t.common.loading} />}
-      {options && options.all === 0 && <Alert>{tg.notEnough}</Alert>}
+      {failed && !options && <NoConnection onRetry={retry} />}
+      {!options && !failed && <Loading label={t.common.loading} />}
+      {options && options.all === 0 && (
+        <Alert>
+          <p>{tg.notEnough}</p>
+          <div className="mt-3"><ExampleLectureButton onAdded={retry} /></div>
+        </Alert>
+      )}
 
       {options && options.all > 0 && (
         <>

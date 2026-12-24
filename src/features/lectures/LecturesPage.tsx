@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
@@ -157,9 +158,10 @@ export default function LecturesPage() {
     <div className="space-y-6">
       <ToolHero tool="lectures" title={t.lectures.title} subtitle={t.lectures.subtitle} actions={(
         <>
-          <Link to="/lectures/new" className={heroAction('lectures')}>
+          {/* Without lectures the same button is in the empty state below. */}
+          {items?.length !== 0 && <Link to="/lectures/new" className={heroAction('lectures')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
-          </Link>
+          </Link>}
           <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'secondary')}>
             <Search className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t.home.quick.search}</span>
           </Link>
@@ -181,6 +183,8 @@ export default function LecturesPage() {
           <Link to="/lectures/new" className={cn(linkButton, 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
           </Link>
+          <ExampleLectureButton />
+          <p className="max-w-sm text-sm text-muted">{t.lectures.example.body}</p>
         </Card>
       )}
 

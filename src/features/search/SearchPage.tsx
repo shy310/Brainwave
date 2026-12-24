@@ -1,9 +1,12 @@
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
 import { FileText, Search, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { callAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -49,7 +52,8 @@ export default function SearchPage() {
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { lectureRepo.searchable().then(setLectures).catch(() => setLectures([])); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.searchable().then(setLectures).catch(fail); }, [attempt, fail]);
   // Keep the query in the address, so Back returns to the same results.
   // This page stays on screen while the next one downloads. By then the address belongs to that page:
   // writing the query into it would throw away the moment (?t=95) the student just opened.
@@ -121,8 +125,14 @@ export default function SearchPage() {
         )}
       </form>
 
-      {!lectures && <Loading label={t.common.loading} />}
-      {lectures?.length === 0 && <Alert>{ts.empty}</Alert>}
+      {failed && !lectures && <NoConnection onRetry={retry} />}
+      {!lectures && !failed && <Loading label={t.common.loading} />}
+      {lectures?.length === 0 && (
+        <Alert>
+          <p>{ts.empty}</p>
+          <div className="mt-3"><ExampleLectureButton onAdded={() => { retry(); input.current?.focus(); }} /></div>
+        </Alert>
+      )}
       {error && <Alert tone="error">{error}</Alert>}
 
       {asking && <Card className="p-5 text-muted"><Shimmer text={ts.asking} /></Card>}

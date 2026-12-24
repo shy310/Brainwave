@@ -6,6 +6,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
+- **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Two new games.** Games → Dive and Make the number. The second one works without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?

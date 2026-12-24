@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
 import type { ClassSlot } from '@shared/schedule';
 
@@ -15,9 +17,13 @@ const order = (a: ClassSlot, b: ClassSlot) => a.weekday - b.weekday || a.starts.
 export const scheduleRepo = {
   async list(): Promise<ClassSlot[]> {
     if (!supabase) return readDemo().sort(order);
-    const { data, error } = await supabase.from('class_slots').select('id, name, weekday, starts, ends, folder_id, remind_minutes');
-    if (error) { console.warn('Class schedule unavailable (migration 0012 not run?)', error.message); return []; }
-    return (data as Row[]).map(fromRow).sort(order);
+    const db = supabase;
+    return withCopy('schedule', async () => {
+      const { data, error } = await db.from('class_slots').select('id, name, weekday, starts, ends, folder_id, remind_minutes');
+      if (error && isMissingTable(error)) { console.warn('Class schedule unavailable (migration 0012 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as Row[]).map(fromRow).sort(order);
+    });
   },
   async save(slot: Omit<ClassSlot, 'id'> & { id?: string }): Promise<ClassSlot> {
     if (!supabase) {

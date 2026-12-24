@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { IconTile } from '@/ui/IconTile';
@@ -31,7 +33,8 @@ export default function GroupsPage() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => { groupsRepo.list().then(setGroups).catch(() => setGroups([])); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { groupsRepo.list().then(setGroups).catch(fail); }, [attempt, fail]);
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
@@ -50,7 +53,7 @@ export default function GroupsPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <ToolHero tool="groups" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
-      {!groups && <Loading label={t.common.loading} />}
+      {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
       {groups?.length === 0 && <EmptyState icon={Users} body={tg.empty} />}
       {groups && groups.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">

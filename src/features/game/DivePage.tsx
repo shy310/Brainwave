@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { NoConnection } from '@/ui/NoConnection';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -30,7 +31,7 @@ export default function DivePage() {
   const [params] = useSearchParams();
   const query = params.toString();
   const back = `/play${query ? `?${query}` : ''}`;
-  const { loading, deck, next, reset } = useDeck(params.get('folder') ?? 'all', params.get('lectures')?.split(',').filter(Boolean));
+  const { loading, failed, retry, deck, next, reset } = useDeck(params.get('folder') ?? 'all', params.get('lectures')?.split(',').filter(Boolean));
   const [order, setOrder] = useState<number[] | null>(null);
   const [d, setD] = useState<Dive>(newDive);
   const [sure, setSure] = useState<Sure | null>(null);
@@ -86,6 +87,7 @@ export default function DivePage() {
   }, []);
 
   const missed = useMemo(() => d.answers.filter((a) => !a.right).map((a) => deck[a.index]), [d.answers, deck]);
+  if (failed) return <NoConnection onRetry={retry} />;
   if (loading) return <Loading label={t.common.loading} />;
   const last = d.answers.at(-1);
 

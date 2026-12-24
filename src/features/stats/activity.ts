@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
 import { isConnectionError } from '@/lib/connection';
@@ -26,9 +28,13 @@ export const activityRepo = {
   async list(sinceDays = 400): Promise<DayActivity[]> {
     if (!supabase) return readDemo();
     const since = new Date(); since.setDate(since.getDate() - sinceDays);
-    const { data, error } = await supabase.from('study_days').select('day, minutes, cards, quizzes, lectures').gte('day', localDay(since)).order('day');
-    if (error) { console.warn('Study activity unavailable', error.message); return []; }
-    return data as DayActivity[];
+    const db = supabase;
+    return withCopy(`activity:${sinceDays}`, async () => {
+      const { data, error } = await db.from('study_days').select('day, minutes, cards, quizzes, lectures').gte('day', localDay(since)).order('day');
+      if (error && isMissingTable(error)) { console.warn('Study activity unavailable', error.message); return []; }
+      if (error) throw error;
+      return data as DayActivity[];
+    });
   },
 };
 

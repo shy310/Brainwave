@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link } from 'react-router';
@@ -27,12 +28,13 @@ const cardQuestion = (g: GameQuestion, from: (t: string) => string): Question =>
 export default function WeakSpotsPage() {
   const { t } = useI18n();
   const tw = t.weak;
-  const data = useWeakSpots();
+  const { data, failed, retry } = useWeakSpots();
   const [round, setRound] = useState<Item[] | null>(null);
   const [n, setN] = useState(0);
 
   const start = () => {
-    if (!data) return;
+    if (failed && !data) return <NoConnection onRetry={retry} />;
+  if (!data) return;
     const items: Item[] = weakSession<Item, Item>(
       data.mistakes.map((m) => ({ kind: 'mistake', m, q: m.question })),
       data.cards.map((g) => ({ kind: 'card', g, q: cardQuestion(g, t.game.from) })),

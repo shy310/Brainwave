@@ -72,7 +72,7 @@ app.all('/rest/v1/*', (req, res) => {
       const key = KEY[name] ?? 'id';
       const old = rows.find((r) => r[key] === row[key]);
       if (old) return Object.assign(old, row);
-      const made = { ...row };
+      const made = { ...(key === 'id' && { id: crypto.randomUUID() }), ...row };
       rows.push(made);
       return made;
     });

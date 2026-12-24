@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
 import type { Exam } from '@shared/exam';
 import type { StudyLecture } from '@/features/lectures/repo';
@@ -21,10 +23,14 @@ export type NewExam = Pick<Exam, 'title' | 'date' | 'folderId' | 'lectureIds'>;
 export const examRepo = {
   async list(): Promise<Exam[]> {
     if (!supabase) return readDemo().sort(byDate);
-    let { data, error } = await supabase.from('exams').select(COLUMNS);
-    if (error) ({ data, error } = await supabase.from('exams').select(BASE));
-    if (error) { console.warn('Exams unavailable (migration 0020 not run?)', error.message); return []; }
-    return (data as Row[]).map(fromRow).sort(byDate);
+    const db = supabase;
+    return withCopy('exams', async () => {
+      let { data, error } = await db.from('exams').select(COLUMNS);
+      if (error) ({ data, error } = await db.from('exams').select(BASE));
+      if (error && isMissingTable(error)) { console.warn('Exams unavailable (migration 0020 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as Row[]).map(fromRow).sort(byDate);
+    });
   },
   async get(id: string): Promise<Exam | null> {
     if (!supabase) return readDemo().find((e) => e.id === id) ?? null;

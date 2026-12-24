@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and podcasts.
+Cycle 10 (first visit) is built. Next: cycle 11, what Google Play asks for: reporting a bad AI answer from inside the app, and a privacy page. Then videos and podcasts again.
 
 ## Done
 
@@ -92,6 +92,16 @@ Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and pod
 - New free Capacitor plugins (MIT): app, browser, filesystem, share.
 - `.github/workflows/check.yml`: the first CI. The Android SDK can't be downloaded in this session, so GitHub is what compiles the app.
 - Tests: 595 unit and 16 account tests pass, 5 of them new in `tests/account/android.spec.ts`. The phone's side is a stand-in.
+
+- The Android app compiles and its own tests pass on GitHub (`check.yml`, run on cd169ac). Never tried on a real phone.
+- Full browser suite on cd169ac (cycles 8 and 9): 455 passed, 9 skipped, 0 failed.
+
+### Cycle 10: first visit
+- For the student who opens the app for the first time without a recording at hand: better than polishing the empty pages, because most of the app shows nothing until there is one lecture.
+- `shared/examples/lecture.ts` (checked by `tests/unit/exampleLecture.test.ts`), `src/features/lectures/ExampleLecture.tsx`. `lectureRepo.create(…, { counts: false })`: it isn't counted as study.
+- `src/lib/useFailed.ts`: a page whose data couldn't be loaded shows `NoConnection`. The repos used to turn every error into an empty list; only a missing table does that now (`isMissingTable`).
+- Decision: the example is added only when the student asks, never by itself, so nobody finds a lecture they didn't make.
+- Full browser suite: 469 passed, 9 skipped, 0 failed. Account suite: all 23 pass; one of the new tests first expected the wrong thing and was corrected, then its file was run again.
 
 ## Next
 

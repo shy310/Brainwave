@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NoConnection } from '@/ui/NoConnection';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck, Trophy } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -46,7 +47,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
   const { t } = useI18n();
   const tg = t.game;
   const name = tg[id].name;
-  const { loading, deck, next, reset } = useDeck(folder, lectures);
+  const { loading, failed, retry, deck, next, reset } = useDeck(folder, lectures);
   // The game needs the whole screen on a phone.
   useHideTabBar();
   const [phase, setPhase] = useState<Phase>('ready');
@@ -200,6 +201,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     act(id === 'glide' ? 0 : e.clientX - r.left < r.width / 2 ? -1 : 1);
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (loading) return <Loading label={t.common.loading} />;
   if (!deck.length) {
     return (

@@ -4,6 +4,7 @@ import { useHideTabBar } from '@/app/chrome';
 import { Loading } from '@/ui/Wave';
 
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Undo2 } from '@/ui/icons';
@@ -38,6 +39,7 @@ export default function ReviewPage() {
   const [error, setError] = useState(false);
   const [before, setBefore] = useState<ReviewCard[] | null>(null);
 
+  const [added, setAdded] = useState(0);
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()]).then(([lectures, st]) => {
       const cards = reviewCards(lectures, (l) => lectureTitle(l, t.lectures.untitled, locale));
@@ -48,7 +50,7 @@ export default function ReviewPage() {
     }).catch(() => setError(true));
     // Built once per visit; ratings change the queue from here on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [added]);
 
   const card = queue?.[0];
   useHideTabBar(Boolean(card));
@@ -110,6 +112,7 @@ export default function ReviewPage() {
           <p className="font-display text-2xl font-bold">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
           {reviewed > 0 && <p className="text-muted">{tr.doneBody(reviewed)}</p>}
           {total > 0 && nextDue() && <p className="text-sm text-muted">{tr.next(nextDue())}</p>}
+          {total === 0 && !reviewed && <ExampleLectureButton variant="primary" onAdded={() => setAdded((n) => n + 1)} />}
           {undoButton}
         </Card>
       )}
