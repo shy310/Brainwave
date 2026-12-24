@@ -5,7 +5,7 @@ import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { reviewRepo } from '@/features/lectures/reviews';
 import { buildGame, type GameQuestion } from '@/features/game/game';
-import { cardRests, isResting, isWeakCard, openMistakes, type Mistake } from '@shared/mistakes';
+import { cardRests, isFixed, isResting, isWeakCard, openMistakes, type Mistake } from '@shared/mistakes';
 import type { CardState } from '@shared/srs';
 import { loadMistakes } from './mistakeRepo';
 
@@ -34,7 +34,7 @@ export const useWeakSpots = () => {
       setData({
         mistakes: open.filter((m) => !isResting(m, now)), cards: cards.filter((g) => !rests(g)),
         resting: { mistakes: open.filter((m) => isResting(m, now)), cards: cards.filter(rests) },
-        fixed: ms.filter((m) => m.resolved).length, states, titles: new Map(pool.map((l) => [l.id, title(l)])),
+        fixed: ms.filter(isFixed).length, states, titles: new Map(pool.map((l) => [l.id, title(l)])),
       });
     }).catch(fail);
   }, [t, locale, fail]);

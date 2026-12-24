@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REST_MS, cardRests, isResting, isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
+import { REST_MS, cardRests, isFixed, isResting, isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
 
 const q = (prompt: string) => ({ kind: 'choice', prompt, options: ['a', 'b'], correctIndex: 0, answer: 'a', accepted: [], check: '', hint: '', explanation: 'x' }) as never;
 
@@ -25,6 +25,12 @@ describe('weak spots', () => {
     const again = recordAnswer(m, q('Q'), null, false, later, 'c')!;
     expect(again).toMatchObject({ wrong: 2, streak: 0, picked: 'c', resolved: false });
     expect(isResting(again, later)).toBe(false);
+  });
+
+  it('putting a question aside is not the same as knowing it', () => {
+    const m = recordAnswer(undefined, q('Q'), null, false, 1)!;
+    expect(isFixed({ ...m, resolved: true })).toBe(false);
+    expect(isFixed({ ...m, streak: 2, resolved: true })).toBe(true);
   });
 
   it('answers kept before there was a rest still count', () => {

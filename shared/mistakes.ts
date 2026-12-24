@@ -57,6 +57,9 @@ export const recordAnswer = (prev: Mistake | undefined, question: Question, lect
 /** Right once, and waiting to be asked again. (Answers from before this was kept have no time: they don't rest.) */
 export const isResting = (m: Mistake, now: number) => !m.resolved && m.streak > 0 && m.rightAt !== undefined && now < m.rightAt + REST_MS;
 
+/** Answered right often enough since. One that was put aside by hand is off the list too, but proves nothing. */
+export const isFixed = (m: Mistake) => m.resolved && m.streak >= RESOLVE_STREAK;
+
 /** Flashcards the student keeps forgetting: forgotten at least once and not yet well known. */
 export const isWeakCard = (s: CardState | undefined) => !!s && s.lapses > 0 && s.box <= 1;
 

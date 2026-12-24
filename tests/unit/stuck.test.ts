@@ -10,7 +10,7 @@ const answered = (key: string, answers: [number, boolean][]) =>
   answers.reduce<CardState | undefined>((s, [ago, ok]) => review(s, ok ? 'good' : 'again', now - ago * DAY, key, 'a'), undefined)!;
 const run = (list: [string, [number, boolean][]][], mistakes: Mistake[] = []) =>
   whatStuck(list.map(([k]) => card(k)), new Map(list.filter(([, a]) => a.length).map(([k, a]) => [k, answered(k, a)])), mistakes, now);
-const missed = (lectureId: string | null, resolved: boolean) => ({ key: `${lectureId}${resolved}`, lectureId, resolved, wrong: 1, streak: 0, lastWrong: now } as Mistake);
+const missed = (lectureId: string | null, resolved: boolean) => ({ key: `${lectureId}${resolved}`, lectureId, resolved, wrong: 1, streak: resolved ? 2 : 0, lastWrong: now } as Mistake);
 
 describe('what stuck', () => {
   it('counts a card known again days after the first time, and names the oldest', () => {

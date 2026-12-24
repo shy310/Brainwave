@@ -3,7 +3,7 @@
 // days after it was first seen. Pure and tested.
 import type { CardState } from './srs.js';
 import type { Mistake } from './mistakes.js';
-import { isWeakCard } from './mistakes.js';
+import { isFixed, isWeakCard } from './mistakes.js';
 
 const DAY = 86_400_000;
 /** At least this long between first seeing a card and still knowing it. */
@@ -42,5 +42,5 @@ export const whatStuck = <C extends { key: string; lectureId: string }>(cards: C
   }
   for (const m of mistakes) if (!m.resolved && m.lectureId && lectures.has(m.lectureId)) add(m.lectureId);
   const look = [...weak].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  return { kept, oldest, fresh, fixed: mistakes.filter((m) => m.resolved).length, look };
+  return { kept, oldest, fresh, fixed: mistakes.filter(isFixed).length, look };
 };
