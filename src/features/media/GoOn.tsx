@@ -10,7 +10,7 @@ import { isOpen, went, type Went } from './place';
 /** How far it is, as a thin line. The words beside it say the same. */
 const Bar = ({ part, className }: { part: number; className?: string }) => (
   <span className={cn('block h-1.5 overflow-hidden rounded-full', className)} aria-hidden="true">
-    <span className="block h-full origin-left rounded-full bg-accent-400 rtl:origin-right" style={{ transform: `scaleX(${Math.min(1, Math.max(0.03, part))})` }} />
+    <span className="block h-full origin-left rounded-full bg-accent-400" style={{ transform: `scaleX(${Math.min(1, Math.max(0.03, part))})` }} />
   </span>
 );
 
@@ -28,7 +28,7 @@ export const GoOnCard = ({ kind, item, to }: { kind: MediaKind; item: { id: stri
         <span className="block text-sm text-muted">{tx.left(minutesLeft(item.went.leftMs))}</span>
         <Bar part={item.went.part} className="mt-2 bg-surface-2" />
       </span>
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950 max-[22rem]:hidden" aria-hidden="true"><Play className="size-5 rtl:-scale-x-100" weight="fill" /></span>
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950 max-[22rem]:hidden" aria-hidden="true"><Play className="size-5" weight="fill" /></span>
     </Link>
   );
 };

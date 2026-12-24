@@ -29,7 +29,7 @@ export default function LuckPage() {
       <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.luck.name}</h1>
       <Segmented<Part> label={tx.part} value={part} onChange={setPart} options={[{ value: 'race', label: tx.race }, { value: 'coin', label: tx.coin }]} />
       {part === 'race' ? <Race tx={tx} /> : <Coin tx={tx} />}
-      <Link to="/videos/example-six" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4 rtl:-scale-x-100" aria-hidden="true" />{tx.lesson}</Link>
+      <Link to="/videos/example-six" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
     </div>
   );
 }

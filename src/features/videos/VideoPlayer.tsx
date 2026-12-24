@@ -160,11 +160,10 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || el?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="radiogroup"]')) return;
-      const rtl = document.documentElement.dir === 'rtl';
       if (e.key === 'Escape' && full === 'window') setFull(false);
       else if (e.key === 'k' || (e.key === ' ' && !el?.closest('button, a, summary'))) { e.preventDefault(); press(); }
-      else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { if (index < units.length - 1) jump(index + 1); }
-      else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { if (index > 0) jump(index - 1); }
+      else if (e.key === 'ArrowRight') { if (index < units.length - 1) jump(index + 1); }
+      else if (e.key === 'ArrowLeft') { if (index > 0) jump(index - 1); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -202,7 +201,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
                 </div>
                 <div className="flex w-full items-end justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <Button variant="sun" size="lg" icon={<Play className="size-5 rtl:-scale-x-100" />} onClick={start}>{left ? t.videos.carryOn(clock(units[left].from)) : t.videos.startLesson}</Button>
+                    <Button variant="sun" size="lg" icon={<Play className="size-5" />} onClick={start}>{left ? t.videos.carryOn(clock(units[left].from)) : t.videos.startLesson}</Button>
                     {left > 0 && <button type="button" className="min-h-11 font-semibold underline-offset-4 hover:underline" onClick={() => { primeAudio(); jump(0, { play: true }); }}>{t.videos.startOver}</button>}
                   </div>
                   <span className="w-[24cqw] shrink-0" aria-hidden="true"><LiveWave expression="happy" size="100%" /></span>
@@ -222,11 +221,12 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           <p className={cn('flex min-h-[4.5rem] items-center justify-center rounded-2xl px-3 py-2 text-center leading-snug sm:min-h-[3.5rem]', full ? 'text-lg' : 'bg-surface-2 text-base')} dir="auto">{current.text}</p>
         )}
 
-        <div className="relative h-6">
+        {/* In every language time runs to the right and "play" points there, as in the players students know. */}
+        <div className="relative h-6" dir="ltr">
           <div className="absolute inset-x-0 top-1/2 flex h-2 -translate-y-1/2 gap-1" aria-hidden="true">
             {chapters.map((c) => (
               <span key={c.scene} className={cn('relative min-w-1 overflow-hidden rounded-full', full ? 'bg-white/20' : 'bg-line')} style={{ flexGrow: c.to - c.from, flexBasis: 0 }}>
-                <span className={cn('absolute inset-0 origin-left transition-transform duration-300 rtl:origin-right', full ? 'bg-accent-400' : 'bg-brand-600 dark:bg-brand-400')} style={{ transform: `scaleX(${Math.min(1, Math.max(0, (now - c.from) / Math.max(1, c.to - c.from)))})` }} />
+                <span className={cn('absolute inset-0 origin-left transition-transform duration-300', full ? 'bg-accent-400' : 'bg-brand-600 dark:bg-brand-400')} style={{ transform: `scaleX(${Math.min(1, Math.max(0, (now - c.from) / Math.max(1, c.to - c.from)))})` }} />
               </span>
             ))}
           </div>
@@ -234,25 +234,24 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
             aria-valuetext={`${t.videos.at(clock(now), clock(total))}, ${chapters.filter((c) => c.from <= now).at(-1)?.name ?? ''}`}
             onChange={(e) => { const at = Number(e.target.value); const i = units.findLastIndex((u) => u.from <= at); if (i !== index || ended) jump(i); }}
             onKeyDown={(e) => {
-              const rtl = document.documentElement.dir === 'rtl';
-              const step = e.key === 'ArrowUp' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowRight' : 'ArrowLeft') ? -1 : 0;
+              const step = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0;
               if (step) { e.preventDefault(); jump(index + step); }
             }}
             className="lesson-bar absolute inset-0 size-full" />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1" dir="ltr">
           <Button size="icon" aria-label={playing ? t.videos.pause : t.videos.play} onClick={press}>
-            {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5 rtl:-scale-x-100" aria-hidden="true" />}
+            {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
           </Button>
           <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.sayAgain} title={t.videos.sayAgain} disabled={!started} onClick={() => { primeAudio(); jump(cue === 0 && index > 0 && playing ? index - 1 : index, { play: true }); }}>
             <RotateCcw className="size-5" aria-hidden="true" />
           </Button>
           <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.prevScene} title={t.videos.prevScene} onClick={() => goScene(sceneIndex - 1)} disabled={sceneIndex === 0}>
-            <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronLeft className="size-5" aria-hidden="true" />
           </Button>
           <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.nextScene} title={t.videos.nextScene} onClick={() => goScene(sceneIndex + 1)} disabled={sceneIndex >= lesson.scenes.length - 1}>
-            <ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronRight className="size-5" aria-hidden="true" />
           </Button>
           <span className={cn('px-1 text-sm tabular-nums', full ? 'text-white/80' : 'text-muted')} dir="ltr">{clock(now)} / {clock(total)}</span>
 

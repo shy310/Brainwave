@@ -111,7 +111,7 @@ export default function WordListPage() {
         {spelling ? <p>{voice ? tx.spellingNote : tx.noVoiceSpelling(language)}</p>
           : voice ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><span aria-hidden="true" className="font-semibold">{tx.how}</span><Segmented label={tx.how} value={ear ? 'ear' : 'meaning'} onChange={(v) => setEar(v === 'ear')} options={[{ value: 'meaning', label: tx.byMeaning }, { value: 'ear', label: tx.byEar }]} /></div>
             : <p className="text-muted">{tx.noVoice(language)}</p>}
-        <Button size="lg" icon={<Play className="size-5 rtl:-scale-x-100" weight="fill" />} onClick={() => setParams({ go: '1' })}>{tx.practise}</Button>
+        <Button size="lg" icon={<Play className="size-5" weight="fill" />} onClick={() => setParams({ go: '1' })}>{tx.practise}</Button>
       </Card>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-4 shadow-[var(--shadow-soft)] sm:px-6">
         {pairs.map((p, i) => (

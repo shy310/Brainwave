@@ -58,7 +58,7 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="secondary" icon={on ? <Pause className="size-4" weight="fill" /> : <Play className="size-4 rtl:-scale-x-100" weight="fill" />}
+                    <Button size="sm" variant="secondary" icon={on ? <Pause className="size-4" weight="fill" /> : <Play className="size-4" weight="fill" />}
                       onClick={() => { if (on) { setNow(null); return; } onHear(); setNow({ mark: m, step: 0 }); }}>{on ? tx.stop : tx.hear}</Button>
                     {onExplain && <Button size="sm" variant="ghost" onClick={() => { setNow(null); onExplain(m); }}>{tx.explain}</Button>}
                     <Button size="sm" variant="ghost" icon={<Check className="size-4" />} onClick={() => { if (on) setNow(null); onGot(m); box.current?.focus({ preventScroll: true }); }}>{tx.got}</Button>

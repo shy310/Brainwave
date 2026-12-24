@@ -220,11 +220,10 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (hand || e.ctrlKey || e.metaKey || e.altKey || el?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
-      const rtl = document.documentElement.dir === 'rtl';
       if (e.key === 'k' || (e.key === ' ' && !el?.closest('button, a, summary'))) { e.preventDefault(); press(); }
       else if (e.key === 'm' && started && !ended) mark();
-      else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) jump(index + 1);
-      else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) jump(index - 1);
+      else if (e.key === 'ArrowRight') jump(index + 1);
+      else if (e.key === 'ArrowLeft') jump(index - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -293,13 +292,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           )}
         </div>
 
-        <div className="relative mt-4 h-6">
+        <div className="relative mt-4 h-6" dir="ltr">
           <div className="absolute inset-x-0 top-1/2 flex h-2 -translate-y-1/2 gap-1" aria-hidden="true">
             {chapters.map((c) => {
               const from = times[c.first].from, to = times[c.next]?.from ?? total;
               return (
                 <span key={c.first} className="relative min-w-1 overflow-hidden rounded-full bg-white/25" style={{ flexGrow: to - from, flexBasis: 0 }}>
-                  <span className="absolute inset-0 origin-left bg-accent-400 transition-transform duration-300 rtl:origin-right" style={{ transform: `scaleX(${Math.min(1, Math.max(0, (now - from) / Math.max(1, to - from)))})` }} />
+                  <span className="absolute inset-0 origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${Math.min(1, Math.max(0, (now - from) / Math.max(1, to - from)))})` }} />
                 </span>
               );
             })}
@@ -308,24 +307,24 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             aria-valuetext={`${tp.at(clock(now), clock(total))}, ${chapters[chapter]?.name ?? ''}`} className="lesson-bar absolute inset-0 size-full" />
         </div>
 
-        <div className="mt-2 flex items-center justify-center gap-1 sm:gap-2">
+        <div className="mt-2 flex items-center justify-center gap-1 sm:gap-2" dir="ltr">
           <button type="button" className={PLAYER_BTN} aria-label={tp.prevChapter} title={tp.prevChapter}
             onClick={() => jump(index > chapters[chapter].first ? chapters[chapter].first : chapters[chapter - 1]?.first ?? 0)}>
-            <ChevronsLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronsLeft className="size-5" aria-hidden="true" />
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.back} title={tp.back} onClick={() => jump(index - 1)}>
-            <SkipBack className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <SkipBack className="size-5" aria-hidden="true" />
           </button>
           <button type="button" aria-label={ended ? tp.replay : speaking ? tp.pause : tp.play} onClick={press}
             className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-violet-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
-            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ms-1 size-7 rtl:me-1 rtl:ms-0 rtl:-scale-x-100" weight="fill" aria-hidden="true" />}
+            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ml-1 size-7" weight="fill" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.forward} title={tp.forward} onClick={() => jump(index + 1)}>
-            <SkipForward className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <SkipForward className="size-5" aria-hidden="true" />
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.nextChapter} title={tp.nextChapter} disabled={chapter >= chapters.length - 1}
             onClick={() => jump(chapters[chapter].next)}>
-            <ChevronsRight className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronsRight className="size-5" aria-hidden="true" />
           </button>
         </div>
 

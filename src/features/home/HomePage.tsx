@@ -79,7 +79,7 @@ export default function HomePage() {
                   <h2 id="first-title" className="font-display text-lg font-bold leading-snug sm:text-xl">{young ? ty.first.title : t.lectures.example.title}</h2>
                   <p className="mb-3 mt-1 text-sm text-muted">{young ? ty.first.body : t.lectures.example.body}</p>
                   {young
-                    ? <Link to="/play/ten" className={cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700')}><Play className="size-4 rtl:-scale-x-100" weight="fill" aria-hidden="true" />{ty.first.go}</Link>
+                    ? <Link to="/play/ten" className={cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700')}><Play className="size-4" weight="fill" aria-hidden="true" />{ty.first.go}</Link>
                     : <ExampleLectureButton variant="primary" />}
                 </section>
               ) : warm && !failed ? (

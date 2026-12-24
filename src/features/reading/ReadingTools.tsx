@@ -190,18 +190,21 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
                 <p className="shrink-0 tabular-nums text-muted">{tr.part(ended ? parts.length : at + 1, parts.length)}</p>
               </div>
               <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                <div className="h-full origin-left rounded-full bg-brand-600 transition-transform duration-300 ease-out rtl:origin-right" style={{ transform: `scaleX(${ended ? 1 : at / parts.length})` }} />
+                <div className="h-full origin-left rounded-full bg-brand-600 transition-transform duration-300 ease-out" style={{ transform: `scaleX(${ended ? 1 : at / parts.length})` }} />
               </div>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" aria-label={tr.prev} title={tr.prev} disabled={at === 0 && !ended} onClick={() => goTo(ended ? at : at - 1)}>
-                  <SkipBack className="size-5 rtl:-scale-x-100" aria-hidden="true" />
-                </Button>
-                <Button ref={main} size="icon" className="size-12 pointer-coarse:size-12" aria-label={playing ? tr.pause : tr.play} onClick={press}>
-                  {playing ? <Pause className="size-6" aria-hidden="true" /> : <Play className="size-6 rtl:-scale-x-100" aria-hidden="true" />}
-                </Button>
-                <Button variant="ghost" size="icon" aria-label={tr.next} title={tr.next} disabled={at >= parts.length - 1} onClick={() => goTo(at + 1)}>
-                  <SkipForward className="size-5 rtl:-scale-x-100" aria-hidden="true" />
-                </Button>
+                {/* In every language "play" points to the right, as in the players students know. */}
+                <div className="flex items-center gap-1" dir="ltr">
+                  <Button variant="ghost" size="icon" aria-label={tr.prev} title={tr.prev} disabled={at === 0 && !ended} onClick={() => goTo(ended ? at : at - 1)}>
+                    <SkipBack className="size-5" aria-hidden="true" />
+                  </Button>
+                  <Button ref={main} size="icon" className="size-12 pointer-coarse:size-12" aria-label={playing ? tr.pause : tr.play} onClick={press}>
+                    {playing ? <Pause className="size-6" aria-hidden="true" /> : <Play className="size-6" aria-hidden="true" />}
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label={tr.next} title={tr.next} disabled={at >= parts.length - 1} onClick={() => goTo(at + 1)}>
+                    <SkipForward className="size-5" aria-hidden="true" />
+                  </Button>
+                </div>
                 <select aria-label={tr.speed} title={tr.speed} value={rate} onChange={(e) => { setRate(Number(e.target.value)); storage.set(RATE_KEY, e.target.value); }}
                   className="ms-auto h-10 rounded-full border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
                   {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}

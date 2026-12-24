@@ -31,7 +31,7 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
           <div className="min-w-0 flex-1"><h2 className="truncate font-display text-lg font-bold" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
-        <div className="h-1.5 shrink-0 overflow-hidden rounded-full bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300 rtl:origin-right" style={{ transform: `scaleX(${done})` }} /></div>
+        <div className="h-1.5 shrink-0 overflow-hidden rounded-full bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${done})` }} /></div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto"><div className="my-auto py-2">
           {ended ? (
@@ -44,7 +44,7 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
         <p role="status" className="sr-only">{justMarked ? tx.marked : ''}</p>
         <div className="grid shrink-0 grid-cols-6 gap-3">
           <button type="button" autoFocus onClick={onPress} className={cn(big, 'bg-white text-brand-800', ended ? 'col-span-6' : asking ? 'col-span-2' : 'col-span-6 [@media(max-height:30rem)]:col-span-2')}>
-            <Main className={cn(asking ? 'size-6' : 'size-10', 'rtl:data-[play]:-scale-x-100')} data-play={Main === Play || undefined} weight="fill" aria-hidden="true" />{ended ? t.podcasts.replay : speaking ? t.podcasts.pause : t.podcasts.play}
+            <Main className={asking ? 'size-6' : 'size-10'} weight="fill" aria-hidden="true" />{ended ? t.podcasts.replay : speaking ? t.podcasts.pause : t.podcasts.play}
           </button>
           {!ended && <><button type="button" onClick={onAgain} className={cn(big, half, 'bg-white/15')}><RotateCcw className={asking ? 'size-5' : 'size-7'} aria-hidden="true" />{tx.again}</button>
           <button type="button" onClick={onMark} className={cn(big, half, 'bg-accent-400 text-brand-950')}>

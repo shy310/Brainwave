@@ -15,7 +15,7 @@ export default function PodcastsPage() {
     <MediaStudio kind="podcast" op="podcastScript" strings={s} icon={Headphones} lengths={PODCAST_LENGTHS}
       styles={{ label: s.style, options: PODCAST_STYLES.map((v) => ({ value: v, label: s.styles[v], hint: s.styleHints[v] })) }}
       example={<Link to="/podcasts/example" className={cn(linkButton, 'shrink-0 bg-surface ring-1 ring-inset ring-line hover:bg-surface-2')}>
-        <Play className="size-4 rtl:-scale-x-100" aria-hidden="true" />{s.example}
+        <Play className="size-4" aria-hidden="true" />{s.example}
       </Link>}
       badge={(id) => { const n = moments.get(id).length; return n > 0 && <p className="mt-1 flex items-center gap-1.5 text-sm font-medium"><Star className="size-4 shrink-0 text-accent-500" weight="fill" aria-hidden="true" />{MOMENT_TEXTS[locale].title(n)}</p>; }} />
   );

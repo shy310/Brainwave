@@ -121,7 +121,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
           <p className="min-h-6 text-center text-white/85 [@media(max-height:30rem)]:hidden">{hint}</p>
           <div className="grid shrink-0 grid-cols-2 gap-3 [@media(max-height:30rem)]:grid-cols-3">
             <button ref={main} type="button" autoFocus onClick={press} className={cn(BIG, 'col-span-2 bg-white text-brand-800 [@media(max-height:30rem)]:col-span-1')}>
-              {paused ? <Play className="size-9 rtl:-scale-x-100" weight="fill" aria-hidden="true" /> : <Pause className="size-9" weight="fill" aria-hidden="true" />}{paused ? t.podcasts.play : t.podcasts.pause}
+              {paused ? <Play className="size-9" weight="fill" aria-hidden="true" /> : <Pause className="size-9" weight="fill" aria-hidden="true" />}{paused ? t.podcasts.play : t.podcasts.pause}
             </button>
             {/* The same places for every card, so a thumb finds them without looking. */}
             {shown ? <>
