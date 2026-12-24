@@ -59,3 +59,27 @@ export const workspaceFacts = (w: Workspace): string => {
   };
   return `Exercise: ${w.problem}\n${w.lines.length ? w.lines.map(line).join('\n') : '(no lines yet)'}`;
 };
+
+/** A program the student steps through, at the step they are looking at. The values come from running it. */
+export const ProgramSchema = z.object({
+  code: z.string().max(4000),
+  /** The line that just ran, and the one that comes next. */
+  line: z.number().int().optional(), next: z.number().int().optional(),
+  vars: z.array(z.string().max(200)).max(30),
+  printed: z.string().max(1500),
+  error: z.string().max(300).optional(),
+  /** The guess they made about this step, and what was right. */
+  guess: z.object({ said: z.string().max(80), right: z.string().max(80) }).optional(),
+});
+export type Program = z.infer<typeof ProgramSchema>;
+
+export const programFacts = (p: Program): string => [
+  p.code.split('\n').map((x, i) => `${String(i + 1).padStart(2)}  ${x}`).join('\n'),
+  '---',
+  p.line ? `Line ${p.line} has just run.` : 'Nothing has run yet.',
+  p.next ? `Line ${p.next} runs next.` : '',
+  p.line ? `Variables now: ${p.vars.join('; ') || 'none'}` : '',
+  p.printed ? `Printed so far:\n${p.printed}` : '',
+  p.error ? `It stopped here with ${p.error}` : '',
+  p.guess ? `Before this step the student guessed ${p.guess.said}; right was ${p.guess.right}.` : '',
+].filter(Boolean).join('\n');

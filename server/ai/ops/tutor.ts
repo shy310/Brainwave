@@ -1,7 +1,7 @@
 import { defineOp } from '../ops.js';
 import { audience } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
-import { workspaceFacts } from '../../../shared/workspace.js';
+import { programFacts, workspaceFacts } from '../../../shared/workspace.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
 
@@ -53,6 +53,7 @@ export const tutorOp = defineOp({
       weak.length ? `They have recently struggled with: ${weak.join(', ')}. Watch for related gaps, but don't mention this list unless it helps.` : '',
       input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',
       input.workspace ? `The student is working in the maths workspace. Every line was checked by calculation, not by AI: trust these notes over your own arithmetic.\n"""\n${workspaceFacts(input.workspace)}\n"""\nTalk about the FIRST line marked WRONG before anything else, by its number. Never call a line wrong that is marked correct. Don't read the notes out; use them to ask or say the one useful thing. Their next line goes into the workspace, not into the chat.` : '',
+      input.program ? `The student is running this Python program one line at a time and is looking at one step of it. The values come from really running it, not from AI: trust them over your own tracing.\n"""\n${programFacts(input.program)}\n"""\nTalk about the step they are at, by its line number. Don't rewrite the program for them and don't tell them values of steps that haven't run yet: ask what they expect, or say which value to watch.` : '',
       input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`

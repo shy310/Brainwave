@@ -458,6 +458,7 @@ export const en = {
     retry: 'New quiz', backToTopic: 'Back to topic', review: 'Review',
   },
   tutor: {
+    code: { open: 'Code, step by step', openHint: 'Run your Python slowly and see every variable.', runSlowly: 'Run it slowly' },
     board: {
       title: 'Maths workspace', subtitle: 'Write your own steps. Every line is checked by calculation, so you find a mistake where it happens.',
       open: 'Maths workspace', openHint: 'Solve it yourself, line by line. Each line gets checked.',

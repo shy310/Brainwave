@@ -7,7 +7,7 @@
  * a reason (Refused), never guessed. tests/unit/python.test.ts compares it with
  * what the real Python said.
  */
-export type Value = null | boolean | bigint | number | string | List | Tuple | Dict | Range | Iter | Func | Type;
+export type Value = null | boolean | bigint | number | string | List | Tuple | Dict | Range | Iter | Func | Type | Module;
 interface List { t: 'list'; v: Value[] }
 interface Tuple { t: 'tuple'; v: Value[] }
 interface Dict { t: 'dict'; m: Map<string, [Value, Value]> }
@@ -16,12 +16,22 @@ interface Range { t: 'range'; a: bigint; b: bigint; s: bigint }
 interface Iter { t: 'iter'; v: Value[] }
 interface Func { t: 'func'; name: string; params: string[]; defaults: Value[]; body: Stmt[]; line: number; locals: Set<string>; globals: Set<string>; env: Env }
 interface Type { t: 'type'; name: string }
+interface Module { t: 'module'; name: string }
 
+/** Why a program can't be run here: a line that can't be read (with a guess at what's missing), something this reader doesn't know, or too much of something. */
+export type Reason = 'unreadable' | 'unknown' | 'long';
+export type Missing = 'colon' | 'indent' | 'bracket' | 'quote' | 'equals';
 /** Something this reader doesn't know. The program may be fine. */
-export class Refused extends Error {}
+export class Refused extends Error { line = 0; constructor(message: string, public reason: Reason = 'unknown', public missing?: Missing) { super(message); } }
+/** input() was called and nothing has been typed for it yet. */
+class Asks extends Error {}
 /** An error that Python itself would show. */
 class PyError extends Error { constructor(public type: string, message: string) { super(message); } }
 const refuse = (what: string): never => { throw new Refused(what); };
+const unreadable = (line: number, what: string, missing?: Missing): never => { const e = new Refused(what, 'unreadable', missing); e.line = line; throw e; };
+/** Refuses something in a line that is known already while reading. */
+const at = (line: number, what: string): never => { const e = new Refused(what); e.line = line; throw e; };
+const tooLong = (what: string): never => { throw new Refused(what, 'long'); };
 const fail = (type: string, message: string): never => { throw new PyError(type, message); };
 
 const MAX_STEPS = 400, MAX_WORK = 60_000, MAX_SIZE = 2_000, MAX_DEPTH = 40, MAX_DIGITS = 200;
@@ -34,7 +44,7 @@ const OPS = ['**=', '//=', '**', '//', '==', '!=', '<=', '>=', '+=', '-=', '*=',
 
 const tokenize = (code: string): Token[] => {
   const out: Token[] = [], indents = [0];
-  let depth = 0;
+  let depth = 0, opened = 0;
   code.replace(/\r/g, '').split('\n').forEach((raw, i) => {
     const line = i + 1;
     let s = raw;
@@ -42,27 +52,27 @@ const tokenize = (code: string): Token[] => {
       const body = raw.trimStart();
       if (!body || body.startsWith('#')) return;
       const lead = raw.slice(0, raw.length - body.length);
-      if (lead.includes('\t')) refuse('tabs for indentation');
+      if (lead.includes('\t')) at(line, 'tabs for indentation');
       if (lead.length > indents.at(-1)!) { indents.push(lead.length); out.push({ t: 'in', v: '', line }); }
       while (lead.length < indents.at(-1)!) { indents.pop(); out.push({ t: 'out', v: '', line }); }
-      if (lead.length !== indents.at(-1)) refuse(`the indentation of line ${line}`);
+      if (lead.length !== indents.at(-1)) unreadable(line, `the indentation of line ${line}`, 'indent');
       s = body;
     }
     while ((s = s.trimStart()) && !s.startsWith('#')) {
       let m: RegExpExecArray | null;
-      if (/^[a-zA-Z]{0,2}("""|''')/.test(s)) refuse('text in triple quotes');
+      if (/^[a-zA-Z]{0,2}("""|''')/.test(s)) at(line, 'text in triple quotes');
       if ((m = /^([a-zA-Z]{0,2})("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/.exec(s))) {
         const kind = m[1].toLowerCase();
-        if (kind !== '' && kind !== 'f') refuse(`${m[1]}"…" text`);
+        if (kind !== '' && kind !== 'f') at(line, `${m[1]}"…" text`);
         out.push({ t: kind ? 'fstr' : 'str', v: m[2].slice(1, -1), line });
       } else if ((m = /^(?:\d[\d_]*\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(s))) {
-        if (/^[\p{L}_]/u.test(s.slice(m[0].length)) || /^0\d/.test(m[0]) ) refuse(`the number in line ${line}`);
+        if (/^[\p{L}_]/u.test(s.slice(m[0].length)) || /^0\d/.test(m[0]) ) unreadable(line, `the number in line ${line}`);
         out.push({ t: 'num', v: m[0].replace(/_/g, ''), line });
       } else if ((m = /^[\p{L}_][\p{L}\p{N}_]*/u.exec(s))) out.push({ t: 'name', v: m[0], line });
       else {
-        const op = OPS.find((x) => s.startsWith(x)) ?? refuse(`"${s[0]}" in line ${line}`);
-        if ('([{'.includes(op)) depth++;
-        if (')]}'.includes(op)) depth--;
+        const op = OPS.find((x) => s.startsWith(x)) ?? unreadable(line, `"${s[0]}" in line ${line}`, /["']/.test(s[0]) ? 'quote' : undefined);
+        if ('([{'.includes(op) && !depth++) opened = line;
+        if (')]}'.includes(op) && --depth < 0) unreadable(line, `line ${line}, where a bracket closes that was never opened`, 'bracket');
         out.push({ t: 'op', v: op, line });
         m = [op] as unknown as RegExpExecArray;
       }
@@ -70,6 +80,7 @@ const tokenize = (code: string): Token[] => {
     }
     if (depth <= 0) out.push({ t: 'nl', v: '', line });
   });
+  if (depth > 0) unreadable(opened, `line ${opened}, where a bracket never closes`, 'bracket');
   const line = out.at(-1)?.line ?? 1;
   while (indents.length > 1) { indents.pop(); out.push({ t: 'out', v: '', line }); }
   out.push({ t: 'end', v: '', line });
@@ -97,25 +108,38 @@ class Parser {
   private kind() { return this.now.t; }
   private is(v: string) { const x = this.now; return (x.t === 'op' || x.t === 'name') && x.v === v; }
   private eat(v: string) { if (!this.is(v)) return false; this.i++; return true; }
-  private need(v: string) { if (!this.eat(v)) refuse(`line ${this.now.line}, where "${v}" was expected`); }
-  private name(): string { const x = this.now; if (x.t !== 'name' || KEYWORDS.has(x.v)) refuse(`line ${x.line}, where a name was expected`); this.i++; return x.v; }
-  private endLine() { if (this.now.t !== 'nl') refuse(`"${this.now.v}" in line ${this.now.line}`); this.i++; }
+  private need(v: string) {
+    if (this.eat(v)) return;
+    // The end of a line belongs to that line, also when the next one is already read.
+    const line = this.kind() === 'nl' || this.kind() === 'end' ? this.ts[Math.max(0, this.i - 1)].line : this.now.line;
+    unreadable(line, `line ${line}, where "${v}" was expected`, v === ':' ? (this.is('=') ? 'equals' : 'colon') : ')]}'.includes(v) ? 'bracket' : undefined);
+  }
+  private name(): string { const x = this.now; if (x.t !== 'name' || KEYWORDS.has(x.v)) unreadable(x.line, `line ${x.line}, where a name was expected`); this.i++; return x.v; }
+  private endLine() { if (this.now.t !== 'nl') unreadable(this.now.line, `"${this.now.v}" in line ${this.now.line}`); this.i++; }
 
-  program(): Stmt[] { const out: Stmt[] = []; while (this.now.t !== 'end') out.push(this.statement()); return out; }
+  program(): Stmt[] {
+    const out: Stmt[] = [];
+    try { while (this.now.t !== 'end') out.push(this.statement()); } catch (err) { if (err instanceof Refused) err.line ||= this.now.line; throw err; }
+    return out;
+  }
   private block(): Stmt[] {
     this.need(':');
     if (this.kind() !== 'nl') return [this.simple()];
     this.i++;
-    if (this.kind() !== 'in') refuse(`line ${this.now.line}, which should be indented`);
+    if (this.kind() !== 'in') unreadable(this.now.line, `line ${this.now.line}, which should be indented`, 'indent');
     this.i++;
     const out: Stmt[] = [];
     while (this.kind() !== 'out' && this.kind() !== 'end') out.push(this.statement());
     this.i++;
     return out;
   }
+  /** Inside a function, inside a loop: where `return` and `break` belong. */
+  private inside = { fn: false, loop: false };
+  private within(where: Partial<Parser['inside']>): Stmt[] { const old = this.inside; this.inside = { ...old, ...where }; const body = this.block(); this.inside = old; return body; }
   private statement(): Stmt {
-    const { line, t } = this.now;
-    if (t === 'in') refuse(`the indentation of line ${line}`);
+    const { line, t, v } = this.now;
+    if (t === 'name' && (v === 'else' || v === 'elif')) unreadable(line, `"${v}" without its "if" in line ${line}`, 'indent');
+    if (t === 'in') unreadable(line, `the indentation of line ${line}`, 'indent');
     if (this.eat('if')) {
       const tests = [{ line, test: this.expr(), body: this.block() }];
       let other: Stmt[] = [];
@@ -126,10 +150,10 @@ class Parser {
         return { k: 'if', line, tests, other };
       }
     }
-    if (this.eat('while')) { const s: Stmt = { k: 'while', line, test: this.expr(), body: this.block() }; if (this.is('else')) refuse('"else" after a loop'); return s; }
+    if (this.eat('while')) { const s: Stmt = { k: 'while', line, test: this.expr(), body: this.within({ loop: true }) }; if (this.is('else')) refuse('"else" after a loop'); return s; }
     if (this.eat('for')) {
       const to = this.targets(); this.need('in');
-      const s: Stmt = { k: 'for', line, to, of: this.tuple(), body: this.block() };
+      const s: Stmt = { k: 'for', line, to, of: this.tuple(), body: this.within({ loop: true }) };
       if (this.is('else')) refuse('"else" after a loop');
       return s;
     }
@@ -139,27 +163,34 @@ class Parser {
       while (!this.is(')')) {
         params.push(this.name());
         if (this.eat(':')) this.expr();
-        if (this.eat('=')) defaults.push(this.expr()); else if (defaults.length) refuse(`the parameters in line ${line}`);
+        if (this.eat('=')) defaults.push(this.expr()); else if (defaults.length) unreadable(line, `the parameters in line ${line}`);
         if (!this.eat(',')) break;
       }
       this.need(')');
       if (this.eat('->')) this.expr();
-      return { k: 'def', line, name, params, defaults, body: this.block() };
+      return { k: 'def', line, name, params, defaults, body: this.within({ fn: true, loop: false }) };
     }
     return this.simple();
   }
   private simple(): Stmt {
     const { line, v, t } = this.now;
     if (t === 'name' && KEYWORDS.has(v)) {
+      if (this.eat('import')) {
+        const name = this.name();
+        if (name !== 'math' || this.kind() !== 'nl') at(line, `"import ${name}"`);
+        this.endLine();
+        return { k: 'set', line, to: [{ k: 'name', id: name }], e: { k: 'val', v: { t: 'module', name } } };
+      }
+      if (v === 'return' && !this.inside.fn || (v === 'break' || v === 'continue') && !this.inside.loop) unreadable(line, `"${v}" where it doesn’t belong, in line ${line}`, 'indent');
       if (this.eat('return')) { const e = this.now.t === 'nl' ? undefined : this.tuple(); this.endLine(); return { k: 'return', line, e }; }
       if (v === 'break' || v === 'continue' || v === 'pass') { this.i++; this.endLine(); return { k: v, line }; }
       if (this.eat('global')) { const names = [this.name()]; while (this.eat(',')) names.push(this.name()); this.endLine(); return { k: 'global', line, names }; }
       if (!['not', 'True', 'False', 'None'].includes(v)) refuse(`"${v}"`);
     }
     const first = this.tuple();
-    if (this.eat(':')) { this.expr(); if (!this.is('=')) refuse(`line ${line}`); }
+    if (this.eat(':')) { this.expr(); if (!this.is('=')) unreadable(line, `line ${line}`); }
     const op = this.now;
-    if (op.t === 'op' && /^(\*\*|\/\/|[-+*/%])=$/.test(op.v)) { this.i++; const e = this.tuple(); this.endLine(); const to = this.target(first); if (to.k === 'many') refuse(`line ${line}`); return { k: 'aug', line, to, op: op.v.slice(0, -1), e }; }
+    if (op.t === 'op' && /^(\*\*|\/\/|[-+*/%])=$/.test(op.v)) { this.i++; const e = this.tuple(); this.endLine(); const to = this.target(first); if (to.k === 'many') unreadable(line, `line ${line}`); return { k: 'aug', line, to, op: op.v.slice(0, -1), e }; }
     if (!this.is('=')) { this.endLine(); return { k: 'expr', line, e: first }; }
     const all = [first];
     while (this.eat('=')) all.push(this.tuple());
@@ -169,7 +200,7 @@ class Parser {
   private target(e: Expr): Target {
     if (e.k === 'name' || e.k === 'at') return e;
     if (e.k === 'tuple' || e.k === 'list') return { k: 'many', v: e.v.map((x) => this.target(x)) };
-    return refuse('what stands left of "="');
+    return unreadable(this.ts[Math.max(0, this.i - 1)].line, 'what stands left of "="');
   }
   private targets(): Target {
     const paren = this.eat('('), v: Target[] = [{ k: 'name', id: this.name() }];
@@ -274,7 +305,7 @@ class Parser {
       this.need('}');
       return { k: 'dict', v };
     }
-    return refuse(`line ${x.line}`);
+    return unreadable(x.line, `line ${x.line}`);
   }
   private format(raw: string) {
     const parts: (string | { e: Expr; spec: string; repr: boolean })[] = [];
@@ -336,7 +367,7 @@ const floatText = (x: number): string => {
   return s.includes('.') ? s : `${s}.0`;
 };
 /** How Python writes a value: 'text' in quotes, 2.0 with its dot. */
-export const repr = (v: Value, depth = 0): string => { const s = write(v, depth); return s.length > MAX_SIZE ? refuse('such a long value') : s; };
+export const repr = (v: Value, depth = 0): string => { const s = write(v, depth); return s.length > MAX_SIZE ? tooLong('such a long value') : s; };
 const write = (v: Value, depth: number): string => {
   if (v === null) return 'None';
   if (typeof v === 'boolean') return v ? 'True' : 'False';
@@ -357,7 +388,7 @@ const text = (v: Value): string => (typeof v === 'string' ? v : repr(v));
 const truth = (v: Value): boolean => {
   const o = obj(v);
   if (!o) return Boolean(v);
-  return o.t === 'dict' ? o.m.size > 0 : o.t === 'range' ? rangeSize(o) > 0 : o.t === 'func' || o.t === 'type' ? true : o.v.length > 0;
+  return o.t === 'dict' ? o.m.size > 0 : o.t === 'range' ? rangeSize(o) > 0 : o.t === 'func' || o.t === 'type' || o.t === 'module' ? true : o.v.length > 0;
 };
 const rangeSize = (r: Range): number => { const n = r.s > 0n ? (r.b - r.a + r.s - 1n) / r.s : (r.a - r.b - r.s - 1n) / -r.s; return n > 0n ? Number(n) : 0; };
 const chars = (s: string) => Array.from(s);
@@ -376,6 +407,7 @@ const equal = (a: Value, b: Value): boolean => {
   if (x.t === 'iter' || y.t === 'iter' || x.t === 'range' || y.t === 'range') return refuse('comparing these');
   if ((x.t === 'list' && y.t === 'list') || (x.t === 'tuple' && y.t === 'tuple')) return x.v.length === y.v.length && x.v.every((p, i) => equal(p, y.v[i]));
   if (x.t === 'dict' && y.t === 'dict') return x.m.size === y.m.size && [...x.m].every(([k, [, p]]) => y.m.has(k) && equal(p, y.m.get(k)![1]));
+  if (x.t === 'module' || y.t === 'module') return false;
   return x.t === 'type' && y.t === 'type' && x.name === y.name;
 };
 const less = (a: Value, b: Value, op: string): number => {
@@ -388,8 +420,8 @@ const less = (a: Value, b: Value, op: string): number => {
   }
   return fail('TypeError', `'${op}' not supported between instances of '${typeName(a)}' and '${typeName(b)}'`);
 };
-const small = (n: bigint): bigint => (n > 10n ** BigInt(MAX_DIGITS) || n < -(10n ** BigInt(MAX_DIGITS)) ? refuse('such a big number') : n);
-const sized = <T,>(v: T[]): T[] => (v.length > MAX_SIZE ? refuse('such a long list') : v);
+const small = (n: bigint): bigint => (n > 10n ** BigInt(MAX_DIGITS) || n < -(10n ** BigInt(MAX_DIGITS)) ? tooLong('such a big number') : n);
+const sized = <T,>(v: T[]): T[] => (v.length > MAX_SIZE ? tooLong('such a long list') : v);
 const bad = (op: string, a: Value, b: Value): never => fail('TypeError', `unsupported operand type(s) for ${op}: '${typeName(a)}' and '${typeName(b)}'`);
 
 /** x ** n, rounded once from the exact result: Math.pow is sometimes one off in the last digit. */
@@ -422,7 +454,7 @@ const binary = (op: string, a: Value, b: Value, sign = op): Value => {
         }
         default:
           if (y < 0n) return x === 0n ? refuse('zero to a negative power') : power(Number(x), Number(y));
-          if (y > 600n) refuse('such a big number');
+          if (y > 600n) tooLong('such a big number');
           return small(x ** y);
       }
     }
@@ -446,7 +478,7 @@ const binary = (op: string, a: Value, b: Value, sign = op): Value => {
   }
   const x = obj(a), y = obj(b);
   if (op === '+') {
-    if (typeof a === 'string' && typeof b === 'string') return a.length + b.length > MAX_SIZE ? refuse('such a long text') : a + b;
+    if (typeof a === 'string' && typeof b === 'string') return a.length + b.length > MAX_SIZE ? tooLong('such a long text') : a + b;
     if (typeof a === 'string') return fail('TypeError', `can only concatenate str (not "${typeName(b)}") to str`);
     if (x?.t === 'list' && y?.t === 'list') return { t: 'list', v: sized([...x.v, ...y.v]) };
     if (x?.t === 'tuple' && y?.t === 'tuple') return { t: 'tuple', v: sized([...x.v, ...y.v]) };
@@ -456,8 +488,8 @@ const binary = (op: string, a: Value, b: Value, sign = op): Value => {
     const [seq, by] = isNum(a) ? [b, a] : [a, b], n = typeof by === 'boolean' ? num(by) : by;
     if (typeof n === 'bigint') {
       const many = Number(n > 0n ? n : 0n), o = obj(seq);
-      if (typeof seq === 'string') return seq.length * many > MAX_SIZE ? refuse('such a long text') : seq.repeat(many);
-      if (o?.t === 'list' || o?.t === 'tuple') { if (o.v.length * many > MAX_SIZE) refuse('such a long list'); return { t: o.t, v: Array.from({ length: many }, () => o.v).flat() }; }
+      if (typeof seq === 'string') return seq.length * many > MAX_SIZE ? tooLong('such a long text') : seq.repeat(many);
+      if (o?.t === 'list' || o?.t === 'tuple') { if (o.v.length * many > MAX_SIZE) tooLong('such a long list'); return { t: o.t, v: Array.from({ length: many }, () => o.v).flat() }; }
     }
     const isSeq = (v: Value) => typeof v === 'string' || obj(v)?.t === 'list' || obj(v)?.t === 'tuple';
     if (isSeq(a) || isSeq(b)) return fail('TypeError', `can't multiply sequence by non-int of type '${typeName(isSeq(a) ? b : a)}'`);
@@ -488,7 +520,7 @@ export interface Step {
 export interface Run { steps: Step[] }
 
 const BUILTINS = new Set(['abs', 'all', 'any', 'ascii', 'bin', 'breakpoint', 'bytearray', 'bytes', 'callable', 'chr', 'classmethod', 'compile', 'complex', 'delattr', 'dir', 'divmod', 'eval', 'exec', 'filter', 'format', 'frozenset', 'getattr', 'globals', 'hasattr', 'hash', 'help', 'hex', 'id', 'input', 'isinstance', 'issubclass', 'iter', 'locals', 'map', 'memoryview', 'next', 'object', 'oct', 'open', 'ord', 'pow', 'property', 'repr', 'set', 'setattr', 'slice', 'staticmethod', 'super', 'vars', 'Exception', 'quit', 'exit']);
-const KNOWN = new Set(['print', 'len', 'range', 'str', 'int', 'float', 'bool', 'list', 'tuple', 'sum', 'min', 'max', 'abs', 'round', 'sorted', 'reversed', 'enumerate', 'zip', 'type', 'dict', 'ord', 'chr', 'any', 'all']);
+const KNOWN = new Set(['input', 'print', 'len', 'range', 'str', 'int', 'float', 'bool', 'list', 'tuple', 'sum', 'min', 'max', 'abs', 'round', 'sorted', 'reversed', 'enumerate', 'zip', 'type', 'dict', 'ord', 'chr', 'any', 'all']);
 class Break extends Error {} class Continue extends Error {} class Return extends Error { constructor(public value: Value) { super(); } }
 
 const assigned = (body: Stmt[], names = new Set<string>(), globals = new Set<string>()): { names: Set<string>; globals: Set<string> } => {
@@ -512,12 +544,14 @@ class Machine {
   private work = 0;
   private stack: Env[] = [{ vars: new Map(), up: null, fn: null, label: '' }];
   private line = 0;
+  /** What the student typed for input(), in order; none: input() isn't known here. */
+  constructor(private typed?: string[]) {}
 
   private show(env: Env, before: Map<object, string>): Shown[] {
     const list: Shown[] = [];
     for (const [name, v] of env.vars) {
       const o = obj(v);
-      if (o?.t === 'func') continue;
+      if (o?.t === 'func' || o?.t === 'module') continue;
       const cells = o?.t === 'list' || o?.t === 'tuple' ? o.v.map((x) => repr(x)) : o?.t === 'dict' ? [...o.m.values()].map(([k, x]) => `${repr(k)}: ${repr(x)}`) : undefined;
       const same = o?.t === 'list' || o?.t === 'dict' ? before.get(o) : undefined;
       if (o && !same) before.set(o, name);
@@ -526,14 +560,15 @@ class Machine {
     return list;
   }
   private step(line: number, more: Partial<Step> = {}) {
-    if (this.steps.length >= MAX_STEPS) refuse('a program that runs this long');
+    if (this.steps.length >= MAX_STEPS) tooLong('a program that runs this long');
     const names = new Map<object, string>();
     this.steps.push({ line, frames: this.stack.map((e) => ({ name: e.label, vars: this.show(e, names) })), out: this.out, printed: this.out.slice(this.seen), ...more });
     this.seen = this.out.length;
   }
+  get at() { return this.line; }
   run(body: Stmt[]): Run {
     try { this.block(body); } catch (err) {
-      if (err instanceof RangeError) refuse('a program this deep');
+      if (err instanceof RangeError) tooLong('a program this deep');
       if (err instanceof Break || err instanceof Continue || err instanceof Return) refuse('a "break", "continue" or "return" where it doesn’t belong');
       if (!(err instanceof PyError)) throw err;
       this.step(this.line, { error: { type: err.type, message: err.message } });
@@ -626,11 +661,11 @@ class Machine {
   private items(v: Value): Value[] {
     if (typeof v === 'string') return chars(v);
     const o = obj(v);
-    if (!o || o.t === 'func' || o.t === 'type') return fail('TypeError', `'${typeName(v)}' object is not iterable`);
+    if (!o || o.t === 'func' || o.t === 'type' || o.t === 'module') return fail('TypeError', `'${typeName(v)}' object is not iterable`);
     if (o.t === 'dict') return [...o.m.values()].map(([k]) => k);
     if (o.t !== 'range') return [...o.v];
     const n = rangeSize(o);
-    if (n > MAX_SIZE) refuse('a loop this long');
+    if (n > MAX_SIZE) tooLong('a loop this long');
     return Array.from({ length: n }, (_, i) => o.a + BigInt(i) * o.s);
   }
   private lookup(id: string): Value {
@@ -641,9 +676,9 @@ class Machine {
     if (BUILTINS.has(id) || /Error$/.test(id)) refuse(`${id}()`);
     return fail('NameError', `name '${id}' is not defined`);
   }
-  private eval(e: Expr): Value { const v = this.value(e); return typeof v === 'string' && v.length > MAX_SIZE ? refuse('such a long text') : v; }
+  private eval(e: Expr): Value { const v = this.value(e); return typeof v === 'string' && v.length > MAX_SIZE ? tooLong('such a long text') : v; }
   private value(e: Expr): Value {
-    if (++this.work > MAX_WORK) refuse('a program that runs this long');
+    if (++this.work > MAX_WORK) tooLong('a program that runs this long');
     switch (e.k) {
       case 'val': return e.v;
       case 'name': { const v = this.lookup(e.id), o = obj(v); if (o?.t === 'type' && !['int', 'str', 'float', 'bool', 'list', 'tuple', 'dict'].includes(o.name)) refuse(`${o.name} without brackets`); return v; }
@@ -688,7 +723,11 @@ class Machine {
         for (let i = from; step > 0 ? i < to : i > to; i += step) out.push(all[i]);
         return typeof v === 'string' ? out.join('') : { t: o!.t as 'list' | 'tuple', v: out };
       }
-      case 'attr': return refuse(`.${e.name} without brackets`);
+      case 'attr': {
+        const o = obj(this.eval(e.e));
+        if (o?.t === 'module' && (e.name === 'pi' || e.name === 'e')) return e.name === 'pi' ? Math.PI : Math.E;
+        return refuse(`.${e.name} without brackets`);
+      }
       case 'call': return this.call(e);
     }
   }
@@ -724,7 +763,7 @@ class Machine {
     if (zero && (!isNum(base) || align || comma)) refuse(`":${spec}" in a text`);
     const gap = Number(width ?? 0) - chars(s).length;
     if (gap <= 0) return s;
-    if (gap > 200) refuse('a text this wide');
+    if (gap > 200) tooLong('a text this wide');
     if (zero) return s.startsWith('-') ? `-${'0'.repeat(gap)}${s.slice(1)}` : '0'.repeat(gap) + s;
     const how = align ?? (isNum(base) && typeof base !== 'boolean' ? '>' : typeof base === 'string' ? '<' : refuse(`":${spec}" with this value`));
     return how === '<' ? s + ' '.repeat(gap) : how === '>' ? ' '.repeat(gap) + s : ' '.repeat(Math.floor(gap / 2)) + s + ' '.repeat(Math.ceil(gap / 2));
@@ -744,7 +783,7 @@ class Machine {
     return this.builtin(f.name, args, named);
   }
   private enter(f: Func, args: Value[], named: Map<string, Value>): Value {
-    if (this.stack.length > MAX_DEPTH) refuse('a function that calls itself this often');
+    if (this.stack.length > MAX_DEPTH) tooLong('a function that calls itself this often');
     const vars = new Map<string, Value>(), first = f.params.length - f.defaults.length;
     if (args.length > f.params.length) fail('TypeError', `${f.name}() takes ${f.defaults.length ? refuse('this call') : f.params.length} positional argument${f.params.length === 1 ? '' : 's'} but ${args.length} ${args.length === 1 ? 'was' : 'were'} given`);
     const missing: string[] = [];
@@ -773,8 +812,15 @@ class Machine {
       case 'print': {
         const part = (k: string, d: string) => { const v = named.get(k); return v === undefined ? d : typeof v === 'string' ? v : refuse(`"${k}=" with this value`); };
         this.out += a.map(text).join(part('sep', ' ')) + part('end', '\n');
-        if (this.out.length > 5_000) refuse('so much printed text');
+        if (this.out.length > 5_000) tooLong('so much printed text');
         return null;
+      }
+      case 'input': {
+        if (!this.typed || a.length > 1) return refuse('input()');
+        const said = a.length ? text(a[0]) : '', next = this.typed.shift();
+        if (next === undefined) throw new Asks(said);
+        this.out += `${said}${next}\n`;
+        return next;
       }
       case 'len': return BigInt(size(one()));
       case 'range': {
@@ -848,8 +894,22 @@ class Machine {
     const out = [...all].sort((x, y) => less(x, y, '<') * (reverse ? -1 : 1));
     return out;
   }
+  private math(name: string, a: Value[]): Value {
+    if (a.length !== (name === 'gcd' ? 2 : 1) || !a.every((v) => isNum(v))) return refuse(`math.${name}() like this`);
+    const [x, y] = a.map((v) => num(v as Num));
+    const near = (up: boolean) => (typeof x === 'bigint' ? x : Number.isFinite(x) ? BigInt(up ? Math.ceil(x) : Math.floor(x)) : refuse(`math.${name}() of infinity`));
+    switch (name) {
+      case 'sqrt': return x < 0 ? fail('ValueError', 'math domain error') : Math.sqrt(Number(x));
+      case 'floor': return near(false);
+      case 'ceil': return near(true);
+      case 'factorial': { if (typeof x !== 'bigint' || x < 0n) return refuse('math.factorial() of this'); if (x > 100n) return tooLong('such a big number'); let r = 1n; for (let i = 2n; i <= x; i++) r *= i; return r; }
+      case 'gcd': { if (typeof x !== 'bigint' || typeof y !== 'bigint') return refuse('math.gcd() of these'); let p = x < 0n ? -x : x, q = y < 0n ? -y : y; while (q) [p, q] = [q, p % q]; return p; }
+      default: return refuse(`math.${name}()`);
+    }
+  }
   private method(on: Value, name: string, a: Value[], reverse: boolean): Value {
     const o = obj(on);
+    if (o?.t === 'module') return this.math(name, a);
     const whole = (v: Value | undefined): v is string => typeof v === 'string';
     if (typeof on === 'string') {
       if (!a.length) switch (name) {
@@ -910,8 +970,36 @@ class Machine {
   }
 }
 
-export type Ran = (Run & { why?: undefined }) | { steps?: undefined; why: string };
+export type Ran = (Run & { why?: undefined }) | { steps?: undefined; why: string; reason: Reason; line?: number; missing?: Missing };
 /** Runs a program, or says what in it this reader doesn't know. */
 export const runPython = (code: string): Ran => {
-  try { const run = new Machine().run(new Parser(tokenize(code)).program()); return run.steps.length ? run : { why: 'a program that does nothing' }; } catch (err) { if (err instanceof Refused) return { why: err.message }; throw err; }
+  try { const { steps } = new Machine().run(new Parser(tokenize(code)).program()); return steps.length ? { steps } : { why: 'a program that does nothing', reason: 'unknown' }; } catch (err) { return refused(err, code); }
+};
+/** Python that is right but that this reader doesn't know. A line with one of these may be fine, whatever went wrong while reading it. */
+const BEYOND = [/<<|>>/, /[@|&^~\\;]|\.\.\.|:=|\b(?:lambda|yield|await|async|match|case|type|class)\b/, /\bdef\b.*[*/]/, /\(\s*\*|,\s*\*/, /^\s*[^=(]*\.\w+\s*=(?!=)/, /^\s*[^=]+\)\.\w+\s*=(?!=)/, /\b0\w|\d[jJ]\b|\d\.\.\w|\d_\d|\d[eE][-+]?\d/, /[{[(,]\s*\*/, /\[[^\]]*:[^\]]*\]\s*(?:[-+*/%]|\/\/|\*\*)?=(?!=)/, /\bfor\s+\w+\s*,\s*in\b/, /\[[^\]]*:[^\]]*,/, /\bfor\b[^:]*[[.][^:]*\bin\b/, /^\s*\*/, /^\s*from\b/];
+const mayBeFine = (code: string, line: number) => { const text = (code.split('\n')[line - 1] ?? '').replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""').replace(/#.*$/, ''); return BEYOND.some((x) => x.test(text)); };
+const refused = (err: unknown, code: string): Extract<Ran, { why: string }> => {
+  if (err instanceof Refused && err.reason === 'unreadable' && mayBeFine(code, err.line)) return { why: err.message, reason: 'unknown', line: err.line };
+  if (err instanceof Refused) return { why: err.message, reason: err.reason, ...(err.line && { line: err.line }), ...(err.missing && { missing: err.missing }) };
+  throw err;
+};
+
+/** A student's own program: everything up to where it stops, also when it can't go on here. */
+export interface Typed {
+  steps: Step[];
+  /** What input() wants to know, when `typed` has run out, and the line that asks. */
+  asks?: string; asksIn?: number;
+  /** Why it can't go on, or couldn't start. */
+  stop?: { why: string; reason: Reason; line?: number; missing?: Missing };
+}
+export const runTyped = (code: string, typed: string[]): Typed => {
+  const machine = new Machine([...typed]);
+  try {
+    const { steps } = machine.run(new Parser(tokenize(code)).program());
+    return { steps, ...(!steps.length && { stop: { why: 'a program that does nothing', reason: 'unknown' as const } }) };
+  } catch (err) {
+    if (err instanceof Asks) return { steps: machine.steps, asks: err.message, asksIn: machine.at };
+    if (err instanceof Refused) err.line ||= machine.at;
+    return { steps: machine.steps, stop: refused(err, code) };
+  }
 };

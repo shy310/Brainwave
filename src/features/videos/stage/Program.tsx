@@ -98,7 +98,7 @@ export const Memory = ({ steps, at, box }: { steps: Step[]; at: number; /** How 
           );
         })}
       </div>
-      {Boolean(steps.at(-1)!.out) && (
+      {Boolean(steps.at(-1)?.out) && (
         <div className="flex min-h-[calc(var(--lines)*1.5em+0.4em)] gap-[0.8em] border-t border-white/20 pt-[0.4em] @2xl:min-h-[calc(var(--lines)*1.5em+2em)] @2xl:flex-col @2xl:gap-0">
           <p className="w-fit shrink-0 font-sans text-white/70" dir="auto">{t.printed}</p>
           <pre className="font-mono" data-testid="printed">{now?.out ? out.map((x, i) => <span key={i} className={cn('block', now.printed && i === out.length - 1 && 'text-accent-300')}>{short(x, 30) || ' '}</span>) : null}</pre>

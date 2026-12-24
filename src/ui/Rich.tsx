@@ -26,7 +26,9 @@ const inline = (nodes: Inline[]): ReactNode[] => nodes.map((n, i) => {
   }
 });
 
-const block = (b: Block, i: number): ReactNode => {
+/** Something to do with a piece of code, shown under it. */
+type UnderCode = (code: string, lang: string) => ReactNode;
+const block = (b: Block, i: number, underCode?: UnderCode): ReactNode => {
   switch (b.t) {
     case 'p': return <p key={i} dir="auto">{inline(b.c)}</p>;
     case 'h': {
@@ -35,20 +37,24 @@ const block = (b: Block, i: number): ReactNode => {
     }
     case 'ul': return <ul key={i} className="list-disc space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto">{inline(it)}</li>)}</ul>;
     case 'ol': return <ol key={i} start={b.start} className="list-decimal space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto">{inline(it)}</li>)}</ol>;
-    case 'code': return (
-      <pre key={i} dir="ltr" className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-relaxed text-slate-100">
-        <code>{b.v}</code>
-      </pre>
-    );
+    case 'code': {
+      const under = underCode?.(b.v, b.lang);
+      const pre = (
+        <pre key={i} dir="ltr" className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-relaxed text-slate-100">
+          <code>{b.v}</code>
+        </pre>
+      );
+      return under ? <div key={i} className="space-y-2">{pre}{under}</div> : pre;
+    }
     case 'math': return <Math key={i} tex={b.v} display />;
     case 'quote': return <blockquote key={i} className="rounded-xl bg-surface-2 px-4 py-2.5 text-muted">{inline(b.c)}</blockquote>;
   }
 };
 
 /** Render AI-written Markdown with LaTeX math, safely. */
-export const Rich = memo(({ text, className }: { text: string; className?: string }) => {
+export const Rich = memo(({ text, className, underCode }: { text: string; className?: string; /** Keep it the same function, or everything is drawn again. */ underCode?: UnderCode }) => {
   const blocks = useMemo(() => parseRich(text), [text]);
-  return <div className={cn('space-y-3 leading-relaxed', className)}>{blocks.map(block)}</div>;
+  return <div className={cn('space-y-3 leading-relaxed', className)}>{blocks.map((b, i) => block(b, i, underCode))}</div>;
 });
 Rich.displayName = 'Rich';
 

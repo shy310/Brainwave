@@ -20,7 +20,9 @@ import { openMistakes } from '@shared/mistakes';
 import { loadMistakes } from '@/features/weak/mistakeRepo';
 import { chatFiles, loadChat, saveChat, type ChatPlace, type Message } from './chats';
 import { toAttachment } from './files';
+import { RunSlowly } from './RunSlowly';
 
+const slowly = (code: string, lang: string) => (/^(py|python3?)$/i.test(lang) && code.trim().includes('\n') ? <RunSlowly code={code} /> : null);
 /** The server reads the last twenty turns. */
 const TURNS = 20;
 const loadSession = (key: string): Message[] => {
@@ -234,7 +236,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
               )}
               {m.role === 'user'
                 ? <p className="whitespace-pre-wrap" dir="auto">{m.content}</p>
-                : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} />
+                : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} underCode={streaming && i === messages.length - 1 ? undefined : slowly} />
                   {!(streaming && i === messages.length - 1) && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => m.content} />}
                 </div> : (
                   <WaveLoader className="my-2" label={t.common.loading} />

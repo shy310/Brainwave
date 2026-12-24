@@ -14,7 +14,7 @@ describe('small Python programs, step by step', () => {
   });
   it('knows almost all of these programs, and refuses the rest with a reason', () => {
     const refused = cases.filter((c) => differs(c) === null).map((c) => runPython(c.code).why);
-    expect(refused).toHaveLength(8);
+    expect(refused).toHaveLength(7);
     for (const why of refused) expect(why).toBeTruthy();
   });
 

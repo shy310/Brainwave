@@ -75,8 +75,8 @@ describe('"code" scenes in a lesson', () => {
     expect(meant.code).toHaveLength(1);
   });
   it('a program this reader does not know still lights up line by line', () => {
-    const { code: [s], problems } = lesson(code('{run l1} First this. {run l2} Then that.', { code: 'import math\nprint(math.pi)' }));
-    expect(problems).toMatch(/can't be run here because of "import"/);
+    const { code: [s], problems } = lesson(code('{run l1} First this. {run l2} Then that.', { code: 'import random\nprint(random.random())' }));
+    expect(problems).toMatch(/can't be run here because of "import random"/);
     const beats = sceneBeats(s);
     expect(stageAt(s, beats, 1, 9)).toMatchObject({ focus: 'l2', ran: 0 });
   });

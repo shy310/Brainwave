@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { WorkspaceSchema } from './workspace.js';
+import { ProgramSchema, WorkspaceSchema } from './workspace.js';
 import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
 export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
 
@@ -100,6 +100,8 @@ export const TutorInputSchema = z.object({
   misses: z.array(z.string().max(300)).max(5).optional(),
   /** Their working in the maths workspace, already checked by code. */
   workspace: WorkspaceSchema.optional(),
+  /** A Python program they step through, with the values it really has. */
+  program: ProgramSchema.optional(),
   attachment: AttachmentSchema.optional(),
   /** How many turns ago the file was sent (0: with the newest message). */
   attachmentBack: z.number().int().min(0).max(19).optional(),
