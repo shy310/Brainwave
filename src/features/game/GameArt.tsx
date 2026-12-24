@@ -9,8 +9,8 @@ import { cn } from '@/lib/cn';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -31,6 +31,17 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
           <text x="201" y="70" fill="#febf46">=</text>
           <rect x="224" y="28" width="68" height="64" rx="18" fill="#febf46" /><text x="258" y="71" fill="#0b2559">24</text>
         </g>
+      </>
+    ) : game === 'sides' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g fontFamily="Varela Round, sans-serif" fontSize="13" fontWeight="700" textAnchor="middle">
+          <g stroke="#dbeaff" strokeWidth="3"><path d="M40 34H70M40 60H70M40 87H76" /><path d="M40 91H76" /><path d="M224 46L208 60M224 46L240 60M276 78L260 92M276 78L292 92" /></g>
+          <g fill="#fff"><circle cx="40" cy="34" r="11" /><circle cx="70" cy="34" r="11" /><circle cx="40" cy="60" r="11" /><circle cx="70" cy="60" r="11" /><circle cx="208" cy="60" r="11" /><circle cx="240" cy="60" r="11" /><circle cx="260" cy="92" r="11" /><circle cx="292" cy="92" r="11" /></g>
+          <g fill="#ff9d8f"><circle cx="40" cy="89" r="14" /><circle cx="76" cy="89" r="14" /><circle cx="224" cy="42" r="14" /><circle cx="276" cy="74" r="14" /></g>
+          <g fill="#0b2559"><text x="40" y="38.5">H</text><text x="70" y="38.5">H</text><text x="40" y="64.5">H</text><text x="70" y="64.5">H</text><text x="208" y="64.5">H</text><text x="240" y="64.5">H</text><text x="260" y="96.5">H</text><text x="292" y="96.5">H</text><text x="40" y="93.5">O</text><text x="76" y="93.5">O</text><text x="224" y="46.5">O</text><text x="276" y="78.5">O</text></g>
+        </g>
+        <path d="M124 62H168M156 50L169 62L156 74" fill="none" stroke="#febf46" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ) : game === 'where' ? (
       <>

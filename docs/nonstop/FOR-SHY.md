@@ -17,7 +17,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.
-- **Three new games.** Games → Where is it?, Dive and Make the number. "Where is it?" and "Make the number" work without any lecture.
+- **Four new games.** Games → Where is it?, Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.

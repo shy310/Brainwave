@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 25: a chemistry game
+
+- **Both sides** (Games → Both sides). Three equations a day to balance, the same three for everyone. Tap + and another molecule appears. When both sides have the same atoms, "Let it react" sends every atom to its new place, and you learn where this happens in real life: why a cake rises, what happens under a car, how astronauts get clean air.
+- Three levels: easy counts the atoms for you, medium only shows them, hard shows only the equation. Hints go step by step: first show more, then say where to look, then give one number. No clock, no lives, no lectures needed.
+- Fixed: in Hebrew and Arabic the charges of ions were written backwards in the new chemistry pictures.
+
 ## Cycle 24: chemistry you can see
 
 - **Video lessons show molecules and reactions.** Open `/videos/example-flame`: burn 1 kg of gas and almost 3 kg of carbon dioxide come out. Why? Every molecule is drawn, the atoms are counted under the picture, and then the same atoms move over and take new partners.

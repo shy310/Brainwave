@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import { dailyReactions, solutionOf } from '../../shared/sides';
+import { REACTION_TEXTS } from '../../src/features/game/reactionTexts';
 import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
@@ -207,4 +209,84 @@ test('Where is it?: dragging moves the map and puts no pin', async ({ page }) =>
   await page.mouse.up();
   expect(await land.getAttribute('transform')).not.toBe(before);
   await expect(page.getByTestId('my-pin')).toHaveCount(0);
+});
+
+/** Tap + until the numbers in front are these. */
+const setNumbers = async (page: Page, to: number[]) => {
+  for (const [i, n] of to.entries()) {
+    const box = page.locator('fieldset [role="group"]').nth(i), now = Number(await box.locator('output').textContent());
+    for (let k = now; k < n; k++) await box.getByRole('button').nth(1).click();
+    for (let k = now; k > n; k--) await box.getByRole('button').nth(0).click();
+  }
+};
+
+test('Both sides: a wrong try says what is missing, a right one reacts, and the day is kept', async ({ page }) => {
+  const ts = en.game.sides;
+  await onboard(page);
+  await page.goto('/play');
+  await page.getByRole('link', { name: new RegExp(ts.name) }).click();
+  await page.getByRole('radio', { name: en.game.numbers.levels.easy }).click();
+  const three = dailyReactions(await today(page), 'easy');
+  for (const [i, id] of three.entries()) {
+    await expect(page.getByRole('heading', { level: 2, name: REACTION_TEXTS.en[id][0] })).toBeVisible();
+    await page.getByRole('button', { name: ts.react }).click();
+    await expect(page.getByText(/^Not yet\. [A-Z][a-z]?: \d+ in, \d+ out\.$/)).toBeVisible();
+    await expect(page.getByTestId('moved')).toHaveCount(0);
+    if (!i) {
+      // Right, but twice as big.
+      await setNumbers(page, solutionOf(id).map((n) => n * 2));
+      await page.getByRole('button', { name: ts.react }).click();
+      await expect(page.getByText(ts.smaller(2))).toBeVisible();
+      await page.getByRole('button', { name: en.game.numbers.hint }).click();
+      await expect(page.locator('p[role="status"]')).toContainText('Now make the numbers');
+    }
+    await setNumbers(page, solutionOf(id));
+    await expect(page.getByTestId('count').getByLabel('≠')).toHaveCount(0);
+    await page.getByRole('button', { name: ts.react }).click();
+    await expect(page.getByText(REACTION_TEXTS.en[id][1])).toBeVisible();
+    await expect(page.getByTestId('moved').first()).toBeVisible();
+    if (i === 1) { await page.reload(); await expect(page.getByText(ts.step(3, 3))).toBeVisible(); }
+    else await page.getByRole('button', { name: i < 2 ? ts.next : ts.finish }).click();
+  }
+  await expect(page.getByRole('heading', { name: ts.allDone })).toBeVisible();
+  await expect(page.getByText(ts.alone(2, 3))).toBeVisible();
+  await page.getByRole('button', { name: ts.tryAgain }).click();
+  await expect(page.getByRole('heading', { level: 2, name: REACTION_TEXTS.en[three[0]][0] })).toBeVisible();
+  await setNumbers(page, solutionOf(three[0]));
+  await page.getByRole('button', { name: ts.react }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bw.sides')!).helped)).toEqual([]);
+  await page.getByRole('button', { name: ts.finish }).click();
+  await page.getByRole('button', { name: ts.playMore }).click();
+  await expect(page.getByText(ts.step(1, 3))).toBeVisible();
+});
+
+test('Both sides: the hard ones start without a picture, and hints lead to the answer (he, 320px)', async ({ page }) => {
+  const ts = he.game.sides;
+  await page.setViewportSize({ width: 320, height: 700 });
+  await onboard(page, { locale: 'he' });
+  await page.goto('/play/sides');
+  await page.getByRole('radio', { name: he.game.numbers.levels.hard }).click();
+  const id = dailyReactions(await today(page), 'hard')[0], hint = page.getByRole('button', { name: he.game.numbers.hint });
+  await expect(page.getByTestId('atoms')).toHaveCount(0);
+  await hint.click();
+  await expect(page.getByTestId('atoms')).toBeVisible();
+  await expect(page.getByTestId('count')).toHaveCount(0);
+  await hint.click();
+  await expect(page.getByTestId('count')).toBeVisible();
+  await hint.click();
+  await expect(page.locator('p[role="status"]')).toContainText('כדאי להתחיל עם');
+  await hint.click();
+  await expect(page.locator('p[role="status"]')).toContainText(/^שמים \d+ לפני/);
+  // Far too many: said in words instead of drawing a cloud of dots.
+  await setNumbers(page, solutionOf(id).map(() => 12));
+  await expect(page.getByText(ts.tooMany)).toBeVisible();
+  await setNumbers(page, solutionOf(id));
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.getByRole('button', { name: ts.react }).click();
+  // Enter goes on, without looking for the button.
+  await expect(page.getByRole('button', { name: ts.next })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(ts.step(2, 3))).toBeVisible();
+  // The answer with help comes back another day.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bw.sides')!).helped)).toEqual([id]);
 });

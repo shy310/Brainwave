@@ -271,6 +271,22 @@ export const ar: Dict = {
       allDone: 'هذه مدن اليوم كلها.', roundDone: 'انتهت الجولة.', points: (n: number, all: number) => `النقاط: ${n} من ${all}`, comesBack: 'المدن التي كنت بعيدًا عنها تعود لاحقًا كي تبقى في الذاكرة.', tomorrow: 'غدًا خمس مدن جديدة.',
       tryFar: 'أعد محاولة البعيدة', playMore: 'خمس مدن أخرى', shareText: (day: string, level: string, n: number, all: number) => `BrainWave، أين تقع؟، ${day} (${level})\nالنقاط: ${n} من ${all}`,
     },
+    sides: {
+      name: 'الطرفان', body: 'وازن المعادلات بجزيئات حقيقية. ثلاث جديدة كل يوم.', today: 'ثلاث اليوم', again: 'مرة أخرى', more: 'ثلاث أخرى',
+      step: (n: number, all: number) => `${n} من ${all}`, goesIn: 'يدخل', comesOut: 'يخرج',
+      how: 'ضع أرقامًا في المقدمة حتى تتساوى الذرات في الطرفين.', less: (x: string) => `أقل بواحد: ${x}`, plus: (x: string) => `أكثر بواحد: ${x}`,
+      react: 'ليبدأ التفاعل', tooMany: 'العدد أكبر من أن يُرسم. تكفي أرقام أصغر.',
+      notYet: (el: string, l: number, r: number) => `ليس بعد. ${el}: يدخل ${l} ويخرج ${r}.`,
+      smaller: (k: number) => `الطرفان متساويان. والآن اجعل الأرقام أصغر ما يمكن: اقسم كل رقم على ${k}.`,
+      hints: {
+        atoms: 'الآن ترى كل ذرة.', counts: 'الآن عدد الذرات مكتوب تحت الصورة.',
+        look: (el: string, l: number, r: number) => `انظر أولًا إلى ${el}: يدخل ${l} ويخرج ${r}.`, put: (n: number, x: string) => `ضع ${n} أمام ${x}.`,
+      },
+      solved: 'الطرفان متساويان.', next: 'التالي', finish: 'كيف كانت النتيجة؟',
+      allDone: 'هذه كل الثلاث لليوم.', roundDone: 'انتهت الجولة.', alone: (n: number, all: number) => `${n} من ${all} دون تلميح`,
+      comesBack: 'ما احتجت فيه إلى تلميح يعود لاحقًا كي يثبت.', tomorrow: 'غدًا ثلاث جديدة.',
+      tryAgain: 'جرّبها من جديد', playMore: 'ثلاث أخرى', shareText: (day: string, level: string, n: number, all: number) => `BrainWave، الطرفان، ${day} (${level})\n${n} من ${all} دون تلميح`,
+    },
     numbers: {
       name: 'كوّن العدد', body: 'بضعة أعداد وهدف واحد. ثلاثة ألغاز جديدة كل يوم.', today: 'ألغاز اليوم الثلاثة', free: 'ألغاز أخرى',
       how: 'اضغط عددًا ثم إشارة ثم عددًا آخر، وتابع حتى تصل إلى الهدف. لا يلزم استخدام كل الأعداد.',

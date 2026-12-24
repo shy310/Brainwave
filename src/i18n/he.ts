@@ -267,6 +267,22 @@ export const he: Dict = {
       allDone: 'אלה כל החמש להיום.', roundDone: 'הסיבוב נגמר.', points: (n: number, all: number) => `${n} מתוך ${all} נקודות`, comesBack: 'מה שהיה רחוק חוזר בהמשך, כדי שיישאר בזיכרון.', tomorrow: 'מחר מחכות חמש חדשות.',
       tryFar: 'לנסות שוב את הרחוקות', playMore: 'עוד חמש', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, איפה זה?, ${day} (${level})\n${n} מתוך ${all} נקודות`,
     },
+    sides: {
+      name: 'שני הצדדים', body: 'מאזנים משוואות עם מולקולות אמיתיות. שלוש חדשות בכל יום.', today: 'השלוש של היום', again: 'עוד פעם', more: 'עוד שלוש',
+      step: (n: number, all: number) => `${n} מתוך ${all}`, goesIn: 'נכנס', comesOut: 'יוצא',
+      how: 'שמים מספרים מלפנים עד שבשני הצדדים יש אותם אטומים.', less: (x: string) => `${x} אחד פחות`, plus: (x: string) => `עוד ${x} אחד`,
+      react: 'שיגיבו!', tooMany: 'יותר מדי בשביל ציור. מספיקים מספרים קטנים יותר.',
+      notYet: (el: string, l: number, r: number) => `עוד לא. ${el}: ${l} נכנסים, ${r} יוצאים.`,
+      smaller: (k: number) => `שני הצדדים שווים. עכשיו מקטינים את המספרים: מחלקים כל אחד ב־${k}.`,
+      hints: {
+        atoms: 'עכשיו רואים כל אטום.', counts: 'עכשיו האטומים ספורים מתחת לתמונה.',
+        look: (el: string, l: number, r: number) => `כדאי להתחיל עם ${el}: ${l} נכנסים, ${r} יוצאים.`, put: (n: number, x: string) => `שמים ${n} לפני ${x}.`,
+      },
+      solved: 'שני הצדדים שווים.', next: 'הבא', finish: 'איך הלך?',
+      allDone: 'אלה כל השלוש להיום.', roundDone: 'הסיבוב נגמר.', alone: (n: number, all: number) => `${n} מתוך ${all} בלי רמז`,
+      comesBack: 'אלה שהיה בהן רמז יחזרו בהמשך, כדי שייזכרו.', tomorrow: 'מחר יש שלוש חדשות.',
+      tryAgain: 'לנסות אותן שוב', playMore: 'עוד שלוש', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, שני הצדדים, ${day} (${level})\n${n} מתוך ${all} בלי רמז`,
+    },
     numbers: {
       name: 'להגיע למספר', body: 'כמה מספרים ויעד אחד. שלוש חידות חדשות בכל יום.', today: 'השלוש של היום', free: 'עוד חידות',
       how: 'לוחצים על מספר, על סימן ועל עוד מספר. ממשיכים עד שמגיעים ליעד. לא חייבים להשתמש בכולם.',

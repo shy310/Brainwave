@@ -266,6 +266,22 @@ export const en = {
       allDone: 'That’s all five for today.', roundDone: 'Round finished.', points: (n: number, all: number) => `${n} of ${all} points`, comesBack: 'The ones that were far off come back later, so they stick.', tomorrow: 'There are five new ones tomorrow.',
       tryFar: 'Try the far ones again', playMore: 'Five more', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, Where is it?, ${day} (${level})\n${n} of ${all} points`,
     },
+    sides: {
+      name: 'Both sides', body: 'Balance equations with real molecules. Three new ones every day.', today: 'Today’s three', again: 'Once more', more: 'Three more',
+      step: (n: number, all: number) => `${n} of ${all}`, goesIn: 'Goes in', comesOut: 'Comes out',
+      how: 'Put numbers in front until both sides have the same atoms.', less: (x: string) => `One ${x} less`, plus: (x: string) => `One ${x} more`,
+      react: 'Let it react', tooMany: 'Too many to draw. Smaller numbers are enough.',
+      notYet: (el: string, l: number, r: number) => `Not yet. ${el}: ${l} in, ${r} out.`,
+      smaller: (k: number) => `Both sides are the same. Now make the numbers as small as you can: divide each one by ${k}.`,
+      hints: {
+        atoms: 'Now you can see every atom.', counts: 'Now the atoms are counted under the picture.',
+        look: (el: string, l: number, r: number) => `Look at ${el} first: ${l} in, ${r} out.`, put: (n: number, x: string) => `Put ${n} in front of ${x}.`,
+      },
+      solved: 'Both sides are the same.', next: 'Next', finish: 'See how it went',
+      allDone: 'That’s all three for today.', roundDone: 'Round finished.', alone: (n: number, all: number) => `${n} of ${all} without a hint`,
+      comesBack: 'The ones with a hint come back later, so they stick.', tomorrow: 'There are three new ones tomorrow.',
+      tryAgain: 'Try those again', playMore: 'Three more', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, Both sides, ${day} (${level})\n${n} of ${all} without a hint`,
+    },
     numbers: {
       name: 'Make the number', body: 'A few numbers, one target. Three new puzzles every day.', today: 'Today’s three', free: 'More puzzles',
       how: 'Tap a number, then a sign, then another number. Keep going until you make the target. You don’t have to use them all.',

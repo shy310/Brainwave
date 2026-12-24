@@ -87,7 +87,7 @@ export const Atoms = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
           {item.note && <p className="text-[max(0.6875rem,2.7cqw)] leading-[1.25] text-white/80" dir={names ? 'ltr' : 'auto'}>{names ? names.map((x, i) => (i % 2 ? <span key={i}> {x === '+' ? '+' : reaction.bothWays ? '⇌' : '→'} </span> : <bdi key={i}>{x}</bdi>)) : <RichInline text={item.note} />}</p>}
         </div>
       )}
-      <svg viewBox="0 0 100 50" className="absolute inset-0 size-full overflow-visible" aria-hidden="true" data-testid="atoms">
+      <svg viewBox="0 0 100 50" direction="ltr" className="absolute inset-0 size-full overflow-visible" aria-hidden="true" data-testid="atoms">
         {on && reaction.right.length > 0 && (
           <g stroke={gone ? INK.yellow : '#dbe8ff'} strokeWidth={0.7} fill="none" strokeLinecap="round" strokeLinejoin="round" className={isStill(item.id) ? undefined : 'stage-fade'}>
             <path d={`M46,${middle}H53.6M51.2,${middle - 2.2}L53.8,${middle}L51.2,${middle + 2.2}`} transform={reaction.bothWays ? 'translate(0 -1.6)' : undefined} />

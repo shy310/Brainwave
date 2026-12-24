@@ -16,9 +16,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 25: a chemistry game that needs no lectures (balance the equation), with `shared/chem.ts`.
+Cycle 26 starts: choose a new research topic and a new student. Ideas are under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 25: a chemistry game
+- "Both sides" (`shared/sides.ts`, `src/features/game/SidesPage.tsx`, texts in `reactionTexts.ts`) helps the student who learned balancing as a trick with numbers, and the new student without a lecture. Better than a third style for an old game: only two games worked for everybody, and none was about science.
+- 30 reactions, ten for each level. A test works out that each has exactly one answer in smallest numbers, and that following the hints always reaches it.
+- Decision: twice the smallest numbers isn't "wrong"; the game says to divide.
+- Decision: more than 60 atoms on a side aren't drawn. It says that smaller numbers are enough.
+- The facts were written by me from general knowledge and not checked by a chemist.
+- Checked: types, 947 unit tests, browser tests for games, accessibility and first load.
 
 ### Cycle 24: chemistry in video lessons
 - Kind `atoms` (`shared/chem.ts`, `src/features/videos/stage/Atoms.tsx`) helps the student who can balance an equation but doesn't see what happens. Better than more styles for the old kinds: chemistry had only words and circles.
@@ -26,7 +34,7 @@ Cycle 25: a chemistry game that needs no lectures (balance the equation), with `
 - Decision: no electrons, no fractions and no reaction steps. The picture shows what goes in and what comes out.
 - Decision: one product is filled after the other. In the first version all atoms flew at once and nobody could follow.
 - `shared/examples/flame.ts` is the fourth built-in lesson; three of its scenes are the AI's model.
-- Checked: types, 882 unit tests, 90 browser tests (videos, accessibility, first load).
+- The whole browser suite passed: 649, 9 skipped, 0 failed.
 
 ### Cycle 23: weak phones and slow internet
 - For the student with an old phone, slow internet or a two-hour lecture. Better than a new feature: a screen that freezes or stays empty is where people leave, and nobody measured it before.

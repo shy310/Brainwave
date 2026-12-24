@@ -64,6 +64,7 @@ export const router = createBrowserRouter([{
         { path: 'calendar', lazy: page(() => import('@/features/calendar/CalendarPage')) },
         { path: 'play', lazy: page(() => import('@/features/game/GamesPage')) },
         { path: 'play/dive', lazy: page(() => import('@/features/game/DivePage')) },
+        { path: 'play/sides', lazy: page(() => import('@/features/game/SidesPage')) },
         { path: 'play/where', lazy: page(() => import('@/features/game/WherePage')) },
         { path: 'play/numbers', lazy: page(() => import('@/features/game/NumbersPage')) },
         { path: 'play/:game', lazy: page(() => import('@/features/game/PlayPage')) },

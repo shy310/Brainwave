@@ -356,3 +356,16 @@ Read as search results and summaries, not full papers.
 - **Many take table salt for a molecule** ([RSC Education](https://edu.rsc.org/ionic-bonding/ionic-bonding-true-or-false-chemical-misconceptions-ii/1095.article)). → Salts are ions side by side with their charges and no line between them.
 - **Colours**: chemistry has a convention ([CPK](https://en.wikipedia.org/wiki/CPK_coloring)); letters must stand beside colour ([Illinois](https://citl.illinois.edu/node/686)). → Every ball has its letter.
 - Not found: students talking about chemistry apps on Reddit.
+
+## Cycle 25: small puzzles, and balancing equations
+
+Read as search results and summaries, not full papers.
+
+- **Pictures beside an equation get ignored.** 11 future chemistry teachers used an app with molecules next to the equation; an eye tracker showed that they balanced by the symbols alone, and the pictures didn't clearly help ([thesis, Charles University](https://dspace.cuni.cz/bitstream/handle/20.500.11956/185700/120455028.pdf?sequence=1), [Education Sciences 2024](https://mdpi.com/2227-7102/14/6/570)). A tiny group. → In our game a number *is* molecules: tap + and one more appears. The reaction only runs when no atom is left over.
+- **Students apply learned steps without knowing why** ([2014](https://pubs.rsc.org/en/content/articlelanding/2014/rp/c3rp00114h)), and long exercises overload working memory ([2013](https://pubs.rsc.org/en/content/articlehtml/2013/rp/c3rp00029j)). → Feedback names one element at a time.
+- **PhET** takes help away level by level: first pictures and counting, then neither ([teacher's guide](https://phet.colorado.edu/files/teachers-guide/balancing-chemical-equations-html-guide_en.pdf)). → Easy counts for you, medium shows only molecules, hard only the equation.
+- **Fast games about balancing are fun but don't explain**, and their music gets on your nerves ([Common Sense Education on Bongo Balance](https://www.commonsense.org/education/reviews/bongo-balance)). → No clock.
+- **People don't learn under pressure**: that is why the makers of Islands of Insight threw out their puzzle battles ([GameGene](https://gamegene.app/en/library/records/claims/db491886-0d06-476e-b834-c00ced151c7d)). Players liked hints that say *where to look*, not what to do ([GameGene](https://gamegene.app/en/library/records/claims/d33c3ecc-7471-4d97-810c-edcb5f65b7a0)). → First "look at H", the number only after that.
+- **Baba Is You**: a new surprise in every level, and never only one door open ([surprise](https://gamegene.app/en/library/records/claims/4683a0dd-28d4-48b5-8928-475a5634266f), [doors](https://gamegene.app/en/library/records/claims/e1badfe9-53fa-46d4-8460-23455cdcb32a)). → Every reaction ends with a fact from real life, and the level can be changed at any time.
+- **Puzzle design**: let people learn by doing, and make it hard enough to be worth solving ([itch.io](https://itch.io/blog/1015090/what-makes-a-great-puzzle-game.amp), [Game Developer](https://www.gamedeveloper.com/game-platforms/reflections-on-puzzle-design-in-puzzledorf)).
+- Not found: what students dislike about balancing apps; most have too few reviews.
