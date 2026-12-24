@@ -44,7 +44,7 @@
       <div id="boot">
         <img src="/brand/mascot/front.svg" fetchpriority="high" width="84" height="90" alt="BrainWave" />
         <p role="alert"></p>
-        <button type="button" onclick="location.reload()"></button>
+        <button type="button"></button>
       </div>
     </div>
     <script>
@@ -59,12 +59,17 @@
         }[document.documentElement.lang];
         var boot = document.getElementById('boot');
         boot.querySelector('button').textContent = words[1];
+        boot.querySelector('button').addEventListener('click', function () { location.reload(); });
         window.bootFailed = function () { boot.querySelector('p').textContent = words[window.tooOld ? 2 : 0]; boot.setAttribute('data-failed', ''); };
+        // No onerror="…" in the page: the content policy (vite.config.ts) lets no code run that is written into a tag.
+        window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module') window.bootFailed(); }, true);
+        // zod would try to write code of its own, which the policy refuses. This way it doesn't try.
+        window.__zod_globalConfig = { jitless: true };
         window.tooOld = !window.CSSLayerBlockRule;
         if (window.tooOld) { boot.querySelector('button').remove(); window.bootFailed(); }
       })();
     </script>
     <noscript>BrainWave needs JavaScript to run.</noscript>
-    <script type="module" src="/src/main.tsx" onerror="bootFailed()"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

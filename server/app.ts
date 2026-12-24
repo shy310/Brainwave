@@ -75,9 +75,10 @@ app.post('/api/push/tick', (req, res) => { void pushTickHandler(req, res).catch(
 /** Natural-voice narration (Azure). */
 app.post('/api/tts', requireUser, ttsHandler);
 
+// Both cost no units, but they count towards the requests a minute.
 // Which YouTube video a pasted link is (title and channel), before reading it.
-app.get('/api/youtube/info', requireUser, (req: AuthedRequest, res) => { void youtubeInfoHandler(req, res).catch((err) => sendError(res, err)); });
-app.get('/api/webpage', requireUser, (req: AuthedRequest, res) => { void webpageHandler(req, res).catch((err) => sendError(res, err)); });
+app.get('/api/youtube/info', requireUser, quota('youtubeInfo', 0), (req: AuthedRequest, res) => { void youtubeInfoHandler(req, res).catch((err) => sendError(res, err)); });
+app.get('/api/webpage', requireUser, quota('webpage', 0), (req: AuthedRequest, res) => { void webpageHandler(req, res).catch((err) => sendError(res, err)); });
 
 /** One endpoint per named AI operation. */
 app.post('/api/ai/:op', requireUser, (req: AuthedRequest, res, next) => {

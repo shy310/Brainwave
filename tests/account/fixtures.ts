@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { refusals } from '../e2e/fixtures';
 
 interface Saved { tables: Record<string, Record<string, unknown>[]>; writes: { method: string; path: string; body: Record<string, unknown> }[] }
 export interface Student {
@@ -22,6 +23,11 @@ export const cellLecture = {
 export const maya = (id: string) => ({ id, display_name: 'Maya', grade: 'college', locale: 'en', onboarded: true, study_goal: 'exams', tutor_style: 'short answers' });
 
 export const test = base.extend<{ student: Student }>({
+  page: async ({ page }, use) => {
+    const refused = refusals(page);
+    await use(page);
+    expect(refused, 'the content policy (vite.config.ts) refused something the app needs').toEqual([]);
+  },
   student: async ({ request }, use) => {
     const id = crypto.randomUUID();
     const student: Student = {

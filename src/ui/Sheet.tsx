@@ -17,7 +17,9 @@ interface Props {
 /**
  * A sheet: slides up from the bottom on phones (with a grabber), a centred
  * card on bigger screens. Escape, the close button or a tap outside closes it;
- * focus stays inside while it's open and returns to where it was.
+ * focus stays inside while it's open and returns to where it was. If a link in it
+ * opened another page, focus goes to that page's first field (`data-first-field`) instead:
+ * the page asked for it while the sheet was still leaving, when nothing behind it can have it.
  */
 export const Sheet = ({ open, onClose, title, children, footer, className }: Props) => {
   const t = useT();
@@ -28,6 +30,7 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
   isOpen.current = open;
 
   const fling = useRef(0);
+  const openedAt = useRef('');
   // Keep the content on screen while the sheet animates out.
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
@@ -36,12 +39,16 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
     const d = ref.current;
     if (!d) return;
     if (open && d.open) resetAnimations(d); // reopened while leaving
-    if (open && !d.open) { resetAnimations(d); d.showModal?.(); }
+    if (open && !d.open) { resetAnimations(d); openedAt.current = window.location.href; d.showModal?.(); }
     if (!open && d.open) {
       // Leave the way it came in, then close.
       const v = fling.current;
       fling.current = 0;
-      void animateOut(d, isPhone() ? 'sheet' : 'pop', v).then(() => { if (!isOpen.current) { d.close(); resetAnimations(d); setShown(false); } });
+      void animateOut(d, isPhone() ? 'sheet' : 'pop', v).then(() => {
+        if (isOpen.current) return;
+        d.close(); resetAnimations(d); setShown(false);
+        if (window.location.href !== openedAt.current) document.querySelector<HTMLElement>('main [data-first-field]')?.focus();
+      });
     }
   }, [open]);
 

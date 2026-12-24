@@ -17,7 +17,9 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
     await page.getByRole('dialog').getByRole('link', { name: t.shell.findAnything }).click();
     await expect(page.getByRole('heading', { level: 1, name: t.search.title })).toBeVisible();
     await expect(page.getByRole('heading', { name: tf.missed })).toBeVisible();
-    await page.getByRole('searchbox').fill(word);
+    // The sheet is gone and the cursor is in the box: a student just types.
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await page.keyboard.type(word);
     await expect(page.getByRole('link', { name: topic })).toHaveAttribute('href', '/learn/topic/sci-h2-t3');
     expect(await hasHorizontalOverflow(page)).toBe(false);
     await page.getByRole('link', { name: tf.finds[tool][0] }).click();

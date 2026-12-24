@@ -355,7 +355,7 @@ export const he: Dict = {
     soon: (n: string, time: string) => `${n} מתחיל ב-${time}`, on: (n: string) => `${n} מתקיים עכשיו`, record: 'להקליט',
   },
   notify: {
-    studyTitle: 'הגיע הזמן ללמוד', studyBody: 'כמה דקות של חזרה שומרות על הרצף.',
+    studyTitle: 'הגיע הזמן ללמוד', studyBody: 'כמה דקות של חזרה מספיקות.',
     lectureReady: 'ההרצאה מוכנה', notesReady: 'הסיכום מוכן',
     daily: 'תזכורת לימוד יומית', dailyHint: 'תזכורת בשעה הזו בכל יום — באתר היא מדולגת אם כבר למדת היום.',
     turnOn: 'הפעלה', turnOff: 'כיבוי', time: 'שעה', on: (time: string) => `פעילה, כל יום ב-${time}.`,
@@ -366,7 +366,7 @@ export const he: Dict = {
   week: {
     title: 'השבוע שלך', streak: (n: number) => (n === 1 ? 'יום אחד ברצף' : `${n} ימים ברצף`), noStreak: 'מתחילים רצף היום',
     best: (n: number) => `השיא: ${n === 1 ? 'יום אחד' : `${n} ימים`}`,
-    keepGoing: 'לומדים קצת היום כדי לשמור על הרצף.', doneToday: 'למדת היום — כל הכבוד!',
+    keepGoing: 'כמה דקות היום מספיקות.', doneToday: 'למדת היום — כל הכבוד!',
     chart: 'דקות לימוד בכל יום', day: 'יום', minutes: 'דקות', min: (n: number) => `${n} דק׳`,
     totals: { minutes: 'דקות', cards: 'כרטיסיות', quizzes: 'בחנים', lectures: 'הרצאות חדשות' },
     stuck: {

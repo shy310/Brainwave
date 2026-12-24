@@ -359,7 +359,7 @@ export const ar: Dict = {
     soon: (n: string, time: string) => `${n} تبدأ الساعة ${time}`, on: (n: string) => `${n} جارية الآن`, record: 'سجّلها',
   },
   notify: {
-    studyTitle: 'حان وقت الدراسة', studyBody: 'بضع دقائق من المراجعة تحافظ على سلسلتك.',
+    studyTitle: 'حان وقت الدراسة', studyBody: 'تكفيك بضع دقائق من المراجعة.',
     lectureReady: 'محاضرتك جاهزة', notesReady: 'ملخصاتك جاهزة',
     daily: 'تذكير يومي بالدراسة', dailyHint: 'تذكير في هذا الوقت كل يوم، ويُتخطى على الويب إذا كنت قد درست بالفعل.',
     turnOn: 'تفعيل', turnOff: 'إيقاف', time: 'الوقت', on: (time: string) => `مفعّل، كل يوم الساعة ${time}.`,
@@ -370,7 +370,7 @@ export const ar: Dict = {
   week: {
     title: 'أسبوعك', streak: (n: number) => (n === 1 ? 'سلسلة يوم واحد' : n === 2 ? 'سلسلة يومين' : `سلسلة ${n} ${n <= 10 ? 'أيام' : 'يومًا'}`), noStreak: 'ابدأ سلسلة اليوم',
     best: (n: number) => `الأفضل: ${count(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا')}`,
-    keepGoing: 'ادرس قليلًا اليوم لتحافظ على سلسلتك.', doneToday: 'درست اليوم، أحسنت!',
+    keepGoing: 'تكفيك بضع دقائق اليوم.', doneToday: 'درست اليوم، أحسنت!',
     chart: 'دقائق الدراسة كل يوم', day: 'اليوم', minutes: 'الدقائق', min: (n: number) => `${n} د`,
     totals: { minutes: 'دقيقة', cards: 'بطاقة تمت مراجعتها', quizzes: 'اختبار', lectures: 'محاضرة مضافة' },
     stuck: {

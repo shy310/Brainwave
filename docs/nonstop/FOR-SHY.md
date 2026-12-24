@@ -40,11 +40,14 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Database: also run `supabase/migrations/0033_exam_progress.sql`, so the ticks in an exam's plan appear on all of a student's devices. Without it they stay on the device where they were made.
 - Before launch, read the new privacy page (`/privacy`) and let someone who knows the law check it. I described what the code does; I'm not a lawyer, and it doesn't name you or a company. Two things are yours to decide: may children under 13 use it (parents' permission, stricter Google Play rules), and do you want to add terms of use.
 - Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
+- Turn on two-step sign-in for your GitHub, Vercel, Supabase, OpenRouter and Google accounts, if it isn't on yet. The biggest school data theft came through one account without it.
+- In Supabase → Advisors → Security, press "Rerun" and look for red ones. I checked the files, but I can't see the real database.
 - In Google Play, the privacy link is `https://brainwave-kappa-livid.vercel.app/privacy` once this is live.
 
 ## 3. What to try with real AI (I only used fake answers and voices)
 
 - **First: ask the tutor one question, upload one recording, paste one YouTube link and play one voice.** AI requests now go only to services that don't keep students' work. OpenRouter lists such a service for each of our models, but I couldn't try a real call. If something says the AI has a problem, set `OPENROUTER_ZDR=off` in Vercel and tell me.
+- On the test link, look once at everything that comes from outside: sign in (also with Google), a YouTube lecture, a voice, a photo. The browser now refuses everything it doesn't know, and I could only test that with stand-ins. If something stays empty, tell me which page.
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
 - Ask for a geometry video ("why do the angles of a triangle make 180?"). Are there real figures in it, and does what the voice says match them? The app checks the numbers on the drawing, not the spoken words.
 - Ask for a history video with a map ("the Silk Road", "Magellan's journey"). Are the places right, and does the map help?

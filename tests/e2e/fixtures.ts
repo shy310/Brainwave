@@ -7,11 +7,20 @@ import { ru } from '../../src/i18n/ru';
 
 const FINISH = { en: en.onboarding.finish, he: he.onboarding.finish, ar: ar.onboarding.finish, ru: ru.onboarding.finish };
 
+/** Everything the browser refuses because of the content policy, as it happens. */
+export const refusals = (page: Page) => {
+  const found: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && /content security policy/i.test(m.text())) found.push(m.text().slice(0, 400)); });
+  return found;
+};
+
 /** Block third-party requests (fonts) so tests are fast and offline-safe. */
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    const refused = refusals(page);
     await use(page);
+    expect(refused, 'the content policy (vite.config.ts) refused something the app needs').toEqual([]);
   },
 });
 export { expect };

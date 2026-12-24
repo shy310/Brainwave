@@ -16,9 +16,22 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 34 is built. Next: the full test runs for cycles 33 and 34, then cycle 35. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
+Cycle 35 is built. Next: the full test runs for it, then cycle 36. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 35: safety
+- For every student whose lectures, mistakes and calendar are stored here, above all children. Better than a new feature: security comes first, and it was last looked at before half of the app existed.
+- `server/publicFetch.ts`: opens a link for a student only on the open internet. The address is checked by the connection itself, so a name can't change its address in between. Before, `http://[::ffff:127.0.0.1]/` got through. Used by "paste a web page" and by reminders, whose address comes from the student's browser. Reminders now also give up after 10 seconds.
+- "Paste a web page" and the YouTube check count towards the requests a minute (they cost no units).
+- Content policy (`contentPolicy` in `vite.config.ts`, written into the page at build time, so it also holds in the Android app): only our own scripts, no connection to strangers. **A new service (pictures, sound, an API) must be added there, or the browser refuses it.** No `onclick="…"` in `index.html`. zod is told not to write code (`jitless`), or every page would report a refusal.
+- `tests/e2e/fixtures.ts` and `tests/account/fixtures.ts`: every browser test fails if the policy refused something. `tests/e2e/content-policy.spec.ts` puts foreign code on the page and checks that nothing runs and nothing leaves.
+- `src/features/groups/sound.ts`: what classmates share is checked before it's drawn. The database takes any JSON from a member, and one broken item took the page down for the whole group.
+- **A mistake of mine from cycle 33**: after choosing search in the study tools, typing did nothing, because the closing sheet gave the cursor back to its button. Fixed in `src/ui/Sheet.tsx` (`data-first-field`). I had seen the test fail in old Chrome and called it a race in the test; it was a real fault.
+- Reminders and the week card no longer talk about losing the streak.
+- Looked at and found sound: rules on every table, functions that run as the owner, invite and share links, account deletion, demo mode, the secret of the reminder job, AI answers (no links or pictures), `npm audit` (0 in what we ship).
+- Decision: `consume_quota` still lets a request through when the database doesn't answer, so students aren't locked out by a fault.
+- Not tested: the policy on the real Vercel address with real Supabase (sign-in with Google, sound from the server). The preview's own comment toolbar will be refused by it; that's harmless.
 
 ### Cycle 34: old phones, tablets and school laptops
 - For the student whose iPad or Chromebook gets no more updates. Better than a new feature: for them, whole parts of the app didn't open, and the app blamed their file.

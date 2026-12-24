@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/connection';
 import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
+import { soundShare } from './sound';
 import type { Flashcards, Notes } from '@shared/lectures';
 import type { Quiz } from '@shared/learn';
 
@@ -95,7 +96,7 @@ export const groupsRepo = {
     const error = g.error ?? m.error ?? s.error;
     if (error) throw error;
     if (!g.data) return null;
-    return { group: g.data as Group, members: (m.data ?? []) as Member[], shares: (s.data ?? []) as Share[] };
+    return { group: g.data as Group, members: (m.data ?? []) as Member[], shares: ((s.data ?? []) as Share[]).map(soundShare) };
   },
 
   async share(groupId: string, item: NewShare, sharerName: string, userId: string) {

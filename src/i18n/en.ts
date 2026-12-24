@@ -354,7 +354,7 @@ export const en = {
     soon: (n: string, time: string) => `${n} starts at ${time}`, on: (n: string) => `${n} is on now`, record: 'Record it',
   },
   notify: {
-    studyTitle: 'Time to study', studyBody: 'A few minutes of review keeps your streak going.',
+    studyTitle: 'Time to study', studyBody: 'A few minutes of review are enough.',
     lectureReady: 'Your lecture is ready', notesReady: 'Your notes are ready',
     daily: 'Daily study reminder', dailyHint: 'A reminder at this time every day — skipped on the web if you already studied.',
     turnOn: 'Turn on', turnOff: 'Turn off', time: 'Time', on: (time: string) => `On, every day at ${time}.`,
@@ -365,7 +365,7 @@ export const en = {
   week: {
     title: 'Your week', streak: (n: number) => (n === 1 ? '1-day streak' : `${n}-day streak`), noStreak: 'Start a streak today',
     best: (n: number) => `Best: ${n} ${n === 1 ? 'day' : 'days'}`,
-    keepGoing: 'Study a little today to keep your streak going.', doneToday: 'You studied today — nice!',
+    keepGoing: 'A few minutes today are enough.', doneToday: 'You studied today — nice!',
     chart: 'Minutes studied each day', day: 'Day', minutes: 'Minutes', min: (n: number) => `${n} min`,
     totals: { minutes: 'minutes', cards: 'cards reviewed', quizzes: 'quizzes', lectures: 'lectures added' },
     stuck: {

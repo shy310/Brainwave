@@ -1,7 +1,8 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, transformWithEsbuild, type Plugin } from 'vite';
+import { defineConfig, loadEnv, transformWithEsbuild, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -83,7 +84,7 @@ const firstDownload = (): Plugin => ({
       if (!styles.length || !app.test(head) || !head.includes('</noscript>')) throw new Error('index.html looks different than expected.');
       return head
         // The app's code can fail to arrive: then the start screen says so (index.html).
-        .replace(app, (tag) => `<script>${script}</script>\n    ${tag.replace('<script ', '<script onerror="bootFailed()" ')}`)
+        .replace(app, (tag) => `<script>${script}</script>\n    ${tag}`)
         .replace('</noscript>', () => `</noscript>\n    ${styles.join('\n    ')}`);
     },
   },
@@ -128,6 +129,38 @@ const appFiles = (): Plugin => ({
   },
 });
 
+/**
+ * What this page may run and whom it may talk to. AI text and what classmates share are never put on the page as HTML;
+ * should a mistake ever let some through, this is the second wall: code that isn't ours doesn't run, and nothing can be
+ * sent to a stranger, not even inside the address of a picture. It stands in the page itself, so it also holds in the
+ * Android app. A new service (pictures, sound, an API) must be named here, or the browser refuses it.
+ */
+const contentPolicy = (env: Record<string, string>): Plugin => ({
+  name: 'brainwave-content-policy',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      const origins = [env.VITE_SUPABASE_URL, env.VITE_API_URL].filter(Boolean).map((u) => new URL(u).origin);
+      const own = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+      const files = origins.join(' ');
+      const policy = [
+        "default-src 'self'",
+        // blob: is the small sound catcher of the recorder (features/lectures/audio.ts); only our own code can make one.
+        `script-src 'self' blob: ${own.join(' ')}`,
+        "style-src 'self' 'unsafe-inline'",
+        `img-src 'self' data: blob: https://i.ytimg.com ${files}`,
+        `media-src 'self' data: blob: ${files}`,
+        `connect-src 'self' data: blob: ${files} ${origins.map((o) => o.replace(/^http/, 'ws')).join(' ')}`,
+        "font-src 'self' data:", "worker-src 'self' blob:", "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+      ].map((x) => x.trim().replace(/ +/g, ' ')).join('; ');
+      const at = '<meta charset="UTF-8" />';
+      if (!html.includes(at) || own.length < 3) throw new Error('index.html looks different than expected.');
+      return html.replace(at, `${at}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+    },
+  },
+});
+
 /** Heights that follow a phone's moving address bar (dvh) came with Chrome 108. Older ones get the plain height, written before it. */
 const olderHeights = (): Plugin => ({
   name: 'brainwave-older-heights',
@@ -154,8 +187,10 @@ const pdfWorker = (): Plugin => ({
   },
 });
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), pdfWorker(), appFiles()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname, 'VITE_');
+  return {
+  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), contentPolicy(env), pdfWorker(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
@@ -185,4 +220,5 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
   },
+  };
 });

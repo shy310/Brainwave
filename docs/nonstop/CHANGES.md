@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 35: safety
+
+- **Only our own code runs in the app.** The browser now refuses any other script, and refuses to send anything to a stranger's server, even if a mistake somewhere let one in. Before, only the app's care stood in between.
+- **"Paste a web page" can't be used to look inside the server's network.** One trick with an unusual address got through; now the address is checked when the connection is made. The same goes for reminders.
+- **One broken item can't take down a study group.** If a classmate shares something the app can't draw, it's left out and the rest of the page works.
+- **Search is ready to type.** Study tools → "Find a tool, a topic or a lecture" → just type. Before, nothing appeared until you clicked into the box.
+- **Reminders don't press any more.** "A few minutes are enough. Your cards are ready." It used to say that you'd lose your streak.
+
 ## Cycle 34: old phones, tablets and school laptops
 
 - **BrainWave now works on older devices**: iPhone 6s and 7, iPad Air 2, Chromebooks and Windows 7 or 8 computers that get no more updates. Notes, quizzes, video lessons, the maths workspace, PDFs, Word files and photos were broken on some of them.

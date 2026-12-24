@@ -161,7 +161,7 @@ export default function SearchPage() {
       <form onSubmit={ask} role="search" className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input ref={input} type="search" autoFocus aria-label={ts.title} placeholder={ts.placeholder} value={query} dir="auto"
+          <Input ref={input} type="search" autoFocus data-first-field aria-label={ts.title} placeholder={ts.placeholder} value={query} dir="auto"
             onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-11 text-base" />
         </div>
         {!query.trim() && <p className="px-1 text-sm text-muted">{tf.hint}</p>}
