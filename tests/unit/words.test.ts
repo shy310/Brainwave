@@ -22,6 +22,13 @@ describe('reading a pasted list', () => {
     expect(pairs('dog - כלב\ncat\nhouse - בית')).toEqual([['dog', 'כלב'], ['cat', ''], ['house', 'בית']]);
     expect(readList('dog - כלב\ncat\nhouse - בית').spelling).toBe(false);
   });
+  it('two alphabets need nothing in between', () => {
+    expect(pairs('dog כלב\nice cream גלידה\nto run לרוץ, לברוח')).toEqual([['dog', 'כלב'], ['ice cream', 'גלידה'], ['to run', 'לרוץ, לברוח']]);
+    expect(pairs('собака / dog\nдом / house')).toEqual([['собака', 'dog'], ['дом', 'house']]);
+    // Copied from a page of cards: word and meaning on lines of their own.
+    expect(pairs('dog\nכלב\n\nice cream\nגלידה\n')).toEqual([['dog', 'כלב'], ['ice cream', 'גלידה']]);
+    expect(readList('dog\ncat\nbird\nfish').spelling).toBe(true);
+  });
   it('words alone are a spelling list', () => {
     for (const t of ['because\nfriend\nice cream', 'because, friend, ice cream']) expect(readList(t)).toMatchObject({ spelling: true, pairs: [{ word: 'because' }, { word: 'friend' }, { word: 'ice cream' }] });
     expect(readList('שולחן כיסא מחברת עיפרון').pairs).toHaveLength(4);

@@ -27,6 +27,19 @@ const plain = (s: string) => s.replace(/\[sound:[^\]]*\]/g, '').replace(/<br\s*\
 /** The signs that can stand between a word and its meaning, the surest first. */
 const BETWEEN: RegExp[] = [/\t+/, /\s*=\s*/, /\s+[-–—]+\s+|\s*[–—]\s*/, /\s*:\s+|\s+:\s*/, /\s*;\s*/, /\s*\|\s*/, /[-–—]\s+|\s+[-–—]/, /\s*[:,،]\s*/];
 
+/** "dog כלב", "собака / dog": two alphabets and nothing else in between. */
+const twoScripts = (line: string): [string, string] | null => {
+  const words = line.trim().split(/\s+(?:\/\s+)?/), kinds = words.map((w) => (/\p{L}/u.test(w) ? scriptOf(w) : ''));
+  const first = kinds.find(Boolean), at = kinds.findIndex((k) => k && k !== first);
+  return at > 0 && kinds.slice(at).every((k) => k !== first) ? [words.slice(0, at).join(' '), words.slice(at).join(' ')] : null;
+};
+/** Copied from a page of cards: a word, its meaning on the next line, the next word… */
+const inTurns = (lines: string[]) => {
+  if (lines.length < 4 || lines.length % 2) return false;
+  const kinds = lines.map(scriptOf);
+  return kinds.every((k, i) => k === kinds[i % 2]) && kinds[0] !== kinds[1];
+};
+
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n).trimEnd() : s);
 
 /** What a pasted text holds: words with meanings, or only words (a spelling list). Nothing is dropped silently: a line without a meaning stays, with an empty one. */
@@ -49,6 +62,10 @@ export const readList = (text: string): { pairs: Pair[]; spelling: boolean; tooM
       // Anki files can have more columns (tags): only the first two are the card.
       return at ? { word: plain(s.slice(0, at.index)), meaning: plain(s.slice(at.index + at[0].length).split('\t')[0]) } : { word: plain(s), meaning: '' };
     });
+  } else if (most(lines.filter(twoScripts).length)) {
+    raw = lines.map((l) => { const two = twoScripts(l); return two ? { word: plain(two[0]), meaning: plain(two[1]) } : { word: plain(l), meaning: '' }; });
+  } else if (inTurns(lines)) {
+    raw = lines.flatMap((l, i) => (i % 2 ? [] : [{ word: plain(l), meaning: plain(lines[i + 1]) }]));
   } else {
     const one = lines.length === 1 ? lines[0].split(/[,;،]/) : lines;
     raw = (one.length === 1 && one[0].trim().split(/\s+/).length >= 4 ? one[0].trim().split(/\s+/) : one).map((w) => ({ word: plain(w), meaning: '' }));
