@@ -18,9 +18,19 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 61 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 62 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 62: where a number lives
+
+- For the student in grade 3 to 8 who thinks 1/8 is more than 1/4 "because 8 is more". The app had nothing about the size of a number between two others, though the curriculum has four topics about it.
+- `shared/line.ts` keeps every number as a fraction; the right place, the parts to draw, the other names and the likely mistake are worked out from it. `LinePage.tsx`, `lineTexts.ts`, tests `line.test.ts` and `line.spec.ts`.
+- Decision: near enough is 4.5% of the line, because a finger on a small phone isn't a ruler. "Close" also counts as fine and doesn't come back.
+- Decision: a mistake is only named when the place fits it (1/2 at the middle of a line to 2, a missing minus, ten times too much). Otherwise the game only says "more" or "less".
+- Decision: Russian numbers have a decimal comma.
+- Full browser run on cycle 60: accounts 49 passed; demo 1,167 passed, 9 skipped, none failed.
+- Players: play sign, seek bar and arrow keys run to the right in every language. Buttons with the words "back" and "next" still follow the reading direction.
 
 ### Cycle 61: when the AI has a bad moment
 

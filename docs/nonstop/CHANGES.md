@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 62: where a number lives
+
+- **A new game, "On the line"**: put fractions, decimals, percentages and negative numbers where they belong. For about grade 3 to 8. Games → On the line, or `/play/line`. The answer shows the way there in hops, says what most likely went wrong, and shows other names for the same place (3/4 = 0.75 = 75%). A number that was far off comes once more at the end.
+- **Players run to the right in Hebrew and Arabic too.** "Play" used to point left and time ran left, unlike YouTube and Spotify.
+- **The names in the phone's tab bar stay readable.** In Hebrew and Arabic the white name of the open tab ran past its blue circle.
+
 ## Cycle 61: when the AI has a bad moment
 
 - **Long YouTube lectures are read to the end.** The app stopped the AI after about 45 minutes of talk (less in Hebrew, Arabic and Russian), and saved half a lecture without a word. Now it goes on in parts. If the rest can't be read, the text says where it stops.

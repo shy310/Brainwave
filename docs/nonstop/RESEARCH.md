@@ -752,3 +752,16 @@ Six searches, read as results and documentation excerpts.
 - **Vercel** ends a function at its limit, and only tells it that the visitor left if [cancellation is switched on](https://vercel.com/docs/functions/functions-api-reference).
 - **Students complain about exactly this**: notes that cover only half of an upload, long videos that don't load, errors on every try ([reviews of StudyFetch](https://uk.trustpilot.com/review/studyfetch.com)). → The long YouTube lecture came first.
 - **Waiting**: a longer wait can even seem thoughtful, but people [ask less afterwards](https://arxiv.org/pdf/2611.33050), and a [countdown of the time left frustrates](https://arxiv.org/pdf/2610.23336). → Text as it comes, no countdown.
+
+## Cycle 62: fractions, and players in right-to-left languages
+
+Nine searches, read as results and excerpts.
+
+- **A quarter of an hour helps.** Children in grade 4 and 5 heard briefly how to cut the line into parts and then [placed fractions in a game with feedback](https://pmc.ncbi.nlm.nih.gov/articles/PMC5074569); their estimates and comparisons improved. → The answer shows the cuts and counts them in hops.
+- **It isn't magic.** Another study found [no gain from number line training](https://sites.temple.edu/cognitionlearning/files/2021/08/Tian-et-al-2021.pdf) on estimates, and a [game without explanations](https://www.uni-trier.de/fileadmin/fb1/prof/PSY/PAE/Team/Schneider/NuraydinEtAl2022_FractionGame.pdf) helped placing but not calculating. → We promise nothing, and link to the maths workspace for calculating.
+- **Typical mistakes**: [taking the whole line for 1, and counting marks instead of distances](https://crdg.hawaii.edu/developing-teacher-expertise-mathematics/modules/facilitator-resources/facilitator-fractions-resources/Session4/resources/s04_p6_mathnotes_numberline-student-thinking.pdf); [whole-number logic, in most errors of struggling fourth graders](https://files.eric.ed.gov/fulltext/EJ1139514.pdf). → Named when the place fits.
+- **Decimals**: about [40% of Australian fifth graders think longer is larger](https://extranet.education.unimelb.edu.au/SME/TNMY/Decimals/Decimals/tests/incidenc.htm). → 0.35 and 0.4, 0.08 and 0.8 are in the sets.
+- **The US guide for teachers** asks for [number lines as the main picture](https://ies.ed.gov/ncee/wwc/PracticeGuide/15) for fractions, decimals and percentages together. → One line, "the same place".
+- **Reviewers of Slice Fractions** like that [help comes when a child is stuck](https://www.commonsensemedia.org/app-reviews/slice-fractions), and miss it [where it doesn't](https://www.techlearning.com/resources/adorable-woolly-mammoth-stars-in-math-app). → "Show the parts" is there from the start.
+- **How hard?** [Battleship Numberline](https://www.stat.cmu.edu/~brian/463-663/project-part-one/Optimizing%20Challenge.pdf) tested that with tens of thousands of players; I couldn't read the result. → Easy ones first.
+- **Players in Hebrew and Arabic**: advice differs, but [Wikimedia](https://phabricator.wikimedia.org/T44471), [VLC](https://code.videolan.org/videolan/vlc-ios/-/merge_requests/580) and [Moodle](https://tracker-old.moodle.org/browse/MDL-61020) keep the controls or the bar running to the right.

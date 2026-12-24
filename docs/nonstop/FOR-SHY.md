@@ -11,6 +11,7 @@ None of these needs AI or credits.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
 - **It fits a first-grader now.** Settings → grade 1, then look at Home and play "Make ten".
+- **"On the line"**, a new game about fractions, decimals and negative numbers: Games → On the line.
 - **"Where is the Moon?"**, a new game: Games → Where is the Moon?
 - **"Name the part"**, a new game: cell, flower, heart, eye. Games → Name the part.
 - **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
@@ -19,7 +20,7 @@ None of these needs AI or credits.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
 - **Wave reads quiz questions aloud**, by itself up to grade 2.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
-- **Eleven new games.** Games → try "Which came first?", "Light it up" and "Push and pull".
+- **Twelve new games.** Games → try "Which came first?", "Light it up" and "Push and pull".
 - **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.
 - **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists".
 - **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.

@@ -272,6 +272,7 @@ export const en = {
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
     ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add. It can be read aloud.' },
     moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
+    line: { name: 'On the line', body: 'Put fractions, decimals and negative numbers where they belong.' },
     luck: { name: 'Pure luck?', body: 'Guess which number wins the race, or try to fake a coin.' },
     parts: { name: 'Name the part', body: 'A cell, a heart, an eye: what is what?' },
     push: { name: 'Push and pull', body: 'See the forces, and say what happens next.' },
