@@ -27,9 +27,9 @@ const consumeTts = async (userId: string, chars: number): Promise<boolean> => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ p_user: userId, p_chars: chars, p_daily_chars: env.ttsDailyChars }),
-  }).catch(() => null);
-  if (!res?.ok) return true; // fail open (e.g. migration 0005 not run yet)
-  return (await res.json()) === true;
+    signal: AbortSignal.timeout(6_000),
+  }).then((r) => (r.ok ? r.json() : true)).catch(() => true); // fail open (e.g. migration 0005 not run yet)
+  return res === true;
 };
 
 /** The OpenRouter voice for one of our voice slots: the first or second voice of its language. */
@@ -44,6 +44,9 @@ const fail = (res: Response, upstreamStatus: number) => {
   return res.status(status).json({ error: 'The voice service had a problem.', code: upstreamStatus });
 };
 
+/** One sentence takes a second or two. After this the player goes on with the device's own voice. */
+const VOICE_WAIT = 20_000;
+
 const azureSpeech = (text: string, voice: CloudVoice, tone: Tone) =>
   fetch(`https://${env.azureSpeechRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
@@ -54,6 +57,7 @@ const azureSpeech = (text: string, voice: CloudVoice, tone: Tone) =>
       'User-Agent': 'BrainWave',
     },
     body: ssml(text, voice, tone),
+    signal: AbortSignal.timeout(VOICE_WAIT),
   });
 
 /** OpenRouter's OpenAI-compatible speech endpoint; it answers with the MP3 bytes. */
@@ -66,6 +70,7 @@ const openRouterSpeech = (text: string, voice: CloudVoice, tone: Tone) =>
       'X-Title': 'BrainWave',
     },
     body: JSON.stringify({ model: env.ttsModel, input: env.ttsTones ? directed(text, tone, env.ttsModel) : text, voice: openRouterVoice(voice), response_format: 'mp3', ...(env.privateAi ? { provider: { zdr: true } } : {}) }),
+    signal: AbortSignal.timeout(VOICE_WAIT),
   });
 
 /** POST /api/tts — turn one sentence or line into MP3 with a natural voice. */

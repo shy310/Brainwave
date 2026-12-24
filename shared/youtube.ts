@@ -23,6 +23,8 @@ export const YoutubeTranscriptInputSchema = z.object({
   videoId: z.string().regex(/^[\w-]{11}$/),
   /** The language spoken, if the student chose one ('auto' lets the AI tell). */
   language: z.enum(['auto', 'en', 'he', 'ar', 'ru']).default('auto'),
+  /** Go on from here, in seconds: a long video is read in parts. */
+  from: z.number().min(0).max(86_400).optional(),
 });
 
 export const YoutubeTranscriptSchema = z.object({
@@ -83,4 +85,42 @@ export const tidyTranscript = (out: z.infer<typeof YoutubeTranscriptSchema>): Yo
 };
 
 /** What the server sends back: paragraphs with start times in seconds. */
-export interface YoutubeTranscript { speech: boolean; segments: { start: number; text: string }[] }
+export interface YoutubeTranscript {
+  speech: boolean;
+  segments: { start: number; text: string }[];
+  /** The AI ran out of room. The last paragraph may stop in the middle of a sentence, so go on from its start. */
+  next?: number;
+}
+
+/** What one reading of a video gave, from `from` on. `cut`: its end is missing. */
+export const partOf = (t: YoutubeTranscript, from: number, cut: boolean): YoutubeTranscript => {
+  let segments = t.segments;
+  // Some models count from where they began, not from the start of the video.
+  if (from && segments.length && segments.at(-1)!.start < from) segments = segments.map((s) => ({ ...s, start: s.start + from }));
+  segments = segments.filter((s) => s.start >= from - 1);
+  const last = segments.at(-1);
+  return { speech: t.speech, segments, ...(cut && last ? { next: last.start } : {}) };
+};
+
+const MAX_PARTS = 6;
+
+/** Read a whole video, part after part. `stopsAt`: where it had to stop, when that isn't the end. */
+export const readWhole = async (read: (from?: number) => Promise<YoutubeTranscript>): Promise<YoutubeTranscript & { stopsAt?: number }> => {
+  let segments: YoutubeTranscript['segments'] = [], from: number | undefined;
+  for (let part = 0; part < MAX_PARTS; part++) {
+    let out: YoutubeTranscript;
+    // What is already there is worth more than an error about the rest.
+    try { out = await read(from); } catch (err) { if (part === 0) throw err; return { speech: true, segments, stopsAt: from }; }
+    if (out.segments.length) segments = [...segments.filter((s) => s.start < (from ?? 0)), ...out.segments];
+    if (out.next === undefined) return { speech: segments.length > 0 && (out.speech || part > 0), segments };
+    if (part > 0 && out.next <= from!) break;
+    from = out.next;
+  }
+  return { speech: true, segments, stopsAt: from };
+};
+
+/** 3725 → "1:02:05" */
+export const videoClock = (seconds: number) => {
+  const s = Math.floor(seconds), two = (n: number) => String(n).padStart(2, '0');
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+};

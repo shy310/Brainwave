@@ -67,7 +67,8 @@ export const tutorOp = defineOp({
   name: 'tutor',
   input: TutorInputSchema,
   cost: 1,
-  maxTokens: 2500,
+  // Room, not a wish: replies are short. The model's own thinking counts too, and Hebrew, Arabic and Russian take more.
+  maxTokens: 5000,
   temperature: 0.6,
   stream: true,
   build: (input, ctx) => {

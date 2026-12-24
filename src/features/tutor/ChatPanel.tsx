@@ -6,7 +6,7 @@ import { useTabBarHidden } from '@/app/chrome';
 import { useFollow } from './useFollow';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { weakTopics } from '@/features/learn/progress';
-import { streamAi } from '@/lib/api';
+import { ApiError, CUT, streamAi } from '@/lib/api';
 import { likesInput } from '@/features/media/likes';
 import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
@@ -135,6 +135,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
   useEffect(() => {
     const last = messages[messages.length - 1];
     if (last?.role === 'user' && !last.file) setFailed({ content: last.content, file: null, before: messages.slice(0, -1) });
+    // So can one whose answer broke off: after a refresh it must not look complete.
+    const asked = messages[messages.length - 2];
+    if (last?.broken && asked?.role === 'user' && !asked.file) { setError(t.errors.cut); setFailed({ content: asked.content, file: null, before: messages.slice(0, -2) }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a chat is opened
   }, []);
 
@@ -147,7 +150,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
     const before = shown.current;
     shown.current = messages.length;
     if (messages.length) follow(before === 0 && !streaming ? 'jump' : messages.length > before ? 'start' : 'keep');
-  }, [messages, streaming, follow]);
+  }, [messages, streaming, follow, error, failed]);
 
   const send = async (text: string, file = attachment, before = messages) => {
     const content = text.trim();
@@ -184,7 +187,12 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
     } catch (err) {
       const msg = toMessage(err);
       if (msg) { setError(msg); setFailed({ content: text, file, before }); }
-      setMessages((m) => (m[m.length - 1]?.role === 'assistant' && !m[m.length - 1].content ? m.slice(0, -1) : m));
+      const broken = err instanceof ApiError && err.message === CUT;
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role !== 'assistant') return m;
+        return !last.content ? m.slice(0, -1) : broken ? [...m.slice(0, -1), { ...last, broken }] : m;
+      });
     } finally {
       setStreaming(false);
     }
@@ -259,7 +267,6 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
           ))}
         </div>
       )}
-      <div ref={bottom} className="-mt-4" />
       </div>
 
       {(error || failed) && (
@@ -270,6 +277,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
           </span>
         </Alert>
       )}
+      <div ref={bottom} className="-mt-4" />
 
       {/* "static", not "relative": `bottom` would push a relative box up, over what stands above it. */}
       <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-linear-to-t from-bg from-70% to-transparent px-2 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'

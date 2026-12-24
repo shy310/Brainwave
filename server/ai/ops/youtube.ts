@@ -2,7 +2,7 @@ import { defineOp } from '../ops.js';
 import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
-import { YoutubeTranscriptInputSchema, YoutubeTranscriptSchema, tidyTranscript, youtubeUrl } from '../../../shared/youtube.js';
+import { YoutubeTranscriptInputSchema, YoutubeTranscriptSchema, partOf, tidyTranscript, videoClock, youtubeUrl } from '../../../shared/youtube.js';
 
 /**
  * A lecture from a YouTube video: the model (Gemini) watches the public video
@@ -13,9 +13,11 @@ export const youtubeTranscriptOp = defineOp({
   input: YoutubeTranscriptInputSchema,
   output: YoutubeTranscriptSchema,
   cost: 6,
-  maxTokens: 16000,
+  // About 90 minutes of English; other alphabets take more. What doesn't fit is asked for from there (`next`).
+  maxTokens: 32_000,
+  parts: true,
   temperature: 0.1,
-  build: ({ videoId, language }, ctx) => [
+  build: ({ videoId, language, from }, ctx) => [
     {
       role: 'system',
       content: `You transcribe lecture videos for students.
@@ -34,14 +36,14 @@ Write what is SAID in the video, in the language it is spoken${language !== 'aut
     {
       role: 'user',
       content: [
-        { type: 'text', text: 'Transcribe this video.' },
+        { type: 'text', text: from ? `Transcribe this video from ${videoClock(from)} (${Math.floor(from)} seconds) to its end. Skip everything before that; it is already written down. Times still count from the start of the video.` : 'Transcribe this video.' },
         { type: 'video_url', video_url: { url: youtubeUrl(videoId) } },
       ],
     },
   ],
-  post: (out) => {
+  post: (out, { from = 0 }, cut) => {
     const clean = tidyTranscript(out);
-    if (out.speech && !clean.segments.length) throw new AiError('Could not read this video. Please try again.', 502);
-    return { ...clean, length: out.length };
+    if (!from && out.speech && !clean.segments.length) throw new AiError('Could not read this video. Please try again.', 502);
+    return { ...partOf(clean, from, cut), length: out.length };
   },
 });

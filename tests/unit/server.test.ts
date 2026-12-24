@@ -16,6 +16,8 @@ process.env.OPENROUTER_API_KEY = 'sk-test';
 let server: Server;
 let base = '';
 let serverEnv: Record<string, unknown>;
+/** Taken here: a later test loads the modules anew, and the running server keeps these. */
+let patience: typeof import('../../server/ai/openrouter').patience;
 let reportHandler: typeof import('../../server/report').reportHandler;
 const realFetch = globalThis.fetch;
 
@@ -23,6 +25,7 @@ beforeAll(async () => {
   const { app } = await import('../../server/app');
   serverEnv = (await import('../../server/env')).env as unknown as Record<string, unknown>;
   ({ reportHandler } = await import('../../server/report'));
+  ({ patience } = await import('../../server/ai/openrouter'));
   const { defineOp } = await import('../../server/ai/ops');
   defineOp({
     name: 'testEcho',
@@ -831,5 +834,138 @@ describe('reports about AI answers', () => {
     for (let i = 0; i < 25; i++) codes.push((await post('/api/report', good)).status);
     log.mockRestore();
     expect(codes.at(-1)).toBe(429);
+  });
+});
+
+describe('when the AI has a bad moment', () => {
+  type Answer = (signal: AbortSignal) => Response | Promise<Response>;
+  const enc = new TextEncoder();
+  const event = (x: unknown) => `data: ${JSON.stringify(x)}\n\n`;
+  const say = (content: string, finish_reason: string | null = null) => event({ choices: [{ delta: { content }, finish_reason }] });
+  /** A streamed answer in pieces; `hang` leaves it open, `drop` breaks the connection. */
+  const stream = (pieces: string[], end: 'close' | 'hang' | 'drop' = 'close', onCancel?: () => void): Answer => (signal) => new Response(new ReadableStream({
+    start: (c) => { for (const p of pieces) c.enqueue(enc.encode(p)); if (end === 'close') c.close(); if (end === 'drop') setTimeout(() => c.error(new TypeError('terminated')), 20);
+      // A real answer breaks when its request is ended.
+      if (end === 'hang') signal.addEventListener('abort', () => { onCancel?.(); c.error(new DOMException('aborted', 'AbortError')); }); },
+  }));
+  const whole = (content: string, finish_reason = 'stop'): Answer => () => Response.json({ choices: [{ message: { content }, finish_reason }] });
+  let asked: { model: string; max_tokens: number }[] = [];
+  const answers = (...list: Answer[]) => {
+    asked = [];
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url).startsWith(base)) return realFetch(url, init);
+      asked.push(JSON.parse(String(init!.body)) as typeof asked[number]);
+      const next = list.shift();
+      if (!next) throw new Error('one call too many');
+      const hung = new Promise<never>((_, no) => init!.signal!.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))));
+      return Promise.race([next(init!.signal!), hung]);
+    }) as typeof fetch;
+  };
+  const tutor = () => post('/api/ai/tutor', { grade: '9', locale: 'en', input: { mode: 'explain', messages: [{ role: 'user', content: 'Why?' }] } });
+  const echo = () => post('/api/ai/testEcho', { input: { word: 'hi' } });
+  const MAIN = 'google/gemini-3.8-flash', OTHER = 'openai/gpt-4o-mini';
+  let saved: typeof patience;
+  beforeAll(() => { saved = { ...patience }; Object.assign(patience, { pause: 5, first: 150, words: 150, between: 150, whole: 300 }); });
+  afterAll(() => { Object.assign(patience, saved); });
+
+  it('streams an answer and says when it is done', async () => {
+    answers(stream([': OPENROUTER PROCESSING\n\n', say('Be'), say('cause.'), say('', 'stop'), 'data: [DONE]\n\n']));
+    const res = await tutor();
+    expect(res.headers.get('content-type')).toContain('text/event-stream');
+    expect(await res.text()).toBe('data: {"text":"Be"}\n\ndata: {"text":"cause."}\n\ndata: [DONE]\n\n');
+  });
+
+  it('goes to the next model as long as the student has seen nothing', async () => {
+    // An error inside a "200 OK", then a lost connection: the third one answers.
+    answers(stream([event({ error: { code: 502, message: 'Provider disconnected' }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] })]),
+      () => { throw new TypeError('fetch failed'); }, stream([say('Because.', 'stop')]));
+    expect(await (await tutor()).text()).toBe('data: {"text":"Because."}\n\ndata: [DONE]\n\n');
+    expect(asked.map((x) => x.model)).toEqual([MAIN, MAIN, OTHER]);
+  });
+
+  it('a model that hangs is given up, and not asked again', async () => {
+    answers(() => new Promise<Response>(() => {}), stream([say('Because.', 'stop')]));
+    expect(await (await tutor()).text()).toContain('[DONE]');
+    expect(asked.map((x) => x.model)).toEqual([MAIN, OTHER]);
+  });
+
+  it.each([
+    ['an error in the middle', stream([say('First'), event({ error: { code: 502, message: 'gone' } })])],
+    ['a lost connection', stream([say('First')], 'drop')],
+    ['a connection that just closes', stream([say('First')])],
+    ['silence', stream([say('First')], 'hang')],
+    ['no room left', stream([say('First'), say('', 'length')])],
+  ])('half an answer never looks like a whole one: %s', async (_, answer) => {
+    answers(answer);
+    const res = await tutor();
+    expect(await res.text()).toBe('data: {"text":"First"}\n\ndata: {"error":"cut"}\n\n');
+    expect(asked).toHaveLength(1);
+  });
+
+  it('nothing at all is an ordinary error, not an empty answer', async () => {
+    answers(stream([say('', 'stop')]), stream([]), stream([]));
+    const res = await tutor();
+    expect(res.status).toBe(502);
+    expect((await res.json() as { error: string }).error).toContain('try again');
+  });
+
+  it('stops the AI when the student stops', async () => {
+    let stopped = false;
+    const ctl = new AbortController();
+    answers(stream([say('First')], 'hang', () => { stopped = true; }));
+    const res = await realFetch(`${base}/api/ai/tutor`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { mode: 'explain', messages: [{ role: 'user', content: 'Why?' }] } }) });
+    await res.body!.getReader().read();
+    expect(stopped).toBe(false);
+    ctl.abort();
+    await vi.waitFor(() => expect(stopped).toBe(true), { timeout: 100, interval: 5 });
+  });
+
+  it('a whole answer: errors inside a 200, hangs and lost connections go to the next model', async () => {
+    for (const bad of [() => Response.json({ error: { code: 503, message: 'no provider' } }), whole('{"echo":"ha', 'error'), () => { throw new TypeError('fetch failed'); }] as Answer[]) {
+      answers(bad, bad, whole('{"echo":"hi"}'));
+      expect(await (await echo()).json()).toEqual({ data: { echo: 'hi' } });
+      expect(asked.map((x) => x.model)).toEqual([MAIN, MAIN, OTHER]);
+    }
+    answers(() => new Promise<Response>(() => {}), whole('{"echo":"hi"}'));
+    expect((await echo()).status).toBe(200);
+  });
+
+  it('an answer without its end is asked for again, with twice the room', async () => {
+    answers(whole('{"echo":"the first half', 'length'), whole('{"echo":"the first half and the second"}'));
+    expect(await (await echo()).json()).toEqual({ data: { echo: 'the first half and the second' } });
+    expect(asked.map((x) => x.max_tokens)).toEqual([50, 100]);
+    // Still too long: what there is, rather than nothing.
+    answers(whole('{"echo":"one"', 'length'), whole('{"echo":"one two"', 'length'));
+    expect(await (await echo()).json()).toEqual({ data: { echo: 'one two' } });
+    answers(whole('{"echo":"one"', 'length'), whole('not json'));
+    expect(await (await echo()).json()).toEqual({ data: { echo: 'one' } });
+  });
+
+  it('a long video says where to go on, and the next part begins there', async () => {
+    const watch = (from?: number) => post('/api/ai/youtubeTranscript', { input: { videoId: 'WUvTyaaNkzM', ...(from && { from }) } });
+    answers(whole('{"speech":true,"length":4000,"segments":[{"start":0,"text":"One."},{"start":65,"text":"Two."},{"start":1290,"text":"Three and"', 'length'));
+    const { data } = await (await watch()).json() as { data: { next?: number; segments: { start: number }[] } };
+    expect(data.next).toBe(1290);
+    answers(whole('{"speech":true,"length":4000,"segments":[{"start":1200,"text":"Before."},{"start":1290,"text":"Three and four."},{"start":3970,"text":"Bye."}]}'));
+    const second = await (await watch(1290)).json() as { data: { next?: number; segments: { start: number }[] } };
+    expect(second.data.segments.map((x) => x.start)).toEqual([1290, 3970]);
+    expect(second.data.next).toBeUndefined();
+  });
+
+  it('a database that can\'t be reached doesn\'t keep anybody waiting', async () => {
+    const { consumeQuota } = await import('../../server/usage');
+    const before = { ...serverEnv };
+    Object.assign(serverEnv, { supabaseUrl: 'https://down.test', supabaseServiceKey: 'service' });
+    globalThis.fetch = (() => Promise.reject(new TypeError('fetch failed'))) as typeof fetch;
+    try { expect(await consumeQuota('a', 'tutor', 1)).toBe(true); } finally { Object.assign(serverEnv, before); }
+  });
+
+  it('a broken or huge request gets an answer the app can read', async () => {
+    const send = (body: string) => realFetch(`${base}/api/ai/testEcho`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const broken = await send('{"input":');
+    expect([broken.status, await broken.json()]).toEqual([400, { error: 'Invalid request.' }]);
+    const huge = await send(JSON.stringify({ input: { word: 'x'.repeat(5_000_000) } }));
+    expect([huge.status, await huge.json()]).toEqual([413, { error: 'That is too big to send.' }]);
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp, Sparkles } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { streamAi } from '@/lib/api';
+import { ApiError, CUT, streamAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -28,11 +28,14 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
   const [streaming, setStreaming] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
+  /** The last answer broke off: it stays, with a way to get all of it. */
+  const [broken, setBroken] = useState(false);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
   const ask = async (history: ChatTurn[]) => {
     setError('');
+    setBroken(false);
     setTurns([...history, { role: 'assistant', content: '' }]);
     setStreaming(true);
     const ctrl = new AbortController();
@@ -45,6 +48,7 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
       }), ctrl.signal);
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
+      if (err instanceof ApiError && err.message === CUT) { setBroken(true); return; }
       setTurns(history.length ? history.slice(0, -1) : []); // let them try again
       if (history.length) setDraft(history[history.length - 1].content);
     } finally { setStreaming(false); }
@@ -83,7 +87,14 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
           <p key={i} className="text-sm text-muted"><Shimmer text={tw.thinking} /></p>
         ))}
       </div>
-      {error && <Alert tone="error">{error}</Alert>}
+      {error && (
+        <Alert tone="error">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="min-w-0 flex-[1_1_12rem]">{error}</span>
+            {broken && <Button size="sm" variant="secondary" onClick={() => void ask(turns.slice(0, -1))}>{t.common.tryAgain}</Button>}
+          </span>
+        </Alert>
+      )}
       {!streaming && asked < MAX_FOLLOW_UPS && (
         <form onSubmit={followUp} className="flex gap-2">
           <Input aria-label={tw.followUp} placeholder={tw.followUp} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} dir="auto" className="h-10" />

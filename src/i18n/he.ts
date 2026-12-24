@@ -573,7 +573,7 @@ export const he: Dict = {
     status: { transcribing: 'מתמללים…', ready: 'מוכן', error: 'בעיה' },
     modes: { audio: 'אודיו', youtube: 'YouTube', document: 'מסמך' },
     orUpload: 'או להעלות הקלטה',
-    yt: {
+    yt: { stops: (clock: string) => `[הטקסט נגמר כאן, ב‑\u2066${clock}\u2069. הסרטון ממשיך אחרי זה.]`,
       label: 'קישור ל־YouTube', placeholder: 'https://youtube.com/watch?v=…', hint: 'מדביקים קישור להרצאה או לשיעור ב־YouTube. נכתוב את מה שנאמר ונהפוך את זה לסיכום.',
       bad: 'זה לא נראה כמו קישור ל־YouTube.', finding: 'מחפשים את הסרטון…', unavailable: 'הסרטון הזה פרטי או לא זמין.', by: (channel: string) => `מאת ${channel}`,
       go: 'ליצור את ההרצאה', reading: 'צופים בסרטון… זה יכול לקחת דקה או שתיים. אפשר לצאת — זה ממשיך בצד.', noSpeech: 'נראה שאף אחד לא מדבר בסרטון הזה.',
@@ -891,6 +891,7 @@ export const he: Dict = {
     updated: 'BrainWave עודכן הרגע.', updatedHint: 'טוענים מחדש כדי לקבל את הגרסה החדשה.', notFound: 'לא מצאנו את הדף הזה.', home: 'לדף הבית', 
     boundary: 'משהו השתבש בדף הזה.', reload: 'טעינה מחדש',
     ai: 'ה-AI לא הצליח לענות כרגע. נסו שוב.',
+    cut: 'התשובה נקטעה לפני הסוף. נסו שוב כדי לקבל את כולה.',
     rateLimit: 'הגעתם למגבלת ה-AI היומית, או שאתם מהירים מדי. נסו שוב בעוד דקה.',
     unavailable: 'ה-AI עוד לא מוגדר בשרת הזה.',
     credits: 'נגמר הקרדיט בחשבון ה-AI. עדכנו את מנהל האתר.',

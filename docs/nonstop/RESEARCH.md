@@ -740,3 +740,15 @@ Two searches, read as results and abstracts. More about the seasons is in cycle 
 - **A fact that doesn't fit opens the door.** Lessons with [January and July distances](https://www.bu.edu/gk12/jason/whatcausestheseasonslesson.html), and a [Google Earth study](https://educ.jmu.edu/~whitmesj/GEODE/RFTS/RFTS_Published.pdf), start with something the usual answer can't explain. → "Closest to the Sun, in January", then a guess before the explanation.
 - **Teachers who know the usual wrong answer teach better** ([NPR on a Harvard study](https://www.npr.org/sections/ed/2016/04/16/473273571/why-teachers-need-to-know-the-wrong-answers)). → Every wrong option has its own reply.
 - **One sentence isn't enough**: the lean, the angle of the light and the length of the day are three ideas ([Cornell's teacher pages](https://nsdl.library.cornell.edu/websites/wiki/index.php/MiddleSchoolPortal/The_Reasons_for_the_Seasons.html)). → Three scenes, one for each.
+
+## Cycle 61: what goes wrong between a student and an AI
+
+Six searches, read as results and documentation excerpts.
+
+- **"200 OK" doesn't mean it worked.** OpenRouter sends the status before it knows how an answer ends, so an error can come [in the body](https://openrouter.ai/docs/api/reference/errors-and-debugging) or [in the middle of a stream](https://openrouter.ai/docs/api/reference/streaming). → Both are checked now.
+- **Hidden thinking uses the same room.** An answer can come back empty with `finish_reason: "length"` because the thinking used everything up ([same page](https://openrouter.ai/docs/api/reference/errors-and-debugging)). → Asked again with twice the room; more room for the tutor.
+- **Empty answers cost nothing** ([OpenRouter](https://openrouter.ai/docs/guides/features/zero-completion-insurance)). → Trying another model after one is cheap.
+- **Express 4 doesn't catch errors in async code**; the request can hang ([Express](https://expressjs.com/en/guide/error-handling/)). → Found one such place, the daily limit check.
+- **Vercel** ends a function at its limit, and only tells it that the visitor left if [cancellation is switched on](https://vercel.com/docs/functions/functions-api-reference).
+- **Students complain about exactly this**: notes that cover only half of an upload, long videos that don't load, errors on every try ([reviews of StudyFetch](https://uk.trustpilot.com/review/studyfetch.com)). → The long YouTube lecture came first.
+- **Waiting**: a longer wait can even seem thoughtful, but people [ask less afterwards](https://arxiv.org/pdf/2611.33050), and a [countdown of the time left frustrates](https://arxiv.org/pdf/2610.23336). → Text as it comes, no countdown.

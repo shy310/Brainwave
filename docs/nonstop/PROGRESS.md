@@ -18,9 +18,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 60 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 61 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 61: when the AI has a bad moment
+
+- For the student whose two-hour lecture ended after 45 minutes without anybody saying so. Better than a new feature, because lost learning material comes first.
+- `server/ai/openrouter.ts`: `complete` and `streamText` go through `withModels` (main model, once more, then the backup). An error inside a "200 OK", a lost connection and a hang now count as failures. The waiting times are in `patience`.
+- `finish_reason: "length"` is no longer ignored: `runStructured` asks once more with twice the room; an operation with `parts: true` hands over what there is. Most room is now 32,000 tokens (16,000 for the text backup, which can't do more).
+- YouTube: `next` says where to go on, `readWhole` in `shared/youtube.ts` fetches the rest (at most 6 parts, each counted as one reading: 6 units).
+- `src/lib/api.ts`: an answer without the server's "done" is an error (`CUT`).
+- A request that takes 285 seconds is ended by us, with a message and the unit given back. Vercel would cut it off at 300 without either.
+- The daily limit check used to fail when the database couldn't be reached at all: nobody caught that error. Now the student gets through, as was always meant.
+- Too big or broken requests get an answer the app can read. A natural voice that hangs is given up after 20 seconds.
+- Not tested: a real long video, and whether real answers report `length` the way OpenRouter's pages say. On Vercel, "Stop" may need `supportsCancellation` in `vercel.json` before the function hears that the student left; I left that setting alone because I can't try it here.
 
 ### Cycle 60: the seasons
 

@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 61: when the AI has a bad moment
+
+- **Long YouTube lectures are read to the end.** The app stopped the AI after about 45 minutes of talk (less in Hebrew, Arabic and Russian), and saved half a lecture without a word. Now it goes on in parts. If the rest can't be read, the text says where it stops.
+- **Half an answer no longer looks like a whole one.** When the tutor breaks off, what came stays, with "The answer broke off" and a "Try again" button.
+- **More answers get through.** A lost connection, a hanging model or a hidden error now goes to the backup model by itself.
+- **Quizzes and notes that were cut off** are asked for again with more room. Before, their end was missing.
+- **"Stop" is meant to stop the AI too**, not only the text on the screen. That saves money.
+
 ## Cycle 60: why it's warm in summer
 
 - **A twelfth example lesson, "Why is it warm in summer?"**, for about grade 4 to 8: `/videos/example-seasons`. It starts with a fact most people can't explain: the Earth is closest to the Sun in January.

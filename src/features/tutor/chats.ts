@@ -3,7 +3,7 @@ import { knownAccount } from '@/lib/account';
 import { storage } from '@/lib/storage';
 
 /** Conversations with the tutor, kept on this device until the student deletes them or signs out. */
-export interface Message extends ChatTurn { file?: { kind: Attachment['kind']; name: string } }
+export interface Message extends ChatTurn { file?: { kind: Attachment['kind']; name: string }; /** This answer stopped before its end. */ broken?: boolean }
 export interface ChatPlace { topicId?: string; mode?: TutorMode }
 export interface SavedChat extends ChatPlace { id: string; title: string; at: number; messages: Message[] }
 

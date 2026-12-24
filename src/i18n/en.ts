@@ -573,7 +573,7 @@ export const en = {
     // New lecture
     modes: { audio: 'Audio', youtube: 'YouTube', document: 'Document' },
     orUpload: 'or upload a recording',
-    yt: {
+    yt: { stops: (clock: string) => `[The text ends here, at ${clock}. The video goes on after that.]`,
       label: 'YouTube link', placeholder: 'https://youtube.com/watch?v=…', hint: 'Paste a link to a lecture or lesson on YouTube. We write down what’s said and turn it into notes.',
       bad: 'That doesn’t look like a YouTube link.', finding: 'Finding the video…', unavailable: 'This video is private or unavailable.', by: (channel: string) => `by ${channel}`,
       go: 'Make the lecture', reading: 'Watching the video… this can take a minute or two. You can leave — it keeps going on the side.', noSpeech: 'Nobody seems to talk in this video.',
@@ -892,6 +892,7 @@ export const en = {
     updated: 'BrainWave was just updated.', updatedHint: 'Reload to get the new version.', notFound: 'We couldn’t find that page.', home: 'Go home', 
     boundary: 'Something went wrong on this page.', reload: 'Reload',
     ai: 'The AI couldn’t answer just now. Please try again.',
+    cut: 'The answer broke off before its end. Try again to get all of it.',
     rateLimit: 'You’ve hit today’s AI limit, or are going a bit fast. Try again in a minute.',
     unavailable: 'The AI isn’t set up on this server yet.',
     credits: 'The AI account has run out of credits. Please tell the site owner.',

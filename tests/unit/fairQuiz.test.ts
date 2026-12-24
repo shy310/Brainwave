@@ -104,9 +104,9 @@ describe('the server', () => {
     const reply = (questions: Question[]) => JSON.stringify({ questions });
     vi.doMock('../../server/ai/openrouter.js', async (original) => ({
       ...(await original<object>()),
-      completeText: async ({ messages }: { messages: { content: string }[] }) => {
+      complete: async ({ messages }: { messages: { content: string }[] }) => {
         asked.push(messages.at(-1)!.content);
-        return reply(asked.length === 1 ? [long(1), long(2), q({ prompt: 'Three' })] : [q({ prompt: 'One' }), q({ prompt: 'Two' }), q({ prompt: 'Three' })]);
+        return { cut: false, text: reply(asked.length === 1 ? [long(1), long(2), q({ prompt: 'Three' })] : [q({ prompt: 'One' }), q({ prompt: 'Two' }), q({ prompt: 'Three' })]) };
       },
     }));
     const { runStructured } = await import('../../server/ai/run');

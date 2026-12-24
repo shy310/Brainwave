@@ -41,6 +41,7 @@ None of these needs AI or credits.
 ## 3. What to try with real AI (I only used fake answers and voices)
 
 - **First: ask the tutor one question, upload one recording, paste one YouTube link and play one voice.** AI requests now go only to services that don't keep students' work. OpenRouter lists such a service for each of our models, but I couldn't try a real call. If something says the AI has a problem, set `OPENROUTER_ZDR=off` in Vercel and tell me.
+- **Paste a YouTube lecture longer than an hour.** Before, its end was lost without a word. Is the last minute there now? Then ask the tutor something long and press Stop.
 - On the test link, look once at everything that comes from outside: sign in (also with Google), a YouTube lecture, a voice, a photo. The browser now refuses everything it doesn't know, and I could only test that with stand-ins. If something stays empty, tell me which page.
 - Once it's live, send the link to yourself on WhatsApp: is there a blue picture with the logo?
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
