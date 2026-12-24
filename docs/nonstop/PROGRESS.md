@@ -40,6 +40,7 @@ Cycles 46 (planning an essay) and 47 (you're the guest) are built. Next: the ful
 - For the student who listens to three episodes, nods, and can't say any of it in the oral exam. Better than another podcast style, because explaining to somebody who asks back is what studies find to work, and the app only had "From memory" (writing alone).
 - `shared/guest.ts` (the two answers of the AI and their checks), `shared/interview.ts` (the small part the page needs, and turning the interview into an episode), `server/ai/ops/guest.ts` (`guestAsk`, `guestEnd`), `src/features/podcasts/GuestPage.tsx`, `Interview.tsx`, `useGuestSource.ts`, `guestTexts.ts`. Page `/podcasts/guest` with `?lecture=`, `?episode=` or `?topic=`.
 - Checks by code: one question at a time, not asked before, no verdict in the middle ("Exactly!"); every sentence "you said" must really be in an answer, else it is dropped, because being corrected for something you never said is worst of all; the lecture's words are the lecture's.
+- FOR-SHY keeps only the nine most important things to try; the others are in TRY-WITH-REAL-AI.md.
 - Decision: no score. The corrections come first, then what came across.
 - Decision: the saved episode ends with the corrections, spoken by the host, so listening again never teaches the mistake.
 - Kept on the device in `bw.guestChat.*`, removed when signing out like chats.
