@@ -1,0 +1,481 @@
+total = 0
+for i in range(1, 4):
+    total = total + i
+print(total)
+---
+total = 0
+for price in [3, 5, 2]:
+    total += price
+print("Total:", total)
+---
+n = 13
+steps = 0
+while n != 1:
+    if n % 2 == 0:
+        n = n // 2
+    else:
+        n = 3 * n + 1
+    steps += 1
+print(steps)
+---
+def fact(n):
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(5))
+---
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+answer = fib(5)
+print(answer)
+---
+a = [1, 2, 3]
+b = a
+b.append(4)
+c = a[:]
+c[0] = 99
+print(a, b, c)
+---
+a = 5
+b = a
+a = 7
+print(a, b)
+---
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+---
+word = "banana"
+counts = {}
+for letter in word:
+    if letter in counts:
+        counts[letter] += 1
+    else:
+        counts[letter] = 1
+print(counts)
+---
+nums = [5, 2, 9, 1]
+for i in range(len(nums)):
+    for j in range(len(nums) - 1 - i):
+        if nums[j] > nums[j + 1]:
+            nums[j], nums[j + 1] = nums[j + 1], nums[j]
+print(nums)
+---
+def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        elif items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+print(binary_search([1, 3, 5, 7, 9, 11], 9))
+print(binary_search([1, 3, 5], 4))
+---
+x = 10
+def change():
+    x = 5
+    return x
+y = change()
+print(x, y)
+---
+count = 0
+def up():
+    global count
+    count += 1
+up()
+up()
+print(count)
+---
+def add(item, box=[]):
+    box.append(item)
+    return box
+one = add(1)
+two = add(2)
+print(one, two)
+---
+x = 10
+def show():
+    print(x)
+    x = 5
+show()
+---
+nums = [1, 2, 3]
+print(nums[3])
+---
+print(total)
+---
+age = "12"
+print(age + 1)
+---
+age = 12
+print("Age: " + age)
+---
+x = 1 / 0
+---
+x = 5 // 0
+---
+x = 5 % 0
+---
+x = 5.0 / 0
+---
+x = 5.0 // 0
+---
+x = 5.0 % 0
+---
+d = {"a": 1}
+print(d["b"])
+---
+n = int("abc")
+---
+n = float("x1")
+---
+t = (1, 2)
+t[0] = 5
+---
+s = "cat"
+s[0] = "b"
+---
+a = [1, 2]
+a["x"] = 1
+---
+a = [1, 2]
+a[5] = 1
+---
+x = "abc"["b"]
+---
+x = 5
+x.append(3) if False else print("ok")
+---
+x = 5
+print(x[0])
+---
+for i in 5:
+    print(i)
+---
+print(len(5))
+---
+def add(a, b):
+    return a + b
+add(1)
+---
+def add(a, b):
+    return a + b
+add(1, 2, 3)
+---
+x = 3
+x()
+---
+x = "a" < 1
+---
+x = "a" * "b"
+---
+x = [1] + "a"
+---
+x = None + 1
+---
+x = 1
+x += "a"
+---
+x = -"a"
+---
+[].pop()
+---
+a = [1]
+a.remove(2)
+---
+x = max([])
+---
+a, b = [1]
+---
+d = {[1]: 2}
+---
+x = 1 in 5
+---
+x = 1 in "abc"
+---
+range(0, 5, 0)
+---
+x = "a,b,,c".split(",")
+y = "  a b  c ".split()
+z = "-".join(x)
+print(x, y, z)
+---
+s = "Hello, World"
+print(s.upper(), s.lower(), s[0], s[-1], s[1:4], s[::-1], s[:5], s[7:], len(s))
+print(s.replace("l", "L"), s.find("o"), s.find("z"), s.count("l"), s.startswith("He"), s.endswith("x"))
+---
+x = 7 / 2
+y = 7 // 2
+z = -7 // 2
+w = -7 % 3
+v = 7 % -3
+u = 2 ** 10
+t = 2 ** -1
+s = 2 ** 0.5
+print(x, y, z, w, v, u, t, s)
+---
+print(0.1 + 0.2, 1 / 3, 1e16, 1e15, 1e-4, 1e-5, 123456789.123, 2.0, 100.0 * 3, 1e22, 5e-324)
+---
+print(round(2.5), round(3.5), round(2.675, 2), round(1.005, 2), round(0.125, 2), round(-2.5), round(7), round(3.14159, 3), round(0.5), round(1.5))
+---
+print(f"{3.14159:.2f} {5:3} {5:03} {'a':>4} {'a':<4}| {'a':^5}| {1234567:,} {0.125:.2f} {0.5:%} {0.256:.1%} {42:d} {-5:04}")
+---
+name = "Ada"
+age = 36
+print(f"{name} is {age}, next year {age + 1}. {name!r} {{x}} {len(name)}")
+---
+print("a", "b", sep="-", end="!")
+print("c")
+print()
+print(1, 2.5, None, True, [1, "a", 2.0], (1,), (1, 2), {"k": [1]}, "it's", ["it's", 'say "hi"'])
+---
+squares = [n * n for n in range(5)]
+evens = [n for n in squares if n % 2 == 0]
+pairs = [(a, b) for a, b in [(1, 2), (3, 4)]]
+print(squares, evens, pairs)
+---
+n = 5
+a = [n for n in range(3)]
+print(n, a)
+---
+def f():
+    k = 2
+    return [k * x for x in range(3)]
+print(f())
+---
+for i, c in enumerate("abc"):
+    print(i, c)
+for a, b in zip([1, 2, 3], "xy"):
+    print(a, b)
+for k, v in {"x": 1, "y": 2}.items():
+    print(k, v)
+for k in {"x": 1, "y": 2}:
+    print(k)
+for n in reversed([1, 2]):
+    print(n)
+for i in range(10, 0, -3):
+    print(i)
+---
+i = 0
+while True:
+    i += 1
+    if i == 2:
+        continue
+    if i > 4:
+        break
+    print(i)
+print("done", i)
+---
+for i in range(3):
+    for j in range(3):
+        if j == 1:
+            break
+        print(i, j)
+---
+for i in range(0):
+    print("never")
+print("after")
+---
+x = 5
+if x > 10:
+    print("big")
+elif x > 3:
+    print("middle")
+else:
+    print("small")
+---
+x = 0
+y = x or 5
+z = x and 5
+w = not x
+v = "" or "a" and "b"
+print(y, z, w, v)
+---
+x = 5
+print(1 < x < 10, 1 < x > 7, x == 5.0, True + True, "a" < "b", [1, 2] < [1, 3], (1, 2) == (1, 2), None is None, None == 0)
+---
+a = [3, 1, 2]
+b = sorted(a)
+c = sorted(a, reverse=True)
+a.sort()
+a.reverse()
+a.insert(1, 9)
+a.insert(-1, 8)
+a.remove(9)
+x = a.pop()
+y = a.pop(0)
+a.extend([7, 7])
+print(a, b, c, x, y, a.index(7), a.count(7))
+---
+d = {"b": 2, "a": 1}
+d["c"] = 3
+d["b"] = 5
+x = d.get("z", 0)
+y = d.get("z")
+z = d.pop("a")
+print(d, x, y, z, "b" in d, len(d), list(d.keys()), list(d.values()), list(d.items()), sum(d.values()))
+---
+print(int("42") + 1, int(3.9), int(-3.9), float("2.5"), float(3), str(5) + "!", bool(0), bool(""), bool([0]), int(True), str(None), list("abc"), tuple([1]), list(range(3)))
+---
+print(sum([1, 2, 3]), sum([0.1, 0.2, 0.3]), sum([0.1] * 10), min(3, 1, 2), max([4, 9, 2]), min("hello"), abs(-3), abs(-2.5), any([0, 1]), all([1, 0]), all([]))
+---
+print(type(5), type(5.0), type("a"), type([1]), type(None), type(5) == int)
+---
+print(ord("a"), chr(98), "é".upper(), "שלום"[0], len("שלום"), "привет".upper(), "straße"[4])
+---
+def greet(name, greeting="Hello"):
+    print(greeting + ", " + name)
+greet("Ada")
+greet("Bob", "Hi")
+greet(greeting="Hey", name="Eve")
+r = greet("Zed")
+print(r)
+---
+def outer():
+    x = 1
+    def inner():
+        return x + 1
+    return inner()
+print(outer())
+---
+def is_prime(n):
+    if n < 2:
+        return False
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+primes = []
+for n in range(10):
+    if is_prime(n):
+        primes.append(n)
+print(primes)
+---
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+print(gcd(48, 18))
+---
+def hanoi(n, a, b, c):
+    if n == 0:
+        return 0
+    return hanoi(n - 1, a, c, b) + 1 + hanoi(n - 1, c, b, a)
+print(hanoi(3, "A", "B", "C"))
+---
+grid = [[0] * 3] * 2
+grid[0][1] = 5
+print(grid)
+rows = [[0] * 3 for r in range(2)]
+rows[0][1] = 5
+print(rows)
+---
+a = [1, 2]
+def change(items):
+    items.append(3)
+    items = [9]
+    items.append(4)
+change(a)
+print(a)
+---
+a = b = []
+a += [1]
+b = b + [2]
+print(a, b)
+---
+x = 2 ** 100
+y = x // 3
+z = 10 ** 20 / 3
+print(x, y, z)
+---
+x = 5  # five
+# a comment
+y = (x +
+     3)
+
+print("#", x)
+---
+x, *y = 1, 2
+---
+print("tab\there", "new\nline", 'q\'s', "back\\slash")
+print(["tab\t", "new\n", "back\\"])
+---
+s = 0
+for i in range(5):
+    if i % 2: continue
+    s += i
+print(s)
+---
+x = 1
+def f(a):
+    return a / x
+def g(b):
+    y = b * 2
+    return f(y) + h
+g(4)
+---
+m = -5
+print(-m ** 2, (-2) ** 2, 2 ** 3 ** 2, -7 / 2, not 1 == 2, 10 - 3 - 2, 2 + 3 * 4)
+---
+print(5.5 // 2, -5.5 // 2, 5.5 % 2, -5.5 % 2, 5.5 % -2, 1e3, 3.0 == 3, 7.0 // 2)
+---
+if True: print("one line")
+for i in range(2): print(i)
+---
+class A:
+    pass
+---
+import math
+print(math.pi)
+---
+x = input()
+---
+x = {1, 2}
+---
+print("%d" % 5)
+---
+print(map(str, [1]))
+---
+temps = [21, 19, 24]
+hottest = temps[0]
+for t in temps:
+    if t > hottest:
+        hottest = t
+print(hottest)
+---
+stack = []
+stack.append("a")
+stack.append("b")
+top = stack.pop()
+print(top, stack)
+---
+x = 3
+x -= 1
+x *= 10
+x /= 4
+x //= 2
+x **= 3
+x %= 5
+print(x)
+---
+a = [1, 2, 3, 4]
+for n in a:
+    if n % 2 == 0:
+        a.remove(n)
+print(a)
+---
+a = [1, 2, 3]
+a[1:2] = [5]
+---
+a = [1, 2, 3, 4, 5]
+print(a[1:3], a[-2:], a[::2], a[10:], a[3:1], a[::-1], a[4:1:-1])
