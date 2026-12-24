@@ -16,15 +16,25 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 28: podcasts and videos again (last visit: cycle 24), or ready to launch.
+Cycle 29: a page where students run their own Python slowly, with the reader from cycle 28. No AI needed.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 28: video lessons run their programs
+- For the beginner who can read every line and still can't say what a loop does. Better than another kind of picture: "code" scenes only lit up lines, and AI models get the values in loops wrong.
+- `shared/python.ts`: a small reader for the Python that lessons use. It keeps every variable after every line. What it doesn't know (import, class, input …) it refuses with a reason and never guesses; then the lines only light up.
+- How sure is it? 107 programs in the tests, compared with what Python 3.13 really did (`scripts/python-cases.py`), and about 20,000 random programs here. The only difference left: powers of decimals, in the 17th digit, in about one of 2,000.
+- `shared/codeScene.ts`: cues like `{run l3 total=6}`: run until line 3 has run, and `total` must be 6 then. If the script says something false, it goes back to the AI once; if it's still false, the scene is left out.
+- Decision: no Pyodide (the real Python in the browser). It's about 10 MB, too much for a phone, and it can't be checked on the server the same way.
+- Not tested with real AI: whether the model writes good `run` cues.
+- Fixed on the way: `code` inside a sentence was white on white on the video stage.
 
 ### Cycle 27: from memory
 - For the student who reads the notes three times the night before and thinks they know them. Better than nicer notes, because notes made by AI alone gave the worst test results.
 - `/lectures/:id/recall` (`src/features/lectures/RecallPage.tsx`, `shared/recall.ts`, `recallStore.ts`). No AI, no credits, works offline and with every lecture that has notes.
 - Decision: the student compares, not the AI. It's at once, free, and comparing point by point is part of the learning. An AI check could come later as an extra.
 - Decision: what stayed and what got away is kept on this device only (`bw.recall`, the newest 60 lectures; gone after signing out). No migration. The flashcards made from it are saved like all others.
+- Checked: 985 unit tests, the whole browser suite (659 passed, 9 skipped).
 - Fixed on the way: long words in a lecture's title broke in the middle on small phones (Russian).
 
 ### Cycle 26: quizzes you can't guess

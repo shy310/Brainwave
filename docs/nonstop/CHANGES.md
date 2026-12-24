@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 28: video lessons run their programs
+
+- **Programs in video lessons really run.** Open `/videos/example-loop`: "What does a loop really do?" While the voice explains, you see what every variable holds, what just changed (3 → 8), whether a condition is true, what a function gives back, and what was printed.
+- **You guess before it happens.** The program stops right before a line and asks what comes out. Then it goes on.
+- The app works out every value itself. If the AI says something about the program that isn't true, it has to correct it.
+- Fixed: code inside a sentence was invisible in video lessons (white on white).
+
 ## Cycle 27: from memory
 
 - **From memory** (open a lecture → the yellow "From memory" button above the notes). You see only a heading. Write what you still know, then compare with the notes and tick each point you had. At most five points at a time.

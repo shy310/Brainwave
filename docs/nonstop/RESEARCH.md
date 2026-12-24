@@ -395,3 +395,16 @@ Read as search results and summaries, not full papers.
 - **"Blurting"** is what students call this. It fails when the part is too big ([guide](https://www.wps.com/blog/blurting-method-study-technique/)), and nobody has tested it under that name ([Quizgecko](https://quizgecko.com/de/blog/blurting-method-study-technique)). → At most five points at once.
 - **Other apps**: I found none that does this inside AI notes. A guide says NotebookLM has no place for active recall ([Scholarly](https://scholarly.so/blog/the-best-notebooklm-alternatives-for-students-2026), a competitor).
 - Not found: what students on Reddit say about it.
+
+## Cycle 28: showing what code does
+
+Read as search results and summaries, not full papers.
+
+- **What beginners can't see is the state**: which value sits in which name right now. Tools that show it help most when the student does something with it ([PLTutor, Nelson and others 2017](https://faculty.washington.edu/ajko/papers/Nelson2017PLTutor.pdf), [drawing while tracing](https://gvu.gatech.edu/sites/default/files/related_project_files/p164-cunningham.pdf), [tracing line by line, Xie and others 2018](https://faculty.washington.edu/ajko/papers/Xie2018TracingStrategies.pdf)). → The table of variables beside the program.
+- **Predict first, then run** (PRIMM): 493 students aged 11–14 in 13 schools did better on the test afterwards than the comparison group ([Sentance and others 2019](https://informahealthcare.com/doi/epub/10.1080/08993408.2019.1608781)). → A question stops the program right before a line runs, and the program goes on after it.
+- **Python Tutor** shows every variable after every step, forwards and backwards, without an account. Its author counts more than 1.5 million users ([paper](https://pg.ucsd.edu/publications/Online-Python-Tutor-web-based-program-visualization_SIGCSE-2013.pdf), [UCSD](https://today.ucsd.edu/story/a-uc-san-diego-tool-teaching-code-to-25-million-is-even-more-critical-in-age-of-ai)). I found no independent controlled studies of it.
+- **Typical mistakes about loops**: skipping the start value or the update, or thinking the loop goes on after its condition is false ([Explain Trace 2023](https://doi.org/10.3390/COMPUTERS12100192)). → The example lesson moves `total = 0` into the loop. The end of a loop is shown as its own step ("done").
+- **AI models get loops wrong**: they miss or invent changes of variables ([1](https://arxiv.org/html/2503.05703v1), [2](https://arxiv.org/html/2510.15079v1), [3](https://arxiv.org/html/2501.16456v3)). → The app runs the program itself, and compares what the script says with the result.
+- **Videos about code** work better when the eye is led to the line being talked about ([2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7540081)) and parts have colours ([2021](https://doaj.org/article/caecfd07f17846f0b95fe8f2adc7fb3a)). → One lit line, one yellow value: the one that just changed.
+- For later: students draw a force in the direction of motion ([UGR](https://www.ugr.es/~reidocrea/15-62.html)) and think current is used up on its way ([Victoria](https://www.education.vic.gov.au/school/teachers/teachingresources/discipline/science/continuum/Pages/electriccircuit.aspx)). Both would make good new pictures for video lessons.
+- Not found: what students on Reddit say about it.
