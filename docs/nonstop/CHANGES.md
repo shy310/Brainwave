@@ -1,5 +1,18 @@
 # What's new
 
+## Cycle 45: now you
+
+- **After a video lesson you go on by hand.** Under the lesson stands "Now you". After the lesson about circuits (`/videos/example-lights`) its own circuit opens on the bench: unscrew a bulb and watch the other. After the one about loops, its own program opens and runs line by line. Other lessons lead to the game about the same thing, or to nothing if nothing fits.
+- What you built or wrote before is not lost: "Undo" on the bench brings it back, and your own program is only replaced if you say so. (A program from a tutor's answer used to replace it without asking.)
+- **Every page opens at its top, and going back brings you to where you were.** Before, a link far down a page opened the next page halfway down.
+
+## Cycle 44: small rough edges
+
+- An old link to something you deleted says what is missing and leads somewhere, instead of a bare red line.
+- If a setting can't be saved, it says so instead of jumping back silently.
+- "I'm stuck" is gone from mock exams, where you're on your own. A quiz that isn't about a topic no longer says you mastered one.
+- On narrow phones the choices for a cheat sheet can be read in full. Wave waits with you in the list of running jobs.
+
 ## Cycle 43: examples from your world
 
 - **Tell Wave what you like**: football, baking, Minecraft, up to three things. Podcasts or Video lessons → "Examples from your world" under the choices, or Settings → "What you like".

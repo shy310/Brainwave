@@ -18,9 +18,22 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 43 is built. Next: the full test run for it, then cycle 44. Ideas: video lessons again (last: 41), a link from the circuit lesson to the bench, the Android app, the small things listed under "Next".
+Cycles 44 and 45 are built. Next: the full test run for 43 to 45, then cycle 46. Ideas: podcasts again (last: 43), the Android app, first visit, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 45: from watching to doing
+- For the teenager who nods at a lesson and can't do it the next day. Better than another example lesson, because every lesson, also those made by AI, gets it.
+- `src/features/videos/handsOn.ts` picks one thing: the lesson's own circuit, its own program, the game for its forces or equations, else the tool of its topic. `NowYou.tsx` shows it; loaded on its own, because the tools' search texts are heavy.
+- Circuits go to `/play/lights` and programs to `/tutor/code` in the router's state, not in the address. The bench only takes batteries it can show (whole cells of 1.5 V, up to 9 V).
+- Decision: one thing at most, never another film. A lesson about heredity or summer gets nothing, because there is nothing to do by hand yet.
+- Found on the way, in the whole app: a new page opened as far down as the last one was. `src/app/PageTop.tsx` puts it at the top, brings "back" and reload to the old place, and waits for lists that are still loading. The router's own `ScrollRestoration` doesn't wait and would also jump when only the address's search part changes.
+- Tests: `tests/unit/handsOn.test.ts`, `tests/e2e/now-you.spec.ts` (four languages, 320 px), `tests/e2e/page-top.spec.ts`.
+
+### Cycle 44: small rough edges
+- For everybody, a little each day. A cycle of small repairs instead of one feature, after going through the list of things seen on the way.
+- `src/ui/NotThere.tsx` for every "not here any more" (lecture, map, cheat sheet, print, video, podcast, exam). Settings shows an alert when the server refuses a change. `QuizRunner` has `alone` for exams. `Segmented fill` wraps its labels.
+- Tests: `tests/e2e/gone.spec.ts`, one more in `tests/account/failed-loads.spec.ts` and in `exam-predict.spec.ts`.
 
 ### Cycle 43: examples from the student's own world
 - For the teenager who finds the subject dull but knows everything about football. Better than another podcast style, because it changes what is said and not only how; studies say it helps only when the idea really happens there.
@@ -389,7 +402,8 @@ Cycle 43 is built. Next: the full test run for it, then cycle 44. Ideas: video l
 ## Next
 
 - Look and feel; new-student empty states.
-- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button.
+- Small things seen on the way: Schedule's "Turn on reminders" is both text and button; the rocket in "Push and pull" points up while it flies sideways; the podcast player grows while a question shows; the number of due cards is 0 when loading fails; the plan shows "Done 2/6" beside "Daily goals 3/3"; the Arabic placeholder in `/tutor/code` is cut off at 390 px.
+- Nothing to do by hand yet after lessons about heredity and geometry.
 
 ## Decisions
 

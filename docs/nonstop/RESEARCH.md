@@ -575,3 +575,20 @@ Read as search results, not whole pages (the pages themselves are blocked here).
 - **Do AI podcasts teach?** 180 students liked them more than a textbook, and personalised ones helped in some subjects only ([PAIGE, preprint](https://arxiv.org/html/2409.04645v2)). Two others found no difference in understanding at once ([UC Riverside](https://escholarship.org/uc/item/31p5p8t4), [28 residents, preprint](https://preprints.jmir.org/preprint/90462/submitted)). → A podcast is a way in, not a replacement for practice: the questions and the cards after it matter.
 - **Examples from a student's interests**: in algebra it depends on depth. A swapped word helps little; an example that works with the quantities a fan really knows helps more, and lifts the mood for everybody ([Walkington & Bernacki 2018](https://link.springer.com/10.1007/s40593-018-0168-1)). It raised interest ([UNLV](https://oasis.library.unlv.edu/edpsych_fac_articles/190)), but effects on results are small and mixed. For a student who already likes the subject it hardly matters ([Education Week](https://www.edweek.org/ew/articles/2012/09/26/05personalize_ep.h32.html)). → One example, only where the idea really happens there; leaving it out is allowed.
 - **Khanmigo** reads interests out of the chats; they can be edited or switched off ([Khan Academy](https://blog.khanacademy.org/new-khanmigo-interests)). → We don't guess: the student says it, and it stays on the device.
+
+## Cycle 44: small repairs
+
+Read as search results, not whole pages.
+
+- **Linear** spends every Wednesday on small faults: more than 1,000 fixed, most within half an hour ([Linear](https://linear.app/now/quality-wednesdays)). Ubuntu called them "paper cuts" in 2009: small, easy to fix, and in everybody's way ([Wikipedia](https://en.wikipedia.com/wiki/Paper_cut_bug)).
+- **A switch that jumps back without a word** confuses; always say why ([DEV](https://dev.to/shubhradev/my-nextjs-16-optimistic-ui-looked-perfect-then-someone-clicked-it-five-times-fast-b2c), [guide to optimistic UI](https://camoa.github.io/dev-guides/js/interaction-craft/optimistic-ui)).
+- **Duolingo's reviewers** complain about crashes and reports nobody answers ([Trustpilot](https://www.trustpilot.com/review/duolingo.com?page=8)).
+- I found no numbers that link small repairs to students staying.
+
+## Cycle 45: from watching to doing
+
+Read as search results, not whole pages.
+
+- **The doer effect**: in an online course, doing exercises went with more than six times as much learning as watching videos. Those who also did activities scored 66% at the end, the others 57% ([Koedinger 2015](https://www.doi.org/10.1145/2724660.2724681), [CMU](https://www.cmu.edu//news//stories/archives/2015/september/moocs-vs-oli.html)). It shows a link, not a cause. A later study found no effect on results, but students kept going longer ([NSF PAR](https://par.nsf.gov/biblio/10632298)).
+- **Simulations**: the order matters, and trying first may deepen understanding ([NSF PAR](https://par.nsf.gov/servlets/purl/10229053)). One about circuits taught little where it wasn't tied to the lesson. → The lesson's own circuit opens, not an empty bench.
+- **Brilliant** sells learning by doing; Khan Academy's video-first way is called passive by some ([Nibble](https://nibble-app.com/blog/brilliant-vs-khan-academy), an advertiser's blog).

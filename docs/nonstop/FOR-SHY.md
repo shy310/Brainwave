@@ -10,6 +10,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And real molecules.** Open `/videos/example-flame`: why gas gets heavier when it burns.
 - **And programs that run.** Open `/videos/example-loop`: what a loop really does.
 - **And electric circuits.** Open `/videos/example-lights`: why the other lights stay on when one bulb dies.
+- **After the circuit or loop lesson, look under the player: "Now you"** opens the lesson's own circuit or program, to take apart.
 - **And forces.** Open `/videos/example-push`: does a moving thing need a push?
 - **And heredity.** Open `/videos/example-peas`: how two round peas get a wrinkled child.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
