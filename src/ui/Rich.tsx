@@ -1,8 +1,9 @@
-import { memo, useMemo, type ReactNode } from 'react';
+import { Fragment, memo, useMemo, type ReactNode } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { parseInline, parseRich, type Block, type Inline } from '@/lib/rich';
 import { cn } from '@/lib/cn';
+import { ltr } from './ltr';
 
 const Math = ({ tex, display }: { tex: string; display?: boolean }) => {
   const html = useMemo(
@@ -17,7 +18,7 @@ const Math = ({ tex, display }: { tex: string; display?: boolean }) => {
 
 const inline = (nodes: Inline[]): ReactNode[] => nodes.map((n, i) => {
   switch (n.t) {
-    case 'text': return n.v;
+    case 'text': return <Fragment key={i}>{ltr(n.v)}</Fragment>;
     case 'br': return <br key={i} />;
     case 'strong': return <strong key={i} className="font-semibold">{inline(n.c)}</strong>;
     case 'em': return <em key={i}>{inline(n.c)}</em>;

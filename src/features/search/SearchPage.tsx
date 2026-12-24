@@ -5,6 +5,7 @@ import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
 import { FileText, Search, Sparkles } from '@/ui/icons';
+import { ltr } from '@/ui/ltr';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { mediaRepo, type Media } from '@/features/media/repo';
@@ -140,7 +141,7 @@ export default function SearchPage() {
     return h ? (
       <Link key={i} to={hitLink(h)} className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-500/12 px-1 align-[0.1em] text-xs font-semibold text-brand-700 hover:bg-brand-500/20 dark:text-brand-300"
         aria-label={`${t.search.sources} ${n}: ${titles.get(h.lectureId)}`}>{n}</Link>
-    ) : <Fragment key={i}>{part}</Fragment>;
+    ) : <Fragment key={i}>{ltr(part)}</Fragment>;
   });
 
   // Opening a result before the address caught up (it waits 300ms after typing) would lose the query

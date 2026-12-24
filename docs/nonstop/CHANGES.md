@@ -1,5 +1,9 @@
 # What's new
 
+## Cycle 71: maths in Hebrew and Arabic sentences
+
+- **Fixed: "13 - 5 = 8" was shown as "8 = 5 - 13"** in Hebrew and Arabic, and "-5" as "5-", whenever maths stood in a sentence as plain text. It was wrong in quizzes, flashcards, notes, the tutor, lesson captions and podcasts. Real formulas were always right. Try it: ask the tutor in Hebrew something with "13 - 5" in it.
+
 ## Cycle 70: taking away, for the youngest
 
 - **"Make ten" has a fourth part: take away.** 13 − 5 with dots: touch five dots and they go, or tap "First down to ten". A child who answers "5" hears that this is what went away, and is asked what is left. Try it: `/play/ten?part=take`.

@@ -6,6 +6,7 @@ import { ToolHero } from '@/ui/PageHeader';
 import { History, PenLine, RotateCcw, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
@@ -162,7 +163,7 @@ export default function GraderPage() {
             <p className={cn('text-5xl font-bold tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
             <div className="min-w-0">
               <p className={cn('text-lg font-semibold', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
-              <p className="text-sm text-muted" dir="auto">{result.feedback}</p>
+              <p className="text-sm text-muted" dir="auto">{ltr(result.feedback)}</p>
             </div>
           </Card>
 
@@ -240,7 +241,7 @@ export default function GraderPage() {
           <ul className="divide-y divide-line">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate" dir="auto">{x.question}</span>
+                <span className="min-w-0 flex-1 truncate" dir="auto">{ltr(x.question)}</span>
                 <span className="font-semibold tabular-nums">{x.attempts.at(-1)?.grade.score}</span>
                 <Button size="sm" variant="ghost" onClick={() => reopen(x)}>{tg.reopen}</Button>
               </li>

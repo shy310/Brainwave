@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Captions, ChevronDown, ChevronLeft, ChevronRight, Maximize, MessageCircleQuestion, Minimize2, Pause, Play, RotateCcw, Volume2, VolumeX } from '@/ui/icons';
 import { useT } from '@/i18n';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
@@ -218,7 +219,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
             <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={start}>{t.videos.replay}</Button>
           </div>
         ) : captions && started && (
-          <p className={cn('flex min-h-[4.5rem] items-center justify-center rounded-2xl px-3 py-2 text-center leading-snug sm:min-h-[3.5rem]', full ? 'text-lg' : 'bg-surface-2 text-base')} dir="auto">{current.text}</p>
+          <p className={cn('flex min-h-[4.5rem] items-center justify-center rounded-2xl px-3 py-2 text-center leading-snug sm:min-h-[3.5rem]', full ? 'text-lg' : 'bg-surface-2 text-base')} dir="auto">{ltr(current.text)}</p>
         )}
 
         {/* In every language time runs to the right and "play" points there, as in the players students know. */}

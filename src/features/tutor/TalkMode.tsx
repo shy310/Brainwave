@@ -1,3 +1,4 @@
+import { ltr } from '@/ui/ltr';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mascot, type Mood } from '@/ui/Mascot';
 import { createPortal } from 'react-dom';
@@ -197,7 +198,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
         <ol className="mx-auto max-w-xl space-y-2 text-sm">
           {turns.map((x, i) => x.content && (
             <li key={i} className={cn('rounded-2xl px-3 py-2', x.role === 'user' ? 'ms-auto w-fit max-w-[85%] bg-brand-600 text-white' : 'bg-surface-2')} dir="auto">
-              <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{x.role === 'user' ? x.content : speakable(x.content)}
+              <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{ltr(x.role === 'user' ? x.content : speakable(x.content))}
             </li>
           ))}
           {!turns.length && <li className="text-center text-muted">{tt.hint}</li>}

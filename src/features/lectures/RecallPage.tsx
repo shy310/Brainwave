@@ -1,3 +1,4 @@
+import { ltr } from '@/ui/ltr';
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -149,7 +150,7 @@ export default function RecallPage() {
                 {text.trim() && (
                   <div className="rounded-2xl bg-surface-2 px-4 py-3">
                     <p className="text-sm font-semibold text-muted">{tr.yours}</p>
-                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]" dir="auto">{text.trim()}</p>
+                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]" dir="auto">{ltr(text.trim())}</p>
                   </div>
                 )}
                 <div role="group" aria-labelledby="recall-tick" className="space-y-2">

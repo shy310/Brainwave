@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from '@/ui/icons';
 import { useT } from '@/i18n';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/features/lectures/audio';
 import { isTimed, lectureRepo, type Lecture } from '@/features/lectures/repo';
@@ -40,7 +41,7 @@ export const LectureWords = ({ quote, className }: { quote: LectureQuote; classN
     <>
       <span className="min-w-0 flex-1">
         <span className={cn('block font-semibold', quote.to && 'text-brand-700 dark:text-brand-300')}>{quote.time ? t.at(quote.time) : t.title}</span>
-        <q className="line-clamp-2 text-muted" dir="auto">{quote.words}</q>
+        <q className="line-clamp-2 text-muted" dir="auto">{ltr(quote.words)}</q>
       </span>
       {quote.to && <ArrowRight className="size-4 shrink-0 text-brand-700 transition-transform group-hover/said:translate-x-0.5 dark:text-brand-300 rtl:rotate-180 rtl:group-hover/said:-translate-x-0.5" aria-hidden="true" />}
     </>

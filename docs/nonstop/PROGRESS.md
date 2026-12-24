@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 70 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 71 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 71: maths in Hebrew and Arabic sentences
+
+- A bug, found while making "13 − 5" for cycle 70: browsers lay out numbers and signs from the right inside such a sentence. `src/lib/mathRuns.ts` finds the maths; `ltr()` in `src/ui/ltr.tsx` keeps it from left to right. `Rich` uses it everywhere. **Text from the AI or a student that is shown without `Rich` must go through `ltr()`.**
+- Years and ranges without spaces ("1939–1945"), phone numbers and "ב-5" are left alone. `tests/e2e/maths-order.spec.ts` measures the order on the page, and fails without the fix.
+- Decision: also left to right in Arabic, like the formulas and the digits in the app. Schools in some Arab countries write maths from the right; both on one page would be worse than either.
+- Not covered: a text field while somebody types in it, words marked by search in a transcript, and a formula that is half LaTeX and half plain text.
+- Full run on 0b57e47 (cycle 67): accounts 49 passed; demo 1,283 passed, 9 skipped, 2 failed: one test on both screens, which looked for a link by its old name. Corrected.
 
 ### Cycle 70: taking away, for the youngest
 

@@ -22,6 +22,7 @@ import { GuestInvite } from './GuestInvite';
 import { listened, moments, went } from '@/features/media/place';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
+import { ltr } from '@/ui/ltr';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
 import { episodeAsLecture } from '@shared/keep';
 import { useLectureQuotes } from '@/features/media/LectureWords';
@@ -142,7 +143,7 @@ export default function PodcastPage() {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="font-semibold">{t.podcasts.askTitle}</h2>
-              <p className="line-clamp-2 text-sm text-muted" dir="auto">{episode.script.lines[askLine]?.text}</p>
+              <p className="line-clamp-2 text-sm text-muted" dir="auto">{ltr(episode.script.lines[askLine]?.text ?? '')}</p>
             </div>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskLine(null)}>
               <X className="size-4" aria-hidden="true" />

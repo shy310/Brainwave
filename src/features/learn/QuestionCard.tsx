@@ -4,6 +4,7 @@ import { Lightbulb, ListOrdered, Square, Volume2, Repeat, TrendingDown, X } from
 import { useI18n } from '@/i18n';
 import { play } from '@/lib/sound';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Input, Textarea } from '@/ui/Field';
@@ -265,7 +266,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               {verdict.correct ? (miss ? tr.fixed : t.quiz.correct) : verdict.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect}
               {verdict.grade && <span className="ms-auto tabular-nums">{t.quiz.outOf100(verdict.grade.score)}</span>}
             </p>
-            {verdict.feedback && <p className="mt-1 text-sm" dir="auto">{verdict.feedback}</p>}
+            {verdict.feedback && <p className="mt-1 text-sm" dir="auto">{ltr(verdict.feedback)}</p>}
             {verdict.grade && (
               <ul className="mt-2 space-y-1 text-sm">
                 {verdict.grade.criteria.map((c, i) => (

@@ -1,3 +1,4 @@
+import { ltr } from '@/ui/ltr';
 import { Play, Star } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Card } from '@/ui/Card';
@@ -30,7 +31,7 @@ export const ImportantMoments = ({ marks, segments, onPlay, onShow }: {
                 </button>
               ) : <span className="shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-accent-600 dark:text-accent-300">{formatTime(m)}</span>}
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="line-clamp-3 text-sm" dir="auto">{seg.text}</p>
+                <p className="line-clamp-3 text-sm" dir="auto">{ltr(seg.text)}</p>
                 <button type="button" onClick={() => onShow(seg.start)} className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">{tm.showInTranscript}</button>
               </div>
             </li>

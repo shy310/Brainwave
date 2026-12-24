@@ -4,6 +4,7 @@ import { Check, Mic, RotateCcw, Square, Volume2, VolumeX, PenLine } from '@/ui/i
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
@@ -172,7 +173,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           <Card className="space-y-4 p-5 sm:p-6">
             <h2 className="flex items-center gap-2.5 font-display text-xl font-bold"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
             <ul className="space-y-4">{end.clear.map((c, i) => (
-              <li key={i} className="space-y-1"><p className="font-semibold"><q dir="auto">{c.said}</q></p><p className="text-muted" dir="auto">{c.why}</p></li>
+              <li key={i} className="space-y-1"><p className="font-semibold"><q dir="auto">{ltr(c.said)}</q></p><p className="text-muted" dir="auto">{ltr(c.why)}</p></li>
             ))}</ul>
           </Card>
         )}
@@ -180,7 +181,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           <Card className="space-y-4 p-5 sm:p-6">
             <h2 className="flex items-center gap-2.5 font-display text-xl font-bold"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
             <ul className="space-y-4">{end.missing.map((m, i) => (
-              <li key={i} className="space-y-2"><p dir="auto">{m.point}</p>{quotes[i] && <LectureWords quote={quotes[i]} />}</li>
+              <li key={i} className="space-y-2"><p dir="auto">{ltr(m.point)}</p>{quotes[i] && <LectureWords quote={quotes[i]} />}</li>
             ))}</ul>
           </Card>
         )}
@@ -272,8 +273,8 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           </div>
           <ol className="space-y-3">{talk.said.map((s, i) => (
             <li key={i} className="space-y-1.5">
-              <p className="w-fit max-w-[90%] rounded-2xl bg-surface-2 px-3.5 py-2" dir="auto">{s.ask}</p>
-              <p className={cn('ms-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 [overflow-wrap:anywhere]', s.answer ? 'bg-brand-600 text-white' : 'text-muted ring-1 ring-inset ring-line')} dir="auto">{s.answer || tx.passed}</p>
+              <p className="w-fit max-w-[90%] rounded-2xl bg-surface-2 px-3.5 py-2" dir="auto">{ltr(s.ask)}</p>
+              <p className={cn('ms-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 [overflow-wrap:anywhere]', s.answer ? 'bg-brand-600 text-white' : 'text-muted ring-1 ring-inset ring-line')} dir="auto">{ltr(s.answer || tx.passed)}</p>
             </li>
           ))}</ol>
         </section>

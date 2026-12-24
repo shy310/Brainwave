@@ -1,3 +1,4 @@
+import { ltr } from '@/ui/ltr';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { ArrowUp, FileText, ImageIcon, Paperclip, Square, X } from '@/ui/icons';
@@ -233,7 +234,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
             <div className="flex flex-wrap justify-center gap-2">
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
-                  className="rounded-full border border-line bg-surface px-3.5 py-2 text-sm hover:bg-surface-2">{s}</button>
+                  className="rounded-full border border-line bg-surface px-3.5 py-2 text-sm hover:bg-surface-2">{ltr(s)}</button>
               ))}
             </div>
           </div>
@@ -248,7 +249,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
                 </p>
               )}
               {m.role === 'user'
-                ? <p className="whitespace-pre-wrap" dir="auto">{m.content}</p>
+                ? <p className="whitespace-pre-wrap" dir="auto">{ltr(m.content)}</p>
                 : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} underCode={streaming && i === messages.length - 1 ? undefined : slowly} />
                   {!(streaming && i === messages.length - 1) && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => m.content} />}
                 </div> : (

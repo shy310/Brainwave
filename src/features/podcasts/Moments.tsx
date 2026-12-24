@@ -1,3 +1,4 @@
+import { ltr } from '@/ui/ltr';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, Star } from '@/ui/icons';
 import { useT } from '@/i18n';
@@ -54,7 +55,7 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
                   <p className="text-sm tabular-nums text-muted"><span className="sr-only">{t.podcasts.position} </span><bdi dir="ltr">{clock(at(m))}</bdi></p>
                   <div className="space-y-1.5">
                     {said.map((i, step) => (
-                      <p key={i} dir="auto" className={on && now.step === step ? 'font-semibold' : i === m ? '' : 'text-muted'}><span className="text-sm font-semibold">{hosts[lines[i].speaker]?.name}: </span>{lines[i].text}</p>
+                      <p key={i} dir="auto" className={on && now.step === step ? 'font-semibold' : i === m ? '' : 'text-muted'}><span className="text-sm font-semibold">{hosts[lines[i].speaker]?.name}: </span>{ltr(lines[i].text)}</p>
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-2">
