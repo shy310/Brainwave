@@ -33,7 +33,9 @@ export const startLectureJob = (lecture: Lecture, kind: LectureJob, o: { mode?: 
     } else if (kind === 'quiz') {
       p = { quiz: await callAi<Quiz>('lectureQuiz', { ...input, count: 6 }) };
     } else {
-      p = { flashcards: await callAi<Flashcards>('flashcards', { ...input, count: 15 }) };
+      const made = await callAi<Flashcards>('flashcards', { ...input, count: 15 });
+      // A word list stays one.
+      p = { flashcards: lecture.flashcards?.words ? { ...made, words: lecture.flashcards.words } : made };
     }
     await lectureRepo.update(lecture.id, p).catch((err) => console.error('Could not save lecture', err));
     return p;

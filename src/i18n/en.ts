@@ -16,6 +16,7 @@ export const en = {
       document: { title: 'From a document', body: 'A PDF, photos, text or a web page' },
       video: { title: 'Video lesson', body: 'An animated, narrated lesson' },
       podcast: { title: 'Podcast episode', body: 'Two hosts talk it through' },
+      words: { title: 'Word list', body: 'Vocabulary or spelling to learn' },
       tutor: { title: 'Ask the tutor', body: 'Questions, homework, anything' },
     },
   },
@@ -752,6 +753,7 @@ export const en = {
     },
     mastery: { title: 'Progress', new: 'New', learning: 'Still learning', almost: 'Almost done', mastered: 'Mastered' },
     tools: {
+      words: 'Word lists', wordsBody: 'Vocabulary and spelling', practiseWords: 'Practise the words',
       calendar: 'Calendar', calendarBody: 'Classes, exams, deadlines', 
       title: 'Study tools', review: 'Review flashcards', weak: 'Weak spots', weakBody: 'What you keep missing', exams: 'Exams', examsBody: 'A plan up to exam day', games: 'Games', gamesBody: 'Glide and Lane Rush, with your questions',
       groups: 'Study groups', groupsBody: 'Share notes with classmates', schedule: 'Class schedule', scheduleBody: 'Reminders to record',

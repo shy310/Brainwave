@@ -1,3 +1,4 @@
+import type { WordInfo } from './words.js';
 import { z } from 'zod';
 import { QuizSchema } from './learn.js';
 import { compilePlot } from './math/plot.js';
@@ -103,7 +104,8 @@ export type Notes = z.infer<typeof NotesSchema>;
 export const FlashcardsSchema = z.object({
   cards: z.array(z.object({ front: z.string().min(1).max(500), back: z.string().min(1).max(1500) })).min(1).max(40),
 });
-export type Flashcards = z.infer<typeof FlashcardsSchema>;
+/** `words`: this set is a word list (shared/words.ts), written by the student and not by the AI. */
+export type Flashcards = z.infer<typeof FlashcardsSchema> & { words?: WordInfo };
 
 export const LectureQuizInputSchema = LectureTextInputSchema.extend({
   count: z.number().int().min(3).max(10).default(6),

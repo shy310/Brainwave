@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 31: word lists
+
+- **Word lists** (the grid button at the top → "Word lists", or "+" → "Word list"). Paste the words for the test, also straight from Quizlet, Anki or a table, or open a .txt or .csv file. BrainWave finds the word and the meaning by itself, and which language it is.
+- **You learn them by writing them.** Seven at a time: see a word, recognise it, write it. A slip isn't marked wrong and isn't waved through: "Almost. Look at the accents", and you try again. "I don't know" is always there, and so is "My answer is right too".
+- **Spelling tests.** Paste only the words. The child looks at each one, hears it, and then writes it by ear. Too young to type? "Tap letters".
+- The words also come back in Review and in the games.
+- The voice is the device's own, so it costs nothing. If the device has no voice for a language, the app says so and works without it.
+- Try it: `/words` → "Fill in an example". No AI, no credits.
+
 ## Cycle 30: podcasts on the go
 
 - **Mark this.** Something in a podcast wasn't clear? Tap "Mark this" and keep listening. If you tap just after the next sentence began, it marks the one before.

@@ -17,7 +17,7 @@ const students = chosen.length ? chosen : ['en-light-phone', 'he-dark-phone', 'a
 const BASE = process.env.BASE ?? 'http://localhost:4173';
 const DEVICES = { phone: { width: 390, height: 780 }, small: { width: 320, height: 640 }, tablet: { width: 820, height: 1100 }, laptop: { width: 1366, height: 768 } } as const;
 
-const PAGES = ['/', '/learn', '/learn/course/science-high910', '/learn/topic/sci-h-t3', '/learn/topic/sci-h-t3/quiz', '/lectures', '/lectures/new', '/lectures/lec1',
+const PAGES = ['/', '/learn', '/learn/course/science-high910', '/learn/topic/sci-h-t3', '/learn/topic/sci-h-t3/quiz', '/lectures', '/lectures/new', '/words', '/lectures/lec1',
   '/lectures/lec2', '/lectures/lec1/map', '/lectures/lec1/cheatsheet', '/lectures/lec1/recall', '/lectures/lec1/print', '/lectures/study', '/lectures/review', '/lectures/schedule',
   '/videos', '/videos/vid1', '/podcasts', '/podcasts/pod1', '/tutor', '/grader', '/practice', '/search?q=atp', '/exams', '/exams/ex1', '/calendar',
   '/play', '/play/glide', '/play/rush', '/groups', '/groups/g1', '/groups/g1/s/s1', '/settings', '/delete-account', '/nowhere'];

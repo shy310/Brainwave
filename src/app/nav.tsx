@@ -15,6 +15,7 @@ export const NAV: NavItem[] = [
 /** Tools for studying what you already have. */
 export const STUDY_NAV: NavItem[] = [
   { to: '/lectures/review', tool: 'review', label: (t) => t.lectures.tools.review },
+  { to: '/words', tool: 'words', label: (t) => t.lectures.tools.words },
   { to: '/practice', tool: 'practice', label: (t) => t.lectures.tools.weak },
   { to: '/exams', tool: 'exams', label: (t) => t.lectures.tools.exams },
   { to: '/play', tool: 'games', label: (t) => t.lectures.tools.games },

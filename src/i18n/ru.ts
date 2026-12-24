@@ -24,6 +24,7 @@ export const ru: Dict = {
       document: { title: 'Из документа', body: 'PDF, фото, текст или веб-страница' },
       video: { title: 'Видеоурок', body: 'Анимированный урок с озвучкой' },
       podcast: { title: 'Выпуск подкаста', body: 'Два ведущих обсуждают тему' },
+      words: { title: 'Список слов', body: 'Слова или диктант' },
       tutor: { title: 'Спросить репетитора', body: 'Вопросы, домашка, что угодно' },
     },
   },
@@ -758,6 +759,7 @@ export const ru: Dict = {
     },
     mastery: { title: 'Прогресс', new: 'Новые', learning: 'Учу', almost: 'Почти', mastered: 'Выучено' },
     tools: {
+      words: 'Списки слов', wordsBody: 'Слова и диктанты', practiseWords: 'Тренировать слова',
       calendar: 'Календарь', calendarBody: 'Занятия, экзамены, сроки', 
       title: 'Инструменты', review: 'Повторить карточки', weak: 'Слабые места', weakBody: 'То, в чём вы ошибаетесь', exams: 'Экзамены', examsBody: 'План до дня экзамена', games: 'Игры', gamesBody: '«Полёт» и «Гонка» с вашими вопросами',
       groups: 'Учебные группы', groupsBody: 'Делитесь конспектами с одногруппниками', schedule: 'Расписание', scheduleBody: 'Напоминания о записи',

@@ -21,6 +21,7 @@ export const ar: Dict = {
       document: { title: 'من مستند', body: 'ملف PDF أو صور أو نص أو صفحة ويب' },
       video: { title: 'درس فيديو', body: 'درس متحرك بصوت راوٍ' },
       podcast: { title: 'حلقة بودكاست', body: 'مقدّمان يشرحان الموضوع' },
+      words: { title: 'قائمة كلمات', body: 'مفردات أو إملاء للتعلّم' },
       tutor: { title: 'اسأل المعلّم', body: 'أسئلة، واجبات، أي شيء' },
     },
   },
@@ -755,6 +756,7 @@ export const ar: Dict = {
     },
     mastery: { title: 'التقدّم', new: 'جديدة', learning: 'قيد التعلّم', almost: 'على وشك', mastered: 'متقَنة' },
     tools: {
+      words: 'قوائم الكلمات', wordsBody: 'مفردات وإملاء', practiseWords: 'تدرّب على الكلمات',
       calendar: 'التقويم', calendarBody: 'محاضرات، امتحانات، مواعيد تسليم', 
       title: 'أدوات الدراسة', review: 'مراجعة البطاقات', weak: 'نقاط الضعف', weakBody: 'ما تخطئ فيه مرارًا', exams: 'الامتحانات', examsBody: 'خطة حتى يوم الامتحان', games: 'الألعاب', gamesBody: 'تحليق وسباق المسارات بأسئلتك',
       groups: 'مجموعات الدراسة', groupsBody: 'شارك الملخصات مع زملائك', schedule: 'جدول الحصص', scheduleBody: 'تذكيرات بالتسجيل',

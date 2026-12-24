@@ -40,7 +40,7 @@ const TOOL_FACE: Record<Tool, Expression> = {
   home: 'happy', learn: 'happy', lectures: 'happy', tutor: 'wink', videos: 'starry', podcasts: 'love',
   review: 'thinking', practice: 'determined', exams: 'determined', calendar: 'neutral', schedule: 'neutral',
   games: 'laughing', groups: 'happy', grader: 'thinking', search: 'surprised', settings: 'wink',
-  conceptMap: 'thinking', cheatSheet: 'starry',
+  conceptMap: 'thinking', cheatSheet: 'starry', words: 'happy',
 };
 
 /**

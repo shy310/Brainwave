@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const locale = (args.find((a) => (LOCALES as readonly string[]).includes(a)) ?? 'en') as Locale;
 const option = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const slow = Number(option('slow') ?? 6);
-const PAGES = option('only')?.split(',') ?? ['/', '/learn', '/learn/topic/sci-h-t3', '/lectures', '/lectures/lec1', '/lectures/lec1/recall', '/lectures/review', '/lectures/new', '/videos', '/videos/example', '/podcasts/example', '/tutor', '/tutor/math', '/tutor/code', '/practice', '/exams', '/exams/ex1', '/calendar', '/play', '/play/where', '/play/numbers', '/play/sides', '/groups', '/settings'];
+const PAGES = option('only')?.split(',') ?? ['/', '/learn', '/learn/topic/sci-h-t3', '/lectures', '/lectures/lec1', '/lectures/lec1/recall', '/lectures/review', '/lectures/new', '/words', '/videos', '/videos/example', '/podcasts/example', '/tutor', '/tutor/math', '/tutor/code', '/practice', '/exams', '/exams/ex1', '/calendar', '/play', '/play/where', '/play/numbers', '/play/sides', '/groups', '/settings'];
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });

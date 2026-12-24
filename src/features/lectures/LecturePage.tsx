@@ -130,7 +130,7 @@ export default function LecturePage() {
   /** Practising here also updates the spaced-repetition schedule. */
   // Review state of this lecture's cards, for the progress bar (new / learning / almost / mastered).
   const [cardStates, setCardStates] = useState<Map<string, CardState> | null>(null);
-  const hasCards = Boolean(lecture?.flashcards);
+  const hasCards = Boolean(lecture?.flashcards?.cards.length);
   useEffect(() => {
     if (tab !== 'cards' || !hasCards) return;
     reviewStates.current ??= reviewRepo.list();
@@ -250,7 +250,7 @@ export default function LecturePage() {
   /** Make again whatever was made from the old transcript. */
   const updateFromEdits = async () => {
     if (!lecture) return;
-    const had = { notes: Boolean(lecture.notes), quiz: Boolean(lecture.quiz), cards: Boolean(lecture.flashcards) };
+    const had = { notes: Boolean(lecture.notes), quiz: Boolean(lecture.quiz), cards: Boolean(lecture.flashcards?.cards.length && !lecture.flashcards.words) };
     setUpdating(true);
     if (had.notes) await generate('notes', undefined, true);
     if (had.quiz) await generate('quiz');
@@ -422,8 +422,8 @@ export default function LecturePage() {
               <article className="space-y-4">
                 {/* The notes' style is a setting of the notes: a chip that opens Customize, not a second row of tabs. */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link to={`/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
-                    <PenLine className="size-4" aria-hidden="true" />{t.lectures.recall.open}
+                  <Link to={lecture.flashcards?.words ? `/words/${id}` : `/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <PenLine className="size-4" aria-hidden="true" />{lecture.flashcards?.words ? t.lectures.tools.practiseWords : t.lectures.recall.open}
                   </Link>
                   <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
@@ -515,13 +515,13 @@ export default function LecturePage() {
                 ) : lecture.flashcards?.cards.length ? (
                   <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} onUndo={onCardUndo} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
-                <div className="flex justify-center pt-1">
+                {!lecture.flashcards?.words && <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {
                     // A new set replaces this one and its progress, so ask first.
                     const n = lecture.flashcards?.cards.length ?? 0;
                     if (!n || await askConfirm({ message: t.lectures.confirmNewCards(n), action: 'replace' })) void generate('cards');
                   }}>{t.lectures.newCards}</Button>
-                </div>
+                </div>}
               </Card>
             ) : (
               <Card className="flex flex-col items-center gap-4 p-8">

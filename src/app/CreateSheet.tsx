@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Clapperboard, FileText, Headphones, MessageCircle, Mic, MonitorPlay, Upload, type IconType } from '@/ui/icons';
+import { Clapperboard, FileText, Headphones, Languages, MessageCircle, Mic, MonitorPlay, Upload, type IconType } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Sheet } from '@/ui/Sheet';
 import { KeyTile } from '@/ui/KeyTile';
@@ -7,7 +7,7 @@ import { TOOL_META, type Tool } from '@/ui/tools';
 import { ToolArt } from '@/ui/ToolArt';
 import { HELP_NAV, STUDY_NAV } from './nav';
 
-type MakeId = 'record' | 'upload' | 'youtube' | 'document' | 'video' | 'podcast' | 'tutor';
+type MakeId = 'record' | 'upload' | 'youtube' | 'document' | 'video' | 'podcast' | 'words' | 'tutor';
 
 /** Everything you can start from the "+" button, and where it goes. All existing pages. */
 const MAKE: { id: MakeId; to: string; icon: IconType; tint: string; art?: Tool }[] = [
@@ -17,6 +17,7 @@ const MAKE: { id: MakeId; to: string; icon: IconType; tint: string; art?: Tool }
   { id: 'document', to: '/lectures/new?tab=pdf', icon: FileText, tint: 'from-emerald-400 to-emerald-600' },
   { id: 'video', to: '/videos', icon: Clapperboard, tint: TOOL_META.videos.tile, art: 'videos' },
   { id: 'podcast', to: '/podcasts', icon: Headphones, tint: TOOL_META.podcasts.tile, art: 'podcasts' },
+  { id: 'words', to: '/words?new=1', icon: Languages, tint: TOOL_META.words.tile },
   { id: 'tutor', to: '/tutor', icon: MessageCircle, tint: TOOL_META.tutor.tile },
 ];
 
@@ -31,7 +32,7 @@ export const CreateSheet = ({ open, onClose }: { open: boolean; onClose: () => v
     <Sheet open={open} onClose={onClose} title={t.shell.createTitle} className="sm:max-w-lg">
       <ul className="create-grid grid grid-cols-2 gap-2.5 pt-1">
         {MAKE.map((m) => (
-          <li key={m.id} className={m.id === 'record' ? 'col-span-2' : undefined}>
+          <li key={m.id} className={m.id === 'record' || m.id === 'tutor' ? 'col-span-2' : undefined}>
             <Link to={m.to} onClick={onClose}
               className={`group flex h-full items-center gap-3 rounded-[1.5rem] p-3 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${m.id === 'record' ? 'bg-accent-300 text-brand-950 dark:bg-accent-400' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800'}`}>
               {m.art ? <ToolArt tool={m.art} size={m.id === 'record' ? 56 : 48} /> : <KeyTile icon={m.icon} tint={m.tint} size="md" />}

@@ -17,6 +17,7 @@ export const he: Dict = {
       document: { title: 'ממסמך', body: 'PDF, תמונות, טקסט או דף אינטרנט' },
       video: { title: 'שיעור וידאו', body: 'שיעור מונפש עם קריינות' },
       podcast: { title: 'פרק פודקאסט', body: 'שני מגישים מסבירים את הנושא' },
+      words: { title: 'רשימת מילים', body: 'מילים ללמוד או הכתבה' },
       tutor: { title: 'לשאול את המורה', body: 'שאלות, שיעורי בית, כל דבר' },
     },
   },
@@ -776,6 +777,7 @@ export const he: Dict = {
     },
     mastery: { title: 'התקדמות', new: 'חדשות', learning: 'עדיין לומדים', almost: 'כמעט שם', mastered: 'שולטים' },
     tools: {
+      words: 'רשימות מילים', wordsBody: 'מילים והכתבות', practiseWords: 'לתרגל את המילים',
       calendar: 'לוח שנה', calendarBody: 'שיעורים, מבחנים, הגשות', 
       title: 'כלי לימוד', review: 'חזרה על כרטיסיות', weak: 'נקודות חולשה', weakBody: 'מה שחוזרים לטעות בו', exams: 'מבחנים', examsBody: 'תוכנית עד יום המבחן', games: 'משחקים', gamesBody: 'גלישה ומרוץ נתיבים, עם השאלות שלכם',
       groups: 'קבוצות לימוד', groupsBody: 'שיתוף סיכומים עם חברים לכיתה', schedule: 'מערכת שעות', scheduleBody: 'תזכורות להקלטה',

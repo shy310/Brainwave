@@ -16,9 +16,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 31: not chosen yet.
+Cycle 32: not chosen yet.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 31: word lists
+
+- Helps the student with a vocabulary test tomorrow and the child with a spelling test. Better than improving the cards we had: students couldn't bring their own list, never wrote an answer, and couldn't practise by ear.
+- `shared/words.ts` (reading a list, guessing its language, checking a word, the order of a round), `src/features/words/`, `tests/unit/words.test.ts`, `tests/e2e/words.spec.ts`.
+- No migration: a list is a lecture whose `flashcards` also has `words` (language, spelling words, other right answers). So Review, games, exams and sharing work with it. On the lecture page such a list has no "New set" button, because that would replace the student's words.
+- Decisions: nearly right is never counted as right by itself; one written answer a day moves a word forward in Review; at most 100 words in a list, like a set of cards.
+- Not tested: real voices (this container has none; the tests use a stand-in).
 
 ### Cycle 30: podcasts on the go
 - For the student on the bus with the phone in a pocket who loses the thread and can't stop to write it down. Better than another podcast style, because spoken words are gone at once.
@@ -29,6 +37,7 @@ Cycle 31: not chosen yet.
 - Found by a screenshot script: the mark button had no name for screen readers, because a status text stood inside the button. The announcement now stands beside it.
 - The accessibility test can now be used in every browser test (`tests/e2e/axe.ts`). It also covers the running view of "Code, step by step", which was missing.
 - Not tested: real headphones, and whether phones pass their buttons on when the phone's own voices speak.
+- Checked on commit 818f680: `npm run check`, the whole demo suite (737 passed, 9 skipped, 0 failed) and CI green.
 
 ### Cycle 29: your own code, step by step
 - For the beginner whose homework prints the wrong thing and who can't see where. Better than another kind of picture for videos, because it works with their own program, at once, without AI.
