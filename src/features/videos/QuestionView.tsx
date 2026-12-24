@@ -12,7 +12,7 @@ export const QuestionView = ({ question: q, picture, picked, onPick, onGo }: {
   const t = useT();
   const right = picked === q.correctIndex;
   return (
-    <div className={cn('my-auto', Boolean(picture) && 'grid gap-3 @2xl:grid-cols-[1.35fr_1fr] @2xl:items-center @2xl:gap-6')} onClick={(e) => e.stopPropagation()}>
+    <div className={cn('my-auto', Boolean(picture) && 'grid grid-cols-1 gap-3 @2xl:grid-cols-[1.35fr_1fr] @2xl:items-center @2xl:gap-6')} onClick={(e) => e.stopPropagation()}>
       {picture}
       <div className="flex min-w-0 flex-col gap-3 @2xl:gap-4">
       <p className={cn('font-display text-xl font-bold leading-snug', picture ? '@2xl:text-2xl' : '@2xl:text-3xl')} dir="auto"><RichInline text={q.prompt} /></p>

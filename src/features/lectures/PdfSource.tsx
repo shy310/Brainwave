@@ -179,7 +179,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
           {progress ? (
             <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{t.lectures.readingPage(progress.done, progress.total)}</p>
           ) : (
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} disabled={!total || total > MAX_PDF_PAGES} onClick={() => void make()}>{t.lectures.makeNotes}</Button>
               <Button size="lg" variant="secondary" loading={opening} icon={<Plus className="size-5" />} onClick={() => input.current?.click()}>{t.lectures.addPdf}</Button>
             </div>

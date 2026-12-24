@@ -231,7 +231,7 @@ const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; d
           {done && <Check className="size-3.5" weight="bold" />}
         </span>
       </button>
-      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 pe-3 text-sm font-medium', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
+      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 pe-3 text-sm font-medium [overflow-wrap:anywhere]', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
     </div>
   );
 };

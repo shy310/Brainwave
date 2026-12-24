@@ -125,7 +125,7 @@ export default function CalendarPage() {
         </>
       )} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card className="p-3 sm:p-4">
           <div className="mb-2 flex items-center gap-1 max-[359px]:flex-wrap max-[359px]:justify-between">
             <h2 className="flex-1 px-2 text-lg font-semibold capitalize max-[359px]:basis-full" aria-live="polite">{monthName}</h2>

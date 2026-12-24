@@ -58,7 +58,7 @@ export default function GroupsPage() {
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
       {groups?.length === 0 && <EmptyState icon={Users} body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {groups.map((g) => (
             <li key={g.id} className="min-w-0">
               <Link to={`/groups/${g.id}`} className="group block rounded-[var(--radius-card)]">

@@ -48,3 +48,24 @@ test('an old video lesson and an old podcast still play', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Pause/ }).first()).toBeVisible();
   }
 });
+
+test('names without a space, like those of files, never push a narrow page sideways', async ({ page }) => {
+  test.slow();
+  const LONG = 'Thermodynamics_and_Statistical_Mechanics_Lecture_Number_Seventeen_final_v2.m4a';
+  const NAMES = new Set(['title', 'name', 'topic', 'label', 'question', 'front', 'term', 'course']);
+  const rename = (x: unknown): unknown => Array.isArray(x) ? x.map(rename) : x && typeof x === 'object'
+    ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, NAMES.has(k) && typeof v === 'string' && v ? LONG : rename(v)])) : x;
+  const all = Object.fromEntries(Object.entries(OLD).map(([k, v]) => { try { return [k, KEPT.includes(k) ? JSON.stringify(rename(JSON.parse(v))) : v]; } catch { return [k, v]; } }));
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/api/health');
+  await page.evaluate((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, all);
+  for (const to of ['/', '/lectures', '/lectures/study', '/lectures/review', '/videos', '/podcasts', '/grader', '/exams', '/calendar', '/groups', '/search?q=Thermodynamics',
+    ...lectures.slice(0, 6).map((l) => `/lectures/${l.id}`), ...['map', 'cheatsheet', 'recall', 'print'].map((v) => `/lectures/${lectures[0].id}/${v}`),
+    ...media.slice(0, 4).map((m) => `/${m.kind}s/${m.id}`), ...exams.slice(0, 3).map((e) => `/exams/${e.id}`)]) {
+    await page.goto(to);
+    await expect(page.locator('h1').first(), to).toBeVisible();
+    if (/[?]q=/.test(to)) await expect(page.locator('main li').filter({ hasText: LONG }).first()).toBeVisible();
+    expect(await hasHorizontalOverflow(page), to).toBe(false);
+  }
+});

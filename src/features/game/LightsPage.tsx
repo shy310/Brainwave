@@ -271,7 +271,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
 
       <section className="space-y-2">
         <h2 className="font-display text-lg font-bold">{tx.dares}</h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {DARE_IDS.map((d) => {
             const won = dares.includes(d);
             return (

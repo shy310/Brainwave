@@ -46,7 +46,7 @@ export default function LearnPage() {
       {recent.length > 0 && (
         <section aria-labelledby="continue" className="space-y-3">
           <h2 id="continue" className="text-lg font-semibold">{t.learn.continueTitle}</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {recent.map((p) => {
               const ref = findTopic(p.topic_id)!;
               return (
@@ -81,7 +81,7 @@ export default function LearnPage() {
 
         {/* Each subject is a sticker in its own blue field with its scene popping out of the top; they sit a little
             tilted, like cards on a table, and straighten up when you point at one. */}
-        <div className="grid gap-5 pt-2 sm:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 pt-2 sm:grid-cols-2 2xl:grid-cols-3">
           {coursesForBand(band).map((course, i) => {
             const topics = courseTopics(course);
             const done = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;

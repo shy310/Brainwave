@@ -56,7 +56,7 @@ const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string;
 const Rows = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-2">
     <h2 className="px-1 font-display text-lg font-bold">{title}</h2>
-    <ul className="grid gap-2 sm:grid-cols-2">{children}</ul>
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">{children}</ul>
   </section>
 );
 /** Rows of one kind: fewer when the lectures have something too, so that stays near. */

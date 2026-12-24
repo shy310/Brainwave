@@ -104,7 +104,7 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
       </section>
       <section className="space-y-3">
         <h2 className="font-display text-lg font-bold">{tx.give}</h2>
-        <ul className="grid gap-2.5 min-[30rem]:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2.5 min-[30rem]:grid-cols-2">
           {(Object.keys(SAMPLES) as SampleId[]).map((id) => (
             <li key={id}>
               <button type="button" onClick={() => { setStop(undefined); start(SAMPLES[id]); }}

@@ -111,7 +111,7 @@ export default function SignInPage() {
             <LanguageToggle className="text-white! hover:bg-white/10!" />
             {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-10 rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 sm:block">{t.landing.signIn}</button>}
           </header>
-          <main className="grid items-center gap-6 pb-6 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-10 lg:pt-10">
+          <main className="grid grid-cols-1 items-center gap-6 pb-6 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-10 lg:pt-10">
             <div className="order-2 lg:order-1">
               <h1 className="max-w-[14ch] text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-[4.25rem]">{t.landing.title}</h1>
               <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-white sm:text-xl">{t.landing.body}</p>
@@ -141,7 +141,7 @@ export default function SignInPage() {
 
         {/* Start: the sign-in panel, with Wave encouraging. */}
         <section id="start" aria-labelledby="start-title" className="relative overflow-hidden rounded-[var(--radius-field)] bg-brand-50 px-5 py-10 dark:bg-brand-900/25 sm:px-10">
-          <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_auto]">
             <div className="flex items-center gap-5">
               <Mascot mood="encouraging" size={120} className="hidden sm:block" />
               <div>
@@ -219,7 +219,7 @@ const HowItWorks = () => {
   return (
     <section aria-labelledby="how" className="space-y-10">
       <h2 id="how" className="max-w-2xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{th.title}</h2>
-      <ol className="relative grid gap-8 md:grid-cols-4 md:gap-6">
+      <ol className="relative grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-6">
         {/* The brainwave connecting the four steps (desktop). */}
         <svg aria-hidden="true" viewBox="0 0 1000 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[6%] top-7 hidden h-14 w-[88%] text-brand-200 md:block dark:text-brand-800">
           <path d="M0 30 C80 -6 170 66 250 30 S420 -6 500 30 S670 66 750 30 S920 -6 1000 30" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeDasharray="2 12" />
@@ -249,7 +249,7 @@ const Showcase = () => {
   const t = useT();
   const tl = t.landing;
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Feature icon={Sparkles} tone="bg-violet-500" title={tl.tutor.title} body={tl.tutor.body}>
         <div className="space-y-3 rounded-[1.5rem] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
           <p className="ms-auto w-fit max-w-[80%] rounded-2xl rounded-ee-md bg-brand-600 px-3.5 py-2 text-sm text-white">{tl.tutor.q}</p>
@@ -314,7 +314,7 @@ const Languages = () => {
   const { t } = useI18n();
   const hello = [['Hello', 'ltr', 'bg-brand-600 text-white'], ['שלום', 'rtl', 'bg-accent-400 text-brand-950'], ['مرحبا', 'rtl', 'bg-brand-300 text-brand-950'], ['Привет', 'ltr', 'bg-brand-950 text-white dark:bg-white dark:text-brand-950']] as const;
   return (
-    <section aria-labelledby="langs" className="grid items-center gap-8 lg:grid-cols-2">
+    <section aria-labelledby="langs" className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
       <div>
         <h2 id="langs" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{t.landing.langs.title}</h2>
         <p className="mt-3 max-w-[46ch] text-lg text-muted">{t.landing.langs.body}</p>

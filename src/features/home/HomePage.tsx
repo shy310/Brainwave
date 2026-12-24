@@ -66,7 +66,7 @@ export default function HomePage() {
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 end-10 size-72 rounded-full bg-brand-500/12" />
         <span aria-hidden="true" className="pointer-events-none absolute end-[42%] top-8 size-4 rounded-full bg-accent-400 max-sm:hidden" />
         <span aria-hidden="true" className="pointer-events-none absolute end-8 top-10 size-2.5 rounded-full bg-brand-600" />
-        <div className="relative grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="relative grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 space-y-4">
             <h1 id="hello" className="text-4xl font-extrabold leading-[1.02] sm:text-6xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
             <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
@@ -120,7 +120,7 @@ export default function HomePage() {
       {/* The study side, for when you want it: the plan, your week and your latest lectures. */}
       <div className="space-y-5">
         {failed && !(days && recent) && <NoConnection onRetry={retry} />}
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
           <div className="min-w-0">
             {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
           </div>

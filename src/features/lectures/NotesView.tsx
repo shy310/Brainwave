@@ -41,7 +41,7 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
           {notes.keyTerms.length > 0 && (
             <section className="break-inside-avoid border-t border-line pt-7">
               <h2 data-read="hk" className="mb-4 font-display text-[1.25em] font-bold leading-[1.4]">{t.lectures.keyTerms}</h2>
-              <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                 {notes.keyTerms.map((k, i) => (
                   <div key={i} data-read={`k${i}`} className="min-w-0 break-inside-avoid">
                     <dt className="font-semibold text-brand-700 dark:text-brand-300" dir="auto"><RichInline text={k.term} /></dt>

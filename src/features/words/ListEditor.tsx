@@ -106,7 +106,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
         </ol>
         {rows.length < MOST_WORDS && <Button variant="ghost" size="sm" className="mt-2" icon={<Plus className="size-4" />} onClick={add}>{tx.add}</Button>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={tx.name}>{(id) => <Input id={id} dir="auto" maxLength={80} value={name} placeholder={tx.namePlaceholder} onChange={(e) => setName(e.target.value)} />}</Field>
         <Field label={tx.lang}>{(id) => <Select id={id} value={lang} onChange={(e) => setLang(e.target.value)}>{languages.map(([l, n]) => <option key={l} value={l}>{n}</option>)}</Select>}</Field>
       </div>

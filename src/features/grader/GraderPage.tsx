@@ -146,7 +146,7 @@ export default function GraderPage() {
             </div>
           </Card>
 
-          <ul className="grid gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
             {result.criteria.map((c, i) => (
               <li key={i}>
                 <Card className="h-full space-y-2 p-4">
@@ -164,7 +164,7 @@ export default function GraderPage() {
           </ul>
 
           {(result.strengths.length > 0 || result.improvements.length > 0) && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {result.strengths.length > 0 && (
                 <Card className="p-4">
                   <h2 className="mb-2 font-semibold">{tg.strengths}</h2>

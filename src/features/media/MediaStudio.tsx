@@ -147,7 +147,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 </div>
               )}
           </div>
-          <div className="grid gap-4 border-t border-line bg-surface-2/60 p-5 sm:grid-cols-[auto_1fr] sm:gap-x-6 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 border-t border-line bg-surface-2/60 p-5 sm:grid-cols-[auto_1fr] sm:gap-x-6 sm:p-6">
             <div className="space-y-1.5">
               <p className="text-sm font-semibold">{s.language}</p>
               <Segmented<Locale> label={s.language} value={language} onChange={pickLanguage}

@@ -51,7 +51,7 @@ export default function StuckNote() {
         </div>
       )}
       {look && data.look && (
-        <Link to={`/lectures/${look}`} className="flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" dir="auto">{ts.look(data.look)}</Link>
+        <Link to={`/lectures/${look}`} className="flex min-h-11 items-center text-sm font-semibold [overflow-wrap:anywhere] text-brand-700 hover:underline dark:text-brand-300" dir="auto">{ts.look(data.look)}</Link>
       )}
     </section>
   );

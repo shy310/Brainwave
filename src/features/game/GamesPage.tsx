@@ -147,7 +147,7 @@ export default function GamesPage() {
           <section aria-label={tg.play} className="space-y-2">
             {!chosen && <p className="px-1 text-sm font-medium text-muted" role="status">{tg.chooseFirst}</p>}
             {chosen && selectedCount === 0 && <Alert>{tg.notEnough}</Alert>}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {(['dive', ...GAMES] as const).map((g) => {
                 const { icon: Icon, tile } = LOOK[g];
                 const best = Number(storage.get(g === 'dive' ? 'bw.dive.best' : bestKey(g))) || 0;

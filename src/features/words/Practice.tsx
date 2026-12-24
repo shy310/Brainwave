@@ -151,7 +151,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
         {turn.step === 'pick' && (
           <>
             <div className="space-y-2"><h2 ref={title} tabIndex={-1} className="text-sm font-semibold text-muted outline-none">{tx.pickAsk}</h2>{word}{hearButton}</div>
-            <div role="group" aria-label={tx.pickAsk} className="grid gap-2 sm:grid-cols-2">
+            <div role="group" aria-label={tx.pickAsk} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {options.map((o) => {
                 const isRight = o === card.meaning, state = picked === null ? '' : isRight ? 'right' : o === picked ? 'wrong' : 'rest';
                 return (

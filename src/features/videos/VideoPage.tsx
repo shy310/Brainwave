@@ -103,7 +103,7 @@ export default function VideoPage() {
       {example && others.length > 0 && (
         <section className="space-y-2">
           <h2 className="font-semibold">{t.videos.otherExamples}</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {others.map((o) => (
               <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
                 <Play className="size-5 shrink-0 text-brand-600 rtl:-scale-x-100 dark:text-brand-300" aria-hidden="true" />

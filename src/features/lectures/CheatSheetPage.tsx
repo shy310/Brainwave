@@ -165,7 +165,7 @@ const SheetView = ({ sheet, title, formulasLabel }: { sheet: CheatSheet; title: 
       {sheet.formulas.length > 0 && (
         <section className="mt-4 break-inside-avoid rounded-xl bg-brand-500/8 p-3 print:bg-transparent print:p-0 print:pt-2">
           <h3 className="mb-1 text-[13px] font-bold text-brand-700 dark:text-brand-300 print:text-black">{formulasLabel}</h3>
-          <ul className="grid gap-x-6 gap-y-0.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
             {sheet.formulas.map((f, i) => <li key={i} dir="auto"><RichInline text={f} /></li>)}
           </ul>
         </section>

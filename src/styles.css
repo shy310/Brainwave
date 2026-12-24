@@ -222,6 +222,8 @@
   body {
     @apply bg-bg text-fg font-sans antialiased;
     min-height: 100dvh;
+    /* A lecture is often called like its file: a very long word breaks instead of pushing the page wide. */
+    overflow-wrap: break-word;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   /* Display type: headings carry the brand voice. */

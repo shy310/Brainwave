@@ -575,7 +575,7 @@ export default function NewLecturePage() {
                 {upload.plan.long && <p className="text-sm text-muted">{t.lectures.longFileWarning}</p>}
               </>
             ) : <p className="text-sm text-muted">{t.lectures.unknownLength}</p>}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" icon={<Upload className="size-5" />} onClick={() => void transcribeFile()}>{t.lectures.transcribeFile}</Button>
               <Button size="lg" variant="secondary" onClick={() => { setUpload(null); setPhase('setup'); fileInput.current?.click(); }}>{t.lectures.chooseAnother}</Button>
             </div>

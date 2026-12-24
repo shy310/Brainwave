@@ -115,7 +115,7 @@ export default function DivePage() {
               {!sure ? (
                 <div className="space-y-3">
                   <p id="how-sure" className="text-muted">{td.think}</p>
-                  <div role="group" aria-labelledby="how-sure" className="grid gap-2 sm:grid-cols-3">
+                  <div role="group" aria-labelledby="how-sure" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {SURE.map((s) => (
                       <button key={s} type="button" onClick={() => setSure(s)}
                         className="pressable flex min-h-16 items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 text-start transition-colors hover:border-brand-400 hover:bg-surface-2 sm:flex-col sm:items-start sm:justify-center">

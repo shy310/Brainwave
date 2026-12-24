@@ -92,7 +92,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code]] as const).map(([to, sign, words]) => (
           <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
             <span dir="ltr" aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>

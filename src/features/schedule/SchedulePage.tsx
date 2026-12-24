@@ -130,7 +130,7 @@ export default function SchedulePage() {
             <Field label={ts.name}>
               {(id) => <Input id={id} value={draft.name} maxLength={80} placeholder={ts.namePlaceholder} dir="auto" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
             </Field>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field label={ts.day}>
                 {(id) => (
                   <Select id={id} value={draft.weekday} onChange={(e) => setDraft({ ...draft, weekday: Number(e.target.value) })}>
@@ -141,7 +141,7 @@ export default function SchedulePage() {
               <Field label={ts.starts}>{(id) => <Input id={id} type="time" value={draft.starts} required onChange={(e) => setDraft({ ...draft, starts: e.target.value })} />}</Field>
               <Field label={ts.ends}>{(id) => <Input id={id} type="time" value={draft.ends} required onChange={(e) => setDraft({ ...draft, ends: e.target.value })} />}</Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={ts.remind}>
                 {(id) => (
                   <Select id={id} value={draft.remindMinutes} onChange={(e) => setDraft({ ...draft, remindMinutes: Number(e.target.value) })}>

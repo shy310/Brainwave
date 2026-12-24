@@ -51,7 +51,7 @@ export const PlaceView = ({ scene, stage, picked, onPick, onGo }: { scene: Lesso
   const live = { x, color: right ? 'yellow' as const : 'white' as const, ruler: /slope/i.test(place.check), label: judged ? say(x) : '', lit: focus || right };
 
   return (
-    <div className="my-auto grid gap-3 @2xl:grid-cols-[1.75fr_1fr] @2xl:items-center @2xl:gap-5" onClick={(e) => e.stopPropagation()}>
+    <div className="my-auto grid grid-cols-1 gap-3 @2xl:grid-cols-[1.75fr_1fr] @2xl:items-center @2xl:gap-5" onClick={(e) => e.stopPropagation()}>
       <p className="font-display text-xl font-bold leading-snug @2xl:col-start-2 @2xl:self-end @2xl:text-[1.375rem]" dir="auto"><RichInline text={q.prompt} /></p>
       <div ref={pad} data-testid="place" dir="ltr"
         className={cn('relative aspect-[2/1] w-full touch-pan-y select-none rounded-xl [container-type:inline-size] @2xl:col-start-1 @2xl:row-span-2 @2xl:row-start-1', right ? '' : 'cursor-ew-resize', focus && 'outline-2 outline-offset-4 outline-accent-400')}

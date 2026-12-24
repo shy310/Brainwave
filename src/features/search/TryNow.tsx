@@ -11,7 +11,7 @@ export const TryNow = ({ topicId }: { topicId: string }) => {
   return (
     <section className="space-y-3" aria-labelledby="try-now">
       <div><h2 id="try-now" className="font-display text-xl font-bold">{tf.tryNow}</h2><p className="text-sm text-muted">{tf.tryBody}</p></div>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {list.map((x) => (
           <li key={x.id}>
             <Link to={x.to} className="pressable flex h-full items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-colors hover:bg-surface-2">
