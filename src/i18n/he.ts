@@ -124,6 +124,10 @@ export const he: Dict = {
     breakOver: 'ההפסקה נגמרה. מוכנים לסבב נוסף?', again: 'עוד סבב ריכוז',
   },
   home: {
+    warm: {
+      title: 'שלוש שאלות לחימום', step: (n: number, of: number) => `שאלה ${n} מתוך ${of}`, comesBack: 'היא תחזור בהמשך.', finish: 'סיום', skip: 'לא עכשיו',
+      score: (n: number, of: number) => (n === of ? 'שלוש מתוך שלוש!' : n === 0 ? 'התחממנו. השאלות האלה עוד יחזרו.' : `${n} מתוך ${of} נכונות. התחממנו!`), more: 'להמשיך לחזרה', fact: 'ועכשיו משהו מפתיע',
+    },
     fun: {
       title: 'הידעת?', another: 'עוד אחת', mood: 'איך Wave מרגיש?', playTitle: 'משחקים', playBody: 'משחקים קצרים מהכרטיסיות שלך',
       moods: { happy: 'שמח', laughing: 'מצחיק', love: 'מאוהב', starry: 'מתלהב', surprised: 'מופתע', sleepy: 'עייף' },
@@ -147,7 +151,7 @@ export const he: Dict = {
       lecture: 'להוסיף הרצאה', lectureHint: 'להקליט, להעלות או להדביק',
     },
     hero: {
-      review: (n: number) => (n === 1 ? 'כרטיסייה אחת לחזרה' : `${n} כרטיסיות לחזרה`), reviewBody: (min: number) => `בערך ${min} דק׳ · עכשיו הזמן הכי טוב לזכור אותן`,
+      review: (n: number) => (n === 1 ? 'כרטיסייה אחת לחזרה' : `${n} כרטיסיות לחזרה`), reviewSets: (min: number) => `עשר בכל פעם · בערך ${min} דק׳ לכל עשר`, reviewBody: (min: number) => `בערך ${min} דק׳ · עכשיו הזמן הכי טוב לזכור אותן`,
       reviewCta: 'להתחיל חזרה', continueTitle: 'להמשיך מאיפה שהפסקת', continueCta: 'לפתוח את הסיכום',
       recordTitle: 'להקליט את השיעור הבא', recordBody: 'בסוף תקבלו סיכום, בוחן וכרטיסיות.', recordCta: 'להתחיל הקלטה',
     },
@@ -701,6 +705,7 @@ export const he: Dict = {
       again: 'שוב', good: 'טוב', easy: 'קל',
       inMinutes: (n: number) => `${n} דק׳`, inDays: (n: number) => (n === 1 ? 'יום' : `${n} ימים`),
       done: 'סיימת להפעם!', doneBody: (n: number) => (n === 1 ? 'חזרת על כרטיסייה אחת.' : `חזרת על ${n} כרטיסיות.`),
+      setDone: 'סיימת סבב', setRest: (n: number) => (n === 1 ? 'כרטיסייה אחת יכולה לחכות לפעם אחרת.' : `${n} הכרטיסיות האחרות יכולות לחכות לפעם אחרת.`), setMore: (n: number) => (n === 1 ? 'עוד אחת' : `עוד ${n}`), setStop: 'מספיק להפעם',
       next: (when: string) => `החזרה הבאה: ${when}`,
     },
     askPanel: {

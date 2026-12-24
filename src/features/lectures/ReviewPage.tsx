@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { linkButton } from '@/ui/linkButton';
 import { BackLink, ToolHero } from '@/ui/PageHeader';
 import { useHideTabBar } from '@/app/chrome';
 import { Loading } from '@/ui/Wave';
@@ -17,7 +19,7 @@ import { Rich } from '@/ui/Rich';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { useCardKeys } from '@/ui/useCardKeys';
 import { showKeys, SwipeHint } from './Flashcards';
-import { buildQueue, preview, type CardState, type Rating } from '@shared/srs';
+import { buildQueue, nextSet, preview, type CardState, type Rating } from '@shared/srs';
 import { lectureTitle } from './title';
 import { lectureRepo } from './repo';
 import { rate, reviewCards, unrate, reviewRepo, type ReviewCard } from './reviews';
@@ -33,6 +35,8 @@ export default function ReviewPage() {
   const tr = t.lectures.review;
   const [states, setStates] = useState<Map<string, CardState> | null>(null);
   const [queue, setQueue] = useState<ReviewCard[] | null>(null);
+  /** The cards after this set of ten. */
+  const [rest, setRest] = useState<ReviewCard[]>([]);
   const [total, setTotal] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [reviewed, setReviewed] = useState(0);
@@ -43,7 +47,8 @@ export default function ReviewPage() {
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()]).then(([lectures, st]) => {
       const cards = reviewCards(lectures, (l) => lectureTitle(l, t.lectures.untitled, locale));
-      const q = buildQueue(cards, st, Date.now());
+      const { set: q, rest: after } = nextSet(buildQueue(cards, st, Date.now()));
+      setRest(after);
       setTotal(cards.length);
       setStates(st);
       setQueue(q);
@@ -75,6 +80,12 @@ export default function ReviewPage() {
     setBefore(null);
     setFlipped(true); // back to the answer, to choose again
   } : undefined;
+  const anotherSet = () => {
+    const { set, rest: after } = nextSet(rest);
+    setBefore(null);
+    setQueue(set);
+    setRest(after);
+  };
   const flip = () => setFlipped((f) => !f);
   useCardKeys({ flipped: flipped && Boolean(card), flip, answers: RATINGS.map(({ rating }) => () => void answer(rating)), undo });
   const undoButton = undo && (
@@ -106,7 +117,20 @@ export default function ReviewPage() {
       {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
       {!queue && !error && <Loading label={t.common.loading} />}
 
-      {queue && !card && (
+      {queue && !card && rest.length > 0 && (
+        <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
+          <Mascot mood="celebrating" size={104} />
+          <p className="font-display text-2xl font-bold">{tr.setDone}</p>
+          <p className="max-w-sm text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+            <Button size="lg" onClick={anotherSet}>{tr.setMore(nextSet(rest).set.length)}</Button>
+            <Link to="/" className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tr.setStop}</Link>
+          </div>
+          {undoButton}
+        </Card>
+      )}
+
+      {queue && !card && !rest.length && (
         <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
           <Mascot mood={reviewed ? 'celebrating' : total ? 'happy' : 'curious'} size={104} />
           <p className="font-display text-2xl font-bold">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>

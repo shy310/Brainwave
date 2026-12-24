@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { audioStore } from './audioStore';
 import { storage } from '@/lib/storage';
+import { knownAccount } from '@/lib/account';
 import { withCopy } from '@/lib/copies';
 import { isConnectionError } from '@/lib/connection';
 import { lectureSaved, saveLectureLater, waiting } from '@/lib/outbox';
@@ -89,6 +90,8 @@ const withWaiting = <T extends { id: string }>(l: T): T => ({ ...l, ...(waiting(
  * Lectures live in Supabase; in demo mode they live in this browser. What a student with an account
  * opened stays readable without internet (src/lib/copies.ts).
  */
+const studying = new Map<string, Promise<StudyLecture[]>>();
+
 export const lectureRepo = {
   async list(): Promise<LectureSummary[]> {
     if (!supabase) return readDemo().sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -121,14 +124,21 @@ export const lectureRepo = {
         .filter((l) => l.status === 'ready');
     }
     const db = supabase;
-    return (await withCopy(`study:${folder}`, async () => {
-      let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
-      if (folder === 'none') q = q.is('folder_id', null);
-      else if (folder !== 'all') q = q.eq('folder_id', folder);
-      const { data, error } = await q.order('created_at');
-      if (error) throw error;
-      return data as StudyLecture[];
-    })).map(withWaiting);
+    // Several parts of Home ask for this at the same moment: they share one download.
+    const key = `${knownAccount()?.id ?? ''}|${folder}`;
+    let loading = studying.get(key);
+    if (!loading) {
+      loading = withCopy(`study:${folder}`, async () => {
+        let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
+        if (folder === 'none') q = q.is('folder_id', null);
+        else if (folder !== 'all') q = q.eq('folder_id', folder);
+        const { data, error } = await q.order('created_at');
+        if (error) throw error;
+        return data as StudyLecture[];
+      }).finally(() => studying.delete(key));
+      studying.set(key, loading);
+    }
+    return (await loading).map(withWaiting);
   },
 
   async get(id: string): Promise<Lecture | null> {

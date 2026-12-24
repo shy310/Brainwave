@@ -128,6 +128,10 @@ export const ar: Dict = {
     breakOver: 'انتهت الاستراحة. مستعد لجولة أخرى؟', again: 'تركيز مرة أخرى',
   },
   home: {
+    warm: {
+      title: 'ثلاثة أسئلة للإحماء', step: (n: number, of: number) => `السؤال ${n} من ${of}`, comesBack: 'سيعود السؤال لاحقًا.', finish: 'إنهاء', skip: 'ليس الآن',
+      score: (n: number, of: number) => (n === of ? 'الثلاثة كلها صحيحة!' : n === 0 ? 'انتهى الإحماء. ستعود هذه الأسئلة لاحقًا.' : `${n} من ${of} صحيحة. انتهى الإحماء!`), more: 'واصل المراجعة', fact: 'وإليك معلومة طريفة',
+    },
     fun: {
       title: 'هل تعلم؟', another: 'واحدة أخرى', mood: 'كيف يشعر Wave؟', playTitle: 'ألعاب', playBody: 'ألعاب سريعة من بطاقاتك',
       moods: { happy: 'سعيد', laughing: 'مرح', love: 'محبّ', starry: 'متحمّس', surprised: 'متفاجئ', sleepy: 'نعسان' },
@@ -151,7 +155,7 @@ export const ar: Dict = {
       lecture: 'أضف محاضرة', lectureHint: 'سجّل أو ارفع أو الصق واحدة',
     },
     hero: {
-      review: (n: number) => (n === 1 ? 'بطاقة واحدة للمراجعة' : `${n} بطاقات للمراجعة`), reviewBody: (min: number) => `نحو ${min} د · الآن أفضل وقت لتتذكرها`,
+      review: (n: number) => (n === 1 ? 'بطاقة واحدة للمراجعة' : `${n} بطاقات للمراجعة`), reviewSets: (min: number) => `عشر بطاقات في كل جولة · نحو ${min} د للجولة`, reviewBody: (min: number) => `نحو ${min} د · الآن أفضل وقت لتتذكرها`,
       reviewCta: 'ابدأ المراجعة', continueTitle: 'تابع من حيث توقفت', continueCta: 'افتح الملخص',
       recordTitle: 'سجّل حصتك القادمة', recordBody: 'احصل على ملخص واختبار وبطاقات عند انتهائها.', recordCta: 'ابدأ التسجيل',
     },
@@ -680,6 +684,7 @@ export const ar: Dict = {
       again: 'مرة أخرى', good: 'جيد', easy: 'سهل',
       inMinutes: (n: number) => `${n} د`, inDays: (n: number) => count(n, 'يوم', 'يومان', 'أيام', 'يومًا'),
       done: 'انتهيت الآن!', doneBody: (n: number) => `راجعت ${count(n, 'بطاقة واحدة', 'بطاقتين', 'بطاقات', 'بطاقة')}.`,
+      setDone: 'أنهيت جولة', setRest: (n: number) => `يمكن تأجيل ${count(n, 'بطاقة واحدة', 'بطاقتين', 'بطاقات', 'بطاقة')} إلى وقت آخر.`, setMore: (n: number) => `${count(n, 'بطاقة', 'بطاقتان', 'بطاقات', 'بطاقة')} أخرى`, setStop: 'يكفي الآن',
       next: (when: string) => `المراجعة التالية: ${when}`,
     },
     askPanel: {

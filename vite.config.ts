@@ -61,7 +61,7 @@ const earlyLanguage = (): Plugin => ({
  * page itself names, and which make the main pages work without internet (they're downloaded quietly
  * after the first visit). Formulas, graphs and other heavy tools are stored when they're first used.
  */
-const OFFLINE_PAGES = ['home/HomePage', 'lectures/LecturesPage', 'lectures/LecturePage', 'lectures/ReviewPage', 'game/GamesPage', 'game/NumbersPage', 'game/DivePage'];
+const OFFLINE_PAGES = ['home/HomePage', 'home/WarmUp', 'lectures/LecturesPage', 'lectures/LecturePage', 'lectures/ReviewPage', 'game/GamesPage', 'game/NumbersPage', 'game/DivePage'];
 const appFiles = (): Plugin => ({
   name: 'brainwave-app-files',
   generateBundle: {
@@ -82,7 +82,8 @@ const appFiles = (): Plugin => ({
       add(entry.fileName);
       const page = [entry.fileName];
       for (const name of OFFLINE_PAGES) {
-        const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(`/src/features/${name}.tsx`));
+        // By its contents: a page that also holds code another file uses has no "facade" module.
+        const chunk = chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, '/').endsWith(`/src/features/${name}.tsx`)));
         if (!chunk) throw new Error(`Page not found for offline use: ${name}`);
         add(chunk.fileName);
       }

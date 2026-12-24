@@ -79,6 +79,14 @@ export const buildQueue = <C extends { key: string }>(cards: C[], states: Map<st
   return [...due, ...fresh];
 };
 
+/** Cards in one set of a big review. */
+export const SET_SIZE = 10;
+/** A few more than a set are done in one go; a real pile comes in sets, with a place to stop after each. */
+export const inSets = (n: number) => n > SET_SIZE * 1.5;
+/** The set to do now, and what waits after it. */
+export const nextSet = <C>(cards: C[]): { set: C[]; rest: C[] } =>
+  inSets(cards.length) ? { set: cards.slice(0, SET_SIZE), rest: cards.slice(SET_SIZE) } : { set: cards, rest: [] };
+
 /** How many cards are waiting right now (due + new allowed today). */
 export const dueCount = (cards: { key: string }[], states: Map<string, CardState>, now: number) => buildQueue(cards, states, now).length;
 

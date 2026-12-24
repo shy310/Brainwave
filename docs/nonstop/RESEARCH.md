@@ -196,3 +196,21 @@ Read as search results and abstracts, not as whole papers.
 | [heise on AI podcasts](https://heise.de/-9971881) | Too much banter annoys. Our checks already count empty reactions. |
 
 Not found: a direct comparison of flashcards that come with a video against other ways to review.
+
+## Cycle 13: getting started
+
+Read as search results, not full pages. No Reddit threads came up.
+
+| Source | What we took from it |
+|---|---|
+| [Monash](https://www.monash.edu/student-academic-success/goal-setting-and-time-management/strategies-to-avoid-procrastination) and [Stanford](https://ctl.stanford.edu/students/getting-started-tasks) | The first minutes are the hardest part. So the first question is already on Home, not behind a button. |
+| [Why people like Wordle](https://www.cnbc.com/2022/02/15/bite-sized-fun-the-psychology-behind-your-sudden-wordle-obsession.html) | Small, once a day, and then it is over. We took the end, not the "chain" that makes people afraid to miss a day. |
+| [Duolingo users on XP boosts](https://androidauthority.com/duolingo-xp-boost-ux-trap-3674572), ["streak creep"](https://thedecisionlab.com/insights/consumer-insights/streak-creep-the-perils-of-too-much-gamification) and [a study of misuse](https://arxiv.org/pdf/2203.16175) | Boosts and streaks turn into stress, and people chase points instead of learning. The warm-up counts nothing across days and says nothing about days missed. |
+| [Interleaving, 59 studies](https://pubmed.ncbi.nlm.nih.gov/31556629/) | Mixing helps moderately (g = 0.42), less in maths, and not clearly for word lists. So we mix lectures, but promise nothing. |
+| [Prequestions in a STEM class](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5655599/) | Questions before new material added nothing there; recalling what was taught did help. So the warm-up asks only about what the student already has. |
+| [Little & Bjork: wrong answers that compete](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2017/01/LittleBjorkMC2014.pdf) | Multiple choice helps when the wrong answers are plausible. Ours come from the same lecture, never from another subject. |
+| [Anki: hundreds of cards after a break](https://forums.ankiweb.net/t/proposal-backlog-recovery-planner-to-prevent-user-churn-burnout/70487) and [the same at Mochi](https://forum.mochi.cards/posts/412) | "So large that I simply stop reviewing." Three is always three, however many are waiting. **Not done yet:** a gentle way back into a big Review pile. |
+| [Reviews of Elevate](https://apps.apple.com/app/875063456) | People use it as a morning warm-up instead of scrolling; they complain that it repeats itself and about charges. |
+
+Not found: a study of whether a few easy questions first make students study longer.
+

@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 13: getting started without a push
+
+- **Wave asks three questions on Home**, from your own cards, quizzes and mistakes. You answer right there. What you miss comes back later. After the third one there's a fun fact, and it's over for today. No points, no streak, and "Not now" is fine. Try it: open the example lecture once, then go to Home.
+- **A big Review pile comes in sets of ten.** After each set you can stop, and nothing says you should have done more. With 15 cards or fewer everything is as before.
+- Home loads a student's cards once instead of twice.
+
 ## Cycle 12: what stays after a video or a podcast
 
 - **Every new video and podcast comes with 3–5 flashcards.** They stand under the player: answer from memory, then look. "Keep these for Review" saves them, and they come back in Review. Made from a lecture? Then they join that lecture's cards. Otherwise the app saves the video or episode as notes, without using AI. Try it: `/videos/example` or `/podcasts/example`.

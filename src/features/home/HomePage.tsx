@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { Link } from 'react-router';
@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { WaveScene } from '@/ui/Mascot';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { useWaveWork } from '@/lib/jobs';
+import { WARM_UP, warmUpToday } from './warmUp';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -23,6 +24,9 @@ import { LectureThumb } from '@/features/lectures/LectureThumb';
 import { dateLocale } from '@shared/locales';
 import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
 import type { ReactNode } from 'react';
+
+// Loaded apart: it needs the maths fonts, which the rest of Home doesn't.
+const WarmUp = lazy(() => import('./WarmUp'));
 
 /** One of today's numbers: a coloured bubble with a two-tone icon and a short phrase. */
 const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
@@ -57,6 +61,10 @@ export default function HomePage() {
   // A fact to start the day (the same one all day), then a new one on each tap.
   const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
   const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
+  /** Wave asks three questions first, once a day; then come the facts. */
+  const [warm, setWarm] = useState(() => warmUpToday(localDay()).answered < WARM_UP);
+  /** How many were right, just after the warm-up. */
+  const [score, setScore] = useState<number | null>(null);
   const work = useWaveWork();
   /** A student without lectures: Wave offers one to try, which shows what BrainWave does. Facts come after that. */
   const first = recent?.length === 0;
@@ -79,8 +87,18 @@ export default function HomePage() {
                   <p className="mb-3 mt-1 text-sm text-muted">{t.lectures.example.body}</p>
                   <ExampleLectureButton variant="primary" />
                 </section>
+              ) : warm && !failed ? (
+                <Suspense fallback={<div className="h-56" />}>
+                  {recent ? <WarmUp onFace={setFace} onDone={(right) => { setWarm(false); setScore(right); if (right !== null) setFace(right === WARM_UP ? 'love' : 'happy'); }} /> : <div className="h-56" />}
+                </Suspense>
               ) : <>
-              <p className="text-sm font-bold text-brand-600 dark:text-brand-300">{fun.title}</p>
+              {score !== null && (
+                <div role="status" className="mb-3 border-b border-line pb-3 animate-fade-up">
+                  <p className="font-display text-lg font-bold leading-snug sm:text-xl">{t.home.warm.score(score, WARM_UP)}</p>
+                  {due > 0 && <Link to="/lectures/review" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.warm.more}</Link>}
+                </div>
+              )}
+              <p className="text-sm font-bold text-brand-600 dark:text-brand-300">{score !== null ? t.home.warm.fact : fun.title}</p>
               <p key={fact} aria-live="polite" className="mt-1 font-display text-lg font-bold leading-snug animate-fade-up sm:text-xl" dir="auto">{fun.facts[fact]}</p>
               <button type="button" onClick={() => { setFact((f) => (f + 1) % fun.facts.length); setFace('surprised'); }}
                 className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_3px_0_var(--color-brand-800)] transition-transform duration-150 active:translate-y-0.5 active:shadow-none">
@@ -95,8 +113,8 @@ export default function HomePage() {
             <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
           </div>
         </div>
-        <div role="group" aria-label={fun.mood} className="relative mt-5 flex flex-wrap items-center gap-2">
-          <span className="me-1 text-sm font-bold">{fun.mood}</span>
+        <div role="group" aria-label={fun.mood} className="relative mt-5 flex flex-wrap items-center gap-1 sm:gap-2">
+          <span className="me-1 text-sm font-bold max-sm:w-full">{fun.mood}</span>
           {MOOD_FACES.map((m) => (
             <button key={m} type="button" aria-pressed={face === m} aria-label={fun.moods[m]} title={fun.moods[m]} onClick={() => setFace(m)}
               className={cn('flex size-11 items-center justify-center rounded-full transition-[transform,background-color] duration-200 ease-[var(--ease-spring)] active:scale-90',

@@ -131,6 +131,10 @@ export const ru: Dict = {
     breakOver: 'Перерыв закончился. Ещё один подход?', again: 'Ещё фокус',
   },
   home: {
+    warm: {
+      title: 'Три вопроса для разминки', step: (n: number, of: number) => `Вопрос ${n} из ${of}`, comesBack: 'Этот вопрос ещё вернётся.', finish: 'Готово', skip: 'Не сейчас',
+      score: (n: number, of: number) => (n === of ? 'Все три верно!' : n === 0 ? 'Разминка окончена. Эти вопросы ещё вернутся.' : `Верно: ${n} из ${of}. Разминка окончена!`), more: 'Продолжить повторение', fact: 'А теперь кое-что удивительное',
+    },
     fun: {
       title: 'А ты знал?', another: 'Ещё один', mood: 'Какое настроение у Wave?', playTitle: 'Игры', playBody: 'Короткие игры по твоим карточкам',
       moods: { happy: 'Радость', laughing: 'Смех', love: 'Любовь', starry: 'Восторг', surprised: 'Удивление', sleepy: 'Сонный' },
@@ -154,7 +158,7 @@ export const ru: Dict = {
       lecture: 'Добавить лекцию', lectureHint: 'Записать, загрузить или вставить',
     },
     hero: {
-      review: (n: number) => `К повторению: ${n}`, reviewBody: (min: number) => `Около ${min} мин · сейчас лучшее время, чтобы вспомнить`,
+      review: (n: number) => `К повторению: ${n}`, reviewSets: (min: number) => `По десять за раз · около ${min} мин на подход`, reviewBody: (min: number) => `Около ${min} мин · сейчас лучшее время, чтобы вспомнить`,
       reviewCta: 'Начать повторение', continueTitle: 'Продолжите с того места, где остановились', continueCta: 'Открыть конспект',
       recordTitle: 'Запишите следующее занятие', recordBody: 'После него появятся конспект, тест и карточки.', recordCta: 'Начать запись',
     },
@@ -683,6 +687,7 @@ export const ru: Dict = {
       again: 'Ещё раз', good: 'Хорошо', easy: 'Легко',
       inMinutes: (n: number) => `${n} мин`, inDays: (n: number) => count(n, 'день', 'дня', 'дней'),
       done: 'На сегодня всё!', doneBody: (n: number) => `Вы повторили ${count(n, 'карточку', 'карточки', 'карточек')}.`,
+      setDone: 'Подход закончен', setRest: (n: number) => `Ещё ${count(n, 'карточка', 'карточки', 'карточек')}: можно оставить на другой раз.`, setMore: (n: number) => `Ещё ${n}`, setStop: 'Пока хватит',
       next: (when: string) => `Следующее повторение: ${when}`,
     },
     askPanel: {

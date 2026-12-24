@@ -62,3 +62,32 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByRole('link', { name: new RegExp(tr.start) })).toHaveCount(0);
   });
 }
+
+test('a big pile comes in sets of ten, with a place to stop', async ({ page }) => {
+  const tr = en.lectures.review;
+  await onboard(page);
+  const now = Date.now();
+  // 18 new cards: ten now, eight after.
+  await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])),
+    { ...lecture, created_at: new Date(now).toISOString(), flashcards: { cards: Array.from({ length: 18 }, (_, i) => ({ front: `Card ${i}?`, back: `Answer ${i}.` })) } });
+  await page.goto('/');
+  await expect(page.getByText(en.home.hero.reviewSets(3))).toBeVisible();
+  await page.goto('/lectures/review');
+  await expect(page.getByText(tr.left(10))).toBeVisible();
+  const knew = async () => {
+    await page.getByRole('button', { pressed: false }).filter({ hasText: /Card/ }).click();
+    await page.getByRole('button', { name: new RegExp(`^${tr.good} · `) }).click();
+  };
+  for (let i = 0; i < 10; i++) await knew();
+  await expect(page.getByText(tr.setDone)).toBeVisible();
+  await expect(page.getByText(tr.setRest(8))).toBeVisible();
+  await expect(page.getByRole('link', { name: tr.setStop })).toHaveAttribute('href', '/');
+  // A slip on the last card can still be taken back here.
+  await page.getByRole('button', { name: en.lectures.undoAnswer }).click();
+  await page.getByRole('button', { name: new RegExp(`^${tr.good} · `) }).click();
+  await page.getByRole('button', { name: tr.setMore(8) }).click();
+  await expect(page.getByText(tr.left(8))).toBeVisible();
+  for (let i = 0; i < 8; i++) await knew();
+  await expect(page.getByText(tr.done)).toBeVisible();
+  await expect(page.getByText(tr.doneBody(18))).toBeVisible();
+});

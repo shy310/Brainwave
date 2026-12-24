@@ -123,6 +123,10 @@ export const en = {
     breakOver: 'Break’s over. Ready for another round?', again: 'Focus again',
   },
   home: {
+    warm: {
+      title: 'Three to warm up', step: (n: number, of: number) => `Question ${n} of ${of}`, comesBack: 'It will come back later.', finish: 'Finish', skip: 'Not now',
+      score: (n: number, of: number) => (n === of ? 'All three right!' : n === 0 ? 'Warmed up. Those three will come back.' : `${n} of ${of} right. Warmed up!`), more: 'Keep going in Review', fact: 'And here’s a fun one',
+    },
     fun: {
       title: 'Did you know?', another: 'Tell me another', mood: 'Make Wave feel…', playTitle: 'Play a game', playBody: 'Quick games made from your own cards',
       moods: { happy: 'Happy', laughing: 'Silly', love: 'In love', starry: 'Starry-eyed', surprised: 'Surprised', sleepy: 'Sleepy' },
@@ -146,7 +150,7 @@ export const en = {
       lecture: 'Add a lecture', lectureHint: 'Record, upload or paste one',
     },
     hero: {
-      review: (n: number) => (n === 1 ? '1 card to review' : `${n} cards to review`), reviewBody: (min: number) => `About ${min} min · now is the best time to remember them`,
+      review: (n: number) => (n === 1 ? '1 card to review' : `${n} cards to review`), reviewSets: (min: number) => `In sets of ten · about ${min} min each`, reviewBody: (min: number) => `About ${min} min · now is the best time to remember them`,
       reviewCta: 'Start review', continueTitle: 'Pick up where you left off', continueCta: 'Open notes',
       recordTitle: 'Record your next class', recordBody: 'Get notes, a quiz and flashcards when it ends.', recordCta: 'Start recording',
     },
@@ -677,6 +681,7 @@ export const en = {
       again: 'Again', good: 'Good', easy: 'Easy',
       inMinutes: (n: number) => `${n} min`, inDays: (n: number) => (n === 1 ? '1 day' : `${n} days`),
       done: 'Done for now!', doneBody: (n: number) => `You reviewed ${n} ${n === 1 ? 'card' : 'cards'}.`,
+      setDone: 'Set finished', setRest: (n: number) => (n === 1 ? '1 card can wait for another time.' : `The other ${n} can wait for another time.`), setMore: (n: number) => `${n} more`, setStop: 'Enough for now',
       next: (when: string) => `Next review: ${when}`,
     },
     askPanel: {

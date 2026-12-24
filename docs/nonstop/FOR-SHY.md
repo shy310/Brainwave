@@ -7,6 +7,8 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
+- **Flashcards under every video and podcast**, which come back in Review. Try them under `/videos/example`.
+- **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.
 - **Two new games.** Games → Dive and Make the number. The second one works without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
@@ -28,6 +30,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **First: ask the tutor one question, upload one recording, paste one YouTube link and play one voice.** AI requests now go only to services that don't keep students' work. OpenRouter lists such a service for each of our models, but I couldn't try a real call. If something says the AI has a problem, set `OPENROUTER_ZDR=off` in Vercel and tell me.
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
+- Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.

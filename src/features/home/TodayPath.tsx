@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
+import { SET_SIZE, inSets } from '@shared/srs';
 import { cn } from '@/lib/cn';
 import { Mascot } from '@/ui/Mascot';
 import { useI18n } from '@/i18n';
@@ -52,7 +53,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
 
   if (due > 0 || (today?.cards ?? 0) > 0) {
     add({ key: 'review', to: '/lectures/review', icon: Layers, tint: TOOL_META.review.tile,
-      title: due > 0 ? t.home.hero.review(due) : td.review, sub: due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
+      title: due > 0 ? t.home.hero.review(due) : td.review, sub: inSets(due) ? t.home.hero.reviewSets(Math.ceil(SET_SIZE / 4)) : due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
   }
   if (latest) {
     add({ key: 'lecture-open', to: `/lectures/${latest.id}`, icon: NotebookText, tint: TOOL_META.lectures.tile,

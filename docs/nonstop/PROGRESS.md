@@ -15,7 +15,9 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 12: flashcards that come with videos and podcasts (`shared/keep.ts`, `src/features/media/KeepCards.tsx`). Which student: one who watches or listens and has forgotten it a week later. Better than more pictures, because nothing of a video came back in Review. No migration: they are saved as a normal lecture.
+Cycle 13: getting started.
+- The warm-up (`src/features/home/warmUp.ts`, `WarmUp.tsx`) helps the student who opens the app and doesn't know where to begin. Better than polishing Today's plan, which only links to other pages. A right answer doesn't move a card along (picking is easier than remembering); a miss brings it back.
+- Sets of ten in Review (`nextSet` in `shared/srs.ts`) help the student who comes back after a break to a hundred cards. Better than a daily limit, because nothing is hidden or postponed.
 
 ## Done
 
@@ -111,10 +113,14 @@ Cycle 12: flashcards that come with videos and podcasts (`shared/keep.ts`, `src/
 - Decision: YouTube links are the exception, because OpenRouter's documentation says only Google AI Studio reads them.
 - The test database is now at `/var/lib/postgresql/bwtest` (port 5433): `PSQL="psql -h /var/lib/postgresql/bwtest -p 5433 -U postgres" npm run test:db`. All 32 migrations and every access check pass.
 
+### Cycle 12: cards that come with videos and podcasts, and honest connection errors
+- flashcards that come with videos and podcasts (`shared/keep.ts`, `src/features/media/KeepCards.tsx`). Which student: one who watches or listens and has forgotten it a week later. Better than more pictures, because nothing of a video came back in Review. No migration: they are saved as a normal lecture.
+- `failOr` in `src/lib/useFailed.ts`: a link that can't be real is "not found"; any other error is "no connection", with "Try again".
+- Full browser suite: 505 passed, 9 skipped, 0 failed. Account suite: 35 passed.
+
 ## Next
 
 - Look and feel; new-student empty states.
-- Idea: cards from a video or podcast in Review. `card_reviews` only accepts lecture cards, so it needs a database file.
 - Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones.
 
 ## Decisions
