@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 29: a page where students run their own Python slowly, with the reader from cycle 28. No AI needed.
+Cycle 30: not chosen yet.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 29: your own code, step by step
+- For the beginner whose homework prints the wrong thing and who can't see where. Better than another kind of picture for videos, because it works with their own program, at once, without AI.
+- `/tutor/code`: `CodePage.tsx`, `CodeInput.tsx`, `CodeSteps.tsx`, `codeTexts.ts` in `src/features/tutor/`; what a step did and what to ask in `shared/codeBoard.ts`; the reader in `shared/python.ts` (now also `import math` and `input()`).
+- Decision: a program is called wrong only when Python would refuse it too. Everything else is "I don't know this yet". Checked with 16,236 programs and pieces of real Python code against Python itself: 52 are still called unreadable although Python can parse them. 11 of those are a `return` outside a function, which Python refuses to run; the other 41 are rare forms or typos that happen to be legal (such as `1in 5` or `rang:e(0, 5)`).
+- Decision: the question comes when you press "Next step", not as soon as a line has run. In the first version nobody had time to read what had just happened.
+- Decision: a line that gives a variable the value it already had is asked too. A browser test found that it was skipped, and in "Swap two numbers" that is the very line where it goes wrong.
+- Decision: the program and the guesses stay on this device (`bw.codeBoard`), and go away after signing out.
+- Not tested with real AI: whether the tutor uses the step well.
 
 ### Cycle 28: video lessons run their programs
 - For the beginner who can read every line and still can't say what a loop does. Better than another kind of picture: "code" scenes only lit up lines, and AI models get the values in loops wrong.
@@ -28,6 +37,7 @@ Cycle 29: a page where students run their own Python slowly, with the reader fro
 - Decision: no Pyodide (the real Python in the browser). It's about 10 MB, too much for a phone, and it can't be checked on the server the same way.
 - Not tested with real AI: whether the model writes good `run` cues.
 - Fixed on the way: `code` inside a sentence was white on white on the video stage.
+- Checked: 1117 unit tests, the whole browser suite (669 passed, 9 skipped, 0 failed).
 
 ### Cycle 27: from memory
 - For the student who reads the notes three times the night before and thinks they know them. Better than nicer notes, because notes made by AI alone gave the worst test results.

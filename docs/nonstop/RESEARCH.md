@@ -408,3 +408,16 @@ Read as search results and summaries, not full papers.
 - **Videos about code** work better when the eye is led to the line being talked about ([2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7540081)) and parts have colours ([2021](https://doaj.org/article/caecfd07f17846f0b95fe8f2adc7fb3a)). → One lit line, one yellow value: the one that just changed.
 - For later: students draw a force in the direction of motion ([UGR](https://www.ugr.es/~reidocrea/15-62.html)) and think current is used up on its way ([Victoria](https://www.education.vic.gov.au/school/teachers/teachingresources/discipline/science/continuum/Pages/electriccircuit.aspx)). Both would make good new pictures for video lessons.
 - Not found: what students on Reddit say about it.
+
+## Cycle 29: running your own code slowly
+
+Read as search results and summaries, not full papers.
+
+- **Following a program line by line with a memory table** is a strategy that takes 5–10 minutes to teach ([Xie and others 2018](https://faculty.washington.edu/ajko/papers/Xie2018TracingStrategies.pdf)). Only watching videos or finished traces made people too sure of themselves, in an experiment with 250 people ([NSF](https://par.nsf.gov/servlets/purl/10107748); I'm not sure which paper this file is). → A guess before a step, and it can be turned off.
+- **Clearer error messages: mixed results.** One Java study found fewer errors ([Becker 2016](https://core.ac.uk/download/212852136.pdf)), others no clear benefit. Short, plain sentences are easier to read ([Denny and others 2021](https://researchrepository.ucd.ie/entities/publication/d4b1c9ce-e7ff-48e7-b9b9-f0ebe0c15e8e)). → One or two plain sentences, the line, and Python's own words below.
+- **Phones hide the signs code needs**; a key row for them meant fewer mistakes ([2017](https://arxiv.org/pdf/1708.05805), [Cape Town 2016](https://people.cs.uct.ac.za/~edwin/MyBib/2016-ITiCSE.pdf)). → A row with `:`, `()`, `==` and "move the line in".
+- **Thonny**, a program for beginners, shows steps, variables and an own table for every function call ([thonny.org](https://thonny.org/), [Real Python](https://realpython.com/python-thonny/)). → The same view, in the browser and on a phone.
+- **Coding apps**: people like the friendly start and complain about paywalls, hearts and repetition ([Mimo](https://www.trustpilot.com/review/mimo.org), [SoloLearn](https://ca.trustpilot.com/review/www.sololearn.com)). → No lives, no limit, no lesson plan: your own homework.
+- **Students trust AI code too much** and think they understand it ([2025](https://arxiv.org/pdf/2501.10091), [2025](https://arxiv.org/html/2504.19037v1), [2025](https://arxiv.org/html/2510.04986v1)). → "Run it slowly" under Python in the tutor's answers.
+- **What beginners mix up**: `print` and `return`, two names for one list ([MIT](https://www.ocw.mit.edu/courses/6-189-a-gentle-introduction-to-programming-using-python-january-iap-2011/d2cb9be926efdf0a4df78433255a876c_MIT6_189IAP11_mistakes.pdf), [Batchelder](https://nedbatchelder.com/text/names1.html)). → Two of the ready-made programs.
+- For later: putting mixed-up lines in order teaches as much as writing them, in less time ([Michigan 2022](https://web.eecs.umich.edu/~xwanghci/papers/ICER22.pdf), [Berkeley 2020](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2020/EECS-2020-88.pdf)). That would make a good game.

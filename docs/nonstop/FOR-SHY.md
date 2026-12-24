@@ -24,6 +24,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
+- **Your own Python, slowly.** AI tutor → "Code, step by step" → "Swap two numbers. Or not?". Guess each line. It needs no AI.
 - **The app opens much faster** on phones: the main file is about six times smaller, and on slow internet Wave is there at once instead of an empty screen. Long lectures no longer freeze weak phones.
 - Everything else: CHANGES.md.
 

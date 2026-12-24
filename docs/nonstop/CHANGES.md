@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 29: your own code, step by step
+
+- **Code, step by step** (AI tutor → "Code, step by step"). Paste your Python and run it one line at a time. You see what every variable holds, and you guess what comes next. Works on a phone too, with keys for the signs a phone hides.
+- **Mistakes in plain words.** "Python can't read line 2. A line that opens a block ends with a colon." With an endless loop it stops and asks what should change in every round.
+- Eight ready-made programs about what beginners stumble over, each with something to change afterwards.
+- Stuck? "Ask the tutor" knows the program, the step and your guess. And Python in the tutor's answers has a "Run it slowly" button.
+- No AI, no credits, nothing to install. It knows the basics of Python (loops, functions, lists, dictionaries, `math`). It says so when it doesn't know something, and doesn't call it a mistake.
+
 ## Cycle 28: video lessons run their programs
 
 - **Programs in video lessons really run.** Open `/videos/example-loop`: "What does a loop really do?" While the voice explains, you see what every variable holds, what just changed (3 → 8), whether a condition is true, what a function gives back, and what was printed.
