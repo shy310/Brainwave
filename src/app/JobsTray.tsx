@@ -1,3 +1,4 @@
+import { WaveLoader } from '@/ui/Wave';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AlertTriangle, CheckCircle2, Clapperboard, Headphones, Layers, ListChecks, MonitorPlay, NotebookText, X } from '@/ui/icons';
@@ -19,7 +20,7 @@ export const JobList = ({ jobs, onOpen }: { jobs: Job[]; onOpen?: () => void }) 
           <li key={j.key} className="flex items-center gap-3 rounded-2xl bg-surface-2/70 p-2.5">
             <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl',
               j.state === 'error' ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
-              {j.state === 'running' ? <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              {j.state === 'running' ? <WaveLoader className="w-7" />
                 : j.state === 'error' ? <AlertTriangle className="size-5" aria-hidden="true" /> : <Icon className="size-5" weight="duotone" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
@@ -78,7 +79,7 @@ export const JobsChip = ({ className }: { className?: string }) => {
       )}
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="pressable flex items-center gap-2 rounded-full bg-fg px-4 py-2.5 text-sm font-bold text-bg shadow-[var(--shadow-float)]">
-        {working ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        {working ? <WaveLoader className="w-7 text-current dark:text-current" />
           : <CheckCircle2 className="size-4" weight="fill" aria-hidden="true" />}
         <span aria-live="polite">{working ? t.jobs.count(working) : t.jobs.ready}</span>
       </button>

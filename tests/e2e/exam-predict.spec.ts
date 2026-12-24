@@ -1,3 +1,4 @@
+import { STUCK_TEXTS } from '../../src/features/learn/stuckTexts';
 import type { Page } from '@playwright/test';
 import { test, expect, onboard } from './fixtures';
 import { en } from '../../src/i18n/en';
@@ -56,6 +57,8 @@ for (const lang of ['en', 'he'] as const) {
     // Take the mock exam: timed, three questions.
     await page.getByRole('button', { name: tp.mock }).click();
     await expect(page.getByRole('timer', { name: tp.timeLeft })).toContainText(/5:00|4:5\d/);
+    // An exam: nobody helps in the middle of a question.
+    await expect(page.getByRole('button', { name: STUCK_TEXTS[lang].ask, exact: true })).toHaveCount(0);
     for (const [prompt, right] of [['Order of mitosis?', 'PMAT'], ['Meiosis makes how many cells?', 'Four'], ['Where does DNA replicate?', 'S phase']]) {
       const shown = await page.locator('main').innerText();
       if (!shown.includes(prompt)) continue;

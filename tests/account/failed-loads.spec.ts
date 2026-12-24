@@ -59,7 +59,7 @@ for (const path of [`/videos/${ID}`, `/podcasts/${ID}`, `/groups/${ID}`, `/group
     await openThenLose(page, student);
     await page.goto(path);
     await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeVisible({ timeout: 20_000 });
-    for (const text of [en.videos.notFound, en.podcasts.notFound, en.groups.notFound, en.groups.badInvite, en.lectures.notFound, en.lectures.share.notFound]) await expect(page.getByText(text)).toBeHidden();
+    for (const text of [en.videos.notFound, en.podcasts.notFound, en.groups.notFound, en.groups.badInvite, en.exams.notFound, en.lectures.notFound, en.lectures.share.notFound]) await expect(page.getByText(text)).toBeHidden();
     await expect(page.getByRole('button', { name: en.common.tryAgain })).toBeVisible();
   });
 }
@@ -104,4 +104,14 @@ test('weak spots and the essay helper: one failed list is said, not shown as not
   await page.unroute('**/rest/v1/lectures*');
   await failed.getByRole('button', { name: en.common.tryAgain }).click();
   await expect(page.getByLabel(en.grader.lecture)).toBeVisible();
+});
+
+test('a setting the server refuses jumps back, and says so', async ({ page, student }) => {
+  await student.signIn(page);
+  await page.goto('/settings');
+  await page.route('**/rest/v1/profiles*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 403, json: { code: '42501', message: 'permission denied' } })));
+  await page.getByRole('button', { name: new RegExp(`^${en.lectures.notesStyle}`) }).click();
+  await page.getByRole('radio', { name: en.lectures.summaryModes.short }).click();
+  await expect(page.getByRole('alert').filter({ hasText: en.auth.errors.generic })).toBeVisible();
+  await expect(page.getByRole('radio', { name: en.lectures.summaryModes.short })).not.toBeChecked();
 });

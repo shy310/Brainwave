@@ -86,6 +86,9 @@ export default function SettingsPage() {
   const sounds = useSounds();
   const likes = useLikes();
   const [editing, setEditing] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  /** A choice that couldn't be kept jumps back by itself; the student should know why. */
+  const save = (patch: Parameters<typeof updateProfile>[0]) => { setUnsaved(false); updateProfile(patch).catch(() => setUnsaved(true)); };
   const name = profile?.display_name ?? '';
   const mode = profile?.summary_mode ?? 'detailed';
   const lectureLanguage = profile?.lecture_language ?? 'auto';
@@ -115,14 +118,14 @@ export default function SettingsPage() {
       <ListSection title={ts.study}>
         <ExpandRow icon={BookOpenText} label={t.lectures.notesStyle} value={t.lectures.summaryModes[mode]}>
           <div className="space-y-2">
-            <Choices<SummaryMode> label={t.lectures.notesStyle} value={mode} onChange={(m) => void updateProfile({ summary_mode: m }).catch(() => {})}
+            <Choices<SummaryMode> label={t.lectures.notesStyle} value={mode} onChange={(m) => save({ summary_mode: m })}
               options={SUMMARY_MODES.map((m) => ({ value: m, label: t.lectures.summaryModes[m] }))} />
             <p className="text-sm text-muted">{t.lectures.notesStyleHint}</p>
           </div>
         </ExpandRow>
         <ExpandRow icon={Mic} label={ts.lectureLanguage} value={t.lectures.languages[lectureLanguage]}>
           <div className="space-y-2">
-            <Choices<LectureLanguage> label={ts.lectureLanguage} value={lectureLanguage} onChange={(l) => void updateProfile({ lecture_language: l }).catch(() => {})}
+            <Choices<LectureLanguage> label={ts.lectureLanguage} value={lectureLanguage} onChange={(l) => save({ lecture_language: l })}
               options={LECTURE_LANGUAGES.map((l) => ({ value: l, label: t.lectures.languages[l] }))} />
             <p className="text-sm text-muted">{t.home.lectureLanguageHint}</p>
           </div>
@@ -130,7 +133,7 @@ export default function SettingsPage() {
         <ExpandRow icon={Languages} label={ts.notesLanguage} value={notesLanguage === 'app' ? ts.sameAsApp : <span lang={notesLanguage}>{NATIVE_NAME[notesLanguage]}</span>}>
           <div className="space-y-2">
             <Choices<Locale | 'app'> label={ts.notesLanguage} value={notesLanguage}
-              onChange={(l) => void updateProfile({ notes_language: l === 'app' ? null : l }).catch(() => {})}
+              onChange={(l) => save({ notes_language: l === 'app' ? null : l })}
               options={[{ value: 'app', label: ts.sameAsApp }, ...LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))]} />
             <p className="text-sm text-muted">{ts.notesLanguageHint}</p>
           </div>
@@ -145,7 +148,7 @@ export default function SettingsPage() {
 
       <ListSection title={ts.appearance}>
         <ExpandRow icon={Languages} label={t.onboarding.language} value={<span lang={locale}>{NATIVE_NAME[locale]}</span>}>
-          <Choices<Locale> label={t.onboarding.language} value={locale} onChange={(l) => void updateProfile({ locale: l }).catch(() => {})}
+          <Choices<Locale> label={t.onboarding.language} value={locale} onChange={(l) => save({ locale: l })}
             options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))} />
         </ExpandRow>
         <ExpandRow icon={Palette} label={ts.theme} value={themes.find((x) => x.value === theme)?.label}>
@@ -182,6 +185,7 @@ export default function SettingsPage() {
           <DeleteAccount />
         </ExpandRow>
       </ListSection>
+      {unsaved && <div className="fixed inset-x-4 bottom-28 z-30 mx-auto max-w-md rounded-2xl bg-surface shadow-[var(--shadow-float)] lg:bottom-6"><Alert tone="error">{t.auth.errors.generic}</Alert></div>}
     </div>
   );
 }

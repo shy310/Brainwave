@@ -28,12 +28,14 @@ interface Props {
   footer?: ReactNode;
   /** Offer worked steps and practice questions after answering. */
   extras?: boolean;
+  /** An exam: no "I'm stuck". */
+  alone?: boolean;
   onPractice?: () => void;
   /** Course text written answers are graded against (e.g. the lecture). */
   context?: string;
 }
 
-export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, onPractice, context }: Props) => {
+export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, onPractice, context }: Props) => {
   const t = useT();
   const inputId = useId();
   const [choice, setChoice] = useState<number | null>(null);
@@ -182,7 +184,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         </Alert>
       ))}
       {/* The hints come first; they are there at once and cost nothing. */}
-      {!answered && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
+      {!alone && !answered && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
 
       {answered && (
         <div className="space-y-4 animate-fade-up" aria-live="polite">

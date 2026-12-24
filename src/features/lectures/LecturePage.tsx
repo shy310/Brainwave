@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -296,7 +297,7 @@ export default function LecturePage() {
 
   if (unreachable) return <NoConnection hint={t.errors.lectureNotHere} onRetry={() => setAttempt((n) => n + 1)} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (lecture === null) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (lecture === null) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
 
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
 

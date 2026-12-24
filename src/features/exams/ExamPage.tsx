@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Check, ChevronDown, ClipboardList, Layers, Pencil, Trash2 } from '@/ui/icons';
@@ -54,7 +55,7 @@ export default function ExamPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (exam === undefined || (exam && !status)) return <Loading label={t.common.loading} />;
-  if (!exam || !status) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (!exam || !status) return <NotThere message={t.exams.notFound} to="/exams" label={t.exams.title} />;
 
   const fmt = (d: string, long = false) => new Date(`${d}T12:00:00`).toLocaleDateString(dateLocale(locale),
     long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
@@ -125,7 +126,7 @@ export default function ExamPage() {
         <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
-        <QuizRunner key={round} questions={practice} onFinish={finished}
+        <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
           onQuestion={(q, ok) => void recordQuizAnswer(q, null, ok)}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>

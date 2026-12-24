@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
@@ -68,7 +69,7 @@ export default function CheatSheetPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
   const sheet = lecture.cheat_sheet;
   const canMake = studyText(lecture).trim().length >= 20;

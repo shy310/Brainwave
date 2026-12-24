@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
@@ -5,7 +6,6 @@ import { Loading } from '@/ui/Wave';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Play, Trash2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
-import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
@@ -64,7 +64,7 @@ export default function VideoPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (video === undefined) return <Loading label={t.common.loading} />;
-  if (video === null || !lesson) return <Alert tone="error">{t.videos.notFound}</Alert>;
+  if (video === null || !lesson) return <NotThere message={t.videos.notFound} to="/videos" label={t.videos.title} />;
 
   const remove = async () => {
     if (!(await askConfirm({ message: t.videos.confirmDelete, action: 'delete' }))) return;

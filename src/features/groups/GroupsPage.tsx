@@ -49,12 +49,14 @@ export default function GroupsPage() {
     if (c) navigate(`/join/${c}`); else setError(tg.badInvite);
   };
 
+  const newGroup = <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <ToolHero tool="groups" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
-      {groups?.length === 0 && <EmptyState icon={Users} body={tg.empty} />}
+      {groups?.length === 0 && <EmptyState icon={Users} body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {groups.map((g) => (
@@ -82,7 +84,7 @@ export default function GroupsPage() {
           </form>
         </Card>
       ) : (
-        <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>
+        !(groups && !groups.length) && newGroup
       )}
 
       <Card className="space-y-2 p-4">

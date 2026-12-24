@@ -51,7 +51,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
           )}
         >
           {o.icon && <o.icon className="size-[18px] shrink-0" weight={value === o.value ? 'duotone' : 'bold'} aria-hidden="true" />}
-          <span className={cn(fill && 'truncate')}>{o.label}</span>
+          <span className={cn(fill && 'min-w-0 text-center leading-tight [overflow-wrap:anywhere]')}>{o.label}</span>
         </button>
       ))}
     </div>

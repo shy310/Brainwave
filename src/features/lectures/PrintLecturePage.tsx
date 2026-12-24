@@ -1,9 +1,9 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, Printer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { printPage } from '@/lib/share';
-import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Spinner } from '@/ui/Spinner';
 import { NotesView } from './NotesView';
@@ -36,7 +36,7 @@ export default function PrintLecturePage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <p className="flex items-center gap-2 p-6 text-muted"><Spinner className="size-5" />{t.common.loading}</p>;
-  if (!lecture?.notes) return <div className="p-6"><Alert tone="error">{t.lectures.notFound}</Alert></div>;
+  if (!lecture?.notes) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
 
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
   return (

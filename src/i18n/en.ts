@@ -190,6 +190,7 @@ export const en = {
     },
   },
   exams: {
+    notFound: 'We couldn’t find that exam.',
     predict: {
       title: 'Predicted exam', make: 'Predict my exam', again: 'Predict again', reading: 'Reading your lectures for what the lecturer stressed…',
       body: 'AI reads these lectures for what your lecturer stressed — marked moments, “this will be on the exam”, repeats and worked examples — and predicts the likely topics, with a mock exam.',

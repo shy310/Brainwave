@@ -9,6 +9,9 @@ interface RetryTexts {
   look: string;
   /** Button: the whole quiz once more, same questions. */
   all: string;
+  /** A quiz that isn't about one topic: nothing wrong, or nearly nothing. */
+  allRight: string;
+  strong: string;
   yours: string;
   secondTry: string;
   /** The word for a question that is right by now. */
@@ -26,25 +29,25 @@ const ruCount = (n: number, one: string, few: string, many: string) => {
 export const RETRY_TEXTS: Record<Locale, RetryTexts> = {
   en: {
     again: (n) => (n === 1 ? 'Try the one you missed' : `Try the ${n} you missed`),
-    missed: 'What went wrong', look: 'See below what went wrong, then try just those again.', all: 'All questions again', yours: 'Your answer', secondTry: 'Second try', fixed: 'Right on the second try',
+    missed: 'What went wrong', look: 'See below what went wrong, then try just those again.', all: 'All questions again', allRight: 'Every answer was right.', strong: 'That went really well.', yours: 'Your answer', secondTry: 'Second try', fixed: 'Right on the second try',
     allFixed: 'You got every one of them right this time.',
     someFixed: (fixed, of) => (fixed ? `This time you got ${fixed} of ${of}. Open one below to see why.` : 'Not yet. Open one below to see why, then try again.'),
   },
   he: {
     again: (n) => (n === 1 ? 'עוד ניסיון בשאלה שפספסתם' : `עוד ניסיון ב-${n} שפספסתם`),
-    missed: 'מה לא הלך', look: 'ראו כאן למטה מה לא הלך, ואז נסו רק את השאלות האלה שוב.', all: 'כל השאלות שוב', yours: 'התשובה שלכם', secondTry: 'ניסיון שני', fixed: 'נכון בניסיון השני',
+    missed: 'מה לא הלך', look: 'ראו כאן למטה מה לא הלך, ואז נסו רק את השאלות האלה שוב.', all: 'כל השאלות שוב', allRight: 'כל התשובות היו נכונות.', strong: 'הלך מצוין.', yours: 'התשובה שלכם', secondTry: 'ניסיון שני', fixed: 'נכון בניסיון השני',
     allFixed: 'הפעם עניתם נכון על כולן.',
     someFixed: (fixed, of) => (fixed ? `הפעם עניתם נכון על ${fixed} מתוך ${of}. פתחו שאלה כאן למטה כדי לראות למה.` : 'עוד לא. פתחו שאלה כאן למטה כדי לראות למה, ונסו שוב.'),
   },
   ar: {
     again: (n) => (n === 1 ? 'أعد السؤال الذي أخطأت فيه' : n === 2 ? 'أعد السؤالين اللذين أخطأت فيهما' : `أعد الأسئلة التي أخطأت فيها (${n})`),
-    missed: 'ما الذي لم يصح', look: 'انظر في الأسفل ما الذي لم يصح، ثم أعد تلك الأسئلة فقط.', all: 'كل الأسئلة من جديد', yours: 'إجابتك', secondTry: 'محاولة ثانية', fixed: 'صحيح في المحاولة الثانية',
+    missed: 'ما الذي لم يصح', look: 'انظر في الأسفل ما الذي لم يصح، ثم أعد تلك الأسئلة فقط.', all: 'كل الأسئلة من جديد', allRight: 'كل إجاباتك صحيحة.', strong: 'نتيجة رائعة.', yours: 'إجابتك', secondTry: 'محاولة ثانية', fixed: 'صحيح في المحاولة الثانية',
     allFixed: 'هذه المرة أجبت عنها كلها بشكل صحيح.',
     someFixed: (fixed, of) => (fixed ? `هذه المرة أجبت بشكل صحيح عن ${fixed} من ${of}. افتح سؤالًا في الأسفل لترى السبب.` : 'ليس بعد. افتح سؤالًا في الأسفل لترى السبب، ثم حاول مرة أخرى.'),
   },
   ru: {
     again: (n) => (n === 1 ? 'Ещё раз вопрос с ошибкой' : `Ещё раз ${n} ${ruCount(n, 'вопрос', 'вопроса', 'вопросов')} с ошибкой`),
-    missed: 'Где были ошибки', look: 'Посмотрите ниже, где были ошибки, и попробуйте только эти вопросы ещё раз.', all: 'Все вопросы ещё раз', yours: 'Ваш ответ', secondTry: 'Вторая попытка', fixed: 'Верно со второй попытки',
+    missed: 'Где были ошибки', look: 'Посмотрите ниже, где были ошибки, и попробуйте только эти вопросы ещё раз.', all: 'Все вопросы ещё раз', allRight: 'Все ответы верные.', strong: 'Отличный результат.', yours: 'Ваш ответ', secondTry: 'Вторая попытка', fixed: 'Верно со второй попытки',
     allFixed: 'На этот раз всё верно.',
     someFixed: (fixed, of) => (fixed ? `На этот раз верно ${fixed} из ${of}. Откройте вопрос ниже, чтобы понять почему.` : 'Пока нет. Откройте вопрос ниже, чтобы понять почему, и попробуйте ещё раз.'),
   },

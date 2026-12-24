@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -74,7 +75,7 @@ export default function PodcastPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (episode === undefined) return <Loading label={t.common.loading} />;
-  if (episode === null) return <Alert tone="error">{t.podcasts.notFound}</Alert>;
+  if (episode === null) return <NotThere message={t.podcasts.notFound} to="/podcasts" label={t.podcasts.title} />;
 
   const remove = async () => {
     if (!(await askConfirm({ message: t.podcasts.confirmDelete, action: 'delete' }))) return;

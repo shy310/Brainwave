@@ -1,3 +1,4 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowRight, Check, Layers, Lightbulb, RotateCcw } from '@/ui/icons';
@@ -61,7 +62,7 @@ export default function RecallPage() {
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const back = <BackLink to={`/lectures/${id}`} label={lectureTitle(lecture, t.lectures.untitled, locale)} />;
   if (!lecture.notes) return (
     <div className="mx-auto max-w-2xl space-y-4">{back}

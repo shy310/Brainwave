@@ -24,6 +24,8 @@ interface Props {
   onPractice?: () => void;
   /** Buttons shown on the results card: how many were missed at first, and how many are still wrong. */
   resultActions?: ReactNode | ((missed: number, left: number) => ReactNode);
+  /** An exam: Wave doesn't help in the middle of a question. */
+  alone?: boolean;
   /** Course text written answers are graded against. */
   context?: string;
   /** Each answer of the first try as it's checked (e.g. to remember the misses), with the very question that was given. */
@@ -34,7 +36,7 @@ interface Props {
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, context, onQuestion }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, context, onQuestion, alone }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -50,7 +52,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
 
   if (playing) {
     return (
-      <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} label={finished ? tr.secondTry : undefined}
+      <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} alone={alone && !finished} label={finished ? tr.secondTry : undefined}
         topicId={topicId} context={context} onPractice={onPractice}
         // Right a minute after reading the answer proves little, so only the first try counts for the score and the weak spots.
         onQuestion={finished ? undefined : (i, ok) => onQuestion?.(questions[i], ok)}
@@ -88,7 +90,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       <div className="mx-auto flex max-w-xs justify-center gap-1" aria-hidden="true">
         {first.map((a, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', a.ok ? 'bg-emerald-400' : later[i]?.ok ? 'bg-accent-400' : 'bg-coral-400')} />)}
       </div>
-      <p aria-live="polite">{retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? t.quiz.masteredMsg : tr.look}</p>
+      <p aria-live="polite">{retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
       {left.length > 0 && (
         <Button size="lg" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
       )}
@@ -135,7 +137,7 @@ const MissedQuestion = ({ question: q, given, fixed }: { question: Question; giv
   );
 };
 
-interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice'> {
+interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone'> {
   /** Shown over the questions, e.g. "Second try". */
   label?: string;
   onQuestion?: (index: number, correct: boolean) => void;
@@ -143,7 +145,7 @@ interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | '
 }
 
 /** The questions, one after the other. */
-const Round = ({ questions: given, label, topicId, context, onPractice, onQuestion, onDone }: RoundProps) => {
+const Round = ({ questions: given, label, alone, topicId, context, onPractice, onQuestion, onDone }: RoundProps) => {
   const t = useT();
   // The answers stand in another order each time, so a second round tests the idea and not the place. Same questions, same order while playing.
   const questions = useMemo(() => given.map((q) => mixAnswers(q)), [given.map((q) => q.prompt).join('\n')]);
@@ -182,6 +184,7 @@ const Round = ({ questions: given, label, topicId, context, onPractice, onQuesti
         question={question}
         topicId={topicId}
         context={context}
+        alone={alone}
         onAnswered={(ok, said) => {
           if (results.length <= index) { onQuestion?.(index, ok); play(ok ? 'right' : 'wrong'); }
           setResults((r) => (r.length > index ? r : [...r, { ok, given: said }]));
