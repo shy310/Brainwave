@@ -1,5 +1,9 @@
 # What's new
 
+## Cycle 80, first part: new notes don't vanish
+
+- **Fixed: notes, a quiz or cards that the AI had just written disappeared** when they couldn't be saved. Now they stay, also when you go to another page and come back, and the page says that they aren't saved and offers "Save again". The same holds for the concept map and the cheat sheet.
+
 ## Cycle 79: the app checks the AI's sums
 
 - Every sum the tutor writes is worked out by the app itself. A wrong one is put right under the answer ("3 · 14 = 42, not 44"). The same goes for "Why is my answer wrong?", worked steps and the explanations in quizzes.

@@ -19,6 +19,7 @@ import { layoutMap, type ConceptMap } from '@shared/conceptMap';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
+import { saveChange, UnsavedNote, withUnsaved } from './unsaved';
 import { lectureTitle } from './title';
 import { MapSketch } from './Sketches';
 
@@ -44,7 +45,7 @@ export default function ConceptMapPage() {
   const [error, setError] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
+  useEffect(() => { lectureRepo.get(id).then((l) => setLecture(withUnsaved(l))).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
 
   const make = async () => {
     if (!lecture) return;
@@ -54,7 +55,7 @@ export default function ConceptMapPage() {
       const map = await callAi<ConceptMap>('conceptMap', { title: lecture.title || undefined, text: sourceText(lecture).slice(0, 30_000) });
       setLecture({ ...lecture, concept_map: map });
       setSelected(null);
-      await lectureRepo.update(lecture.id, { concept_map: map }).catch((err) => console.error(err));
+      await saveChange(lecture.id, { concept_map: map });
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
     } finally { setBusy(false); }
@@ -72,6 +73,7 @@ export default function ConceptMapPage() {
       <PageHeader tool="conceptMap" back={{ to: `/lectures/${id}`, label: title }} title={tm.title} subtitle={tm.body}
         actions={map && <Button variant="secondary" size="sm" icon={<RefreshCw className="size-4" />} loading={busy} onClick={() => void make()}>{tm.redo}</Button>} />
       {error && <Alert tone="error">{error}</Alert>}
+      <UnsavedNote id={id} />
 
       {!map && (
         <Card className="flex flex-col items-center gap-6 p-4 py-8 text-center sm:p-8">

@@ -25,6 +25,45 @@ test('a change to a lecture that the server refuses is not lost in silence', asy
   await expect.poll(async () => ((await student.saved()).tables.lectures as { title: string }[])[0].title).toBe('Second name');
 });
 
+test('new notes and a map that could not be saved are kept, said, and saved again', async ({ page, student }) => {
+  const notes = { title: 'Cells', summary: 'Every living thing is made of cells.', sections: [{ heading: 'Parts', points: ['The nucleus holds the DNA.'] }], keyTerms: [], reminders: [] };
+  const map = { nodes: [{ id: 'a', label: 'Cell', kind: 'main', note: '' }, { id: 'b', label: 'Nucleus', kind: 'concept', note: '' }, { id: 'c', label: 'Wall', kind: 'concept', note: '' }], edges: [{ from: 'a', to: 'b', label: 'has' }, { from: 'a', to: 'c', label: 'has' }] };
+  await page.route('**/api/ai/**', (route) => {
+    const op = new URL(route.request().url()).pathname.split('/').pop();
+    return route.fulfill({ json: { data: op === 'conceptMap' ? map : notes } });
+  });
+  await student.signIn(page);
+  const { tables } = await student.saved();
+  const [lecture] = tables.lectures as Record<string, unknown>[];
+  await student.set({ refuse: true, tables: { ...tables, lectures: [{ ...lecture, notes: null, concept_map: null, cheat_sheet: null, status: 'ready',
+    segments: [{ start: 0, text: 'Every living thing is made of cells. The nucleus holds the DNA.' }] }] } });
+  const saved = async () => ((await student.saved()).tables.lectures as Record<string, { summary?: string } | null>[])[0];
+  await page.goto(`/lectures/${lecture.id as string}`); // it writes the first notes by itself
+  const note = page.getByRole('alert').filter({ hasText: SAVE_TEXTS.en.failed });
+  await expect(note).toBeVisible();
+  await expect(page.getByText('Every living thing is made of cells.').first()).toBeVisible();
+  // Elsewhere and back: still there, and still said.
+  await page.getByRole('link', { name: en.lectures.title }).first().click();
+  await expect(page).toHaveURL(/\/lectures$/);
+  await page.goBack();
+  await expect(note).toBeVisible();
+  await expect(page.getByText('The nucleus holds the DNA.').first()).toBeVisible();
+  expect((await saved()).notes).toBeNull();
+  await student.set({ refuse: false });
+  await note.getByRole('button', { name: SAVE_TEXTS.en.again }).click();
+  await expect(note).toHaveCount(0);
+  await expect.poll(async () => (await saved()).notes?.summary).toContain('Every living thing');
+
+  await student.set({ refuse: true });
+  await page.goto(`/lectures/${lecture.id as string}/map`);
+  await page.getByRole('button', { name: en.lectures.map.make }).click();
+  await expect(note).toBeVisible();
+  await expect(page.getByText('Nucleus').first()).toBeVisible();
+  await student.set({ refuse: false });
+  await note.getByRole('button', { name: SAVE_TEXTS.en.again }).click();
+  await expect.poll(async () => (await saved()).concept_map).toBeTruthy();
+});
+
 test('a reminder that could not be turned off is not shown as off', async ({ page, student }) => {
   await page.addInitScript(() => {
     localStorage.setItem('bw.pushActive', '1');

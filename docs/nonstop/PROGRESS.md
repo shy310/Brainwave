@@ -22,6 +22,11 @@ Cycles 51 to 79 are built and pushed. Ideas: the Android app, first visit, the s
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 80, first part: new notes don't vanish
+
+- Lost work comes first. After a refused save the lecture page fetched the lecture again and put the old one (without notes) over the new notes. `src/features/lectures/unsaved.tsx` now holds what was refused, outside the pages; the lecture page, the jobs, the map and the cheat sheet use it. A reload still loses it, and the note says to keep the page open.
+- `tests/account/refused.spec.ts` checks notes and the map: refused, away and back, saved again.
+
 ### Cycle 79: the app checks the AI's sums
 
 - Helps every student who asks about maths or science. Better than another tutor feature: hardly anyone notices a chatbot's mistake (RESEARCH, cycle 79), and correct answers come first.

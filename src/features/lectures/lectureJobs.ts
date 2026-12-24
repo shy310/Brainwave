@@ -4,7 +4,8 @@ import { MAX_SLIDES_CHARS, MAX_TRANSCRIPT_CHARS, withEmoji, type Flashcards, typ
 import type { Quiz } from '@shared/learn';
 import { transcriptWithMarks } from '@shared/marks';
 import { withNewNotes } from './notesVersions';
-import { lectureRepo, transcriptOf, type Lecture, type LecturePatch } from './repo';
+import { saveChange } from './unsaved';
+import { transcriptOf, type Lecture, type LecturePatch } from './repo';
 
 export type LectureJob = 'notes' | 'quiz' | 'cards';
 
@@ -37,7 +38,7 @@ export const startLectureJob = (lecture: Lecture, kind: LectureJob, o: { mode?: 
       // A word list stays one.
       p = { flashcards: lecture.flashcards?.words ? { ...made, words: lecture.flashcards.words } : made };
     }
-    await lectureRepo.update(lecture.id, p).catch((err) => console.error('Could not save lecture', err));
+    await saveChange(lecture.id, p); // refused: it is kept, and the page says so
     return p;
   };
   return runJob(`${lecture.id}:${kind}`, { kind, title: lecture.title || o.untitled, href: `/lectures/${lecture.id}` }, work);

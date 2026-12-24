@@ -21,6 +21,7 @@ import { CHEAT_FORMATS, type CheatFormat, type CheatSheet } from '@shared/cheatS
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
+import { saveChange, UnsavedNote, withUnsaved } from './unsaved';
 import { lectureTitle } from './title';
 import { SheetSketch } from './Sketches';
 
@@ -49,12 +50,12 @@ export default function CheatSheetPage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    lectureRepo.get(id).then((l) => { setLecture(l); if (l?.cheat_sheet?.format) setFormat(l.cheat_sheet.format); }).catch(failOr(() => setLecture(null)));
+    lectureRepo.get(id).then(withUnsaved).then((l) => { setLecture(l); if (l?.cheat_sheet?.format) setFormat(l.cheat_sheet.format); }).catch(failOr(() => setLecture(null)));
   }, [id, attempt, failOr]);
 
   const save = (sheet: CheatSheet) => {
     setLecture((l) => (l ? { ...l, cheat_sheet: sheet } : l));
-    void lectureRepo.update(id, { cheat_sheet: sheet }).catch((err) => console.error(err));
+    void saveChange(id, { cheat_sheet: sheet });
   };
 
   const make = async (f: CheatFormat) => {
@@ -101,6 +102,7 @@ export default function CheatSheetPage() {
         <Segmented fill label={tc.format} value={format} onChange={pick}
           options={CHEAT_FORMATS.map((f) => ({ value: f, label: tc.formats[f] }))} />
         {error && <Alert tone="error">{error}</Alert>}
+        <UnsavedNote id={id} className="print:hidden" />
         {sheet && (needsRemake || busy) && (
           <div className="flex items-center gap-3">
             <Button size="sm" icon={<RefreshCw className="size-4" />} loading={busy} onClick={() => void make(format)}>{tc.remake(tc.formats[format])}</Button>
