@@ -15,11 +15,13 @@ process.env.OPENROUTER_API_KEY = 'sk-test';
 let server: Server;
 let base = '';
 let serverEnv: Record<string, unknown>;
+let reportHandler: typeof import('../../server/report').reportHandler;
 const realFetch = globalThis.fetch;
 
 beforeAll(async () => {
   const { app } = await import('../../server/app');
   serverEnv = (await import('../../server/env')).env as unknown as Record<string, unknown>;
+  ({ reportHandler } = await import('../../server/report'));
   const { defineOp } = await import('../../server/ai/ops');
   defineOp({
     name: 'testEcho',
@@ -508,7 +510,7 @@ describe('narration voices', () => {
     expect(ok.headers.get('content-type')).toBe('audio/mpeg');
     expect(sent[0].url).toBe('https://openrouter.ai/api/v1/audio/speech');
     expect(sent[0].auth).toBe('Bearer or-test-key');
-    expect(sent[0].body).toEqual({ model: 'elevenlabs/eleven-v4-turbo', input: 'שלום לכולם', voice: 'sarah', response_format: 'mp3' });
+    expect(sent[0].body).toEqual({ model: 'elevenlabs/eleven-v4-turbo', input: 'שלום לכולם', voice: 'sarah', response_format: 'mp3', provider: { zdr: true } });
     await call({ text: 'Hi there', voice: 'en-US-AndrewNeural' });
     expect(sent[1].body.voice).toBe('brian'); // the second podcast host
     expect(await (await realFetch(`${url}/api/health`)).json()).toMatchObject({ tts: true });
@@ -742,5 +744,75 @@ describe('the Android app calling the API', () => {
     const evil = await realFetch(`${base}/api/ai/transcribe`, { method: 'OPTIONS', headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
     expect(evil.status).toBe(403);
     expect(evil.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});
+
+describe('where students\' work goes', () => {
+  type Sent = { provider?: { zdr?: boolean } };
+  const sent = (spy: ReturnType<typeof mockModel>) => modelCalls(spy) as unknown as Sent[];
+  it('uses only AI services that keep nothing', async () => {
+    const spy = mockModel(['{"echo":"hi"}']);
+    await post('/api/ai/testEcho', { input: { word: 'hi' } });
+    expect(sent(spy)[0].provider?.zdr).toBe(true);
+  });
+  it('except for a link to a public YouTube video, which only one service can open', async () => {
+    const spy = mockModel(['{}', '{}', '{}']);
+    await post('/api/ai/youtubeTranscript', { input: { videoId: 'dQw4w9WgXcQ' } });
+    expect(sent(spy).length).toBeGreaterThan(0);
+    expect(sent(spy)[0].provider?.zdr).toBeUndefined();
+  });
+  it('can be switched off for a model without such a service', async () => {
+    serverEnv.privateAi = false;
+    const spy = mockModel(['{"echo":"hi"}']);
+    await post('/api/ai/testEcho', { input: { word: 'hi' } });
+    serverEnv.privateAi = true;
+    expect(sent(spy)[0].provider?.zdr).toBeUndefined();
+  });
+});
+
+describe('reports about AI answers', () => {
+  const good = { kind: 'tutor', reason: 'wrong', note: 'it is 4', text: '2 + 2 = 5', locale: 'en' };
+  it('writes a report to the log where there is no database, without saying who sent it', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const res = await post('/api/report', good);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(log.mock.calls[0]).toEqual(['AI report', JSON.stringify(good)]);
+    log.mockRestore();
+  });
+  it('refuses a report without a text or with an unknown reason', async () => {
+    expect((await post('/api/report', { ...good, text: ' ' })).status).toBe(400);
+    expect((await post('/api/report', { ...good, reason: 'boring' })).status).toBe(400);
+    expect((await post('/api/report', { ...good, text: 'x'.repeat(4001) })).status).toBe(400);
+  });
+
+  const asStudent = async (saveStatus: number) => {
+    const calls: { url: string; body: Record<string, unknown> }[] = [];
+    globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => { calls.push({ url: String(url), body: JSON.parse(String(init!.body)) }); return new Response(null, { status: saveStatus }); }) as typeof fetch;
+    Object.assign(serverEnv, { supabaseUrl: 'https://db.test', supabaseServiceKey: 'sb_secret_x' });
+    const res = { code: 200, body: null as unknown, status(c: number) { this.code = c; return this; }, json(b: unknown) { this.body = b; return this; } };
+    await reportHandler({ body: good, userId: `student-${saveStatus}` } as never, res as never);
+    Object.assign(serverEnv, { supabaseUrl: '', supabaseServiceKey: '' });
+    return { calls, res };
+  };
+  it('saves a signed-in student\'s report', async () => {
+    const { calls, res } = await asStudent(201);
+    expect(calls).toEqual([{ url: 'https://db.test/rest/v1/ai_reports', body: { ...good, user_id: 'student-201' } }]);
+    expect(res.body).toEqual({ ok: true });
+  });
+  it('still reaches the log when the table is missing', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { res } = await asStudent(404);
+    expect(res.body).toEqual({ ok: true });
+    expect(log).toHaveBeenCalledOnce();
+    expect(JSON.stringify(log.mock.calls)).not.toContain('student-404');
+    log.mockRestore(); error.mockRestore();
+  });
+  it('stops a flood', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const codes = [];
+    for (let i = 0; i < 25; i++) codes.push((await post('/api/report', good)).status);
+    log.mockRestore();
+    expect(codes.at(-1)).toBe(429);
   });
 });

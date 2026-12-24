@@ -6,6 +6,7 @@ import { pushKeyHandler, pushTickHandler } from './push.js';
 import { requireUser, type AuthedRequest } from './auth.js';
 import { youtubeInfoHandler } from './youtube.js';
 import { webpageHandler } from './webpage.js';
+import { reportHandler } from './report.js';
 import { quota, refundIfCharged } from './usage.js';
 import { getOp, type OpContext } from './ai/ops.js';
 import { runStructured } from './ai/run.js';
@@ -63,6 +64,9 @@ const sendError = (res: Response, err: unknown) => {
 
 /** Delete the signed-in student's account and all their data. */
 app.post('/api/account/delete', requireUser, (req: AuthedRequest, res) => { void deleteAccountHandler(req, res).catch((err) => sendError(res, err)); });
+
+/** A student reports something the AI made. */
+app.post('/api/report', requireUser, (req: AuthedRequest, res) => { void reportHandler(req, res).catch((err) => sendError(res, err)); });
 
 /** Web Push: the key browsers subscribe with, and the minute job that sends due reminders. */
 app.get('/api/push/key', requireUser, (req: AuthedRequest, res) => { void pushKeyHandler(req, res).catch((err) => sendError(res, err)); });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -71,7 +72,10 @@ export default function VideoPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <PageHeader tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
-        actions={!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>} />
+        actions={<>
+          <ReportButton kind="video" iconOnly text={() => [video.title, ...lesson.scenes.map(sceneText)].join('\n')} />
+          {!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>}
+        </>} />
 
       <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} after={after}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />

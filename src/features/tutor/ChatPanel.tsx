@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { ArrowUp, FileText, ImageIcon, Paperclip, Square, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { useProgress } from '@/features/learn/ProgressProvider';
@@ -172,7 +173,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
               )}
               {m.role === 'user'
                 ? <p className="whitespace-pre-wrap" dir="auto">{m.content}</p>
-                : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} /></div> : (
+                : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} />
+                  {!(streaming && i === messages.length - 1) && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => m.content} />}
+                </div> : (
                   <WaveLoader className="my-2" label={t.common.loading} />
                 )}
             </div>

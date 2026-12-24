@@ -60,7 +60,7 @@ const openRouterSpeech = (text: string, voice: CloudVoice) =>
       'Content-Type': 'application/json',
       'X-Title': 'BrainWave',
     },
-    body: JSON.stringify({ model: env.ttsModel, input: text, voice: openRouterVoice(voice), response_format: 'mp3' }),
+    body: JSON.stringify({ model: env.ttsModel, input: text, voice: openRouterVoice(voice), response_format: 'mp3', ...(env.privateAi ? { provider: { zdr: true } } : {}) }),
   });
 
 /** POST /api/tts — turn one sentence or line into MP3 with a natural voice. */

@@ -59,12 +59,13 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `OPENROUTER_MODEL` | server | Optional, defaults to `google/gemini-3.8-flash`. It must accept audio and PDFs (lecture transcription). |
 | `OPENROUTER_MEDIA_FALLBACK_MODEL` | server | Optional, defaults to `google/gemini-3.5-flash-lite`. Used for audio and PDFs when the main model fails or is retired. |
 | `VITE_PUBLIC_URL` | browser | Optional public web address (e.g. `https://brainwave.app`), used for share links and emails made in the Android app (default there: `VITE_API_URL`). The web app uses its own address. |
-| `VITE_SUPPORT_EMAIL` | browser | Optional support address shown in Settings and on the public `/delete-account` page. |
+| `VITE_SUPPORT_EMAIL` | browser | Optional support address shown in Settings and on the public `/delete-account` and `/privacy` pages. |
 | `TRANSCRIBE_MODE` | server | Optional. `llm` (default) transcribes lectures with the chat model. `stt` uses a dedicated speech-to-text model and falls back to `llm` if it fails. |
 | `TRANSCRIBE_MODEL` | server | Optional speech-to-text model for `stt` mode (default `openai/gpt-4o-mini-transcribe`). Choose it with `scripts/eval-transcription.ts` (see `eval/transcription/README.md`). |
 | `TRANSCRIBE_CLEANUP` | server | Optional. `true` runs the LLM cleanup (fillers, math as LaTeX) on the speech-to-text **text** afterwards. |
 | `OPENROUTER_FALLBACK_MODEL` | server | Optional, defaults to `openai/gpt-4o-mini`. Used for text when the main model fails. |
 | `OPENROUTER_REASONING` | server | Optional: `minimal`, `low` (default), `medium`, `high` or `off`. How long the model thinks before it answers. |
+| `OPENROUTER_ZDR` | server | Optional, `on` by default: use only AI services that keep nothing and don't train on it. Set to `off` only if you pick a model without one ([list](https://openrouter.ai/docs/guides/features/zdr)). |
 | `CORS_ORIGINS` | server | Optional, comma-separated. Other origins that may call the API (default: the Android app). |
 | `PUSH_SUBJECT` | server | Optional link sent with web-push reminders (defaults to the production address). The push keys are created by the database. |
 | `AI_DAILY_LIMIT`, `AI_PER_MINUTE_LIMIT` | server | Optional per-student limits (defaults 200 / 20) |

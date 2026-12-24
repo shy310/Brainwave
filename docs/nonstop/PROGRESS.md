@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 10 (first visit) is built. Next: cycle 11, what Google Play asks for: reporting a bad AI answer from inside the app, and a privacy page. Then videos and podcasts again.
+Cycle 11 (reporting mistakes, privacy) is built. Next: cycle 12, videos and podcasts again.
 
 ## Done
 
@@ -102,6 +102,14 @@ Cycle 10 (first visit) is built. Next: cycle 11, what Google Play asks for: repo
 - `src/lib/useFailed.ts`: a page whose data couldn't be loaded shows `NoConnection`. The repos used to turn every error into an empty list; only a missing table does that now (`isMissingTable`).
 - Decision: the example is added only when the student asks, never by itself, so nobody finds a lecture they didn't make.
 - Full browser suite: 469 passed, 9 skipped, 0 failed. Account suite: all 23 pass; one of the new tests first expected the wrong thing and was corrected, then its file was run again.
+
+### Cycle 11: reporting and privacy
+- Helps the student who gets a wrong answer and today can tell nobody. Better than new features: wrong content is a serious bug, and Google Play doesn't accept AI apps without a way to report.
+- `src/ui/ReportButton.tsx`, `server/report.ts`, migration `0032_ai_reports.sql`. Without the table, reports go to the Vercel log ("AI report"), without the student's id. The log keeps them only for a short time.
+- `src/features/settings/privacyText.ts` describes what the code does. Change it when a service or a table is added.
+- `OPENROUTER_ZDR` (on by default) sends `provider.zdr` to OpenRouter. Checked in OpenRouter's public list on 24 December 2026: every default model has such a service (Google Vertex, Azure or OpenAI, ElevenLabs). Not tried with a real call. The optional `TRANSCRIBE_MODE=stt` model has none and is left alone; it's off by default.
+- Decision: YouTube links are the exception, because OpenRouter's documentation says only Google AI Studio reads them.
+- The test database is now at `/var/lib/postgresql/bwtest` (port 5433): `PSQL="psql -h /var/lib/postgresql/bwtest -p 5433 -U postgres" npm run test:db`. All 32 migrations and every access check pass.
 
 ## Next
 

@@ -202,6 +202,7 @@ export default function SignInPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted sm:px-6">
           <Logo className="scale-90" />
           <span className="flex-1" />
+          <a href="/privacy" className="hover:text-fg hover:underline">{t.landing.privacy}</a>
           <a href="/delete-account" className="hover:text-fg hover:underline">{t.landing.deleteAccount}</a>
         </div>
       </footer>

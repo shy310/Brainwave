@@ -282,6 +282,16 @@ select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.ok((select count(*) from public.mistakes) = 0, 'B cannot see A''s mistakes');
 reset role;
 
+-- ── Reports about AI answers ──────────────────────────────────────────────
+reset role;
+insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'wrong', '2 + 2 = 5');
+select pg_temp.refused($$insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'boring', 'x')$$, 'an unknown reason');
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.ok((select count(*) from public.ai_reports) = 0, 'students cannot read reports');
+select pg_temp.refused($$insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'wrong', 'x')$$, 'writing a report past the server');
+reset role;
+
 -- ── Deleting an account removes everything ────────────────────────────────
 reset role;
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
@@ -296,6 +306,7 @@ select pg_temp.ok((select count(*) from public.push_subscriptions where user_id 
 select pg_temp.ok((select count(*) from public.reminder_settings) = 0, 'deleted account: reminder settings gone');
 select pg_temp.ok((select count(*) from public.mistakes) = 0, 'deleted account: mistakes gone');
 select pg_temp.ok((select count(*) from public.exams) = 0, 'deleted account: exams gone');
+select pg_temp.ok((select count(*) from public.ai_reports) = 0, 'deleted account: reports gone');
 select pg_temp.ok((select count(*) from public.study_groups) = 0, 'deleted account: owned groups gone');
 select pg_temp.ok((select count(*) from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 0, 'deleted account: profile gone');
 select pg_temp.ok((select count(*) from public.lectures) = 1, 'other students keep their lectures');

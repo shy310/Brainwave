@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, Mail, Mic, Palette, Trash2, Volume2 } from '@/ui/icons';
+import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
@@ -165,6 +165,7 @@ export default function SettingsPage() {
               href={`mailto:${support}?subject=${encodeURIComponent('BrainWave')}`}>{t.account.support}</a>
           </ListItem>
         )}
+        <ListRow icon={ShieldCheck} label={t.landing.privacy} to="/privacy" />
         <ListRow icon={LogOut} label={t.nav.signOut} onClick={() => void signOut()} chevron={false} />
       </ListSection>
 

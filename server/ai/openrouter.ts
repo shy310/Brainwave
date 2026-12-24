@@ -30,6 +30,8 @@ export class AiError extends Error {
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
+const hasVideo = (o: ChatOptions) => o.messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p.type === 'video_url'));
+
 const request = (model: string, o: ChatOptions) =>
   fetch(env.openrouterUrl, {
     method: 'POST',
@@ -49,7 +51,9 @@ const request = (model: string, o: ChatOptions) =>
       // which made a reply about 2.5x slower and 6x dearer. Low effort keeps the answers.
       ...(env.reasoning !== 'off' ? { reasoning: { effort: env.reasoning, exclude: true } } : {}),
       // Of the providers serving the model, prefer the one that writes fastest.
-      provider: { sort: 'throughput' },
+      // Students' work goes only to services that don't keep it. A YouTube link is the exception: only
+      // Google AI Studio reads those, and all it gets is the link to a public video.
+      provider: { sort: 'throughput', ...(env.privateAi && !hasVideo(o) ? { zdr: true } : {}) },
       ...(o.jsonSchema
         ? { response_format: { type: 'json_schema', json_schema: { name: o.jsonSchema.name, strict: false, schema: o.jsonSchema.schema } } }
         : {}),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
+import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { Loading } from '@/ui/Wave';
 import { LiveWave } from '@/ui/LiveWave';
@@ -44,7 +45,7 @@ import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
 import { lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';
-import { copyNotes as copyNotesToClipboard } from './notesExport';
+import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
@@ -93,7 +94,7 @@ export default function LecturePage() {
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
   /** Which sheet is open: lecture options, customize the notes, or move to a folder. */
-  const [sheet, setSheet] = useState<'' | 'options' | 'customize' | 'move' | 'export'>('');
+  const [sheet, setSheet] = useState<'' | 'options' | 'customize' | 'move' | 'export' | 'report'>('');
   /** The style picked in Customize, applied only on Apply (a new style costs an AI rewrite). */
   const [choice, setChoice] = useState<SummaryMode>('detailed');
   const [name, setName] = useState('');
@@ -542,6 +543,7 @@ export default function LecturePage() {
             {lecture.notes && <ListRow icon={FileDown} label={t.lectures.share.savePdf} onClick={then(() => navigate(`/lectures/${id}/print`))} chevron={false} />}
             {(lecture.notes || lecture.flashcards) && <ListRow icon={Download} label={t.lectures.export.open} onClick={() => setSheet('export')} />}
             {lecture.notes && <ListRow icon={RefreshCw} label={t.lectures.regenerate} onClick={then(() => void generate('notes'))} chevron={false} />}
+            {lecture.notes && <ListRow icon={Flag} label={t.report.open} onClick={() => setSheet('report')} chevron={false} />}
             {lecture.audio_path && recordingUrl && (
               <ListRow icon={Download} label={tk.download} chevron={false} onClick={then(() => {
                 void saveFrom(`${title}.${recordingExtension(lecture.audio_type)}`, recordingUrl).catch(() => setError(t.auth.errors.generic));
@@ -575,6 +577,8 @@ export default function LecturePage() {
           <p className="pt-1 text-sm text-muted">{t.lectures.notesStyleHint}</p>
         </div>
       </Sheet>
+
+      <ReportSheet kind="notes" open={sheet === 'report'} onClose={close} text={() => (lecture.notes ? notesToMarkdown(title, lecture.notes, notesLabels(notesLocale(lecture.notes, locale))) : title)} />
 
       <ExportSheet open={sheet === 'export'} onClose={close} lecture={lecture} title={title} />
 

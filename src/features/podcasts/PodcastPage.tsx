@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Download, FileAudio, Trash2, X } from '@/ui/icons';
 import { Cover } from '@/features/media/Cover';
@@ -142,6 +143,7 @@ export default function PodcastPage() {
         <Button variant="ghost" size="icon" aria-label={t.podcasts.downloadScript} title={t.podcasts.downloadScript} onClick={download}>
           <Download className="size-4" aria-hidden="true" />
         </Button>
+        <ReportButton kind="podcast" iconOnly text={() => `${episode.title}\n${scriptText(episode.script)}`} />
         {!example && (
           <Button variant="ghost" size="icon" aria-label={t.podcasts.delete} onClick={remove}>
             <Trash2 className="size-4" aria-hidden="true" />

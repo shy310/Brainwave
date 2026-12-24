@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { Lightbulb, ListOrdered, Repeat, TrendingDown, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
@@ -203,6 +204,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
             <div className="mt-3 border-t border-black/5 pt-3 text-sm dark:border-white/10">
               <Rich text={question.explanation} />
             </div>
+            <ReportButton kind="question" className="-ms-2.5 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
           </div>
 
           {!verdict.correct && (question.kind === 'choice' ? choice !== null : typed.trim()) && (

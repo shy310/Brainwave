@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 11: reporting mistakes, and privacy
+
+- **"Report a mistake"** on everything the AI makes: tutor answers (the small flag), quiz explanations, lessons, notes (Lecture options), videos, podcasts and things shared in a group. The student picks what's wrong and can add a note. Google Play asks for this.
+- **A privacy page** in simple words, in four languages: what's saved, what the AI sees, which companies help, what others can see, and how to delete it all. Settings → "Your privacy", or `/privacy`.
+- **Students' work now goes only to AI services that don't keep it or train on it.** Before, any service could be used. The exception is a YouTube link, which only one Google service can open.
+
 ## Cycle 10: a clear first visit
 
 - **An example lecture** for students who have none: a short lecture about memory with notes, a quiz and flashcards ready, in all four languages. No AI, no credits. Try it as a new student: Home → "Try an example lecture". Review, Games and Search offer it too. It doesn't count as study, and can be deleted like any lecture.

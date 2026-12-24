@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { Link, useParams } from 'react-router';
 import { CheckCircle2, Clapperboard, Headphones, MessageCircle, RefreshCw, Sparkles, Target } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -181,6 +182,7 @@ export default function TopicPage() {
               <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
             </Link>
             <Button variant="ghost" icon={<RefreshCw className="size-4" />} onClick={generate}>{t.learn.rewrite}</Button>
+            <ReportButton kind="lesson" text={() => [lesson.data!.title, lesson.data!.hook, ...lesson.data!.sections.flatMap((x) => [x.heading, x.body])].join('\n')} />
           </div>
         </article>
       )}

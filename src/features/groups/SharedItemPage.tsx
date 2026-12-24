@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { useParams } from 'react-router';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
@@ -45,6 +46,7 @@ export default function SharedItemPage() {
       {tab === 'notes' && share.notes && <div className="space-y-4"><NotesView notes={share.notes} /></div>}
       {tab === 'cards' && share.flashcards && <Card className="p-6"><FlashcardDeck deck={share.flashcards} /></Card>}
       {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} />}
+      <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>
   );
 }

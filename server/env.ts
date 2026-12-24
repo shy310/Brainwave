@@ -13,6 +13,11 @@ export const env = {
   /** How hard the model thinks before it answers: minimal, low, medium, high, or off (the model's default). */
   reasoning: (process.env.OPENROUTER_REASONING ?? 'low').trim().toLowerCase(),
   /**
+   * Use only AI services that keep nothing and train on nothing (OpenRouter's "zero data retention").
+   * Every default model above has one. Set to off when choosing a model that doesn't.
+   */
+  privateAi: (process.env.OPENROUTER_ZDR ?? 'on').trim().toLowerCase() !== 'off',
+  /**
    * How lecture audio is transcribed:
    *  - 'llm' (default): an audio-capable chat model, with a cleanup prompt.
    *  - 'stt': a dedicated speech-to-text model (OpenRouter /audio/transcriptions),

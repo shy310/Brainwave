@@ -159,3 +159,21 @@ Read as search results, not full pages.
 | [Google Play: families](https://support.google.com/googleplay/android-developer/answer/9893335) and [deleting accounts](https://support.google.com/googleplay/android-developer/answer/13327111) | Stricter rules if children under 13 are in the audience. Deleting an account must also work from a web page; `/delete-account` exists. |
 
 Not found: what students themselves say about their first minutes in such apps (no Reddit results).
+
+## Cycle 11: reporting mistakes, and privacy
+
+Read as search results, except OpenRouter's documentation and its public model list, which were opened.
+
+| Source | What we took from it |
+|---|---|
+| [Google Play: AI-generated content](https://support.google.com/googleplay/android-developer/answer/13985936) and [its explanation](https://support.google.com/googleplay/android-developer/answer/14094294) | Reporting must work without leaving the app, and reports should be used to improve the filters. |
+| [Android developers' blog](https://android-developers.googleblog.com/2024/06/enabling-safe-ai-experiences.html?hl=en) | The same rule, for text, pictures and video. |
+| [Study of feedback on AI features](https://arxiv.org/abs/2602.01405) | People look for a way to report in the chat itself. A button that says only "Report" confuses; so ours says "Report a mistake". |
+| [CHI 2026: better feedback for AI](https://arxiv.org/pdf/2610.02631) and [Adobe's summary](https://business.adobe.com/uk/blog/better-ai-requires-better-human-collaboration) | Free text is often just "wrong". So: a short list of reasons first, and the reported text is sent along. |
+| [Duke student survey](https://ctl.duke.edu/caradite/ai-student-survey/ai-accuracy-and-limitations/) | Most students say AI gives wrong answers. |
+| [UNSW law tutor](https://www.unsw.edu.au/newsroom/news/2025/05/researchers-created-chatbot-teach-law-class-AI-messed-up) | 40 to 54% of the talks had at least one wrong or misleading remark. |
+| [StudyFetch reviews](https://at.trustpilot.com/review/studyfetch.com?page=5) | An audio recap that made things up instead of using the student's notes. |
+| [ICO children's code: transparency](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/4-transparency/) | Short, clear, in words that suit the age, and a small explanation at the moment data is used (the line above the note in the report form). |
+| [OpenRouter: zero data retention](https://openrouter.ai/docs/guides/features/zdr.md), [routing](https://openrouter.ai/docs/guides/routing/provider-selection.md), [video](https://openrouter.ai/docs/guides/overview/multimodal/videos.md) | By default requests may go to services that keep data and train on it. Google may keep text that its safety check flags for up to 90 days. YouTube links work only through AI Studio. |
+
+Not found: Reddit threads, or how Duolingo and Khanmigo handle reports.

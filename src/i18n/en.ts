@@ -25,6 +25,13 @@ export const en = {
     continue: 'Continue', back: 'Back', tryAgain: 'Try again',
     close: 'Close', or: 'or', open: 'Open',
   },
+  report: {
+    open: 'Report a mistake', title: 'Report a mistake', what: 'What’s wrong with it?',
+    reasons: { wrong: 'It’s wrong', harmful: 'It’s harmful or offensive', unclear: 'It’s confusing', other: 'Something else' },
+    note: 'Tell us more (optional)', privacy: 'We’ll see this text and your note. Please don’t write private things here.', send: 'Send',
+    thanks: 'Thank you!', thanksBody: 'A person will look at it. Until then, check this in your book or with your teacher.',
+    failed: 'It couldn’t be sent. Check your connection and try again.', tooMany: 'You’ve sent many reports. Try again in an hour.',
+  },
   auth: {
     welcomeTitle: 'Learn anything, your way.',
     welcomeBody: 'Lessons that adapt to you, lecture notes written for you, and video lessons and podcasts made from anything you study.',
@@ -52,7 +59,7 @@ export const en = {
   landing: {
     title: 'From lecture to exam-ready.',
     body: 'Record a class, or bring a video, a document or a link. BrainWave writes the notes, quizzes you, makes flashcards and podcasts, and plans your studying up to exam day.',
-    start: 'Create a free account', haveAccount: 'I have an account', signIn: 'Sign in', deleteAccount: 'Deleting an account',
+    start: 'Create a free account', haveAccount: 'I have an account', signIn: 'Sign in', privacy: 'Your privacy', deleteAccount: 'Deleting an account',
     how: {
       title: 'How it works',
       steps: [
