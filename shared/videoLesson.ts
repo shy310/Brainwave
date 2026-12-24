@@ -9,8 +9,10 @@
 // what is wrong with it. Lessons saved before this format (narration + bullets)
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
+import { LOCALES, isLocale } from './locales.js';
 import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
 import { TOO_FAR, forcesText, isNewtons, netOf, parseForces, readForcesCheck, scaleFor, shortN, wrongForces, type Pushed } from './forces.js';
+import { PARTS, PICTURE_NAMES, ROUTES, partAfter, partNamed, partOf, pictureOf, readPartsCheck, type PictureId } from './parts.js';
 import { crossText, isShare, pairText, parseCross, readGenesCheck, shareOf, wrongCross, type Cross } from './genes.js';
 import { answerTo, chanceText, parseChance, readChanceCheck, thingText, wrongChance, type Chance } from './chance.js';
 import { askedNumber, circuitText, isNumber, parseCircuit, partsOf, readCheck, short, solve, wrongAbout, type Circuit } from './circuit.js';
@@ -28,7 +30,7 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'chance', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -118,6 +120,8 @@ export const LessonSceneSchema = z.object({
   most: z.array(z.number()).length(2).optional().catch(undefined),
   /** Computed: how long the arrows are and how fast the film runs, one for all forces that are compared (forces.ts). */
   scale: z.array(z.number()).length(4).optional().catch(undefined),
+  /** Computed: the language the app writes the names of the parts in (parts.ts). */
+  lang: z.enum(LOCALES).optional().catch(undefined),
   question: LessonQuestionSchema.nullable().default(null).catch(null),
   /** Made from a lecture: the lecture's own words for this scene. */
   from: str(300),
@@ -137,7 +141,7 @@ export type VideoLesson = z.infer<typeof VideoLessonSchema>;
 /** What the AI fills in: the same, without what the app computes, and in plain types every provider accepts. */
 export const LessonScriptSchema = z.object({
   title: z.string().min(1).max(160),
-  scenes: z.array(LessonSceneSchema.omit({ view: true, ran: true, most: true, scale: true }).extend({
+  scenes: z.array(LessonSceneSchema.omit({ view: true, ran: true, most: true, scale: true, lang: true }).extend({
     question: LessonQuestionSchema.optional().catch(undefined),
     shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true, at: true, marks: true, grid: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
@@ -154,9 +158,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, chance: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, chance: 1, parts: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -179,8 +183,11 @@ export const sceneIds = (s: LessonScene): string[] => {
   if (s.kind === 'forces') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => forcesOf(x.text)?.forces.map((f) => f.id) ?? [])), ...MOVES];
   if (s.kind === 'genes') return [...s.items.map((x) => x.id), ...CROSSED];
   if (s.kind === 'chance') return [...s.items.map((x) => x.id), ...THROWN];
+  if (s.kind === 'parts') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => namesIn(x.text as PictureId)))];
   return [...s.shapes, ...s.items].map((x) => x.id);
 };
+/** What can be pointed at or set in motion in a picture whose parts have names. */
+const namesIn = (picture: PictureId): string[] => [...PARTS[picture].map((p) => p.id), ...(ROUTES[picture] ?? []).map((x) => x.id)];
 /** Something thrown: {throw} lets it go for the first time, {chance 6=1/6} shows how often each result should come. */
 const THROWN = ['throw', 'chance'];
 export const chanceOf = (text: string): Chance | null => { const r = parseChance(text); return 'chance' in r ? r.chance : null; };
@@ -249,6 +256,29 @@ const prepareGenes = (items: LessonItem[], where: string, problems: string[]): L
   if ('error' in r) { problems.push(`${where}: '${it.text}' can't be drawn: ${r.error}. Write it like 'Rr x Rr: R "round", r "wrinkled"'.`); return null; }
   return { ...it, id: CROSSED.includes(it.id) ? `${it.id}-${i + 1}` : it.id, text: crossText(r.cross) };
 }).filter((it) => it !== null);
+
+/** One picture whose parts have names, or two next to each other. */
+const prepareParts = (items: LessonItem[], where: string, problems: string[]): LessonItem[] => {
+  const seen = new Set<string>();
+  return items.slice(0, 2).map((it, i): LessonItem | null => {
+    const picture = pictureOf(it.text);
+    if (!picture) { problems.push(`${where}: there is no picture "${it.text}". There are only these: ${Object.keys(PARTS).join(', ')}.`); return null; }
+    if (seen.has(picture)) return null;
+    seen.add(picture);
+    return { ...it, id: namesIn(picture).includes(it.id) ? `${it.id}-${i + 1}` : it.id, text: picture };
+  }).filter((it) => it !== null);
+};
+/** More names than this at once and nobody reads them. */
+export const MOST_NAMES = 6;
+/** Does the voice point only at what is there? "An animal cell has no wall" is a mistake about biology, not about ids. */
+const checkParts = (s: LessonScene, where: string, problems: string[], minor: string[]) => {
+  const all = s.items.map((it) => it.text as PictureId), known = new Set(sceneIds(s)), cued = new Set(parseBeats(s.say).flatMap((b) => b.cues).map((c) => c.id));
+  const lost = [...cued].filter((id) => !known.has(id));
+  if (lost.length) problems.push(`${where}: ${lost.map((x) => `{${x}}`).join(', ')} isn't in this picture. ${all.map((x) => `"${x}" has only: ${namesIn(x).join(', ')}`).join('. ')}.`);
+  const named = [...cued].filter((id) => all.some((x) => partOf(x, id)));
+  if (!named.length) minor.push(`${where}: name the parts you talk about with cues like {${PARTS[all[0]][0].id}}, so they light up.`);
+  if (named.length > MOST_NAMES) minor.push(`${where}: ${named.length} names in one scene are too many. Take at most ${MOST_NAMES}, or two scenes.`);
+};
 
 /** Compares what is said about the children, cue by cue, with the square. */
 const checkGenes = (s: LessonScene, where: string, problems: string[], minor: string[]) => {
@@ -497,6 +527,16 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
     if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
     q = { ...q, check: '' };
   }
+  // About a picture with names: the app knows in which order something passes the parts.
+  const after = readPartsCheck(q.check);
+  if (after) {
+    const picture = before?.kind === 'parts' ? before.items.map((it) => it.text as PictureId).find((x) => partOf(x, after)) : undefined;
+    const next = picture && partAfter(picture, after), right = next ? q.options.map((o) => partNamed(picture, o) === next) : null;
+    const no = !picture ? `no picture before it has a part "${after}"` : !next ? `nothing comes after "${after}" here`
+      : right!.filter(Boolean).length !== 1 || !right![q.correctIndex] ? `the next part is the ${partOf(picture, next)!.name.en}, and exactly that must be the right option, by its usual name, and only one` : null;
+    if (no) { problems.push(`${where}: "${q.check}" was looked up by a program: ${no}. Fix it.`); return null; }
+    q = { ...q, check: '' };
+  }
   const checked = sanitizeQuestion({ kind: 'choice', prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, answer: '', accepted: [], explanation: 'x', hint: '', moreHints: [], check: q.check } as never);
   // The replies were written for the AI's own answer: when the maths says another option is right, they are wrong too.
   if (!checked || checked.correctIndex !== q.correctIndex) {
@@ -679,13 +719,16 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     } else if (s.kind === 'chance') {
       s = { ...s, items: prepareChance(s.items, where, serious), shapes: [], keep: false };
       if (s.items.length) checkChance(s, where, serious, minor);
+    } else if (s.kind === 'parts') {
+      s = { ...s, items: prepareParts(s.items, where, serious), shapes: [], keep: false, lang: isLocale(locale) ? locale : 'en' };
+      if (s.items.length) checkParts(s, where, serious, minor);
     } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)), chance: nextChance(raw.scenes.slice(i + 1), scenes.at(-1)) });
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'code'].includes(scenes.at(-1)?.kind ?? ''));
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -698,7 +741,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     // Cues for things that aren't there do nothing; many of them mean a confused script.
     const ids = new Set(sceneIds(s));
     const lost = [...new Set(parseBeats(s.say).flatMap((b) => b.cues).filter((c) => c.do !== 'run' || s.kind !== 'code').map((c) => c.id).filter((id) => !ids.has(id)))];
-    if (lost.length) minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
+    if (lost.length && s.kind !== 'parts') minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
     scenes.push(s);
   });
   layFigures(scenes, figures);
@@ -721,7 +764,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "chance", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "chance", "parts", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -769,7 +812,7 @@ export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
   // Molecules come with their equation; a cue for one of them is a bonus.
-  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' || s.kind === 'parts' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
   const left = ids.filter((id) => !cued.has(id));
   if (!left.length || s.kind === 'code') return beats;
@@ -847,7 +890,9 @@ export const sceneText = (s: LessonScene): string => {
     s.kind === 'figure' && (x.label || x.given) ? [x.shape, namesOf(x.points).join(''), x.given].filter(Boolean).join(' ') : s.kind === 'map' && x.shape === 'arrow' ? `${name(x.from)} → ${name(x.to)}` : '',
     x.label, x.fn && x.shape === 'curve' ? `y = ${x.fn}` : '',
   ].filter(Boolean).join(': ')).filter(Boolean);
-  const items = s.items.map((x) => [x.text, x.note].filter(Boolean).join(' — '));
+  const lang = s.lang ?? 'en';
+  const items = s.kind === 'parts' ? s.items.map((x) => { const p = x.text as PictureId; return `${PICTURE_NAMES[lang][p]}: ${PARTS[p].map((y) => y.name[lang]).join(', ')}`; })
+    : s.items.map((x) => [x.text, x.note].filter(Boolean).join(' — '));
   const q = s.question ? [s.question.prompt, ...s.question.options] : [];
   return [s.heading, ...items, ...shapes, s.code, ...q, spoken(s.say)].filter(Boolean).join('\n');
 };

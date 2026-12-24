@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
 import { violations } from './axe';
 import { JOBS, PARTS_TEXTS } from '../../src/features/game/partsTexts';
-import { PARTS, PICTURES } from '../../shared/parts';
+import { PARTS, PICTURES, PICTURE_NAMES } from '../../shared/parts';
 import { en } from '../../src/i18n/en';
 
 const tx = PARTS_TEXTS.en;
@@ -13,7 +13,7 @@ test('look at the names first, then without them; what was missed comes once mor
   await onboard(page);
   await page.goto('/play');
   await page.locator('a[href="/play/parts"]').click();
-  await page.getByRole('button', { name: tx.pictures.heart }).click();
+  await page.getByRole('button', { name: PICTURE_NAMES.en.heart }).click();
   await expect(page.getByText(tx.note.heart!, { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'aorta' }).click();
   await expect(page.getByText(JOBS.en.aorta)).toBeVisible();
@@ -35,7 +35,7 @@ test('look at the names first, then without them; what was missed comes once mor
   await expect(page.getByRole('heading', { name: tx.done(n - 1, n) })).toBeFocused();
   await expect(page.getByText(JOBS.en[first])).toBeVisible();
   await page.getByRole('button', { name: tx.other }).click();
-  await expect(page.getByRole('button', { name: tx.pictures.eye })).toBeVisible();
+  await expect(page.getByRole('button', { name: PICTURE_NAMES.en.eye })).toBeVisible();
 });
 
 test('from the keyboard, and someone who can\'t see the picture is asked by the job', async ({ page }) => {
@@ -54,7 +54,7 @@ test('an unknown picture shows the choice', async ({ page }) => {
   await onboard(page);
   await page.goto('/play/parts?show=toaster');
   await expect(page.getByRole('heading', { level: 1, name: en.game.parts.name })).toBeVisible();
-  await expect(page.getByRole('button', { name: tx.pictures.plant })).toBeVisible();
+  await expect(page.getByRole('button', { name: PICTURE_NAMES.en.plant })).toBeVisible();
 });
 
 for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`every picture fits a small phone (${locale})`, async ({ page }) => {
@@ -64,7 +64,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`every picture fits
   await onboard(page, { locale });
   if (locale === 'he') await page.evaluate(() => localStorage.setItem('bw.theme', 'dark'));
   await page.goto('/play/parts');
-  await expect(page.getByRole('button', { name: w.pictures.plant })).toBeVisible();
+  await expect(page.getByRole('button', { name: PICTURE_NAMES[locale].plant })).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect(await violations(page)).toEqual([]);
   await shot('0');

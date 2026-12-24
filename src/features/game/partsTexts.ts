@@ -2,7 +2,7 @@ import type { Locale } from '@shared/locales';
 import type { PictureId } from '@shared/parts';
 
 export interface PartsTexts {
-  choose: string; pictures: Record<PictureId, string>; look: string; tap: string; simple: string; note: Partial<Record<PictureId, string>>;
+  choose: string; look: string; tap: string; simple: string; note: Partial<Record<PictureId, string>>;
   start: string; what: string; byJob: (job: string) => string; count: (n: number, of: number) => string; again: string;
   right: string; wrong: (name: string) => string; next: string; toResult: string;
   done: (n: number, of: number) => string; missed: string; other: string; repeat: string; names: string;
@@ -13,7 +13,7 @@ type Jobs = Record<string, string>;
 
 export const PARTS_TEXTS: Record<Locale, PartsTexts> = {
   en: {
-    choose: 'Choose a picture', pictures: { animal: 'Animal cell', plant: 'Plant cell', flower: 'Flower', heart: 'Heart', eye: 'Eye', neuron: 'Nerve cell' },
+    choose: 'Choose a picture', 
     look: 'Look first', tap: 'Tap a name to see where it is and what it does.', simple: 'A simple drawing: sizes aren’t to scale.',
     note: { heart: 'This heart belongs to someone facing you, so its right side is on your left. Blue only means “little oxygen”: blood is always red.' },
     start: 'Now without the names', what: 'What is this?', byJob: (job) => `Which part is this? ${job}`, count: (n, of) => `${n} of ${of}`, again: 'Once more',
@@ -21,7 +21,7 @@ export const PARTS_TEXTS: Record<Locale, PartsTexts> = {
     done: (n, of) => `${n} of ${of} at the first try`, missed: 'Look at these again', other: 'Another picture', repeat: 'Play this one again', names: 'See the names',
   },
   he: {
-    choose: 'בוחרים תמונה', pictures: { animal: 'תא של בעל חיים', plant: 'תא של צמח', flower: 'פרח', heart: 'לב', eye: 'עין', neuron: 'תא עצב' },
+    choose: 'בוחרים תמונה', 
     look: 'קודם מסתכלים', tap: 'הקישו על שם כדי לראות איפה החלק ומה הוא עושה.', simple: 'ציור פשוט: הגדלים לא לפי קנה מידה.',
     note: { heart: 'זה לב של מישהו שעומד מולכם, ולכן הצד הימני שלו נמצא אצלכם משמאל. הכחול רק אומר „מעט חמצן”: הדם תמיד אדום.' },
     start: 'ועכשיו בלי השמות', what: 'מה זה?', byJob: (job) => `איזה חלק זה? ${job}`, count: (n, of) => `${n} מתוך ${of}`, again: 'עוד פעם',
@@ -29,7 +29,7 @@ export const PARTS_TEXTS: Record<Locale, PartsTexts> = {
     done: (n, of) => `${n} מתוך ${of} בניסיון הראשון`, missed: 'כדאי להסתכל שוב על אלה', other: 'תמונה אחרת', repeat: 'לשחק שוב באותה תמונה', names: 'לראות את השמות',
   },
   ar: {
-    choose: 'اختر صورة', pictures: { animal: 'خلية حيوانية', plant: 'خلية نباتية', flower: 'زهرة', heart: 'القلب', eye: 'العين', neuron: 'خلية عصبية' },
+    choose: 'اختر صورة', 
     look: 'انظر أولًا', tap: 'اضغط على اسم لترى أين هو وماذا يفعل.', simple: 'رسم مبسّط: الأحجام ليست بمقياس حقيقي.',
     note: { heart: 'هذا قلب شخص يقف أمامك، لذلك جهته اليمنى على يسارك. الأزرق يعني فقط «أكسجين قليل»: الدم أحمر دائمًا.' },
     start: 'والآن بدون الأسماء', what: 'ما هذا؟', byJob: (job) => `أي جزء هذا؟ ${job}`, count: (n, of) => `${n} من ${of}`, again: 'مرة أخرى',
@@ -37,7 +37,7 @@ export const PARTS_TEXTS: Record<Locale, PartsTexts> = {
     done: (n, of) => `${n} من ${of} من أول محاولة`, missed: 'انظر إلى هذه مرة أخرى', other: 'صورة أخرى', repeat: 'العب هذه الصورة من جديد', names: 'شاهد الأسماء',
   },
   ru: {
-    choose: 'Выберите картинку', pictures: { animal: 'Животная клетка', plant: 'Растительная клетка', flower: 'Цветок', heart: 'Сердце', eye: 'Глаз', neuron: 'Нервная клетка' },
+    choose: 'Выберите картинку', 
     look: 'Сначала посмотрите', tap: 'Нажмите на название, чтобы увидеть, где эта часть и что она делает.', simple: 'Простой рисунок: размеры не в масштабе.',
     note: { heart: 'Это сердце человека, который стоит к вам лицом, поэтому его правая сторона у вас слева. Синий значит лишь «мало кислорода»: кровь всегда красная.' },
     start: 'А теперь без названий', what: 'Что это?', byJob: (job) => `Какая это часть? ${job}`, count: (n, of) => `${n} из ${of}`, again: 'Ещё раз',

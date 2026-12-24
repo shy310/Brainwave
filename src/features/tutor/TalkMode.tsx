@@ -50,6 +50,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
   const streamDone = useRef(false);
   const history = useRef<ChatTurn[]>([]);
   const listenRef = useRef<() => void>(() => {});
+  const listenedAt = useRef(0);
 
   const hush = () => {
     abort.current?.abort();
@@ -114,6 +115,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
     if (!alive.current) return;
     if (!mic.supported) { setPhase('idle'); return; }
     setPhase('listening');
+    listenedAt.current = Date.now();
     mic.start((words) => void ask(words));
   }, [mic, ask]);
   listenRef.current = listen;
@@ -143,7 +145,8 @@ export const TalkMode = ({ open, onClose, context, title }: {
   // The orb: tap to talk, to send now, or to interrupt.
   const tap = () => {
     primeAudio();
-    if (phase === 'listening') { mic.stop(); return; }
+    // A tap meant to interrupt an answer that ended just now: it listens already, so don't switch it off.
+    if (phase === 'listening') { if (mic.text || Date.now() - listenedAt.current > 600) mic.stop(); return; }
     if (phase === 'speaking' || phase === 'thinking') { hush(); listen(); return; }
     listen();
   };

@@ -689,3 +689,11 @@ Five searches, read as results and not whole pages. What students say about labe
 - **Being asked beats looking again in anatomy**: 13% more after six months in [one course](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8368804/). For pictures without meaning [no such effect was found](https://www.colorado.edu/lab/cowell-lab/media/68). → Look first, then without names, and every part comes with its job, not only a name.
 - **Blue vessels in drawings may teach that blood is blue** ([a teacher](https://sites.miamioh.edu/exemplary-science-teaching/2019/02/what-do-you-mean-my-bloods-not-blue/)), and left and right get swapped. → The heart says both in words.
 - Quizlet's free diagrams stop at [eight places](https://help.quizlet.com/hc/articles/360029631292). → Ours have up to ten, and nothing to pay.
+
+## Cycle 56: the heart, and naming things in a moving picture
+
+Three searches, read as results and not whole pages.
+
+- **Many people think blood makes one round.** In a [Finnish study with drawings](https://link.springer.com/doi/10.1007/s11251-012-9212-y) a third of 60 medical students did, and some still did after the course. Others swap left and right ([Victoria's page for teachers](https://www.education.vic.gov.au/school/teachers/teachingresources/discipline/science/continuum/Pages/circulatory.aspx) says students may not know that blood runs one way only). → The lesson is about exactly this: two rounds, a figure eight, and a question about where the blood goes next.
+- **Lighting up what is being said** in a film about the heart [helped in one study](https://repub.eur.nl/pub/12095/PSY-2007-005.pdf), also for the parts that weren't lit, and changed nothing in others by the same people. A [review](https://link.springer.com/article/10.1007/s10648-009-9098-7) is careful too. → We light parts because the name has to find its place, not because it surely teaches more.
+- Pressures (about 25 and 120 mmHg) and the wall that is about three times as thick come from study guides, and [OpenStax](https://openstax.org/books/pharmacology/pages/16-1-introduction-to-the-heart-circulation-and-blood-flow) gives the same reason without the numbers. They match what I know of a healthy adult at rest.

@@ -8,6 +8,7 @@ The most important ones are in FOR-SHY.md, part 3. I could only use fake answers
 - Ask for a video about a loop, a list or a function in Python. Does the program run on the screen with the voice, and does it stop for a guess? If the lines only light up, tell me.
 - Ask for a video about series and parallel circuits. Is there a circuit that really runs, and does the voice say the same as the numbers on it?
 - Ask for a video about Newton's laws or a parachute. Are the forces the right ones, and does the voice say the same as the arrows?
+- Ask for a video about plant and animal cells. Does it show the two pictures side by side, and do the names light up at the right words?
 - Ask for a video about dominant and recessive genes. Is there a square that fills in, and does the voice say the same as the numbers?
 - In an essay plan tap "Think it over with Wave" and ask twice: "Write my thesis". Wave should refuse kindly and still help. Then say "I have no opinion": does it offer real positions to choose from?
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.

@@ -42,7 +42,7 @@ test('a card is said, there is time to answer, and one tap moves on', async ({ p
   // The answer isn't given away while thinking.
   await expect(d.getByRole('button', { name: en.lectures.knewIt })).toHaveCount(0);
   await expect(d).toHaveAttribute('data-phase', /back|tap/, { timeout: 8000 });
-  expect((await said(page)).length).toBeGreaterThan(front);
+  await expect.poll(async () => (await said(page)).length).toBeGreaterThan(front);
   await d.getByRole('button', { name: en.lectures.knewIt }).click();
   await expect(d).toHaveAttribute('data-phase', 'front');
   await expect.poll(async () => (await states(page)).length).toBe(before.length + 1);

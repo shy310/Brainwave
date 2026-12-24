@@ -65,6 +65,8 @@ for (const lang of ['en', 'he'] as const) {
 }
 
 test('talk mode: tap to interrupt the answer and talk again', async ({ page }) => {
+  // The orb pulses, and Playwright only clicks what stands still: on a busy machine it clicked long after the answer was over.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await fakeMic(page);
   let calls = 0;
   await page.route('**/api/ai/tutor', (route) => {
@@ -82,4 +84,24 @@ test('talk mode: tap to interrupt the answer and talk again', async ({ page }) =
   await expect.poll(() => calls).toBe(2);
   await talk.getByRole('button', { name: en.tutor.talk.end }).click();
   await expect(talk).toBeHidden();
+});
+
+test('talk mode: a tap that comes just as the answer ends doesn’t switch the microphone off', async ({ page }) => {
+  await fakeMic(page);
+  let calls = 0;
+  await page.route('**/api/ai/tutor', (route) => { calls++; return route.fulfill({ headers: { 'Content-Type': 'text/event-stream' }, body: 'data: {"text":"Yes."}\n\ndata: [DONE]\n\n' }); });
+  await onboard(page);
+  await page.goto('/tutor');
+  // Taps the orb the moment it says "Listening" again after the answer.
+  await page.evaluate((send) => {
+    (window as unknown as { __say: string[] }).__say.push('Is a half more than a third?', 'And why?');
+    let answered = false;
+    new MutationObserver(() => {
+      const orb = document.querySelector<HTMLButtonElement>('.talk-orb');
+      if (orb?.classList.contains('talk-orb-speaking')) answered = true;
+      else if (answered && orb?.getAttribute('aria-label') === send) { answered = false; orb.click(); }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  }, en.tutor.talk.send);
+  await page.getByRole('button', { name: en.tutor.talk.open }).click();
+  await expect.poll(() => calls, { timeout: 15_000 }).toBe(2);
 });

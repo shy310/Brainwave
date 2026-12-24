@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 56: video lessons that can show a heart
+
+- **"Why your heart is two pumps."** The tenth example lesson, in four languages: every part of the heart gets its name when the voice says it, and you see the blood run its two rounds. Video lessons → examples, or `/videos/example-heart`. It uses no credits.
+- Video lessons can now show a cell, a flower, a heart, an eye and a nerve cell, one picture or two side by side. The app writes the names itself, in the student's language, and notices when the AI names a part that isn't there (an animal cell has no wall).
+- After such a lesson, "Now you" opens the game with the same picture, without the names.
+- Talk mode: a tap to interrupt that came just as the answer ended used to switch the microphone off. Fixed.
+
 ## Cycle 55: what is that part called?
 
 - **"Name the part"** (Games, or `/play/parts`): an animal cell, a plant cell, a flower, a heart, an eye and a nerve cell. Tap the names first to see where each part is and what it does. Then play without the names. What you miss comes once more at the end.

@@ -9,7 +9,7 @@ import { Button } from '@/ui/Button';
 import { BackLink } from '@/ui/PageHeader';
 import { track } from '@/features/stats/activity';
 import { PartsDrawing } from '@/features/videos/stage/PartsDrawing';
-import { PARTS, PICTURES, askParts, partOf, type PictureId } from '@shared/parts';
+import { PARTS, PICTURES, PICTURE_NAMES, askParts, partOf, type PictureId } from '@shared/parts';
 import { JOBS, PARTS_TEXTS } from './partsTexts';
 import { showAfter } from './showAfter';
 
@@ -27,7 +27,7 @@ export default function PartsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       {picture ? <BackLink to="/play/parts" label={t.game.parts.name} /> : <BackLink to="/play" label={t.game.title} />}
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{picture ? tx.pictures[picture] : t.game.parts.name}</h1>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{picture ? PICTURE_NAMES[locale][picture] : t.game.parts.name}</h1>
       {!picture ? (
         <section className="space-y-3">
           <h2 className="text-muted">{tx.choose}</h2>
@@ -35,7 +35,7 @@ export default function PartsPage() {
             {PICTURES.map((p) => (
               <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start shadow-[var(--shadow-soft)] transition-transform active:scale-[0.98]">
                 <span className="block bg-[#0b2559] p-3"><svg viewBox="-1 -1 52 52" className="mx-auto aspect-square w-full max-w-44 overflow-hidden" aria-hidden="true"><PartsDrawing picture={p} /></svg></span>
-                <span className="block px-3 py-2.5 font-semibold leading-snug">{tx.pictures[p]}</span>
+                <span className="block px-3 py-2.5 font-semibold leading-snug">{PICTURE_NAMES[locale][p]}</span>
               </button></li>
             ))}
           </ul>

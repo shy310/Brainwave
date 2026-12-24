@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed. The full test run on cycles 48–50 comes next, then cycle 51. Ideas: the Android app, first visit, weak spots, the small things listed under "Next".
+Cycles 51 to 56 are built and pushed. A full test run on cycles 54–56 comes next, then cycle 57. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 56: pictures with names in video lessons
+- For the student whose lesson is about a cell or the heart: until now such a lesson was circles and lists. Better than a new tool, because every biology video gains from it.
+- `shared/parts.ts` (ways through a picture, which part comes next, reading a part in an answer), `stage/Parts.tsx`, scene kind `parts`, tenth example `shared/examples/heart.ts`, instructions in `media.ts`. A question can be checked by code with `after left-atrium`.
+- Decisions: the names always come from the app, never from the AI. At most six at once. Two pictures share one column of names, so what both have gets two lines. The lesson says once whose left is meant, and that blood isn't blue.
+- What the app can't check: whether what the voice says a part *does* is true.
+- Tests: `partsScene.test.ts`, `heart.spec.ts`, the lesson in `videos.spec.ts` in four languages.
+- Full run on 377d466 (cycles 51–53): accounts 49 passed; demo 1,063 passed, 9 skipped, 4 failed. `videos.spec.ts:27` (twice): the test found two links since cycle 52, updated. `by-ear.spec.ts:33`: it looked for the voice one moment too early, now it waits. `talk-mode.spec.ts:67`: it had failed in the run before too, and "load" was only half the reason. The orb pulses, Playwright waits for it to stand still, so the tap came seconds late, when the app was listening again, and switched the microphone off. The test now uses reduced motion, and the app ignores a tap in the first 0.6 s of listening when nothing was heard yet (new test, fails without the fix).
 
 ### Cycle 55: Name the part
 - For the student with a biology test on Thursday where a drawing has to be labelled. Better than more quiz questions, because those only have words. The same drawings can later be used in video lessons.

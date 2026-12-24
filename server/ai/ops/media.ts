@@ -9,6 +9,8 @@ import { CIRCUIT_EXAMPLE } from '../../../shared/examples/lights.js';
 import { GENES_EXAMPLE } from '../../../shared/examples/peas.js';
 import { CHANCE_EXAMPLE } from '../../../shared/examples/six.js';
 import { FORCES_EXAMPLE } from '../../../shared/examples/push.js';
+import { PARTS_EXAMPLE } from '../../../shared/examples/heart.js';
+import { PARTS, ROUTES } from '../../../shared/parts.js';
 import { MAP_EXAMPLE } from '../../../shared/examples/summer.js';
 import { inCountry } from '../../places.js';
 import { PICTURES } from '../../../shared/pictures.js';
@@ -45,6 +47,12 @@ const describeWhole = (source: MediaSource): string => {
   }
   return `Teach what the student asked for: """${source.prompt}"""\nIf the request is not a learning topic, or is harmful, teach a closely related safe learning topic instead.`;
 };
+
+/** The pictures whose parts have names, as the AI can ask for them. */
+const PARTS_LIST = Object.entries(PARTS).map(([id, parts]) => {
+  const ways = ROUTES[id as keyof typeof PARTS] ?? [];
+  return `"${id}" (${parts.map((p) => p.id).join(', ')}${ways.length ? `; what moves: ${ways.map((w) => w.id).join(', ')}` : ''})`;
+}).join('; ');
 
 /** An example lesson as the model should write it: only the fields each scene uses. */
 const exampleFor = (locale: Locale) => JSON.stringify(LESSON_EXAMPLES[locale]);
@@ -104,6 +112,8 @@ Use at least four different kinds, and more than half of the scenes must draw so
   ${JSON.stringify(GENES_EXAMPLE)}
 - "chance": probability, by really throwing. You only write down what is thrown and how often: a program throws it, piles up what came, and knows how likely everything is. 1–3 "items", all with the SAME thing, thrown more and more often (at most 10000), because each goes on from the one before: 'die; 10 throws', 'die; 10000 throws'. The things: 'die', '2 dice' or '3 dice' (their sum counts), 'coin H "heads", T "tails"', '10 coins "heads"' (2 to 10; how many heads come each time), 'bag 3 R "red", 1 B "blue"' (one is drawn and put back). Names in the student's language, at most 12 letters, each with a letter of its own. "note": the word for the throws in the student's language. A story may fix how it starts, for one die, one coin or a bag: '; came 2 5 1 4' at the end, at most 12. Besides the ids of the items there are the cues {throw} (it starts) and {chance 7=1/6, 12=1/36} (a line where every column should end up, with these chances written on it; {chance 7>6} only says which is more likely). Always write the chances you SAY into these cues: a program checks them. You don't know what will come, so never say how often something came, and never "exactly": say where to look ("the columns move towards their lines"). The best question comes before the answer is on the board: as "check" "chance 6" or "next chance 6" when every option is a chance like "1 in 6", "next chance most" when the options are results and one of them is the most likely ("next chance 7>6" only checks that it's true). Use it above all against the ideas that a number is "due", that a long run pays back what was missing, and that all sums are equally likely. Not for drawing without putting back, or for two events that hang together. For example:
   ${JSON.stringify(CHANCE_EXAMPLE)}
+- "parts": a picture from biology whose parts have names. The app draws it and writes the names itself, in the student's language and spelled right. "items": one picture in "text", or two to compare ("animal" and "plant"). There are only these, each with the ids of its parts: ${PARTS_LIST}. A cue with a part's id, like {left-ventricle}, lights that part and writes its name next to it, exactly when you say it; in two pictures it lights in both. The cue for what moves sets it going: blood, light, a signal, a pollen tube. 3 to 6 parts in one scene: say what each does, not only what it's called. The heart is that of someone facing you: its right side is on the student's left, so say so once. Never say that blood is blue. The best question asks what comes next: "keep": true, options that are names of parts, and as "check" "after left-atrium" (a program knows the order in the heart, the eye, the nerve cell and the flower). When a topic is about one of these pictures, use this kind instead of "board". For example:
+  ${JSON.stringify(PARTS_EXAMPLE)}
 - "graph": "xMin", "xMax" and shapes "curve" ("fn" in plain maths: "x^2 - 2*x", "sin(x)"), and on it "point" (at "x"), "tangent" (at "x"), "area" (from "x" to "x2"). Heights are computed for you. Slide a point with {p>3}.
 - "line": a number line from "xMin" to "xMax" with "point" (at "x"), "jump" (from "x" to "x2") and "area". Good for counting, negatives, fractions.
 - "math": "items", one line of a calculation each: "text" with LaTeX in $...$, "note" = why this step. For every line that can be computed, put the calculation in "check" as plain maths, like "3*4 + 2 = 14". It is verified by a program.
