@@ -149,3 +149,31 @@ test('talk mode: a pause to think doesn’t cut the student off', async ({ page 
   await expect.poll(() => asked.length, { timeout: 15_000 }).toBe(1);
   expect(asked[0]).toBe('Is a half bigger than a third?');
 });
+
+for (const [lang, reply, shown, said] of [
+  ['en', 'Half and a quarter: $\\frac{1}{2} + \\frac{1}{4} = \\frac{3}{4}$. And 3 - 5 = -2.', 'Half and a quarter', ['Half and a quarter: 1 over 2, plus 1 over 4, equals 3 over 4.', 'And 3 minus 5 equals minus 2.']],
+  ['he', 'חצי ועוד רבע: $\\frac{1}{2} + \\frac{1}{4} = \\frac{3}{4}$. וגם 3 - 5 = -2.', 'חצי ועוד רבע', ['חצי ועוד רבע: 1 חלקי 2, ועוד 1 חלקי 4, שווה 3 חלקי 4.', 'וגם 3 פחות 5 שווה מינוס 2.']],
+] as const) {
+  test(`a formula in the tutor's spoken answer is said in words and shown as a formula (${lang})`, async ({ page }) => {
+    await fakeMic(page);
+    await page.addInitScript((l) => {
+      const said: string[] = [];
+      (window as unknown as { __said: string[] }).__said = said;
+      const voice = { lang: l === 'he' ? 'he-IL' : 'en-US', name: 'Test', voiceURI: 'test', default: true, localService: true };
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { onend: (() => void) | null = null; constructor(public text: string) {} } });
+      Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [voice], addEventListener() {}, removeEventListener() {}, cancel() {}, pause() {}, resume() {},
+        speak: (u: { text: string; onend: (() => void) | null }) => { said.push(u.text); setTimeout(() => u.onend?.(), 30); } } });
+    }, lang);
+    await page.route('**/api/ai/tutor', (route) => route.fulfill({ headers: { 'Content-Type': 'text/event-stream' }, body: `data: ${JSON.stringify({ text: reply })}\n\ndata: [DONE]\n\n` }));
+    await onboard(page, { hebrew: lang === 'he' });
+    await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
+    const t = lang === 'he' ? he : en;
+    await page.goto('/lectures/lec1');
+    await page.getByRole('button', { name: t.lectures.askPanel.open, exact: true }).click();
+    await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('?'); });
+    await page.getByRole('button', { name: t.tutor.talk.open }).click();
+    const line = page.getByRole('dialog', { name: t.tutor.talk.title }).getByRole('listitem').filter({ hasText: shown });
+    await expect(line.locator('.katex').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said)).toEqual(said);
+  });
+}

@@ -51,7 +51,7 @@ None of these needs AI or credits.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.
-- **Talk to the tutor** (AI tutor → Talk) and stop for a second in the middle of a sentence. Does it wait? Is the wait after each question too long? On Android, does the phone beep twice?
+- **Talk to the tutor** (AI tutor → Talk) and stop for a second in the middle of a sentence. Does it wait? Is the wait after each question too long? On Android, does the phone beep twice? Then ask how to add ½ and ¼: is the maths said clearly?
 - Be the guest once, by voice, about a real lecture. Say one wrong thing on purpose. Does Maya ask something that makes you notice, without saying "wrong"? Is it put right at the end? Does the microphone go on when you pause? One interview is about six small AI calls.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.

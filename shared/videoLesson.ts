@@ -8,6 +8,7 @@
 // prepareLesson() cleans an AI answer, checks its maths with code and lists
 // what is wrong with it. Lessons saved before this format (narration + bullets)
 // still play: toVideoLesson() converts them.
+import { formulasInWords } from './say.js';
 import { z } from 'zod';
 import { LOCALES, isLocale } from './locales.js';
 import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
@@ -156,7 +157,7 @@ export type LessonScript = { title: string; scenes: (Omit<LessonScene, 'question
 const slug = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 24);
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** Spoken words: no Markdown, no LaTeX; stage directions stay. */
-const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace(/\\[a-zA-Z]+/g, ' '));
+const cleanSay = (s: string) => clean(plain(formulasInWords(s)).replace(/\*\*|__|`/g, '').replace(/\\[a-zA-Z]+/g, ' '));
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */

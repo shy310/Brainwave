@@ -62,7 +62,7 @@ import { preparePodcast } from '../../shared/podcast';
 describe('podcasts', () => {
   it('strips Markdown and LaTeX from spoken lines', () => {
     expect(cleanSpoken('A coffee is $5 and **two** are $10.')).toBe('A coffee is $5 and two are $10.');
-    expect(cleanSpoken('So **x squared** is $x^2$ \\cdot fun # yes')).toBe('So x squared is x^2 fun yes');
+    expect(cleanSpoken('So **x squared** is $x^2$ \\cdot fun # yes')).toBe('So x squared is x squared times fun yes');
   });
 
   it('cleans lines and always starts with a chapter', () => {

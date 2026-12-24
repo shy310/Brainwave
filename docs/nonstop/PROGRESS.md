@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 71 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 72 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 72: maths by ear
+
+- Found right after cycle 71: Talk mode deleted LaTeX commands, and `cleanSpoken`/`cleanSay` did the same to podcast and lesson lines from the AI, so a fraction became two digits side by side. Now `formulasInWords` (`shared/say.ts`) puts them into words first.
+- `saySigns` knows a number below zero, the charge of an ion, powers, roots, "<" and ">", and letters in a calculation. It runs inside `speak()` and `loadSpeech()`, so no voice can go past it; captions keep the written form. "ב-5", years, dates, "a - b" and "24/7" stay as they are.
+- Hebrew says "מינוס 5" for the number and "פחות" for the sum; Arabic "سالب" and "ناقص". Worth a check by a teacher who speaks Arabic.
+- Checked: no spoken line in the example lessons changes. Two older tests expected "x^2" in a spoken line; they now expect "x squared".
+- Not checked: how real voices sound with it.
 
 ### Cycle 71: maths in Hebrew and Arabic sentences
 

@@ -7,6 +7,9 @@ import { useI18n } from '@/i18n';
 import { ApiError, CUT, streamAi } from '@/lib/api';
 import { likesInput } from '@/features/media/likes';
 import { cn } from '@/lib/cn';
+import { parseInline } from '@/lib/rich';
+import { RichInline } from '@/ui/Rich';
+import { sentencesOf } from '@/features/reading/sayText';
 import { useAiError } from '@/lib/useAiError';
 import { Button } from '@/ui/Button';
 import { THINKING, useDictation } from '@/features/media/useDictation';
@@ -17,9 +20,6 @@ import type { ChatTurn, TutorInput } from '@shared/learn';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 const MOOD: Record<Phase, Mood> = { idle: 'waving', listening: 'curious', thinking: 'thinking', speaking: 'excited' };
-
-/** Turn spoken-style text into what a voice should read (no Markdown or LaTeX symbols). */
-const speakable = (s: string) => s.replace(/\$+/g, '').replace(/\*\*?|__|`|#+\s/g, '').replace(/\\[a-zA-Z]+/g, '').trim();
 
 /**
  * Talk mode: a hands-free spoken conversation with the tutor. You talk; it
@@ -93,7 +93,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
     const queueComplete = (final: boolean) => {
       const sentences = splitSentences(text);
       const upTo = final ? sentences.length : sentences.length - 1; // the last one may still be growing
-      for (; queued < upTo; queued++) { const clean = speakable(sentences[queued]); if (clean) queue.current.push(clean); }
+      for (; queued < upTo; queued++) { queue.current.push(...sentencesOf(parseInline(sentences[queued].replace(/^#+\s/, '')), locale)); }
       if (!stopVoice.current && queue.current.length) sayNext();
     };
     try {
@@ -198,7 +198,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
         <ol className="mx-auto max-w-xl space-y-2 text-sm">
           {turns.map((x, i) => x.content && (
             <li key={i} className={cn('rounded-2xl px-3 py-2', x.role === 'user' ? 'ms-auto w-fit max-w-[85%] bg-brand-600 text-white' : 'bg-surface-2')} dir="auto">
-              <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{ltr(x.role === 'user' ? x.content : speakable(x.content))}
+              <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{x.role === 'user' ? ltr(x.content) : <RichInline text={x.content} />}
             </li>
           ))}
           {!turns.length && <li className="text-center text-muted">{tt.hint}</li>}

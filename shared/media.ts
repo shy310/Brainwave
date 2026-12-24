@@ -1,3 +1,4 @@
+import { formulasInWords } from './say.js';
 import { z } from 'zod';
 import { plain } from './plain.js';
 import { LOCALES } from './locales.js';
@@ -36,7 +37,7 @@ export interface MediaOrigin { type: 'topic' | 'lecture' | 'prompt'; ref?: strin
 
 /** Spoken text must not contain Markdown or LaTeX symbols (but a price keeps its "$"). */
 export const cleanSpoken = (s: string) =>
-  plain(s).replace(/\*\*|__|`|#+\s/g, '').replace(/\\[a-zA-Z]+/g, '').replace(/\s+/g, ' ').trim();
+  plain(formulasInWords(s)).replace(/\*\*|__|`|#+\s/g, '').replace(/\\[a-zA-Z]+/g, '').replace(/\s+/g, ' ').trim();
 
 // ── Raise your hand ────────────────────────────────────────────────────────
 // A listener pauses the podcast and asks a question; the two hosts answer it

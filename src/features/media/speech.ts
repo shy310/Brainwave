@@ -2,6 +2,7 @@
 // devices). When no suitable voice exists, playback falls back to a timer and
 // captions, so lessons still play everywhere.
 
+import { saySigns } from '@shared/say';
 import { useEffect, useState } from 'react';
 import type { CloudVoice } from '@shared/tts';
 import { estimateMs } from '@shared/speech';
@@ -107,7 +108,9 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
     return quiet;
   }
 
-  const u = new SpeechSynthesisUtterance(text);
+  // The captions keep "-5"; the voice says "minus 5".
+  const said = saySigns(text, voice.lang.slice(0, 2).toLowerCase());
+  const u = new SpeechSynthesisUtterance(said);
   u.voice = voice;
   u.lang = voice.lang;
   const shift = TONE_SHIFT[opts.tone ?? ''];
@@ -117,7 +120,7 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
   // The clock runs until the first word event; devices that send none keep the clock.
   let heard = 0;
   u.onstart = byClock;
-  u.onboundary = (e) => { heard = Math.max(heard, e.charIndex / Math.max(1, text.length)); follow(() => heard); opts.onProgress?.(heard); };
+  u.onboundary = (e) => { heard = Math.max(heard, e.charIndex / Math.max(1, said.length)); follow(() => heard); opts.onProgress?.(heard); };
   // An error (no voice allowed yet, interrupted…) still leaves the caption up for its reading time,
   // so a video never races through its scenes.
   const startedAt = Date.now();

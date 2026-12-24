@@ -10,8 +10,8 @@ describe('formulas as a voice says them', () => {
   it.each([
     ['E = mc^2', 'E equals m c squared'],
     ['\\frac{a}{b}', 'a over b'],
-    ['\\frac{x^2 + 1}{2} = 5', 'x squared plus 1 over 2, equals 5'],
-    ['x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', 'x equals minus b plus or minus the square root of b squared minus 4 a c over 2 a'],
+    ['\\frac{x^2 + 1}{2} = 5', 'the fraction with numerator x squared plus 1, and denominator 2, equals 5'],
+    ['x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', 'x equals the fraction with numerator minus b plus or minus the square root of b squared minus 4 a c, and denominator 2 a'],
     ['\\sqrt[3]{8} = 2', 'the cube root of 8 equals 2'],
     ['x^{n-1}', 'x to the power of n minus 1'],
     ['2^{10} \\geq 1000', '2 to the power of 10 is at least 1000'],

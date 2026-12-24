@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 72: maths by ear
+
+- **Fixed: formulas in the tutor's Talk mode lost their meaning.** "½ + ¼" as a formula was said as "1 2 + 1 4". Now Wave says "1 over 2, plus 1 over 4", in all four languages, and the text on the screen shows the real formula.
+- **"-5" is now said as "minus 5"** in every voice: tutor, quizzes, notes, lessons and podcasts. Many voices leave out that little line. Also "x - 3 = 7", "2 < 4", "√16" and "Ca²⁺".
+- (x + 1)/2, 2(x + 1) and (-3)² no longer sound like x + ½, 2x + 1 and -3²: the voice names the numerator, the denominator and the brackets.
+- A formula that the AI writes into a podcast or lesson line becomes words instead of losing its marks. Try it: AI tutor → Talk, and ask how to add ½ and ¼.
+
 ## Cycle 71: maths in Hebrew and Arabic sentences
 
 - **Fixed: "13 - 5 = 8" was shown as "8 = 5 - 13"** in Hebrew and Arabic, and "-5" as "5-", whenever maths stood in a sentence as plain text. It was wrong in quizzes, flashcards, notes, the tutor, lesson captions and podcasts. Real formulas were always right. Try it: ask the tutor in Hebrew something with "13 - 5" in it.

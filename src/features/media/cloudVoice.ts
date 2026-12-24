@@ -2,6 +2,7 @@
 // Audio is fetched one sentence at a time, prefetched ahead, and kept in the
 // browser's Cache Storage so replaying a lesson costs nothing.
 
+import { saySigns } from '@shared/say';
 import { useEffect, useState } from 'react';
 import { ApiError, fetchSpeech } from '@/lib/api';
 import { apiUrl } from '@/lib/platform';
@@ -43,7 +44,8 @@ const cacheKey = async (clip: string) => {
 };
 
 /** Get (and remember) the MP3 for one sentence. */
-export const loadSpeech = (text: string, voice: CloudVoice, tone: Tone = ''): Promise<Blob> => {
+export const loadSpeech = (written: string, voice: CloudVoice, tone: Tone = ''): Promise<Blob> => {
+  const text = saySigns(written, voice.slice(0, 2));
   const k = `${voice}|${text}${tone && `|${tone}`}`;
   const hit = memory.get(k);
   if (hit) return hit;

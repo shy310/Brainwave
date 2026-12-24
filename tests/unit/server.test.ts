@@ -464,7 +464,7 @@ describe('podcast operations', () => {
     const res = await post('/api/ai/podcastScript', { input: { source: { prompt: 'black holes' }, length: 'short' } });
     const { data } = await res.json() as { data: { lines: { text: string; chapter: string }[]; hosts: unknown[] } };
     expect(data.hosts).toHaveLength(2);
-    expect(data.lines[0]).toMatchObject({ text: 'Line 0 with bold and x^2.', chapter: 'Black holes' });
+    expect(data.lines[0]).toMatchObject({ text: 'Line 0 with bold and x squared.', chapter: 'Black holes' });
   });
 
   it('writes hosts and lines in the student language', async () => {
