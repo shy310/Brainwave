@@ -13,7 +13,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'What do we save?', a: [
         'Your email address, the name you typed, your grade and your languages.',
-        'What you study: your lectures, their text, notes, flashcards, quizzes, videos and podcasts.',
+        'What you study: your lectures, their text, notes, flashcards, quizzes, videos and podcasts, and your essays.',
         'Your progress: answers you got wrong, scores, study days, exams, deadlines and class schedule.',
         'It is saved in a database in Frankfurt, Germany.',
       ] },
@@ -55,7 +55,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'מה אנחנו שומרים?', a: [
         'כתובת המייל, השם שהקלדת, הכיתה והשפות שלך.',
-        'מה שלומדים: ההרצאות, הטקסט שלהן, הסיכומים, הכרטיסיות, החידונים, הסרטונים והפודקאסטים.',
+        'מה שלומדים: ההרצאות, הטקסט שלהן, הסיכומים, הכרטיסיות, החידונים, הסרטונים, הפודקאסטים והחיבורים.',
         'ההתקדמות: תשובות שגויות, ציונים, ימי לימוד, מבחנים, מועדי הגשה ומערכת השעות.',
         'הכול נשמר במסד נתונים בפרנקפורט, גרמניה.',
       ] },
@@ -97,7 +97,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'ماذا نحفظ؟', a: [
         'بريدك الإلكتروني، والاسم الذي كتبته، وصفك، ولغاتك.',
-        'ما تدرسه: محاضراتك ونصوصها، والملخصات، والبطاقات، والاختبارات، والفيديوهات، والبودكاست.',
+        'ما تدرسه: محاضراتك ونصوصها، والملخصات، والبطاقات، والاختبارات، والفيديوهات، والبودكاست، ومقالاتك.',
         'تقدمك: الإجابات الخاطئة، والدرجات، وأيام الدراسة، والامتحانات، ومواعيد التسليم، وجدول الحصص.',
         'كل ذلك محفوظ في قاعدة بيانات في فرانكفورت بألمانيا.',
       ] },
@@ -139,7 +139,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'Что мы сохраняем?', a: [
         'Адрес почты, введённое вами имя, класс и языки.',
-        'То, что вы учите: лекции и их текст, конспекты, карточки, тесты, видео и подкасты.',
+        'То, что вы учите: лекции и их текст, конспекты, карточки, тесты, видео, подкасты и сочинения.',
         'Ваши успехи: ошибки, результаты, дни учёбы, экзамены, сроки сдачи и расписание.',
         'Всё хранится в базе данных во Франкфурте, в Германии.',
       ] },

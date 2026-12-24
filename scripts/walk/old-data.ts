@@ -14,7 +14,7 @@ type Dump = { file: string; local: Record<string, string>; session?: Record<stri
 const dumps = readdirSync(folder).filter((f) => f.endsWith('.json')).map((file): Dump => ({ file, ...JSON.parse(readFileSync(path.join(folder, file), 'utf8')) as Omit<Dump, 'file'> }));
 
 /** What a student would miss. The rest (theme, drafts, last band) may change by itself. */
-const PRECIOUS = ['bw.lectures', 'bw.lectureFolders', 'bw.media', 'bw.exams', 'bw.deadlines', 'bw.classSlots', 'bw.cardReviews', 'bw.mistakes', 'bw.progress', 'bw.studyDays', 'bw.groups', 'bw.groupScores', 'bw.grader.history', 'bw.demoProfile'];
+const PRECIOUS = ['bw.lectures', 'bw.lectureFolders', 'bw.media', 'bw.exams', 'bw.deadlines', 'bw.classSlots', 'bw.cardReviews', 'bw.mistakes', 'bw.progress', 'bw.studyDays', 'bw.groups', 'bw.groupScores', 'bw.grader.history', 'bw.demoProfile', 'bw.essays'];
 const list = <T extends { id: string }>(d: Dump, key: string): T[] => { try { const x: unknown = JSON.parse(d.local[key] ?? '[]'); return Array.isArray(x) ? x as T[] : []; } catch { return []; } };
 /** Everything the old text says that the new one doesn't: things that were lost, not things that were added. */
 const lost = (before: unknown, after: unknown, at = ''): string[] => {

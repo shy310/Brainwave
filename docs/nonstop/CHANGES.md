@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 46: plan an essay
+
+- **From the question to a text you wrote yourself.** AI tutor → "Plan an essay" (or search "essay"). Paste the question and it tells you what "to what extent" or "compare" really asks. Then your answer in one sentence, your points with what shows them and why that matters, and someone who disagrees.
+- "The plan in one go" shows only the lines that carry the essay. Move a point there and read again. It always names one next step.
+- "Write it" gives every part its own field with your plan above it. The finished text goes to "Grade my answer" in one tap.
+- It needs no AI. "Think it over with Wave" does: Wave asks and looks for holes, but doesn't write a sentence for you.
+- "Look at a finished plan" shows one about the Black Death.
+
 ## Cycle 45: now you
 
 - **After a video lesson you go on by hand.** Under the lesson stands "Now you". After the lesson about circuits (`/videos/example-lights`) its own circuit opens on the bench: unscrew a bulb and watch the other. After the one about loops, its own program opens and runs line by line. Other lessons lead to the game about the same thing, or to nothing if nothing fits.

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { askConfirm } from '@/ui/Confirm';
+import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { ToolHero } from '@/ui/PageHeader';
 import { History, PenLine, RotateCcw, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -57,6 +60,22 @@ export default function GraderPage() {
     const id = setTimeout(() => storage.set(DRAFT_KEY, JSON.stringify({ question, answer, rubric, lectureId } satisfies Draft)), 400);
     return () => clearTimeout(id);
   }, [question, answer, rubric, lectureId]);
+
+  // An essay that was planned and written in BrainWave. A text that is still here is never thrown away without asking.
+  const sent = useLocation().state as { question?: string; answer?: string } | null, navigate = useNavigate();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!sent?.answer || asked.current) return;
+    asked.current = true;
+    const { question: q = '', answer: a } = sent;
+    const last = loadTasks().find((x) => x.id === taskId(question))?.attempts.at(-1)?.answer;
+    const own = answer.trim() && answer.trim() !== a && answer.trim() !== last;
+    void Promise.resolve(!own || askConfirm({ message: ESSAY_TEXTS[locale].replaceDraft, action: 'replace' })).then((yes) => {
+      if (yes) { if (q !== question) setRubric(''); setQuestion(q); setAnswer(a); setResult(null); }
+      void navigate('.', { replace: true, state: null });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it arrives
+  }, [sent]);
 
   const task = tasks.find((x) => x.id === taskId(question));
 
@@ -133,6 +152,7 @@ export default function GraderPage() {
             {(question || answer) && <Button variant="ghost" onClick={fresh}>{tg.newTask}</Button>}
           </div>
           <p className="text-xs text-muted">{tg.draftSaved}</p>
+          {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{ESSAY_TEXTS[locale].planFirst}</Link>}
         </form>
       </Card>
 

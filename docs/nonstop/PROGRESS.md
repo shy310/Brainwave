@@ -18,9 +18,20 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 44 and 45 are built. Next: the full test run for 43 to 45, then cycle 46. Ideas: podcasts again (last: 43), the Android app, first visit, the small things listed under "Next".
+Cycle 46 (planning an essay) is built. Next: the full test run on it, then cycle 47. Ideas: podcasts again (last: 43), the Android app, first visit, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 46: planning an essay
+- For the student of history or literature who stares at an empty page. Better than one more tool for maths, because the app had a grader for finished essays and nothing for the hours before.
+- `shared/essay.ts` (what the question asks, what is missing, points that say the same; all by code), `src/features/essay/*`, pages `/essays` and `/essays/:id` (`?write=1` is the text). The tutor gets the plan (`essay` in `TutorInputSchema`, `essayRules` in `server/ai/ops/tutor.ts`).
+- Decision: Wave never writes a thesis, a point or an example paragraph, also when asked twice. If a student has no opinion yet, Wave offers positions people really hold and asks which is closest, because pupils in a study often answered "don't know" to a bot that only asked back.
+- Decision: one next step at a time and no score for the plan. The tips about "because" are only shown while the word is missing.
+- Essays are written on the device first and sent to the new table `essays` (migration `0034_essays.sql`, tested on the test database). Without it they stay on the device, and the page says so. The newest version wins between two devices; there is no merging inside one essay.
+- "Grade my answer" asks before it replaces a text that is still there.
+- "essay" in search now leads to the planner first, the grader second.
+- Tests: `tests/unit/essay.test.ts`, `tests/e2e/essay.spec.ts` (four languages), `tests/account/essays.spec.ts`, more in `supabase/tests/rls_test.sql`.
+- Not tested: whether real AI keeps its hands off the text. In FOR-SHY, part 3.
 
 ### Cycle 45: from watching to doing
 - For the teenager who nods at a lesson and can't do it the next day. Better than another example lesson, because every lesson, also those made by AI, gets it.

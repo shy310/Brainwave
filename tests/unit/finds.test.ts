@@ -60,7 +60,7 @@ describe('what search can open', () => {
 describe('finding a tool', () => {
   it.each<[string, FindId, Locale]>([
     ['derivatives', 'derivatives', 'en'], ['chain rule', 'derivatives', 'en'], ['circuits', 'lights', 'en'], ['python', 'code', 'en'], ['balance equations', 'sides', 'en'],
-    ['spelling test', 'spelling', 'en'], ['dark mode', 'settings', 'en'], ['capitals', 'where', 'en'], ['times tables', 'numbers', 'en'], ['essay', 'grader', 'en'], ['cheat sheet', 'sheets', 'en'],
+    ['spelling test', 'spelling', 'en'], ['dark mode', 'settings', 'en'], ['capitals', 'where', 'en'], ['times tables', 'numbers', 'en'], ['essay', 'essay', 'en'], ['check my essay grade', 'grader', 'en'], ['cheat sheet', 'sheets', 'en'],
     ['delete account', 'deleteAccount', 'en'], ['pdf', 'pdf', 'en'], ['flashcards', 'review', 'en'],
     ['נגזרת', 'derivatives', 'he'], ['הכתבה', 'spelling', 'he'], ['מצב כהה', 'settings', 'he'], ['חשמל', 'lights', 'he'], ['פיתגורס', 'lessonCorner', 'he'], ['איזון', 'sides', 'he'],
     ['المشتقات', 'derivatives', 'ar'], ['كهرباء', 'lights', 'ar'], ['إملاء', 'spelling', 'ar'], ['بايثون', 'code', 'ar'], ['الكسور', 'fractions', 'ar'],

@@ -83,3 +83,20 @@ export const programFacts = (p: Program): string => [
   p.error ? `It stopped here with ${p.error}` : '',
   p.guess ? `Before this step the student guessed ${p.guess.said}; right was ${p.guess.right}.` : '',
 ].filter(Boolean).join('\n');
+
+/** The plan of an essay, as the student has it now. */
+export const EssayPlanSchema = z.object({
+  question: z.string().max(800), answer: z.string().max(800),
+  points: z.array(z.object({ text: z.string().max(800), evidence: z.string().max(800), why: z.string().max(800) })).max(10),
+  other: z.string().max(800), reply: z.string().max(800),
+});
+export type EssayPlan = z.infer<typeof EssayPlanSchema>;
+
+export const essayFacts = (e: EssayPlan): string => {
+  const is = (s: string) => s.trim() || '(empty)';
+  return [
+    `Question they were given: ${is(e.question)}`, `Their answer in one sentence: ${is(e.answer)}`,
+    ...e.points.map((p, i) => `Point ${i + 1}: ${is(p.text)}\n   Evidence: ${is(p.evidence)}\n   Why it supports the answer: ${is(p.why)}`),
+    `What someone who disagrees could say: ${is(e.other)}`, `Their reply: ${is(e.reply)}`,
+  ].join('\n');
+};

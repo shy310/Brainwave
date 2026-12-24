@@ -88,6 +88,9 @@ select pg_temp.refused($$update public.profiles set study_goal = 'party'$$, 'unk
 insert into public.grader_tasks (task_id, question, attempts) values ('abc', 'Why is the sky blue?', '[{"at": 1, "answer": "Rayleigh"}]');
 select pg_temp.refused($$insert into public.grader_tasks (task_id, question, attempts) values ('x', 'q', '{"not": "a list"}')$$, 'grader attempts must be a list');
 
+insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000001', '{"question": "Was it fair?"}');
+select pg_temp.refused($$insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000002', '["not an essay"]')$$, 'an essay must be an object');
+
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.ok((select count(*) from public.card_reviews) = 0, 'B cannot see A''s card reviews');
 select pg_temp.ok((select count(*) from public.study_days) = 0, 'B cannot see A''s study days');
@@ -95,6 +98,10 @@ select pg_temp.ok((select count(*) from public.class_slots) = 0, 'B cannot see A
 select pg_temp.ok((select count(*) from public.deadlines) = 0, 'B cannot see A''s deadlines');
 select pg_temp.refused($$insert into public.deadlines (title, due_date, user_id) values ('x', '2026-12-01', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s deadlines');
 select pg_temp.ok((select count(*) from public.grader_tasks) = 0, 'B cannot see A''s graded answers');
+select pg_temp.ok((select count(*) from public.essays) = 0, 'B cannot see A''s essays');
+select pg_temp.refused($$insert into public.essays (id, data, user_id) values ('e5500000-0000-0000-0000-000000000003', '{}', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s essays');
+insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000001', '{"question": "The same id, another student"}');
+delete from public.essays;
 select pg_temp.refused($$insert into public.grader_tasks (task_id, question, user_id) values ('y', 'q', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s graded answers');
 select pg_temp.refused($$insert into public.card_reviews (card_key, lecture_id, due_at, last_at, first_at, user_id) values ('x', '10000000-0000-0000-0000-00000000000a', now(), now(), now(), 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s reviews');
 
@@ -302,6 +309,7 @@ select pg_temp.ok((select count(*) from public.deadlines) = 0, 'deleted account:
 select pg_temp.ok((select count(*) from public.study_days) = 0, 'deleted account: study days gone');
 select pg_temp.ok((select count(*) from public.class_slots) = 0, 'deleted account: schedule gone');
 select pg_temp.ok((select count(*) from public.grader_tasks) = 0, 'deleted account: graded answers gone');
+select pg_temp.ok((select count(*) from public.essays) = 0, 'deleted account: essays gone');
 select pg_temp.ok((select count(*) from public.push_subscriptions where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 0, 'deleted account: push devices gone');
 select pg_temp.ok((select count(*) from public.reminder_settings) = 0, 'deleted account: reminder settings gone');
 select pg_temp.ok((select count(*) from public.mistakes) = 0, 'deleted account: mistakes gone');

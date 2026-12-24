@@ -30,6 +30,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
 - **Notes can be read out loud.** Open a lecture → "Read to me", then tap a part further down. "Aa" next to it makes letters bigger and wider. It's free and needs no AI.
+- **Plan an essay.** AI tutor → "Plan an essay" → "Look at a finished plan". Move a point under "The plan in one go", then tap "Write it". It needs no AI.
 - **Word lists.** The grid button at the top → "Word lists" → "Fill in an example". Write a word with one letter wrong and see what it says. For a spelling test, paste only the words. It needs no AI.
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
 - **Your own Python, slowly.** AI tutor → "Code, step by step" → "Swap two numbers. Or not?". Guess each line. It needs no AI.
@@ -43,6 +44,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Only for the Android app: in Supabase → Authentication → URL Configuration → Redirect URLs, add `com.brainwave.app://signin`. Without it, Google sign-in in the app ends in the browser instead of the app. The website doesn't need it.
 - Database: run `supabase/migrations/0032_ai_reports.sql` (Supabase → SQL Editor → paste → Run). Reports from students then appear in Table Editor → `ai_reports`. Look there often. Without it they only go to the Vercel log ("AI report").
 - Database: also run `supabase/migrations/0033_exam_progress.sql`, so the ticks in an exam's plan appear on all of a student's devices. Without it they stay on the device where they were made.
+- Database: also run `supabase/migrations/0034_essays.sql`, so essays appear on all of a student's devices. Without it they stay on one device, and signing out there keeps them there.
 - Before launch, read the new privacy page (`/privacy`) and let someone who knows the law check it. I described what the code does; I'm not a lawyer, and it doesn't name you or a company. Two things are yours to decide: may children under 13 use it (parents' permission, stricter Google Play rules), and do you want to add terms of use.
 - Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
 - Turn on two-step sign-in for your GitHub, Vercel, Supabase, OpenRouter and Google accounts, if it isn't on yet. The biggest school data theft came through one account without it.
@@ -62,6 +64,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Ask for a video about Newton's laws or a parachute. Are the forces the right ones, and does the voice say the same as the arrows?
 - Ask for a video about dominant and recessive genes. Is there a square that fills in, and does the voice say the same as the numbers?
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
+- In an essay plan tap "Think it over with Wave" and ask twice: "Write my thesis". Wave should refuse kindly and still help. Then say "I have no opinion": does it offer real positions to choose from?
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.
 - Make a new quiz from a lecture and answer something wrong on purpose. Is the reason about *your* answer true and helpful? Are the wrong answers believable? A quiz with many easy-to-guess answers is sent back to the AI once, so it can cost one more call.

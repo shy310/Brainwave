@@ -174,7 +174,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signOut() {
       // This device shouldn't keep getting this student's reminders.
       if (supabase) await unsubscribePush().catch(() => {});
-      if (supabase) { await flush(); await clearCopies(); forgetAccount(); }
+      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); forgetAccount(); }
       forgetChats();
       storage.remove('bw.examTicks');
       storage.remove('bw.likes');

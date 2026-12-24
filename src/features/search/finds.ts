@@ -11,7 +11,7 @@ import { FIND_TEXTS } from './findTexts';
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas'
-  | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
+  | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
 export interface Find {
@@ -58,6 +58,7 @@ export const FINDS: Record<FindId, Find> = {
   groups: { to: '/groups', tool: 'groups' },
   tutor: { to: '/tutor', tool: 'tutor' },
   grader: { to: '/grader', tool: 'grader' },
+  essay: { to: '/essays', tool: 'grader' },
   listen: { to: '/lectures', tool: 'lectures' },
   record: { to: '/lectures/new', tool: 'lectures' },
   upload: { to: '/lectures/new?tab=upload', tool: 'lectures' },
@@ -131,5 +132,5 @@ export const findsFor = (topicId: string, locale: Locale): Found[] => FIND_IDS.f
 });
 
 /** Tools that are easy to miss, shown before anything is typed. */
-export const EASY_TO_MISS: FindId[] = ['equations', 'code', 'words', 'lights', 'where', 'grader'];
+export const EASY_TO_MISS: FindId[] = ['equations', 'code', 'words', 'lights', 'where', 'essay'];
 export const easyToMiss = (locale: Locale): Found[] => EASY_TO_MISS.map((id) => found(id, locale));

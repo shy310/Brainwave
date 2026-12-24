@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LikesSchema } from './profile.js';
-import { ProgramSchema, WorkspaceSchema } from './workspace.js';
+import { EssayPlanSchema, ProgramSchema, WorkspaceSchema } from './workspace.js';
 import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
 export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
 
@@ -104,6 +104,8 @@ export const TutorInputSchema = z.object({
   workspace: WorkspaceSchema.optional(),
   /** A Python program they step through, with the values it really has. */
   program: ProgramSchema.optional(),
+  /** The plan of an essay they are working on. */
+  essay: EssayPlanSchema.optional(),
   /** The question on screen that they haven't answered yet. */
   exercise: z.object({
     question: z.string().max(1200), options: z.array(z.string().max(300)).max(6).optional(), answer: z.string().max(300),

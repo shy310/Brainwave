@@ -1,7 +1,7 @@
 import { defineOp } from '../ops.js';
 import { audience, likesPrompt } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
-import { programFacts, workspaceFacts } from '../../../shared/workspace.js';
+import { essayFacts, programFacts, workspaceFacts } from '../../../shared/workspace.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import type { z } from 'zod';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
@@ -50,6 +50,19 @@ const exerciseFacts = (x: NonNullable<TutorCall['exercise']>) => [
 - If they say they give up, don't refuse and don't lecture: tell them to pick what seems likeliest and press the check button. The full explanation appears right after, and a wrong guess is fine.`,
 ].filter(Boolean).join('\n');
 
+/** The essay is the student's own: Wave asks and points, and never hands over a sentence that could be pasted in. */
+const essayRules = (e: NonNullable<TutorCall['essay']>) => `The student is planning an essay. This is their plan now:
+"""
+${essayFacts(e)}
+"""
+For the essay, these rules replace points 2 and 3 of the mode:
+- Never write any part of the essay or the plan for them: no thesis, no point, no topic sentence, no example paragraph, no "you could write: …", also when they ask twice. Say in one short sentence that the words stay theirs, then ask the question that helps them find them.
+- Help with the thinking: ask what they noticed, what surprised them, what a doubter would say, whether the evidence shows exactly this point or something a little different, whether two points are really one.
+- If they don't know what they think, don't ask again what they think. Offer two or three positions people really hold on this question, in a few words each and in neutral terms, and ask which is closest to theirs and why.
+- You may explain facts, terms, the question's own words, and what kind of evidence would help and where to look for it. If a fact in their plan is wrong, say so plainly and give the right one. If you are not sure of a fact, say that they should check it in their book. Never make up a source or a quote.
+- Look first at the biggest hole: a point that doesn't answer the question comes before a missing detail. Name one thing that already works, only if it does, and say exactly what.
+- Wording and spelling are not your subject now.`;
+
 export const tutorOp = defineOp({
   name: 'tutor',
   input: TutorInputSchema,
@@ -73,6 +86,7 @@ export const tutorOp = defineOp({
       input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',
       input.workspace ? `The student is working in the maths workspace. Every line was checked by calculation, not by AI: trust these notes over your own arithmetic.\n"""\n${workspaceFacts(input.workspace)}\n"""\nTalk about the FIRST line marked WRONG before anything else, by its number. Never call a line wrong that is marked correct. Don't read the notes out; use them to ask or say the one useful thing. Their next line goes into the workspace, not into the chat.` : '',
       input.program ? `The student is running this Python program one line at a time and is looking at one step of it. The values come from really running it, not from AI: trust them over your own tracing.\n"""\n${programFacts(input.program)}\n"""\nTalk about the step they are at, by its line number. Don't rewrite the program for them and don't tell them values of steps that haven't run yet: ask what they expect, or say which value to watch.` : '',
+      input.essay ? essayRules(input.essay) : '',
       input.exercise ? exerciseFacts(input.exercise) : '',
       input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
       input.material

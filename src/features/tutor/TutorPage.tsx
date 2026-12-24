@@ -12,6 +12,7 @@ import { TUTOR_MODES, type TutorMode } from '@shared/learn';
 import { useHideTabBar } from '@/app/chrome';
 import { ChatPanel, type ChatPanelHandle } from './ChatPanel';
 import { loadChat, newChatId, tutorChats, type SavedChat } from './chats';
+import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { EarlierChats } from './EarlierChats';
 import { TalkMode } from './TalkMode';
 
@@ -92,8 +93,8 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code]] as const).map(([to, sign, words]) => (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
           <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
             <span dir="ltr" aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
             <span className="min-w-0 flex-1"><span className="block font-bold">{words.open}</span><span className="block text-sm text-muted">{words.openHint}</span></span>
