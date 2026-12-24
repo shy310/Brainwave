@@ -1,6 +1,7 @@
 import { expect, hasHorizontalOverflow, onboard, test } from './fixtures';
 import { violations } from './axe';
 import { PUMP_EPISODE } from '../../shared/examples/pump';
+import { PUDDLE_EPISODE } from '../../shared/examples/puddle';
 import { PODCAST_EXAMPLES } from '../../shared/examples/podcasts';
 import { LOCALES } from '../../shared/locales';
 import { en } from '../../src/i18n/en';
@@ -36,4 +37,21 @@ test('each example keeps its own place, and Wave can be interviewed about the se
   await expect(page.getByRole('slider')).toHaveValue('0');
   await page.goto('/podcasts/guest?episode=example-pump');
   await expect(page.getByText(PUMP_EPISODE.en.title).first()).toBeVisible();
+});
+
+test('a first grader is offered the episode for their age, and answers its question', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await onboard(page);
+  const link = page.locator('main a[href^="/podcasts/example"]');
+  await page.goto('/podcasts');
+  await expect(link).toHaveAttribute('href', '/podcasts/example');
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) localStorage.setItem(k, localStorage.getItem(k)!.replace(/"grade":"\w+"/, '"grade":"1"')); });
+  await page.reload();
+  await expect(link).toHaveAttribute('href', '/podcasts/example-puddle');
+  await link.click();
+  await expect(page.getByRole('heading', { level: 1, name: PUDDLE_EPISODE.en.title })).toBeVisible();
+  await expect(page.getByTestId('player').getByText('Somebody stole my puddle!')).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.evaluate(() => scrollTo(0, 0));
+  expect(await violations(page)).toEqual([]);
 });

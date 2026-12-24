@@ -6,7 +6,9 @@ import { PodcastAnswerInputSchema, PodcastAnswerSchema, cleanSpoken } from '../.
 import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { PodcastInputSchema, PodcastScriptSchema, preparePodcast, wordRange, type PodcastStyle } from '../../../shared/podcast.js';
 import { canQuote, quotePrompt } from '../../../shared/quotes.js';
-import { describeSource } from './media.js';
+import { describeSource, tooLongToHear } from './media.js';
+import { isYoung } from '../../../shared/grades.js';
+import { PUDDLE_EPISODE } from '../../../shared/examples/puddle.js';
 
 const STYLE: Record<PodcastStyle, string> = {
   chat: `Style: two friends. Host 0 needs or wants to understand this and brings real life into it; host 1 knows it well and enjoys it. Host 0 is no straight man: they guess, get it wrong, object, and near the end say the idea better than host 1 did.`,
@@ -14,6 +16,17 @@ const STYLE: Record<PodcastStyle, string> = {
   story: `Style: a true story. Host 0 tells it: a person, a place, a problem, what they tried, what went wrong. Host 1 keeps interrupting: doubts it, guesses what comes next, asks what the listener would ask. The idea to learn is what solves the story. Only real people and events you are sure of. Never invent a quote.`,
   exam: `Style: practice for an exam. Host 0 sets traps, host 1 falls into some of them and works out loud, step by step. Pick the kinds of question that really come up and the mistakes that really cost points. Several questions go to the listener, each followed by time to think.`,
 };
+/** A child of five to eight often listens beside a grown-up, and can't read along. */
+const YOUNGEST = `
+
+THE LISTENER IS 5 TO 8 YEARS OLD, so some rules change
+- One idea in the whole episode, about something the child sees at home, in the street or in the garden. Most sentences have 3 to 10 words, none more than 15.
+- Words a child says at home. At most one new word, said together with what it means.
+- No study, no year, no percentage, no formula. Whatever the style is, nobody gets hurt or is in danger.
+- One host is sure of something a child would believe, and it's a good guess. The two of them test it on things everybody knows: wet hair, a cold spoon, a swing.
+- Children know when they are talked down to: no baby talk, no "wow, kids!". The fun is in the riddle and in what goes wrong.
+- "guess" has options of 1 to 5 words.
+- Near the end, something small to try at home today, with things every home has and nothing hot, sharp or small enough to swallow.`;
 const MINUTES = { quick: 'about 2 minutes', short: 'about 4 minutes', long: 'about 9 minutes' };
 const CHAPTERS = { quick: '2–3', short: '3', long: '4–5' };
 
@@ -69,15 +82,16 @@ Everything in "text" is read aloud: numbers and maths in words, no Markdown, no 
 When a line contains a calculation or its result, put it in "check" as plain maths, like "83 - 40 = 43". A program verifies it.
 "takeaways": 2–4 short sentences worth remembering, true on their own.
 ${KEEP_CARDS_PROMPT} Unlike the lines, cards are read, not spoken: digits are fine.
-Write everything in ${language}, the way people really speak it.
+Write everything in ${language}, the way people really speak it.${isYoung(ctx.grade) ? YOUNGEST : ''}
 
-Here is a good short episode in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
-${JSON.stringify(PODCAST_EXAMPLES[ctx.locale])}`,
+Here is a good short episode ${isYoung(ctx.grade) ? 'for a child in first grade' : `in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
+${JSON.stringify((isYoung(ctx.grade) ? PUDDLE_EPISODE : PODCAST_EXAMPLES)[ctx.locale])}`,
       },
     ];
   },
   review: (raw, input, ctx) => {
     const { script, problems, usable } = preparePodcast(raw, { locale: ctx.locale, length: input.length, style: input.style, lecture: input.source.lecture?.text });
+    if (isYoung(ctx.grade)) problems.push(...tooLongToHear(script.lines.map((l) => l.text)));
     return { output: script, problems, usable };
   },
 });

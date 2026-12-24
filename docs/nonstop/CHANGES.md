@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 75: a podcast for the youngest
+
+- **New episode: "Who took my puddle?"**, about two minutes, for ages 5 to 8, in all four languages. A riddle, two wrong guesses, a question for the listener, and something to try with two plates and a spoon of water. Try it: set the grade to 1, open Podcasts → "Listen to an example"; for everyone else it is under "More examples".
+- **Podcasts made for kindergarten to grade 3 follow their own rules now**: one idea from the child's own world, short sentences, no studies or percentages, and a small experiment near the end.
+- The hosts leave a little more time between their lines for these grades.
+
 ## Cycle 74: practice exams that say what to do next
 
 - **A practice exam now shows how each lecture went**, weakest first, each a link to that lecture. The list stays on the exam's page and gets better with every practice exam. Try it: an exam with two or more lectures that have flashcards → "Start a practice exam".

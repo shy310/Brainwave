@@ -45,9 +45,9 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
     return { kind: 'find', found: found('line', locale, `/play/line?what=${part}`) };
   }
 
-  // Otherwise by topic: a game or a workspace, not another film.
+  // Otherwise by topic: a game or a workspace, not another film or an episode.
   const find = about.example ? Object.values(FINDS).find((f) => f.to === `/videos/${about.example}`) : undefined;
   const topics = about.topicId ? [about.topicId] : [...Object.keys(find?.topics ?? {}), ...(find?.topicsIn?.[locale] ?? [])];
-  const best = topics.flatMap((x) => findsFor(x, locale)).find((f) => f.tool !== 'videos');
+  const best = topics.flatMap((x) => findsFor(x, locale)).find((f) => f.tool !== 'videos' && f.tool !== 'podcasts');
   return best ? { kind: 'find', found: best } : null;
 };

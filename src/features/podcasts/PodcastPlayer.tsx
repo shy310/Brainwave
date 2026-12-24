@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/AuthProvider';
+import { isYoung } from '@shared/grades';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronsLeft, ChevronsRight, Hand, Headphones, MessageCircleQuestion, Moon, Pause, Play, RotateCcw, SkipBack, SkipForward, Star } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -58,6 +60,8 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   const { lines, hosts } = script;
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
+  /** The youngest get more time between the lines. */
+  const hurry = isYoung(useAuth().profile?.grade) ? 0.6 : 1;
   const [rate, setRate] = useState(() => { const r = Number(storage.get(RATE_KEY)); return RATES.includes(r) ? r : 1; });
   useEffect(() => { storage.set(RATE_KEY, String(rate)); }, [rate]);
   const [voicesChecked, setVoicesChecked] = useState(false);
@@ -77,7 +81,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   // The script says how the next line comes in: at once, after a beat, or after time to think.
   const units = useMemo(() => lines.map((l, i) => ({ ...unit(l), pauseAfter: () =>
       // Answers to read need more time than silence, but only for someone who is looking.
-      (lines[i + 1]?.guess && !document.hidden ? CHOOSE_MS : gapBefore(lines, i + 1, rate)), think: lines[i + 1]?.pace === 'think' })), [lines, unit, rate]);
+      (lines[i + 1]?.guess && !document.hidden ? CHOOSE_MS : gapBefore(lines, i + 1, rate * hurry)), think: lines[i + 1]?.pace === 'think' })), [lines, unit, rate, hurry]);
   const [left] = useState(() => {
     let at = listened.get(id);
     // After a while, a little earlier: enough to hear what they were talking about.
@@ -90,7 +94,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
   const times = useMemo(() => {
     let at = 0;
-    return lines.map((l, i) => { at += gapBefore(lines, i); const from = at; at += estimateMs(l.text); return { from, to: at }; });
+    return lines.map((l, i) => { at += gapBefore(lines, i, hurry); const from = at; at += estimateMs(l.text); return { from, to: at }; });
   }, [lines]);
   const total = times[times.length - 1]?.to ?? 0;
   const chapters = useMemo(() => {

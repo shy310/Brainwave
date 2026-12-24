@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 74 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 75 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 75: a podcast for the youngest
+
+- Who it helps: a child who can't read yet; listening is what they can do alone. Better than a longer list of episodes for older students: both episodes we had were for grade 6 and up.
+- `shared/examples/puddle.ts`, `YOUNGEST` in `server/ai/ops/podcast.ts` (with `tooLongToHear` from the videos), `PodcastsPage` links to it for K to 3, `PodcastPlayer` leaves longer gaps.
+- Found by a test on the way: after the seasons lesson the "Now you" box would have offered this episode. That box now never offers a film or an episode.
+- Not checked: real voices, and the Arabic and Russian by a native speaker (as always).
 
 ### Cycle 74: practice exams that say what to do next
 

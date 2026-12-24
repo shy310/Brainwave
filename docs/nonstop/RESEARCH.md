@@ -877,3 +877,12 @@ Three searches, read as results and abstracts only.
 - **What to pick first**: with too little time for everything, learners do well to take what is nearly known before what is hardest ([Kornell and Metcalfe](https://psychology.columbia.edu/sites/default/files/2016-11/Metcalfe.Kornell.2005_0.pdf)); [others](https://link.springer.com/content/pdf/10.3758/s13423-017-1261-4.pdf) explain the same data differently. These are word lists, not exams. → We show the numbers and let the student choose; we don't order them to the weakest.
 - **The same questions again** is a complaint about [Khan Academy](https://support.khanacademy.org/hc/hy/community/posts/360078545772-Repeated-questions); the cause was a used-up pile. → New questions first, then the ones asked longest ago.
 - **Free tests**: students dislike the [limit on practice tests at Quizlet](https://waghostwriter.com/?p=84703). → Ours have none.
+
+## Cycle 75: a podcast for a six-year-old
+
+Two searches, read as results and abstracts only; how two hosts talk is in cycles 3 and 43.
+
+- **What children say about a puddle**: it soaked into the ground, the Sun melted it ([NZCER](https://arbs.nzcer.org.nz/node/6722)), or it is simply gone, because water nobody can see is hard to imagine ([TERC](https://inquiryproject.terc.edu/curriculum/teacher/child_and_scientist/carol5_2.cfm.html), [NSTA](https://www.nsta.org/resources/early-years-where-did-water-go)). → Lily's guesses; the ground gets its due ("in a garden, some of it does"), and wet hair and socks come before the word air.
+- **Try it**: two wet spots, one warm and one cool, is what teachers do ([ACS, kindergarten](https://acs.org/content/dam/acsorg/education/k-8/inquiry-in-action/kindergarten/k-l1.2-why-do-puddles-dry-up.pdf)). → Two plates, one spoon of water each.
+- **Listening together**: in a [study of 110 families](https://joanganzcooneycenter.org/?p=26026) with children of 4 to 8, parents talked with their child about the episode in 83% of the answers, and liked getting something to do afterwards. → The experiment, and a joke for the grown-up too.
+- **Short and simple** for the youngest is what guides for parents say; no study found that measured length or sentence length at this age.
