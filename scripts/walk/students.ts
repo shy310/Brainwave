@@ -122,3 +122,18 @@ export const student = (locale: Locale, theme: 'light' | 'dark', kind: 'new' | '
     'bw.mistakes': JSON.stringify([{ key: 'm1', lectureId: 'lec1', question, wrong: 2, streak: 0, lastWrong: Date.now() - 864e5, resolved: false }]),
   };
 };
+
+/** The same student near the end of a long year: 80 lectures, one of them two hours long, and 200 cards. */
+export const heavyStudent = (locale: Locale, theme: 'light' | 'dark'): Record<string, string> => {
+  const data = student(locale, theme), w = WORDS[locale];
+  const [first, second] = JSON.parse(data['bw.lectures']) as Record<string, unknown>[];
+  const section = (first.notes as { sections: { heading: string; points: string[] }[] }).sections[0];
+  const long = {
+    ...first, duration_sec: 7200,
+    segments: Array.from({ length: 480 }, (_, i) => ({ start: i * 15, text: w.said.join(' ') })),
+    notes: { ...(first.notes as object), sections: Array.from({ length: 24 }, (_, i) => ({ heading: `${i + 1}. ${section.heading}`, points: w.points })) },
+    flashcards: { cards: Array.from({ length: 200 }, (_, i) => ({ front: `${i + 1}. ${w.cards[i % w.cards.length][0]}`, back: w.cards[i % w.cards.length][1] })) },
+  };
+  const rest = Array.from({ length: 79 }, (_, i) => ({ ...second, id: `lec${i + 2}`, title: `${w.second} (${i + 1})`, created_at: iso(-2 - i) }));
+  return { ...data, 'bw.lectures': JSON.stringify([long, ...rest]) };
+};
