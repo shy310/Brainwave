@@ -254,7 +254,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         <p className="sr-only">{hosts.map((h) => h.name).join(' · ')}</p>
 
         {/* The two hosts at their table. Whoever speaks leans in, and what they say comes from their side. */}
-        <div className="mt-2 grid min-h-[15.75rem] content-start gap-3 sm:min-h-[14rem]">
+        <div className="mt-2 grid min-h-[15.75rem] short:min-h-[13.5rem] content-start gap-3 sm:min-h-[14rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
               <h2 className="font-display text-lg font-bold">{recalled ? tp.takeaways : tp.recall.title}</h2>
@@ -267,19 +267,19 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             turn
           ) : (
             <>
-              <div className="flex h-[7rem] items-end justify-between gap-3 px-1 sm:px-4">
+              <div className="flex h-[7rem] short:h-[5.75rem] items-end justify-between gap-3 px-1 sm:px-4">
                 {([0, 1] as const).map((n) => {
                   const talks = line.speaker === n;
                   return (
                     <span key={n} className={'flex min-w-0 flex-col items-center gap-1'}>
                       <HostFace host={n} tone={line.tone} talks={talks} speaking={speaking}
-                        className={cn('size-[4.75rem] origin-bottom transition-transform duration-300 ease-[var(--ease-out)]', !talks && 'scale-[0.78]')} />
+                        className={cn('size-[4.75rem] short:size-[3.75rem] origin-bottom transition-transform duration-300 ease-[var(--ease-out)]', !talks && 'scale-[0.78]')} />
                       <span className={cn('max-w-40 truncate text-sm', talks ? 'font-semibold' : 'text-white/80')}><bdi>{hosts[n]?.name}</bdi>{talks && line.tone && <span className="font-normal"> · {TONE_TEXTS[words][line.tone]}</span>}</span>
                     </span>
                   );
                 })}
               </div>
-              <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-2xl bg-white/12 px-4 py-3 text-lg font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
+              <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-2xl bg-white/12 px-4 py-3 text-lg short:text-base font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
                 {line.text}
                 {speaking && (
                   <span className="ms-2 inline-flex h-3 items-end gap-0.5" aria-hidden="true">

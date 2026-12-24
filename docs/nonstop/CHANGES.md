@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 65: draw the walk
+
+- **New game "Draw the walk"** (Games). Watch Wave walk between home and a tree, draw the distance–time graph with your finger, and see your own graph walked beside Wave. If they drift apart, it says what your line means at that moment. In "Read the graph" the wrong answers are the usual misreadings: the graph as a hill, or high taken for fast.
+- **The main button is in sight on short phones** on the podcast page, before a quiz, and in the maths and code workspaces. In "Pure luck?" the dice stay at the bottom of the screen while you watch the race.
+
 ## Cycle 64: time to think
 
 - **Talk mode doesn't cut you off any more.** You can pause for two seconds in the middle of a sentence; a tap still sends at once. The same goes for a question to the podcast hosts.

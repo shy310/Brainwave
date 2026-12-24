@@ -785,3 +785,13 @@ Five searches, read as results and excerpts only.
 - **Speaking or typing?** Studies found [equal learning](https://pubmed.ncbi.nlm.nih.gov/21443377/), with typing a little better for very motivated students. → Talk mode is a choice, not the better way, and we don't claim it is.
 - **After a breakdown** people first [say the same thing again](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2022.791704/pdf), and it helps to [know why it went wrong](https://par.nsf.gov/servlets/purl/10302227). → The question stays on screen with "Try again", and a broken-off answer is called that.
 - **Players on phones**: a [guide](https://www.cincopa.com/learn/best-practices-for-mobile-first-video-player-ui) calls a visible play button essential. I found no study about controls below the first screen.
+
+## Cycle 65: reading graphs
+
+Four searches, read as results and excerpts only.
+
+- **The graph as a picture of the ground** is the best-known misreading, and [height taken for speed](https://mste.illinois.edu/murphy/Papers/PrelimCh2.html) the second: in one study up to half of the students picked the slower object as the faster one. → These two are the wrong answers in "Read the graph", each with its own explanation.
+- **University students too** often [draw a speed graph that looks like the distance graph](https://link.aps.org/doi/10.1103/PhysRevSTPER.9.010107). → The game isn't only for young ones. Speed graphs would be a good third part.
+- **Seeing what your own graph would do** is why Desmos made [an activity where a sketch is acted out](https://blog.desmos.com/articles/carnival/): the student sees the consequence and doesn't need a mark. → Two walkers side by side. Our setting, drawing and rounds are our own.
+- **Walking in front of a sensor** to match a graph is [a classic physics lab](https://physics.wwu.edu/walking-position-and-velocity-motion-sensor). → A phone can't measure that, but it can show a walk.
+- **Matching stories and graphs** is the heart of [a well-known school lesson](https://map.mathshell.org/lessons.php?taskid=658). I found no numbers about how well it works.

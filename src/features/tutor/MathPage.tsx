@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
+import { useHideTabBar } from '@/app/chrome';
 import { BackLink } from '@/ui/PageHeader';
 import { RichInline } from '@/ui/Rich';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
@@ -32,6 +33,7 @@ const load = (): Board => { try { const b = JSON.parse(storage.get(KEY) ?? 'null
 const GOOD = ['ok', 'done', 'rounded'];
 
 export default function MathPage() {
+  useHideTabBar(); // room for the keyboard
   const { t, locale } = useI18n();
   const tb = t.tutor.board;
   const comma = locale === 'ru';

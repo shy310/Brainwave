@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'when'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -62,6 +62,15 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
+      </>
+    ) : game === 'trip' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g stroke="#fff" strokeOpacity="0.16" strokeWidth="1.5"><path d="M104 20H232M104 48H232M104 76H232M136 12V102M168 12V102M200 12V102M232 12V102" /></g>
+        <path d="M104 10V102H238" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M104 102L136 34H184L232 88" fill="none" stroke="#febf46" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <g fill="#fff" stroke="#80b8ff" strokeWidth="3.5"><circle cx="136" cy="34" r="6.5" /><circle cx="184" cy="34" r="6.5" /><circle cx="232" cy="88" r="6.5" /></g>
+        <g fill="#80b8ff"><circle cx="30" cy="100" r="4" /><circle cx="52" cy="100" r="4" /><circle cx="74" cy="100" r="4" /><circle cx="258" cy="100" r="4" /><circle cx="272" cy="100" r="4" /><circle cx="286" cy="100" r="4" /></g>
       </>
     ) : game === 'peas' ? (
       <>

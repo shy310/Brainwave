@@ -7,6 +7,7 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
+import { useHideTabBar } from '@/app/chrome';
 import { BackLink } from '@/ui/PageHeader';
 import { guessesFor, SAMPLES, type SampleId } from '@shared/codeBoard';
 import { runTyped, type Typed } from '@shared/python';
@@ -39,6 +40,7 @@ const whyNot = (tx: CodeTexts, stop: NonNullable<Typed['stop']>) => {
 };
 
 export default function CodePage() {
+  useHideTabBar(); // room for the keyboard
   const { t, locale } = useI18n();
   const tx = CODE_TEXTS[locale];
   const [board, setBoard] = useState<Board>(load);

@@ -11,6 +11,7 @@ import { Loading } from '@/ui/Wave';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { BackLink } from '@/features/learn/CoursePage';
+import { useHideTabBar } from '@/app/chrome';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
 import { mediaRepo, type Media } from '@/features/media/repo';
 import type { PodcastScript } from '@shared/podcast';
@@ -33,6 +34,8 @@ const scriptText = (p: PodcastScript) =>
   p.lines.map((l) => `${l.chapter ? `\n## ${l.chapter}\n` : ''}${p.hosts[l.speaker]?.name}: ${l.text}`).join('\n').trim();
 
 export default function PodcastPage() {
+  // Play is in sight on a phone.
+  useHideTabBar();
   const { id = '' } = useParams();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
@@ -122,7 +125,7 @@ export default function PodcastPage() {
       <BackLink to="/podcasts" label={t.podcasts.title} />
       {/* The episode's cover beside its title, the way a podcast app opens one. */}
       <header className="flex items-center gap-4 sm:gap-5">
-        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 rounded-2xl shadow-[var(--shadow-lift)] sm:w-24" />
+        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl shadow-[var(--shadow-lift)] sm:w-24" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
           <h1 className="text-2xl font-bold leading-tight sm:text-3xl" dir="auto">{episode.title}</h1>
           <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>

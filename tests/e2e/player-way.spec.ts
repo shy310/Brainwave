@@ -1,4 +1,10 @@
 import { expect, onboard, test } from './fixtures';
+import { en } from '../../src/i18n/en';
+import { he } from '../../src/i18n/he';
+import { ar } from '../../src/i18n/ar';
+import { ru } from '../../src/i18n/ru';
+
+const DICT = { en, he, ar, ru };
 
 /** Players look the same in every language: time runs to the right, and "play" points there. */
 for (const locale of ['en', 'he', 'ar'] as const) {
@@ -57,6 +63,43 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
       const free = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('main')), [box.x + box.width / 2, box.y + box.height + 40]);
       expect(free).toBe(true);
       expect(box.y + box.height + 60).toBeLessThan(664);
+    }
+  });
+}
+
+for (const [locale, width, height] of [['en', 390, 664], ['he', 390, 664], ['ar', 360, 640], ['ru', 360, 640]] as const) {
+  test(`play is in sight when an episode opens on a phone (${locale}, ${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await onboard(page, { locale });
+    await page.goto('/podcasts/example');
+    const press = page.getByTestId('player').getByRole('button', { name: DICT[locale].podcasts.play, exact: true });
+    await expect(press).toBeInViewport({ ratio: 1 });
+    const box = (await press.boundingBox())!;
+    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-testid=player]')), [box.x + box.width / 2, box.y + box.height - 4])).toBe(true);
+  });
+}
+
+for (const [locale, width, height] of [['en', 390, 664], ['ru', 320, 568]] as const) {
+  test(`the main button of a page is in sight on a short phone (${locale}, ${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await onboard(page, { locale });
+    // The dice stay at hand while the runners are watched, also at the top of the page.
+    await page.goto('/play/luck');
+    const lanes = page.getByTestId('lanes');
+    await lanes.locator('[data-runner="6"]').click();
+    const press = page.getByTestId('throw').getByRole('button');
+    await press.click();
+    await expect(press).toBeInViewport({ ratio: 1 });
+    const bar = (await page.getByTestId('throw').boundingBox())!;
+    const total = (await page.getByTestId('throw').locator('.tabular-nums').boundingBox())!;
+    expect(total.x + total.width, 'the sum stays inside its bar').toBeLessThanOrEqual(bar.x + bar.width);
+    if (height < 600) return;
+    for (const [path, name] of [['/learn/topic/sci-h-t3/quiz', DICT[locale].quiz.start], ['/tutor/math', DICT[locale].tutor.board.start]] as const) {
+      await page.goto(path);
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      const box = (await button.boundingBox())!;
+      expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('main')), [box.x + box.width / 2, box.y + box.height - 6]), path).toBe(true);
     }
   });
 }

@@ -36,7 +36,7 @@ export default function LuckPage() {
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const Die = ({ face }: { face: number }) => (
-  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white shadow-[0_3px_0_rgb(0_0_0/0.25)]">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
+  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white shadow-[0_3px_0_rgb(0_0_0/0.25)] ring-1 ring-line max-[360px]:size-9">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
 );
 
 const Race = ({ tx }: { tx: LuckTexts }) => {
@@ -79,8 +79,10 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white shadow-[var(--shadow-soft)] sm:p-4" data-testid="lanes">
         {RUNNERS.map((r) => {
           const me = mine === r, part = Math.min(1, steps[r] / GOAL), locked = dice !== null;
+          // Once the race is on, a lane is only a picture of itself: nothing to press, nothing to reach with Tab.
+          const Lane = locked ? 'span' : 'button';
           return (
-            <button key={r} type="button" role="radio" aria-checked={me} aria-disabled={locked || undefined} onClick={() => { if (!locked) setMine(r); }} data-runner={r} data-steps={steps[r]}
+            <Lane key={r} {...(locked ? { 'aria-disabled': true } : { type: 'button', onClick: () => setMine(r) })} role="radio" aria-checked={me} data-runner={r} data-steps={steps[r]}
               aria-label={`${tx.runner(r)}${steps[r] ? `, ${steps[r]}/${GOAL}` : ''}`}
               className={cn('relative block h-8 w-full rounded-full outline-offset-1 focus-visible:outline-2 focus-visible:outline-white', me ? 'bg-white/20' : !locked && 'hover:bg-white/10')}>
               {/* The lane, with a mark for every step, and the goal. */}
@@ -91,7 +93,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
                   me ? 'bg-accent-400 text-brand-950' : winner === r ? 'bg-white text-brand-950' : 'bg-brand-600 text-white', thrown === r && !winner && 'ring-2 ring-white')} style={{ insetInlineStart: `${part * 100}%` }}>{r}</span>
               </span>
               {me && <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-accent-400 max-sm:hidden" aria-hidden="true">{tx.yours}</span>}
-            </button>
+            </Lane>
           );
         })}
       </div>
@@ -106,10 +108,13 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-14 flex-wrap items-center gap-3">
-          <Button size="lg" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
+        /* On a phone the board is taller than what is left of the screen: the throw stays at hand while the runners are watched. */
+        <div className="max-sm:contents sm:flex sm:min-h-14 sm:flex-wrap sm:items-center sm:gap-3">
+          <div data-testid="throw" className={cn('flex items-center gap-3 max-[360px]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:shadow-[var(--shadow-lift)]')}>
+            <Button size="lg" className="max-[360px]:min-w-0 max-[360px]:px-4 max-[360px]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
+            {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="font-display text-2xl font-bold tabular-nums">{thrown}</span></span>}
+          </div>
           <Button size="lg" variant="secondary" disabled={!mine} onClick={() => setGoing((g) => !g)}>{going ? tx.stop : tx.go}</Button>
-          {dice && <span className="flex items-center gap-2" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="font-display text-2xl font-bold tabular-nums">{thrown}</span></span>}
           {/* While it runs by itself, the result is said at the end and not every throw. */}
           <span className="sr-only" role="status">{dice && !going ? tx.threw(...dice) : ''}</span>
         </div>

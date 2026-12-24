@@ -1,3 +1,4 @@
+import { useHideTabBar } from '@/app/chrome';
 import { NotThere } from '@/ui/NotThere';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -26,6 +27,7 @@ import { SubjectArt } from './SubjectArt';
 const COUNTS = ['3', '5', '8'] as const;
 
 export default function QuizPage() {
+  useHideTabBar();
   const { topicId = '' } = useParams();
   const { t, locale } = useI18n();
   const { recordQuiz, recordPractice } = useProgress();
@@ -48,7 +50,7 @@ export default function QuizPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 short:space-y-4">
       <BackLink to={`/learn/topic/${topicId}`} label={ref.topic.title[locale]} />
       {/* The subject's field, as on its course page: this quiz belongs to that world. The picture goes above a word too long to stand beside it. */}
       <header className={cn('relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-36 sm:p-6', meta.field)}>
@@ -57,14 +59,14 @@ export default function QuizPage() {
       </header>
 
       {!quiz.data && !quiz.loading && (
-        <Card className="space-y-6 p-5 sm:p-6">
+        <Card className="space-y-6 p-5 short:space-y-4 sm:p-6">
           <h2 className="font-display text-xl font-bold">{t.quiz.setupTitle}</h2>
           <div className="space-y-2">
             <p className="text-sm font-semibold">{t.quiz.count}</p>
             <div role="radiogroup" aria-label={t.quiz.count} className="flex gap-2">
               {COUNTS.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={count === c} onClick={() => setCount(c)}
-                  className={cn('flex size-14 items-center justify-center rounded-2xl border-2 font-display text-2xl font-bold tabular-nums transition-[border-color,background-color,color,transform] duration-200 active:scale-95',
+                  className={cn('flex size-14 short:size-12 items-center justify-center rounded-2xl border-2 font-display text-2xl font-bold tabular-nums transition-[border-color,background-color,color,transform] duration-200 active:scale-95',
                     count === c ? 'border-brand-500 bg-brand-600 text-white shadow-[0_3px_0_var(--color-brand-800)]' : 'border-line bg-surface text-fg hover:border-brand-200 dark:hover:border-brand-800')}>
                   {c}
                 </button>

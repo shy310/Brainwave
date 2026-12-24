@@ -18,9 +18,15 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 64 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 65 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 65: draw the walk
+
+- For the student in grades 6–10 who reads a graph as a picture. Better than improving something that exists: nothing in the app let a student make a graph and see what it means.
+- Logic in `shared/tripGame.ts` (`missOf` finds the first thing that doesn't fit; `storyOf` makes the true story and the misreadings), page `src/features/game/TripPage.tsx`, texts `tripTexts.ts`. `?what=read` opens the second part.
+- Checked every page of a student at 390×664 for a main button that is out of sight when the page opens. `short:` in `src/styles.css` is for phones lower than 704 px. Left as they are: long forms (new lecture, new video, new podcast), where the button belongs at the end.
 
 ### Cycle 64: time to think
 
