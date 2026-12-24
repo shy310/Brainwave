@@ -84,7 +84,7 @@ export const AppShell = () => {
 
       {/* On wide screens the tab bar sits at the start and Wave's corner at the end; the page stays in the middle. */}
       <div className={cn(!focusing && 'lg:ps-60', !focusing && !noTabs && 'xl:pe-80')}>
-        <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+        <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 low:pt-4 print:max-w-none print:p-0">
           <ClassReminders />
           <RecoveryBanner />
           <OfflineBar />

@@ -10,10 +10,10 @@ import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { track } from '@/features/stats/activity';
 import { FAR, READINGS, SECONDS, TRIP_ROUNDS, legsOf, missOf, mixed, placeAt, storyOf, tripsFor, type Reading, type Trip } from '@shared/tripGame';
+import { GameHead } from './GameHead';
 import { TRIP_TEXTS, type TripTexts } from './tripTexts';
 import { showAfter } from './showAfter';
 
@@ -38,8 +38,7 @@ export default function TripPage() {
   const go = (m: Mode) => { setMode(m); setRound((r) => r + 1); };
   return (
     <div className="mx-auto max-w-2xl space-y-4 short:space-y-2 lg:max-w-4xl">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold short:sr-only sm:text-3xl">{t.game.trip.name}</h1>
+      <GameHead name={t.game.trip.name} className="short:sr-only" />
       <Segmented<Mode> fill label={tx.mode} value={mode} onChange={go} options={(['draw', 'read'] as const).map((m) => ({ value: m, label: tx.modes[m] }))} />
       <Rounds key={round} mode={mode} tx={tx} go={go} />
     </div>

@@ -9,7 +9,6 @@ import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -17,6 +16,7 @@ import { ForcesDrawing } from '@/features/videos/stage/ForcesDrawing';
 import { scaleFor, shortN } from '@shared/forces';
 import { gradeBand } from '@shared/grades';
 import { CASES, PUSH_LEVELS, caseOf, nextCases, type CaseId, type PushAnswer, type PushCase, type PushLevel } from '@shared/pushGame';
+import { GameHead } from './GameHead';
 import { PUSH_TEXTS, type PushTexts } from './pushTexts';
 import { showAfter } from './showAfter';
 
@@ -47,8 +47,7 @@ export default function PushPage() {
   const level = saved.level ?? (profile && gradeBand(profile.grade) === 'college' ? 'medium' : 'easy');
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.push.name}</h1>
+      <GameHead name={t.game.push.name} />
       <Round key={level} tx={tx} level={level} onLevel={(l) => setSaved((s) => ({ ...s, level: l }))} right={saved.right} onRight={(right) => setSaved((s) => ({ ...s, right }))} />
     </div>
   );
@@ -125,7 +124,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
       </div>
       <div ref={board} className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-5" data-testid="board" data-case={id}>
         {arrows && <p className="sr-only">{tx.board}: {c.pushed.forces.map((f) => `${f.name}, ${newtons(f.n)}, ${tx.goes[f.way]}`).join('; ') || tx.none}.</p>}
-        <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl text-white [container-type:inline-size]" dir="ltr">
+        <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-52rem))] text-white [container-type:inline-size]" dir="ltr">
           <ForcesDrawing key={`${id}${run}`} pushed={c.pushed} scale={scale} going={done || c.ask === 'wins'} until={c.until} icon={CASES[id].icon} russian={russian} seen={() => arrows} net={done && c.pushed.forces.length > 0} />
         </div>
       </div>

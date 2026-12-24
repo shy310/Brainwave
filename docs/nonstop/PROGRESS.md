@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 66 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 67 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 67: a small laptop
+
+- For the student on a school laptop with 1366 × 768 pixels. Better than a new feature: the last bug showed that short screens had only been checked on phones, and most games needed scrolling between the picture and the answers.
+- New Tailwind variant `low:` in `src/styles.css` (height up to 48rem, width from 48rem), beside `short:` for phones. `src/features/game/GameHead.tsx` is the head of all board games: one row on a low screen.
+- Pictures are limited by the height of the window (`low:max-w-[max(24rem,calc(200vh-54rem))]`), never by a fixed size.
+- New lecture: the slides picker moved below the record button. `tests/e2e/low-laptop.spec.ts` keeps the main buttons in sight at 1366 × 640 in English, Russian and Arabic.
+- Left: the answers of "Light it up" and "Pea detective" are partly below the edge at 640; the forms for a new video, podcast and essay still end below it.
 
 ### Cycle 66: a graph that somebody walks
 

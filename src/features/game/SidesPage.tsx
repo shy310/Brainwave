@@ -8,7 +8,6 @@ import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -19,6 +18,7 @@ import { gradeBand } from '@shared/grades';
 import { dateLocale } from '@shared/locales';
 import { MOST, SIDES_LEVELS, SIDES_PER_DAY, answerOf, atomsOn, dailyReactions, equationOf, moreReactions, nextNumber, solutionOf, verdict, withNumbers, type Numbers, type ReactionId, type SidesLevel } from '@shared/sides';
 import type { LessonScene } from '@shared/videoLesson';
+import { GameHead } from './GameHead';
 import { REACTION_TEXTS } from './reactionTexts';
 
 const KEY = 'bw.sides';
@@ -129,11 +129,9 @@ export default function SidesPage() {
 
   return (
     <div ref={top} className="mx-auto max-w-3xl scroll-mt-24 space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{ts.name}</h1>
+      <GameHead name={ts.name}>
         <Segmented label={t.game.numbers.level} value={level} onChange={pickLevel} options={SIDES_LEVELS.map((l) => ({ value: l, label: t.game.numbers.levels[l] }))} />
-      </div>
+      </GameHead>
 
       {!over ? (
         <>
@@ -149,7 +147,7 @@ export default function SidesPage() {
 
           <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)] sm:p-5" data-testid="board">
             <p className="sr-only">{text}</p>
-            <div className="relative aspect-[2/1] w-full [container-type:inline-size]">
+            <div className="relative mx-auto aspect-[2/1] w-full low:max-w-[max(24rem,calc(200vh-56rem))] [container-type:inline-size]">
               {(aid > 0 && !crowded) || solved ? <Atoms key={id} scene={scene} stage={stage} /> : (
                 <div className="flex size-full flex-col items-center justify-center gap-[3cqw] text-center">
                   <p className="whitespace-nowrap font-display font-bold" style={{ fontSize: `${Math.min(6, 150 / text.length)}cqw` }} dir="ltr" aria-hidden="true">{text}</p>

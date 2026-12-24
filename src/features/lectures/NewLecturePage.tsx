@@ -453,10 +453,10 @@ export default function NewLecturePage() {
   const retryInSec = status.retryAt ? Math.max(0, Math.ceil((status.retryAt - now) / 1000)) : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
       <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={t.lectures.newTitle} />
 
-      <Card className="space-y-5 p-6">
+      <Card className="space-y-5 p-6 short:space-y-3.5 short:p-4 low:space-y-4 low:p-5">
         {/* Where the lecture comes from: three big choices, each with its source's tile. */}
         <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 sm:gap-3">
           {MODES.map((v) => {
@@ -464,7 +464,7 @@ export default function NewLecturePage() {
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('group relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3.5 text-sm font-semibold transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-3 sm:px-4 sm:text-base',
+                className={cn('group relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3.5 short:gap-1 short:py-2 text-sm font-semibold transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-3 sm:px-4 sm:text-base',
                   on ? 'border-brand-500 bg-brand-50 shadow-[var(--shadow-soft)] dark:bg-brand-900/30' : 'border-line bg-surface hover:border-brand-200 dark:hover:border-brand-800')}>
                 <LectureThumb source={MODE_SOURCE[v]} className="tool-tile-hover" />
                 <span className="min-w-0 truncate">{t.lectures.modes[v]}</span>
@@ -474,6 +474,7 @@ export default function NewLecturePage() {
           })}
         </div>
 
+        <div className={cn('grid grid-cols-1 gap-5 short:gap-3.5', mode !== 'document' && 'sm:grid-cols-2 sm:gap-4')}>
         <Field label={t.lectures.titleLabel}>
           {(id) => <Input id={id} maxLength={200} value={title} placeholder={t.lectures.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} disabled={busy} dir="auto" />}
         </Field>
@@ -487,8 +488,7 @@ export default function NewLecturePage() {
             )}
           </Field>
         )}
-
-        {phase !== 'recovering' && mode === 'audio' && <SlidesPicker value={slides} onChange={setSlides} />}
+        </div>
 
         {error && <Alert tone="error">{error}</Alert>}
         {notice && <Alert tone="info">{notice}</Alert>}
@@ -499,8 +499,8 @@ export default function NewLecturePage() {
           <div className="space-y-4 border-t border-line pt-5">
             {phase === 'setup' && (
               <>
-                <p className="text-sm text-muted">{t.lectures.recordHint}</p>
                 <Button size="lg" block icon={<Mic className="size-5" />} onClick={startRecording}>{t.lectures.start}</Button>
+                <p className="text-sm text-muted">{t.lectures.recordHint}</p>
                 {/* Or a recording made earlier: an audio or video file. */}
                 <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />{t.common.or}<span className="h-px flex-1 bg-line" /></div>
                 <Button size="lg" block variant="secondary" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
@@ -601,6 +601,9 @@ export default function NewLecturePage() {
           <DocumentSource title={title} language={language} onBusy={setSourceBusy} slides={slides} onSlides={setSlides}
             onDone={(id) => { leaving.current = true; navigate(`/lectures/${id}`, { replace: true }); }} />
         )}
+
+        {/* Slides can be added at any time, also while the lecture is being recorded, so they wait below the record button. */}
+        {phase !== 'recovering' && mode === 'audio' && <div className="border-t border-line pt-5"><SlidesPicker value={slides} onChange={setSlides} /></div>}
 
         {phase === 'decoding' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.decoding}</p>}
 

@@ -9,7 +9,6 @@ import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -18,6 +17,7 @@ import { ANSWERS, BENCH_LEVELS, DARES, DARE_IDS, GUESSES, START, change, nextGue
 import { circuitText, drawCircuit, parseCircuit, partsOf, solve, unitsFor, type Circuit, type Net, type Part } from '@shared/circuit';
 import { gradeBand } from '@shared/grades';
 import type { Locale } from '@shared/locales';
+import { GameHead } from './GameHead';
 import { LIGHTS_TEXTS, type LightsTexts } from './lightsTexts';
 import { showAfter } from './showAfter';
 
@@ -50,7 +50,7 @@ const Board = ({ circuit, children, ...rest }: { circuit: Circuit; children?: Re
   return (
     <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
       <p className="sr-only">{tx.board}: {inWords(tx, circuit.net)}.</p>
-      <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl" dir="ltr">
+      <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-54rem))]" dir="ltr">
         <svg viewBox="0 0 100 50" className="absolute inset-0 size-full overflow-visible" aria-hidden="true"><CircuitDrawing circuit={circuit} russian={locale === 'ru'} {...rest} /></svg>
         {children}
       </div>
@@ -74,11 +74,9 @@ export default function LightsPage() {
   const level = saved.level ?? (profile && gradeBand(profile.grade) === 'college' ? 'medium' : 'easy');
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.lights.name}</h1>
+      <GameHead name={t.game.lights.name}>
         <Segmented label={tx.modes.label} value={saved.mode} onChange={(mode) => save({ mode })} options={(['guess', 'build'] as const).map((m) => ({ value: m, label: tx.modes[m] }))} />
-      </div>
+      </GameHead>
       {saved.mode === 'guess'
         ? <Guessing key={level} level={level} onLevel={(l) => save({ level: l })} right={saved.right} onRight={(right) => save({ right })} />
         : <Building start={saved.circuit} brought={brought} dares={saved.dares} onChange={(circuit, dares) => save({ circuit, dares })} />}

@@ -10,12 +10,12 @@ import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
 import { gradeBand } from '@shared/grades';
 import { EVENT_IDS, WHEN_LEVELS, dealRound, placeOf, yearOf, type EventId, type WhenLevel } from '@shared/timeline';
+import { GameHead } from './GameHead';
 import { WHEN_TEXTS, gapText, yearText, type WhenTexts } from './whenTexts';
 
 const KEY = 'bw.when';
@@ -39,11 +39,8 @@ export default function WhenPage() {
   const level = saved.level ?? (band === 'high' || band === 'college' ? 'medium' : 'easy');
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <header className="space-y-1">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.when.name}</h1>
-        <p className="text-muted">{WHEN_TEXTS[locale].how}</p>
-      </header>
+      <GameHead name={t.game.when.name} />
+      <p className="-mt-3 text-muted low:mt-0">{WHEN_TEXTS[locale].how}</p>
       <Round key={level} level={level} onLevel={(l) => setSaved((s) => ({ ...s, level: l }))} missed={saved.missed}
         onPlaced={(id, ok) => setSaved((s) => ({ ...s, missed: ok ? s.missed.filter((x) => x !== id) : [...new Set([...s.missed, id])] }))} />
     </div>

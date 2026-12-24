@@ -90,7 +90,7 @@ export const PinMap = ({ place, pin, onPin, found, onHint, children }: { place: 
   const above = real.y > 14;
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[#123a80] shadow-[var(--shadow-soft)]" style={{ aspectRatio: `100 / ${height}` }}>
+      <div className="relative mx-auto w-full overflow-hidden rounded-[var(--radius-card)] low:max-w-[max(28rem,calc(200vh-42rem))] bg-[#123a80] shadow-[var(--shadow-soft)]" style={{ aspectRatio: `100 / ${height}` }}>
         <svg ref={box} viewBox={`0 0 100 ${height}`} data-testid="pin-map" data-near={near || undefined}
           tabIndex={found ? -1 : 0} role={found ? 'img' : 'application'} aria-label={found ? tw.mapDone(cityName(place, locale)) : tw.map} aria-describedby="where-keys"
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} onKeyDown={key}

@@ -227,7 +227,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
       <div className={cn('flex flex-col gap-4', page ? cn('flex-1', !messages.length && 'justify-center') : !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
       <section aria-live="polite" aria-busy={streaming} className="space-y-4">
         {messages.length === 0 && (
-          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10')}>
+          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10 low:gap-2.5 low:py-1')}>
             <Mascot mood="waving" size={48} />
             <h2 className="font-display text-lg font-bold">{emptyTitle}</h2>
             <div className="flex flex-wrap justify-center gap-2">

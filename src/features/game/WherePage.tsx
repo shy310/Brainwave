@@ -8,7 +8,6 @@ import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -16,6 +15,7 @@ import { localDay } from '@shared/activity';
 import { gradeBand } from '@shared/grades';
 import { dateLocale } from '@shared/locales';
 import { MISSED, PER_DAY, PLACE_LEVELS, cityName, compare, countryName, dailyPlaces, factAbout, morePlaces, placeOf, pointsFor, type PlacesLevel, type Spot } from '@shared/places';
+import { GameHead } from './GameHead';
 import { PinMap } from './PinMap';
 
 const KEY = 'bw.where';
@@ -78,11 +78,9 @@ export default function WherePage() {
 
   return (
     <div ref={top} className="mx-auto max-w-3xl scroll-mt-24 space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{tw.name}</h1>
+      <GameHead name={tw.name}>
         <Segmented label={t.game.numbers.level} value={level} onChange={pickLevel} options={PLACE_LEVELS.map((l) => ({ value: l, label: t.game.numbers.levels[l] }))} />
-      </div>
+      </GameHead>
 
       {place ? (
         <>

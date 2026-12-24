@@ -9,12 +9,12 @@ import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
 import { gradeBand } from '@shared/grades';
 import { ENDS, LINE_PARTS, LINE_ROUNDS, cutsOf, inline, lineRound, markOf, missOf, otherNames, stepsTo, valueOf, written, type LineMark, type LineNumber, type LinePart } from '@shared/line';
+import { GameHead } from './GameHead';
 import { LINE_TEXTS, type LineTexts } from './lineTexts';
 import { showAfter } from './showAfter';
 
@@ -70,8 +70,7 @@ export default function LinePage() {
   }, [part]);
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.line.name}</h1>
+      <GameHead name={t.game.line.name} />
       {/* On a narrow phone the row slides sideways, with the chosen one in sight. */}
       <div ref={row} className="relative -mx-4 -my-1 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
         <Segmented<LinePart> scroll label={tx.part} value={part} onChange={go} options={LINE_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
@@ -190,7 +189,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
       <div ref={board} dir="ltr" className="relative select-none rounded-[var(--radius-card)] bg-[#0b2559] text-white shadow-[var(--shadow-soft)]">
         <div ref={line} role="slider" tabIndex={done ? -1 : 0} aria-label={`${tx.line}: ${inline(x, comma)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share} aria-valuetext={tx.at(share, whole(lo), whole(hi))} aria-disabled={done ? true : undefined}
           onKeyDown={key} onPointerDown={(e) => { if (done) return; e.currentTarget.setPointerCapture(e.pointerId); point(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) point(e); }}
-          className={cn('relative h-52 touch-pan-y rounded-[inherit] focus-visible:outline-accent-400 sm:h-60', !done && 'cursor-pointer')}>
+          className={cn('relative h-52 touch-pan-y rounded-[inherit] focus-visible:outline-accent-400 sm:h-60 low:h-48', !done && 'cursor-pointer')}>
           <span className="absolute inset-x-[8%] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/80" />
           {cuts > 0 && Array.from({ length: (hi - lo) * cuts + 1 }, (_, i) => lo + i / cuts).map((v, i) => i % cuts > 0 && (
             <span key={i} className="stage-fade absolute top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8cc4ff]" style={{ left: `${place(part, v)}%` }} />

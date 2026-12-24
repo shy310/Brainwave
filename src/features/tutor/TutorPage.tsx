@@ -66,7 +66,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
 
   // As tall as the screen under the top bar, so the message box stands at the bottom from the start.
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-3xl flex-col gap-4 sm:min-h-[calc(100svh-8rem)]">
+    <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-3xl flex-col gap-4 sm:min-h-[calc(100svh-8rem)] low:gap-3">
       <PageHeader tool="tutor" title={t.tutor.title} subtitle={t.tutor.subtitle} titleClassName="text-2xl sm:text-3xl" actions={(
         <>
           <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
@@ -75,10 +75,10 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         </>
       )} />
 
-      <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+      <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 low:p-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <Segmented fill label={t.tutor.mode} value={mode} onChange={setMode} options={TUTOR_MODES.map((m) => ({ value: m, label: t.tutor.modes[m] }))} />
-          <p className="text-sm text-muted">{t.tutor.modeHelp[mode]}</p>
+          <p className="text-sm text-muted low:px-1.5">{t.tutor.modeHelp[mode]}</p>
         </div>
         {mode === 'custom' && (
           <Textarea aria-label={t.tutor.customLabel} placeholder={t.tutor.customPlaceholder} rows={2} maxLength={500}
@@ -98,11 +98,11 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       </div>
 
       {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
-      {!isYoung(profile?.grade) && <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden')}>
+      {!isYoung(profile?.grade) && <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
-          <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-3 max-sm:text-center shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
+          <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 low:py-2.5 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-3 max-sm:text-center shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
             <span dir="ltr" aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
-            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-xs">{words.open}</span><span className="mt-0.5 block text-sm leading-snug text-muted max-sm:sr-only">{words.openHint}</span></span>
+            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-xs">{words.open}</span><span className="mt-0.5 block text-sm leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
             <ChevronRight className="size-5 shrink-0 text-muted max-lg:hidden transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
           </Link>
         ))}

@@ -8,17 +8,17 @@ import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { track } from '@/features/stats/activity';
 import { WAVY } from '@/features/videos/stage/wavy';
 import { GROW, MANY, PAIRS, PEAS, PEA_ROUNDS, SURE, grow, hiddenPeas, isRound, proofOf, square, type Pea, type Trial } from '@shared/peaGame';
+import { GameHead } from './GameHead';
 import { PEA_TEXTS, type PeaTexts } from './peaTexts';
 import { showAfter } from './showAfter';
 
 type Mode = 'square' | 'find';
 const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5';
-const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-4 text-white shadow-[var(--shadow-soft)] sm:p-6';
+const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-4 text-white shadow-[var(--shadow-soft)] sm:p-6 low:p-3';
 /** So the tests of a pea never fill more than a phone. */
 const MOST_TRIALS = 3;
 
@@ -49,8 +49,7 @@ export default function PeaPage() {
   const Game = mode === 'square' ? Squares : Detective;
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.peas.name}</h1>
+      <GameHead name={t.game.peas.name} />
       <Segmented<Mode> fill label={tx.mode} value={mode} onChange={go} options={(['square', 'find'] as const).map((m) => ({ value: m, label: tx.modes[m] }))} />
       <Game key={round} tx={tx} go={go} />
     </div>
@@ -147,8 +146,8 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
               return (
                 <button key={i} type="button" disabled={p !== null} aria-pressed={p ? undefined : at === i} onClick={() => { setAt(i); setMissed(false); }}
                   aria-label={`${tx.field(i + 1)}, ${a[col]} + ${b[row]}${p ? `: ${say(tx, p)}` : ''}`}
-                  className={cn('flex size-[5.25rem] max-[359px]:size-[4.25rem] items-center justify-center rounded-2xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
-                  {p && <span className="stage-dot"><PeaPicture round={isRound(p)} text={p} className="size-[4.25rem] max-[359px]:size-14" /></span>}
+                  className={cn('flex size-[5.25rem] max-[359px]:size-[4.25rem] low:size-[4.25rem] items-center justify-center rounded-2xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
+                  {p && <span className="stage-dot"><PeaPicture round={isRound(p)} text={p} className="size-[4.25rem] max-[359px]:size-14 low:size-14" /></span>}
                 </button>
               );
             }),

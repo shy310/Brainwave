@@ -9,11 +9,11 @@ import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { reducedMotion } from '@/ui/motion';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { track } from '@/features/stats/activity';
 import { useGlide } from '@/features/videos/stage/ink';
 import { MoonFace, MoonRound, Sunlight } from '@/features/videos/stage/SkyDrawing';
 import { MONTH_DAYS, MOON_ROUNDS, SKY, SKY_WORDS, forwards, missOf, moonRounds, nearest, sideOf, type SkyStop } from '@shared/sky';
+import { GameHead } from './GameHead';
 import { MOON_TEXTS } from './moonTexts';
 import { showAfter } from './showAfter';
 
@@ -29,8 +29,7 @@ export default function MoonPage() {
   useHideTabBar();
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.moon.name}</h1>
+      <GameHead name={t.game.moon.name} />
       {round ? <Find key={round} onAgain={() => setRound(round + 1)} onLook={() => setRound(0)} /> : <Look onStart={() => setRound(1)} />}
     </div>
   );

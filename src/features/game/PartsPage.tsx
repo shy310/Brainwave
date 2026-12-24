@@ -6,10 +6,10 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { BackLink } from '@/ui/PageHeader';
 import { track } from '@/features/stats/activity';
 import { PartsDrawing } from '@/features/videos/stage/PartsDrawing';
 import { PARTS, PICTURES, PICTURE_NAMES, askParts, partOf, type PictureId } from '@shared/parts';
+import { GameHead } from './GameHead';
 import { JOBS, PARTS_TEXTS } from './partsTexts';
 import { showAfter } from './showAfter';
 
@@ -26,8 +26,7 @@ export default function PartsPage() {
   useEffect(() => setCovered(false), [picture]);
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      {picture ? <BackLink to="/play/parts" label={t.game.parts.name} /> : <BackLink to="/play" label={t.game.title} />}
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{picture ? PICTURE_NAMES[locale][picture] : t.game.parts.name}</h1>
+      <GameHead name={picture ? PICTURE_NAMES[locale][picture] : t.game.parts.name} back={picture ? { to: '/play/parts', label: t.game.parts.name } : undefined} />
       {!picture ? (
         <section className="space-y-3">
           <h2 className="text-muted">{tx.choose}</h2>
@@ -48,7 +47,7 @@ export default function PartsPage() {
 /** On a phone it stays in sight while the names below are scrolled. */
 const Board = ({ picture, lit, mark, children }: { picture: PictureId; lit: string | null; mark?: string; children?: ReactNode }) => (
   <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)]">
-    <svg viewBox="-1 -1 52 52" className="mx-auto block aspect-square w-full max-w-[min(26rem,34dvh)] overflow-hidden md:max-w-[26rem]" aria-hidden="true"><PartsDrawing picture={picture} lit={lit} mark={mark} /></svg>
+    <svg viewBox="-1 -1 52 52" className="mx-auto block aspect-square w-full max-w-[min(26rem,34dvh)] overflow-hidden md:max-w-[min(26rem,calc(100vh-17rem))]" aria-hidden="true"><PartsDrawing picture={picture} lit={lit} mark={mark} /></svg>
     {children}
   </div>
 );

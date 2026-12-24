@@ -8,7 +8,6 @@ import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -16,6 +15,8 @@ import { localDay } from '@shared/activity';
 import { gradeBand } from '@shared/grades';
 import { dateLocale } from '@shared/locales';
 import { LEVELS, combine, dailyPuzzles, makePuzzle, opsOf, solve, type Move, type NumbersLevel, type Op, type Puzzle } from '@shared/numbers';
+import { GameHead } from './GameHead';
+
 
 const KEY = 'bw.numbers';
 /** Moves used for each of the day's puzzles, by level. Yesterday's are dropped, without a word about it. */
@@ -71,11 +72,8 @@ export default function NumbersPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <header className="space-y-1">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{tn.name}</h1>
-        <p className="text-muted">{tn.how}</p>
-      </header>
+      <GameHead name={tn.name} />
+      <p className="-mt-3 text-muted low:mt-0">{tn.how}</p>
       <Segmented label={tn.level} value={level} onChange={pickLevel} options={LEVELS.map((l) => ({ value: l, label: tn.levels[l] }))} />
 
       {!free && (

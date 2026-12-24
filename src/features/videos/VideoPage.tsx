@@ -89,7 +89,7 @@ export default function VideoPage() {
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.videos.openLecture}</Link> : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-4xl space-y-5 low:max-w-[max(32rem,calc(177vh-31.5rem))] low:space-y-3">
       <PageHeader compact tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
         actions={<>

@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 67: a small laptop
+
+- **Everything fits on a small laptop.** Many school laptops leave only about 640 pixels of height for a page. Video lessons, the podcast player, the games and the tutor hid their buttons below the edge there. Now picture, question and answers stand together. Try it: make the browser window low and open a game or `/videos/example`.
+- **"Start recording" comes sooner**, on laptops and on phones: title and language share a row, and adding slides comes after the button. Slides can still be added while you record.
+- **The tutor's opening question and ideas** are no longer hidden behind the message box.
+
 ## Cycle 66: a graph that somebody walks
 
 - **Video lessons can show a walk and its graph at the same time.** Somebody walks along a path, and the distance–time graph draws itself below, second by second; also two walkers at once. The app works out every point and checks the question. Next to a question you can drag back over the walk by hand.

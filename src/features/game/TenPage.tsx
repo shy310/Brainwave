@@ -6,13 +6,13 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { LiveWave } from '@/ui/LiveWave';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSayLines } from '@/features/media/useSayLines';
 import { track } from '@/features/stats/activity';
 import { gradeBand } from '@shared/grades';
 import { ROUNDS, TEN_PARTS, answerOf, choicesOf, makeRound, placeOf, type TenPart, type TenTask } from '@shared/ten';
+import { GameHead } from './GameHead';
 import { TEN_TEXTS, type TenTexts } from './tenTexts';
 
 /** Make ten: dots in a frame of ten, for children who start with numbers. Needs no reading and no lectures, and has no clock. */
@@ -38,8 +38,7 @@ export default function TenPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.ten.name}</h1>
+      <GameHead name={t.game.ten.name} />
       <Segmented<TenPart> fill label={tx.part} value={part} onChange={go} options={TEN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center shadow-[var(--shadow-soft)]">
@@ -121,7 +120,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
       <div dir="ltr" role="group" aria-label={tx.frame} data-testid="frames" data-filled={filled || undefined}
         className="relative rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-4">
         {/* Two frames are smaller on a phone, so the numbers to choose from stay in sight. */}
-        <div className={cn('relative', frames > 1 && 'mx-auto max-w-[13.5rem] sm:max-w-xs')}>
+        <div className={cn('relative', frames > 1 && 'mx-auto max-w-[13.5rem] sm:max-w-xs low:max-w-[10rem]')}>
           {Array.from({ length: frames }, (_, f) => (
             <div key={f} aria-hidden="true" className={cn('grid grid-cols-5 overflow-hidden rounded-xl border-2 border-white/35', f > 0 && 'mt-3')}>
               {Array.from({ length: 10 }, (_, i) => <span key={i} className={cn('aspect-square border-white/20', i % 5 > 0 && 'border-s', i > 4 && 'border-t')} />)}

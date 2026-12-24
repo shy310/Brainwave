@@ -4,6 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* A phone while the browser shows its bars: what is used most must still be in sight. */
 @custom-variant short (@media (max-height: 44rem) and (max-width: 40rem));
+/* A laptop whose browser leaves little height: 1366 x 768 shows about 640 pixels of a page. */
+@custom-variant low (@media (max-height: 48rem) and (min-width: 48rem));
 
 @theme {
   /* Served by the app itself (@fontsource, SIL Open Font License): no request to Google, works offline.

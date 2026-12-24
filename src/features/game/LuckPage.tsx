@@ -7,10 +7,10 @@ import { play } from '@/lib/sound';
 import { Dice, Play, RotateCcw } from '@/ui/icons';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { BackLink } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
 import { track } from '@/features/stats/activity';
 import { FLIPS, GOAL, RUNNERS, atStart, flipCoin, longest, looks, manyRaces, switches, throwDie, waysOf, winnerOf, type Flips } from '@shared/luck';
+import { GameHead } from './GameHead';
 import { LUCK_TEXTS, type LuckTexts } from './luckTexts';
 
 const MANY = 1000, PACE_MS = 420;
@@ -25,8 +25,7 @@ export default function LuckPage() {
   useHideTabBar();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink to="/play" label={t.game.title} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.game.luck.name}</h1>
+      <GameHead name={t.game.luck.name} />
       <Segmented<Part> label={tx.part} value={part} onChange={setPart} options={[{ value: 'race', label: tx.race }, { value: 'coin', label: tx.coin }]} />
       {part === 'race' ? <Race tx={tx} /> : <Coin tx={tx} />}
       <Link to="/videos/example-six" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
@@ -71,12 +70,12 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
   const most = many ? Math.max(...Object.values(many)) : 1;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 low:space-y-2.5">
       <div>
         <h2 ref={top} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.pick}</h2>
         <p className="text-muted">{tx.rules}</p>
       </div>
-      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white shadow-[var(--shadow-soft)] sm:p-4" data-testid="lanes">
+      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white shadow-[var(--shadow-soft)] sm:p-4 low:py-2.5" data-testid="lanes">
         {RUNNERS.map((r) => {
           const me = mine === r, part = Math.min(1, steps[r] / GOAL), locked = dice !== null;
           // Once the race is on, a lane is only a picture of itself: nothing to press, nothing to reach with Tab.
@@ -84,12 +83,12 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
           return (
             <Lane key={r} {...(locked ? { 'aria-disabled': true } : { type: 'button', onClick: () => setMine(r) })} role="radio" aria-checked={me} data-runner={r} data-steps={steps[r]}
               aria-label={`${tx.runner(r)}${steps[r] ? `, ${steps[r]}/${GOAL}` : ''}`}
-              className={cn('relative block h-8 w-full rounded-full outline-offset-1 focus-visible:outline-2 focus-visible:outline-white', me ? 'bg-white/20' : !locked && 'hover:bg-white/10')}>
+              className={cn('relative block h-8 w-full low:h-[1.65rem] rounded-full outline-offset-1 focus-visible:outline-2 focus-visible:outline-white', me ? 'bg-white/20' : !locked && 'hover:bg-white/10')}>
               {/* The lane, with a mark for every step, and the goal. */}
               <span className="absolute inset-y-0 start-4 end-4 sm:end-20" aria-hidden="true">
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-white/20" />
                 <span className="absolute inset-y-1 end-0 border-e-2 border-dashed border-white/70" />
-                <span className={cn('absolute top-1/2 -ms-3.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-[inset-inline-start] duration-300 motion-reduce:transition-none',
+                <span className={cn('absolute top-1/2 -ms-3.5 flex size-7 low:size-6 -translate-y-1/2 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-[inset-inline-start] duration-300 motion-reduce:transition-none',
                   me ? 'bg-accent-400 text-brand-950' : winner === r ? 'bg-white text-brand-950' : 'bg-brand-600 text-white', thrown === r && !winner && 'ring-2 ring-white')} style={{ insetInlineStart: `${part * 100}%` }}>{r}</span>
               </span>
               {me && <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-accent-400 max-sm:hidden" aria-hidden="true">{tx.yours}</span>}
