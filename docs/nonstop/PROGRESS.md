@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 46 (planning an essay) and 47 (you're the guest) are built. Next: the full test run on both, then cycle 48. Ideas: the Android app, first visit, weak spots, the small things listed under "Next".
+Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed. The full test run on cycles 48–50 comes next, then cycle 51. Ideas: the Android app, first visit, weak spots, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 50: chance in video lessons
+- For the student who believes a number is "due", or that all sums are equally likely. Better than another picture kind for a subject that already has one: statistics is in every school plan here and only had bars with typed-in numbers.
+- `shared/chance.ts` works out the chances and throws, `stage/Throws.tsx` draws, scene kind `chance`, ninth example `shared/examples/six.ts`.
+- Decisions: the throws are one fixed row of chance numbers, so going back shows the same thing. Its start was picked so a short run looks uneven and a long one is close, as most do; the unit tests check that. The AI isn't told what comes, so it must not name counts. One scene throws one thing, because a longer run goes on with the shorter one.
+- Tests: `tests/unit/chance.test.ts`, `tests/e2e/chance.spec.ts`, and the lesson in `videos.spec.ts`. Not tested: whether the real AI follows the new instructions.
+- Full run on adb57c1 (cycles 46 and 47): account 48 passed; demo 973 passed, 9 skipped, none failed.
 
 ### Cycle 49: review by ear
 - For the student with a twenty-minute walk to school and thirty cards due. Better than more card designs: people who use Anki ask for this, and there the rating is what still needs eyes.

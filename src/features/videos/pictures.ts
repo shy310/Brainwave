@@ -71,6 +71,7 @@ import { Hammer } from '@phosphor-icons/react/dist/csr/Hammer';
 import { Scales } from '@phosphor-icons/react/dist/csr/Scales';
 import { Ruler } from '@phosphor-icons/react/dist/csr/Ruler';
 import { Cube } from '@phosphor-icons/react/dist/csr/Cube';
+import { DiceSix } from '@phosphor-icons/react/dist/csr/DiceSix';
 import { Sphere } from '@phosphor-icons/react/dist/csr/Sphere';
 import { House } from '@phosphor-icons/react/dist/csr/House';
 import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings';
@@ -143,7 +144,7 @@ export const PICTURE: Record<Picture, Icon> = {
   heart: Heart, brain: Brain, eye: Eye, ear: Ear, hand: Hand, bone: Bone, tooth: Tooth, footprints: Footprints,
   virus: Virus, pill: Pill, syringe: Syringe, dna: Dna, atom: Atom, flask: Flask, testtube: TestTube,
   microscope: Microscope, magnet: Magnet, thermometer: Thermometer, bulb: Lightbulb, plug: Plug, gear: Gear,
-  hammer: Hammer, scales: Scales, ruler: Ruler, cube: Cube, sphere: Sphere, house: House, city: Buildings,
+  hammer: Hammer, scales: Scales, ruler: Ruler, cube: Cube, dice: DiceSix, sphere: Sphere, house: House, city: Buildings,
   factory: Factory, bridge: Bridge, wall: Wall, castle: CastleTurret, church: Church, mosque: Mosque,
   synagogue: Synagogue, tent: Tent, car: Car, truck: Truck, bus: Bus, train: Train, airplane: Airplane,
   bicycle: Bicycle, boat: Boat, tractor: Tractor, ball: SoccerBall, basketball: Basketball, balloon: Balloon,

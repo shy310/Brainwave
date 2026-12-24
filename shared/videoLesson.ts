@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
 import { TOO_FAR, forcesText, isNewtons, netOf, parseForces, readForcesCheck, scaleFor, shortN, wrongForces, type Pushed } from './forces.js';
 import { crossText, isShare, pairText, parseCross, readGenesCheck, shareOf, wrongCross, type Cross } from './genes.js';
+import { answerTo, chanceText, parseChance, readChanceCheck, thingText, wrongChance, type Chance } from './chance.js';
 import { askedNumber, circuitText, isNumber, parseCircuit, partsOf, readCheck, short, solve, wrongAbout, type Circuit } from './circuit.js';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
 import { holds, kmBetween, kmIn, placeMap, viewOf } from './geo.js';
@@ -27,7 +28,7 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'chance', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -153,9 +154,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, chance: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -177,8 +178,12 @@ export const sceneIds = (s: LessonScene): string[] => {
   if (s.kind === 'circuit') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => { const c = circuitOf(x.text); return c ? partsOf(c.net).map((p) => p.id) : []; })), ...NUMBERS];
   if (s.kind === 'forces') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => forcesOf(x.text)?.forces.map((f) => f.id) ?? [])), ...MOVES];
   if (s.kind === 'genes') return [...s.items.map((x) => x.id), ...CROSSED];
+  if (s.kind === 'chance') return [...s.items.map((x) => x.id), ...THROWN];
   return [...s.shapes, ...s.items].map((x) => x.id);
 };
+/** Something thrown: {throw} lets it go for the first time, {chance 6=1/6} shows how often each result should come. */
+const THROWN = ['throw', 'chance'];
+export const chanceOf = (text: string): Chance | null => { const r = parseChance(text); return 'chance' in r ? r.chance : null; };
 /** On a cross: the letters go their ways, the square fills, how often each look comes, and one family. */
 const CROSSED = ['split', 'square', 'ratio', 'children'];
 export const crossOf = (text: string): Cross | null => { const r = parseCross(text); return 'cross' in r ? r.cross : null; };
@@ -257,6 +262,29 @@ const checkGenes = (s: LessonScene, where: string, problems: string[], minor: st
     if (no) problems.push(`${where}: a program worked the cross out, and ${no}. Correct everything you say about it.`);
   }
   if (!cues.some((c) => c.claim)) minor.push(`${where}: write what you say about the children into the cues, like {ratio R=3, r=1}, so a program can check it.`);
+};
+
+/** What chance decides in a scene: one thing, thrown more and more often. What can't be read is left out. */
+const prepareChance = (items: LessonItem[], where: string, problems: string[]): LessonItem[] => {
+  let first: Chance | undefined, before = 0;
+  return items.slice(0, 3).map((it, i): LessonItem | null => {
+    const r = parseChance(it.text);
+    if ('error' in r) { problems.push(`${where}: '${it.text}' can't be thrown: ${r.error}. Write it like 'die; 120 throws'.`); return null; }
+    const c = r.chance;
+    if (first && thingText(first) !== thingText(c)) { problems.push(`${where}: '${it.text}' is another thing than the first item. Everything in one scene is the same thing, thrown more often. Give it its own scene.`); return null; }
+    if (c.throws <= before) { problems.push(`${where}: '${it.text}' must have more throws than the item before, because it goes on from there.`); return null; }
+    before = c.throws;
+    // A longer run goes on with the story of the first one.
+    if (first) c.came = first.came; else first = c;
+    return { ...it, id: THROWN.includes(it.id) ? `${it.id}-${i + 1}` : it.id, text: chanceText(c) };
+  }).filter((it) => it !== null);
+};
+
+const checkChance = (s: LessonScene, where: string, problems: string[], minor: string[]) => {
+  const c = chanceOf(s.items[0].text)!, claims = sceneBeats(s).flatMap((b) => b.cues).filter((x) => x.id === 'chance' && x.claim);
+  for (const x of claims) { const no = wrongChance(c, x.claim!); if (no) problems.push(`${where}: a program worked the chances out, and ${no}. Correct everything you say about it.`); }
+  if (!claims.length) minor.push(`${where}: write the chances you say into a cue, like {chance 6=1/6}, so a program can check them.`);
+  if (s.items.some((it) => !it.note)) minor.push(`${where}: every item needs a "note": the word for the throws in the student's language.`);
 };
 
 /** Compares what is said about the forces, cue by cue, with their sum. */
@@ -413,7 +441,7 @@ const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: st
 };
 
 /** A question the viewer can answer, or null when its answer can't be trusted. */
-const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: { circuit?: Circuit; pushed?: Pushed; cross?: Cross }): LessonQuestion | null => {
+const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: { circuit?: Circuit; pushed?: Pushed; cross?: Cross; chance?: Chance }): LessonQuestion | null => {
   if (!q) { problems.push(`${where}: a "question" scene needs its "question".`); return null; }
   // About a program: the app runs on from where the lesson stopped, and looks.
   const runs = /^\s*run\b/i.test(q.check);
@@ -458,6 +486,17 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
     if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
     q = { ...q, check: '' };
   }
+  // About chance: the app counts the ways.
+  const odds = readChanceCheck(q.check);
+  if (odds) {
+    const c = odds.next ? ahead?.chance : before?.kind === 'chance' ? chanceOf(before.items.at(-1)!.text)! : undefined;
+    const a = c && odds.what ? answerTo(c, odds.what) : null, right = a && q.options.map(a.says);
+    const no = !c ? `nothing is thrown ${odds.next ? 'after' : 'before'} it` : odds.claim ? wrongChance(c, odds.claim)
+      : !a ? `"${odds.what}" has no single answer here`
+      : right!.filter(Boolean).length !== 1 || !right![q.correctIndex] ? `the answer is ${a.answer}, and exactly that must be the right option, and only one` : null;
+    if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
+    q = { ...q, check: '' };
+  }
   const checked = sanitizeQuestion({ kind: 'choice', prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, answer: '', accepted: [], explanation: 'x', hint: '', moreHints: [], check: q.check } as never);
   // The replies were written for the AI's own answer: when the maths says another option is right, they are wrong too.
   if (!checked || checked.correctIndex !== q.correctIndex) {
@@ -486,6 +525,13 @@ const nextForces = (rest: LessonScript['scenes'], before?: LessonScene): Pushed 
 const nextCross = (rest: LessonScript['scenes'], before?: LessonScene): Cross | undefined => {
   const seen = before?.kind === 'genes' ? before.items.at(-1)?.text : undefined;
   for (const it of rest.find((s) => s.kind === 'genes')?.items ?? []) { const c = crossOf(it.text); if (c && crossText(c) !== seen) return c; }
+  return undefined;
+};
+
+/** The same for something thrown. */
+const nextChance = (rest: LessonScript['scenes'], before?: LessonScene): Chance | undefined => {
+  const seen = before?.kind === 'chance' ? before.items.at(-1)?.text : undefined;
+  for (const it of rest.find((s) => s.kind === 'chance')?.items ?? []) { const c = chanceOf(it.text); if (c && chanceText(c) !== seen) return c; }
   return undefined;
 };
 
@@ -630,13 +676,16 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     } else if (s.kind === 'genes') {
       s = { ...s, items: prepareGenes(s.items, where, serious), shapes: [], keep: false };
       if (s.items.length) checkGenes(s, where, serious, minor);
+    } else if (s.kind === 'chance') {
+      s = { ...s, items: prepareChance(s.items, where, serious), shapes: [], keep: false };
+      if (s.items.length) checkChance(s, where, serious, minor);
     } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
-      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)) });
+      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)), chance: nextChance(raw.scenes.slice(i + 1), scenes.at(-1)) });
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'code'].includes(scenes.at(-1)?.kind ?? ''));
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -672,7 +721,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "chance", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -720,7 +769,7 @@ export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
   // Molecules come with their equation; a cue for one of them is a bonus.
-  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
   const left = ids.filter((id) => !cued.has(id));
   if (!left.length || s.kind === 'code') return beats;
@@ -757,13 +806,15 @@ export interface Stage {
   moved: Map<string, { x: number; y?: number }>;
   /** A program: how many of its steps (codeScene.ts) are done. */
   ran: number;
+  /** Something thrown: the chances the voice named last. */
+  said?: string;
 }
 
 /** What is on the picture after `cue` cues of sentence `beat`. Pure, so jumping anywhere in a lesson is exact. */
 export const stageAt = (s: LessonScene, beats: Beat[], beat: number, cue: number): Stage => {
   const shown = new Set(s.shapes.filter((x) => x.kept).map((x) => x.id));
   const moved: Stage['moved'] = new Map();
-  let focus: string | null = null, ran = s.ran ?? 0;
+  let focus: string | null = null, ran = s.ran ?? 0, said: string | undefined;
   const steps = s.kind === 'code' ? programOf(s.code).steps : undefined;
   for (let b = 0; b <= Math.min(beat, beats.length - 1); b++) {
     if (b === beat) focus = null;
@@ -776,12 +827,13 @@ export const stageAt = (s: LessonScene, beats: Beat[], beat: number, cue: number
       // Other parents: everything starts again. The same ones: only the family is a new one.
       const come = s.kind === 'genes' ? s.items.findIndex((it) => it.id === c.id) : -1;
       if (come >= 0) for (const id of come && pairText(crossOf(s.items[come].text)!) === pairText(crossOf(s.items[come - 1].text)!) ? ['children'] : CROSSED) shown.delete(id);
+      if (s.kind === 'chance' && c.claim) said = c.claim;
       shown.add(c.id);
       focus = c.id;
       if (c.do === 'move') moved.set(c.id, { x: c.x!, y: c.y });
     }
   }
-  return { shown, focus, moved, ran };
+  return { shown, focus, moved, ran, ...(said && { said }) };
 };
 
 /** About how long a lesson takes, in ms. */

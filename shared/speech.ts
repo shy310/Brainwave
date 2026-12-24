@@ -46,7 +46,7 @@ export interface Cue { id: string; do: 'show' | 'move' | 'hide' | 'run'; x?: num
 /** One spoken sentence and what happens during it; `at` is 0–1, how far into the sentence. */
 export interface Beat { text: string; cues: (Cue & { at: number })[] }
 
-const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(amps|volts|shine|ratio|children)\s+([^{}]*[<>=][^{}]*)|(net|speed)\s*=\s*([^{}]+)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
+const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(amps|volts|shine|ratio|children|chance)\s+([^{}]*[<>=][^{}]*)|(net|speed)\s*=\s*([^{}]+)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
 // A stand-in for a cue while the text is split: one private character per cue.
 const MARK = '\uE000';
 

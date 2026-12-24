@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 50: chance, really thrown
+
+- **Video lessons can throw dice, coins and draw from a bag**, up to 10,000 times, while the voice speaks. Columns grow, and a line shows where each one belongs. The app works out every chance itself, so a wrong one is noticed.
+- **"The die owes you nothing."** A new example lesson: you threw ten times without a six. Is it due now? Video lessons → examples, or `/videos/example-six`. It uses no credits.
+
 ## Cycle 49: flashcards with the phone in your hand, not in your eyes
 
 - **Review by ear.** Lectures → Review → "Review by ear" (or search "listen"). The card is read to you, there is time to say the answer out loud, then you hear it. One tap on a big button: "I knew it" or "Again". The next card comes by itself.

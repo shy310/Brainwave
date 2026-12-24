@@ -24,3 +24,4 @@ The most important ones are in FOR-SHY.md, part 3. I could only use fake answers
 - With real headphones: open a podcast → "On the go", then press "next" and "back" on the headphones. "Next" should mark (a soft tone), "back" should repeat the sentence. With the phone's own voices some phones don't pass the buttons on; I can't test that here.
 - If anyone in the family has an old iPad or iPhone (iOS 15 or 16): open the test link, a video lesson, and a PDF. I only tried old Chrome versions and a copy of today's Safari engine, not a real old iPad.
 - On a real iPhone: full screen, and the voice after locking the screen. Start a podcast, lock the phone for a minute: does it go on from line to line? I can't test that here.
+- Ask for a video about probability ("why does a coin have no memory", "two dice"). Are the throws on the screen, and does the voice avoid saying numbers it can't know?
