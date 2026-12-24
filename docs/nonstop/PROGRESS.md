@@ -16,9 +16,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 39 is built. Next: the full test runs for it, then cycle 40. Ideas: more fun (last game: cycle 36), look and feel, the small things listed under "Next".
+Cycle 40 is built. Next: the full test runs for cycles 39 and 40, then cycle 41. Ideas: video lessons and podcasts again (last: 36 and 38), the Android app, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 40: "Which came first?"
+- For the student who learns history as loose dates and has no feeling for what came before what. Better than improving something that exists, because history was the only big subject without anything to do yourself.
+- `shared/timeline.ts` (63 events, only years), `whenTexts.ts` (names and facts, four languages), `WhenPage.tsx`, route `/play/when`, saved in `bw.when` on the device.
+- Decision: only events whose order nobody can argue about lie in one round. Rough dates ("about 2560 BC") keep a safe distance; the tests check 900 rounds. The years come from what I know and I left out events with a disputed date. A history teacher could still look over the list.
+- Decision: no lives and no game over, because a player who loses early learns the least. Wrong ones come back (at most three a round).
+- Not tested: whether the Arabic and Russian names are the ones used in school there.
+- Checked on commit 65f44c4 (cycle 38): 44 account tests passed. The browser tests were still running when this was written.
 
 ### Cycle 39: help at the question
 - For the student who gets 6 of 10 and has nothing to do with the 4 that were wrong, and for the one who is stuck and would rather guess than open another page. Better than a new feature somewhere else, because every quiz in the app gets it (lessons, lectures, folders, mock exams, weak spots).

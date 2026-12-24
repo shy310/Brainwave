@@ -9,7 +9,7 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'dive' | 'glide'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
@@ -37,6 +37,7 @@ export const FINDS: Record<FindId, Find> = {
   sides: { to: '/play/sides', tool: 'games', topics: at('sci-h-t5', 'sci-h-t6') },
   numbers: { to: '/play/numbers', tool: 'games', topics: at('math-e13-t4', 'math-elem-t1', 'math-elem-t3') },
   where: { to: '/play/where', tool: 'games', topics: at('geo-e13-t2', 'geo-e46-t2', 'geo-e46-t3', 'geo-h1-t1', 'geo-h1-t2', 'geo-col-t2', 'hist-e13-t3', 'hist-mid-t4') },
+  when: { to: '/play/when', tool: 'games', topics: at('hist-mid-t1', 'hist-mid-t2', 'hist-mid-t3', 'hist-h-t1', 'hist-h-t2', 'hist-col-t1', 'hist-col-t2') },
   dive: { to: '/play/dive', tool: 'games' },
   glide: { to: '/play', tool: 'games' },
   lessonExample: { to: '/videos/example', tool: 'videos', topicsIn: { en: ['math-h2-t3', 'math-col-t2'], he: ['sci-h-t3'], ar: ['math-elem-t4'], ru: ['hist-h-t3'] } },

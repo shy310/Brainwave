@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 40: a history game
+
+- **Which came first?** (Games, a new one, or `/play/when`). Put the pyramids, printing, the Moon landing and 60 other events in their place on a timeline. After each one you see the year and something worth remembering. A wrong one moves to its right place and comes back next round.
+- At the end you see your whole line and how many years lie between the events. Nobody loses, and there's no clock.
+- Three levels. No lectures and no AI needed. The history topics in Learn and the search know the game too.
+
 ## Cycle 39: quizzes that help where it goes wrong
 
 - **Try only the ones you missed.** Finish any quiz with a mistake: the result shows what went wrong (tap a question to see why) and a button "Try the 2 you missed". You can repeat it until everything is right. Your first score stays.

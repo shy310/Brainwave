@@ -268,6 +268,7 @@ export const en = {
       tryFar: 'Try the far ones again', playMore: 'Five more', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, Where is it?, ${day} (${level})\n${n} of ${all} points`,
     },
     lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
+    when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
     push: { name: 'Push and pull', body: 'See the forces, and say what happens next.' },
     sides: {
       name: 'Both sides', body: 'Balance equations with real molecules. Three new ones every day.', today: 'Today’s three', again: 'Once more', more: 'Three more',
