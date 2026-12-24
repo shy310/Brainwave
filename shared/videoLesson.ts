@@ -11,13 +11,14 @@
 import { z } from 'zod';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
 import { equivalent, parseAnswer } from './math/check.js';
+import { placeAnswers, type Place } from './math/place.js';
 import { compilePlot, samplePlot } from './math/plot.js';
 import { sanitizeQuestion } from './math/validate.js';
 import { findPicture } from './pictures.js';
 import { plain } from './plain.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'term', 'question', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump'] as const;
@@ -73,6 +74,8 @@ export const LessonQuestionSchema = z.object({
   /** What the teacher answers to each option, in the same order. */
   replies: z.array(z.string().max(400)).max(4).default([]).catch([]),
   correctIndex: num,
+  /** place: where the right spot is, and its check in x: "slope(x) = 4", "f(x) = 9", "x = 3/4". Its replies: right, too far left, too far right. */
+  x: num,
   check: str(160),
 });
 export type LessonQuestion = z.infer<typeof LessonQuestionSchema>;
@@ -123,9 +126,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'graph' | 'line' => k === 'board' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, recap: 1, math: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -225,6 +228,27 @@ const finalShapes = (s: LessonScene): Shape[] => {
 export const parsePoints = (s: string): { x: number; y: number }[] =>
   [...s.matchAll(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)].map((m) => ({ x: Math.min(98, Math.max(2, Number(m[1]))), y: Math.min(48, Math.max(2, Number(m[2]))) }));
 
+/** Where the point of a "place" question can go: along this scene's curve, or its number line. */
+export const placeOf = (s: LessonScene): Place => ({ check: s.question?.check ?? '', fn: s.shapes.find((x) => x.shape === 'curve')?.fn ?? '', xMin: s.xMin, xMax: s.xMax });
+
+/** A "place" question on the picture of the scene before it, or null when its answer can't be worked out. */
+const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[]): LessonScene | null => {
+  const on = s.shapes.some((x) => x.shape === 'curve') ? 'graph' : s.xMax > s.xMin && s.shapes.length ? 'line'
+    : before?.kind === 'graph' || before?.kind === 'line' ? before.kind : s.xMax > s.xMin ? 'line' : null;
+  if (!on || !s.question) { problems.push(`${where}: a "place" scene needs its "question", and must follow a "graph" or "line" scene.`); return null; }
+  const picture = prepareShapes({ ...s, kind: on, keep: !s.shapes.length }, before, where, problems);
+  // On a graph the student brings the point; the teacher's own would only be in the way.
+  const shapes = on === 'graph' ? picture.shapes.filter((x) => x.shape === 'curve') : picture.shapes;
+  const out: LessonScene = { ...picture, kind: 'place', shapes };
+  const answers = placeAnswers(placeOf(out)), q = s.question;
+  if (!answers.some((a) => Math.abs(a - q.x) <= (out.xMax - out.xMin) * 0.02)) {
+    problems.push(`${where}: "x": ${q.x} does not solve the check "${q.check}" between ${out.xMin} and ${out.xMax}. Write the check in x, like "slope(x) = 4", "f(x) = 9" or "x = 3/4", and give the x that solves it.`);
+    return null;
+  }
+  if (q.replies.filter((r) => r.trim()).length !== 3) problems.push(`${where}: give three replies: when it is right, when the point is too far left, when it is too far right.`);
+  return { ...out, question: { ...q, prompt: clean(q.prompt || s.heading), options: [], correctIndex: 0, replies: [0, 1, 2].map((i) => cleanSay(spoken(q.replies[i] ?? ''))) } };
+};
+
 /** A question the viewer can answer, or null when its answer can't be trusted. */
 const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[]): LessonQuestion | null => {
   if (!q) { problems.push(`${where}: a "question" scene needs its "question".`); return null; }
@@ -259,12 +283,18 @@ export const prepareLesson = (raw: LessonScript, locale?: string): Prepared => {
     let s: LessonScene = { ...r, question: r.question ?? null, chapter: clean(r.chapter), heading: clean(r.heading), say: cleanSay(r.say), columns: r.columns.map(clean).filter(Boolean), code: r.code.replace(/^\n+|\s+$/g, '') };
     if (!spoken(s.say)) { serious.push(`${where}: nothing is said.`); return; }
     s.items = prepareItems(s, where, serious);
-    if (isPicture(s.kind)) s = prepareShapes(s, scenes.at(-1), where, serious); else s = { ...s, shapes: [], keep: false };
+    // A question in between doesn't wipe the board: "keep" goes on with the last picture.
+    const before = scenes.findLast((x) => x.kind !== 'question' && x.kind !== 'place');
+    if (s.kind === 'place') {
+      const place = preparePlace(s, before, where, serious);
+      if (!place) return;
+      s = place;
+    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious);
       if (!question) return;
       s.question = question;
-    } else s.question = null;
+    } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
     if (empty) {
@@ -284,7 +314,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string): Prepared => {
   const say = scenes.map((s) => spoken(s.say));
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
-  if (!scenes.some((s) => s.kind === 'question')) minor.push('There is no "question" scene in the middle.');
+  if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
   if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');

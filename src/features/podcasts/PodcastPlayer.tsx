@@ -104,6 +104,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, afte
   // Sleep timer: it never cuts a sentence, the episode stops when the line is over.
   const [sleep, setSleep] = useState('');
   const [asleep, setAsleep] = useState(false);
+  /** At the end the listener says the main points from memory before seeing them. */
+  const [recalled, setRecalled] = useState(false);
+  useEffect(() => { if (!ended) setRecalled(false); }, [ended]);
   const sleepAt = useRef<{ time?: number; line?: number }>({});
   const setTimer = (v: string) => {
     setSleep(v);
@@ -173,10 +176,11 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, afte
         <div className="mt-2 grid min-h-[13rem] content-start gap-3 sm:min-h-[12rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
-              <h2 className="font-display text-lg font-bold">{tp.takeaways}</h2>
-              <ul className="space-y-2">
+              <h2 className="font-display text-lg font-bold">{recalled ? tp.takeaways : tp.recall.title}</h2>
+              {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="sun" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
+              {recalled && <ul className="space-y-2">
                 {takeaways.map((x, i) => <li key={i} className="flex gap-2.5 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{x}</span></li>)}
-              </ul>
+              </ul>}
             </div>
           ) : waiting ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-accent-400 p-5 text-center text-brand-950" role="status">

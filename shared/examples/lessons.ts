@@ -23,7 +23,7 @@ export const fullLesson = (d: LessonDraft): VideoLesson => ({
     chapter: '', heading: '', keep: false, xMin: 0, xMax: 0, columns: [], code: '', ...s,
     items: (s.items ?? []).map((x) => ({ ...ITEM, ...x })),
     shapes: (s.shapes ?? []).map((x) => ({ ...SHAPE, ...x })),
-    question: s.question ? { prompt: '', options: [], replies: [], correctIndex: 0, check: '', ...s.question } : null,
+    question: s.question ? { prompt: '', options: [], replies: [], correctIndex: 0, x: 0, check: '', ...s.question } : null,
   })),
 });
 
@@ -49,6 +49,12 @@ const en: LessonDraft = {
     { kind: 'graph', chapter: 'See it', heading: 'Speed is steepness', xMin: 0, xMax: 4, shapes: [
       { id: 'c', shape: 'curve', fn: 'x^2', color: 'yellow' }, { id: 'p', shape: 'point', x: 1, color: 'blue' }, { id: 't', shape: 'tangent', x: 1, color: 'green' }],
       say: '{c} Back to the curve. Pick one moment {p} and lay a ruler along the curve, {t} so it just touches. How steep the ruler is: that is the speed at that moment. Now slide forward. {p>2} {t>2} The ruler tips up. {p>3} {t>3} Further on it is steeper still, because the car is speeding up.' },
+    { kind: 'place', heading: 'You drive', question: {
+      prompt: 'Slide the point to the moment the car does exactly 4 m/s.', x: 2, check: 'slope(x) = 4',
+      replies: ['At two seconds. That is the number the shrinking gap was closing in on.',
+        'Too early. The ruler is still too flat there, so the car is slower than four. Go on until it is steeper.',
+        'Too late. The ruler is already steeper than it should be, so the car is faster than four. Go back a little.'] },
+      say: 'Your turn to drive. Slide the point along the curve, watch the ruler, and stop when the car does exactly four metres per second.' },
     { kind: 'math', heading: 'The pattern', items: [
       { id: 'one', text: '$x = 1:\\; 2 \\quad x = 2:\\; 4 \\quad x = 3:\\; 6$', note: 'steepness of $x^2$' },
       { id: 'rule', text: "$f(x) = x^2 \\;\\Rightarrow\\; f'(x) = 2x$", note: 'the derivative' }],
@@ -116,6 +122,12 @@ const ar: LessonDraft = {
     { kind: 'line', heading: 'على خط الأعداد', xMin: 0, xMax: 1, shapes: [
       { id: 'q', shape: 'point', x: 0.25, label: '$\\frac{1}{4}$', color: 'blue' }, { id: 't', shape: 'point', x: 0.3333, label: '$\\frac{1}{3}$', color: 'yellow' }],
       say: 'وهذا خط من الصفر إلى الواحد. الربع {q} يقف هنا، والثلث {t} يقف بعده. وكلما ابتعدنا عن الصفر كبر العدد.' },
+    { kind: 'place', heading: 'جرب بنفسك', question: {
+      prompt: 'حرك النقطة إلى مكان النصف $\\frac{1}{2}$.', x: 0.5, check: 'x = 1/2',
+      replies: ['النصف في منتصف الطريق تماما، وهو أكبر من الثلث ومن الربع.',
+        'اقتربت من الصفر أكثر من اللازم. النصف أكبر من الثلث، فيجب أن يقف بعده.',
+        'ابتعدت كثيرا. قسم الطريق من الصفر إلى الواحد إلى جزأين متساويين، وقف بينهما.'] },
+      say: 'والآن دورك. إذا قسمنا الكعكة على اثنين فقط، فأين يقف النصف؟' },
     { kind: 'compare', chapter: 'انتبه', heading: 'الخطأ الشائع', columns: ['ما يخدعنا', 'ما يحدث'], items: [
       { id: 'big', text: '4 أكبر من 3', note: 'قطع أكثر، وكل قطعة أصغر' }, { id: 'share', text: 'نشارك أصدقاء أكثر', note: 'يأخذ كل واحد أقل' }],
       say: 'كثيرون يخطئون هنا. {big} يرون الأربعة فيقولون إن الربع أكبر. لكن الرقم في الأسفل يخبرنا إلى كم قطعة قسمنا. {share} إذا شاركك الكعكة أصدقاء أكثر، أخذ كل واحد منكم أقل.' },

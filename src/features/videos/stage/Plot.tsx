@@ -32,8 +32,18 @@ export const plotRange = (shapes: Shape[], xMin: number, xMax: number): [number,
   return [lo < 0 ? lo - pad : lo, hi > 0 ? hi + pad : hi];
 };
 
+/** The point a student is moving themselves: it follows the finger at once, without gliding. */
+export interface LivePoint { x: number; color: Shape['color']; /** Show the ruler that touches the curve there. */ ruler: boolean; label: string; lit: boolean }
+const LIVE = 'live-point', RULER = 'live-ruler';
+const BLANK: Shape = { id: LIVE, shape: 'point', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', n: 0, of: 0 };
+/** Where things stand on the stage, for a finger: x as a part of the stage's width (0–1) ↔ the picture's own numbers. */
+export const fromStage = (part: number, scene: Pick<LessonScene, 'xMin' | 'xMax'>, on: 'graph' | 'line') => {
+  const [a, b] = on === 'graph' ? [L, R] : [6, 94];
+  return clamp(scene.xMin + ((part * 100 - a) / (b - a)) * (scene.xMax - scene.xMin), scene.xMin, scene.xMax);
+};
+
 /** A graph with moving points and tangents. Every height is computed here, never taken from the AI. */
-export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => {
+export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage; live?: LivePoint }) => {
   const clip = useId();
   const isStill = useStill(stage.shown);
   const { xMin, xMax, shapes } = scene;
@@ -45,8 +55,14 @@ export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
     return [s.id, samplePlot(s.fn, xMin, xMax).map((l) => l.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(2)},${sy(clamp(p.y, low, top)).toFixed(2)}`).join('')).filter((d) => d.includes('L'))];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [shapes, xMin, xMax, yMin, yMax]);
-  const spots = useGlide(Object.fromEntries(shapes.map((s) => [s.id, { x: clamp(stage.moved.get(s.id)?.x ?? s.x, xMin, xMax), y: 0 }])));
+  const glide = useGlide(Object.fromEntries(shapes.map((s) => [s.id, { x: clamp(stage.moved.get(s.id)?.x ?? s.x, xMin, xMax), y: 0 }])));
+  const spots = live ? { ...glide, [LIVE]: { x: live.x, y: 0 }, [RULER]: { x: live.x, y: 0 } } : glide;
   const visible = shapes.filter((s) => stage.shown.has(s.id));
+  if (live) {
+    const fn = shapes.find((s) => s.shape === 'curve')?.fn ?? '';
+    if (live.ruler) visible.push({ ...BLANK, id: RULER, shape: 'tangent', fn, x: live.x, color: 'green' });
+    visible.push({ ...BLANK, fn, x: live.x, color: live.color, label: live.label });
+  }
   const yAxis = clamp(sx(0), L, R), xAxis = clamp(sy(0), T, B);
   const ticksX = niceTicks(xMin, xMax, 6), ticksY = niceTicks(yMin, yMax, 4);
   const at = (s: Shape, x: number) => compilePlot(s.fn)!.evaluate({ x });
@@ -55,7 +71,7 @@ export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
   const ink = [...curves].filter(([id]) => stage.shown.has(id)).flatMap(([, d]) => d.flatMap((p) => p.slice(1).split('L').map((q) => q.split(',').map(Number) as [number, number])));
   const names: (Box & { id: string; text: string; color: Shape['color'] })[] = [];
   for (const s of visible) {
-    if (s.shape !== 'point' && !(s.shape === 'curve' && s.label)) continue;
+    if ((s.shape !== 'point' && !(s.shape === 'curve' && s.label)) || (s.id === LIVE && !s.label)) continue;
     const point = s.shape === 'point', px = spots[s.id]?.x ?? s.x;
     const text = plain(s.label) || `(${formatNumber(px, 1)}, ${formatNumber(at(s, px), 1)})`;
     const w = text.length * 2.2 + 1, h = 4.4;
@@ -64,7 +80,7 @@ export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
     from.forEach((x, k) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy], i) => {
       const cy = sy(at(s, x));
       if (!Number.isFinite(cy)) return;
-      const box = { x: clamp(sx(x) + dx * (w / 2 + 1.8), w / 2, 100 - w / 2), y: cy + dy * 3.6, w, h };
+      const box = { x: clamp(sx(x) + dx * (w / 2 + (s.id === LIVE ? 3 : 1.8)), w / 2, 100 - w / 2), y: cy + dy * (s.id === LIVE ? 5.4 : 3.6), w, h };
       const cost = i * 0.2 + k + ink.filter(([qx, qy]) => Math.abs(qx - box.x) < w / 2 && Math.abs(qy - box.y) < h / 2).length * 2
         + names.reduce((n, o) => n + overlap(o, box, 0.3), 0) * 3 + (box.y < 3 || box.y > B - 1 ? 30 : 0) + (box.x - w / 2 < yAxis && box.x + w / 2 > yAxis - 6 ? 6 : 0);
       if (cost < least) { least = cost; best = box; }
@@ -102,11 +118,12 @@ export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
           })}
         </g>
         {visible.filter((s) => s.shape === 'point').map((s) => {
-          const x = spots[s.id]?.x ?? s.x, y = at(s, x);
+          const x = spots[s.id]?.x ?? s.x, y = clamp(at(s, x), yMin, yMax);
           return (
             <g key={s.id} className={isStill(s.id) ? undefined : 'stage-fade'}>
               <path d={`M${sx(x)},${xAxis}V${sy(y)}H${yAxis}`} fill="none" stroke={INK[s.color]} strokeWidth={0.35} strokeDasharray="1 1" strokeOpacity={0.7} />
-              <circle cx={sx(x)} cy={sy(y)} r={stage.focus === s.id ? 1.7 : 1.3} fill={INK[s.color]} stroke="#0b2559" strokeWidth={0.4} />
+              <circle cx={sx(x)} cy={sy(y)} r={s.id === LIVE ? 2.2 : stage.focus === s.id ? 1.7 : 1.3} fill={INK[s.color]} stroke="#0b2559" strokeWidth={0.4} />
+              {s.id === LIVE && live?.lit && <circle cx={sx(x)} cy={sy(y)} r={3.4} fill="none" stroke={INK[s.color]} strokeWidth={0.5} />}
             </g>
           );
         })}
@@ -117,7 +134,7 @@ export const Plot = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
 };
 
 /** A number line with points, jumps and stretches. Always left to right, like in every maths book. */
-export const NumberLine = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => {
+export const NumberLine = ({ scene, stage, live }: { scene: LessonScene; stage: Stage; live?: LivePoint }) => {
   const isStill = useStill(stage.shown);
   const { xMin, xMax, shapes } = scene;
   const sx = (x: number) => 6 + ((x - xMin) / (xMax - xMin)) * 88;
@@ -136,7 +153,15 @@ export const NumberLine = ({ scene, stage }: { scene: LessonScene; stage: Stage 
             <path d={`M${b - dir * 2.4},${y - 3.6}L${b},${y - 1.8}L${b + dir * 0.7},${y - 5}`} fill="none" stroke={INK[s.color]} strokeWidth={0.8} strokeLinecap="round" strokeLinejoin="round" className={isStill(s.id) ? undefined : 'stage-head'} /></g>;
         })}
         {visible.filter((s) => s.shape === 'point').map((s) => <circle key={s.id} cx={sx(spots[s.id]?.x ?? s.x)} cy={y} r={stage.focus === s.id ? 2 : 1.6} fill={INK[s.color]} stroke="#0b2559" strokeWidth={0.4} className={isStill(s.id) ? undefined : 'stage-fade'} />)}
+        {live && (
+          // A pin that stands on the line, so a finger doesn't cover its tip.
+          <g fill={INK[live.color]} stroke="#0b2559" strokeWidth={0.4}>
+            <path d={`M${sx(live.x)},${y - 0.6}L${sx(live.x) - 2.4},${y - 6}A3.4,3.4 0 1 1 ${sx(live.x) + 2.4},${y - 6}Z`} strokeLinejoin="round" />
+            {live.lit && <circle cx={sx(live.x)} cy={y - 8} r={5.2} fill="none" stroke={INK[live.color]} strokeWidth={0.5} />}
+          </g>
+        )}
       </svg>
+      {live?.label && <Label x={sx(live.x)} y={y - 15.5} text={live.label} color={INK[live.color]} />}
       {visible.filter((s) => s.label).map((s, i, all) => {
         const x = s.shape === 'jump' || s.shape === 'area' ? (sx(s.x) + sx(s.x2)) / 2 : sx(spots[s.id]?.x ?? s.x);
         const h = s.shape === 'jump' ? clamp(Math.abs(sx(s.x2) - sx(s.x)) * 0.55, 6, 22) * 0.75 + 5.5 : 6;
@@ -144,7 +169,9 @@ export const NumberLine = ({ scene, stage }: { scene: LessonScene; stage: Stage 
         const crowd = s.shape === 'point' ? all.slice(0, i).filter((q) => q.shape === 'point' && Math.abs(sx(q.x) - x) < 12).length : 0;
         // Where a jump lands or leaves, the arc needs the room above: the name goes under the numbers.
         const under = s.shape === 'point' && all.some((q) => q.shape === 'jump' && (q.x === s.x || q.x2 === s.x));
-        return <Label key={s.id} x={x} y={under ? y + 11 + crowd * 5 : Math.max(3, y - h - crowd * 8)} text={s.label} color={INK[s.color]} still={isStill(s.id)} lit={stage.focus === s.id} />;
+        // A fraction is two lines high: it stands higher (or hangs lower), so it never sits on its own point.
+        const tall = /\\d?frac/.test(s.label) ? 2.6 : 0;
+        return <Label key={s.id} x={x} y={under ? y + 11 + tall + crowd * 5 : Math.max(3 + tall, y - h - tall - crowd * 8)} text={s.label} color={INK[s.color]} still={isStill(s.id)} lit={stage.focus === s.id} />;
       })}
     </>
   );

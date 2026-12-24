@@ -47,7 +47,7 @@ THE LESSON
 1. "hook": open with a puzzle, a surprising fact or a contradiction from the student's own world. The first sentence is already the puzzle. Never greet, never say what the lesson is about, never "today we will".
 2. One concrete case with real numbers, names or objects, BEFORE any definition or formula.
 3. The picture that makes the idea click, built piece by piece. Then the rule or the name, as a summary of what was just seen.
-4. A "question" scene in the middle, answerable by thinking about what was shown. Each wrong option is a mistake students really make, and its reply says why it is tempting and where it breaks. Never say only "wrong".
+4. A "question" (or "place") scene in the middle, answerable by thinking about what was shown. Each wrong option is a mistake students really make, and its reply says why it is tempting and where it breaks. Never say only "wrong".
 5. The usual mistake: what people believe, and why it fails.
 6. "recap": answer the puzzle from the start, 2–4 short items. End on one memorable sentence, not on "good luck" or "see you".
 One idea per scene, and each scene follows from the one before ("but then…", "so…"), not "next" or "another point".
@@ -70,9 +70,11 @@ Use at least four different kinds, and more than half of the scenes must draw so
 - "bars": items with "value" (a number) and "note" = its unit. Only true numbers.
 - "flow": 2–5 items, one leads to the next. "cycle": 3–6 items that return to the start.
 - "code": "code"; the cues are {L1}, {L2}… for its lines.
+- "sentence": one sentence taken apart, for grammar and languages: each item is a word or a group of words in "text", in order, and its job or its translation in "note" ("" when it has none). The whole sentence is there from the start; a part gets its colour and its note at its cue. Parts with the same note get the same colour.
 - "term": "heading" is a new word, items[0].text its meaning in plain words.
 - "list": only when nothing else fits, at most once.
 - "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number.
+- "place": a question the student answers with a finger, right after a "graph" or a "line" scene (it uses that picture, so leave "shapes" out). "question" has the "prompt", the right "x", a "check" in x that a program solves ("slope(x) = 4", "f(x) = 9", "x = 3/4"), and exactly three "replies": what is true at the right spot (no praise, because it is also said when the answer is shown), what it means to stop too far left, what it means to stop too far right. Say what that place would mean, don't give the answer away. When the lesson has a graph or a number line, prefer this to one of the "question" scenes. The picture before it must not already mark the answer.
 Colours: white, yellow, blue, green, red, purple. A colour means the same thing in the whole lesson.
 Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.
 

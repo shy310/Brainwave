@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { boxOf, layoutBoard, overlap } from '../../shared/board';
 import { LESSON_EXAMPLES, fullLesson, type LessonDraft } from '../../shared/examples/lessons';
 import { LOCALES } from '../../shared/locales';
+import { judgePlace, placeAnswers, placeMeaning } from '../../shared/math/place';
 import { parseBeats, spoken, splitSentences } from '../../shared/speech';
 import { VideoLessonSchema, checkEquation, inLanguage, prepareLesson, sceneBeats, sceneIds, stageAt, toVideoLesson, type LessonScene } from '../../shared/videoLesson';
 
@@ -75,6 +76,15 @@ const expectTidy = (s: Pick<LessonScene, 'shapes'>) => {
 };
 
 describe('the board', () => {
+  it('a name inside a big circle doesn’t cross its edge', () => {
+    const at = (id: string, over: object) => ({ id, shape: 'circle', label: '', x: 50, y: 25, x2: 0, y2: 0, size: 0, from: '', to: '', points: '', n: 0, of: 0, ...over });
+    for (const [x, y, size] of [[50, 25, 9], [38, 25, 9], [62, 30, 12], [50, 15, 8]]) {
+      const [cell, n] = layoutBoard([at('cell', { size: 44, label: 'cell' }), at('nucleus', { x, y, size, label: 'nucleus' })]) as never as LessonScene['shapes'];
+      const far = Math.hypot(Math.abs(n.lx! - cell.x) + n.lw! / 2, Math.abs(n.ly! - cell.y) + n.lh! / 2), r = cell.w! / 2;
+      const apart = Math.abs(n.lx! - cell.x) - n.lw! / 2 > r || Math.abs(n.ly! - cell.y) - n.lh! / 2 > r;
+      expect(far < r || apart, `${x},${y}`).toBe(true);
+    }
+  });
   const shape = (id: string, over: object) => ({ id, shape: 'icon', label: id, x: 50, y: 25, x2: 0, y2: 0, size: 0, from: '', to: '', points: '', n: 0, of: 0, ...over });
   it('separates things the AI put in one spot, or off the board', () => {
     expectTidy({ shapes: layoutBoard([shape('sun', {}), shape('leaf', { x: 52 }), shape('water', { y: 27 }), shape('soil', { x: 400, y: -90, shape: 'box' })]) as never });
@@ -158,5 +168,62 @@ describe('playing', () => {
     expect(l.scenes[2].shapes[0]).toMatchObject({ shape: 'curve', fn: 'x^2' });
     expect(toVideoLesson(null)).toBeNull();
     expect(toVideoLesson({ v: 2, title: 'x' })).toBeNull();
+  });
+});
+
+describe('questions answered on the picture', () => {
+  const p = (check: string, fn = '', xMin = 0, xMax = 4) => ({ check, fn, xMin, xMax });
+  it('finds the right places itself', () => {
+    expect(placeAnswers(p('slope(x) = 4', 'x^2'))).toEqual([2]);
+    expect(placeAnswers(p('f(x) = 9', 'x^2'))).toEqual([3]);
+    expect(placeAnswers(p('f(x) = 4', 'x^2', -3, 3))).toEqual([-2, 2]);
+    expect(placeAnswers(p('slope(x) = 0', 'x^3 - 3*x', -2, 2))).toEqual([-1, 1]);
+    expect(placeAnswers(p('f(x) = 1', 'sin(x)', 0, 3))[0]).toBeCloseTo(Math.PI / 2, 2); // only touches it
+    expect(placeAnswers(p('x = 3/4', '', 0, 1))).toEqual([0.75]);
+    expect(placeAnswers(p('x = 0', '', 0, 1))).toEqual([0]);
+  });
+  it('refuses a check without a single idea of right', () => {
+    for (const bad of ['', 'x', 'x = x', 'f(x) = 2', 'x = 1 = 1', 'about two', 'x = 9']) expect(placeAnswers(p(bad)), bad).toEqual([]);
+    expect(placeAnswers(p('f(x) = 0', 'sin(20*x)'))).toEqual([]); // far too many
+    expect(placeAnswers(p('f(x) = 0', '1/(x-2)'))).toEqual([]); // jumps over it
+  });
+  it('knows which side a miss is on, and what the place means', () => {
+    const q = p('slope(x) = 4', 'x^2');
+    expect(judgePlace(1, [2], q)).toEqual({ result: 'low', nearest: 2 });
+    expect(judgePlace(2.1, [2], q).result).toBe('right');
+    expect(judgePlace(3, [2], q).result).toBe('high');
+    expect(placeMeaning(3, q)!.here).toBeCloseTo(6, 3);
+    expect(placeMeaning(3, q)!.wanted).toBe(4);
+    expect(placeMeaning(0.2, p('x = 3/4', '', 0, 1))).toBeNull();
+  });
+
+  const graph = { kind: 'graph' as const, heading: 'G', xMin: 0, xMax: 4, say: 'Look {c} at {p} this {t}.', shapes: [{ id: 'c', shape: 'curve' as const, fn: 'x^2' }, { id: 'p', shape: 'point' as const, x: 3 }, { id: 't', shape: 'tangent' as const, x: 3 }] };
+  const ask = (over: object = {}) => ({ kind: 'place' as const, heading: 'H', say: 'Your turn.', question: { prompt: 'Where?', x: 2, check: 'slope(x) = 4', replies: ['There.', 'Early.', 'Late.'], ...over } });
+  it('takes over the picture before it, without the teacher’s own marks', () => {
+    const { lesson, problems } = one(graph, ask());
+    expect(problems.join()).not.toMatch(/Scene 2/);
+    expect(lesson.scenes[1]).toMatchObject({ kind: 'place', keep: true, xMin: 0, xMax: 4 });
+    expect(lesson.scenes[1].shapes.map((s) => s.id)).toEqual(['c']);
+    expect(VideoLessonSchema.safeParse(lesson).success || lesson.scenes.length < 3).toBe(true);
+  });
+  it('lets the next scene go on with the drawing from before the question', () => {
+    const { lesson } = one(graph, ask(), { kind: 'graph', keep: true, heading: 'On', say: 'Now {p>1}.' });
+    expect(lesson.scenes[2].shapes.map((s) => s.id)).toEqual(['c', 'p', 't']);
+  });
+  it('is left out, with the reason, when the AI’s answer is wrong or there is no picture', () => {
+    const wrong = one(graph, ask({ x: 3 }));
+    expect(wrong.lesson.scenes.map((s) => s.kind)).toEqual(['graph']);
+    expect(wrong.problems.join()).toContain('does not solve the check "slope(x) = 4"');
+    expect(one({ kind: 'hook', heading: 'H', say: 'Hm.' }, ask()).problems.join()).toContain('must follow a "graph" or "line"');
+    expect(one(graph, ask({ replies: ['There.'] })).problems.join()).toContain('three replies');
+  });
+});
+
+describe('a sentence taken apart', () => {
+  it('keeps every part in order, with its cue', () => {
+    const { lesson, problems } = one({ kind: 'sentence', heading: 'Who does what?', say: 'Who runs? {s} She. And {v} runs has an s.', items: [{ id: 's', text: 'She', note: 'subject' }, { id: 'v', text: 'runs', note: 'verb' }, { id: 'r', text: 'home.' }] });
+    expect(problems.join()).not.toMatch(/Scene 1/);
+    expect(lesson.scenes[0].items.map((i) => i.text)).toEqual(['She', 'runs', 'home.']);
+    expect(lesson.scenes[0].kind).toBe('sentence');
   });
 });

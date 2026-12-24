@@ -111,3 +111,19 @@ Read as search results, not full pages.
 | [Juul & Begy: juicy feedback](https://adk.elsevierpure.com/en/publications/good-feedback-for-bad-players-a-preliminary-study-of-juicy-interf) and [KIT: too much feedback](https://publikationen.bibliothek.kit.edu/1000171104/152952099) | People like lively feedback but can do worse with it, and too much lowers motivation. One soft sound per answer, no shaking, no fireworks per card. |
 | [Khan Academy: clashing sounds](https://support.khanacademy.org/hc/de/community/posts/41797151480205/comments/41928668252301) | Only one sound at a time. |
 | [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements) | Everything a swipe does also has a button and a key. |
+
+## Cycle 8: lessons you do something in
+
+Read as search results, not full pages.
+
+| Source | What we took from it |
+|---|---|
+| [Desmos: show what an answer means](https://blog.desmos.com/articles/friday-fave-march-8), [Dan Meyer on computer feedback](https://danmeyer.substack.com/p/computer-feedback-that-helps-kids) and [their guide](https://blog.desmos.com/articles/desmos-guide-to-building-great-digital-math-2021/) | A cross says nothing. Ours says "Where you stopped it is 6, and we want 4", and the student goes on from their own place. |
+| [Reviews of Brilliant](https://uk.trustpilot.com/review/brilliant.org?page=3) | People love lessons they do with their hands. They complain about charges, not about the lessons. |
+| [Active strategies in video, 54 studies](https://www.scribd.com/document/924187808/Active-Learning-Strategies-in-Video-Learning-a-Meta-Analysis) and [a newer study citing g = 0.52](https://link.springer.com/article/10.1007/s40593-025-00481-x) | Doing something beats watching, but only if it is about the idea itself. So the question uses the picture just explained. |
+| [Fractions on a number line](https://pmc.ncbi.nlm.nih.gov/articles/PMC5074569), [how feedback helps](https://pubmed.ncbi.nlm.nih.gov/26667628/) and [a study that found no gain](https://sites.temple.edu/cognitionlearning/files/2021/08/Tian-et-al-2021.pdf) | Placing numbers helps when the child sees where theirs landed. Without feedback it did nothing. Results are not all positive. |
+| [Khan Academy: graphs everyone can use](https://blog.khanacademy.org/rebuilding-graphs-for-accessibility-inside-khan-academys-inclusive-design/) and [JSXGraph](https://jsxgraph.uni-bayreuth.de/home/docs/accessibility) | The point also moves with the arrow keys and says its place to a screen reader. |
+| [Colour in German grammar](https://kuscholarworks.ku.edu/handle/1808/10026) and [Colourful Semantics](https://www.structural-learning.com/post/colourful-semantics-a-teachers-guide) | Same job, same colour. Weak evidence (a dissertation, a practice site), and colour can pull attention from the meaning, so the sentence stays readable as a whole. |
+| [Recall after a recorded lecture](https://pmc.ncbi.nlm.nih.gov/articles/PMC4731506) and [Karpicke's review, 2025](https://learninglab.psych.purdue.edu/downloads/2025/2025_Karpicke_Retrieval_Based_Learning_Review.pdf) | Saying it from memory wins after a week, not right away. A podcast now asks "What stuck?" before it shows the main points. No study tested podcasts. |
+
+Not found: students' own complaints about NotebookLM's videos, or a study of why students stop watching.

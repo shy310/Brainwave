@@ -124,7 +124,11 @@ test('the example episode asks the listener, waits, and ends with what to rememb
   await expect(player.getByText('I have a bad feeling that it flipped.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Play from here: I closed the page first.' }).click();
-  await expect(player.getByRole('heading', { name: 'Worth remembering' })).toBeVisible({ timeout: 8000 });
+  // First from memory, then the main points to compare with.
+  await expect(player.getByRole('heading', { name: 'What stuck?' })).toBeVisible({ timeout: 8000 });
+  await expect(player.getByRole('listitem')).toHaveCount(0);
+  await player.getByRole('button', { name: 'Show the main points' }).click();
+  await expect(player.getByRole('heading', { name: 'Worth remembering' })).toBeVisible();
   await expect(player.getByText('Close the book and say what you remember.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Make your own episode' })).toBeVisible();
 });

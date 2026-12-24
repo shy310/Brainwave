@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 8: lessons you do something in
+
+- **Answer on the picture.** Some video lessons now ask you to drag a point along a graph or a number line. If you miss, the teacher says what your place means ("it is 6 there, and we want 4") and you go on from there. After two misses you can ask to see it. Try it: `/videos/example`, the part "You drive" (English) or "جرب بنفسك" (Arabic).
+- The right place is worked out by code, not by AI. A question whose answer doesn't fit is left out.
+- **Sentences taken apart**, for grammar and languages: every part gets its colour and its job, or its translation, when the voice says it.
+- **Podcasts end with "What stuck?"** Say the main points from memory first, then compare.
+- A question in the middle of a lesson no longer wipes the drawing.
+- Names inside a big circle (the nucleus of a cell) no longer cross its edge, and fractions on a number line no longer sit on their point.
+
 ## Cycle 7: answers that feel good
 
 - **Swipe flashcards** towards your answer, in a lecture, a folder and Review. A swipe before the answer shows only turns the card.

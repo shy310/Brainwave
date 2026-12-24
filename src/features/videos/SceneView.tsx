@@ -38,6 +38,9 @@ const Canvas = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
+/** Which way a sentence runs: a lesson in Hebrew can take an English sentence apart. */
+const textDir = (text: string) => (/^[^\p{L}]*[\u0590-\u08ff]/u.test(text) ? 'rtl' : 'ltr');
+
 const show = (on: boolean) => cn('stage-item', on && 'stage-on');
 const Pic = ({ name, className, color }: { name: string; className?: string; color?: string }) => {
   const Icon = PICTURE[name as Picture];
@@ -190,6 +193,32 @@ const Code = ({ scene, stage }: ViewProps) => {
   );
 };
 
+/** A sentence taken apart: all of it can be read from the start, and each part gets its job (or its translation) when it is said. */
+const Sentence = ({ scene, stage }: ViewProps) => {
+  const inks = [INK.yellow, INK.blue, INK.green, INK.purple, INK.red];
+  // Parts with the same job share a colour, so what belongs together is seen at once.
+  const jobs = [...new Set(scene.items.map((it) => it.note).filter(Boolean))];
+  const dir = textDir(scene.items.map((it) => it.text).join(' '));
+  return (
+    <Fit>
+      <p className={cn('flex flex-wrap items-start justify-center gap-x-[0.45em] gap-y-[0.7em] font-display font-bold', scene.items.length > 5 ? 'text-[clamp(1.2rem,5cqw,3.25rem)]' : 'text-[clamp(1.35rem,6.4cqw,4.25rem)]')} dir={dir}>
+        {scene.items.map((it) => {
+          const on = has(stage, it), ink = it.note ? inks[jobs.indexOf(it.note) % inks.length] : '#fff';
+          return (
+            <span key={it.id} className="flex flex-col items-center">
+              <span className={cn('relative px-[0.12em] leading-[1.25] transition-colors duration-300', stage.focus === it.id && 'stage-lit')} style={{ color: on ? ink : '#fff' }}>
+                <RichInline text={it.text} />
+                <span className="absolute inset-x-0 -bottom-[0.06em] h-[0.09em] origin-left rounded-full transition-transform duration-[420ms] ease-[var(--ease-out)] motion-reduce:transition-none rtl:origin-right" style={{ background: ink, transform: `scaleX(${on && it.note ? 1 : 0})` }} aria-hidden="true" />
+              </span>
+              {it.note && <span className={cn('mt-[0.55em] max-w-[11em] text-center font-sans text-[max(0.8125rem,0.52em)] font-semibold leading-tight', show(on))} aria-hidden={!on} dir="auto"><RichInline text={it.note} /></span>}
+            </span>
+          );
+        })}
+      </p>
+    </Fit>
+  );
+};
+
 /** One big idea in words: the opening puzzle, or a new term with its meaning. */
 const Words = ({ scene, stage }: ViewProps) => {
   const [first, ...rest] = scene.items;
@@ -220,6 +249,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
       case 'bars': return <Bars scene={scene} stage={stage} />;
       case 'flow': return <Flow scene={scene} stage={stage} />;
       case 'cycle': return <Cycle scene={scene} stage={stage} />;
+      case 'sentence': return <Sentence scene={scene} stage={stage} />;
       case 'code': return <Code scene={scene} stage={stage} />;
       case 'hook': case 'term': return <Words scene={scene} stage={stage} />;
       case 'question': return null;

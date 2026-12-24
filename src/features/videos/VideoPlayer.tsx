@@ -13,11 +13,12 @@ import { usePlayback } from '@/features/media/usePlayback';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { RichInline } from '@/ui/Rich';
 import { SceneView } from './SceneView';
+import { PlaceView } from './PlaceView';
 import { QuestionView } from './QuestionView';
 import { clock, watched } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', question: 'thinking', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
@@ -55,7 +56,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
       const last = k === beats[si].length - 1;
       const ms = estimateMs(b.text);
       // Each scene stays up a moment after its last sentence, so its picture can sink in.
-      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? 1000 : 320, hold: last && scene.kind === 'question', from, ms };
+      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? 1000 : 320, hold: last && Boolean(scene.question), from, ms };
       from += ms + unit.pauseAfter;
       return unit;
     }));
@@ -150,11 +151,11 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
 
   if (!scene || !current) return null;
   const now = ended ? total : current.from;
-  const asking = scene.kind === 'question' && started && !ended;
-  const face: Expression = ended ? 'happy' : picked !== null ? (picked === scene.question?.correctIndex ? 'starry' : 'thinking') : FACE[scene.kind] ?? 'neutral';
+  const asking = Boolean(scene.question) && started && !ended;
+  const face: Expression = ended ? 'happy' : picked !== null ? (picked === (scene.question?.correctIndex ?? 0) ? 'starry' : 'thinking') : FACE[scene.kind] ?? 'neutral';
   const view = (
     <SceneView scene={scene} stage={stage} aside={<LiveWave expression={face} size="100%" />}>
-      {scene.question && <QuestionView question={scene.question} picked={picked} onPick={pick} onGo={goOn} />}
+      {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picked={picked} onPick={pick} onGo={goOn} />)}
     </SceneView>
   );
   const quietButton = full ? 'text-white hover:bg-white/15' : '';

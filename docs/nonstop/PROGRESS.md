@@ -75,9 +75,20 @@ Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and pod
 - The accessibility test failed about 1 time in 10 on Settings. Cause: with reduced motion the entrance delay stayed, so the test sometimes looked before the last rows appeared. Behind it was a real fault: red text in dark mode was too faint (4.2:1, needs 4.5:1), in 19 places. Commit 7a71bbf went out with that test failing; the next one fixes it.
 - Decision: sounds start off. A web page can't always tell that a phone is on silent.
 
+- Full demo suite on 9bb1e27: 445 of 447 passed. The 2 failures were one test's selector (the Hebrew "again" button matched the new sound button too); the test now asks for the exact button and passes.
+- On the Vercel test link, `/sw.js` and `/app-files.json` are served correctly (looked at through the Vercel connector).
+
+### Cycle 8: videos and podcasts again
+- "Place it" questions help the student who watches and nods: they must use the picture. Better than another picture kind, because every question so far was multiple choice.
+- `shared/math/place.ts` works out the right places; `src/features/videos/PlaceView.tsx` is the screen; `placeOf`/`preparePlace` in `shared/videoLesson.ts` check the script. The `sentence` picture is in `SceneView.tsx`.
+- Podcast: recall before the takeaways (`recalled` in `PodcastPlayer.tsx`).
+- Tests: 593 unit, the video, podcast, accessibility, study and first-load browser tests (76), 15 account tests: all pass. Full demo suite not yet run on this code.
+- Not tested: whether real AI writes good "place" and "sentence" scenes.
+
 ## Next
 
-- Cycle 8: videos and podcasts again. Then look and feel, and launch.
+- Cycle 9: look and feel, or launch readiness (Google sign-in in the Android app).
+- Idea: cards from a video or podcast in Review. `card_reviews` only accepts lecture cards, so it needs a database file.
 - Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones, Google sign-in in the Android app.
 
 ## Decisions

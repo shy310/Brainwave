@@ -76,6 +76,12 @@ export const overlap = (a: Box, b: Box, air = 0): number =>
 const holds = (outer: Box, inner: Box) =>
   outer.w > inner.w * 1.3 && outer.h > inner.h * 1.3 && Math.abs(outer.x - inner.x) < outer.w / 2 && Math.abs(outer.y - inner.y) < outer.h / 2;
 
+/** A label that lies wholly inside a bigger shape: its edge doesn't cut through the letters. */
+const within = (q: Box & { round?: boolean }, b: Box) => {
+  const dx = Math.abs(q.x - b.x) + b.w / 2, dy = Math.abs(q.y - b.y) + b.h / 2;
+  return q.round ? Math.hypot(dx, dy) < q.w / 2 : dx < q.w / 2 && dy < q.h / 2;
+};
+
 /** Move a shape and its label together, stopping where either would leave the board. */
 export const moveShape = <T extends Placeable & Placed>(s: T, x: number, y: number): T => {
   const b = boxOf(s), parts: Box[] = [b, ...(s.lx !== undefined ? [{ x: s.lx, y: s.ly!, w: s.lw!, h: s.lh! }] : [])];
@@ -181,7 +187,7 @@ export const layoutBoard = <T extends Placeable>(input: T[]): (T & Placed)[] => 
       spots.forEach(([x, y], i) => {
         const b = { x: clamp(x, t.w / 2 + 0.8, BOARD_W - t.w / 2 - 0.8), y: clamp(y, t.h / 2 + 0.6, BOARD_H - t.h / 2 - 0.6), ...t };
         let score = i * 0.4 + (34 - max) * 0.05 + outside(b) * 20 + Math.hypot(b.x - x, b.y - y) * 0.6;
-        for (const q of boxes) score += overlap(b, q) * (holds(q, b) ? 0.15 : 6);
+        for (const q of boxes) score += overlap(b, q) * (within(q, b) ? 0.02 : 6);
         for (const q of labels) score += overlap(b, q, 0.3) * 8;
         for (const l of lines) if (crosses(l, b)) score += l.id === s.id ? 12 : 4;
         if (score < bestScore) { bestScore = score; best = b; }

@@ -184,3 +184,85 @@ for (const [lang, width] of [['en', 320], ['he', 390], ['ar', 390], ['ru', 820]]
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 }
+
+// ── Answering on the picture ────────────────────────────────────────────────
+
+const openAt = async (page: Page, line: string) => {
+  await page.goto('/videos/example');
+  await page.locator('summary').last().click();
+  await lineOf(page, line).click();
+  await expect(page.getByTestId('place')).toBeVisible();
+};
+
+test('drag the point on the graph: a miss says what the place means, and the student goes on from there', async ({ page }) => {
+  await onboard(page);
+  await openAt(page, 'Your turn to drive');
+  const stage = page.getByTestId('stage'), check = stage.getByRole('button', { name: 'Check' });
+  await expect(check).toBeDisabled(); // nothing was moved yet
+  const pad = page.getByTestId('place');
+  await pad.scrollIntoViewIfNeeded();
+  const box = (await pad.boundingBox())!;
+  const spot = (x: number) => box.x + box.width * (0.07 + 0.9 * (x / 4)); // the graph runs from 0 to 4 s
+  await page.mouse.move(spot(0.5), box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(spot(3), box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await check.click();
+  await expect(stage.getByText(/Where you stopped it is 6, and we want 4\. Too late\./)).toBeVisible();
+  await expect(check).toBeDisabled(); // the same place again wouldn't change anything
+  // Close is close enough for a finger; the point then stands exactly right.
+  await page.mouse.click(spot(2.06), (await pad.boundingBox())!.y + box.height / 2);
+  await check.click();
+  await expect(stage.getByText('That’s it.')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Your point' })).toHaveValue('2');
+  await stage.getByRole('button', { name: 'Go on' }).click();
+  await expect(stage.getByRole('heading', { name: 'The pattern' })).toBeVisible();
+});
+
+test('the same from the keyboard, and after two misses the lesson offers to show it', async ({ page }) => {
+  await onboard(page);
+  await openAt(page, 'Your turn to drive');
+  const stage = page.getByTestId('stage'), point = page.getByRole('slider', { name: 'Your point' });
+  await point.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(stage.getByText(/Too early/)).toBeVisible();
+  await expect(stage.getByRole('button', { name: 'Show me' })).toHaveCount(0);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await expect(stage.getByText(/Too late/)).toBeVisible();
+  await stage.getByRole('button', { name: 'Show me' }).click();
+  await expect(point).toHaveValue('2');
+  await expect(stage.getByText(/At two seconds/)).toBeVisible();
+  await expect(stage.getByText('That’s it.')).toHaveCount(0); // it was shown, not found
+});
+
+test('a child places a half on the number line, in Arabic', async ({ page }) => {
+  await onboard(page, { locale: 'ar' });
+  await openAt(page, 'والآن دورك');
+  const pad = page.getByTestId('place');
+  await pad.scrollIntoViewIfNeeded();
+  const box = (await pad.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); // the line runs left to right in every language
+  await page.getByTestId('stage').getByRole('button', { name: 'تحقَّق' }).click();
+  await expect(page.getByTestId('stage').getByText('هذا هو.')).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+});
+
+test('a sentence is taken apart word by word', async ({ page }) => {
+  const item = (id: string, text: string, note = '') => ({ id, text, note, value: 0, icon: '', check: '' });
+  const scene = (over: object) => ({ kind: 'hook', chapter: '', heading: 'H', say: 'Hm.', keep: false, items: [], shapes: [], xMin: 0, xMax: 0, columns: [], code: '', question: null, ...over });
+  const script = { v: 2, title: 'She goes', scenes: [
+    scene({ kind: 'sentence', heading: 'Who does what?', say: 'Who is it? {s} She is one person. {v} So the verb takes an s.', items: [item('s', 'She', 'subject'), item('v', 'goes', 'verb'), item('h', 'home.')] }), scene({}), scene({ kind: 'recap', items: [item('r', 'One person: add an s')] })] };
+  await onboard(page);
+  await page.evaluate((s) => localStorage.setItem('bw.media', JSON.stringify([{ id: 'v1', kind: 'video', title: 'She goes', origin: { type: 'prompt', label: 'x' }, locale: 'en', script: s, created_at: '2026-01-01T00:00:00Z' }])), script);
+  await page.goto('/videos/v1');
+  await page.locator('summary').last().click();
+  const stage = page.getByTestId('stage');
+  await lineOf(page, 'Who is it?').click();
+  await expect(stage.getByText('goes')).toBeVisible(); // the whole sentence can be read at once
+  await expect(stage.getByText('subject')).toHaveCSS('opacity', '0');
+  await lineOf(page, 'She is one person').click();
+  await expect(stage.getByText('subject')).toHaveCSS('opacity', '1');
+  await expect(stage.getByText('verb', { exact: true })).toHaveCSS('opacity', '0');
+});
