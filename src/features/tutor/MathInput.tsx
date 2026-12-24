@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Ellipsis } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -26,8 +27,10 @@ export const MathInput = ({ label, value, onChange, onEnter, onEscape, placehold
     const el = box.current;
     if (!el) return;
     const from = el.selectionStart ?? value.length, to = el.selectionEnd ?? from;
-    onChange(value.slice(0, from) + k + value.slice(to));
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(from + k.length, from + k.length); });
+    // At once, not a frame later: on a slow phone the next letter can be typed before that frame, and would land in the wrong place.
+    flushSync(() => onChange(value.slice(0, from) + k + value.slice(to)));
+    el.focus();
+    el.setSelectionRange(from + k.length, from + k.length);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter(); }

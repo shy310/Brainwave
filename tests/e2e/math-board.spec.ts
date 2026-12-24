@@ -157,3 +157,18 @@ test('more keys open on request and leave the cursor inside the bracket', async 
   await page.keyboard.type('x');
   await expect(box).toHaveValue('sin(x');
 });
+
+test('typing straight after a key, on a phone too slow to draw in between, loses nothing', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/tutor/math');
+  const box = page.getByLabel('What are you solving?');
+  await box.fill('2 = 7');
+  await box.evaluate((el: HTMLInputElement) => el.setSelectionRange(1, 1));
+  // A frame that comes late: the next letter is there before it.
+  await page.evaluate(() => { window.requestAnimationFrame = (f) => window.setTimeout(() => f(0), 600); });
+  await page.getByRole('button', { name: 'x', exact: true }).click();
+  await page.keyboard.type('+1');
+  await page.waitForTimeout(700);
+  await page.keyboard.type('0');
+  await expect(box).toHaveValue('2x+10 = 7');
+});
