@@ -1,5 +1,5 @@
 import { defineOp } from '../ops.js';
-import { audience } from '../prompts.js';
+import { audience, likesPrompt } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
 import { FIGURE_EXAMPLE } from '../../../shared/examples/corner.js';
@@ -56,7 +56,7 @@ export const videoScriptOp = defineOp({
   cost: 2,
   maxTokens: 14_000,
   temperature: 0.6,
-  build: ({ source, length }, ctx) => [
+  build: ({ source, length, likes }, ctx) => [
     {
       role: 'system',
       content: `You are BrainWave's teacher. You plan short video lessons in which a drawing builds up on a board exactly while you talk about it, the way the best explainer channels do. You know the subject deeply, you know which mistake students really make in it, and you never waste a second.\n\n${audience(ctx)}`,
@@ -67,6 +67,7 @@ export const videoScriptOp = defineOp({
 
 Write a lesson of ${length === 'long' ? '4–6 minutes: 11–15 scenes' : '2–3 minutes: 7–9 scenes'}. Each scene is ONE picture plus "say", 25–65 spoken words.
 
+${likesPrompt(likes, 'in the lesson')}
 THE LESSON
 1. "hook": open with a puzzle, a surprising fact or a contradiction from the student's own world. The first sentence is already the puzzle. Never greet, never say what the lesson is about, never "today we will".
 2. One concrete case with real numbers, names or objects, BEFORE any definition or formula.

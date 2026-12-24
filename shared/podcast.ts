@@ -3,6 +3,7 @@
 // sounding written by a machine. The checks are plain rules (counting openers,
 // stock phrases, who talks how much), so they are free, fast and tested.
 import { z } from 'zod';
+import { LikesSchema } from './profile.js';
 import type { Locale } from './locales.js';
 import { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle } from './limits.js';
 import { KeepCardsSchema, prepareCards, type KeepCard } from './keep.js';
@@ -64,6 +65,7 @@ export const PodcastInputSchema = z.object({
   source: MediaSourceSchema,
   length: z.enum(PODCAST_LENGTHS).default('short'),
   style: z.enum(PODCAST_STYLES).default('chat'),
+  likes: LikesSchema,
 });
 
 // ── Pauses ────────────────────────────────────────────────────────────────

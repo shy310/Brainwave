@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 43: examples from your world
+
+- **Tell Wave what you like**: football, baking, Minecraft, up to three things. Podcasts or Video lessons → "Examples from your world" under the choices, or Settings → "What you like".
+- New podcasts and video lessons, and the tutor, may then take one example from it, but only where the idea really works that way there. Otherwise they leave it out.
+- It stays on your device, goes to the AI only with what it writes for you, and signing out removes it. The privacy page says so.
+
 ## Cycle 42: nothing gets lost
 
 - Everything a student saved with today's live version opens in the new one: lectures, old videos and podcasts, quizzes, exams, groups. A test checks it from now on.

@@ -7,6 +7,7 @@ import { useFollow } from './useFollow';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { weakTopics } from '@/features/learn/progress';
 import { streamAi } from '@/lib/api';
+import { likesInput } from '@/features/media/likes';
 import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
@@ -167,6 +168,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
       await streamAi('tutor', {
         weakTopicIds: weakTopics(progress),
         misses: openMistakes(await loadMistakes().catch(() => [])).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
+        ...likesInput(),
         ...context(),
         ...toTurns(history, files),
       }, (chunk) => {

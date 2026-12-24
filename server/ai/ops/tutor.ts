@@ -1,5 +1,5 @@
 import { defineOp } from '../ops.js';
-import { audience } from '../prompts.js';
+import { audience, likesPrompt } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
 import { programFacts, workspaceFacts } from '../../../shared/workspace.js';
 import { findTopic } from '../../../shared/curriculum.js';
@@ -67,6 +67,7 @@ export const tutorOp = defineOp({
       audience(ctx),
       // Talk mode: the reply is read aloud, so spoken style replaces the mode's formatting.
       input.spoken ? SPOKEN : mode,
+      likesPrompt(input.likes, 'when you need one (not in every reply)').trim(),
       topic ? `The student is studying: ${topic.topic.title.en} (${topic.unit.title.en}) — ${topic.topic.description.en}` : '',
       weak.length ? `They have recently struggled with: ${weak.join(', ')}. Watch for related gaps, but don't mention this list unless it helps.` : '',
       input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',

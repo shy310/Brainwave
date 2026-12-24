@@ -23,7 +23,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Before you record a class, ask your teacher if that’s okay.',
       ] },
       { q: 'What does the AI see?', a: [
-        'What it needs for the job: your question, the photo or file you send, or the text of your lecture. Also your grade and language. We don’t send your email address, and your first name only when you ask the podcast hosts something, so they can answer you by name.',
+        'What it needs for the job: your question, the photo or file you send, or the text of your lecture. Also your grade and language, and what you like, if you told Wave. We don’t send your email address, and your first name only when you ask the podcast hosts something, so they can answer you by name.',
         'We ask for AI services that don’t train on your work and don’t keep it. If a safety check flags a text, Google may keep it for up to 90 days.',
         'Please don’t write secrets, addresses or phone numbers to the AI.',
       ] },
@@ -40,7 +40,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Are there ads or trackers?', a: ['No. BrainWave has no ads and no tracking tools.'] },
       { q: 'What stays on your device?', a: [
-        'A copy of your lectures, so you can study offline, your chats with the tutor, and settings such as the dark theme. Signing out removes the lectures and the chats from the device.',
+        'A copy of your lectures, so you can study offline, your chats with the tutor, what you like (for examples), and settings such as the dark theme. Signing out removes the lectures, the chats and what you like from the device.',
       ] },
       { q: 'What if I report a mistake?', a: ['We get the text you reported, your note and which account sent it, so that a person can check it.'] },
       { q: 'How do I delete everything?', a: ['In Settings, choose “Delete my account”. Your account, your data and your recordings are then deleted for good.'] },
@@ -65,7 +65,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'לפני שמקליטים שיעור, כדאי לשאול את המורה אם זה בסדר.',
       ] },
       { q: 'מה ה-AI רואה?', a: [
-        'מה שצריך למשימה: השאלה, התמונה או הקובץ ששלחת, או הטקסט של ההרצאה. וגם הכיתה והשפה. את כתובת המייל אנחנו לא שולחים, ואת השם הפרטי רק כששואלים משהו את מגישי הפודקאסט, כדי שיוכלו לפנות אליך בשם.',
+        'מה שצריך למשימה: השאלה, התמונה או הקובץ ששלחת, או הטקסט של ההרצאה. וגם הכיתה, השפה, ומה שאתם אוהבים, אם סיפרתם ל־Wave. את כתובת המייל אנחנו לא שולחים, ואת השם הפרטי רק כששואלים משהו את מגישי הפודקאסט, כדי שיוכלו לפנות אליך בשם.',
         'אנחנו מבקשים שירותי AI שלא מתאמנים על החומר שלך ולא שומרים אותו. אם בדיקת בטיחות מסמנת טקסט, Google עשויה לשמור אותו עד 90 יום.',
         'בבקשה לא לכתוב ל-AI סודות, כתובות או מספרי טלפון.',
       ] },
@@ -82,7 +82,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'יש פרסומות או מעקב?', a: ['לא. ב-BrainWave אין פרסומות ואין כלי מעקב.'] },
       { q: 'מה נשאר במכשיר?', a: [
-        'עותק של ההרצאות, כדי ללמוד בלי אינטרנט, השיחות עם המורה, והגדרות כמו מצב כהה. התנתקות מוחקת את עותקי ההרצאות ואת השיחות מהמכשיר.',
+        'עותק של ההרצאות, כדי ללמוד בלי אינטרנט, השיחות עם המורה, הדברים שאתם אוהבים (בשביל דוגמאות), והגדרות כמו מצב כהה. התנתקות מוחקת מהמכשיר את עותקי ההרצאות, את השיחות ואת הדברים שאתם אוהבים.',
       ] },
       { q: 'ומה אם מדווחים על טעות?', a: ['אנחנו מקבלים את הטקסט שדווח, את ההערה ומאיזה חשבון נשלחו, כדי שאדם יוכל לבדוק.'] },
       { q: 'איך מוחקים הכול?', a: ['בהגדרות בוחרים ”מחיקת החשבון שלי“. החשבון, הנתונים וההקלטות נמחקים לתמיד.'] },
@@ -107,7 +107,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'قبل تسجيل حصة، اسأل معلمك إن كان ذلك مسموحًا.',
       ] },
       { q: 'ماذا يرى الذكاء الاصطناعي؟', a: [
-        'ما يحتاجه للمهمة: سؤالك، أو الصورة أو الملف الذي ترسله، أو نص محاضرتك. وكذلك صفك ولغتك. لا نرسل بريدك الإلكتروني، ونرسل اسمك الأول فقط عندما تسأل مقدمي البودكاست، ليجيبوك باسمك.',
+        'ما يحتاجه للمهمة: سؤالك، أو الصورة أو الملف الذي ترسله، أو نص محاضرتك. وكذلك صفك ولغتك وما تحبه، إن أخبرت Wave به. لا نرسل بريدك الإلكتروني، ونرسل اسمك الأول فقط عندما تسأل مقدمي البودكاست، ليجيبوك باسمك.',
         'نطلب خدمات ذكاء اصطناعي لا تتدرب على عملك ولا تحتفظ به. إذا أوقف فحص الأمان نصًا ما، فقد تحتفظ به Google مدة تصل إلى 90 يومًا.',
         'من فضلك لا تكتب للذكاء الاصطناعي أسرارًا أو عناوين أو أرقام هواتف.',
       ] },
@@ -124,7 +124,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'هل توجد إعلانات أو أدوات تتبع؟', a: ['لا. لا توجد في BrainWave إعلانات ولا أدوات تتبع.'] },
       { q: 'ماذا يبقى على جهازك؟', a: [
-        'نسخة من محاضراتك لتدرس بلا إنترنت، ومحادثاتك مع المعلّم، وإعدادات مثل الوضع الداكن. تسجيل الخروج يزيل نسخ المحاضرات والمحادثات من الجهاز.',
+        'نسخة من محاضراتك لتدرس بلا إنترنت، ومحادثاتك مع المعلّم، والأشياء التي تحبها (من أجل الأمثلة)، وإعدادات مثل الوضع الداكن. تسجيل الخروج يزيل من الجهاز نسخ المحاضرات والمحادثات والأشياء التي تحبها.',
       ] },
       { q: 'وماذا لو أبلغت عن خطأ؟', a: ['نستلم النص الذي أبلغت عنه وملاحظتك والحساب الذي أرسلهما، كي يراجعه شخص.'] },
       { q: 'كيف أحذف كل شيء؟', a: ['في الإعدادات اختر «احذف حسابي». عندها يُحذف حسابك وبياناتك وتسجيلاتك نهائيًا.'] },
@@ -149,7 +149,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Прежде чем записывать урок, спросите разрешения у учителя.',
       ] },
       { q: 'Что видит ИИ?', a: [
-        'То, что нужно для задачи: ваш вопрос, присланное фото или файл либо текст лекции. А ещё класс и язык. Адрес почты мы не отправляем, а имя — только когда вы задаёте вопрос ведущим подкаста, чтобы они ответили вам по имени.',
+        'То, что нужно для задачи: ваш вопрос, присланное фото или файл либо текст лекции. А ещё класс, язык и то, что вам нравится, если вы рассказали об этом Wave. Адрес почты мы не отправляем, а имя — только когда вы задаёте вопрос ведущим подкаста, чтобы они ответили вам по имени.',
         'Мы просим сервисы ИИ, которые не обучаются на ваших материалах и не хранят их. Если проверка безопасности отметит текст, Google может хранить его до 90 дней.',
         'Пожалуйста, не пишите ИИ секреты, адреса и номера телефонов.',
       ] },
@@ -166,7 +166,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Есть ли реклама или слежка?', a: ['Нет. В BrainWave нет рекламы и средств отслеживания.'] },
       { q: 'Что остаётся на устройстве?', a: [
-        'Копия лекций, чтобы учиться без интернета, чаты с репетитором и настройки, например тёмная тема. При выходе из аккаунта копии лекций и чаты удаляются с устройства.',
+        'Копия лекций, чтобы учиться без интернета, чаты с репетитором, то, что вам нравится (для примеров), и настройки, например тёмная тема. При выходе из аккаунта копии лекций, чаты и то, что вам нравится, удаляются с устройства.',
       ] },
       { q: 'А если я сообщу об ошибке?', a: ['Мы получим этот текст, ваш комментарий и увидим, с какого аккаунта они пришли, чтобы человек мог всё проверить.'] },
       { q: 'Как удалить всё?', a: ['В настройках выберите «Удалить аккаунт». Аккаунт, данные и записи удалятся навсегда.'] },

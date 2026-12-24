@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { GRADES } from './grades.js';
 import { LOCALES } from './locales.js';
-import { LECTURE_LANGUAGES, STUDY_GOALS, SUMMARY_MODES } from './limits.js';
+import { LECTURE_LANGUAGES, LIKE_LENGTH, MAX_LIKES, STUDY_GOALS, SUMMARY_MODES } from './limits.js';
 export { STUDY_GOALS, summaryModeForGoal, type StudyGoal } from './limits.js';
+
+/** What the student likes (kept on their device, sent along with a request). */
+export const LikesSchema = z.array(z.string().trim().min(1).max(LIKE_LENGTH)).max(MAX_LIKES).optional();
 
 export const ProfileSchema = z.object({
   id: z.string(),

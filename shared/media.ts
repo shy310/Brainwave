@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { plain } from './plain.js';
 import { LOCALES } from './locales.js';
+import { LikesSchema } from './profile.js';
 import { LENGTHS } from './limits.js';
 export { LENGTHS, MEDIA_KINDS, type MediaLength, type MediaKind } from './limits.js';
 
@@ -26,7 +27,7 @@ export const MediaSourceSchema = z.object({
 }).refine((s) => [s.topicId, s.lecture, s.prompt].filter(Boolean).length === 1, 'Give exactly one of topicId, lecture or prompt');
 export type MediaSource = z.infer<typeof MediaSourceSchema>;
 
-export const VideoInputSchema = z.object({ source: MediaSourceSchema, length: z.enum(LENGTHS).default('short') });
+export const VideoInputSchema = z.object({ source: MediaSourceSchema, length: z.enum(LENGTHS).default('short'), likes: LikesSchema });
 
 // ── Saved media (videos now, podcasts next) ────────────────────────────────
 

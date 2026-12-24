@@ -22,6 +22,8 @@ import { WaveLoader } from '@/ui/Wave';
 import { Mascot, WaveScene } from '@/ui/Mascot';
 import { cn } from '@/lib/cn';
 import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
+import { LikesRow } from './LikesPicker';
+import { likesInput } from './likes';
 import { Cover } from './Cover';
 
 export interface StudioStrings {
@@ -94,7 +96,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
     try {
       // A job: it goes on if the student leaves, and the side panel offers to open it when ready.
       const media = await runJob(`${kind}:${Date.now()}`, { kind, title: origin.label, href: base }, async () => {
-        const script = await callAi<{ title: string }>(op, { source, length, ...(styles && { style }) }, undefined, { locale: language });
+        const script = await callAi<{ title: string }>(op, { source, length, ...likesInput(), ...(styles && { style }) }, undefined, { locale: language });
         return mediaRepo.create({ kind, title: script.title.slice(0, 200), origin, locale: language, script });
       }, (m) => `${base}/${m.id}`);
       if (here.current) navigate(`${base}/${media.id}`);
@@ -162,6 +164,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 <p className="text-sm text-muted">{styles.options.find((o) => o.value === style)?.hint}</p>
               </div>
             )}
+            <div className="min-w-0 sm:col-span-2"><LikesRow disabled={working} /></div>
             {error && <Alert tone="error" className="sm:col-span-2">{error}</Alert>}
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} loading={working} disabled={!resolved && prompt.trim().length < 3}

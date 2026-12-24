@@ -1,6 +1,9 @@
+import { LikesPicker } from '@/features/media/LikesPicker';
+import { useLikes } from '@/features/media/likes';
+import { LIKES_TEXTS } from '@/features/media/likesTexts';
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2 } from '@/ui/icons';
+import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
@@ -81,6 +84,7 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const reminder = useStudyReminder();
   const sounds = useSounds();
+  const likes = useLikes();
   const [editing, setEditing] = useState(false);
   const name = profile?.display_name ?? '';
   const mode = profile?.summary_mode ?? 'detailed';
@@ -130,6 +134,9 @@ export default function SettingsPage() {
               options={[{ value: 'app', label: ts.sameAsApp }, ...LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))]} />
             <p className="text-sm text-muted">{ts.notesLanguageHint}</p>
           </div>
+        </ExpandRow>
+        <ExpandRow icon={Heart} label={LIKES_TEXTS[locale].short} value={likes.length ? <span dir="auto" className="block truncate">{likes.join(', ')}</span> : LIKES_TEXTS[locale].none}>
+          <LikesPicker />
         </ExpandRow>
         <ExpandRow icon={Bell} label={t.notify.daily} value={reminder.enabled ? ts.reminderValue(reminder.time) : ts.off}>
           <StudyReminderControl />

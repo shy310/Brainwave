@@ -13,6 +13,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And forces.** Open `/videos/example-push`: does a moving thing need a push?
 - **And heredity.** Open `/videos/example-peas`: how two round peas get a wrinkled child.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
+- **Examples from your own world.** Podcasts → "Examples from your world" → type football, or whatever you like. New podcasts, videos and the tutor may take an example from it (making one needs real AI).
 - **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
@@ -66,6 +67,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Get a question wrong in a lecture quiz, then tap "Hear what you missed". Does the episode explain your mistake without making you feel bad?
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
+- Say in Settings → "What you like" that you like football and baking, then make a podcast about speed and one about the French Revolution. In the first an example from football could fit; in the second it should probably be left out. Does it ever feel forced, or wrong about the sport?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.
 - **Play an episode with natural voices and listen for "[laughing]".** The voice now gets a direction for some lines. It should laugh, not say the word. If it says it, set `TTS_TONES=off` in Vercel and tell me. Is the laughing natural in Hebrew too?
@@ -83,4 +85,4 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - The code: yes as far as I could test here. Please do the checks in part 3 first.
 - What students saved with today's live version opens in the new one. I checked it with made-up students, not with the real database.
 - Risk: the app now keeps itself on the student's device (`public/sw.js`), so it opens offline. New versions still arrive at once, and a test checks it. If it ever causes trouble, publish the old `public/sw.js`; browsers replace it by themselves.
-- Risk: new video lessons are saved in a new format. If you go back to the old version later, videos made in the meantime won't play there (nothing is lost; they play again in the new version).
+- Risk: new video lessons are saved in a new format. If you go back to the old version later, videos made in the meantime won't play there (nothing is lost; they play again in the new version). Everything else opened without errors when I put a made-up student of the new version into the old one.

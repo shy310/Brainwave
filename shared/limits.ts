@@ -118,3 +118,7 @@ export type StudyGoal = (typeof STUDY_GOALS)[number];
 /** The notes style that suits a goal. */
 export const summaryModeForGoal = (goal: StudyGoal): SummaryMode =>
   goal === 'exams' ? 'exam' : goal === 'quick' ? 'short' : 'detailed';
+
+/** Things the student likes, which an example may come from. */
+export const MAX_LIKES = 3;
+export const LIKE_LENGTH = 40;

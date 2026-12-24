@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LikesSchema } from './profile.js';
 import { ProgramSchema, WorkspaceSchema } from './workspace.js';
 import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
 export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
@@ -93,6 +94,7 @@ export const TutorInputSchema = z.object({
   /** Talk mode: the answer is read aloud, so short, spoken sentences only. */
   spoken: z.boolean().optional(),
   custom: z.string().max(500).optional(),
+  likes: LikesSchema,
   topicId: z.string().max(60).optional(),
   /** Topics the student is struggling with (from their progress). */
   weakTopicIds: z.array(z.string().max(60)).max(5).optional(),

@@ -177,6 +177,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (supabase) { await flush(); await clearCopies(); forgetAccount(); }
       forgetChats();
       storage.remove('bw.examTicks');
+      storage.remove('bw.likes');
       if (supabase) await supabase.auth.signOut();
       else storage.remove(DEMO_USER_KEY);
       setUser(null);

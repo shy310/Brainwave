@@ -1,5 +1,5 @@
 import { defineOp } from '../ops.js';
-import { audience } from '../prompts.js';
+import { audience, likesPrompt } from '../prompts.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
 import { BAD_TALK, PODCAST_EXAMPLES, PODCAST_EXAMPLE_LEVEL, PODCAST_EXAMPLE_STYLE } from '../../../shared/examples/podcasts.js';
 import { PodcastAnswerInputSchema, PodcastAnswerSchema, cleanSpoken } from '../../../shared/media.js';
@@ -25,7 +25,7 @@ export const podcastScriptOp = defineOp({
   cost: 2,
   maxTokens: 14_000,
   temperature: 0.85,
-  build: ({ source, length, style }, ctx) => {
+  build: ({ source, length, style, likes }, ctx) => {
     const [from, to] = wordRange(length, ctx.locale);
     const language = LOCALE_NAME[ctx.locale];
     return [
@@ -51,6 +51,7 @@ THE SHAPE
    On that "think" line also give "guess", so the listener can tap an answer: "options" (2–3 short answers, at most 6 words each: the right one and the mistakes real students make), "answer" (the number of the right option, from 0) and "replies" (for each option, ONE short spoken sentence from the host who asked). A reply shows that they heard this answer: for a wrong one, what is tempting about it or what doesn't fit; for the right one, a dare or a joke, never praise. It must also make sense just before the "think" line. Leave "guess" out only when a question has no short answer; at least one question has it.
 5. Come back to the opening line at the end. Finish on a small, human last line. No summary speech, no thanks, no goodbye.
 
+${likesPrompt(likes, 'in the episode')}
 THE TALK
 - Turns are very uneven: some are two words, most are one or two sentences, none is longer than 60 words. If one host explains for more than two turns, the other breaks in with a guess, a doubt or their own example.
 - A reaction is about what was just said ("Forty-three points gone in one week."), never empty praise or surprise.

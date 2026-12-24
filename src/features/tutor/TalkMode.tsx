@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Mic, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { streamAi } from '@/lib/api';
+import { likesInput } from '@/features/media/likes';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Button } from '@/ui/Button';
@@ -91,7 +92,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
       if (!stopVoice.current && queue.current.length) sayNext();
     };
     try {
-      await streamAi('tutor', { ...context(), spoken: true, messages: asked.slice(-20) }, (chunk) => {
+      await streamAi('tutor', { ...likesInput(), ...context(), spoken: true, messages: asked.slice(-20) }, (chunk) => {
         text += chunk;
         history.current = [...asked, { role: 'assistant', content: text }];
         setTurns(history.current);

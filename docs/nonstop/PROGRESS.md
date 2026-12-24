@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 42 is built. Next: the full test run for cycles 41 and 42, then cycle 43. Ideas: podcasts again (last: 38), the Android app, the small things listed under "Next".
+Cycle 43 is built. Next: the full test run for it, then cycle 44. Ideas: video lessons again (last: 41), a link from the circuit lesson to the bench, the Android app, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 43: examples from the student's own world
+- For the teenager who finds the subject dull but knows everything about football. Better than another podcast style, because it changes what is said and not only how; studies say it helps only when the idea really happens there.
+- `LikesSchema` (at most 3, 40 letters each), `src/features/media/likes.ts`, `LikesPicker.tsx`, `likesTexts.ts`; `likesPrompt` in `server/ai/prompts.ts`, used by podcasts, videos and the tutor. In MediaStudio and in Settings.
+- Decision: kept on the device (`bw.likes`), not in the database, because a list of children's hobbies isn't needed there. So it has to be typed again on another device. Removed when signing out. The privacy page is updated.
+- Decision: the AI may leave it out, and is told that this is often right. The words go in as quoted names, never as instructions.
+- Tests: `tests/unit/likes.test.ts`, `tests/e2e/likes.spec.ts` (four languages at 320 px).
+- Not tested: whether real AI keeps to "only where it fits". In FOR-SHY, part 3.
 
 ### Cycle 42: does everything from the old version survive?
 - For every student who already uses the live site. Better than a new feature, because lost work is what students forgive least, and nobody had tried it.
@@ -28,6 +36,7 @@ Cycle 42 is built. Next: the full test run for cycles 41 and 42, then cycle 43. 
 - I also compared what the new code writes with the limits in the database files: nothing new is refused.
 - Fixed: in a folder, "Make the missing ones" made the quizzes one by one, and the quiz stayed at the first question it got. That was my mistake from cycle 39; the full test run found it. The quiz now waits until all are made.
 - Checked on f1ec124 (cycle 40): 44 account tests passed; 886 browser tests passed, 9 skipped, 5 failed. Four were the folder quiz above, one was a test that measured the tab bar before it was there. Both fixed.
+- Going back was tried too: a student of the new version in the live version, 2 students on 60 pages, no errors. Only new video lessons don't play there.
 - Not tested: the real database with real students' rows. The old version's tests use made-up lectures.
 
 ### Cycle 41: heredity in video lessons, and random tapping
