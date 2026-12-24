@@ -7,6 +7,7 @@ for (const lang of ['en', 'he'] as const) {
   const tf = t.focus;
 
   test(`focus mode: hides navigation, counts down, chimes into a break, and counts the minutes (${lang})`, async ({ page }) => {
+    test.slow(); // half an hour, played second by second
     await page.clock.install();
     await onboard(page, { hebrew: lang === 'he' });
     const nav = page.getByRole('navigation', { name: t.nav.main });

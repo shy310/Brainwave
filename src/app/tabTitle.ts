@@ -28,7 +28,11 @@ export const useTabTitle = () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const look = () => { timer = undefined; const title = titleNow(); if (!held && document.title !== title) document.title = title; };
     look();
-    const watch = new MutationObserver(() => { timer ??= setTimeout(look, 200); });
+    const watch = new MutationObserver((changes) => {
+      // A clock that counts down changes the page every second, and never its name.
+      const parent = (n: Node) => (n instanceof Element ? n : n.parentElement);
+      if (timer === undefined && changes.some((c) => !parent(c.target)?.closest('[role="timer"]'))) timer = setTimeout(look, 200);
+    });
     watch.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true, characterData: true });
     return () => { watch.disconnect(); clearTimeout(timer); };
   }, [pathname]);
