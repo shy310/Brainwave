@@ -40,7 +40,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Are there ads or trackers?', a: ['No. BrainWave has no ads and no tracking tools.'] },
       { q: 'What stays on your device?', a: [
-        'A copy of your lectures, so you can study offline, and settings such as the dark theme. Signing out removes the copies of your lectures from the device.',
+        'A copy of your lectures, so you can study offline, your chats with the tutor, and settings such as the dark theme. Signing out removes the lectures and the chats from the device.',
       ] },
       { q: 'What if I report a mistake?', a: ['We get the text you reported, your note and which account sent it, so that a person can check it.'] },
       { q: 'How do I delete everything?', a: ['In Settings, choose “Delete my account”. Your account, your data and your recordings are then deleted for good.'] },
@@ -82,7 +82,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'יש פרסומות או מעקב?', a: ['לא. ב-BrainWave אין פרסומות ואין כלי מעקב.'] },
       { q: 'מה נשאר במכשיר?', a: [
-        'עותק של ההרצאות, כדי ללמוד בלי אינטרנט, והגדרות כמו מצב כהה. התנתקות מוחקת את עותקי ההרצאות מהמכשיר.',
+        'עותק של ההרצאות, כדי ללמוד בלי אינטרנט, השיחות עם המורה, והגדרות כמו מצב כהה. התנתקות מוחקת את עותקי ההרצאות ואת השיחות מהמכשיר.',
       ] },
       { q: 'ומה אם מדווחים על טעות?', a: ['אנחנו מקבלים את הטקסט שדווח, את ההערה ומאיזה חשבון נשלחו, כדי שאדם יוכל לבדוק.'] },
       { q: 'איך מוחקים הכול?', a: ['בהגדרות בוחרים ”מחיקת החשבון שלי“. החשבון, הנתונים וההקלטות נמחקים לתמיד.'] },
@@ -124,7 +124,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'هل توجد إعلانات أو أدوات تتبع؟', a: ['لا. لا توجد في BrainWave إعلانات ولا أدوات تتبع.'] },
       { q: 'ماذا يبقى على جهازك؟', a: [
-        'نسخة من محاضراتك لتدرس بلا إنترنت، وإعدادات مثل الوضع الداكن. تسجيل الخروج يزيل نسخ محاضراتك من الجهاز.',
+        'نسخة من محاضراتك لتدرس بلا إنترنت، ومحادثاتك مع المعلّم، وإعدادات مثل الوضع الداكن. تسجيل الخروج يزيل نسخ المحاضرات والمحادثات من الجهاز.',
       ] },
       { q: 'وماذا لو أبلغت عن خطأ؟', a: ['نستلم النص الذي أبلغت عنه وملاحظتك والحساب الذي أرسلهما، كي يراجعه شخص.'] },
       { q: 'كيف أحذف كل شيء؟', a: ['في الإعدادات اختر «احذف حسابي». عندها يُحذف حسابك وبياناتك وتسجيلاتك نهائيًا.'] },
@@ -166,7 +166,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Есть ли реклама или слежка?', a: ['Нет. В BrainWave нет рекламы и средств отслеживания.'] },
       { q: 'Что остаётся на устройстве?', a: [
-        'Копия лекций, чтобы учиться без интернета, и настройки, например тёмная тема. При выходе из аккаунта копии лекций удаляются с устройства.',
+        'Копия лекций, чтобы учиться без интернета, чаты с репетитором и настройки, например тёмная тема. При выходе из аккаунта копии лекций и чаты удаляются с устройства.',
       ] },
       { q: 'А если я сообщу об ошибке?', a: ['Мы получим этот текст, ваш комментарий и увидим, с какого аккаунта они пришли, чтобы человек мог всё проверить.'] },
       { q: 'Как удалить всё?', a: ['В настройках выберите «Удалить аккаунт». Аккаунт, данные и записи удалятся навсегда.'] },

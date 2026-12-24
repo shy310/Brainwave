@@ -231,7 +231,7 @@ export default function MathPage() {
         <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tb.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
-          <ChatPanel inPanel inline sessionKey={`bw.boardChat.${problem}`} context={context} emptyTitle={tb.chatEmpty} starters={tb.chatStarters} />
+          <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.boardChat.${problem}`} context={context} emptyTitle={tb.chatEmpty} starters={tb.chatStarters} />
         </aside>
       )}
     </div></div>

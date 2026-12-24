@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type Form
 import { ReportButton } from '@/ui/ReportButton';
 import { ArrowUp, FileText, ImageIcon, Paperclip, Square, X } from '@/ui/icons';
 import { useT } from '@/i18n';
+import { useTabBarHidden } from '@/app/chrome';
+import { useFollow } from './useFollow';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { weakTopics } from '@/features/learn/progress';
 import { streamAi } from '@/lib/api';
@@ -13,15 +15,33 @@ import { Mascot } from '@/ui/Mascot';
 import { WaveLoader } from '@/ui/Wave';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
-import type { Attachment, ChatTurn, TutorInput } from '@shared/learn';
+import type { Attachment, TutorInput } from '@shared/learn';
 import { openMistakes } from '@shared/mistakes';
 import { loadMistakes } from '@/features/weak/mistakeRepo';
+import { chatFiles, loadChat, saveChat, type ChatPlace, type Message } from './chats';
 import { toAttachment } from './files';
 
-interface Message extends ChatTurn { file?: { kind: Attachment['kind']; name: string } }
-
-const load = (key: string): Message[] => {
+/** The server reads the last twenty turns. */
+const TURNS = 20;
+const loadSession = (key: string): Message[] => {
   try { return (JSON.parse(sessionStorage.getItem(key) ?? '[]') as Message[]) ?? []; } catch { return []; }
+};
+
+/**
+ * What the tutor gets: the last turns, and the newest file again as long as its message is among
+ * them, so it can still look at the photo three questions later. A file that is gone is named.
+ */
+export const toTurns = (history: Message[], files: Map<number, Attachment>): Pick<TutorInput, 'messages' | 'attachment' | 'attachmentBack'> => {
+  const from = Math.max(0, history.length - TURNS);
+  const at = history.findLastIndex((_, i) => files.has(i));
+  const seen = at >= from ? at : -1;
+  return {
+    messages: history.slice(from).map(({ role, content, file }, i) => ({
+      role, content: (file && from + i !== seen ? `[file: ${file.name}]\n${content}` : content).slice(0, 8000),
+    })),
+    attachment: files.get(seen),
+    ...(seen >= 0 && { attachmentBack: history.length - 1 - seen }),
+  };
 };
 
 export interface ChatPanelHandle {
@@ -34,8 +54,11 @@ export interface ChatPanelHandle {
 }
 
 interface Props {
-  /** Where this conversation is kept for the browser session. */
+  /** Where this conversation is kept: until the tab closes, or on this device with `keep`. */
   sessionKey: string;
+  keep?: ChatPlace | true;
+  /** Ready-made replies under the newest answer. */
+  quick?: string[];
   /** Everything the tutor needs besides the messages (mode, topic, lecture…). */
   context: () => Omit<TutorInput, 'messages' | 'attachment'>;
   emptyTitle: string;
@@ -48,11 +71,15 @@ interface Props {
 }
 
 /** Streaming tutor chat: message list, attachments and composer. */
-export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, context, emptyTitle, starters, onMessagesChange, inPanel, inline }, ref) => {
+export const ChatPanel = forwardRef<ChatPanelHandle, Props>((props, ref) => <Chat key={props.sessionKey} {...props} ref={ref} />);
+ChatPanel.displayName = 'ChatPanel';
+
+const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline }, ref) => {
   const t = useT();
   const { progress } = useProgress();
   const toMessage = useAiError();
-  const [messages, setMessages] = useState<Message[]>(() => load(sessionKey));
+  const noTabs = useTabBarHidden();
+  const [messages, setMessages] = useState<Message[]>(() => (keep ? loadChat(sessionKey)?.messages ?? [] : loadSession(sessionKey)));
   const [draft, setDraft] = useState('');
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [streaming, setStreaming] = useState(false);
@@ -60,13 +87,14 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
   const [error, setError] = useState('');
   /** The message that got no reply, so it can be sent again without typing it again. */
   const [failed, setFailed] = useState<{ content: string; file: Attachment | null; before: Message[] } | null>(null);
+  const [files] = useState(() => chatFiles(sessionKey));
   const abort = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
   useImperativeHandle(ref, () => ({
-    reset: () => { abort.current?.abort(); setMessages([]); setError(''); setFailed(null); setAttachment(null); },
+    reset: () => { abort.current?.abort(); files.clear(); setMessages([]); setError(''); setFailed(null); setAttachment(null); },
     hasMessages: () => messages.length > 0,
     prefill: (text: string) => {
       setDraft(text);
@@ -78,15 +106,43 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
       });
     },
     ask: (text: string) => { void sendRef.current(text); },
-  }), [messages.length]);
+  }), [messages.length, files]);
 
   useEffect(() => () => abort.current?.abort(), []);
-  useEffect(() => { setMessages(load(sessionKey)); }, [sessionKey]);
+  useEffect(() => { onMessagesChange?.(messages.length); }, [messages.length, onMessagesChange]);
+
+  // Saved when a question is asked, when its answer is complete, and when the page goes away in between.
+  const saved = useRef(messages);
+  const save = useRef(() => {});
+  save.current = () => {
+    if (saved.current === messages) return;
+    saved.current = messages;
+    if (keep) saveChat(sessionKey, messages, keep === true ? {} : keep);
+    else try { sessionStorage.setItem(sessionKey, JSON.stringify(messages)); } catch { /* ignore */ }
+  };
+  useEffect(() => { save.current(); }, [messages.length, streaming]);
   useEffect(() => {
-    try { sessionStorage.setItem(sessionKey, JSON.stringify(messages)); } catch { /* ignore */ }
-    onMessagesChange?.(messages.length);
-  }, [messages, sessionKey, onMessagesChange]);
-  useEffect(() => { bottom.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [messages.length, streaming]);
+    const now = () => save.current();
+    window.addEventListener('pagehide', now);
+    return () => { window.removeEventListener('pagehide', now); now(); };
+  }, []);
+  // A question from last time that never got its answer can be asked again.
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (last?.role === 'user' && !last.file) setFailed({ content: last.content, file: null, before: messages.slice(0, -1) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a chat is opened
+  }, []);
+
+  // The newest answer stays in view, from the student's question on.
+  const question = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLDivElement>(null);
+  const follow = useFollow(question, bottom, composer);
+  const shown = useRef(0);
+  useEffect(() => {
+    const before = shown.current;
+    shown.current = messages.length;
+    if (messages.length) follow(before === 0 && !streaming ? 'jump' : messages.length > before ? 'start' : 'keep');
+  }, [messages, streaming, follow]);
 
   const send = async (text: string, file = attachment, before = messages) => {
     const content = text.trim();
@@ -98,6 +154,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
       file: file ? { kind: file.kind, name: file.name } : undefined,
     };
     const history = [...before, userTurn];
+    if (file) files.set(before.length, file); else files.delete(before.length);
     setMessages([...history, { role: 'assistant', content: '' }]);
     setDraft('');
     setAttachment(null);
@@ -109,8 +166,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
         weakTopicIds: weakTopics(progress),
         misses: openMistakes(await loadMistakes()).slice(0, 4).map((m) => m.question.prompt.slice(0, 300)),
         ...context(),
-        messages: history.map(({ role, content }) => ({ role, content })),
-        attachment: file ?? undefined,
+        ...toTurns(history, files),
       }, (chunk) => {
         setMessages((m) => {
           const copy = m.slice();
@@ -147,11 +203,16 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
     else { setError(''); setAttachment(result); }
   };
 
+  const lastQuestion = messages.findLastIndex((m) => m.role === 'user');
+  /** On a page without the tab bar the message box stands at the very bottom, on a strip that hides the text behind it. */
+  const docked = !inPanel && !inline && noTabs;
+
   return (
     <div className="flex flex-col gap-4">
-      <section aria-live="polite" aria-busy={streaming} className={cn('space-y-4', !inline && 'min-h-[40vh]')}>
+      <div className={cn('flex flex-col gap-4', !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
+      <section aria-live="polite" aria-busy={streaming} className="space-y-4">
         {messages.length === 0 && (
-          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-10')}>
+          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10')}>
             <Mascot mood="waving" size={48} />
             <h2 className="font-display text-lg font-bold">{emptyTitle}</h2>
             <div className="flex flex-wrap justify-center gap-2">
@@ -163,7 +224,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
+          <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
             <div className={cn('max-w-[85%] rounded-2xl px-4 py-3', m.role === 'user' ? 'bg-brand-600 text-white' : 'border border-line bg-surface')}>
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (
@@ -181,19 +242,31 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
             </div>
           </div>
         ))}
-        <div ref={bottom} className={cn(inline && 'scroll-mb-44')} />
       </section>
 
-      {error && (
-        <Alert tone="error">
+      {!streaming && !failed && quick && messages[messages.length - 1]?.role === 'assistant' && (
+        <div role="group" aria-label={t.tutor.quickLabel} className="flex flex-wrap gap-2">
+          {quick.map((q) => (
+            <button key={q} type="button" onClick={() => void send(q, null)}
+              className="min-h-10 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-surface-2 dark:text-brand-200">{q}</button>
+          ))}
+        </div>
+      )}
+      <div ref={bottom} className="-mt-4" />
+      </div>
+
+      {(error || failed) && (
+        <Alert tone={error ? 'error' : 'info'}>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="min-w-0 flex-[1_1_12rem]">{error}</span>
+            <span className="min-w-0 flex-[1_1_12rem]">{error || t.tutor.unanswered}</span>
             {failed && <Button size="sm" variant="secondary" onClick={() => void send(failed.content, failed.file, failed.before)}>{t.common.tryAgain}</Button>}
           </span>
         </Alert>
       )}
 
-      <form onSubmit={onSubmit} className={cn(inline ? 'relative @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'relative', 'space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4')}>
+      <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-linear-to-t from-bg from-70% to-transparent px-2 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+        : cn(inline ? 'relative @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'relative', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
+      <form onSubmit={onSubmit} className="space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (
           <p className="flex items-center gap-2 px-2 pt-1 text-sm">
@@ -223,7 +296,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, Props>(({ sessionKey, conte
           )}
         </div>
       </form>
+      </div>
     </div>
   );
 });
-ChatPanel.displayName = 'ChatPanel';
+Chat.displayName = 'Chat';

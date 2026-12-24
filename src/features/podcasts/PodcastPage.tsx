@@ -135,7 +135,7 @@ export default function PodcastPage() {
               <X className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          <ChatPanel sessionKey={`bw.podcastChat.${id}.${askLine}`} context={context} emptyTitle={t.podcasts.askEmpty} starters={t.podcasts.askStarters} />
+          <ChatPanel quick={t.tutor.quick.explain} sessionKey={`bw.podcastChat.${id}.${askLine}`} context={context} emptyTitle={t.podcasts.askEmpty} starters={t.podcasts.askStarters} />
         </Card>
       )}
 

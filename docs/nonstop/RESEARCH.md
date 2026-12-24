@@ -214,3 +214,18 @@ Read as search results, not full pages. No Reddit threads came up.
 
 Not found: a study of whether a few easy questions first make students study longer.
 
+## Cycle 14: what students need from a tutor
+
+Read as search results, not full pages. Nothing useful came up about students losing chats in study apps, so that part rests on using our own app.
+
+| Source | What we took from it |
+|---|---|
+| [NBER: Khanmigo in 18 schools, two years](https://www.nber.org/papers/w35620), [Chalkbeat](https://www.chalkbeat.org/2026/08/25/ai-tutoring-students-khanmigo-khan-academy-engagement-study/) | The median student wrote on a third of the days they practised. Most messages were bare answers or taps on ready-made replies. Many left when the tutor only asked back. So: quick replies, and "Do the next step with me" is one of them. |
+| [Khan Academy's own lessons](https://blog.khanacademy.org/?p=21314) | Help should come at the moment it's needed, not wait for a perfect question. We already offer "Why is my answer wrong?" right after a wrong quiz answer. |
+| [Asking for help well, CMU](https://pact.cs.cmu.edu/koedinger/pubs/Roll,%20Aleven,%20McLaren%20&%20Koedinger%202007.pdf), [abusing hints](https://learnlab.org/research/wiki/index.php/Help_abuse) | Some students never ask, others tap for hints until the answer appears. The hint button asks the tutor for one step up, not for the answer. |
+| [Shih, Koedinger, Scheines 2008](https://www.cmu.edu/dietrich/philosophy/docs/scheines/Shih_Koedinger_Scheines_2008_EDM.pdf) | Seeing the last hint can work like a worked example. So we don't block it. |
+| [AI without limits, PNAS 2025](https://papers.ssrn.com/abstract=4895486) | Students with plain AI did 17% worse once it was taken away; a tutor that gives hints largely avoided that. "Tutor me" stays the default. |
+| [ChatGPT study mode](https://openai.com/index/chatgpt-study-mode/), [tried by Edutopia](https://www.edutopia.org/article/putting-chatgpts-study-mode-through-its-paces/) | It becomes too much text as the question gets harder. Ours keeps to one idea and one question. |
+| [NN/g: controls around the prompt](https://www.nngroup.com/articles/prompt-controls-genai/) | Buttons near the message box save typing and show what is possible. |
+| [Smashing: stable streaming](https://smashingmagazine.com/2026/05/designing-stable-interfaces-streaming-content/), [ChatGPT users](https://community.openai.com/t/option-to-stop-auto-scrolling-while-chatgpt-is-responding/1397872) | People hate being pulled down while reading. The page follows only until the question is at the top, and stops when they scroll. |
+| [A professor's lost chats](https://www.windowscentral.com/artificial-intelligence/openai-chatgpt/chatgpt-erased-two-years-of-a-professors-work-with-one-click-and-there-was-no-way-back) | One click, no way back. Deleting here can be undone, and "New chat" never erases. |

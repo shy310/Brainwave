@@ -8,6 +8,7 @@ import { isConnectionError, isOffline } from '@/lib/connection';
 import { useI18n } from '@/i18n';
 import { forgetAccount, knownAccount, rememberAccount } from '@/lib/account';
 import { clearCopies } from '@/lib/copies';
+import { forgetChats } from '@/features/tutor/chats';
 import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
 import type { Profile, ProfileUpdate } from '@shared/profile';
@@ -172,6 +173,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // This device shouldn't keep getting this student's reminders.
       if (supabase) await unsubscribePush().catch(() => {});
       if (supabase) { await flush(); await clearCopies(); forgetAccount(); }
+      forgetChats();
       if (supabase) await supabase.auth.signOut();
       else storage.remove(DEMO_USER_KEY);
       setUser(null);

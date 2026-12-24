@@ -99,6 +99,8 @@ export const TutorInputSchema = z.object({
   /** Their working in the maths workspace, already checked by code. */
   workspace: WorkspaceSchema.optional(),
   attachment: AttachmentSchema.optional(),
+  /** How many turns ago the file was sent (0: with the newest message). */
+  attachmentBack: z.number().int().min(0).max(19).optional(),
   /** Ground the tutor in a lecture the student recorded or uploaded. */
   lecture: z.object({ title: z.string().max(200), text: z.string().max(200_000) }).optional(),
   /** A video lesson or podcast the student paused, and the moment they paused at. */

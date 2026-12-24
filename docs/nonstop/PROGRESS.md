@@ -15,9 +15,9 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 13: getting started.
-- The warm-up (`src/features/home/warmUp.ts`, `WarmUp.tsx`) helps the student who opens the app and doesn't know where to begin. Better than polishing Today's plan, which only links to other pages. A right answer doesn't move a card along (picking is easier than remembering); a miss brings it back.
-- Sets of ten in Review (`nextSet` in `shared/srs.ts`) help the student who comes back after a break to a hundred cards. Better than a daily limit, because nothing is hidden or postponed.
+Cycle 14: the tutor.
+- Which student: one with a photo of tonight's homework, on a small phone. Better than a new feature, because the tutor lost the photo after the first message and the message box covered its answer.
+- `src/features/tutor/chats.ts` (kept chats), `EarlierChats.tsx`, `useFollow.ts` (scrolling), `toTurns` in `ChatPanel.tsx` with `attachmentBack` in `shared/learn.ts` (the photo keeps its place in the chat).
 
 ## Done
 
@@ -118,8 +118,14 @@ Cycle 13: getting started.
 - `failOr` in `src/lib/useFailed.ts`: a link that can't be real is "not found"; any other error is "no connection", with "Try again".
 - Full browser suite: 505 passed, 9 skipped, 0 failed. Account suite: 35 passed.
 
+### Cycle 13: getting started
+- The warm-up (`src/features/home/warmUp.ts`, `WarmUp.tsx`) helps the student who opens the app and doesn't know where to begin. Better than polishing Today's plan, which only links to other pages. A right answer doesn't move a card along (picking is easier than remembering); a miss brings it back.
+- Sets of ten in Review (`nextSet` in `shared/srs.ts`) help the student who comes back after a break to a hundred cards. Better than a daily limit, because nothing is hidden or postponed.
+- Full browser suite on 7c70c02: cut off at 432 of 522 when the machine went away, nothing had failed until then. GitHub's checks on it: all passed. It runs again on cycle 14.
+
 ## Next
 
+- Check the last part of a podcast script against its source.
 - Look and feel; new-student empty states.
 - Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones.
 
@@ -139,6 +145,9 @@ Cycle 13: getting started.
 - The podcast's silence for thinking is 4.5 seconds and moves on by itself, because people listen with the phone in their pocket. In videos the question waits.
 - No countdown at questions in videos and podcasts. Answer sounds only in cards, quizzes and games, and only if turned on (changed in cycle 7).
 - Old saved lessons are converted when opened, never rewritten in the database.
+
+- Tutor chats stay on the device, not in the database: no migration, and children's conversations are stored in one place less. The price: they don't follow the student to another device.
+- The newest file goes along for twenty messages. It costs more AI per message, but without it the tutor helps with homework it can't see.
 
 ## Problems
 

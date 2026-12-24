@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 14: a tutor that keeps up with you
+
+- **The tutor still sees your photo.** Send a picture of an exercise and answer the tutor's question: until now it no longer had the picture from the second message on. The newest file now goes along for the next twenty messages. If a file is gone (for example the next day), the tutor is told, and asks for it instead of guessing. This costs a little more AI per message in chats with a file.
+- **Chats aren't lost any more.** AI tutor → "Earlier chats": open one, go on, delete it, or take the deletion back. They stay on that device only, and signing out removes them. Questions about a lecture stay with that lecture.
+- **Quick replies under every answer**: "Give me a hint", "Explain it more simply", "Do the next step with me".
+- **The whole answer is visible on small phones.** The message box used to cover it. A long answer starts at its first line, and scrolling by hand stops the page from moving by itself.
+- A question that lost its answer can be asked again, also after a refresh. Long chats (more than 40 messages) no longer end in an error.
+- Fixed: after signing out in the same tab, the next person could still see the last chat.
+
 ## Cycle 13: getting started without a push
 
 - **Wave asks three questions on Home**, from your own cards, quizzes and mistakes. You answer right there. What you miss comes back later. After the third one there's a fun fact, and it's over for today. No points, no streak, and "Not now" is fine. Try it: open the example lecture once, then go to Home.

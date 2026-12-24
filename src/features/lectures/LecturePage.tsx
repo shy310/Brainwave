@@ -36,6 +36,7 @@ import { recordingRepo } from './recording';
 import { useHideTabBar } from '@/app/chrome';
 import { NotesView } from './NotesView';
 import { notifyIfAway } from '@/features/schedule/notify';
+import { lectureChat } from '@/features/tutor/chats';
 import { AskPanel, type AskPanelHandle } from './AskPanel';
 import { ShareToGroupPanel } from './ShareToGroupPanel';
 import { rateFrom, unrateFrom, reviewRepo } from './reviews';
@@ -394,7 +395,7 @@ export default function LecturePage() {
           </div>
 
           {error && <Alert tone="error">{error}</Alert>}
-          <AskPanel sessionKey={`bw.lectureChat.${id}`} context={chatContext} within={content} handle={ask} />
+          <AskPanel sessionKey={lectureChat(id)} context={chatContext} within={content} handle={ask} />
 
           {stale && (
             <Alert>

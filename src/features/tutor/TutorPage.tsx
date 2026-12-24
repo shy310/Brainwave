@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Link, useSearchParams } from 'react-router';
-import { AudioLines, ChevronRight, Plus, X } from '@/ui/icons';
+import { AudioLines, ChevronRight, History, Plus, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Button } from '@/ui/Button';
@@ -9,16 +9,46 @@ import { Textarea } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import { findTopic } from '@shared/curriculum';
 import { TUTOR_MODES, type TutorMode } from '@shared/learn';
+import { useHideTabBar } from '@/app/chrome';
 import { ChatPanel, type ChatPanelHandle } from './ChatPanel';
+import { loadChat, newChatId, tutorChats, type SavedChat } from './chats';
+import { EarlierChats } from './EarlierChats';
 import { TalkMode } from './TalkMode';
 
+/** The conversation this tab is in, for each topic: a refresh stays in it, a new visit starts a new one. */
+const nowKey = (topicId: string) => `bw.chatNow.${topicId}`;
+const chatNow = (topicId: string) => { try { return sessionStorage.getItem(nowKey(topicId)); } catch { return null; } };
+const setChatNow = (topicId: string, id: string) => { try { sessionStorage.setItem(nowKey(topicId), id); } catch { /* ignore */ } };
+
 export default function TutorPage() {
+  const [params] = useSearchParams();
+  const topicId = params.get('topic') ?? '';
+  return <Tutor key={topicId} topicId={topicId} />;
+}
+
+const Tutor = ({ topicId }: { topicId: string }) => {
   const { t, locale } = useI18n();
   const { profile } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const topicId = params.get('topic') ?? '';
+  useHideTabBar(); // the message box takes its place
+  const [, setParams] = useSearchParams();
   const topic = findTopic(topicId);
-  const [mode, setMode] = useState<TutorMode>('tutor');
+  const [chatId, setChatId] = useState(() => {
+    const id = chatNow(topicId) ?? newChatId();
+    setChatNow(topicId, id);
+    return id;
+  });
+  const [mode, setMode] = useState<TutorMode>(() => loadChat(chatId)?.mode ?? 'tutor');
+  const [earlier, setEarlier] = useState(tutorChats);
+  const [listing, setListing] = useState(false);
+  const show = (id: string, topic = topicId, nextMode?: TutorMode) => {
+    setChatNow(topic, id);
+    if (topic !== topicId) return setParams(topic ? { topic } : {});
+    setEarlier(tutorChats());
+    if (nextMode) setMode(nextMode);
+    setChatId(id);
+  };
+  const openChat = (c: SavedChat) => { setListing(false); show(c.id, c.topicId ?? '', c.mode); };
+  const others = earlier.filter((c) => c.id !== chatId);
   const [custom, setCustom] = useState(profile?.tutor_style ?? '');
   const [count, setCount] = useState(0);
   const chat = useRef<ChatPanelHandle>(null);
@@ -35,7 +65,8 @@ export default function TutorPage() {
       <PageHeader tool="tutor" title={t.tutor.title} subtitle={t.tutor.subtitle} titleClassName="text-2xl sm:text-3xl" actions={(
         <>
           <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
-          {count > 0 && <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => chat.current?.reset()}>{t.tutor.newChat}</Button>}
+          {others.length > 0 && <Button variant="secondary" size="sm" icon={<History className="size-4" />} onClick={() => { setEarlier(tutorChats()); setListing(true); }}>{t.tutor.history}</Button>}
+          {count > 0 && <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => show(newChatId())}>{t.tutor.newChat}</Button>}
         </>
       )} />
 
@@ -53,7 +84,7 @@ export default function TutorPage() {
             <span className="text-muted">{t.tutor.about}:</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
               {topic.topic.title[locale]}
-              <button type="button" aria-label={t.tutor.remove} onClick={() => setParams({})} className="rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-800">
+              <button type="button" aria-label={t.tutor.remove} onClick={() => show(chatId, '')} className="rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-800">
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             </span>
@@ -67,9 +98,11 @@ export default function TutorPage() {
         <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
       </Link>
 
-      <ChatPanel ref={chat} sessionKey={`bw.tutorChat.${topicId}`} context={context}
+      <ChatPanel ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
+        quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={t.tutor.starters} onMessagesChange={setCount} />
+      <EarlierChats open={listing} onClose={() => { setListing(false); setEarlier(tutorChats()); }} current={chatId} onOpen={openChat} />
       <TalkMode open={talking} onClose={() => setTalking(false)} context={context} title={topic ? topic.topic.title[locale] : t.tutor.title} />
     </div>
   );
-}
+};

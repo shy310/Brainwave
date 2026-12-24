@@ -1,3 +1,4 @@
+import { lectureChat, removeChat } from '@/features/tutor/chats';
 import { supabase } from '@/lib/supabase';
 import { audioStore } from './audioStore';
 import { storage } from '@/lib/storage';
@@ -220,6 +221,7 @@ export const lectureRepo = {
     if (!supabase) {
       writeDemo(readDemo().filter((l) => l.id !== id));
       if (audioStore.available()) await audioStore.deleteKept(id).catch(() => {});
+      removeChat(lectureChat(id));
       return;
     }
     // Storage files don't go with the row, so delete the recording first.
@@ -231,5 +233,6 @@ export const lectureRepo = {
     }
     const { error } = await supabase.from('lectures').delete().eq('id', id);
     if (error) throw error;
+    removeChat(lectureChat(id));
   },
 };

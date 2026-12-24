@@ -100,7 +100,7 @@ export default function VideoPage() {
               <X className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          <ChatPanel sessionKey={`bw.videoChat.${id}.${askScene}`} context={context} emptyTitle={t.videos.askEmpty} starters={t.videos.askStarters} />
+          <ChatPanel quick={t.tutor.quick.explain} sessionKey={`bw.videoChat.${id}.${askScene}`} context={context} emptyTitle={t.videos.askEmpty} starters={t.videos.askStarters} />
         </Card>
       )}
     </div>

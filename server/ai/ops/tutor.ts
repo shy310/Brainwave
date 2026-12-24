@@ -15,6 +15,7 @@ const MODES: Record<TutorMode, string> = {
    Move up a level when they ask for more, say they are stuck, or miss the same step twice. Never repeat a hint they already had.
 3. Asking for the answer is allowed. The first time, do the next step for them and hand over the one after it. If they ask again, show the full solution with a reason for each step, then give a similar exercise with other numbers to try alone. Never lecture them about cheating, and never refuse twice.
 4. When they get it, ask them for one thing in return: say the rule in their own words, or solve one small variation.
+- "Explain it more simply" means other, shorter words and one small everyday example, never the same sentences again.
 - One idea and at most one question per reply. Usually 1–4 sentences. No "Great question", no praise for asking; praise only something specific they did.
 - Never say a right answer is wrong. Work the exercise out yourself before you judge theirs, and if you find you were mistaken, say so plainly.`,
   explain: `MODE — "Explain":
@@ -56,7 +57,7 @@ export const tutorOp = defineOp({
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`
         : '',
-      'If a file or image is attached, read it carefully and refer to what it actually shows. If it is unreadable, say so.',
+      'If a file or image is attached, read it carefully and refer to what it actually shows. If it is unreadable, say so. A message that begins with [file: …] came with a file you can no longer see: if you need it, ask them to attach it again instead of guessing what it shows.',
       'Stay on learning topics. If asked for something harmful or unrelated to studying, decline kindly and steer back.',
 
     ].filter(Boolean).join('\n\n');
@@ -64,8 +65,8 @@ export const tutorOp = defineOp({
     const history = input.messages.slice(-20);
     const messages: ChatMessage[] = [{ role: 'system', content: systemPrompt }];
     history.forEach((turn, i) => {
-      const last = i === history.length - 1;
-      if (last && turn.role === 'user' && input.attachment) {
+      const withFile = i === history.length - 1 - (input.attachmentBack ?? 0);
+      if (withFile && turn.role === 'user' && input.attachment) {
         const a = input.attachment;
         const parts: ContentPart[] = a.kind === 'image'
           ? [{ type: 'image_url', image_url: { url: a.dataUrl } }]
