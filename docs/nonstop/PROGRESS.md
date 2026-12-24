@@ -15,15 +15,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 19: maps in video lessons.
+Cycle 20: more fun, a game that needs no lectures.
+- "Where is it?" (`shared/places.ts`, `src/features/game/WherePage.tsx`, `PinMap.tsx`) helps the student who hears names in history or the news and can't place them, and the new student who has no lecture yet. Better than another game with questions: those need cards, and there was only one game for everybody.
+- Places come from two public lists (`scripts/geo/places.mjs`), and a test checks them against a third (Natural Earth). A few Arabic names were old or misspelt in the list; I corrected them by hand (`FIX`).
+- Decision: no cities whose country is disputed (so no Jerusalem, Taipei or Simferopol). The game never takes a side.
+- Decision: no points lost for a hint and no clock. The points are only for you.
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 19: maps in video lessons
 - Kind `map` (`shared/geo.ts`, `src/features/videos/stage/WorldMap.tsx`) helps the student who hears about the Silk Road or an ocean current and has no picture of where it is. Better than more styles for the old kinds: history and geography had only lists and timelines.
 - `scripts/geo/make.mjs` makes the coastlines (8 kB, loaded with the player; 56 kB for close-ups, loaded only then) and the rough countries for the check (server only, `server/places.ts`).
 - Decision: no borders and no country names from us. Where two names are used for the same ground, the check accepts either; it looks for typing mistakes, not for politics.
 - Decision: the name of a sea or a region is left out when there is no room for it in its own place.
-- Tests: types clean, 737 unit tests, video, accessibility and first-load browser tests (72) and all account tests pass. The whole browser suite runs again next cycle.
+- Tests: types clean, 737 unit tests, video, accessibility and first-load browser tests (72) and all account tests pass. The whole browser suite passed: 597, 9 skipped, 0 failed.
 - Idea for later: a "place" question on the map ("tap where it is").
-
-## Done (newest first, then from cycle 1 on)
 
 ### Cycle 18: geometry in video lessons
 - Geometry in lessons (`shared/figure.ts`, `src/features/videos/stage/Figure.tsx`, scene kind `figure`) helps the student who has to prove something about a triangle and gets a drawing that lies. Better than more styles: a lesson had no way to draw a true triangle, and a wrong figure is a serious bug.

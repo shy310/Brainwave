@@ -98,16 +98,20 @@ export default function GamesPage() {
       <ToolHero tool="games" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
-      <Link to="/play/numbers" className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
-        <GameArt game="numbers" className="h-28 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
-        <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-xl font-bold">{tg.numbers.name}</span>
-            <span className="block text-sm text-muted">{tg.numbers.body} {tg.needNothing}.</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-        </span>
-      </Link>
+      <div className="space-y-3">
+        {(['where', 'numbers'] as const).map((g) => (
+          <Link key={g} to={`/play/${g}`} className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
+            <GameArt game={g} className="h-28 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
+            <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-xl font-bold">{tg[g].name}</span>
+                <span className="block text-sm text-muted">{tg[g].body} {tg.needNothing}.</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </div>
 
       {failed && !options && <NoConnection onRetry={retry} />}
       {!options && !failed && <Loading label={t.common.loading} />}

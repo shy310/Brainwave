@@ -22,7 +22,8 @@ An AI study partner for students from kindergarten to college, in **English, Heb
 | AI | OpenRouter (`google/gemini-3.8-flash`) behind a server-side gateway |
 | Server | One Express app (`server/`), deployed as a single Vercel function (`api/index.ts`) |
 | Fonts | Rubik and Varela Round, served by the app itself (`@fontsource`, SIL Open Font License) |
-| Maps in video lessons | Coastlines from Natural Earth (public domain), prepared by `scripts/geo/make.mjs` |
+| Maps in video lessons and games | Coastlines from Natural Earth (public domain), prepared by `scripts/geo/make.mjs` |
+| Cities in "Where is it?" | Coordinates from the IANA time zone database (public domain), names from Unicode CLDR (Unicode License v3), prepared by `scripts/geo/places.mjs` |
 | Tests | Vitest (unit), Playwright (end-to-end, desktop + mobile), SQL access-rule tests |
 
 ## Security model

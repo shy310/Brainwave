@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 20: a new game
+
+- **Where is it?** (Games → Where is it?). Five cities a day to put on the map, the same five for everyone. One tap comes closer, the next puts the pin. Then you see how far off you were and on which side, and often a surprise: New York is about as far north as Madrid.
+- What was far off comes back later. No clock, no lives, and it works without any lecture. It can be played with the keyboard alone.
+
 ## Cycle 19: maps in video lessons
 
 - **History and geography get real maps.** True coastlines, journeys as arrows, areas, names, and a bar for the distance. The map moves back when a place further away comes in. Try it without AI: `/videos/example-summer` ("How did a volcano cancel a summer?").

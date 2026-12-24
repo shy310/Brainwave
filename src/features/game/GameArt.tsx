@@ -4,12 +4,13 @@ import { cn } from '@/lib/cn';
 /**
  * Each game's cartridge art: Glide is a paper plane on a blue sky with its
  * dashed flight path; Lane Rush is a three-lane road with a car and coins;
- * Dive is the sea getting darker; Make the number is tiles that add up.
+ * Dive is the sea getting darker; Make the number is tiles that add up;
+ * Where is it? is a globe with a pin on it.
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -30,6 +31,17 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
           <text x="201" y="70" fill="#febf46">=</text>
           <rect x="224" y="28" width="68" height="64" rx="18" fill="#febf46" /><text x="258" y="71" fill="#0b2559">24</text>
         </g>
+      </>
+    ) : game === 'where' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <circle cx="160" cy="66" r="46" fill="#0064e6" />
+        <g fill="none" stroke="#80b8ff" strokeOpacity={0.7} strokeWidth="2">
+          <ellipse cx="160" cy="66" rx="18" ry="46" /><path d="M160 20V112M114 66H206M121 42H199M121 90H199" />
+        </g>
+        <path d="M54 88C 84 30, 132 22, 172 52" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 9" />
+        <circle cx="54" cy="88" r="5" fill="#fff" />
+        <path d="M178 56C174 44 164 38 164 27A14 14 0 0 1 192 27C192 38 182 44 178 56Z" fill="#febf46" stroke="#0b2559" strokeWidth="2.5" strokeLinejoin="round" /><circle cx="178" cy="27" r="5" fill="#0b2559" />
       </>
     ) : game === 'glide' ? (
       <>

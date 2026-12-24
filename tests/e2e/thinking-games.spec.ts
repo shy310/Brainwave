@@ -3,6 +3,7 @@ import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 import { dailyPuzzles, solve, type Puzzle } from '../../shared/numbers';
+import { areaView, cityName, dailyPlaces, placeOf, toBoard, turn, worldView } from '../../shared/places';
 
 const CARDS: Record<string, string> = { 'Capital of France?': 'Paris', 'Capital of Japan?': 'Tokyo', 'Capital of Italy?': 'Rome', 'Capital of Peru?': 'Lima', 'Capital of Kenya?': 'Nairobi' };
 const lecture = { id: 'geo', title: 'Geography', source: 'text', language: 'auto', status: 'ready', duration_sec: 0, folder_id: null,
@@ -115,4 +116,95 @@ test('Make the number: a move that can’t be made is explained, and undo works'
     await page.getByRole('button', { name: tn.undo }).click();
     await expect(tiles).toHaveCount(3);
   }
+});
+
+// ── Where is it? ───────────────────────────────────────────────────────────
+
+const today = (page: Page) => page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+/** Puts the pin on a spot: one tap to come closer, one for the pin. */
+const putPin = async (page: Page, spot: { x: number; y: number }) => {
+  const map = page.getByTestId('pin-map'), box = (await map.boundingBox())!, height = box.width / box.height < 1.7 ? 67 : 50;
+  const tap = async (view: number[]) => { const p = toBoard(view, height, spot), r = (await map.boundingBox())!; await page.mouse.click(r.x + (p.x / 100) * r.width, r.y + (p.y / height) * r.height); };
+  await tap(worldView());
+  await expect(map).toHaveAttribute('data-near', 'true');
+  await page.waitForTimeout(700); // the map is still gliding there
+  await tap(areaView(spot, height));
+  await expect(page.getByTestId('my-pin')).toBeVisible();
+};
+
+test('Where is it?: five cities, how far off, and the far ones again', async ({ page }) => {
+  const tw = en.game.where;
+  await onboard(page);
+  await page.goto('/play');
+  await page.getByRole('link', { name: new RegExp(tw.name.replace('?', '\\?')) }).click();
+  await page.getByRole('radio', { name: en.game.numbers.levels.easy }).click();
+  const five = dailyPlaces(await today(page), 'easy').map((id) => placeOf(id)!);
+  for (const [i, p] of five.entries()) {
+    await expect(page.getByRole('heading', { level: 2, name: cityName(p, 'en') })).toBeVisible();
+    await expect(page.getByRole('button', { name: tw.check })).toBeDisabled();
+    // The first one goes to the wrong side of the world, the others are right.
+    await putPin(page, i ? p : { x: turn(0, p.x + 150), y: 10 });
+    await page.getByRole('button', { name: tw.check }).click();
+    await expect(page.getByTestId('real-place')).toBeVisible();
+    await expect(page.getByRole('heading', { name: i ? tw.spotOn : tw.nowYouKnow })).toBeVisible();
+    if (!i) await expect(page.getByText(/^Your pin is [\d,]+ km too far (north|south|east|west)/)).toBeVisible();
+    if (i === 1) { await page.reload(); await expect(page.getByText(tw.step(3, 5))).toBeVisible(); } // kept, and on to the next one
+    else await page.getByRole('button', { name: i < 4 ? tw.next : tw.finish }).click();
+  }
+  await expect(page.getByRole('heading', { name: tw.allDone })).toBeVisible();
+  await expect(page.getByText(/^4\d\d of 500 points$/)).toBeVisible();
+  // What went wrong is asked once more, and is gone from the list when it goes well.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bw.where')!).missed)).toEqual([five[0].id]);
+  await page.getByRole('button', { name: tw.tryFar }).click();
+  await expect(page.getByRole('heading', { level: 2, name: cityName(five[0], 'en') })).toBeVisible();
+  await putPin(page, five[0]);
+  await page.getByRole('button', { name: tw.check }).click();
+  await expect(page.getByRole('heading', { name: tw.spotOn })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bw.where')!).missed)).toEqual([]);
+  await page.getByRole('button', { name: tw.finish }).click();
+  await page.getByRole('button', { name: tw.playMore }).click();
+  await expect(page.getByText(tw.step(1, 5))).toBeVisible();
+});
+
+test('Where is it?: with the keyboard only, in Hebrew, and with a hint', async ({ page }) => {
+  const tw = he.game.where;
+  await onboard(page, { locale: 'he' });
+  await page.goto('/play/where');
+  const map = page.getByRole('application', { name: tw.map });
+  await map.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText(tw.at(13, 5))).toBeAttached();
+  await page.keyboard.press('Enter');
+  await expect(map).toHaveAttribute('data-near', 'true');
+  await page.keyboard.press('Escape');
+  await expect(map).not.toHaveAttribute('data-near', 'true');
+  await page.getByRole('button', { name: tw.hint }).click();
+  await expect(map).toHaveAttribute('data-near', 'true');
+  await page.waitForTimeout(700);
+  await map.focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('my-pin')).toBeVisible();
+  await page.getByRole('button', { name: tw.check }).click();
+  // Enter goes on, without looking for the button.
+  await expect(page.getByRole('button', { name: tw.next })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(tw.step(2, 5))).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+});
+
+test('Where is it?: dragging moves the map and puts no pin', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/play/where');
+  const map = page.getByTestId('pin-map');
+  await map.click();
+  await expect(map).toHaveAttribute('data-near', 'true');
+  await page.waitForTimeout(700);
+  const land = map.locator('g').first(), before = await land.getAttribute('transform'), r = (await map.boundingBox())!;
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 60, r.y + r.height / 2 + 20, { steps: 5 });
+  await page.mouse.up();
+  expect(await land.getAttribute('transform')).not.toBe(before);
+  await expect(page.getByTestId('my-pin')).toHaveCount(0);
 });
