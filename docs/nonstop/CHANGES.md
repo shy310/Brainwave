@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 12: what stays after a video or a podcast
+
+- **Every new video and podcast comes with 3–5 flashcards.** They stand under the player: answer from memory, then look. "Keep these for Review" saves them, and they come back in Review. Made from a lecture? Then they join that lecture's cards. Otherwise the app saves the video or episode as notes, without using AI. Try it: `/videos/example` or `/podcasts/example`.
+- Cards with false maths, or that only make sense right after watching, are left out by the app.
+- Videos, podcasts and shared group items no longer say "not found" when it's only the connection. They offer "Try again".
+
 ## Cycle 11: reporting mistakes, and privacy
 
 - **"Report a mistake"** on everything the AI makes: tutor answers (the small flag), quiz explanations, lessons, notes (Lecture options), videos, podcasts and things shared in a group. The student picks what's wrong and can add a note. Google Play asks for this.

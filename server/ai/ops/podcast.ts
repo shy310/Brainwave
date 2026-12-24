@@ -3,6 +3,7 @@ import { audience } from '../prompts.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
 import { BAD_TALK, PODCAST_EXAMPLES, PODCAST_EXAMPLE_LEVEL, PODCAST_EXAMPLE_STYLE } from '../../../shared/examples/podcasts.js';
 import { PodcastAnswerInputSchema, PodcastAnswerSchema, cleanSpoken } from '../../../shared/media.js';
+import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { PodcastInputSchema, PodcastScriptSchema, preparePodcast, wordRange, type PodcastStyle } from '../../../shared/podcast.js';
 import { describeSource } from './media.js';
 
@@ -63,6 +64,7 @@ FOR THE VOICE
 Everything in "text" is read aloud: numbers and maths in words, no Markdown, no LaTeX, no emoji, no stage directions such as (laughs). "chapter": a short, curious title on the first line of each chapter; leave it out elsewhere.
 When a line contains a calculation or its result, put it in "check" as plain maths, like "83 - 40 = 43". A program verifies it.
 "takeaways": 2–4 short sentences worth remembering, true on their own.
+${KEEP_CARDS_PROMPT} Unlike the lines, cards are read, not spoken: digits are fine.
 Write everything in ${language}, the way people really speak it.
 
 Here is a good short episode in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}. Learn from its craft. Don't reuse its names, jokes, wording or structure.

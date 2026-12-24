@@ -3,6 +3,7 @@ import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
 import { PICTURES } from '../../../shared/pictures.js';
+import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { LessonScriptSchema, inLanguage, prepareLesson } from '../../../shared/videoLesson.js';
 import type { Locale } from '../../../shared/locales.js';
 import { findTopic } from '../../../shared/curriculum.js';
@@ -77,6 +78,9 @@ Use at least four different kinds, and more than half of the scenes must draw so
 - "place": a question the student answers with a finger, right after a "graph" or a "line" scene (it uses that picture, so leave "shapes" out). "question" has the "prompt", the right "x", a "check" in x that a program solves ("slope(x) = 4", "f(x) = 9", "x = 3/4"), and exactly three "replies": what is true at the right spot (no praise, because it is also said when the answer is shown), what it means to stop too far left, what it means to stop too far right. Say what that place would mean, don't give the answer away. When the lesson has a graph or a number line, prefer this to one of the "question" scenes. The picture before it must not already mark the answer.
 Colours: white, yellow, blue, green, red, purple. A colour means the same thing in the whole lesson.
 Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.
+
+AFTERWARDS
+${KEEP_CARDS_PROMPT} Cards may use LaTeX in $...$.
 
 CORRECTNESS comes before everything. Compute every number. If you are not sure of a date, a figure or a quote, leave it out. Don't invent studies.
 

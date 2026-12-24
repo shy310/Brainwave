@@ -10,6 +10,7 @@
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
+import { KeepCardsSchema, prepareCards } from './keep.js';
 import { equivalent, parseAnswer } from './math/check.js';
 import { placeAnswers, type Place } from './math/place.js';
 import { compilePlot, samplePlot } from './math/plot.js';
@@ -104,6 +105,8 @@ export const VideoLessonSchema = z.object({
   v: z.literal(2).default(2).catch(2),
   title: z.string().min(1).max(160),
   scenes: z.array(LessonSceneSchema).min(3).max(20),
+  /** For Review, days later. Lessons made before cycle 12 have none. */
+  cards: KeepCardsSchema.optional(),
 });
 export type VideoLesson = z.infer<typeof VideoLessonSchema>;
 
@@ -114,8 +117,9 @@ export const LessonScriptSchema = z.object({
     question: LessonQuestionSchema.optional().catch(undefined),
     shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
+  cards: KeepCardsSchema,
 });
-export type LessonScript = { title: string; scenes: (Omit<LessonScene, 'question'> & { question?: LessonQuestion | null })[] };
+export type LessonScript = { title: string; scenes: (Omit<LessonScene, 'question'> & { question?: LessonQuestion | null })[]; cards?: VideoLesson['cards'] };
 
 // ── Cleaning and checking ──────────────────────────────────────────────────
 
@@ -323,7 +327,9 @@ export const prepareLesson = (raw: LessonScript, locale?: string): Prepared => {
   if (new Set(say).size !== say.length) minor.push('The same words are said twice.');
   if (locale && !inLanguage(say.join(' '), locale)) serious.push('It is written in the wrong language.');
   if (scenes.length < 4) serious.push('Too few scenes can be used.');
-  return { lesson: { v: 2, title: clean(raw.title), scenes }, problems: [...serious, ...minor] };
+  const kept = prepareCards(raw.cards, { clean, isTrue: checkEquation, inLanguage: (x) => !locale || inLanguage(x.replace(/\$[^$]*\$/g, ' '), locale) });
+  const problems = [...serious, ...minor];
+  return { lesson: { v: 2, title: clean(raw.title), scenes, cards: kept.cards }, problems: problems.length ? [...problems, ...kept.problems] : [] };
 };
 
 // ── Saved lessons from before cues ─────────────────────────────────────────

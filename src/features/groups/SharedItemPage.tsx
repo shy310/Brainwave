@@ -10,6 +10,8 @@ import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { FlashcardDeck } from '@/features/lectures/Flashcards';
 import { NotesView } from '@/features/lectures/NotesView';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { groupsRepo, type Group, type Share } from './groupsRepo';
 
 type Tab = 'notes' | 'cards' | 'quiz';
@@ -20,6 +22,7 @@ export default function SharedItemPage() {
   const { t } = useI18n();
   const tg = t.groups;
   const [item, setItem] = useState<{ group: Group; share: Share } | null | undefined>(undefined);
+  const { failed, fail, attempt, retry } = useFailed();
   const [tab, setTab] = useState<Tab>('notes');
 
   useEffect(() => {
@@ -27,9 +30,10 @@ export default function SharedItemPage() {
       const share = d?.shares.find((s) => s.id === shareId);
       setItem(d && share ? { group: d.group, share } : null);
       if (share && !share.notes) setTab(share.flashcards ? 'cards' : 'quiz');
-    }).catch(() => setItem(null));
-  }, [id, shareId]);
+    }).catch(fail);
+  }, [id, shareId, attempt, fail]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (item === undefined) return <Loading label={t.common.loading} />;
   if (!item) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to={`/groups/${id}`} label={tg.title} /><Alert tone="error">{tg.notFound}</Alert></div>;
 

@@ -15,7 +15,7 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 11 (reporting mistakes, privacy) is built. Next: cycle 12, videos and podcasts again.
+Cycle 12: flashcards that come with videos and podcasts (`shared/keep.ts`, `src/features/media/KeepCards.tsx`). Which student: one who watches or listens and has forgotten it a week later. Better than more pictures, because nothing of a video came back in Review. No migration: they are saved as a normal lecture.
 
 ## Done
 
@@ -137,3 +137,5 @@ Cycle 11 (reporting mistakes, privacy) is built. Next: cycle 12, videos and podc
 ## Problems
 
 - Not testable here: real AI scripts, real voices, a real iPhone or Android phone.
+
+- Cycle 11 test runs: full browser suite 481 passed, 9 skipped, 0 failed; account suite 26 passed (on the cycle 12 code).

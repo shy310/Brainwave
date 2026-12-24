@@ -2,15 +2,17 @@
 // one in the student's language, new students can listen to it, and the tests
 // play it. BAD_TALK shows the AI (and the tests) what to avoid.
 import type { Locale } from '../locales.js';
+import type { KeepCard } from '../keep.js';
 import type { PodcastStyle } from '../limits.js';
 import type { Pace, PodcastScript } from '../podcast.js';
 
 type Turn = [speaker: 0 | 1, text: string, more?: { chapter?: string; pace?: Pace; check?: string }];
-const episode = (title: string, hosts: [[string, string], [string, string]], takeaways: string[], turns: Turn[]): PodcastScript => ({
+const episode = (title: string, hosts: [[string, string], [string, string]], takeaways: string[], turns: Turn[], cards: [front: string, back: string, check?: string][]): PodcastScript => ({
   title,
   hosts: hosts.map(([name, role]) => ({ name, role })),
   lines: turns.map(([speaker, text, more]) => ({ speaker, text, chapter: more?.chapter ?? '', ...(more?.pace && { pace: more.pace }), ...(more?.check && { check: more.check }) })),
   takeaways,
+  cards: cards.map(([front, back, check = '']): KeepCard => ({ front, back, check })),
 });
 
 export const PODCAST_EXAMPLE_STYLE: Record<Locale, PodcastStyle> = { en: 'chat', he: 'debate', ar: 'story', ru: 'exam' };
@@ -48,6 +50,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'Fine. Ribosome: the machine in a cell that builds proteins.'],
     [1, 'Did you look that up while I was talking?', { pace: 'quick' }],
     [0, 'I closed the page first. I’m learning.'],
+  ], [
+    ['Why does rereading make you feel you know a page when you don’t?', 'The page looks familiar, and recognizing something is easier than recalling it.'],
+    ['In Roediger and Karpicke’s 2006 study, who remembered more after a week: those who reread or those who tested themselves?', 'Those who tested themselves: 61% against 40%.'],
+    ['How do you study a page by testing yourself?', 'Read it once, close it, say what you remember, then check what you missed. Do it again in two days.'],
   ]),
 
   he: episode('פלוטו: כוכב לכת או לא?', [['נועה', 'בעד פלוטו'], ['איתן', 'בעד שמונה כוכבי לכת']], [
@@ -76,6 +82,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'אז בלי לריב: פלוטו עצמו לא השתנה בכלל. מה שהשתנה זו המילה.'],
     [1, 'ובמבחן כותבים: שמונה כוכבי לכת, ופלוטו הוא כוכב לכת ננסי.'],
     [0, 'ננסי, אבל עם אופי.', { pace: 'beat' }],
+  ], [
+    ['אילו שלושה תנאים צריך כוכב לכת לקיים?', 'להקיף את השמש, להיות עגול בגלל כוח הכבידה שלו, ולשלוט במסלול שלו.'],
+    ['למה פלוטו לא נחשב כוכב לכת?', 'הוא לא שולט במסלול שלו: יש באזור שלו גופים רבים אחרים.'],
+    ['כמה כוכבי לכת יש במערכת השמש, ומהו פלוטו?', 'שמונה. פלוטו הוא כוכב לכת ננסי.'],
   ]),
 
   // Ibn al-Haytham, Book of Optics: the lamps experiment and the argument from the pain of strong light.
@@ -109,6 +119,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'لا أحد كذلك. لكنه جرّب بدل أن يصدّق، ولهذا ما زلنا نحكي عنه.'],
     [1, 'الليلة سأثقب ستارة غرفتي.', { pace: 'beat' }],
     [0, 'اسأل أمك أولًا.', { pace: 'quick' }],
+  ], [
+    ['كيف نرى الأشياء؟', 'يدخل الضوء القادم منها إلى العين. لا يخرج شيء من العين.'],
+    ['لماذا تظهر الصورة مقلوبة في الغرفة المظلمة ذات الثقب الصغير؟', 'لأن الضوء يسير في خطوط مستقيمة: ضوء الأعلى يصل إلى الأسفل، وضوء الأسفل يصل إلى الأعلى.'],
+    ['كيف أثبت ابن الهيثم أن الأضواء لا تختلط في الثقب؟', 'غطّى مصباحًا واحدًا من عدة مصابيح، فاختفت بقعته وحدها.'],
   ]),
 
   ru: episode('Куда делись сорок рублей', [['Соня', 'придумывает ловушки'], ['Артём', 'в них попадается']], [
@@ -138,6 +152,11 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [1, 'Нет! Одна целая одна десятая в квадрате — это одна целая двадцать одна сотая. Плюс двадцать один процент.', { pace: 'think', check: '1.1^2 = 1.21' }],
     [0, 'Всё. Теперь тебя не проведёт ни один магазин.', { pace: 'beat' }],
     [1, 'Меня и раньше… ладно. Теперь не проведёт.'],
+  ], [
+    ['Цену 1000 ₽ подняли на 20%, потом снизили на 20%. Сколько стало и почему?', '960 ₽: второй раз процент берут от 1200, а не от 1000.', '1000*1.2*0.8 = 960'],
+    ['На какое число умножить, чтобы снизить цену на 25%?', 'На 0,75, потому что остаётся 75%.', '1 - 0.25 = 0.75'],
+    ['Цену дважды подняли на 10%. На сколько процентов она выросла всего?', 'На 21%: 1,1 · 1,1 = 1,21.', '1.1*1.1 = 1.21'],
+    ['Скидка 25% закончилась. На сколько процентов вырастет цена?', 'Примерно на 33%: ту же сумму теперь берут от меньшей цены.'],
   ]),
 };
 

@@ -92,7 +92,8 @@ export const groupsRepo = {
       supabase.from('group_members').select('user_id, role, display_name, joined_at').eq('group_id', id).order('joined_at'),
       supabase.from('group_shares').select('*').eq('group_id', id).order('created_at', { ascending: false }),
     ]);
-    if (g.error) throw g.error;
+    const error = g.error ?? m.error ?? s.error;
+    if (error) throw error;
     if (!g.data) return null;
     return { group: g.data as Group, members: (m.data ?? []) as Member[], shares: (s.data ?? []) as Share[] };
   },

@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { Locale } from './locales.js';
 import { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle } from './limits.js';
+import { KeepCardsSchema, prepareCards, type KeepCard } from './keep.js';
 import { MediaSourceSchema, cleanSpoken } from './media.js';
 import { splitSentences } from './speech.js';
 import { checkEquation, inLanguage } from './videoLesson.js';
@@ -33,10 +34,12 @@ export const PodcastScriptSchema = z.object({
   lines: z.array(PodcastLineSchema).min(8).max(140),
   /** What to remember, for the card at the end. */
   takeaways: z.array(z.string().max(200)).max(5).default([]).catch([]),
+  /** For Review, days later. */
+  cards: KeepCardsSchema,
 });
 /** A saved episode; ones made before paces existed lack the newer fields. */
 export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string }
-export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[] }
+export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[] }
 
 export const PodcastInputSchema = z.object({
   source: MediaSourceSchema,
@@ -123,7 +126,9 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
     .filter((l) => /[\p{L}\p{N}]/u.test(l.text));
   const lines: PodcastLine[] = turns.flatMap((l) => pieces(l.text).map((t, k) => (k ? { speaker: l.speaker, text: t, chapter: '', pace: '' as const, check: '' } : { ...l, text: t })));
   if (lines[0]) { lines[0].pace = ''; lines[0].chapter ||= raw.title; }
+  const kept = prepareCards(raw.cards, { clean: cleanSpoken, isTrue: checkEquation, inLanguage: (x) => inLanguage(x, locale) });
   const script: PodcastScript = {
+    cards: kept.cards,
     title: raw.title.trim(),
     hosts: raw.hosts.map((h) => ({ name: h.name.trim(), role: h.role?.trim() ?? '' })),
     lines,
@@ -171,6 +176,7 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   if (length !== 'quick' && turns.filter((l) => l.chapter).length < 2) minor.push('Give the episode at least two chapters.');
   if (!script.takeaways!.length) minor.push('"takeaways" is empty: list the 2–4 things worth remembering.');
 
-  return { script, problems: [...serious, ...minor], usable: rightLanguage && !wrong && lines.length >= 8 && share > 0.08 && share < 0.92 };
+  const problems = [...serious, ...minor];
+  return { script, problems: problems.length ? [...problems, ...kept.problems] : [], usable: rightLanguage && !wrong && lines.length >= 8 && share > 0.08 && share < 0.92 };
 };
 

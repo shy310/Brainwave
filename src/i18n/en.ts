@@ -715,6 +715,13 @@ export const en = {
       updateAll: 'Update them from my version', updating: 'Updating…',
     },
   },
+  keep: {
+    title: 'Still there next week?', body: 'Answer from memory, then look.',
+    save: 'Keep these for Review', savedNew: 'Saved. They’ll come back in Review, a little later each time you know them.',
+    savedInto: (title: string) => `Added to the cards of “${title}”. They’ll come back in Review.`,
+    openNotes: 'Open the notes', openReview: 'Go to Review', atEnd: 'What do you remember?',
+    failed: 'The cards couldn’t be saved. Check your connection and try again.',
+  },
   videos: {
     title: 'Video lessons', subtitle: 'Short animated lessons on anything you are learning, narrated for you.',
     createTitle: 'Make a video lesson', promptLabel: 'What do you want to learn?',

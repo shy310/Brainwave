@@ -5,13 +5,14 @@
 // about 57 g of soil lost); dates of July–August 1914 (new-style calendar).
 import type { Locale } from '../locales.js';
 import type { Grade } from '../grades.js';
+import type { KeepCard } from '../keep.js';
 import type { LessonItem, LessonQuestion, LessonScene, Shape, VideoLesson } from '../videoLesson.js';
 
 type Draft = Omit<Partial<LessonScene>, 'items' | 'shapes' | 'question'> & Pick<LessonScene, 'kind' | 'say'> & {
   items?: Partial<LessonItem>[]; shapes?: (Partial<Shape> & Pick<Shape, 'id' | 'shape'>)[]; question?: Partial<LessonQuestion>;
 };
 /** What the AI is shown: only the fields a scene uses. */
-export interface LessonDraft { title: string; scenes: Draft[] }
+export interface LessonDraft { title: string; scenes: Draft[]; cards?: (Omit<KeepCard, 'check'> & { check?: string })[] }
 
 const ITEM: LessonItem = { id: '', text: '', note: '', value: 0, icon: '', check: '' };
 const SHAPE: Shape = { id: '', shape: 'icon', label: '', x: 0, y: 0, x2: 0, y2: 0, size: 0, from: '', to: '', icon: '', color: 'white', fn: '', points: '', n: 0, of: 0 };
@@ -19,6 +20,7 @@ const SHAPE: Shape = { id: '', shape: 'icon', label: '', x: 0, y: 0, x2: 0, y2: 
 /** Fill in every unused field. */
 export const fullLesson = (d: LessonDraft): VideoLesson => ({
   v: 2, title: d.title,
+  cards: d.cards?.map((c) => ({ check: '', ...c })),
   scenes: d.scenes.map((s) => ({
     chapter: '', heading: '', keep: false, xMin: 0, xMax: 0, columns: [], code: '', ...s,
     items: (s.items ?? []).map((x) => ({ ...ITEM, ...x })),
@@ -66,6 +68,12 @@ const en: LessonDraft = {
       { id: 'r1', text: 'Shrink the gap, and the average speed settles on one number' }, { id: 'r2', text: 'That number is the steepness of the curve at that point' }, { id: 'r3', text: 'For $x^2$ it is $2x$' }],
       say: 'So what is the needle measuring? {r1} Shrink the time and the average settles on one number. {r2} You can see that number as steepness. {r3} And for x squared, it is simply two x. Your dashboard has been doing calculus all along.' },
   ],
+  cards: [
+    { front: 'What is a derivative, in terms of a graph?', back: 'The steepness of the curve at one point: how fast the value is changing there.' },
+    { front: 'How do you get the speed at one instant from average speeds?', back: 'Shrink the time gap. The averages settle on one number, and that is the speed at that instant.' },
+    { front: 'What is the derivative of $x^2$, and what is it at $x = 5$?', back: '$2x$, so $10$ at $x = 5$.', check: '2*5 = 10' },
+    { front: 'On a distance–time graph, what is the difference between height and steepness?', back: 'Height is how far something has gone. Steepness is how fast it is going.' },
+  ],
 };
 
 const he: LessonDraft = {
@@ -102,6 +110,12 @@ const he: LessonDraft = {
       { id: 'r1', text: 'האדמה כמעט לא איבדה משקל' }, { id: 'r2', text: 'העלה מחבר גז מהאוויר ומים לסוכר' }, { id: 'r3', text: 'מהסוכר העץ בונה את עצמו' }],
       say: 'אז מה למדנו? {r1} האדמה כמעט לא השתנתה. {r2} העלה לוקח גז מהאוויר ומים, ומחבר אותם לסוכר בעזרת אור. {r3} ומהסוכר נבנה הגזע. בפעם הבאה שתישענו על עץ, תזכרו: אתם נשענים על אוויר שהפך לעץ.' },
   ],
+  cards: [
+    { front: 'מאיפה מגיע רוב החומר היבש של עץ?', back: 'מפחמן דו־חמצני מהאוויר, שמתחבר למים והופך לסוכר.' },
+    { front: 'מה נותנת האדמה לעץ?', back: 'בעיקר מים ומעט מלחים. לא את החומר של הגזע.' },
+    { front: 'מה תפקיד האור בפוטוסינתזה?', back: 'הוא נותן אנרגיה לבניית הסוכר. הוא לא הופך לחומר של העץ.' },
+    { front: 'מה גילה ון הלמונט כששקל את האדמה אחרי חמש שנים?', back: 'העץ הוסיף בערך 75 ק״ג, והאדמה איבדה רק כ־60 גרם.' },
+  ],
 };
 
 const ar: LessonDraft = {
@@ -135,6 +149,11 @@ const ar: LessonDraft = {
       { id: 'r1', text: 'الرقم في الأسفل: إلى كم قطعة قسمنا' }, { id: 'r2', text: 'قطع أكثر تعني قطعا أصغر' }, { id: 'r3', text: 'الثلث أكبر من الربع' }],
       say: 'لنتذكر معا. {r1} الرقم في الأسفل يقول إلى كم قطعة قسمنا. {r2} وكلما زادت القطع صغرت كل قطعة. {r3} إذن الثلث أكبر من الربع. فإذا كنت جائعا، اختر الثلث!' },
   ],
+  cards: [
+    { front: 'أيهما أكبر: الثلث أم الربع؟', back: 'الثلث، لأن الكعكة قُسمت إلى قطع أقل، فكل قطعة أكبر.' },
+    { front: 'ماذا يخبرنا الرقم في أسفل الكسر؟', back: 'إلى كم قطعة متساوية قسمنا الشيء.' },
+    { front: 'ماذا يحدث لحجم القطعة إذا قسمنا الكعكة على عدد أكبر؟', back: 'تصغر كل قطعة.' },
+  ],
 };
 
 const ru: LessonDraft = {
@@ -164,6 +183,12 @@ const ru: LessonDraft = {
     { kind: 'recap', chapter: 'Главное', heading: 'Что запомнить', items: [
       { id: 'r1', text: 'Убийство в Сараеве было поводом' }, { id: 'r2', text: 'Причины: союзы, вооружения, колонии' }, { id: 'r3', text: 'Союзы сделали войну мировой' }],
       say: 'Вернёмся к загадке. {r1} Выстрел был поводом. {r2} Настоящие причины копились много лет. {r3} А союзы превратили спор двух стран в мировую войну. Не будь пороха, искра бы просто погасла.' },
+  ],
+  cards: [
+    { front: 'Чем повод к войне отличается от причины?', back: 'Повод — искра, событие-толчок. Причины копятся годами и делают войну возможной.' },
+    { front: 'Что стало поводом к Первой мировой войне?', back: 'Убийство эрцгерцога Франца Фердинанда в Сараеве 28 июня 1914 года.' },
+    { front: 'Почему ссора двух стран в 1914 году стала мировой войной?', back: 'Союзы: каждая страна обещала помочь другой, и они вступали в войну одна за другой.' },
+    { front: 'Назови три причины Первой мировой войны.', back: 'Союзы держав, гонка вооружений и борьба за колонии.' },
   ],
 };
 

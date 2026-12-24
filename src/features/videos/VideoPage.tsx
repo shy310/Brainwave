@@ -15,6 +15,10 @@ import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { watched } from '@/features/media/place';
 import { VideoPlayer } from './VideoPlayer';
+import { KeepCards, RememberButton } from '@/features/media/KeepCards';
+import { lessonAsLecture } from '@shared/keep';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
 
 export default function VideoPage() {
@@ -27,15 +31,16 @@ export default function VideoPage() {
 
   // "example" is a lesson that comes with the app, so a new student can see one before making one.
   const example = id === 'example';
+  const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
-    if (!example) { mediaRepo.get(id).then(setVideo).catch(() => setVideo(null)); return; }
+    if (!example) { mediaRepo.get(id).then(setVideo).catch(fail); return; }
     let alive = true;
     void import('@shared/examples/lessons').then(({ LESSON_EXAMPLES, fullLesson }) => {
       const script = prepareLesson(fullLesson(LESSON_EXAMPLES[locale]), locale).lesson;
       if (alive) setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
-  }, [id, example, locale, t]);
+  }, [id, example, locale, t, attempt, fail]);
   const lesson = useMemo(() => toVideoLesson(video?.script), [video]);
 
   const context = useCallback(() => {
@@ -52,6 +57,7 @@ export default function VideoPage() {
     };
   }, [video, lesson, askScene]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (video === undefined) return <Loading label={t.common.loading} />;
   if (video === null || !lesson) return <Alert tone="error">{t.videos.notFound}</Alert>;
 
@@ -62,9 +68,11 @@ export default function VideoPage() {
     navigate('/videos', { replace: true });
   };
 
-  const link = cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700');
+  const cards = lesson.cards ?? [];
+  // One main thing to do at the end: remembering comes first, the rest is under the cards.
+  const link = cn(linkButton, cards.length ? 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2' : 'bg-brand-600 text-white hover:bg-brand-700');
   const { type, ref } = video.origin;
-  const after = example ? <Link to="/videos" className={link}>{t.videos.makeOwn}</Link>
+  const next = example ? <Link to="/videos" className={link}>{t.videos.makeOwn}</Link>
     : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.videos.quizTopic}</Link>
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.videos.openLecture}</Link> : null;
 
@@ -77,8 +85,10 @@ export default function VideoPage() {
           {!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>}
         </>} />
 
-      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} after={after}
+      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} after={cards.length ? <RememberButton /> : next}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+
+      {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
       {askScene !== null && (
         <Card ref={askRef} className="space-y-3 p-4 sm:p-6">

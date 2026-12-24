@@ -177,3 +177,22 @@ Read as search results, except OpenRouter's documentation and its public model l
 | [OpenRouter: zero data retention](https://openrouter.ai/docs/guides/features/zdr.md), [routing](https://openrouter.ai/docs/guides/routing/provider-selection.md), [video](https://openrouter.ai/docs/guides/overview/multimodal/videos.md) | By default requests may go to services that keep data and train on it. Google may keep text that its safety check flags for up to 90 days. YouTube links work only through AI Studio. |
 
 Not found: Reddit threads, or how Duolingo and Khanmigo handle reports.
+
+## Cycle 12: what stays after a video or a podcast
+
+Read as search results and abstracts, not as whole papers.
+
+| Source | What we took from it |
+|---|---|
+| [Yong & Lim 2016, lecture videos](https://pmc.ncbi.nlm.nih.gov/articles/PMC4731506) | Watching again was better at once; recalling was better a week later. So the cards come with the video and return in Review. |
+| [Student thesis, grades 5 and 6](https://studenttheses.uu.nl/handle/20.500.12932/627) | One round of recall after an instruction video made no difference. A small study, but a reason not to promise too much, and to bring cards back more than once. |
+| [Meta-analysis of prequestions, 2024](https://doi.org/10.3758/s13423-023-02353-8) and [Toftness et al.](https://pure.royalholloway.ac.uk/files/30437641/JARMAC_Toftness_et_al.pdf) | Questions seen before learning help (g ≈ 0.54 for what they ask about; less in realistic lectures). So the questions stand under the player from the start, with the answers closed. |
+| [Matuschak: writing prompts](https://andymatuschak.org/prompts/) and [Wozniak's rules](https://www.supermemo.com/en/archives1990-2015/articles/20rules) | One small question per card, a short answer, and a question that makes sense months later. The server asks for that, and the app drops cards that say "in the video". |
+| [NotebookLM flashcards](https://blog.google/technology/google-labs/notebooklm-app-quizzes-flashcards/) and [a test of them](https://tech.yahoo.com/ai/articles/notebooklm-now-flashcards-quizzes-help-231352341.html) | Cards are a separate tool next to the audio, and sometimes too simple or slightly off. Ours belong to the episode, and their maths is checked. |
+| [Snipd](https://apps.apple.com/us/app/id1557206126) | People want to keep moments of a podcast, but often send them to another app to repeat them. Ours stay in the app. |
+| [Meta-analysis of segmenting, 2018](https://www.doi.org/10.1007/S10648-018-9456-4) and [interaction in videos](https://link.springer.com/article/10.1007/s40593-025-00481-x) | Videos in parts, with something to do in them, teach better. We have both. |
+| [Self-explanation prompts, 2024](https://link.springer.com/article/10.1007/s11251-024-09693-5) | They can cost effort without a gain. So no extra "explain it yourself" box. |
+| [Errors in AI podcasts](https://www.futurity.org/ai-generated-podcasts-3323312/) | The mistakes were near the end. Idea for later: check the last part of a script against the source. |
+| [heise on AI podcasts](https://heise.de/-9971881) | Too much banter annoys. Our checks already count empty reactions. |
+
+Not found: a direct comparison of flashcards that come with a video against other ways to review.

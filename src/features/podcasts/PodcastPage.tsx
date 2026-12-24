@@ -19,6 +19,10 @@ import { PodcastPlayer } from './PodcastPlayer';
 import { listened } from '@/features/media/place';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
+import { KeepCards, RememberButton } from '@/features/media/KeepCards';
+import { episodeAsLecture } from '@shared/keep';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
 import { useAuth } from '@/features/auth/AuthProvider';
 
@@ -39,15 +43,16 @@ export default function PodcastPage() {
 
   // "example" is an episode that comes with the app, so a new student can hear one before making one.
   const example = id === 'example';
+  const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
-    if (!example) { mediaRepo.get<PodcastScript>(id).then(setEpisode).catch(() => setEpisode(null)); return; }
+    if (!example) { mediaRepo.get<PodcastScript>(id).then(setEpisode).catch(fail); return; }
     let alive = true;
     void import('@shared/examples/podcasts').then(({ PODCAST_EXAMPLES }) => {
       const script = PODCAST_EXAMPLES[locale];
       if (alive) setEpisode({ id, kind: 'podcast', title: script.title, origin: { type: 'prompt', label: t.podcasts.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
-  }, [id, example, locale, t]);
+  }, [id, example, locale, t, attempt, fail]);
 
   const context = useCallback(() => {
     const p = episode?.script;
@@ -64,6 +69,7 @@ export default function PodcastPage() {
     };
   }, [episode, askLine]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (episode === undefined) return <Loading label={t.common.loading} />;
   if (episode === null) return <Alert tone="error">{t.podcasts.notFound}</Alert>;
 
@@ -96,9 +102,11 @@ export default function PodcastPage() {
     }
   };
 
-  const link = cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700');
+  const cards = episode.script.cards ?? [];
+  // One main thing to do at the end: remembering comes first, the rest is under the cards.
+  const link = cn(linkButton, cards.length ? 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2' : 'bg-brand-600 text-white hover:bg-brand-700');
   const { type, ref } = episode.origin;
-  const after = example ? <Link to="/podcasts" className={link}>{t.podcasts.makeOwn}</Link>
+  const next = example ? <Link to="/podcasts" className={link}>{t.podcasts.makeOwn}</Link>
     : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.podcasts.quizTopic}</Link>
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.podcasts.openLecture}</Link> : null;
 
@@ -131,8 +139,10 @@ export default function PodcastPage() {
         </Card>
       )}
 
-      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `example.${episode.locale}` : id} after={after} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]}
+      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `example.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]}
         onAsk={(i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+
+      {cards.length > 0 && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
 
       <div className="flex flex-wrap items-center gap-1">
         {cloud && (

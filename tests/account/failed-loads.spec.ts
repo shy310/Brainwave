@@ -51,3 +51,12 @@ test('a new student with an account adds the example lecture; it is saved but no
     .toEqual([['Why we forget, and what helps', 'ready', true]]);
   expect((await student.saved()).writes.filter((w) => w.path.startsWith('rpc/') && w.body.p_lectures)).toEqual([]);
 });
+
+for (const path of ['/videos/11111111-1111-4111-8111-111111111111', '/podcasts/11111111-1111-4111-8111-111111111111', '/groups/11111111-1111-4111-8111-111111111111/s/22222222-2222-4222-8222-222222222222']) {
+  test(`${path.split('/')[1]}: something that could not be loaded is not called "not found"`, async ({ page, student }) => {
+    await openThenLose(page, student);
+    await page.goto(path);
+    await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeVisible({ timeout: 20_000 });
+    for (const text of [en.videos.notFound, en.podcasts.notFound, en.groups.notFound]) await expect(page.getByText(text)).toBeHidden();
+  });
+}
