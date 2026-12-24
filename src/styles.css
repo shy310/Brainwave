@@ -760,6 +760,12 @@ html[data-swiping] #root { overflow-x: clip; }
 .stage-pop { animation: stage-pop 420ms var(--ease-spring) backwards; }
 .stage-head { animation: fade-in 160ms ease 380ms backwards; }
 .stage-fade { animation: fade-in 400ms ease backwards; }
+/* A circuit: the current's dots run along the wire (one gap per turn), and stop when the lesson does. */
+.circuit-flow { animation: circuit-flow 400ms linear infinite; }
+@keyframes circuit-flow { from { stroke-dashoffset: 3.6; } to { stroke-dashoffset: 0; } }
+[data-still] .circuit-flow { animation-play-state: paused; }
+.circuit-light { transition: fill-opacity 500ms ease; }
+.circuit-lever { transition: transform 320ms var(--ease-out); }
 .stage-dot { transform-box: fill-box; transform-origin: center; animation: stage-pop 320ms var(--ease-spring) backwards; }
 .stage-item { opacity: 0; transform: translateY(0.4em); }
 .stage-on { opacity: 1; transform: none; transition: opacity 320ms ease, transform 420ms var(--ease-out); }
@@ -769,7 +775,8 @@ html[data-swiping] #root { overflow-x: clip; }
 .lesson-bar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--color-brand-600); border: 3px solid #fff; box-shadow: var(--shadow-soft); }
 .lesson-bar::-moz-range-track { background: none; }
 @media (prefers-reduced-motion: reduce) {
-  .stage-draw, .stage-pop, .stage-head, .stage-fade, .stage-dot { animation: none !important; }
+  .stage-draw, .stage-pop, .stage-head, .stage-fade, .stage-dot, .circuit-flow { animation: none !important; }
+  .circuit-light, .circuit-lever { transition: none !important; }
   .stage-pen { display: none; }
   .stage-on { transition: none; }
 }

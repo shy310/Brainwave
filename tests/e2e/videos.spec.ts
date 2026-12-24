@@ -161,7 +161,7 @@ test('on an iPhone, full screen fills the window and can be left again', async (
   await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
 });
 
-for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer'], ['en', 320, 'example-flame'], ['he', 390, 'example-flame'], ['ar', 820, 'example-flame'], ['ru', 1280, 'example-flame'], ['en', 320, 'example-loop'], ['he', 390, 'example-loop'], ['ar', 1280, 'example-loop'], ['ru', 820, 'example-loop']] as const) {
+for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer'], ['en', 320, 'example-flame'], ['he', 390, 'example-flame'], ['ar', 820, 'example-flame'], ['ru', 1280, 'example-flame'], ['en', 320, 'example-loop'], ['he', 390, 'example-loop'], ['ar', 1280, 'example-loop'], ['ru', 820, 'example-loop'], ['en', 390, 'example-lights'], ['he', 320, 'example-lights'], ['ar', 820, 'example-lights'], ['ru', 360, 'example-lights']] as const) {
   test(`every picture of ${path} fits the stage (${lang}, ${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await onboard(page);
@@ -230,6 +230,38 @@ test('chemistry: the atoms are counted, the student finds the mistake, and every
   await expect(count.getByRole('listitem')).toHaveText(['C1=1', 'H4=4', 'O4=4']);
   // Nine atoms went in, and the same nine come out.
   await expect(stage.locator('[data-testid="moved"] circle')).toHaveCount(9);
+});
+
+test('physics: the student predicts, and the circuit shows what really happens', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example-lights');
+  const stage = page.getByTestId('stage'), light = (name: string) => stage.locator(`[data-testid="bulb"][data-part="${name}"]`);
+  await page.locator('summary').last().click();
+  await lineOf(page, 'It does not eat the current').click();
+  await expect(stage.getByTestId('battery-amps')).toHaveText('0.6 A');
+  await expect(stage.getByTestId('amps-a')).toHaveText('0.6 A');
+  await expect(light('A')).toHaveAttribute('data-light', '1.00');
+  await lineOf(page, 'three for each').click();
+  await expect(stage.getByTestId('volts-b')).toHaveText('3 V');
+  // A quarter of the power each, and the same for both.
+  await expect(light('A')).toHaveAttribute('data-light', '0.50');
+  await expect(light('B')).toHaveAttribute('data-light', '0.50');
+  await lineOf(page, 'What happens to bulb A').click();
+  await expect(stage.getByTestId('question-picture').getByTestId('circuit')).toBeVisible();
+  await stage.getByRole('button', { name: /they share the current/ }).click();
+  await expect(stage.getByText('That would be true if the battery always gave the same current')).toBeVisible();
+  await stage.getByRole('button', { name: /As bright as/ }).click();
+  await lineOf(page, 'More paths, more current').click();
+  await expect(stage.getByTestId('battery-amps')).toHaveText('1.2 A');
+  await expect(light('A')).toHaveAttribute('data-light', '1.00');
+  // Twice the current runs twice as fast.
+  expect(await stage.getByTestId('current').evaluateAll((all) => all.map((x) => x.getAttribute('data-speed')))).toEqual(['1.00', '0.50', '0.50', '1.00']);
+  await lineOf(page, 'nothing is wrong with it').click();
+  await expect(stage.getByTestId('current')).toHaveCount(0);
+  await expect(light('A')).toHaveAttribute('data-light', '0.00');
+  await lineOf(page, 'Its own way round is still whole').click();
+  await expect(light('A')).toHaveAttribute('data-light', '1.00');
+  await expect(light('B')).toHaveAttribute('data-light', '0.00');
 });
 
 test('programming: the program runs with the voice, waits for a prediction, and goes on', async ({ page }) => {

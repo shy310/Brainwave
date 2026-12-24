@@ -19,7 +19,7 @@ import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', atoms: 'determined', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', atoms: 'determined', circuit: 'thinking', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
@@ -178,7 +178,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       <div ref={frame} className={cn('flex flex-col gap-2.5', full && 'bg-brand-950 p-3 text-white sm:p-5', full === 'window' && 'fixed inset-0 z-[70] !m-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]')}>
         <div className={cn(full && 'flex min-h-0 flex-1 items-center justify-center [container-type:size]')}>
           {/* A phone gets a taller picture, so the words on it can be bigger. A question may grow past it. */}
-          <div data-testid="stage" onClick={() => { if (started && !asking) press(); }}
+          <div data-testid="stage" data-still={!playing && !held || undefined} onClick={() => { if (started && !asking) press(); }}
             className={cn('relative grid grid-cols-1 overflow-hidden rounded-2xl bg-brand-950 text-white [container-type:inline-size] [&_:not(pre)>code]:bg-white/15',
               full ? 'w-[min(100cqw,133cqh)] sm:w-[min(100cqw,177.7cqh)]' : 'w-full shadow-[var(--shadow-lift)]')}>
             <div className="col-start-1 row-start-1 aspect-[4/3] w-full sm:aspect-video" aria-hidden="true" />

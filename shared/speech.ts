@@ -36,12 +36,14 @@ export const splitSentences = (text: string): string[] => {
  *   {-cloud}      it goes away
  *   {run l3}      a program runs until its line 3 has just run ({run end}: to its end);
  *                 {run l3 total=6} also says what must be true then
+ *   {amps a=0.5}  the numbers of a circuit appear; what the script says about them is
+ *                 checked (also {volts …} and {shine c>a}, for how bright bulbs are)
  */
-export interface Cue { id: string; do: 'show' | 'move' | 'hide' | 'run'; x?: number; y?: number; /** run: what the script says is true now, "total=6". */ claim?: string }
+export interface Cue { id: string; do: 'show' | 'move' | 'hide' | 'run'; x?: number; y?: number; /** What the script says is true now: run "total=6", amps "a=0.5". */ claim?: string }
 /** One spoken sentence and what happens during it; `at` is 0–1, how far into the sentence. */
 export interface Beat { text: string; cues: (Cue & { at: number })[] }
 
-const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
+const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(amps|volts|shine)\s+([^{}]*[<>=][^{}]*)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
 // A stand-in for a cue while the text is split: one private character per cue.
 const MARK = '\uE000';
 
@@ -52,8 +54,9 @@ export const spoken = (say: string): string =>
 /** Split narration with cues into sentences, each with the moments things happen. */
 export const parseBeats = (say: string): Beat[] => {
   const cues: Cue[] = [];
-  const marked = say.replace(CUE, (_m, run: string | undefined, claim: string | undefined, minus: string, id: string, x?: string, y?: string) => {
+  const marked = say.replace(CUE, (_m, run: string | undefined, claim: string | undefined, about: string | undefined, said: string | undefined, minus: string, id: string, x?: string, y?: string) => {
     if (run) { cues.push({ id: /end/i.test(run) ? 'end' : `l${Number(run)}`, do: 'run', ...(claim?.trim() && { claim: claim.trim() }) }); return ` ${MARK} `; }
+    if (about) { cues.push({ id: about.toLowerCase(), do: 'show', claim: said!.trim() }); return ` ${MARK} `; }
     cues.push({ id: id.toLowerCase(), do: minus ? 'hide' : x !== undefined ? 'move' : 'show', ...(x !== undefined && { x: Number(x) }), ...(y !== undefined && { y: Number(y) }) });
     return ` ${MARK} `;
   }).replace(/[{}]/g, '');
