@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { test, expect } from './fixtures';
+import { test, expect, onboard } from './fixtures';
 
 /**
  * The first visit on a phone with slow internet. The app's code, its look and the student's language
@@ -42,6 +42,34 @@ test('a new visitor waits once: Home isn’t downloaded, and Wave stays until th
   expect(files.filter((f) => /HomePage|LecturesPage|AppShell/.test(f))).toEqual([]);
   // The page that was asked for isn't forgotten.
   expect(await page.evaluate(() => sessionStorage.getItem('bw.returnTo'))).toBe('/lectures?x=1');
+});
+
+test('Wave is there before the stylesheet and the app’s code', async ({ page }) => {
+  await page.route(/\/assets\/index-.*\.(css|js)$/, () => { /* never answers */ });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('#boot img')).toBeVisible();
+  // Drawn, not only in the page: before, the browser drew nothing until the whole stylesheet was there.
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByName('first-paint').length)).toBe(1);
+  // What comes next is already on its way: the language, and the page this visitor will see.
+  await expect(page.locator('head link[rel="modulepreload"][href*="/en-"]')).toHaveCount(1);
+  await expect(page.locator('head link[rel="modulepreload"][href*="/SignInPage-"]')).toHaveCount(1);
+  await expect(page.locator('head link[rel="modulepreload"][href*="/HomePage-"]')).toHaveCount(0);
+});
+
+test('if the app’s own code can’t be downloaded, the start screen says so and offers to try again', async ({ page }) => {
+  await page.route(/\/assets\/index-.*\.js$/, (r) => r.abort());
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('could not load');
+  await page.unroute(/\/assets\/index-.*\.js$/);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('a student who comes back gets Home’s code at once, not the sign-in page', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/');
+  await expect(page.locator('head link[rel="modulepreload"][href*="/HomePage-"]').first()).toBeAttached();
+  await expect(page.locator('head link[rel="modulepreload"][href*="/SignInPage-"]')).toHaveCount(0);
 });
 
 test('nothing is fetched from other companies on the first visit', async ({ page, baseURL }) => {

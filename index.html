@@ -10,6 +10,8 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="BrainWave" />
+    <!-- The start screen is what a visitor sees first: before the code. -->
+    <link rel="preload" as="image" href="/brand/mascot/front.svg" fetchpriority="high" />
     <script>
       // Before the first paint: the saved theme (no flash), and the language and reading direction.
       (function () {
@@ -40,7 +42,7 @@
   <body>
     <div id="root">
       <div id="boot">
-        <img src="/brand/mascot/front.svg" width="84" height="90" alt="BrainWave" />
+        <img src="/brand/mascot/front.svg" fetchpriority="high" width="84" height="90" alt="BrainWave" />
         <p role="alert"></p>
         <button type="button" onclick="location.reload()"></button>
       </div>

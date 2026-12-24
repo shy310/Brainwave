@@ -26,32 +26,64 @@ const phosphorWeights = (): Plugin => ({
 });
 
 /**
- * The app's words are one file per language, and which one is needed is only
- * known in the browser. A line in the page's head starts that download at once
- * (with the app's code, not after it), so a second round trip isn't needed.
- * The fonts for that language's letters start with it.
+ * The first download, in the right order. Which language and which page a visitor needs is only known in
+ * the browser, so a line in the page's head starts those downloads at once, with the app's code and not
+ * after it: the language's words and letters, and the first page (sign-in for a new visitor, Home for a
+ * student who opens the app). It stands before the stylesheet, because a script waits for the stylesheets
+ * above it. The stylesheet itself moves below the start screen (#boot, which has its own few styles), so
+ * Wave is there while everything else is on its way; the app's code still waits for it.
  */
 const EARLY_FONTS = { en: ['rubik-latin', 'varela-round-latin'], he: ['rubik-hebrew', 'varela-round-hebrew'], ar: ['rubik-arabic'], ru: ['rubik-cyrillic'] };
-const earlyLanguage = (): Plugin => ({
-  name: 'brainwave-early-language',
+const FIRST_PAGES = { signin: 'auth/SignInPage', home: 'home/HomePage' };
+const firstDownload = (): Plugin => ({
+  name: 'brainwave-first-download',
   transformIndexHtml: {
     order: 'post',
     handler(html, { bundle }) {
       if (!bundle) return html;
+      const chunks = Object.values(bundle).filter((f) => f.type === 'chunk');
       const files: Record<string, string> = {};
       const fonts = Object.fromEntries(Object.entries(EARLY_FONTS).map(([locale, names]) => [locale, names.map((name) => {
         const file = Object.keys(bundle).find((f) => new RegExp(`/${name}-(wght|400)-normal-[^/]+\\.woff2$`).test(f));
         if (!file) throw new Error(`Font not found: ${name}`);
         return `/${file}`;
       })]));
-      for (const chunk of Object.values(bundle)) {
-        const locale = chunk.type === 'chunk' && chunk.facadeModuleId?.match(/src[\\/]i18n[\\/](en|he|ar|ru)\.ts$/)?.[1];
+      for (const chunk of chunks) {
+        const locale = chunk.facadeModuleId?.match(/src[\\/]i18n[\\/](en|he|ar|ru)\.ts$/)?.[1];
         if (locale) files[locale] = `/${chunk.fileName}`;
       }
       if (Object.keys(files).length !== 4) throw new Error('Each language should be its own file (src/i18n).');
-      const script = `(function(){var h=document.head,l=document.documentElement.lang;function add(rel,href,as){var e=document.createElement('link');e.rel=rel;if(as){e.as=as;e.type='font/woff2';e.crossOrigin=''}e.href=href;h.appendChild(e)}`
-        + `var words=${JSON.stringify(files)},fonts=${JSON.stringify(fonts)};add('modulepreload',words[l]);fonts[l].forEach(function(f){add('preload',f,'font')})})()`;
-      return html.replace('</head>', () => `  <script>${script}</script>\n  </head>`);
+      const withImports = (file: string, found = new Set<string>()) => {
+        if (found.has(file)) return found;
+        found.add(file);
+        const chunk = bundle[file];
+        if (chunk?.type === 'chunk') chunk.imports.forEach((f) => withImports(f, found));
+        return found;
+      };
+      const entry = chunks.find((c) => c.isEntry);
+      if (!entry) throw new Error('The app\'s own code was not found.');
+      const already = withImports(entry.fileName);
+      const pages = Object.fromEntries(Object.entries(FIRST_PAGES).map(([key, name]) => {
+        const chunk = chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, '/').endsWith(`/src/features/${name}.tsx`)));
+        if (!chunk) throw new Error(`Page not found: ${name}`);
+        return [key, [...withImports(chunk.fileName)].filter((f) => !already.has(f)).map((f) => `/${f}`)];
+      }));
+      // Who is new here: the same rule as src/features/auth/returnTo.ts. If this guesses wrong, only a small download was in vain.
+      const script = `(function(){var h=document.head,l=document.documentElement.lang,p=location.pathname,known=true;`
+        + `function add(rel,href,as){var e=document.createElement('link');e.rel=rel;if(as){e.as=as;e.type='font/woff2';e.crossOrigin='';e.fetchPriority='low'}e.href=href;h.appendChild(e)}`
+        + `var words=${JSON.stringify(files)},fonts=${JSON.stringify(fonts)},pages=${JSON.stringify(pages)};`
+        + `try{known=Object.keys(localStorage).some(function(k){return /^(sb-.*-auth-token|bw\\.(demoUser|account)$)/.test(k)})}catch(e){}`
+        + `add('modulepreload',words[l]);`
+        + `(!known&&!/^\\/(privacy|delete-account|s\\/)/.test(p)?pages.signin:known&&p==='/'?pages.home:[]).forEach(function(f){add('modulepreload',f)});`
+        + `fonts[l].forEach(function(f){add('preload',f,'font')})})()`;
+      const styles: string[] = [];
+      const head = html.replace(/\n\s*<link rel="stylesheet"[^>]*>/g, (tag) => { styles.push(tag.trim()); return ''; });
+      const app = /<script type="module"[^>]*src="[^"]+"><\/script>/;
+      if (!styles.length || !app.test(head) || !head.includes('</noscript>')) throw new Error('index.html looks different than expected.');
+      return head
+        // The app's code can fail to arrive: then the start screen says so (index.html).
+        .replace(app, (tag) => `<script>${script}</script>\n    ${tag.replace('<script ', '<script onerror="bootFailed()" ')}`)
+        .replace('</noscript>', () => `</noscript>\n    ${styles.join('\n    ')}`);
     },
   },
 });
@@ -96,7 +128,7 @@ const appFiles = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phosphorWeights(), earlyLanguage(), appFiles()],
+  plugins: [react(), tailwindcss(), phosphorWeights(), firstDownload(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
