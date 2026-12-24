@@ -12,6 +12,8 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   /** Fill the width with equal segments (for a few short labels). */
   fill?: boolean;
 }) => {
+  /** With icons on a phone, each word stands under its icon: next to it there is no room for it. */
+  const stacked = Boolean(fill && options.every((o) => o.icon));
   const group = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
@@ -28,9 +30,9 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-1 rounded-full bg-surface-2 p-1', fill ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
+    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-1 rounded-full bg-surface-2 p-1', fill ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0 max-sm:rounded-3xl', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
       {pill && (
-        <span aria-hidden="true" className="pointer-events-none absolute rounded-full bg-brand-600 shadow-[0_6px_14px_-8px_rgb(0_100_230/0.8)] transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+        <span aria-hidden="true" className={cn(stacked ? 'rounded-full max-sm:rounded-[1.25rem]' : 'rounded-full', 'pointer-events-none absolute bg-brand-600 shadow-[0_6px_14px_-8px_rgb(0_100_230/0.8)] transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }} />
       )}
       {options.map(o => (
@@ -43,13 +45,13 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
           className={cn(
             'relative inline-flex min-h-10 items-center gap-1.5 rounded-full text-sm font-bold transition-colors duration-200',
             fill ? 'min-w-0 justify-center px-1.5' : 'px-3',
+            stacked && 'max-sm:min-h-12 max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[1.25rem] max-sm:px-1 max-sm:text-xs',
             value === o.value ? 'text-white' : 'text-muted hover:text-fg',
             !pill && value === o.value && 'bg-brand-600',
           )}
         >
           {o.icon && <o.icon className="size-[18px] shrink-0" weight={value === o.value ? 'duotone' : 'bold'} aria-hidden="true" />}
-          {/* With icons on a narrow screen, only the chosen option keeps its word; the others show just the icon. */}
-          <span className={cn(fill && 'truncate', fill && o.icon && value !== o.value && 'max-sm:sr-only')}>{o.label}</span>
+          <span className={cn(fill && 'truncate')}>{o.label}</span>
         </button>
       ))}
     </div>

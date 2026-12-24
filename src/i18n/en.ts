@@ -715,7 +715,7 @@ export const en = {
       notFound: 'This link doesn’t work anymore. The person who shared it may have stopped sharing.',
       madeWith: 'Notes made with BrainWave', tryIt: 'Make your own notes',
     },
-    actions: { pdf: 'PDF', toolbar: 'Lecture actions', showActions: 'Show actions', hideActions: 'Hide actions', link: 'Share a link', more: 'More' },
+    actions: { pdf: 'PDF', toolbar: 'Lecture actions', showActions: 'Show actions', hideActions: 'Hide actions', copy: 'Copy', copied: 'Copied', link: 'Share a link', more: 'More' },
     options: { title: 'Lecture options', customize: 'Customize', move: 'Move to folder', apply: 'Apply', customizeTitle: 'Customize notes',
       styleHelp: { short: 'The key ideas on one screen.', detailed: 'Everything important, section by section.', exam: 'Adds practice questions and common mistakes.' } },
     cardEdit: {

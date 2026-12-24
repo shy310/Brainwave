@@ -739,7 +739,7 @@ export const he: Dict = {
       notFound: 'הקישור הזה כבר לא עובד. ייתכן שמי ששיתף הפסיק את השיתוף.',
       madeWith: 'סיכום שנוצר ב-BrainWave', tryIt: 'ליצור סיכומים משלך',
     },
-    actions: { pdf: 'PDF', toolbar: 'פעולות להרצאה', showActions: 'הצגת הפעולות', hideActions: 'הסתרת הפעולות', link: 'שיתוף בקישור', more: 'עוד' },
+    actions: { pdf: 'PDF', toolbar: 'פעולות להרצאה', showActions: 'הצגת הפעולות', hideActions: 'הסתרת הפעולות', copy: 'העתקה', copied: 'הועתק', link: 'שיתוף בקישור', more: 'עוד' },
     options: { title: 'אפשרויות להרצאה', customize: 'התאמה', move: 'העברה לתיקייה', apply: 'החלה', customizeTitle: 'התאמת הסיכום',
       styleHelp: { short: 'הרעיונות המרכזיים במסך אחד.', detailed: 'כל מה שחשוב, חלק אחר חלק.', exam: 'עם שאלות תרגול וטעויות נפוצות.' } },
     cardEdit: {

@@ -30,6 +30,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
 import { CardList } from './CardList';
 import type { CardState as SrsState } from '@shared/srs';
+import { showPart } from './showPart';
 import { TranscriptPanel } from './TranscriptPanel';
 import { RecordingPlayer, recordingExtension, useRecordingUrl } from './RecordingPlayer';
 import { LectureDock, type DockAction } from './LectureDock';
@@ -273,12 +274,8 @@ export default function LecturePage() {
     setTab('transcript');
     // Quoted words are looked up again: the transcript may have been edited since.
     const seg = said ? lecture.segments.find((s) => s.start === said.start) : [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = (said && document.getElementById('said')) || (seg && document.getElementById(`seg-${seg.start}`));
-      el?.scrollIntoView({ block: 'center' });
-      el?.classList.add('animate-flash');
-      if (audio.current) audio.current.currentTime = seg?.start ?? at;
-    }));
+    if (seg) showPart(seg.start, Boolean(said));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (audio.current) audio.current.currentTime = seg?.start ?? at; }));
   }, [lecture, jumpTo, jumped, said]);
 
   // A lecture made from a YouTube video: times open the video there.
@@ -336,7 +333,7 @@ export default function LecturePage() {
     ] },
     { key: 'ask', label: t.lectures.askPanel.open, icon: <MessageCircleQuestion weight="duotone" />, tone: 'bg-brand-600 text-white', onSelect: (el) => ask.current?.open(el) },
     { key: 'customize', label: to.customize, icon: <SlidersHorizontal weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => openCustomize() },
-    { key: 'copy', label: copied ? t.lectures.copied : t.lectures.copy, icon: <Copy weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
+    { key: 'copy', label: copied ? t.lectures.actions.copied : t.lectures.actions.copy, icon: <Copy weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
     { key: 'more', label: t.lectures.actions.more, name: to.title, icon: <MoreHorizontal weight="duotone" />, tone: 'bg-surface-2 text-fg ring-1 ring-line', onSelect: () => setSheet('options') },
   ];
 
@@ -426,7 +423,7 @@ export default function LecturePage() {
                   </button>
                 </div>
                 <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
-                  onShow={(start) => { setTab('transcript'); requestAnimationFrame(() => document.getElementById(`seg-${start}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })); }} />
+                  onShow={(start) => { setTab('transcript'); showPart(start); }} />
                 <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
                   onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
                   <NotesView notes={lecture.notes} />

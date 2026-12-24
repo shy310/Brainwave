@@ -47,9 +47,9 @@ export const LectureDock = ({ actions, player }: { actions: DockAction[]; player
       <div className="pointer-events-auto mx-auto max-w-lg space-y-2 animate-rise">
         {!(collapsed && player) && (
           <div role="toolbar" aria-label={t.lectures.actions.toolbar}
-            // Equal columns, so every button sits the same distance apart (menus included).
-            style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}
-            className="grid items-start gap-1 rounded-[2rem] bg-surface/95 px-2 py-2.5 shadow-[var(--shadow-float)] ring-1 ring-line/60">
+            // Equal columns, so every button sits the same distance apart (menus included); a long word gets the room it needs.
+            style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(max-content, 1fr))` }}
+            className="grid items-start rounded-[2rem] bg-surface/95 px-2 py-2.5 sm:gap-1 shadow-[var(--shadow-float)] ring-1 ring-line/60">
             {actions.map((a) => a.items
               ? (
                 <Menu key={a.key} label={a.name ?? a.label} items={a.items} above align={a.key === actions.at(-1)?.key ? 'end' : 'start'}

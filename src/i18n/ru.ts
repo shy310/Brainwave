@@ -721,7 +721,7 @@ export const ru: Dict = {
       notFound: 'Ссылка больше не работает. Возможно, автор закрыл доступ.',
       madeWith: 'Конспект сделан в BrainWave', tryIt: 'Сделать свой конспект',
     },
-    actions: { pdf: 'PDF', toolbar: 'Действия с лекцией', showActions: 'Показать действия', hideActions: 'Скрыть действия', link: 'Поделиться ссылкой', more: 'Ещё' },
+    actions: { pdf: 'PDF', toolbar: 'Действия с лекцией', showActions: 'Показать действия', hideActions: 'Скрыть действия', copy: 'Копия', copied: 'Готово', link: 'Поделиться ссылкой', more: 'Ещё' },
     options: { title: 'Действия с лекцией', customize: 'Настроить', move: 'Переместить в папку', apply: 'Применить', customizeTitle: 'Настройка конспекта',
       styleHelp: { short: 'Главные мысли на одном экране.', detailed: 'Всё важное, раздел за разделом.', exam: 'С вопросами для практики и частыми ошибками.' } },
     cardEdit: {

@@ -718,7 +718,7 @@ export const ar: Dict = {
       notFound: 'هذا الرابط لم يعد يعمل. ربما أوقف صاحبه المشاركة.',
       madeWith: 'ملخصات أُنشئت باستخدام BrainWave', tryIt: 'أنشئ ملخصاتك بنفسك',
     },
-    actions: { pdf: 'PDF', toolbar: 'إجراءات المحاضرة', showActions: 'إظهار الإجراءات', hideActions: 'إخفاء الإجراءات', link: 'مشاركة رابط', more: 'المزيد' },
+    actions: { pdf: 'PDF', toolbar: 'إجراءات المحاضرة', showActions: 'إظهار الإجراءات', hideActions: 'إخفاء الإجراءات', copy: 'نسخ', copied: 'تم النسخ', link: 'مشاركة رابط', more: 'المزيد' },
     options: { title: 'خيارات المحاضرة', customize: 'تخصيص', move: 'نقل إلى مجلد', apply: 'تطبيق', customizeTitle: 'تخصيص الملخص',
       styleHelp: { short: 'الأفكار الرئيسية في شاشة واحدة.', detailed: 'كل ما هو مهم، قسمًا بعد قسم.', exam: 'مع أسئلة تدريبية وأخطاء شائعة.' } },
     cardEdit: {
