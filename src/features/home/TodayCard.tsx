@@ -5,7 +5,7 @@ import { dailyGoals, lastWeek, localDay, streaks, type DayActivity } from '@shar
 import { dateLocale } from '@shared/locales';
 
 /** Today at a glance: the week so far, the streak, and how many of the three daily goals are done. */
-export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number }) => {
+export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number | null }) => {
   const { t, locale } = useI18n();
   const today = localDay();
   const { week } = lastWeek(days, today);
@@ -26,7 +26,7 @@ export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number }) =
     <section aria-labelledby="today-title" className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
       <div className="space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 id="today-title" className="flex-1 font-display text-xl font-bold">{t.home.today}</h2>
+          <h2 id="today-title" className="me-auto font-display text-xl font-bold">{t.home.today}</h2>
           <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold', streak ? 'bg-accent-400 text-brand-950' : 'bg-surface-2')}>
             <Flame className="size-[18px]" aria-hidden="true" />{streak ? t.week.streak(streak) : t.week.noStreak}
           </span>

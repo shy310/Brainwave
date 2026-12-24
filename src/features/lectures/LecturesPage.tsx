@@ -64,7 +64,7 @@ export default function LecturesPage() {
       .catch((err) => { console.error(err); setError(true); });
   }, []);
 
-  const due = useDueCount();
+  const due = useDueCount() ?? 0;
 
   useEffect(() => { storage.set(VIEW_KEY, JSON.stringify({ sort, folder })); }, [sort, folder]);
   // A remembered folder that no longer exists falls back to All.

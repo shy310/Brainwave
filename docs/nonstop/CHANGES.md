@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 52: go on where you stopped
+
+- **A video or podcast you stopped halfway is at the top of its page**, with the chapter and the minutes left. In the list below, each one shows how far you are, or that you finished it. Try it: play one for a bit, leave, and open Videos or Podcasts.
+- It's also a step in the plan of the day, for five days. Then it goes away by itself.
+- Back after more than an hour, a video starts at the beginning of its drawing and a podcast a few sentences earlier, so you know again what it was about.
+- Fixed: when the flashcards couldn't be loaded, the home page could say "all caught up". Now it says nothing about them.
+- Fixed: on a very narrow phone the heading "Today" broke in the middle of the word (in Russian, letter by letter).
+
 ## Cycle 51: what got away
 
 - **Weak spots show what went wrong.** Lectures → Weak spots, or `/practice`: every question you missed, what you said, what is right and why, with a link to its lecture. "I don't need this one" takes it off.

@@ -16,7 +16,7 @@ import { ScenePicture, SceneView } from './SceneView';
 import { PlaceView } from './PlaceView';
 import { QuestionView } from './QuestionView';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
-import { clock, watched } from '@/features/media/place';
+import { clock, watched, went } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
 const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', chance: 'surprised', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
@@ -65,7 +65,12 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
     }));
   }, [lesson, beats, voice]);
   const total = units.length ? units[units.length - 1].from + units[units.length - 1].ms : 0;
-  const [left] = useState(() => { const at = watched.get(id); return at > 1 && at < units.length - 1 ? at : 0; });
+  const [left] = useState(() => {
+    let at = watched.get(id);
+    // After a while the drawing says nothing by itself: go on from where it began.
+    if (at < units.length - 1 && went.longAgo(id)) { let si = units[at]?.scene ?? 0; while (si > 0 && lesson.scenes[si].keep) si--; at = units.findIndex((u) => u.scene === si); }
+    return at > 1 && at < units.length - 1 ? at : 0;
+  });
   const { index, cue, playing, held, ended, play, pause, seek, toggle } = usePlayback(units, rate, left);
 
   const current = units[index];
@@ -114,7 +119,12 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const start = () => { primeAudio(); quiet(); setStarted(true); play(); };
   const press = () => { if (held) goOn(); else if (started) { primeAudio(); quiet(); toggle(); } else start(); };
 
-  useEffect(() => { if (started) watched.set(id, ended ? 0 : index); }, [id, started, ended, index]);
+  useEffect(() => {
+    if (!started) return;
+    watched.set(id, ended ? 0 : index);
+    const at = units[index]?.from ?? 0;
+    went.set(id, { kind: 'video', part: total ? at / total : 0, leftMs: total - at, chapter: chapters.filter((c) => c.from <= at).at(-1)?.name ?? '', ended });
+  }, [id, started, ended, index]);
   useEffect(() => { storage.set(RATE_KEY, String(rate)); }, [rate]);
 
   // A lesson is watched, not touched: keep the screen on while it plays.

@@ -22,6 +22,12 @@ Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 52: go on where you stopped
+- For the student who listens on the bus and gets off halfway. Better than something new: the player already kept the place, but nothing outside it said so.
+- `went` in `src/features/media/place.ts` (key `bw.went.<id>`, this device only), `GoOn.tsx`, `goOnTexts.ts`, a step in `TodayPath.tsx`; test `go-on.spec.ts`.
+- Decisions: nothing is said about one that was only looked at (under 3 %) or replayed after it was finished; the example lessons don't count, because they aren't in the list. The place is not in the account, so another device doesn't know it: that needs a table, and is only worth it if students ask.
+- `useDueCount` is null while the number isn't known; `dailyGoals` then ticks nothing off. Account test in `failed-loads.spec.ts`.
+
 ### Cycle 51: weak spots that stay fixed
 - For the student who gets a missed question right a minute after reading the answer, and wrong again in the exam. Better than another practice tool: this list already existed, let questions go too early, and never showed what was on it.
 - `shared/mistakes.ts` (rest of 40 hours after a right answer, so "the day after tomorrow" works at any hour), `src/features/weak/WhatGotAway.tsx`, `weakTexts.ts`.

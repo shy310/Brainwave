@@ -123,3 +123,24 @@ test.describe('refused by the server', () => {
     await expect(page.getByRole('radio', { name: en.lectures.summaryModes.short })).not.toBeChecked();
   });
 });
+
+test.describe('the plan of the day', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('cards that could not be counted are not called "all caught up"', async ({ page, student }) => {
+    const { tables } = await student.saved();
+    const day = new Date().toLocaleDateString('en-CA');
+    await student.set({ tables: { ...tables, study_days: [{ day, minutes: 3, cards: 4, quizzes: 0, lectures: 0 }] } });
+    await student.signIn(page);
+    let refuse = true;
+    await page.route('**/rest/v1/card_reviews*', (r) => (refuse ? r.abort() : r.fallback()));
+    await page.goto('/');
+    const plan = page.getByRole('region', { name: en.home.plan });
+    await expect(plan.getByText('The living cell')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500); // long enough for the count to have failed
+    await expect(plan.getByText(en.home.daily.caughtUp)).toHaveCount(0);
+    await expect(plan.getByRole('link', { name: en.home.daily.review })).toHaveCount(0);
+    refuse = false;
+    await page.reload();
+    await expect(plan.getByRole('link', { name: en.home.hero.review(3) })).toBeVisible({ timeout: 20_000 });
+  });
+});

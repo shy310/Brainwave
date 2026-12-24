@@ -18,7 +18,7 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { loadSpeech, useCloudVoices } from '@/features/media/cloudVoice';
 import { PodcastPlayer } from './PodcastPlayer';
 import { GuestInvite } from './GuestInvite';
-import { listened, moments } from '@/features/media/place';
+import { listened, moments, went } from '@/features/media/place';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
@@ -82,6 +82,7 @@ export default function PodcastPage() {
     if (!(await askConfirm({ message: t.podcasts.confirmDelete, action: 'delete' }))) return;
     await mediaRepo.remove(id);
     listened.set(id, 0);
+    went.remove(id);
     moments.set(id, []);
     navigate('/podcasts', { replace: true });
   };

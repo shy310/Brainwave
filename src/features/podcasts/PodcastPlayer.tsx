@@ -9,7 +9,7 @@ import type { Tone } from '@shared/tone';
 import { CHOOSE_MS, gapBefore, type PodcastScript } from '@shared/podcast';
 import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
-import { clock, listened, moments } from '@/features/media/place';
+import { clock, listened, moments, went } from '@/features/media/place';
 import { sting } from '@/features/media/sting';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
@@ -77,11 +77,15 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   const units = useMemo(() => lines.map((l, i) => ({ ...unit(l), pauseAfter: () =>
       // Answers to read need more time than silence, but only for someone who is looking.
       (lines[i + 1]?.guess && !document.hidden ? CHOOSE_MS : gapBefore(lines, i + 1, rate)), think: lines[i + 1]?.pace === 'think' })), [lines, unit, rate]);
-  const [left] = useState(() => { const at = listened.get(id); return at > 1 && at < lines.length - 1 ? at : 0; });
+  const [left] = useState(() => {
+    let at = listened.get(id);
+    // After a while, a little earlier: enough to hear what they were talking about.
+    if (went.longAgo(id)) for (let back = 3; back > 0 && at > 0 && !lines[at]?.chapter; back--) at--;
+    return at > 1 && at < lines.length - 1 ? at : 0;
+  });
   const { index, playing, waiting, ended, play, pause, seek, toggle } = usePlayback(units, rate, left);
   const [started, setStarted] = useState(false);
   useEffect(() => { if (playing) setStarted(true); }, [playing]);
-  useEffect(() => { if (started) listened.set(id, ended ? 0 : index); }, [id, started, ended, index]);
 
   const times = useMemo(() => {
     let at = 0;
@@ -93,6 +97,12 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     return starts.map((first, n) => ({ first, name: lines[first].chapter, next: starts[n + 1] ?? lines.length }));
   }, [lines]);
   const chapter = Math.max(0, chapters.findLastIndex((c) => c.first <= index));
+  useEffect(() => {
+    if (!started) return;
+    listened.set(id, ended ? 0 : index);
+    const at = times[index]?.from ?? 0;
+    went.set(id, { kind: 'podcast', part: total ? at / total : 0, leftMs: total - at, chapter: chapters[chapter]?.name ?? '', ended });
+  }, [id, started, ended, index]);
 
   // Raise your hand: pause, ask, the hosts answer, then the episode carries on.
   const [hand, setHand] = useState(false);

@@ -25,6 +25,8 @@ import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { LikesRow } from './LikesPicker';
 import { likesInput } from './likes';
 import { Cover } from './Cover';
+import { GoOnCard, HowFar } from './GoOn';
+import { went } from './place';
 
 export interface StudioStrings {
   title: string; subtitle: string; createTitle: string; promptLabel: string; promptPlaceholder: string;
@@ -108,10 +110,14 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
 
   const tool = kind === 'video' ? 'videos' : 'podcasts';
   const meta = TOOL_META[tool];
+  // The newest one that was stopped halfway. Not while something is being made from a lecture: that is what the student came for.
+  const open = saved && !resolved && !sourceLoading ? went.open().map((o) => ({ ...o, item: saved.find((m) => m.id === o.id) })).find((o) => o.item) : undefined;
 
   return (
     <div className="space-y-8">
       <ToolHero tool={tool} title={s.title} subtitle={s.subtitle} />
+
+      {open?.item && <GoOnCard kind={kind} item={{ id: open.id, title: open.item.title, went: open.went }} to={`${base}/${open.id}`} />}
 
       {/* The composer: what it's about (or the source it came from), then language and length. */}
       <section aria-labelledby="media-create" className="mx-auto max-w-3xl">
@@ -194,6 +200,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                     <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] group-active:translate-y-0 group-active:scale-[0.99] motion-reduce:transform-none" />
                     <p className="mt-2.5 line-clamp-2 font-semibold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
                     <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
+                    <HowFar kind={kind} id={m.id} />
                     {badge?.(m.id)}
                   </Link>
                 </li>

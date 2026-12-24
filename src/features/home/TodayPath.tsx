@@ -11,6 +11,8 @@ import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/a
 import { nextExam, type Exam } from '@shared/exam';
 import type { LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
+import { went } from '@/features/media/place';
+import { GO_ON_TEXTS, minutesLeft } from '@/features/media/goOnTexts';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
 import { examRepo } from '@/features/exams/examRepo';
 import { planFor, useExamStatus } from '@/features/exams/useExamData';
@@ -25,7 +27,7 @@ import type { Text } from '@shared/curriculum';
  * you've finished today come first (they're behind you); the first one left is
  * "now". Nothing here is invented: a step only appears when its data exists.
  */
-export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number; latest: LectureSummary | undefined; showWave?: boolean }) => {
+export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number | null; latest: LectureSummary | undefined; showWave?: boolean }) => {
   const { t, locale } = useI18n();
   const td = t.home.daily;
   const today = days.find((d) => d.day === localDay());
@@ -63,17 +65,36 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
     return () => { on = false; };
   }, [progress]);
 
+  // A video or podcast that was stopped halfway in the last days.
+  const [open, setOpen] = useState<{ kind: 'video' | 'podcast'; id: string; title: string; leftMs: number } | null>(null);
+  useEffect(() => {
+    const found = went.open()[0];
+    if (!found || Date.now() - found.went.when > 5 * 86_400_000) return;
+    let on = true;
+    import('@/features/media/repo').then(({ mediaRepo }) => mediaRepo.list(found.went.kind)).then((all) => {
+      const m = all.find((x) => x.id === found.id);
+      if (on && m) setOpen({ kind: m.kind, id: m.id, title: m.title, leftMs: found.went.leftMs });
+    }).catch(() => { /* one step less */ });
+    return () => { on = false; };
+  }, []);
+
   type Draft = Omit<PathStep, 'state' | 'status'> & { done: boolean };
   const steps: Draft[] = [];
   const add = (s: Omit<Draft, 'done'>, isDone: boolean) => { steps.push({ ...s, done: isDone }); };
 
-  if (due > 0 || (today?.cards ?? 0) > 0) {
+  // Not known: say nothing, rather than "all caught up".
+  if (due !== null && (due > 0 || (today?.cards ?? 0) > 0)) {
     add({ key: 'review', to: '/lectures/review', icon: Layers, tint: TOOL_META.review.tile,
       title: due > 0 ? t.home.hero.review(due) : td.review, sub: inSets(due) ? t.home.hero.reviewSets(Math.ceil(SET_SIZE / 4)) : due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
   }
   if (latest) {
     add({ key: 'lecture-open', to: `/lectures/${latest.id}`, icon: NotebookText, tint: TOOL_META.lectures.tile,
       title: lectureTitle(latest, t.lectures.untitled, locale), sub: t.home.hero.continueTitle }, false);
+  }
+  if (open) {
+    const tool = open.kind === 'video' ? 'videos' : 'podcasts', tx = GO_ON_TEXTS[locale];
+    add({ key: 'go-on', to: `/${tool}/${open.id}`, icon: TOOL_META[tool].icon, tint: TOOL_META[tool].tile,
+      title: open.kind === 'video' ? tx.watch : tx.listen, sub: `${tx.left(minutesLeft(open.leftMs))} · ${open.title}` }, false);
   }
   if (weakTotal > 0) {
     add({ key: 'weak', to: '/practice', icon: Target, tint: TOOL_META.practice.tile, title: t.weak.home, sub: t.weak.count(weakTotal) }, false);

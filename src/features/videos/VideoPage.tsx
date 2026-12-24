@@ -13,7 +13,7 @@ import { mediaRepo, type Media } from '@/features/media/repo';
 import { sceneText, toVideoLesson } from '@shared/videoLesson';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
-import { watched } from '@/features/media/place';
+import { watched, went } from '@/features/media/place';
 import { VideoPlayer } from './VideoPlayer';
 import { EXAMPLE_IDS, loadExample } from './examples';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
@@ -73,6 +73,7 @@ export default function VideoPage() {
     if (!(await askConfirm({ message: t.videos.confirmDelete, action: 'delete' }))) return;
     await mediaRepo.remove(id);
     watched.set(id, 0);
+    went.remove(id);
     navigate('/videos', { replace: true });
   };
 

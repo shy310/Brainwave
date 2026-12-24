@@ -114,14 +114,14 @@ export const rateFrom = (states: { current: Promise<Map<string, CardState>> | nu
 export const unrateFrom = (states: { current: Promise<Map<string, CardState>> | null }, card: { key: string; lectureId: string }) =>
   (states.current ?? Promise.resolve(null)).then((st) => (st ? unrate(st, card).then(() => st) : null), () => null);
 
-/** How many flashcards are due for review now, across all lectures (0 while loading or on error). */
+/** How many flashcards are due for review now, across all lectures. Null while that isn't known: loading, or the list couldn't be loaded. */
 export const useDueCount = () => {
-  const [due, setDue] = useState(0);
+  const [due, setDue] = useState<number | null>(null);
   useEffect(() => {
     let alive = true;
     void import('./repo').then(({ lectureRepo }) => Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()]))
       .then(([lectures, states]) => { if (alive) setDue(dueCount(reviewCards(lectures, (l) => l.title), states, Date.now())); })
-      .catch(() => { if (alive) setDue(0); });
+      .catch(() => { if (alive) setDue(null); });
     return () => { alive = false; };
   }, []);
   return due;

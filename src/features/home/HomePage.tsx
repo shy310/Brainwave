@@ -84,7 +84,7 @@ export default function HomePage() {
               {score !== null && (
                 <div role="status" className="mb-3 border-b border-line pb-3 animate-fade-up">
                   <p className="font-display text-lg font-bold leading-snug sm:text-xl">{t.home.warm.score(score, WARM_UP)}</p>
-                  {due > 0 && <Link to="/lectures/review" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.warm.more}</Link>}
+                  {(due ?? 0) > 0 && <Link to="/lectures/review" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.warm.more}</Link>}
                 </div>
               )}
               <p className="text-sm font-bold text-brand-600 dark:text-brand-300">{score !== null ? t.home.warm.fact : fun.title}</p>
