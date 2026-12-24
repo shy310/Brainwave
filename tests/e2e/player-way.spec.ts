@@ -42,3 +42,21 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
     }
   });
 }
+
+for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
+  test(`a lesson's picture and its controls are in sight together on a phone, also with a long title (${locale})`, async ({ page }) => {
+    // The height that is left on a phone while the browser shows its bars.
+    await page.setViewportSize({ width: 390, height: 664 });
+    await onboard(page, { locale });
+    for (const id of ['example', 'example-seasons', 'example-peas']) {
+      await page.goto(`/videos/${id}`);
+      const bar = page.locator('.lesson-bar');
+      await expect(bar).toBeInViewport({ ratio: 1 });
+      // The row with "play" is right below the bar, and nothing lies over it.
+      const box = (await bar.boundingBox())!;
+      const free = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('main')), [box.x + box.width / 2, box.y + box.height + 40]);
+      expect(free).toBe(true);
+      expect(box.y + box.height + 60).toBeLessThan(664);
+    }
+  });
+}

@@ -13,7 +13,7 @@ import type { PodcastAnswer } from '@shared/media';
 import type { PodcastScript } from '@shared/podcast';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { primeAudio } from '@/features/media/cloudVoice';
-import { useDictation } from '@/features/media/useDictation';
+import { THINKING, useDictation } from '@/features/media/useDictation';
 
 export interface AskedQuestion { question: string; lines: PodcastAnswer['lines'] }
 
@@ -43,7 +43,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const [asked, setAsked] = useState<AskedQuestion | null>(null);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState('');
-  const mic = useDictation(locale);
+  const mic = useDictation(locale, { pause: THINKING });
   const [round, setRound] = useState(0);
   const hosts = script.hosts.map((h) => h.name);
 

@@ -8,7 +8,7 @@ const lecture = { id: 'lec1', title: 'Derivatives', source: 'text', language: 'a
   segments: [{ start: 0, text: 'Today: the derivative as the slope of the tangent line.' }], slides_text: null, notes: NOTES, quiz: null, flashcards: null,
   created_at: '2026-11-03T10:00:00.000Z', updated_at: '' };
 
-/** A pretend microphone: each time recognition starts, it "hears" the next phrase in window.__say. */
+/** A pretend microphone: each time recognition starts, it "hears" the next phrase in window.__say; an empty one is a silence. */
 const fakeMic = (page: Page) => page.addInitScript(() => {
   const w = window as unknown as { __say: string[]; __heard: number; SpeechRecognition: unknown };
   w.__say = []; w.__heard = 0;
@@ -45,7 +45,7 @@ for (const lang of ['en', 'he'] as const) {
     await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
     await page.goto('/lectures/lec1');
     await page.getByRole('button', { name: t.lectures.askPanel.open, exact: true }).click();
-    await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('What is a derivative?', 'Yes please'); });
+    await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('What is a derivative?', '', 'Yes please'); });
     await page.getByRole('button', { name: tt.open }).click();
 
     const talk = page.getByRole('dialog', { name: tt.title });
@@ -94,7 +94,7 @@ test('talk mode: a tap that comes just as the answer ends doesn’t switch the m
   await page.goto('/tutor');
   // Taps the orb the moment it says "Listening" again after the answer.
   await page.evaluate((send) => {
-    (window as unknown as { __say: string[] }).__say.push('Is a half more than a third?', 'And why?');
+    (window as unknown as { __say: string[] }).__say.push('Is a half more than a third?', '', 'And why?');
     let answered = false;
     new MutationObserver(() => {
       const orb = document.querySelector<HTMLButtonElement>('.talk-orb');
@@ -104,4 +104,48 @@ test('talk mode: a tap that comes just as the answer ends doesn’t switch the m
   }, en.tutor.talk.send);
   await page.getByRole('button', { name: en.tutor.talk.open }).click();
   await expect.poll(() => calls, { timeout: 15_000 }).toBe(2);
+});
+
+test('talk mode: a failed answer can be asked for again without speaking, and half an answer stays', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fakeMic(page);
+  const asked: string[][] = [];
+  await page.route('**/api/ai/tutor', (route) => {
+    asked.push((route.request().postDataJSON() as { input: { messages: { content: string }[] } }).input.messages.map((m) => m.content.trim()));
+    if (asked.length === 1) return route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"busy"}' });
+    // The second one breaks off in the middle of its second sentence.
+    return route.fulfill({ headers: { 'Content-Type': 'text/event-stream' }, body: `data: ${JSON.stringify({ text: asked.length === 2 ? 'A quarter is one of four parts. And a half' : 'is two of them.' })}\n\n${asked.length === 2 ? 'data: {"error":"cut"}' : 'data: [DONE]'}\n\n` });
+  });
+  await onboard(page);
+  await page.goto('/tutor');
+  await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('What is a quarter?'); });
+  await page.getByRole('button', { name: en.tutor.talk.open }).click();
+  const talk = page.getByRole('dialog', { name: en.tutor.talk.title });
+  await expect(talk.getByRole('alert')).toBeVisible();
+  await expect(talk.getByText('What is a quarter?')).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('Go on'); });
+  await talk.getByRole('button', { name: en.common.tryAgain }).click();
+  await expect(talk.getByText('A quarter is one of four parts. And a half')).toBeVisible();
+  // It listens again by itself, and the tutor sees what it had already said.
+  await expect.poll(() => asked.length, { timeout: 20_000 }).toBe(3);
+  expect(asked[1]).toEqual(['What is a quarter?']);
+  expect(asked[2]).toEqual(['What is a quarter?', 'A quarter is one of four parts. And a half', 'Go on']);
+  await expect(talk.getByText('is two of them.')).toBeVisible();
+});
+
+test('talk mode: a pause to think doesn’t cut the student off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fakeMic(page);
+  const asked: string[] = [];
+  await page.route('**/api/ai/tutor', (route) => {
+    asked.push((route.request().postDataJSON() as { input: { messages: { content: string }[] } }).input.messages.at(-1)!.content);
+    return route.fulfill({ headers: { 'Content-Type': 'text/event-stream' }, body: 'data: {"text":"Yes."}\n\ndata: [DONE]\n\n' });
+  });
+  await onboard(page);
+  await page.goto('/tutor');
+  // The browser stops listening at the first pause; the rest of the sentence comes after it.
+  await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('Is a half', 'bigger than', 'a third?'); });
+  await page.getByRole('button', { name: en.tutor.talk.open }).click();
+  await expect.poll(() => asked.length, { timeout: 15_000 }).toBe(1);
+  expect(asked[0]).toBe('Is a half bigger than a third?');
 });

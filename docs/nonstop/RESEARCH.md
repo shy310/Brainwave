@@ -775,3 +775,13 @@ Four searches, read as results and excerpts only.
 - **Few or many?** Understanding of sample size [doesn't simply grow with age](https://dx.doi.org/10.1007%2FBF00385927). → Four at a time, so that growing more is the student's own decision.
 - **Dragon genetics games**: [Geniverse helped when it was used as intended, not on average](https://link.springer.com/10.1007/s10956-017-9724-y), and tasks where the [letters are hidden](https://press.etc.cmu.edu/articles/geniverse) come after open ones. → First the open square, then the hidden letter. We promise nothing.
 - **Grid or list?** [Pictures get more attention in a grid, text in a list](https://www.realeye.io/blog/post/list-vs-grid-which-product-layout-drives-more-sales-on-smartphones/) (a company's own test), and [grids suit choosing by picture](https://babich.biz/blog/mobile-ux-design-list-view-and-grid-view). → Games are chosen by picture, so they stand in a grid.
+
+## Cycle 64: talking to a tutor
+
+Five searches, read as results and excerpts only.
+
+- **Being cut off while thinking** is the loudest complaint about voice modes: [language learners](https://community.openai.com/t/feature-request-advanced-voice-mode-keeps-interrupting-me/962909) and people with ADHD say they lose the thought. A [review](https://allthings.how/chatgpt-advanced-voice-mode-review-fun-and-impressive-but-not-the-promised-game-changer-yet/) missed a button to hold while talking, and OpenAI [later let people pause](https://ghacks.net/2025/03/25/openai-updates-chatgpt-voice-mode-for-more-natural-and-engaging-interactions). → Two seconds to go on, and a tap to send at once.
+- **No single pause length fits everybody**, says a [patent on the subject](https://patents.google.com/patent/US11062696B2/de). → If students complain either way, make it a setting.
+- **Speaking or typing?** Studies found [equal learning](https://pubmed.ncbi.nlm.nih.gov/21443377/), with typing a little better for very motivated students. → Talk mode is a choice, not the better way, and we don't claim it is.
+- **After a breakdown** people first [say the same thing again](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2022.791704/pdf), and it helps to [know why it went wrong](https://par.nsf.gov/servlets/purl/10302227). → The question stays on screen with "Try again", and a broken-off answer is called that.
+- **Players on phones**: a [guide](https://www.cincopa.com/learn/best-practices-for-mobile-first-video-player-ui) calls a visible play button essential. I found no study about controls below the first screen.

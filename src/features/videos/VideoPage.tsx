@@ -2,6 +2,7 @@ import { NotThere } from '@/ui/NotThere';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
+import { useHideTabBar } from '@/app/chrome';
 import { Loading } from '@/ui/Wave';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Play, Trash2, X } from '@/ui/icons';
@@ -27,6 +28,8 @@ import { askConfirm } from '@/ui/Confirm';
 const NowYou = lazy(() => import('./NowYou'));
 
 export default function VideoPage() {
+  // Picture and controls fit a phone together.
+  useHideTabBar();
   const { id = '' } = useParams();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
@@ -87,7 +90,7 @@ export default function VideoPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <PageHeader tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
+      <PageHeader compact tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
         actions={<>
           <ReportButton kind="video" iconOnly text={() => [video.title, ...lesson.scenes.map(sceneText)].join('\n')} />

@@ -18,12 +18,20 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 63 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 64 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 64: time to think
+
+- For the student who talks to the tutor and thinks aloud, and for everybody who opens a video lesson on a phone. Better than a new feature: both are main things in the app and both annoyed at once.
+- `useDictation` has `pause` (ms). The browser ends at the first pause; it is asked to listen once more, and without a new word the question is sent. Two seconds is a compromise: longer feels slow after every question.
+- Not testable here: Android's Chrome makes a sound each time it starts listening, so there may be a second one after each question. If that annoys, set `THINKING` to 0 in `src/features/media/useDictation.ts`.
+- `PageHeader` has `compact`; `VideoPage` hides the tab bar like the lecture and game pages. Measured on 390×664: the bottom of the controls went from 659–696 (tab bar from 584) to 569–607, with no tab bar.
+
 ### Cycle 63: the pea detective
 
+- Full browser run on cycle 62: accounts 49 passed; demo 1,213 passed, 9 skipped, none failed.
 - For the student in grade 7 to 10 who can fill in a Punnett square by heart and still thinks four children must be three round and one wrinkled. The lesson about it had nothing to do by hand afterwards.
 - `shared/peaGame.ts` (the square, the children, `proofOf`: how often a hidden r would stay unseen), `PeaPage.tsx`, `peaTexts.ts`, tests `peaGame.test.ts` and `peas.spec.ts`. The square is checked against `shared/genes.ts` in the unit test.
 - Decision: a right guess without evidence counts as right but is called a guess. "Sure enough" starts at 1 in 20.

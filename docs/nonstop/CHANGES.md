@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 64: time to think
+
+- **Talk mode doesn't cut you off any more.** You can pause for two seconds in the middle of a sentence; a tap still sends at once. The same goes for a question to the podcast hosts.
+- **When the tutor's answer fails in talk mode**, your question stays on the screen with "Try again", so you don't have to say it twice. When an answer breaks off, what was said stays, and it listens again: say "go on".
+- **Play is in sight on a phone.** On a normal phone the play button of a video lesson was hidden behind the tab bar until you scrolled. Now picture and controls fit together, also with a long title.
+
 ## Cycle 63: the pea detective
 
 - **New game "Pea detective"** (Games, or `/play/peas`). First you fill the square of two parents, letter by letter, and grow twelve peas to see how close chance comes to it. Then you get a round pea that may hide a small r: choose a partner, grow its children and say what you think. The app tells you whether that was proof, good odds or a lucky guess.

@@ -3,12 +3,12 @@ import { Mascot, type Mood } from '@/ui/Mascot';
 import { createPortal } from 'react-dom';
 import { Mic, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
-import { streamAi } from '@/lib/api';
+import { ApiError, CUT, streamAi } from '@/lib/api';
 import { likesInput } from '@/features/media/likes';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Button } from '@/ui/Button';
-import { useDictation } from '@/features/media/useDictation';
+import { THINKING, useDictation } from '@/features/media/useDictation';
 import { speak, splitSentences, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { VOICE_PAIRS } from '@shared/tts';
@@ -35,7 +35,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
   const { t, locale } = useI18n();
   const tt = t.tutor.talk;
   const toMessage = useAiError();
-  const mic = useDictation(locale);
+  const mic = useDictation(locale, { pause: THINKING });
   const cloud = useCloudVoices();
   const voices = useVoices(locale);
   const voice: Voice = cloud ? { cloud: VOICE_PAIRS[locale][0] } : voices[0] ?? null;
@@ -43,6 +43,8 @@ export const TalkMode = ({ open, onClose, context, title }: {
   const [phase, setPhase] = useState<Phase>('idle');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [error, setError] = useState('');
+  /** What was asked when no answer came: saying it all again would be tiring. */
+  const [unanswered, setUnanswered] = useState('');
   const alive = useRef(false);
   const abort = useRef<AbortController | null>(null);
   const stopVoice = useRef<(() => void) | null>(null);
@@ -77,6 +79,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
     if (!question || !alive.current) return;
     hush();
     setError('');
+    setUnanswered('');
     const asked: ChatTurn[] = [...history.current, { role: 'user', content: question }];
     history.current = [...asked, { role: 'assistant', content: '' }];
     setTurns(history.current);
@@ -104,9 +107,16 @@ export const TalkMode = ({ open, onClose, context, title }: {
       if (!stopVoice.current && !queue.current.length) listenRef.current();
     } catch (err) {
       if (ctrl.signal.aborted) return;
+      setError(toMessage(err) || t.auth.errors.generic);
+      if (err instanceof ApiError && err.message === CUT) {
+        // Half an answer stays, and its whole sentences are still said. Then it listens: "go on" is enough.
+        streamDone.current = true;
+        if (!stopVoice.current && !queue.current.length) listenRef.current();
+        return;
+      }
       history.current = asked.slice(0, -1);
       setTurns(history.current);
-      setError(toMessage(err) || t.auth.errors.generic);
+      setUnanswered(question);
       setPhase('idle');
     }
   }, [context, sayNext, toMessage, t]);
@@ -173,7 +183,13 @@ export const TalkMode = ({ open, onClose, context, title }: {
           <Mic className={cn('relative size-12 transition-opacity', phase === 'idle' || phase === 'listening' ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
         </button>
         <p className="min-h-6 max-w-md text-center text-lg font-medium" aria-live="polite" dir="auto">{status}</p>
-        {error && <p className="max-w-md text-center text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+        {error && <p role="alert" className="max-w-md text-center text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+        {unanswered && phase === 'idle' && (
+          <div className="flex max-w-md flex-col items-center gap-3">
+            <p className="line-clamp-2 text-center text-muted" dir="auto">{unanswered}</p>
+            <Button onClick={() => { primeAudio(); void ask(unanswered); }}>{t.common.tryAgain}</Button>
+          </div>
+        )}
       </div>
 
       {/* What was said, so you can read along. */}

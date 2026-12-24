@@ -96,24 +96,26 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
  * The header of an item's page (a lecture, an episode, an exam): back to its
  * tool, the title in the display face, a line of detail, and actions.
  */
-export const PageHeader = ({ title, subtitle, back, actions, tool, className, titleClassName }: {
+export const PageHeader = ({ title, subtitle, back, actions, tool, className, titleClassName, compact }: {
   title: ReactNode; subtitle?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode;
   /** A small badge of the tool the item belongs to, before the title. */
   tool?: Tool; className?: string; titleClassName?: string;
+  /** For pages whose content must be in sight at once: on phones the actions stand beside the back link, without the badge. */
+  compact?: boolean;
 }) => {
   const meta = tool ? TOOL_META[tool] : null;
   return (
-    <header className={cn('space-y-3', className)}>
+    <header className={cn('space-y-3', compact && 'relative', className)}>
       {back && <BackLink to={back.to} label={back.label} />}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
         {meta && (
-          <ToolArt tool={tool!} size={48} className="mt-0.5" />
+          <ToolArt tool={tool!} size={48} className={cn('mt-0.5', compact && 'max-sm:hidden')} />
         )}
         <div className="min-w-0 flex-1 basis-60 space-y-1">
           <h1 className={cn('text-3xl font-extrabold leading-tight sm:text-4xl', titleClassName)} dir="auto">{title}</h1>
           {subtitle && <div className="text-muted">{subtitle}</div>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className={cn('flex flex-wrap items-center gap-2', compact && 'max-sm:absolute max-sm:end-0 max-sm:-top-3.5')}>{actions}</div>}
       </div>
     </header>
   );
