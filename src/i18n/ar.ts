@@ -761,7 +761,7 @@ export const ar: Dict = {
     parts: 'ما يقال، جزءًا بعد جزء', about: (min: number) => `حوالي ${min} د`, startLesson: 'ابدأ الدرس', carryOn: (time: string) => `تابع من ${time}`, startOver: 'ابدأ من البداية',
     yourTurn: 'دورك', goOn: 'لنكمل', skipQuestion: 'تخطَّ السؤال', right: 'هذا هو', notYet: 'ليس تمامًا',
     place: { hint: 'اسحب النقطة، أو انقر على مكانها.', point: 'نقطتك', check: 'تحقَّق', showMe: 'أرني', at: (x: string) => `نقطتك عند \u2066${x}\u2069.`, means: (here: string, wanted: string) => `حيث توقفت القيمة \u2066${here}\u2069، ونحن نريد \u2066${wanted}\u2069.` },
-    finished: 'هذه هي الفكرة كاملة.', quizTopic: 'اختبر نفسك في هذا الموضوع', openLecture: 'العودة إلى المحاضرة', example: 'شاهد مثالًا', otherExample: 'مثال آخر', exampleLabel: 'درس كمثال', makeOwn: 'أنشئ درسك الخاص',
+    finished: 'هذه هي الفكرة كاملة.', quizTopic: 'اختبر نفسك في هذا الموضوع', openLecture: 'العودة إلى المحاضرة', example: 'شاهد مثالًا', otherExamples: 'أمثلة أخرى', exampleLabel: 'درس كمثال', makeOwn: 'أنشئ درسك الخاص',
     watchVideo: 'شاهد درس فيديو', loadingSource: 'جارٍ التحميل…',
   },
   podcasts: {

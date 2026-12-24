@@ -757,7 +757,7 @@ export const he: Dict = {
     parts: 'מה נאמר, חלק אחרי חלק', about: (min: number) => (min === 1 ? 'כדקה' : `כ־${min} דקות`), startLesson: 'להתחיל את השיעור', carryOn: (time: string) => `להמשיך מ־${time}`, startOver: 'להתחיל מההתחלה',
     yourTurn: 'תורכם', goOn: 'ממשיכים', skipQuestion: 'לדלג על השאלה', right: 'בדיוק', notYet: 'עוד לא',
     place: { hint: 'גוררים את הנקודה, או מקישים על המקום שלה.', point: 'הנקודה שלכם', check: 'בדיקה', showMe: 'תראו לי', at: (x: string) => `הנקודה שלכם נמצאת ב־\u2066${x}\u2069.`, means: (here: string, wanted: string) => `במקום שעצרתם זה \u2066${here}\u2069, ואנחנו רוצים \u2066${wanted}\u2069.` },
-    finished: 'זה כל הרעיון.', quizTopic: 'לבחון את עצמכם בנושא', openLecture: 'חזרה להרצאה', example: 'לצפות בדוגמה', otherExample: 'עוד דוגמה', exampleLabel: 'שיעור לדוגמה', makeOwn: 'ליצור שיעור משלכם',
+    finished: 'זה כל הרעיון.', quizTopic: 'לבחון את עצמכם בנושא', openLecture: 'חזרה להרצאה', example: 'לצפות בדוגמה', otherExamples: 'עוד דוגמאות', exampleLabel: 'שיעור לדוגמה', makeOwn: 'ליצור שיעור משלכם',
     watchVideo: 'לצפייה בשיעור וידאו', loadingSource: 'טוען…',
   },
   podcasts: {

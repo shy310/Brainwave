@@ -6,6 +6,9 @@ export const INK: Record<LessonColor, string> = {
   white: '#ffffff', yellow: '#febf46', blue: '#80b8ff', green: '#6fe0a8', red: '#ff9d8f', purple: '#c6b8ff',
 };
 
+/** Names and numbers stay readable on top of lines and tiles, or a coastline. */
+export const HALO = '[text-shadow:0_0_0.18em_#0b2559,0_0_0.18em_#0b2559,0_0_0.3em_#0b2559,0_0_0.45em_#0b2559]';
+
 export const stillMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export interface Spot { x: number; y: number }

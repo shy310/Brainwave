@@ -10,6 +10,7 @@
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
+import { holds, kmBetween, kmIn, placeMap, viewOf } from './geo.js';
 import { FIGURE_SHAPES, namesOf, placeFigure, solveFigure, type Solved } from './figure.js';
 import { KeepCardsSchema, prepareCards } from './keep.js';
 import { equivalent, parseAnswer } from './math/check.js';
@@ -21,10 +22,10 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
-export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square'] as const;
+export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
 export const COLORS = ['white', 'yellow', 'blue', 'green', 'red', 'purple'] as const;
 export type LessonColor = (typeof COLORS)[number];
 
@@ -35,11 +36,11 @@ export const ShapeSchema = z.object({
   id: str(24),
   shape: z.enum(SHAPES),
   label: str(80),
-  /** Board: the middle of the shape, x 0–100 and y 0–50 (down). Graph and number line: real units. */
+  /** Board: the middle of the shape, x 0–100 and y 0–50 (down). Graph and number line: real units. Map: longitude and latitude. */
   x: num, y: num,
   /** Second end: an arrow without from/to, an area or a jump. */
   x2: num, y2: num,
-  /** How big: an icon or circle's width, a box's width. 0 = a good default. */
+  /** How big: an icon or circle's width, a box's width. 0 = a good default. Map: a circle's radius in km. */
   size: num,
   /** An arrow between two shapes. */
   from: str(24), to: str(24),
@@ -49,7 +50,7 @@ export const ShapeSchema = z.object({
   fn: str(200),
   /** path: "x,y x,y x,y …" drawn as one line. figure: the names of its points, "A B C". */
   points: str(400),
-  /** figure: what is known about it, "AB=3, BC=4, B=90"; for a point where it is, "mid A B". The rest is computed (figure.ts). */
+  /** figure: what is known about it, "AB=3, BC=4, B=90"; for a point where it is, "mid A B". The rest is computed (figure.ts). Map: the country a pin is in today. */
   given: str(120),
   /** fraction: n of `of`; dots: n; polygon: its corners; segment and angle: marks for "equal". */
   n: num, of: num,
@@ -100,6 +101,8 @@ export const LessonSceneSchema = z.object({
   shapes: z.array(ShapeSchema).max(24).default([]).catch([]),
   /** Graph and number line. */
   xMin: num, xMax: num,
+  /** Computed by layMaps: the part of the world a map shows (geo.ts). */
+  view: z.array(z.number()).length(4).optional().catch(undefined),
   /** Column names for compare. */
   columns: z.array(z.string().max(60)).max(2).default([]).catch([]),
   code: str(900),
@@ -122,7 +125,7 @@ export type VideoLesson = z.infer<typeof VideoLessonSchema>;
 /** What the AI fills in: the same, without what the app computes, and in plain types every provider accepts. */
 export const LessonScriptSchema = z.object({
   title: z.string().min(1).max(160),
-  scenes: z.array(LessonSceneSchema.extend({
+  scenes: z.array(LessonSceneSchema.omit({ view: true }).extend({
     question: LessonQuestionSchema.optional().catch(undefined),
     shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true, at: true, marks: true, grid: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
@@ -137,7 +140,7 @@ const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** Spoken words: no Markdown, no LaTeX; stage directions stay. */
 const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace(/\\[a-zA-Z]+/g, ' '));
 
-const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'graph' || k === 'line';
+const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
 const isVisual = (k: LessonKind) => isPicture(k) || ['math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
@@ -176,7 +179,7 @@ const prepareItems = (s: LessonScene, where: string, problems: string[]): Lesson
   });
 };
 
-const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[], figures?: Map<LessonScene, Solved>): LessonScene => {
+const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[], figures?: Map<LessonScene, Solved>, inCountry?: InCountry): LessonScene => {
   const kept = s.keep && before && before.kind === s.kind ? finalShapes(before).map((x) => ({ ...x, kept: true })) : [];
   const range = kept.length && before && (s.kind === 'graph' || s.kind === 'line') ? { xMin: before.xMin, xMax: before.xMax } : { xMin: s.xMin, xMax: s.xMax };
   if (s.kind === 'line' && !(range.xMax > range.xMin)) Object.assign(range, { xMin: 0, xMax: 10 });
@@ -216,6 +219,27 @@ const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: s
     const out = { ...s, keep: kept.length > 0, shapes: [...kept, ...shapes].slice(0, 24) };
     figures?.set(out, solved);
     return out;
+  } else if (s.kind === 'map') {
+    shapes = shapes.filter((sh) => ['pin', 'circle', 'text', 'arrow'].includes(sh.shape)).map((sh) => {
+      if (sh.shape === 'arrow') return sh;
+      if (Math.abs(sh.x) > 180 || Math.abs(sh.y) > 85 || (!sh.x && !sh.y)) { problems.push(`${where}: "${sh.label || sh.id}" has no real place. Give "x" = longitude (-180 to 180) and "y" = latitude (-85 to 85).`); return null; }
+      if (sh.given && inCountry?.(sh.given, sh.x, sh.y) === false) { problems.push(`${where}: longitude ${sh.x}, latitude ${sh.y} is not in ${sh.given}, so "${sh.label || sh.id}" would be in the wrong place. "x" is the longitude (west is negative), "y" the latitude (south is negative), "given" the country it is in today.`); return null; }
+      return sh.shape === 'circle' ? { ...sh, size: Math.min(6000, Math.max(20, sh.size || 300)) } : sh;
+    }).filter((sh) => sh !== null && (sh.shape !== 'text' || sh.label !== '')) as Shape[];
+    const pins = new Map([...kept, ...shapes].filter((x) => x.shape === 'pin').map((x) => [x.id, x]));
+    shapes = shapes.filter((sh) => {
+      if (sh.shape !== 'arrow' || (pins.has(sh.from) && pins.has(sh.to) && sh.from !== sh.to)) return true;
+      problems.push(`${where}: arrow "${sh.id}" must go "from" one pin "to" another; there is no "${pins.has(sh.from) ? sh.to : sh.from}".`);
+      return false;
+    }).map((sh) => {
+      // A journey can be longer than the straight way, never shorter.
+      const km = sh.shape === 'arrow' ? kmIn(sh.label) : null, least = km === null ? 0 : kmBetween(pins.get(sh.from)!, pins.get(sh.to)!);
+      if (km === null || km >= least * 0.9) return sh;
+      problems.push(`${where}: "${sh.label}" can't be right: in a straight line it is already about ${Math.round(least / 10) * 10} km from "${sh.from}" to "${sh.to}". Correct it everywhere it is said.`);
+      return { ...sh, label: '' };
+    });
+    // Arrows alone show nothing.
+    if (!pins.size && ![...kept, ...shapes].some((x) => x.shape !== 'arrow')) shapes = [];
   } else if (s.kind === 'graph') {
     const curves = [...kept, ...shapes].filter((x) => x.shape === 'curve' && compilePlot(x.fn));
     shapes = shapes.filter((sh) => {
@@ -244,7 +268,7 @@ const finalShapes = (s: LessonScene): Shape[] => {
     if (c.do === 'hide') gone.add(c.id); else gone.delete(c.id);
     if (c.do === 'move') at.set(c.id, { x: c.x!, y: c.y });
   }
-  return s.shapes.filter((x) => !gone.has(x.id)).map((x) => { const to = at.get(x.id); return !to || s.kind === 'figure' ? x : s.kind === 'board' ? moveShape(x, to.x, to.y ?? x.y) : { ...x, x: to.x }; });
+  return s.shapes.filter((x) => !gone.has(x.id)).map((x) => { const to = at.get(x.id); return !to || s.kind === 'figure' || s.kind === 'map' ? x : s.kind === 'board' ? moveShape(x, to.x, to.y ?? x.y) : { ...x, x: to.x }; });
 };
 
 export const parsePoints = (s: string): { x: number; y: number }[] =>
@@ -313,8 +337,28 @@ const layFigures = (scenes: LessonScene[], figures: Map<LessonScene, Solved>) =>
   });
 };
 
+/** Choose the part of the world each map shows. While a map goes on, it only moves when something new wouldn't fit. */
+const layMaps = (scenes: LessonScene[]) => {
+  let last: number[] | undefined;
+  for (const s of scenes) {
+    if (s.kind !== 'map') continue;
+    if (!s.keep || !last || !holds(last, s.shapes)) {
+      const view = viewOf(s.shapes);
+      // The short way round, when the map glides over the Pacific.
+      if (s.keep && last) view[0] += Math.round((last[0] - view[0]) / 360) * 360;
+      last = view;
+    }
+    s.view = last;
+    const names = placeMap(s.shapes, last);
+    s.shapes = s.shapes.map((x, i) => ({ ...x, lx: undefined, ly: undefined, lw: undefined, lh: undefined, ...names[i] }));
+  }
+};
+
+/** Is this spot in that country today? null when nobody can tell. Only the server knows (server/places.ts). */
+export type InCountry = (country: string, lon: number, lat: number) => boolean | null;
+
 /** Clean a lesson, make every scene drawable, check its maths and say what is wrong. `source` is the lecture it was made from. */
-export const prepareLesson = (raw: LessonScript, locale?: string, source?: string): Prepared => {
+export const prepareLesson = (raw: LessonScript, locale?: string, source?: string, inCountry?: InCountry): Prepared => {
   const lecture = canQuote(source) ? source : undefined;
   const read = lecture ? quoteReader(lecture) : () => '';
   const serious: string[] = [], minor: string[] = [];
@@ -331,7 +375,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
       const place = preparePlace(s, before, where, serious);
       if (!place) return;
       s = place;
-    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures); else s = { ...s, shapes: [], keep: false };
+    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious);
       if (!question) return;
@@ -354,6 +398,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     scenes.push(s);
   });
   layFigures(scenes, figures);
+  layMaps(scenes);
   if (scenes[0] && !scenes[0].chapter) scenes[0].chapter = scenes[0].heading.slice(0, 60);
 
   if (lecture) {
@@ -369,7 +414,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -474,7 +519,11 @@ export const lessonMs = (l: VideoLesson): number =>
 
 /** The lesson as text for the tutor, and for the transcript. */
 export const sceneText = (s: LessonScene): string => {
-  const shapes = s.shapes.map((x) => [s.kind === 'figure' && (x.label || x.given) ? [x.shape, namesOf(x.points).join(''), x.given].filter(Boolean).join(' ') : '', x.label, x.fn && x.shape === 'curve' ? `y = ${x.fn}` : ''].filter(Boolean).join(': ')).filter(Boolean);
+  const name = (id: string) => s.shapes.find((x) => x.id === id)?.label ?? '';
+  const shapes = s.shapes.map((x) => [
+    s.kind === 'figure' && (x.label || x.given) ? [x.shape, namesOf(x.points).join(''), x.given].filter(Boolean).join(' ') : s.kind === 'map' && x.shape === 'arrow' ? `${name(x.from)} → ${name(x.to)}` : '',
+    x.label, x.fn && x.shape === 'curve' ? `y = ${x.fn}` : '',
+  ].filter(Boolean).join(': ')).filter(Boolean);
   const items = s.items.map((x) => [x.text, x.note].filter(Boolean).join(' — '));
   const q = s.question ? [s.question.prompt, ...s.question.options] : [];
   return [s.heading, ...items, ...shapes, s.code, ...q, spoken(s.say)].filter(Boolean).join('\n');

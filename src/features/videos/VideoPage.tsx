@@ -10,11 +10,12 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
 import { mediaRepo, type Media } from '@/features/media/repo';
-import { prepareLesson, sceneText, toVideoLesson } from '@shared/videoLesson';
+import { sceneText, toVideoLesson } from '@shared/videoLesson';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { watched } from '@/features/media/place';
 import { VideoPlayer } from './VideoPlayer';
+import { EXAMPLE_IDS, loadExample } from './examples';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
 import { lessonAsLecture } from '@shared/keep';
 import { useLectureQuotes } from '@/features/media/LectureWords';
@@ -27,22 +28,20 @@ export default function VideoPage() {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const [video, setVideo] = useState<Media | null | undefined>(undefined);
-  const [other, setOther] = useState<{ to: string; title: string } | null>(null);
+  const [others, setOthers] = useState<{ to: string; title: string }[]>([]);
   const [askScene, setAskScene] = useState<number | null>(null);
   const askRef = useRef<HTMLDivElement>(null);
 
-  // Two lessons come with the app, so a new student can see one before making one.
-  const example = id === 'example' || id === 'example-corner';
+  const example = EXAMPLE_IDS.includes(id);
   const { failed, failOr, attempt, retry } = useFailed();
   useEffect(() => {
     if (!example) { mediaRepo.get(id).then(setVideo).catch(failOr(() => setVideo(null))); return; }
     let alive = true;
-    void Promise.all([import('@shared/examples/lessons'), import('@shared/examples/corner')]).then(([{ LESSON_EXAMPLES, fullLesson }, { CORNER_LESSON }]) => {
-      const corner = id === 'example-corner';
-      const script = prepareLesson(fullLesson((corner ? CORNER_LESSON : LESSON_EXAMPLES)[locale]), locale).lesson;
-      setOther(corner ? { to: '/videos/example', title: LESSON_EXAMPLES[locale].title } : { to: '/videos/example-corner', title: CORNER_LESSON[locale].title });
-      if (alive) setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
-    });
+    void loadExample(id, locale).then(({ lesson: script, others: more }) => {
+      if (!alive) return;
+      setOthers(more);
+      setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
+    }).catch(failOr(() => setVideo(null)));
     return () => { alive = false; };
   }, [id, example, locale, t, attempt, failOr]);
   const lesson = useMemo(() => toVideoLesson(video?.script), [video]);
@@ -96,11 +95,18 @@ export default function VideoPage() {
 
       {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
-      {example && other && (
-        <Link to={other.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
-          <Play className="size-5 shrink-0 text-brand-600 rtl:-scale-x-100 dark:text-brand-300" aria-hidden="true" />
-          <span className="min-w-0 flex-1"><span className="block text-sm text-muted">{t.videos.otherExample}</span><span className="block font-semibold" dir="auto">{other.title}</span></span>
-        </Link>
+      {example && others.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">{t.videos.otherExamples}</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {others.map((o) => (
+              <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+                <Play className="size-5 shrink-0 text-brand-600 rtl:-scale-x-100 dark:text-brand-300" aria-hidden="true" />
+                <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {askScene !== null && (

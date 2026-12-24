@@ -1,12 +1,10 @@
 import type { LessonScene, Shape, Stage } from '@shared/videoLesson';
-import { INK, useSlide, useStill } from './ink';
+import { HALO, INK, useSlide, useStill } from './ink';
 import { Label } from './Label';
 import { Stroke } from './Board';
 
 /** Areas lie under lines, and points on top of both. */
 const DEPTH = ['area', 'square', 'polygon', 'quad', 'triangle', 'circle', 'angle', 'segment', 'point'];
-/** Names and numbers stay readable on top of lines and tiles. */
-const HALO = '[text-shadow:0_0_0.18em_#0b2559,0_0_0.18em_#0b2559,0_0_0.3em_#0b2559,0_0_0.45em_#0b2559]';
 const f = (v: number) => v.toFixed(2);
 
 /** The small strokes that say "these are equal", across a side or an angle's arc. */

@@ -764,7 +764,7 @@ export const ru: Dict = {
     parts: 'Текст урока по частям', about: (min: number) => `Около ${min} мин`, startLesson: 'Начать урок', carryOn: (time: string) => `Продолжить с ${time}`, startOver: 'Начать сначала',
     yourTurn: 'Ваша очередь', goOn: 'Дальше', skipQuestion: 'Пропустить вопрос', right: 'Верно', notYet: 'Пока нет',
     place: { hint: 'Потяните точку или нажмите там, где она должна быть.', point: 'Ваша точка', check: 'Проверить', showMe: 'Покажите', at: (x: string) => `Ваша точка стоит на ${x}.`, means: (here: string, wanted: string) => `Там, где вы остановились, получается ${here}, а нужно ${wanted}.` },
-    finished: 'Вот и вся идея.', quizTopic: 'Проверить себя по этой теме', openLecture: 'Вернуться к лекции', example: 'Посмотреть пример', otherExample: 'Ещё один пример', exampleLabel: 'Урок-пример', makeOwn: 'Создать свой урок',
+    finished: 'Вот и вся идея.', quizTopic: 'Проверить себя по этой теме', openLecture: 'Вернуться к лекции', example: 'Посмотреть пример', otherExamples: 'Другие примеры', exampleLabel: 'Урок-пример', makeOwn: 'Создать свой урок',
     watchVideo: 'Смотреть видеоурок', loadingSource: 'Загрузка…',
   },
   podcasts: {

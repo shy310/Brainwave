@@ -7,6 +7,7 @@ import type { LessonItem, LessonScene, Stage } from '@shared/videoLesson';
 import { PICTURE } from './pictures';
 import { Board } from './stage/Board';
 import { Figure } from './stage/Figure';
+import { WorldMap } from './stage/WorldMap';
 import { INK } from './stage/ink';
 import { NumberLine, Plot } from './stage/Plot';
 
@@ -102,9 +103,9 @@ const Compare = ({ scene, stage }: ViewProps) => (
 
 const Timeline = ({ scene, stage }: ViewProps) => (
   <Fit className="px-[1cqw]">
-    <ol className={cn('relative mx-auto w-fit max-w-full space-y-[0.75em]', MID)}>
+    <ol className={cn('relative mx-auto grid w-fit max-w-full grid-cols-[auto_auto_1fr] gap-x-[0.8em] gap-y-[0.75em]', MID)}>
       {scene.items.map((it, i) => (
-        <li key={it.id} className={cn('relative grid grid-cols-[auto_auto_1fr] items-center gap-x-[0.8em]', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
+        <li key={it.id} className={cn('relative col-span-3 grid grid-cols-[auto_auto_1fr] items-center gap-x-[0.8em] supports-[grid-template-columns:subgrid]:grid-cols-subgrid', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
           <span className="min-w-[5em] text-end font-display font-bold text-accent-400" dir="auto">{it.note}</span>
           <span className="relative flex size-[1em] items-center justify-center" aria-hidden="true">
             {i > 0 && <span className="absolute bottom-1/2 h-[calc(100%+1.6em)] w-[0.14em] bg-white/35" />}
@@ -138,14 +139,15 @@ const Bars = ({ scene, stage }: ViewProps) => {
   );
 };
 
+/** One thing leads to the next: side by side where there is room, under each other on a phone. */
 const Flow = ({ scene, stage }: ViewProps) => (
   <Fit>
-    <ol className={cn('flex flex-wrap items-stretch justify-center gap-y-[0.8em]', MID)}>
+    <ol className={cn('mx-auto flex w-fit max-w-full flex-col @xl:w-full @xl:flex-row @xl:flex-wrap @xl:items-stretch @xl:justify-center @xl:gap-y-[0.8em]', MID)}>
       {scene.items.map((it, i) => (
-        <li key={it.id} className={cn('flex items-center', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
-          {i > 0 && <svg viewBox="0 0 24 12" className="w-[1.9em] shrink-0 px-[0.2em] rtl:-scale-x-100" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" fill="none" stroke={INK.yellow} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></svg>}
-          <span className={cn('flex h-full max-w-[11em] flex-col items-center justify-center gap-[0.3em] rounded-2xl bg-white/10 px-[0.9em] py-[0.6em] text-center font-semibold transition-colors duration-300', stage.focus === it.id && 'bg-brand-600')} dir="auto">
-            {it.icon && <Pic name={it.icon} className="size-[2em]" color={INK.yellow} />}<span><RichInline text={it.text} /></span>
+        <li key={it.id} className={cn('flex flex-col items-center @xl:flex-row', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
+          {i > 0 && <svg viewBox="0 0 24 12" className="my-[0.25em] w-[1.3em] shrink-0 rotate-90 @xl:my-0 @xl:w-[1.9em] @xl:rotate-0 @xl:px-[0.2em] @xl:rtl:-scale-x-100" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" fill="none" stroke={INK.yellow} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></svg>}
+          <span className={cn('flex w-full items-center gap-[0.6em] rounded-2xl bg-white/10 px-[0.9em] py-[0.45em] text-start font-semibold @xl:h-full @xl:max-w-[11em] @xl:flex-col @xl:justify-center @xl:gap-[0.3em] @xl:py-[0.6em] @xl:text-center transition-colors duration-300', stage.focus === it.id && 'bg-brand-600')} dir="auto">
+            {it.icon && <Pic name={it.icon} className="size-[1.5em] shrink-0 @xl:size-[2em]" color={INK.yellow} />}<span><RichInline text={it.text} /></span>
           </span>
         </li>
       ))}
@@ -232,7 +234,7 @@ const Words = ({ scene, stage }: ViewProps) => {
   );
 };
 
-const BODY = { board: Board, figure: Figure, graph: Plot, line: NumberLine } as const;
+const BODY = { board: Board, figure: Figure, map: WorldMap, graph: Plot, line: NumberLine } as const;
 
 /** Only the drawing of a scene, to look at while answering a question about it. */
 export const ScenePicture = ({ scene, stage }: ViewProps) => {
@@ -249,7 +251,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
 }) => {
   const body = useMemo(() => {
     switch (scene.kind) {
-      case 'board': case 'figure': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
+      case 'board': case 'figure': case 'map': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
       case 'math': return <Maths scene={scene} stage={stage} />;
       case 'compare': return <Compare scene={scene} stage={stage} />;
       case 'timeline': return <Timeline scene={scene} stage={stage} />;

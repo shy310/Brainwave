@@ -3,6 +3,8 @@ import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
 import { FIGURE_EXAMPLE } from '../../../shared/examples/corner.js';
+import { MAP_EXAMPLE } from '../../../shared/examples/summer.js';
+import { inCountry } from '../../places.js';
 import { PICTURES } from '../../../shared/pictures.js';
 import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { canQuote, quotePrompt } from '../../../shared/quotes.js';
@@ -83,6 +85,8 @@ Use at least four different kinds, and more than half of the scenes must draw so
   "triangle" ("points": "A B C", "given": three facts, like "AB=3, BC=4, B=90" or "A=50, B=60"; the first two points lie flat), "quad" (four corners in order; "given": "AB=6, BC=4" for a rectangle, plus "A=60" for a parallelogram, or "AB=6, CD=2, h=3" for a trapezoid), "polygon" ("n" equal sides, "given": "side=2"), "circle" ("points": its centre "O", "given": "r=5"), "point" ("points": its new name, "given": "mid A B", "foot C A B" for the height from C onto AB, "on A B 0.3", "on O 60" for 60 degrees around a circle, "meet A B C D" where two lines cross), "segment" ("points": "A B"; "given": "dashed" for a helper line, "line" to run past both ends; "n": 1–3 marks for equal sides), "angle" ("points": "A B C", the corner in the middle; a right angle gets its square by itself; "n" marks for equal angles), "square" (on a side: "A B", drawn outside the figure), "area" (a filled part: "A B C").
   A "label" on a segment is its length, on an angle its degrees ("50°"), on a square or an area its area, or a letter or "?" for the unknown. With "keep": true the next figure goes on with this one. Use it for every geometry idea instead of "path" on a board. For example:
   ${JSON.stringify(FIGURE_EXAMPLE)}
+- "map": a real map with true coastlines, for history, geography, trade, animals, weather, journeys. You give "x" = longitude (west is negative) and "y" = latitude (south is negative) in degrees, and the program draws the right part of the world. Shapes: "pin" (a place, with a short "label", and in "given" the English name of the country it is in TODAY: a program checks that the spot is really there), "arrow" ("from" one pin "to" another; as a "label" at most a short word, or the distance), "circle" (an area: "size" is its radius in km), "text" (the name of a sea, an island or a region; no dot). At most 6 names. There are no borders on the map, so don't talk about lines nobody sees. With "keep": true the next map goes on with this one, and moves back by itself when a new place is further away. Use it whenever WHERE something happened matters. For example:
+  ${JSON.stringify(MAP_EXAMPLE)}
 - "graph": "xMin", "xMax" and shapes "curve" ("fn" in plain maths: "x^2 - 2*x", "sin(x)"), and on it "point" (at "x"), "tangent" (at "x"), "area" (from "x" to "x2"). Heights are computed for you. Slide a point with {p>3}.
 - "line": a number line from "xMin" to "xMax" with "point" (at "x"), "jump" (from "x" to "x2") and "area". Good for counting, negatives, fractions.
 - "math": "items", one line of a calculation each: "text" with LaTeX in $...$, "note" = why this step. For every line that can be computed, put the calculation in "check" as plain maths, like "3*4 + 2 = 14". It is verified by a program.
@@ -109,7 +113,7 @@ ${exampleFor(ctx.locale)}`,
     },
   ],
   review: (lesson, input, ctx) => {
-    const { lesson: output, problems } = prepareLesson(lesson, ctx.locale, input.source.lecture?.text);
+    const { lesson: output, problems } = prepareLesson(lesson, ctx.locale, input.source.lecture?.text, inCountry);
     return { output, problems, usable: output.scenes.length >= 4 && inLanguage(output.scenes.map((s) => s.say).join(' '), ctx.locale) };
   },
 });

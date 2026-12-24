@@ -161,7 +161,7 @@ test('on an iPhone, full screen fills the window and can be left again', async (
   await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
 });
 
-for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner']] as const) {
+for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer']] as const) {
   test(`every picture of ${path} fits the stage (${lang}, ${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await onboard(page);
@@ -188,7 +188,7 @@ for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'
 test('geometry: the figure grows, and stays in sight while the student counts on it', async ({ page }) => {
   await onboard(page);
   await page.goto('/videos/example');
-  await page.getByRole('link', { name: /Another example/ }).click();
+  await page.getByRole('link', { name: /tape measure/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'How can a tape measure check an angle?' })).toBeVisible();
   const stage = page.getByTestId('stage');
   await page.locator('summary').last().click();
@@ -209,6 +209,41 @@ test('geometry: the figure grows, and stays in sight while the student counts on
   await lineOf(page, 'What must the tape show across').click();
   await expect(stage.getByRole('button', { name: '10 m' })).toBeVisible();
   await expect(stage.getByTestId('question-picture')).toHaveCount(0);
+});
+
+test('a map: real coastlines, and it moves back when a place further away comes in', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example-corner');
+  await page.getByRole('link', { name: /cancel a summer/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'How did a volcano cancel a summer?' })).toBeVisible();
+  const stage = page.getByTestId('stage'), land = stage.getByTestId('map').locator('g').first();
+  const zoom = async () => Number((await land.getAttribute('transform'))!.match(/matrix\(([\d.]+)/)![1]);
+  await page.locator('summary').last().click();
+  await lineOf(page, 'It is so loud').click();
+  await expect(stage.getByText('Tambora', { exact: true })).toBeVisible();
+  await expect(stage.getByText('2,000 km', { exact: true })).toBeVisible();
+  // Up close the detailed coast arrives: many more points than the simple one has here.
+  await expect.poll(async () => (await land.locator('path').last().getAttribute('d'))!.length).toBeGreaterThan(10_000);
+  const near = await zoom();
+  await lineOf(page, 'And here is New England').click();
+  await expect(stage.getByText('New England', { exact: true })).toBeVisible();
+  await expect(stage.getByText('Geneva', { exact: true })).toBeVisible();
+  await expect.poll(zoom).toBeLessThan(near / 2);
+  await expect(stage.getByText('2,000 km', { exact: true })).toBeHidden();
+  await lineOf(page, 'What could travel from here').click();
+  await expect(stage.getByTestId('question-picture').getByText('Tambora', { exact: true })).toBeVisible();
+  await stage.getByRole('button', { name: 'The ash that fell' }).click();
+  await expect(stage.getByText('Many people think so.')).toBeVisible();
+});
+
+test('with a bad connection the map still has its coastlines', async ({ page }) => {
+  await onboard(page);
+  await page.route(/\/assets\/detail-.*\.js/, (route) => route.abort());
+  await page.goto('/videos/example-summer');
+  await page.locator('summary').last().click();
+  await lineOf(page, 'It is so loud').click();
+  const coast = page.getByTestId('stage').getByTestId('map').locator('g').first().locator('path').first();
+  expect((await coast.getAttribute('d'))!.length).toBeGreaterThan(10_000);
 });
 
 // ── Answering on the picture ────────────────────────────────────────────────
