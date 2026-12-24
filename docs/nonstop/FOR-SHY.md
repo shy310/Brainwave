@@ -29,6 +29,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
 - **Your own Python, slowly.** AI tutor → "Code, step by step" → "Swap two numbers. Or not?". Guess each line. It needs no AI.
 - **Search finds everything now**, not only lectures. Press Ctrl+K and type "circuits" or "dark mode". And topics in Learn show what can be tried at once: open "Electricity & Magnetism".
+- **It works on old iPads and school Chromebooks**, where parts of it didn't open before.
 - **The app opens much faster** on phones: the main file is about six times smaller, and on slow internet Wave is there at once instead of an empty screen. Long lectures no longer freeze weak phones.
 - Everything else: CHANGES.md.
 
@@ -63,6 +64,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.
 - With real headphones: open a podcast → "On the go", then press "next" and "back" on the headphones. "Next" should mark (a soft tone), "back" should repeat the sentence. With the phone's own voices some phones don't pass the buttons on; I can't test that here.
+- If anyone in the family has an old iPad or iPhone (iOS 15 or 16): open the test link, a video lesson, and a PDF. I only tried old Chrome versions and a copy of today's Safari engine, not a real old iPad.
 - On a real iPhone: full screen, and the voice after locking the screen. Start a podcast, lock the phone for a minute: does it go on from line to line? I can't test that here.
 
 ## 4. Ready to go live?

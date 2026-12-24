@@ -16,9 +16,20 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 34: not chosen yet. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
+Cycle 34 is built. Next: the full test runs for cycles 33 and 34, then cycle 35. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 34: old phones, tablets and school laptops
+- For the student whose iPad or Chromebook gets no more updates. Better than a new feature: for them, whole parts of the app didn't open, and the app blamed their file.
+- **A mistake of mine from cycle 1**: the new pdf.js (version 6) no longer brings `Promise.withResolvers`. So no PDF opened on iPhones before iOS 17.4 and in Chrome before 119 ("may be damaged"). `main` doesn't have this fault. Fixed in `shared/oldEngine.ts`, which also goes in front of the PDF worker (`vite.config.ts`).
+- Safari 15 (iPhone 6s and 7, iPad Air 2): a look behind in a pattern stopped notes, quizzes, video lessons and the maths workspace from loading. Such patterns now go through `shared/regex.ts`. Word and PowerPoint files get a small unpacker (`fflate`, MIT, 0.8.4), photos another way in (`src/lib/picture.ts`).
+- Sizes that follow their box (container queries) are missing before Safari 16 and Chrome 105, and video lessons are drawn with them. Such browsers load `container-query-polyfill` (Apache-2.0, 11 kB); nobody else does (`src/lib/oldBrowser.ts`).
+- Chrome 99 to 107 (Chromebooks): the blue pill in the tab bar stood in the wrong place, and heights in `dvh` were ignored, so the concept map was cut short and the big "On the go" buttons hung below the screen (`styles.css`, `vite.config.ts`). Gradients had no colours before Chrome 111 (`bg-gradient-to-…` is now `bg-linear-to-…`).
+- Decision: before Chrome 99 and Safari 15.4 (spring 2022) the app says in four languages that the browser is too old (`index.html`). Before, it showed a page without any design.
+- Tests: `tests/unit/old-browsers.test.ts` fails when our code uses something iOS 15 doesn't know. `tests/e2e/old-devices.spec.ts` takes away what iOS 15 lacks and then uses the app, with a PDF and a photo.
+- Words marked in the notes were saved but never seen before Safari 17.2 and Chrome 105. `Highlighter.tsx` now lays coloured boxes over them there.
+- How it was checked: real Chrome 92, 103 and 109, and WebKitGTK 2.52 (close to today's Safari). The app's own browser tests ran inside the real Chrome 103: 379 of 402 passed; what the others found is fixed, or was the test and not the app. Not tested: a real old iPad, or the real Safari 15.
 
 ### Cycle 33: finding the right tool
 - For the student who types "circuits" or opens that topic, and never learns that there's a free tool for it. Better than another tool: every new one makes the others harder to find.

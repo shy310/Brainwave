@@ -37,6 +37,31 @@ export const rangeFor = (root: ParentNode, h: NoteHighlight): Range | null => {
   return r;
 };
 
+type Box = { color: HighlightColor; comment: boolean; x: number; y: number; w: number; h: number };
+
+/** Where a range's words stand inside `root`, one box for each line. */
+const boxesOf = (root: Element, range: Range): Omit<Box, 'color' | 'comment'>[] => {
+  const from = root.getBoundingClientRect();
+  const lines: { l: number; r: number; t: number; b: number }[] = [];
+  const top = range.commonAncestorContainer;
+  const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  // A walker never gives the node it starts from.
+  for (let n: Node | null = top.nodeType === Node.TEXT_NODE ? top : walker.nextNode(); n; n = walker.nextNode()) {
+    if (!range.intersectsNode(n)) continue;
+    const part = document.createRange();
+    part.setStart(n, n === range.startContainer ? range.startOffset : 0);
+    part.setEnd(n, n === range.endContainer ? range.endOffset : n.textContent?.length ?? 0);
+    for (const q of part.getClientRects()) {
+      if (q.width < 1) continue;
+      const line = lines.find((o) => Math.min(o.b, q.bottom) - Math.max(o.t, q.top) > Math.min(o.b - o.t, q.height) / 2);
+      if (line) Object.assign(line, { l: Math.min(line.l, q.left), r: Math.max(line.r, q.right), t: Math.min(line.t, q.top), b: Math.max(line.b, q.bottom) });
+      else lines.push({ l: q.left, r: q.right, t: q.top, b: q.bottom });
+    }
+  }
+  return lines.map((o) => ({ x: Math.round(o.l - from.left), y: Math.round(o.t - from.top), w: Math.round(o.r - o.l), h: Math.round(o.b - o.t) }));
+};
+
+/** Safari has painted highlights since 17.2 and Chrome since 105. Before that, coloured boxes lie over the words. */
 const supported = () => typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight !== 'undefined';
 
 /** Characters from the start of `block` to (node, offset). */
@@ -70,10 +95,26 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const [pending, setPending] = useState<Pending | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [draft, setDraft] = useState('');
+  const [boxes, setBoxes] = useState<Box[]>([]);
 
   // Paint every highlight, grouped by colour (and commented ones get a dotted underline).
   useLayoutEffect(() => {
-    if (!supported() || !root.current) return;
+    if (!root.current) return;
+    if (!supported()) {
+      const el = root.current;
+      const paint = () => {
+        const next = highlights.flatMap((h) => {
+          const range = rangeFor(el, h);
+          return range ? boxesOf(el, range).map((b) => ({ ...b, color: h.color, comment: !!h.comment })) : [];
+        });
+        setBoxes((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+      };
+      paint();
+      const resized = new ResizeObserver(paint);
+      resized.observe(el);
+      el.addEventListener('animationend', paint); // the notes rise into place, and measured on the way the boxes stand too low
+      return () => { resized.disconnect(); el.removeEventListener('animationend', paint); };
+    }
     const groups = new Map<string, Range[]>();
     for (const h of highlights) {
       const r = rangeFor(root.current, h);
@@ -178,8 +219,12 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   ));
 
   return (
-    <div ref={root} onClick={onClick} className="bw-highlighter">
+    <div ref={root} onClick={onClick} className="bw-highlighter relative">
       {children}
+      {boxes.map((b, i) => (
+        <span key={i} aria-hidden="true" data-painted={b.comment ? 'comment' : b.color} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+          className={cn('pointer-events-none absolute rounded-sm mix-blend-multiply dark:opacity-30 dark:mix-blend-normal', SWATCH[b.color], b.comment && 'border-b-2 border-dotted border-black')} />
+      ))}
       {pending && floating(pending.x, pending.y, pending.below, (
         // Phones: the AI actions on top, colours below. Wider screens: one row.
         <div className="flex flex-col items-center gap-1 sm:flex-row">

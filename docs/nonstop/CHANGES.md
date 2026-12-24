@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 34: old phones, tablets and school laptops
+
+- **BrainWave now works on older devices**: iPhone 6s and 7, iPad Air 2, Chromebooks and Windows 7 or 8 computers that get no more updates. Notes, quizzes, video lessons, the maths workspace, PDFs, Word files and photos were broken on some of them.
+- **PDFs open again on older iPhones.** Since cycle 1 of this branch they needed iOS 17.4, and the app wrongly said that the file was damaged.
+- **Marked words are visible on every device.** On iPhones before iOS 17.2 the colour was saved but never shown.
+- A browser from before spring 2022 gets a plain message in the student's language, not a broken page.
+- New devices notice nothing, and download nothing extra.
+
 ## Cycle 33: finding things
 
 - **Search finds everything.** Type "circuits", "spelling" or "dark mode" and you get the tool, the topic in Learn, your own lectures, videos and podcasts, and what was said in your lectures. It forgives typing mistakes ("derivitives"), and an English word works in the Hebrew app too. No lecture needed, and no AI.

@@ -22,6 +22,9 @@ import { QuestionCard } from './QuestionCard';
 import { useDeck } from './useDeck';
 import { submitGameScore } from '@/features/groups/challenges';
 
+/** The screen's height without the phone's own bars, where the browser knows it (Chrome 108, Safari 15.4). */
+const UNIT = CSS.supports('height: 1dvh') ? 'dvh' : 'vh';
+
 export type GameId = 'glide' | 'rush';
 export const GAMES: GameId[] = ['glide', 'rush'];
 export const bestKey = (g: GameId) => `bw.arcade.best.${g}`;
@@ -240,7 +243,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
 
           {/* As big as fits: full width, but never taller than the screen leaves room for (with the lane buttons under Lane Rush). */}
           <div className="relative mx-auto overflow-hidden rounded-[1.75rem] border border-line shadow-[var(--shadow-soft)]" dir="ltr"
-            style={{ width: `min(100%, calc((100dvh - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
+            style={{ width: `min(100%, calc((100${UNIT} - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
             <canvas ref={canvas} onPointerDown={tap} role="img" aria-label={`${tg.area(name)}. ${tg[id].controls}`}
               className="block aspect-[2/3] w-full touch-none select-none" />
 

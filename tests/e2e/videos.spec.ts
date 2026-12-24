@@ -64,7 +64,7 @@ test('a topic page opens the video maker for that topic', async ({ page }) => {
   await onboard(page);
   await page.goto('/learn/topic/math-h1-t1');
   await page.getByRole('link', { name: 'Watch a video lesson' }).click();
-  await expect(page.getByText('Quadratic Equations')).toBeVisible();
+  await expect(page.getByText('Quadratic Equations', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Make the video' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Parabolas in two minutes' })).toBeVisible();
   expect(calls.videoScript[0].input.source).toEqual({ topicId: 'math-h1-t1' });

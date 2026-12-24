@@ -128,6 +128,15 @@ const appFiles = (): Plugin => ({
   },
 });
 
+/** Heights that follow a phone's moving address bar (dvh) came with Chrome 108. Older ones get the plain height, written before it. */
+const olderHeights = (): Plugin => ({
+  name: 'brainwave-older-heights',
+  apply: 'build',
+  enforce: 'pre',
+  transform: (code, id) => (/\.css$/.test(id) && code.includes('dvh')
+    ? { code: code.replace(/([a-z-]+)(:\s*)([^;{}]*\ddvh[^;{}]*)/g, (whole, name: string, colon: string, value: string) => `${name}${colon}${value.replace(/dvh/g, 'vh')};${whole}`), map: null } : null),
+});
+
 /**
  * Reading a PDF happens in a file that is copied as it is, so it still has words that iOS 15 doesn't know (static blocks),
  * and it runs apart from the page, so it needs its own copy of shared/oldEngine.ts.
@@ -146,7 +155,7 @@ const pdfWorker = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phosphorWeights(), firstDownload(), pdfWorker(), appFiles()],
+  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), pdfWorker(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

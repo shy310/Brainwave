@@ -23,6 +23,8 @@ const oldDevice = (page: Page) => page.addInitScript(() => {
   const bitmap = window.createImageBitmap;
   window.createImageBitmap = ((from: ImageBitmapSource, how?: ImageBitmapOptions) => (how?.imageOrientation === 'from-image' ? Promise.reject(new TypeError('imageOrientation')) : bitmap(from, how))) as typeof bitmap;
   gone(Navigator.prototype, 'wakeLock');
+  gone(CSS, 'highlights');
+  gone(window, 'Highlight');
   const isOld = (source: unknown) => { if (/\(\?<[=!]/.test(String(source))) throw new SyntaxError('Invalid regular expression: invalid group specifier name'); };
   window.RegExp = new Proxy(RegExp, {
     construct: (R, args, self) => { isOld(args[0]); return Reflect.construct(R, args, self) as object; },
@@ -43,6 +45,39 @@ test.describe('on an iPad that stays on iOS 15', () => {
       await expect(page.getByRole('alert'), path).toHaveCount(0);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('words marked in the notes are seen, and can be tapped', async ({ page }) => {
+    await oldDevice(page);
+    await onboard(page);
+    const th = en.lectures.highlights;
+    const words = 'chain rule handles compositions, one after the other, as deep as they go, and it never minds how long the sentence about it gets';
+    await page.evaluate((quote) => localStorage.setItem('bw.lectures', JSON.stringify([{ id: 'n', title: 'Calculus', source: 'text', language: 'auto', status: 'ready', duration_sec: 0,
+      segments: [{ start: 0, text: 'x' }], slides_text: null, quiz: null, flashcards: null, created_at: '2026-11-20T10:00:00.000Z', updated_at: '',
+      notes: { title: 'x', summary: 'Short.', mode: 'detailed', sections: [{ heading: 'Rules', points: [`The ${quote}`] }], keyTerms: [], reminders: [] },
+      highlights: [{ id: 'h', block: 's0.0', quote, offset: 4, color: 'green', createdAt: 1 }] }])), words);
+    await page.goto('/lectures/n');
+    const green = page.locator('[data-painted=green]');
+    await expect(green.first()).toBeVisible();
+    // Over the words, also after the notes have risen into place.
+    const off = () => page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('[data-block="s0.0"]')!);
+      return Math.abs([...range.getClientRects()].at(-1)!.bottom - [...document.querySelectorAll('[data-painted=green]')].at(-1)!.getBoundingClientRect().bottom);
+    });
+    await expect.poll(off).toBeLessThan(2);
+    const lines = await green.count();
+    expect(lines).toBeGreaterThan(1);
+    // On a narrower screen the words take more lines, and the colour moves with them.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect.poll(() => green.count()).toBeGreaterThan(lines);
+    // Clear of the bar at the bottom; the scroll event passes first, because scrolling closes the toolbar.
+    await green.nth(1).evaluate((el) => new Promise((done) => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    const box = (await green.nth(1).boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+    await page.getByRole('button', { name: th.color(th.colors.pink) }).click();
+    await expect(page.locator('[data-painted=pink]').first()).toBeVisible();
+    await expect(green).toHaveCount(0);
   });
 
   test('a lecture from a PDF: notes with formulas and bold words, then its quiz', async ({ page }) => {
@@ -91,3 +126,12 @@ for (const [locale, words] of [['en', 'This browser is too old'], ['he', 'הדפ
     await expect(page.getByRole('alert')).toContainText(words);
   });
 }
+
+test('before Chrome 108 a sheet and the concept map keep their height', async ({ page, request }) => {
+  await page.goto('/');
+  const css = await page.locator('link[rel=stylesheet]').evaluateAll((all) => all.map((l) => (l as HTMLLinkElement).href));
+  const text = (await Promise.all(css.map(async (href) => (await request.get(href)).text()))).join('');
+  const heights = text.match(/[a-z-]+:[^;{}]*\ddvh[^;{}]*/g) ?? [];
+  expect(heights.length).toBeGreaterThan(5);
+  for (const h of heights) expect(text, h).toContain(`${h.replace(/dvh/g, 'vh')};${h}`);
+});
