@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 79 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 81 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 81: say it before you see it
+
+- Helps the student who understands a video and has forgotten it the next day. Better than another kind of picture: the summary was the one place where they only had to look.
+- `SayFirst.tsx`; in `VideoPlayer` it is one more spoken sentence (`k: -1`) before the summary that waits like a question does. Nothing is stored, no AI is used. Only in lessons with more than three scenes and at least two points in the summary.
+- Decision: one tap goes on, and nothing is graded. Some students find stops in a video annoying (RESEARCH).
+- Podcasts stay as they are: the hosts already leave time to answer.
 
 ### Cycle 80, first part: new notes don't vanish
 

@@ -905,3 +905,15 @@ Two searches, read as results and abstracts only; how two hosts talk is in cycle
 - **A law tutor** at an Australian university sometimes [agreed with a wrong answer first](https://www.unsw.edu.au/newsroom/news/2025/05/researchers-created-chatbot-teach-law-class-AI-messed-up). Idea for later: check "Yes, right" against the student's own sum.
 - **Photomath** advises to [check first whether the exercise was read correctly](https://support.google.com/photomath/answer/14332812?hl=en). Idea for later: show what was read from a photo.
 - Not found: a study of a tutor that corrects itself in front of the student. The numbers above come from summaries of the sources by the search tool, not from reading each paper in full.
+
+## Cycle 81: the end of a video lesson
+
+Read as search summaries, not in full.
+
+- **Summing up in a pause** helped both memory and using the idea elsewhere, more than the pause alone; [a summary only thought, not written, did about as well](https://digitalcommons.memphis.edu/facpubs/19176). -> "Out loud or in your head".
+- **But being given a summary helps too**: in an online course [writing one and reading a ready one did equally well](https://ro.uow.edu.au/sspapers/3771), and [a summary beside the video beat the video alone](https://learninganalytics.upenn.edu/ryanbaker/ACL_2023.pdf). -> Both: first your own, then ours.
+- **Drawing** on top of summing up [added nothing](https://www.frontiersin.org/articles/10.3389/fpsyg.2024.1452385/full) in one study. -> No drawing task.
+- **Questions inside a video** are the most studied way to make watching active ([2025 meta-analysis](https://www.scribd.com/document/924187808/Active-Learning-Strategies-in-Video-Learning-a-Meta-Analysis), abstract only). [Students are divided](https://link.springer.com/article/10.1007/s10758-024-09746-1): some watch more, others feel distracted. -> One tap goes on.
+- **NotebookLM's videos** became [animated films in March 2026](https://blog.google/innovation-and-ai/products/notebooklm/generate-your-own-cinematic-video-overviews-in-notebooklm/), for the most expensive plan and in English first. None of the pages found says that the viewer has to do anything. -> Our difference stays: the student thinks along, in four languages, free.
+- **Podcasts while moving**: [61 medical trainees](https://pubmed.ncbi.nlm.nih.gov/36514626/) paid as much attention on a treadmill as sitting. -> Review by ear is a fair way to study.
+- Not found: what students complain about in NotebookLM's episodes in 2026, and a study of exactly this order (own summary first, then the ready one).

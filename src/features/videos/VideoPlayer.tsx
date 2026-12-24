@@ -18,6 +18,8 @@ import { RichInline } from '@/ui/Rich';
 import { ScenePicture, SceneView } from './SceneView';
 import { PlaceView } from './PlaceView';
 import { QuestionView } from './QuestionView';
+import { SayFirst } from './SayFirst';
+import { SAY_FIRST_TEXTS } from './sayFirstTexts';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched, went } from '@/features/media/place';
 
@@ -58,17 +60,25 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
 
   const voice: Voice = !voiceOn ? null : cloud ? { cloud: VOICE_PAIRS[locale][0] } : voices[0] ?? null;
   const beats = useMemo(() => lesson.scenes.map(sceneBeats), [lesson]);
+  // Before the summary of a whole lesson the student says the main ideas first: `k` is -1 there.
+  const last = lesson.scenes.at(-1);
+  const sayFirst = last?.kind === 'recap' && last.items.length > 1 && lesson.scenes.length > 3;
   const units = useMemo(() => {
     let from = 0;
-    return lesson.scenes.flatMap((scene, si) => beats[si].map((b, k) => {
-      const last = k === beats[si].length - 1;
-      const ms = estimateMs(b.text);
-      // Each scene stays up a moment after its last sentence, so its picture can sink in.
-      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? (calm ? 1700 : 1000) : calm ? 700 : 320, hold: last && Boolean(scene.question), from, ms };
-      from += ms + unit.pauseAfter;
-      return unit;
-    }));
-  }, [lesson, beats, voice, calm]);
+    const unit = (text: string, si: number, k: number, more: { cues: number[]; pauseAfter: number; hold: boolean }) => {
+      const ms = estimateMs(text), u = { text, scene: si, k, voice, from, ms, ...more };
+      from += ms + more.pauseAfter;
+      return u;
+    };
+    return lesson.scenes.flatMap((scene, si) => [
+      ...(sayFirst && si === lesson.scenes.length - 1 ? [unit(SAY_FIRST_TEXTS[locale][calm ? 'young' : 'ask'], si, -1, { cues: [], pauseAfter: 0, hold: true })] : []),
+      ...beats[si].map((b, k) => {
+        const end = k === beats[si].length - 1;
+        // Each scene stays up a moment after its last sentence, so its picture can sink in.
+        return unit(b.text, si, k, { cues: b.cues.map((c) => c.at), pauseAfter: end ? (calm ? 1700 : 1000) : calm ? 700 : 320, hold: end && Boolean(scene.question) });
+      }),
+    ]);
+  }, [lesson, beats, voice, calm, locale, sayFirst]);
   const total = units.length ? units[units.length - 1].from + units[units.length - 1].ms : 0;
   const [left] = useState(() => {
     let at = watched.get(id);
@@ -120,7 +130,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const sceneStart = (si: number) => Math.max(0, units.findIndex((u) => u.scene === si));
   const jump = (i: number, opts?: { play?: boolean }) => { quiet(); setStarted(true); seek(i, opts); };
   const goScene = (si: number) => { if (si >= 0 && si < lesson.scenes.length) jump(sceneStart(si)); };
-  const goOn = () => { primeAudio(); jump(sceneStart(sceneIndex + 1), { play: true }); };
+  const saying = current?.k === -1 && started && !ended;
+  const goOn = () => { primeAudio(); jump(current?.k === -1 ? index + 1 : sceneStart(sceneIndex + 1), { play: true }); };
   const start = () => { primeAudio(); quiet(); setStarted(true); play(); };
   const press = () => { if (held) goOn(); else if (started) { primeAudio(); quiet(); toggle(); } else start(); };
 
@@ -176,9 +187,9 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
 
   if (!scene || !current) return null;
   const now = ended ? total : current.from;
-  const asking = Boolean(scene.question) && started && !ended;
+  const asking = (Boolean(scene.question) || saying) && started && !ended;
   const face: Expression = ended ? 'happy' : picked !== null ? (picked === (scene.question?.correctIndex ?? 0) ? 'starry' : 'thinking') : FACE[scene.kind] ?? 'neutral';
-  const view = (
+  const view = saying ? <SayFirst ask={current.text} count={scene.items.length} onShow={goOn} /> : (
     <SceneView scene={scene} stage={stage} aside={<LiveWave expression={face} size="100%" />}>
       {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picture={drawing} picked={picked} onPick={pick} onGo={goOn} />)}
     </SceneView>
@@ -197,7 +208,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
               full ? 'w-[min(100cqw,133cqh)] sm:w-[min(100cqw,177.7cqh)]' : 'w-full shadow-[var(--shadow-lift)]')}>
             <div className="col-start-1 row-start-1 aspect-[4/3] w-full sm:aspect-video" aria-hidden="true" />
             {started ? (
-              <div key={picture} className={cn('animate-fade-in', asking ? 'col-start-1 row-start-1 min-w-0' : 'absolute inset-0')}>{view}</div>
+              <div key={saying ? 'say' : picture} className={cn('animate-fade-in', asking ? 'col-start-1 row-start-1 min-w-0' : 'absolute inset-0')}>{view}</div>
             ) : (
               <div className="absolute inset-0 flex flex-col items-start justify-between gap-3 p-[5cqw]">
                 <div className="min-w-0">

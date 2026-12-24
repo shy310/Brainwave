@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 81: say it before you see it
+
+- Before the summary of a video lesson the teacher stops and asks: what were the main ideas? There is an empty line for each one. Say them out loud or in your head, tap "Show the main ideas", and the summary fills them in.
+- A child in grades K to 3 is asked to tell somebody, or Wave, what they found out.
+- It works in every lesson with a summary, also in the ones you already have. How to try it: `/videos/example-six`, open "What’s said, part by part" and tap the sentence that begins "Before we sum up".
+
 ## Cycle 80, first part: new notes don't vanish
 
 - **Fixed: notes, a quiz or cards that the AI had just written disappeared** when they couldn't be saved. Now they stay, also when you go to another page and come back, and the page says that they aren't saved and offers "Save again". The same holds for the concept map and the cheat sheet.
