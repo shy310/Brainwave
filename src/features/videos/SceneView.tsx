@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
@@ -132,17 +132,22 @@ const Bars = ({ scene, stage }: ViewProps) => {
   const colors = [INK.yellow, INK.blue, INK.green, INK.purple, INK.red];
   return (
     <Fit>
-      <div className={cn('space-y-[0.7em]', MID)}>
-        {scene.items.map((it, i) => (
-          <div key={it.id} className={show(has(stage, it))} aria-hidden={!has(stage, it)}>
-            <p className="font-semibold" dir="auto"><RichInline text={it.text} /></p>
-            <div className="mt-[0.2em] flex items-center gap-[0.6em]">
-              <span className="h-[1.5em] max-w-[78%] rounded-e-lg rounded-s-sm transition-[width] duration-[900ms] ease-[var(--ease-out)] motion-reduce:transition-none"
-                style={{ width: has(stage, it) ? `max(0.3em, ${(it.value / max) * 78}%)` : 0, background: colors[i % colors.length] }} aria-hidden="true" />
-              <span className="shrink-0 font-display font-bold tabular-nums" dir="auto">{it.value.toLocaleString('en-US', { maximumFractionDigits: 3 })} {it.note}</span>
-            </div>
-          </div>
-        ))}
+      {/* One scale for all: the longest number and unit gets its room first, in every row, so no bar is squeezed by its own label. */}
+      <div className={cn('grid grid-cols-[minmax(25%,1fr)_auto] gap-x-[0.6em]', MID)}>
+        {scene.items.map((it, i) => {
+          const on = has(stage, it), part = it.value / max, number = `${it.value.toLocaleString('en-US', { maximumFractionDigits: 3 })} ${it.note}`;
+          return (
+            <Fragment key={it.id}>
+              <p className={cn('col-span-2 font-semibold', i > 0 && 'pt-[0.7em]', show(on))} aria-hidden={!on} dir="auto"><RichInline text={it.text} /></p>
+              <div className={cn('relative mt-[0.2em] h-[1.5em]', show(on))} aria-hidden={!on}>
+                <span data-testid="bar" className="absolute inset-y-0 start-0 rounded-e-lg rounded-s-sm transition-[width] duration-[900ms] ease-[var(--ease-out)] motion-reduce:transition-none"
+                  style={{ width: on ? `max(0.3em, ${part * 100}%)` : 0, background: colors[i % colors.length] }} aria-hidden="true" />
+                <span className="absolute inset-y-0 flex items-center whitespace-nowrap font-display font-bold tabular-nums" style={{ insetInlineStart: `calc(max(0.3em, ${part * 100}%) + 0.6em)` }}><bdi>{number}</bdi></span>
+              </div>
+              <span className="invisible h-0 whitespace-nowrap font-display font-bold tabular-nums" aria-hidden="true">{number}</span>
+            </Fragment>
+          );
+        })}
       </div>
     </Fit>
   );
@@ -268,7 +273,7 @@ const BODY = { board: Board, figure: Figure, map: WorldMap, atoms: Atoms, circui
 export const ScenePicture = ({ scene, stage }: ViewProps) => {
   if (scene.kind === 'code') return <div className="flex w-full min-w-0 [container-type:inline-size]" data-testid="question-picture"><Fit wide><Code scene={scene} stage={stage} /></Fit></div>;
   const Picture = scene.kind in BODY ? BODY[scene.kind as keyof typeof BODY] : null;
-  return Picture && <div className="relative aspect-[2/1] w-full [container-type:inline-size]" dir="ltr" data-testid="question-picture"><Picture scene={scene} stage={stage} /></div>;
+  return Picture && <div className="relative aspect-[2/1] w-full [container-type:inline-size]" dir="ltr" data-testid="question-picture"><Picture scene={scene} stage={{ ...stage, asked: true }} /></div>;
 };
 
 /** One scene of a lesson, exactly as it is at this moment (`stage`). Sizes follow the stage's width. */

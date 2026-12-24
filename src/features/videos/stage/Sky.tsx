@@ -54,7 +54,7 @@ export const Sky = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => {
           style={{ left: far ? '20%' : `${50 + p.x * WAY - 12}%`, top: side ? '58%' : far ? '0%' : '79%' }}><bdi>{x.name[lang]}</bdi></p>;
       })}
       <p className={cn('absolute right-0 top-0 w-[42%] text-right text-white/60', SMALL)}><bdi>{w.scale}</bdi></p>
-      <p className={cn('absolute inset-x-0 bottom-0 text-center text-[max(0.8125rem,3.1cqw)] font-bold leading-tight text-white', HALO)} dir="auto" data-testid="sky-name" data-stop={stop.id}>{w.seasons[stop.id]}</p>
+      {!stage.asked && <p className={cn('absolute inset-x-0 bottom-0 text-center text-[max(0.8125rem,3.1cqw)] font-bold leading-tight text-white', HALO)} dir="auto" data-testid="sky-name" data-stop={stop.id}>{w.seasons[stop.id]}</p>}
     </>
   );
   return (

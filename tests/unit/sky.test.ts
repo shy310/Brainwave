@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_LESSON, SKY_EXAMPLE } from '../../shared/examples/moon';
+import { SEASONS_LESSON } from '../../shared/examples/seasons';
 import { LESSON_EXAMPLES, fullLesson, type LessonDraft } from '../../shared/examples/lessons';
 import { LOCALES } from '../../shared/locales';
 import { MOON_ROUNDS, SKY, SKY_VIEWS, dayAt, forwards, litPath, litShare, missOf, moonRounds, nearest, phaseAt, sideOf, skyOf, skyStop, stopAfter, stopNamed, yearAt, AXIS } from '../../shared/sky';
@@ -76,5 +77,28 @@ describe('the lesson about the moon', () => {
     expect(problems((s) => { s[1].question!.check = 'after noon'; })).toContain('the picture "moon" has no "noon"');
     expect(problems((s) => { s[0].items = [{ id: 'a', text: 'mars' }]; })).toContain('there is no picture of the sky "mars"');
     expect(problems((s) => { s[0].say = 'The moon {eclipse} goes dark.'; })).toContain('{eclipse} isn\'t in the picture "moon"');
+  });
+});
+
+describe('the lesson about the seasons', () => {
+  /** Hours between sunrise and sunset, with the light bent by the air. */
+  const light = (lat: number, lean: number) => {
+    const rad = Math.PI / 180, up = Math.sin(-0.833 * rad);
+    return (2 * Math.acos((up - Math.sin(lat * rad) * Math.sin(lean * rad)) / (Math.cos(lat * rad) * Math.cos(lean * rad)))) / rad / 15;
+  };
+  const PLACES = { en: 40.7, he: 31.8, ar: 30, ru: 55.75 };
+  it.each(LOCALES)('has nothing to correct, and the hours of light are right (%s)', (locale) => {
+    const { lesson, problems } = prepareLesson(fullLesson(SEASONS_LESSON[locale]), locale);
+    expect(problems).toEqual([]);
+    expect(lesson.scenes.map((s) => s.kind)).toEqual(['hook', 'question', 'sky', 'question', 'board', 'bars', 'compare', 'recap']);
+    const [june, december] = lesson.scenes[5].items.map((x) => x.value);
+    expect(Math.abs(june - light(PLACES[locale], 23.44))).toBeLessThan(0.3);
+    expect(Math.abs(december - light(PLACES[locale], -23.44))).toBeLessThan(0.3);
+  });
+  it('the slanted light covers twice as much ground, with the same distance between its rays', () => {
+    const { lesson } = prepareLesson(fullLesson(SEASONS_LESSON.en), 'en'), at = (id: string) => lesson.scenes[4].shapes.find((x) => x.id === id)!;
+    const across = (a: string, b: string) => { const s = at(a), dx = s.x2 - s.x, dy = s.y2 - s.y; return Math.abs((at(b).x - s.x) * dy) / Math.hypot(dx, dy); };
+    expect(across('l1', 'l2')).toBeCloseTo(across('h1', 'h2'), 1);
+    expect((at('l3').x2 - at('l1').x2) / (at('h3').x2 - at('h1').x2)).toBe(2);
   });
 });

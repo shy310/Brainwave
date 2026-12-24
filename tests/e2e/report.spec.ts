@@ -4,6 +4,7 @@ import { he } from '../../src/i18n/he';
 import { ar } from '../../src/i18n/ar';
 import { ru } from '../../src/i18n/ru';
 import { PRIVACY } from '../../src/features/settings/privacyText';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 
 const r = en.report;
 
@@ -57,7 +58,11 @@ test('a video, a podcast, a lecture and a quiz question can be reported too', as
   await page.getByRole('radio', { name: 'Quiz' }).click();
   await page.getByRole('radiogroup', { name: en.quiz.yourAnswer }).getByRole('radio').first().click();
   await page.getByRole('button', { name: en.quiz.check, exact: true }).click();
-  await page.getByRole('button', { name: r.open }).click();
+  // The answers are mixed: after a wrong one comes a second look, and the button only with the answer.
+  const show = page.getByRole('button', { name: RETRY_TEXTS.en.show }), report = page.getByRole('button', { name: r.open });
+  await expect(show.or(report)).toBeVisible();
+  if (await show.isVisible()) await show.click();
+  await report.click();
   await send();
   expect(kinds).toEqual(['video', 'podcast', 'notes', 'question']);
 });

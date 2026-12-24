@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 59 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 60 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 60: the seasons
+
+- Full run on cycle 58: accounts 49 passed; demo 1,129 passed, 9 skipped, 2 failed, both on the phone size. Both were tests that didn't know changes from cycle 57 (the second look after a wrong answer, and workspaces that make room during a chat). The tests now go the way a student would; nothing in the app was wrong.
+- `shared/examples/seasons.ts`. Each language has a place its students know (New York, Israel, Cairo, Moscow); a unit test works out the hours of light there and compares them with the lesson.
+- A picture beside a question now knows it (`stage.asked`), so it can leave out a caption that says the answer.
+- Bug found by looking at the pictures: bars shrank to make room for their own number. Now the longest number gets its room first, in every row (`Bars` in `SceneView.tsx`, test in `seasons.spec.ts`).
+- Nothing follows after this lesson ("Now you" stays empty). A small "turn the year" page would fit.
 
 ### Cycle 59: the sky
 

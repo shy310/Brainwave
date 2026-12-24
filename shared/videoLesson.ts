@@ -871,6 +871,8 @@ export interface Stage {
   ran: number;
   /** Something thrown: the chances the voice named last. */
   said?: string;
+  /** The picture stands beside a question: nothing on it may say the answer. */
+  asked?: boolean;
 }
 
 /** What is on the picture after `cue` cues of sentence `beat`. Pure, so jumping anywhere in a lesson is exact. */

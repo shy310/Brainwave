@@ -96,7 +96,7 @@ const Leaning = ({ at, r }: { at: number; r: number }) => {
 /** The Earth's way round the sun, from a little above. The sun stands at 0,0. */
 export const WAY = 34;
 export const YearRound = ({ at }: { at: number }) => {
-  const p = yearAt(at), earth = <g transform={`translate(${p.x * WAY} ${p.y * WAY})`} data-testid="earth"><Leaning at={at} r={4.4 + p.near * 0.7} /></g>;
+  const p = yearAt(at), earth = <g transform={`translate(${p.x * WAY} ${p.y * WAY})`} data-testid="earth"><Leaning at={at} r={5.3 + p.near * 0.7} /></g>;
   return (
     <>
       <ellipse rx={WAY} ry={yearAt(270).y * WAY} fill="none" stroke={LINE} strokeOpacity="0.45" strokeWidth="0.35" strokeDasharray="1.2 1.2" />

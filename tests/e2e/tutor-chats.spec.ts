@@ -83,9 +83,10 @@ test('the tutor still sees the photo when the student answers its question', asy
   await expect(page.getByText('homework.png')).toBeVisible();
   await ask(page, en, 'Help me with number 3');
   await expect(page.getByText('(1)')).toBeVisible();
-  // Also after a look at another page.
-  await page.getByRole('link', { name: en.tutor.board.open }).click();
-  await expect(page.getByRole('heading', { name: en.tutor.board.title })).toBeVisible();
+  // Also after a look at another page. On a phone the workspaces make room during a chat, so by the logo.
+  await page.locator('header a[href="/"]').first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText('(1)')).toHaveCount(0);
   await page.goBack();
   await ask(page, en, 'It says 2x = 8');
   await expect(page.getByText('(2)')).toBeVisible();

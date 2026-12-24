@@ -731,3 +731,12 @@ Four searches, read as results and abstracts, not as whole papers.
 - **Seasons**: many think the Earth is closer to the sun in summer, partly because of [drawings with a stretched way round](https://indico.unina.it/event/73/contributions/1042/attachments/359/639/2010_-_How_different_variants_of_orbit_diagrams_influence_students.pdf); [McGill](https://www.mcgill.ca/sciedchantier7/evidence-based-interventions/earth-and-space-science-seasons) lists the same mistake. → A circle, a leaning axis, and a rule for the AI.
 - **Facts used**: the round takes about [29.5 days](https://science.nasa.gov/moon/moon-phases); a daytime moon is easiest to find in the [afternoon, in the week before full moon](https://earthsky.org/space/when-can-you-see-a-daytime-moon/).
 - **How a class does it**: turning around a lamp with a ball in the hand ([NASA JPL](https://www.jpl.nasa.gov/edu/resources/lesson-plan/moon-phases/)). An idea for later: "do it at home" after the lesson.
+
+## Cycle 60: the seasons, and how to answer a wrong belief
+
+Two searches, read as results and abstracts. More about the seasons is in cycle 59.
+
+- **Say the wrong belief out loud, then answer it.** Over 44 comparisons with 3,869 students, texts that do this helped moderately more than plain ones ([g = 0.41](https://link.springer.com/article/10.1007/s10648-021-09656-z)); a [review of 76 studies](https://par.nsf.gov/biblio/10629626) found the same direction. But with [161 medical students](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7409498/) a plain correct explanation did as well. → Every lesson keeps its "Many think / Really" scene, next to a full explanation.
+- **A fact that doesn't fit opens the door.** Lessons with [January and July distances](https://www.bu.edu/gk12/jason/whatcausestheseasonslesson.html), and a [Google Earth study](https://educ.jmu.edu/~whitmesj/GEODE/RFTS/RFTS_Published.pdf), start with something the usual answer can't explain. → "Closest to the Sun, in January", then a guess before the explanation.
+- **Teachers who know the usual wrong answer teach better** ([NPR on a Harvard study](https://www.npr.org/sections/ed/2016/04/16/473273571/why-teachers-need-to-know-the-wrong-answers)). → Every wrong option has its own reply.
+- **One sentence isn't enough**: the lean, the angle of the light and the length of the day are three ideas ([Cornell's teacher pages](https://nsdl.library.cornell.edu/websites/wiki/index.php/MiddleSchoolPortal/The_Reasons_for_the_Seasons.html)). → Three scenes, one for each.

@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 60: why it's warm in summer
+
+- **A twelfth example lesson, "Why is it warm in summer?"**, for about grade 4 to 8: `/videos/example-seasons`. It starts with a fact most people can't explain: the Earth is closest to the Sun in January.
+- **Bars in video lessons have the right length again.** On a phone, a long unit like "15 hours of light" squeezed the longest bar, so 9 looked almost like 15. This was wrong in every lesson with bars.
+
 ## Cycle 59: the sky
 
 - **Video lessons can show the sky**: the Moon on its way around us, day and night, and the seasons. One picture shows it from space, the other shows what we see from here. The app works out how much of the Moon is bright, so the drawing can't be wrong.
