@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 19: maps in video lessons
+
+- **History and geography get real maps.** True coastlines, journeys as arrows, areas, names, and a bar for the distance. The map moves back when a place further away comes in. Try it without AI: `/videos/example-summer` ("How did a volcano cancel a summer?").
+- **The app checks where things are.** Every place the AI puts on a map must lie in the country it says. A distance that is shorter than the straight way goes back to the AI too.
+- No borders on the maps, on purpose: a lesson never takes a side by accident.
+- **Steps are readable on a phone.** "This leads to that" was four tiny boxes; now it's a clear list with arrows. In a timeline, the dots stand in one straight line.
+- Under each example you now find the other two.
+
 ## Cycle 18: geometry in video lessons
 
 - **Video lessons can teach geometry.** Triangles, circles, angles, squares on a side: the AI only says what is known ("two sides are 3 and 4, the corner is square"), and the app works out the rest. A figure that can't exist, or a wrong number on it, goes back to the AI and never reaches a student. Try it without AI: `/videos/example-corner`, or "Another example" under the first example.
