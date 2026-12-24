@@ -11,7 +11,7 @@ import { FIND_TEXTS } from './findTexts';
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush'
-  | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'record' | 'upload' | 'youtube' | 'pdf'
+  | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
 export interface Find {
@@ -56,6 +56,7 @@ export const FINDS: Record<FindId, Find> = {
   groups: { to: '/groups', tool: 'groups' },
   tutor: { to: '/tutor', tool: 'tutor' },
   grader: { to: '/grader', tool: 'grader' },
+  listen: { to: '/lectures', tool: 'lectures' },
   record: { to: '/lectures/new', tool: 'lectures' },
   upload: { to: '/lectures/new?tab=upload', tool: 'lectures' },
   youtube: { to: '/lectures/new?tab=youtube', tool: 'lectures' },

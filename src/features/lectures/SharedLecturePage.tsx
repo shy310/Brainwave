@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Printer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -11,6 +11,8 @@ import { Logo } from '@/ui/Logo';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { FlashcardDeck } from './Flashcards';
 import { NotesView } from './NotesView';
+import { ReadingTools } from '@/features/reading/ReadingTools';
+import { notesParts } from '@/features/reading/parts';
 import { lectureTitle } from './title';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
@@ -22,6 +24,8 @@ export default function SharedLecturePage() {
   const { t, locale } = useI18n();
   const [lecture, setLecture] = useState<SharedLecture | null | undefined>(undefined);
   const { failed, failOr, attempt, retry } = useFailed();
+
+  const parts = useMemo(() => (lecture?.notes ? notesParts(lecture.notes, locale) : []), [lecture?.notes, locale]);
 
   useEffect(() => { lectureRepo.getShared(token).then(setLecture).catch(failOr(() => setLecture(null))); }, [token, attempt, failOr]);
 
@@ -43,7 +47,7 @@ export default function SharedLecturePage() {
               <p className="text-sm font-medium text-brand-700 dark:text-brand-300">{t.lectures.share.madeWith}</p>
               <h1 className="text-3xl font-bold" dir="auto">{lectureTitle(lecture, t.lectures.untitled, locale)}</h1>
             </header>
-            <NotesView notes={lecture.notes} />
+            <ReadingTools id={`shared.${token}`} parts={parts}><NotesView notes={lecture.notes} /></ReadingTools>
             {lecture.flashcards && lecture.flashcards.cards.length > 0 && (
               <Card className="space-y-3 p-6 print:hidden">
                 <h2 className="text-lg font-semibold">{t.lectures.tabsView.cards}</h2>

@@ -157,6 +157,7 @@ export { Trophy as Trophy } from '@phosphor-icons/react/dist/csr/Trophy';
 export { UploadSimple as Upload } from '@phosphor-icons/react/dist/csr/UploadSimple';
 export { UserMinus as UserMinus } from '@phosphor-icons/react/dist/csr/UserMinus';
 export { UsersThree as Users } from '@phosphor-icons/react/dist/csr/UsersThree';
+export { TextAa as TextAa } from '@phosphor-icons/react/dist/csr/TextAa';
 export { SpeakerHigh as Volume2 } from '@phosphor-icons/react/dist/csr/SpeakerHigh';
 export { SpeakerX as VolumeX } from '@phosphor-icons/react/dist/csr/SpeakerX';
 export { X as X } from '@phosphor-icons/react/dist/csr/X';

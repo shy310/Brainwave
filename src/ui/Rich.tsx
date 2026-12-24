@@ -28,15 +28,16 @@ const inline = (nodes: Inline[]): ReactNode[] => nodes.map((n, i) => {
 
 /** Something to do with a piece of code, shown under it. */
 type UnderCode = (code: string, lang: string) => ReactNode;
-const block = (b: Block, i: number, underCode?: UnderCode): ReactNode => {
+const block = (b: Block, i: number, underCode?: UnderCode, readAs?: string): ReactNode => {
+  const id = readAs && `${readAs}.${i}`;
   switch (b.t) {
-    case 'p': return <p key={i} dir="auto">{inline(b.c)}</p>;
+    case 'p': return <p key={i} dir="auto" data-read={id}>{inline(b.c)}</p>;
     case 'h': {
       const cls = b.level === 1 ? 'text-xl' : b.level === 2 ? 'text-lg' : 'text-base';
-      return <p key={i} dir="auto" role="heading" aria-level={b.level + 2} className={cn('font-semibold', cls)}>{inline(b.c)}</p>;
+      return <p key={i} dir="auto" data-read={id} role="heading" aria-level={b.level + 2} className={cn('font-semibold', cls)}>{inline(b.c)}</p>;
     }
-    case 'ul': return <ul key={i} className="list-disc space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto">{inline(it)}</li>)}</ul>;
-    case 'ol': return <ol key={i} start={b.start} className="list-decimal space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto">{inline(it)}</li>)}</ol>;
+    case 'ul': return <ul key={i} className="list-disc space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto" data-read={id && `${id}.${j}`}>{inline(it)}</li>)}</ul>;
+    case 'ol': return <ol key={i} start={b.start} className="list-decimal space-y-1 ps-6">{b.items.map((it, j) => <li key={j} dir="auto" data-read={id && `${id}.${j}`}>{inline(it)}</li>)}</ol>;
     case 'code': {
       const under = underCode?.(b.v, b.lang);
       const pre = (
@@ -46,15 +47,15 @@ const block = (b: Block, i: number, underCode?: UnderCode): ReactNode => {
       );
       return under ? <div key={i} className="space-y-2">{pre}{under}</div> : pre;
     }
-    case 'math': return <Math key={i} tex={b.v} display />;
-    case 'quote': return <blockquote key={i} className="rounded-xl bg-surface-2 px-4 py-2.5 text-muted">{inline(b.c)}</blockquote>;
+    case 'math': return id ? <div key={i} data-read={id}><Math tex={b.v} display /></div> : <Math key={i} tex={b.v} display />;
+    case 'quote': return <blockquote key={i} data-read={id} className="rounded-xl bg-surface-2 px-4 py-2.5 text-muted">{inline(b.c)}</blockquote>;
   }
 };
 
 /** Render AI-written Markdown with LaTeX math, safely. */
-export const Rich = memo(({ text, className, underCode }: { text: string; className?: string; /** Keep it the same function, or everything is drawn again. */ underCode?: UnderCode }) => {
+export const Rich = memo(({ text, className, underCode, readAs }: { /** Gives each paragraph and list item an id for "Read to me". */ readAs?: string; text: string; className?: string; /** Keep it the same function, or everything is drawn again. */ underCode?: UnderCode }) => {
   const blocks = useMemo(() => parseRich(text), [text]);
-  return <div className={cn('space-y-3 leading-relaxed', className)}>{blocks.map((b, i) => block(b, i, underCode))}</div>;
+  return <div className={cn('space-y-3 leading-relaxed', className)}>{blocks.map((b, i) => block(b, i, underCode, readAs))}</div>;
 });
 Rich.displayName = 'Rich';
 

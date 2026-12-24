@@ -399,6 +399,25 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
 .notes-points-warn > li::before { background: var(--color-amber-500); }
 @media print { .notes-points > li::before { background: #444; } }
 
+/* Reading settings (ReadingTools.tsx): size, and space between letters, words and lines together. Wider letters
+   alone make words run into each other. Arabic letters are joined, so there only words and lines move apart. */
+.reading-look { font-size: calc(1rem * var(--read-size, 1)); }
+.reading-look[data-spacing="1"] [data-read] { letter-spacing: 0.05em; word-spacing: 0.16em; }
+.reading-look[data-spacing="2"] [data-read] { letter-spacing: 0.1em; word-spacing: 0.32em; }
+.reading-look[data-spacing="1"] [data-read]:not(h2) { line-height: 2; }
+.reading-look[data-spacing="2"] [data-read]:not(h2) { line-height: 2.25; }
+.reading-look[data-spacing="1"] .read-mark { margin-top: 0.35em; }
+.reading-look[data-spacing="2"] .read-mark { margin-top: 0.55em; }
+.reading-look[data-joined] [data-read] { letter-spacing: normal; }
+.reading-look .katex, .reading-look code { letter-spacing: normal; word-spacing: normal; line-height: 1.2; }
+/* "Read to me": the part being read is lit and the rest steps back (still readable). */
+.is-reading [data-read] { transition: color 240ms var(--ease-out), background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out); cursor: pointer; }
+.is-reading [data-read]:not([data-lit]):not(figure), .is-reading [data-read]:not([data-lit]):not(figure) :not([aria-hidden]) { color: var(--color-muted); }
+.is-reading [data-lit] { --lit: #ffedc2; background-color: var(--lit); box-shadow: 0 0 0 0.4em var(--lit); border-radius: 0.375rem; }
+.dark .is-reading [data-lit] { --lit: #4a3f2c; }
+@media (prefers-reduced-motion: reduce) { .is-reading [data-read] { transition: none; } }
+@media print { .is-reading [data-read], .is-reading [data-read] * { color: inherit !important; } .is-reading [data-lit] { background: none; box-shadow: none; } }
+
 /* Moving between tabs: the new content settles in (a short rise and fade). */
 @keyframes tab-in { from { opacity: 0; transform: translateY(6px); } }
 .animate-tab-in { animation: tab-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }

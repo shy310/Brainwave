@@ -3,7 +3,6 @@
 // captions, so lessons still play everywhere.
 
 import { useEffect, useState } from 'react';
-import type { Locale } from '@shared/locales';
 import type { CloudVoice } from '@shared/tts';
 import { estimateMs } from '@shared/speech';
 import { audioElement, loadSpeech, speechBounds } from './cloudVoice';
@@ -16,7 +15,7 @@ export const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis
 
 export { estimateMs, splitSentences } from '@shared/speech';
 
-const matchesLocale = (v: SpeechSynthesisVoice, locale: Locale) => {
+const matchesLocale = (v: SpeechSynthesisVoice, locale: string) => {
   const lang = v.lang.toLowerCase();
   return lang.startsWith(locale) || (locale === 'he' && lang.startsWith('iw'));
 };
@@ -24,15 +23,14 @@ const matchesLocale = (v: SpeechSynthesisVoice, locale: Locale) => {
 const quality = (v: SpeechSynthesisVoice) =>
   (/natural|neural|premium|enhanced|online/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
 
-/** The best device voice for the language of a natural voice, if the device has one. */
-const deviceVoiceFor = (cloud: CloudVoice): SpeechSynthesisVoice | null => {
+/** The best voice the device has for a language, if it has one. */
+export const deviceVoice = (locale: string): SpeechSynthesisVoice | null => {
   if (!hasSpeech()) return null;
-  const locale = cloud.slice(0, 2) as Locale;
   return speechSynthesis.getVoices().filter((v) => matchesLocale(v, locale)).sort((a, b) => quality(b) - quality(a))[0] ?? null;
 };
 
 /** The voices available for a language, best first. Loads asynchronously in some browsers. */
-export const useVoices = (locale: Locale): SpeechSynthesisVoice[] => {
+export const useVoices = (locale: string): SpeechSynthesisVoice[] => {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   useEffect(() => {
     if (!hasSpeech()) return;
@@ -71,7 +69,7 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
       if (done || stopDevice) return;
       clearTimeout(safety);
       clearInterval(ticker);
-      stopDevice = speak(text, { ...opts, voice: deviceVoiceFor(voice.cloud) }, finish);
+      stopDevice = speak(text, { ...opts, voice: deviceVoice(voice.cloud.slice(0, 2)) }, finish);
     };
     safety = setTimeout(finish, expected * 3 + 15000);
     loadSpeech(text, voice.cloud).then(async (blob) => {

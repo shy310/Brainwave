@@ -37,6 +37,8 @@ import { LectureDock, type DockAction } from './LectureDock';
 import { recordingRepo } from './recording';
 import { useHideTabBar } from '@/app/chrome';
 import { NotesView } from './NotesView';
+import { ReadingTools } from '@/features/reading/ReadingTools';
+import { notesParts } from '@/features/reading/parts';
 import { notifyIfAway } from '@/features/schedule/notify';
 import { lectureChat } from '@/features/tutor/chats';
 import { AskPanel, type AskPanelHandle } from './AskPanel';
@@ -90,6 +92,9 @@ export default function LecturePage() {
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('notes');
   const audio = useRef<HTMLAudioElement>(null);
+  /** The notes are being read aloud: the reading player takes the dock's place. */
+  const [reading, setReading] = useState(false);
+  const parts = useMemo(() => (lecture?.notes ? notesParts(lecture.notes, locale) : []), [lecture?.notes, locale]);
   // Opened from search at a moment (?t=seconds): show it in the transcript, and cue the recording there.
   const [params] = useSearchParams();
   const jumpTo = params.get('t');
@@ -421,22 +426,26 @@ export default function LecturePage() {
             : lecture.notes ? (
               <article className="space-y-4">
                 {/* The notes' style is a setting of the notes: a chip that opens Customize, not a second row of tabs. */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link to={lecture.flashcards?.words ? `/words/${id}` : `/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
-                    <PenLine className="size-4" aria-hidden="true" />{lecture.flashcards?.words ? t.lectures.tools.practiseWords : t.lectures.recall.open}
-                  </Link>
-                  <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
-                    <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
-                    {t.lectures.summaryModes[notesMode(lecture.notes)]}
-                  </button>
-                </div>
-                <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
-                  onShow={(start) => { setTab('transcript'); showPart(start); }} />
-                <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
-                  onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
-                  <NotesView notes={lecture.notes} />
-                </Highlighter>
+                <ReadingTools key={id} id={id} parts={parts} onReading={(on) => { setReading(on); if (on) audio.current?.pause(); }}
+                  before={(
+                    <Link to={lecture.flashcards?.words ? `/words/${id}` : `/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                      <PenLine className="size-4" aria-hidden="true" />{lecture.flashcards?.words ? t.lectures.tools.practiseWords : t.lectures.recall.open}
+                    </Link>
+                  )}
+                  after={(
+                    <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
+                      <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                      {t.lectures.summaryModes[notesMode(lecture.notes)]}
+                    </button>
+                  )}>
+                  <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
+                    onShow={(start) => { setTab('transcript'); showPart(start); }} />
+                  <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
+                    onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
+                    <NotesView notes={lecture.notes} />
+                  </Highlighter>
+                </ReadingTools>
                 <HighlightsList highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })} />
                 <EditWithAi selection={editing} notes={lecture.notes} title={lecture.title} onClose={() => setEditing(null)}
                   onDone={(edit) => editing && onEdited(editing, edit)} />
@@ -611,8 +620,10 @@ export default function LecturePage() {
         </div>
       </Sheet>
 
-      <LectureDock actions={dockActions}
-        player={lecture.audio_path ? <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} /> : undefined} />
+      <div hidden={reading}>
+        <LectureDock actions={dockActions}
+          player={lecture.audio_path ? <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} /> : undefined} />
+      </div>
     </div>
   );
 }
