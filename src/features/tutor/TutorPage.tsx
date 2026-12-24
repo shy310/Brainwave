@@ -13,6 +13,8 @@ import { TUTOR_MODES, type TutorMode } from '@shared/learn';
 import { useHideTabBar } from '@/app/chrome';
 import { ChatPanel, type ChatPanelHandle } from './ChatPanel';
 import { loadChat, newChatId, tutorChats, type SavedChat } from './chats';
+import { ideasFor } from '@/features/media/ideas';
+import { isYoung } from '@shared/grades';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { EarlierChats } from './EarlierChats';
 import { TalkMode } from './TalkMode';
@@ -95,8 +97,8 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         )}
       </div>
 
-      {/* Small on a phone, so the question comes first; gone there once you are talking. */}
-      <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden')}>
+      {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
+      {!isYoung(profile?.grade) && <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
           <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-3 max-sm:text-center shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
             <span dir="ltr" aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
@@ -104,11 +106,11 @@ const Tutor = ({ topicId }: { topicId: string }) => {
             <ChevronRight className="size-5 shrink-0 text-muted max-lg:hidden transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
           </Link>
         ))}
-      </div>
+      </div>}
 
       <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
-        emptyTitle={t.tutor.emptyTitle} starters={t.tutor.starters} onMessagesChange={setCount} />
+        emptyTitle={t.tutor.emptyTitle} starters={!topic && ideasFor(profile?.grade, locale)?.tutor || t.tutor.starters} onMessagesChange={setCount} />
       <EarlierChats open={listing} onClose={() => { setListing(false); setEarlier(tutorChats()); }} current={chatId} onOpen={openChat} />
       <TalkMode open={talking} onClose={() => setTalking(false)} context={context} title={topic ? topic.topic.title[locale] : t.tutor.title} />
     </div>

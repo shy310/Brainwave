@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { Link } from 'react-router';
-import { Dice } from '@/ui/icons';
+import { Dice, Play } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
@@ -14,10 +14,13 @@ import { WARM_UP, warmUpToday } from './warmUp';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
+import { YOUNG_TEXTS } from './youngTexts';
+import { linkButton } from '@/ui/linkButton';
 import { WeekCard } from '@/features/stats/WeekCard';
 import { UpNextBanner } from '@/features/schedule/UpNext';
 import { activityRepo } from '@/features/stats/activity';
 import { lectureRepo, type LectureSummary } from '@/features/lectures/repo';
+import { isYoung } from '@shared/grades';
 import { useDueCount } from '@/features/lectures/reviews';
 import { lectureTitle } from '@/features/lectures/title';
 import { LectureThumb } from '@/features/lectures/LectureThumb';
@@ -57,6 +60,7 @@ export default function HomePage() {
   const work = useWaveWork();
   /** A student without lectures: Wave offers one to try, which shows what BrainWave does. Facts come after that. */
   const first = recent?.length === 0;
+  const young = isYoung(profile?.grade), ty = YOUNG_TEXTS[locale];
 
   return (
     <div className="stagger space-y-10">
@@ -72,9 +76,11 @@ export default function HomePage() {
             <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
               {first ? (
                 <section aria-labelledby="first-title" className="animate-fade-up">
-                  <h2 id="first-title" className="font-display text-lg font-bold leading-snug sm:text-xl">{t.lectures.example.title}</h2>
-                  <p className="mb-3 mt-1 text-sm text-muted">{t.lectures.example.body}</p>
-                  <ExampleLectureButton variant="primary" />
+                  <h2 id="first-title" className="font-display text-lg font-bold leading-snug sm:text-xl">{young ? ty.first.title : t.lectures.example.title}</h2>
+                  <p className="mb-3 mt-1 text-sm text-muted">{young ? ty.first.body : t.lectures.example.body}</p>
+                  {young
+                    ? <Link to="/play/ten" className={cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700')}><Play className="size-4 rtl:-scale-x-100" weight="fill" aria-hidden="true" />{ty.first.go}</Link>
+                    : <ExampleLectureButton variant="primary" />}
                 </section>
               ) : warm && !failed ? (
                 <Suspense fallback={<div className="h-56" />}>
@@ -127,7 +133,8 @@ export default function HomePage() {
         {/* The side column: your streak and goals, your week, your latest lectures. */}
         <aside className="min-w-0 space-y-6">
           {days && <TodayCard days={days} due={due} />}
-          <section aria-labelledby="recent-title" className="space-y-3">
+          {/* A young child without lectures isn't told that they are missing. */}
+          {!(young && first) && <section aria-labelledby="recent-title" className="space-y-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="recent-title" className="font-display text-xl font-bold">{t.home.recent}</h2>
               {!!recent?.length && <Link to="/lectures" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.seeAll}</Link>}
@@ -159,7 +166,7 @@ export default function HomePage() {
                 ))}
               </ul>
             )}
-          </section>
+          </section>}
           <WeekCard bare />
         </aside>
         </div>

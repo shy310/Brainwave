@@ -707,3 +707,14 @@ Six searches, read as results. The pages themselves (Chalkbeat, NBER, IZA, EdWor
 - **Trying again isn't proven to be better than being told.** [Marsh and others](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/Marsh_Lozito_Umanath_Bjork_Bjork2012.pdf) write that "answer until correct" seems to work as well as showing the answer. Saying why beats only right or wrong ([2020](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7550480/)). → One more try and not endless ones, a reason with it, and the answer always one tap away.
 - **Students ask not to be shown the answer at once**: a wish on [Khan Academy's forum](https://support.khanacademy.org/hc/es/community/posts/360019217132/comments/360012839072).
 - **An empty chat needs examples to tap**, where they can be seen ([NN/g](https://www.nngroup.com/articles/prompt-suggestions/)). → Ours stood under the fold on a phone. Now they fit on the first screen.
+
+## Cycle 58: the youngest
+
+Six searches, read as results, not as whole pages.
+
+- **Six to eight is a group of its own.** NN/g tests [3–5, 6–8 and 9–12 separately](https://www.nngroup.com/articles/children-ux-physical-development/); clicking works, dragging far is hard. A [guide for children's design](https://www.smashingmagazine.com/2024/02/practical-guide-design-children/) asks for large text and large targets. → Make ten is only tapping, with big numbers.
+- **Counting on a frame or a line works.** Four times 15 minutes of a [number board game](https://pubmed.ncbi.nlm.nih.gov/18801120/) helped preschoolers from poorer families place numbers; the same game with colours didn't. The groups were small (36 children in [one study](https://ies.ed.gov/ncee/WWC/Study/73675)), and they were younger than ours.
+- **Seeing how many without counting** goes to about 4 or 5; more is [seen as parts](https://ies.ed.gov/ncee/rel/math-young-children/pdf/TMYC_Mod1_Subitizing_Developmental_Progression.pdf). → Rows of five. I found no study of ten frames and adding in grade 1 with more than a handful of children, so we promise nothing.
+- **Going over ten**: schools teach it as [filling the ten first](https://education.nsw.gov.au/teaching-and-learning/curriculum/mathematics/mathematics-curriculum-resources-k-12/thinking-mathematically-resources/mathematics-s1-capture-10). → The dots move and show it.
+- **What parents dislike** in maths apps: [paywalls and distractions](https://www.commonsensemedia.org/app-reviews/prodigy-kids-math-game/user-reviews/adult), and [time pressure that upsets children](https://www.commonsensemedia.org/website-reviews/explorelearning-reflex/user-reviews/adult). → No clock.
+- **Rules everyone at the table understands**: the makers of [Mario Party](https://gamegene.app/en/library/records/claims/95829afa-8a94-43ca-ac4a-6c8396e7da2c?utm_source=mcp) kept them plain so a family can play. → One question, one touch.

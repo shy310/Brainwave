@@ -22,6 +22,14 @@ Cycles 51 to 57 are built and pushed. Ideas: the Android app, first visit, a gam
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 58: an app that fits a first-grader
+- For the child in grade K to 3, and the parent beside them, who met derivatives and lectures on the first screen. Better than another tool for older students, because the app says "K to college" and had no game for the first three years.
+- `isYoung(grade)` (K to 3) in `shared/grades.ts`; suggestions in `src/features/media/ideas.ts` (young, middle; older students keep the main texts); `youngTexts.ts` for Home and Games.
+- `shared/ten.ts` and `TenPage.tsx`: two misses, and every dot shows its number. `useSayLines` reads short sentences aloud and shares its switch with the quiz questions.
+- Decisions: the grade only changes what is offered first, nothing is locked. Code, essay and maths tiles are left out of the tutor page up to grade 3, and search still finds them. The daily goal "Add a lecture" is left out for them.
+- Full run on the code of cycles 54 to 56: accounts 49 passed; demo 1,097 passed, 9 skipped, 4 failed. All four were the focus timer (half an hour played second by second, slowed down by the new tab names). Fixed: the countdown no longer looks the tab's name up.
+- CI failed on cycle 57: `shared/givesAway.ts` had an import without `.js`. I had not looked at the whole result of the unit tests. Fixed.
+
 ### Cycle 57: a second look
 - For every student who misses a question: the moment after a mistake is when help works best, and we filled it by showing the answer. Better than a new tool, because every quiz in the app gains from it.
 - `QuestionCard`: after a first wrong answer it shows `whyNot` for that answer, or the next hint when the reason would say the answer (`shared/givesAway.ts`). `QuizRunner` passes `seen` in the second round, where the answers were read already.

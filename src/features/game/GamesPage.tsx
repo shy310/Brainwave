@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
@@ -18,6 +18,18 @@ import { folderRepo, type Folder } from '@/features/lectures/folders';
 import { buildGame } from './game';
 import { GAMES, bestKey, type GameId } from './PlayPage';
 import { GameArt } from './GameArt';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { YOUNG_TEXTS } from '@/features/home/youngTexts';
+import { gradeBand, isYoung } from '@shared/grades';
+
+/** The games that need nothing, the ones that suit the grade first. */
+const FREE = {
+  young: ['ten', 'numbers', 'luck', 'push', 'lights', 'where', 'parts', 'when', 'sides'],
+  elementary: ['numbers', 'where', 'lights', 'luck', 'push', 'parts', 'when', 'ten', 'sides'],
+  older: ['where', 'when', 'lights', 'luck', 'parts', 'push', 'sides', 'numbers', 'ten'],
+} as const;
+/** How many of them a young child meets first. */
+const EASY = 4;
 
 const LOOK: Record<GameId | 'dive', { icon: typeof Send; tile: string }> = {
   dive: { icon: Waves, tile: 'from-brand-600 to-brand-900' },
@@ -51,6 +63,9 @@ const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
  */
 export default function GamesPage() {
   const { t, locale } = useI18n();
+  const { profile } = useAuth();
+  const young = isYoung(profile?.grade);
+  const free = FREE[young ? 'young' : profile && gradeBand(profile.grade) === 'elementary' ? 'elementary' : 'older'];
   const tg = t.game;
   const [params, setParams] = useSearchParams();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
@@ -95,12 +110,14 @@ export default function GamesPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="games" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
+      <ToolHero tool="games" back={{ to: '/', label: t.nav.home }} title={tg.title} subtitle={tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
       <div className="space-y-3">
-        {(['where', 'when', 'lights', 'luck', 'parts', 'push', 'sides', 'numbers'] as const).map((g) => (
-          <Link key={g} to={`/play/${g}`} className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
+        {free.map((g, i) => (
+          <Fragment key={g}>
+          {young && (i === 0 || i === EASY) && <h2 className={cn('font-display text-xl font-bold', i > 0 && 'pt-3')}>{YOUNG_TEXTS[locale][i ? 'later' : 'startHere']}</h2>}
+          <Link to={`/play/${g}`} className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
             <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
             <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">
               <span className="min-w-0 flex-1">
@@ -110,6 +127,7 @@ export default function GamesPage() {
               <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
+          </Fragment>
         ))}
       </div>
 

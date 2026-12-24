@@ -24,6 +24,8 @@ import { cn } from '@/lib/cn';
 import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { LikesRow } from './LikesPicker';
 import { likesInput } from './likes';
+import { ideasFor } from './ideas';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { Cover } from './Cover';
 import { GoOnCard, HowFar } from './GoOn';
 import { went } from './place';
@@ -59,6 +61,8 @@ const LANGUAGE_NAMES: Record<Locale, string> = NATIVE_NAME;
 /** Shared "make a video / podcast" page: pick a source, make it, list saved ones. */
 export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles, example, badge }: Props) => {
   const { t, locale } = useI18n();
+  const { profile } = useAuth();
+  const ideas = ideasFor(profile?.grade, locale);
   const navigate = useNavigate();
   const toMessage = useAiError();
   const { resolved, loading: sourceLoading, missing, failed: sourceFailed, retry: retrySource, startWith, clear } = useMediaSource();
@@ -140,10 +144,10 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                   {missing && <Alert tone="error">{t.lectures.notFound}</Alert>}
                   {/* Prompt first: the question is the heading, the box is big. */}
                   <label htmlFor="media-prompt" className="block font-display text-2xl font-bold leading-tight sm:text-3xl">{s.promptLabel}</label>
-                  <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={s.promptPlaceholder}
+                  <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={ideas?.placeholder ?? s.promptPlaceholder}
                     onChange={(e) => setPrompt(e.target.value)} disabled={working} className="border-2 text-lg leading-relaxed" />
                   <div className="flex flex-wrap gap-2">
-                    {s.suggestions.map((sug) => (
+                    {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
                         className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
                         <Sparkles className="size-3.5 text-accent-600 dark:text-accent-300" aria-hidden="true" />{sug}

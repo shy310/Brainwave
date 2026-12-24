@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
 import { SET_SIZE, inSets } from '@shared/srs';
+import { isYoung } from '@shared/grades';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/cn';
 import { Mascot } from '@/ui/Mascot';
 import { useI18n } from '@/i18n';
@@ -30,8 +32,10 @@ import type { Text } from '@shared/curriculum';
 export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number | null; latest: LectureSummary | undefined; showWave?: boolean }) => {
   const { t, locale } = useI18n();
   const td = t.home.daily;
+  const { profile } = useAuth();
+  const young = isYoung(profile?.grade);
   const today = days.find((d) => d.day === localDay());
-  const { goals } = dailyGoals(today, due);
+  const { goals } = dailyGoals(today, due, !young);
   const done = (id: string) => goals.find((g) => g.id === id)?.done ?? false;
 
   const { data: weak } = useWeakSpots();
@@ -106,7 +110,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
   const minutes = Math.min(DAILY_MINUTES, today?.minutes ?? 0);
   add({ key: 'minutes', to: topic ? `/learn/topic/${topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
     title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
-  add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
+  if (!young) add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
 
   // Finished steps first, then the rest in order; the first one left is "now".
   const ordered = [...steps.filter((s) => s.done), ...steps.filter((s) => !s.done)];

@@ -75,14 +75,15 @@ export interface Goal { id: GoalId; done: boolean }
  * Today's three small goals: review the cards that are due (done when you
  * reviewed some today, or nothing is due), study for 10 minutes, and add a
  * lecture. `due` is null when it isn't known: then nothing is ticked off for it.
+ * The youngest have no lectures, so that goal is left out for them (`lectures`).
  * Pure, so it's easy to test.
  */
-export const dailyGoals = (today: DayActivity | undefined, due: number | null): { goals: Goal[]; done: number } => {
+export const dailyGoals = (today: DayActivity | undefined, due: number | null, lectures = true): { goals: Goal[]; done: number } => {
   const d = today ?? { minutes: 0, cards: 0, quizzes: 0, lectures: 0 };
   const goals: Goal[] = [
     { id: 'review', done: d.cards > 0 || due === 0 },
     { id: 'minutes', done: d.minutes >= DAILY_MINUTES },
-    { id: 'lecture', done: d.lectures > 0 },
+    ...(lectures ? [{ id: 'lecture' as const, done: d.lectures > 0 }] : []),
   ];
   return { goals, done: goals.filter((g) => g.done).length };
 };

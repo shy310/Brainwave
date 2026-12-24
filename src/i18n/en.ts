@@ -129,7 +129,7 @@ export const en = {
       score: (n: number, of: number) => (n === of ? 'All three right!' : n === 0 ? 'Warmed up. Those three will come back.' : `${n} of ${of} right. Warmed up!`), more: 'Keep going in Review', fact: 'And here’s a fun one',
     },
     fun: {
-      title: 'Did you know?', another: 'Tell me another', mood: 'Make Wave feel…', playTitle: 'Play a game', playBody: 'Quick games made from your own cards',
+      title: 'Did you know?', another: 'Tell me another', mood: 'Make Wave feel…', playTitle: 'Play a game', playBody: 'Quick games, with your own cards or without',
       moods: { happy: 'Happy', laughing: 'Silly', love: 'In love', starry: 'Starry-eyed', surprised: 'Surprised', sleepy: 'Sleepy' },
       facts: [
         'Octopuses have three hearts and blue blood.',
@@ -270,6 +270,7 @@ export const en = {
     },
     lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
+    ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add. It can be read aloud.' },
     luck: { name: 'Pure luck?', body: 'Guess which number wins the race, or try to fake a coin.' },
     parts: { name: 'Name the part', body: 'A cell, a heart, an eye: what is what?' },
     push: { name: 'Push and pull', body: 'See the forces, and say what happens next.' },

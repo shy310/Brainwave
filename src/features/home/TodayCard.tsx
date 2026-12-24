@@ -1,5 +1,7 @@
 import { Flame } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { isYoung } from '@shared/grades';
 import { cn } from '@/lib/cn';
 import { dailyGoals, lastWeek, localDay, streaks, type DayActivity } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
@@ -7,11 +9,12 @@ import { dateLocale } from '@shared/locales';
 /** Today at a glance: the week so far, the streak, and how many of the three daily goals are done. */
 export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number | null }) => {
   const { t, locale } = useI18n();
+  const { profile } = useAuth();
   const today = localDay();
   const { week } = lastWeek(days, today);
   const { current: streak } = streaks(days, today);
   const todays = days.find((d) => d.day === today);
-  const { goals, done } = dailyGoals(todays, due);
+  const { goals, done } = dailyGoals(todays, due, !isYoung(profile?.grade));
   const letter = (day: string) => {
     const [y, m, d] = day.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString(dateLocale(locale), { weekday: 'narrow' });

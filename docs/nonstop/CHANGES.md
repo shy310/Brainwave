@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 58: an app that fits a first-grader too
+
+- **"Make ten"** (Games, or `/play/ten`), a new game for the youngest: count dots, fill a frame of ten, and see why 8 + 5 is 13. Touch the dots to count them. The questions are read aloud by themselves up to grade 2, where the device has a voice. No clock and no score.
+- **Up to grade 3, Home is about playing and topics** instead of recording lectures and exams. Try it: Settings → grade 1, then Home.
+- **Games** start with the ones that suit the grade. A young child sees "Good to start with" and "A bit harder".
+- **Suggestions fit the grade** on Video lessons, Podcasts and the AI tutor: "Why does the moon change its shape?" for a first-grader, "How do you add fractions?" for a fifth-grader, derivatives from grade 9.
+
 ## Cycle 57: a second look, and a tutor page that starts with your question
 
 - **A wrong quiz answer gets a second look.** Before the right answer appears, Wave says why this one is wrong, or gives a hint, and you can try once more. "Show the answer" is one tap away. The first answer still counts for the score, and exams stay without help. Try it: Lectures → the example lecture → Quiz → answer something wrong.

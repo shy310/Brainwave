@@ -7,10 +7,10 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { useVoices } from '@/features/media/speech';
 import { sayAll, voiceFor } from '@/features/media/sayAll';
+import { SAY_KEY as KEY } from '@/features/media/useSayLines';
 import { bitsOf, questionBits, questionLang, type Bit } from './sayQuestion';
 import { SAY_TEXTS } from './sayTexts';
 
-const KEY = 'bw.sayQuestions';
 /** Browsers stay silent until the student has touched the page once. */
 const touched = () => navigator.userActivation?.hasBeenActive ?? true;
 
