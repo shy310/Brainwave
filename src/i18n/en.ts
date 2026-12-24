@@ -217,7 +217,7 @@ export const en = {
     banner: (title: string, when: string) => `${title} · ${when}`,
   },
   weak: {
-    title: 'Weak spots', subtitle: 'Questions you missed and flashcards you keep forgetting, in one short practice. Get one right twice in a row and it’s off the list.',
+    title: 'Weak spots', subtitle: 'Questions you missed and flashcards you keep forgetting, in one short practice. Get one right on two different days and it’s off the list.',
     start: 'Practise now', count: (n: number) => (n === 1 ? '1 to practise' : `${n} to practise`),
     missed: (n: number) => (n === 1 ? '1 question you missed' : `${n} questions you missed`), cards: (n: number) => (n === 1 ? '1 flashcard you keep forgetting' : `${n} flashcards you keep forgetting`),
     empty: 'No weak spots right now. Anything you miss in a quiz or keep forgetting in your flashcards shows up here.',

@@ -84,7 +84,7 @@ export default function MathPage() {
     if (c?.status === 'wrong') {
       if (c.slip) { countSlip(c.slip); b.slips = [...new Set([...board.slips, c.slip])]; }
       const q = question(problem);
-      if (!board.missed && q) void recordQuizAnswer(q, null, false);
+      if (!board.missed && q) void recordQuizAnswer(q, null, false, maths(next[at].text));
       b.missed = true;
     }
     if (now.at(-1)?.status === 'done' && now.every((x) => x.status !== 'wrong' && x.status !== 'carried') && !board.closed) {

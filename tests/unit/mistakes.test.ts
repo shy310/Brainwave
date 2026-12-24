@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
+import { REST_MS, cardRests, isResting, isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
 
 const q = (prompt: string) => ({ kind: 'choice', prompt, options: ['a', 'b'], correctIndex: 0, answer: 'a', accepted: [], check: '', hint: '', explanation: 'x' }) as never;
 
@@ -10,6 +10,29 @@ describe('weak spots', () => {
     expect(m).toMatchObject({ lectureId: 'l1', wrong: 1, streak: 0, lastWrong: 5, resolved: false, key: mistakeKey('l1', 'Q1') });
   });
 
+  it('right twice within minutes is not enough: after a right answer it rests, and only then counts again', () => {
+    let m = recordAnswer(undefined, q('Q'), null, false, 1000, 'b')!;
+    expect(m.picked).toBe('b');
+    expect(isResting(m, 1000)).toBe(false);
+    m = recordAnswer(m, q('Q'), null, true, 2000)!;
+    expect(isResting(m, 2000)).toBe(true);
+    // Practised again while it rests: nothing changes.
+    expect(recordAnswer(m, q('Q'), null, true, 3000)).toBe(m);
+    const later = 2000 + REST_MS;
+    expect(isResting(m, later)).toBe(false);
+    expect(recordAnswer(m, q('Q'), null, true, later)!.resolved).toBe(true);
+    // Forgotten after all: it doesn't rest, and starts over.
+    const again = recordAnswer(m, q('Q'), null, false, later, 'c')!;
+    expect(again).toMatchObject({ wrong: 2, streak: 0, picked: 'c', resolved: false });
+    expect(isResting(again, later)).toBe(false);
+  });
+
+  it('answers kept before there was a rest still count', () => {
+    const old = { key: 'k', lectureId: null, question: q('Q'), wrong: 1, streak: 1, lastWrong: 1, resolved: false } as Mistake;
+    expect(isResting(old, 2)).toBe(false);
+    expect(recordAnswer(old, q('Q'), null, true, 2)!.resolved).toBe(true);
+  });
+
   it('two right answers in a row clear it; a miss in between starts over', () => {
     let m = recordAnswer(undefined, q('Q'), null, false, 1)!;
     m = recordAnswer(m, q('Q'), null, true, 2)!;
@@ -17,7 +40,7 @@ describe('weak spots', () => {
     m = recordAnswer(m, q('Q'), null, false, 3)!;
     expect(m).toMatchObject({ wrong: 2, streak: 0, resolved: false });
     m = recordAnswer(m, q('Q'), null, true, 4)!;
-    m = recordAnswer(m, q('Q'), null, true, 5)!;
+    m = recordAnswer(m, q('Q'), null, true, 4 + REST_MS)!;
     expect(m.resolved).toBe(true);
     expect(recordAnswer(m, q('Q'), null, false, 6)!.resolved).toBe(false); // missed again: back on the list
   });
@@ -34,6 +57,10 @@ describe('weak spots', () => {
     expect(isWeakCard(s(3, 2))).toBe(false);
     expect(isWeakCard(s(0, 0))).toBe(false);
     expect(isWeakCard(undefined)).toBe(false);
+    // Right once: it waits for its day. Forgotten: it is there at once.
+    expect(cardRests({ ...s(1, 1), due: 10 }, 5)).toBe(true);
+    expect(cardRests({ ...s(1, 1), due: 10 }, 10)).toBe(false);
+    expect(cardRests({ ...s(0, 1), due: 10 }, 5)).toBe(false);
   });
 
   it('orders open mistakes by how often and how recently they were missed, and mixes a round', () => {

@@ -11,7 +11,7 @@ import { lectureRepo } from '@/features/lectures/repo';
 import { rateFrom, reviewRepo } from '@/features/lectures/reviews';
 import { lectureTitle } from '@/features/lectures/title';
 import { loadMistakes, recordQuizAnswer } from '@/features/weak/mistakeRepo';
-import { openMistakes } from '@shared/mistakes';
+import { isResting, openMistakes } from '@shared/mistakes';
 import { localDay } from '@shared/activity';
 import { WARM_UP, pickWarmUp, saveWarmUp, warmUpToday, type WarmUpQuestion } from './warmUp';
 
@@ -41,7 +41,7 @@ export default function WarmUp({ onFace, onDone }: { onFace: (e: Expression) => 
     loaded.current = true;
     states.current = reviewRepo.list();
     Promise.all([lectureRepo.studyMaterial('all'), states.current, loadMistakes().catch(() => [])]).then(([pool, st, ms]) => {
-      const qs = pickWarmUp(pool, st, openMistakes(ms), (l) => lectureTitle(l, t.lectures.untitled, locale), Date.now());
+      const qs = pickWarmUp(pool, st, openMistakes(ms).filter((m) => !isResting(m, Date.now())), (l) => lectureTitle(l, t.lectures.untitled, locale), Date.now());
       if (!qs.length) { done.current(null); return; }
       setQuestions(qs.slice(0, WARM_UP - today.answered));
     }).catch(() => { states.current = null; done.current(null); }); // the page itself says when nothing can be loaded
@@ -72,7 +72,7 @@ export default function WarmUp({ onFace, onDone }: { onFace: (e: Expression) => 
     saveWarmUp(next);
     // Picking from three is easier than remembering, so a right answer doesn't move a card along. A miss does bring it back.
     if (q.card && !ok) void rateFrom(states, q.card, 'again');
-    if (q.quiz) void recordQuizAnswer(q.quiz, q.lectureId, ok);
+    if (q.quiz) void recordQuizAnswer(q.quiz, q.lectureId, ok, q.options[i]);
   };
   const next = () => {
     if (questions.length === 1) { onDone(today.right); return; }

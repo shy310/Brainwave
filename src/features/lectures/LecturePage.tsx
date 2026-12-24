@@ -503,7 +503,7 @@ export default function LecturePage() {
             busy === 'quiz' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingQuiz} /></Card>
             : lecture.quiz ? (
               <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
-                onQuestion={(q, ok) => void recordQuizAnswer(q, id, ok)}
+                onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
                 resultActions={(missed, left) => <>
                   <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{RETRY_TEXTS[locale].all}</Button>
                   <Button variant={left ? 'secondary' : 'primary'} icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>

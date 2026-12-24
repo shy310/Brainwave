@@ -22,6 +22,12 @@ Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 51: weak spots that stay fixed
+- For the student who gets a missed question right a minute after reading the answer, and wrong again in the exam. Better than another practice tool: this list already existed, let questions go too early, and never showed what was on it.
+- `shared/mistakes.ts` (rest of 40 hours after a right answer, so "the day after tomorrow" works at any hour), `src/features/weak/WhatGotAway.tsx`, `weakTexts.ts`.
+- Decisions: what was said and when it was right are kept inside the question's JSON, so no database change. Practising while a question rests changes nothing. Answers from before have no time and count as before. Questions inside videos and podcasts don't go on the list: many make no sense without their picture or conversation, and videos already make flashcards.
+- `tests/e2e/weak.spec.ts` changed on purpose: it expected two rounds in a row to clear the list. Now it moves the clock two days on in between.
+
 ### Cycle 50: chance in video lessons
 - For the student who believes a number is "due", or that all sums are equally likely. Better than another picture kind for a subject that already has one: statistics is in every school plan here and only had bars with typed-in numbers.
 - `shared/chance.ts` works out the chances and throws, `stage/Throws.tsx` draws, scene kind `chance`, ninth example `shared/examples/six.ts`.

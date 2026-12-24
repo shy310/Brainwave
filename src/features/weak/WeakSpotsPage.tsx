@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
+import { Mascot } from '@/ui/Mascot';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { linkButton } from '@/ui/linkButton';
 import { rate } from '@/features/lectures/reviews';
@@ -17,6 +18,8 @@ import { weakSession, type Mistake } from '@shared/mistakes';
 import type { Question } from '@shared/learn';
 import { recordQuizAnswer } from './mistakeRepo';
 import { useWeakSpots } from './useWeakSpots';
+import { WhatGotAway } from './WhatGotAway';
+import { WEAK_TEXTS } from './weakTexts';
 
 type Item = { kind: 'mistake'; m: Mistake; q: Question } | { kind: 'card'; g: GameQuestion; q: Question };
 
@@ -26,8 +29,8 @@ const cardQuestion = (g: GameQuestion, from: (t: string) => string): Question =>
 });
 
 export default function WeakSpotsPage() {
-  const { t } = useI18n();
-  const tw = t.weak;
+  const { t, locale } = useI18n();
+  const tw = t.weak, tx = WEAK_TEXTS[locale];
   const { data, failed, retry } = useWeakSpots();
   const [round, setRound] = useState<Item[] | null>(null);
   const [n, setN] = useState(0);
@@ -42,16 +45,16 @@ export default function WeakSpotsPage() {
     setN((x) => x + 1);
   };
   const byQuestion = useMemo(() => new Map(round?.map((it) => [it.q, it]) ?? []), [round]);
-  const answered = (q: Question, ok: boolean) => {
+  const answered = (q: Question, ok: boolean, given: string) => {
     const it = byQuestion.get(q);
     if (!it || !data) return;
-    if (it.kind === 'mistake') void recordQuizAnswer(q, it.m.lectureId, ok);
+    if (it.kind === 'mistake') void recordQuizAnswer(q, it.m.lectureId, ok, given);
     else if (it.g.card) void rate(data.states, it.g.card, ok ? 'good' : 'again');
   };
 
   if (failed && !data) return <NoConnection onRetry={retry} />;
   if (!data) return <Loading label={t.common.loading} />;
-  const total = data.mistakes.length + data.cards.length;
+  const total = data.mistakes.length + data.cards.length, resting = data.resting.mistakes.length + data.resting.cards.length;
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
@@ -63,6 +66,12 @@ export default function WeakSpotsPage() {
             <Button variant={left ? 'secondary' : 'primary'} onClick={() => { setRound(null); window.dispatchEvent(new Event('bw-mistakes')); }}>{tw.again}</Button>
             <Link to="/lectures" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tw.done}</Link>
           </>} />
+      ) : total === 0 && resting > 0 ? (
+        <Card className="flex flex-col items-center gap-2 p-6 text-center">
+          <Mascot mood="happy" size={104} />
+          <p className="font-display text-2xl font-bold">{tx.enough}</p>
+          <p className="max-w-md text-balance text-muted">{tx.why}</p>
+        </Card>
       ) : total === 0 ? (
         <EmptyState icon={Target} body={tw.empty} />
       ) : (
@@ -78,6 +87,7 @@ export default function WeakSpotsPage() {
           <Button size="lg" onClick={start}>{tw.start}</Button>
         </Card>
       )}
+      {!round && <WhatGotAway data={data} />}
     </div>
   );
 }

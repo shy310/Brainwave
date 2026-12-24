@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 51: what got away
+
+- **Weak spots show what went wrong.** Lectures → Weak spots, or `/practice`: every question you missed, what you said, what is right and why, with a link to its lecture. "I don't need this one" takes it off.
+- **Right twice in one minute no longer counts as learned.** A question you got right rests for two days and is asked once more. Then it's off the list. The same for flashcards you keep forgetting.
+- When nothing is left for today, the app says so, instead of sending you round again.
+
 ## Cycle 50: chance, really thrown
 
 - **Video lessons can throw dice, coins and draw from a bag**, up to 10,000 times, while the voice speaks. Columns grow, and a line shows where each one belongs. The app works out every chance itself, so a wrong one is noticed.

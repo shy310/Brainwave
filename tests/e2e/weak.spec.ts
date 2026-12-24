@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
-import { test, expect, onboard } from './fixtures';
+import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
+import { violations } from './axe';
 import { en } from '../../src/i18n/en';
+import { WEAK_TEXTS } from '../../src/features/weak/weakTexts';
 import { he } from '../../src/i18n/he';
 import { cardKey } from '../../shared/srs';
 
@@ -25,7 +27,7 @@ const answer = async (page: Page, t: typeof en, right: boolean) => {
 
 for (const lang of ['en', 'he'] as const) {
   const t = lang === 'he' ? he : en;
-  const tw = t.weak;
+  const tw = t.weak, tx = WEAK_TEXTS[lang];
 
   test(`weak spots: missed questions and forgotten cards, practised until they stick (${lang})`, async ({ page }) => {
     await onboard(page, { hebrew: lang === 'he' });
@@ -51,14 +53,77 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText(tw.missed(1))).toBeVisible();
     await expect(page.getByText(tw.cards(1))).toBeVisible();
 
-    // Two right rounds clear both.
-    for (let round = 0; round < 2; round++) {
+    // What went wrong can be looked up: what I said, what is right, and why.
+    const row = page.getByTestId('got-away').filter({ hasText: 'What is a derivative?' });
+    await row.locator('summary').click();
+    await expect(row.getByText(/A number|A graph/)).toBeVisible();
+    await expect(row.getByText('A rate of change')).toBeVisible();
+    await expect(row.getByText('Because.')).toBeVisible();
+
+    // Right once isn't enough: both rest now, and nobody is sent to practise them again today.
+    const round = async () => {
       await page.getByRole('button', { name: tw.start }).click();
       await answer(page, t, true);
       await answer(page, t, true);
       await expect(page.getByText('100%')).toBeVisible();
       await page.getByRole('button', { name: tw.again }).click();
-    }
+    };
+    await round();
+    await expect(page.getByText(tx.enough)).toBeVisible();
+    await expect(page.getByRole('button', { name: tw.start })).toHaveCount(0);
+    await expect(page.getByTestId('got-away')).toHaveCount(2);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(tw.home) })).toHaveCount(0);
+
+    // Two days later they are asked once more, and then they are off the list.
+    await page.clock.setFixedTime(Date.now() + 2 * 86_400_000);
+    await page.goto('/practice');
+    await expect(page.getByText(tw.count(2))).toBeVisible();
+    await round();
     await expect(page.getByText(tw.empty)).toBeVisible();
+    await expect(page.getByText(tx.fixed(1))).toBeVisible();
   });
 }
+
+/** Ten missed questions, two of them resting. */
+const many = Array.from({ length: 10 }, (_, i) => {
+  const question = { ...q(`Question number ${i + 1} about a rather long subject that needs more than one line?`, ['Right', 'Wrong', 'Other']) };
+  return { key: `k${i}`, lectureId: i ? null : 'calc', question, wrong: 1 + (i % 3), streak: i > 7 ? 1 : 0, lastWrong: 1000 - i, resolved: false, picked: 'Wrong', ...(i > 7 && { rightAt: Date.now() }) };
+});
+test('the list: the first eight, a question can be taken off and put back', async ({ page }) => {
+  await onboard(page);
+  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many] as const);
+  await page.goto('/practice');
+  const tx = WEAK_TEXTS.en, rows = page.getByTestId('got-away');
+  await expect(rows).toHaveCount(8);
+  await page.getByRole('button', { name: tx.all(10) }).click();
+  await expect(rows).toHaveCount(10);
+  await expect(rows.last()).toContainText('Comes back in 2 days');
+  const one = rows.filter({ hasText: 'Question number 1 about' });
+  await one.locator('summary').click();
+  await expect(one.getByRole('link', { name: /Calculus/ })).toHaveAttribute('href', '/lectures/calc');
+  await one.getByRole('button', { name: tx.off }).click();
+  await expect(rows).toHaveCount(9);
+  await expect(page.getByText(en.weak.count(7))).toBeVisible();
+  // The keyboard goes on where the row was.
+  await expect(page.getByRole('button', { name: tx.undo })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(rows).toHaveCount(10);
+  await expect(page.getByRole('heading', { name: tx.list })).toBeFocused();
+});
+
+for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`the list fits a small phone (${locale})`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await onboard(page, { locale });
+  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many] as const);
+  await page.goto('/practice');
+  const row = page.getByTestId('got-away').first();
+  await row.locator('summary').click();
+  await expect(row.getByRole('button', { name: WEAK_TEXTS[locale].off })).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.evaluate(() => scrollTo(0, 0));
+  expect(await violations(page)).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/wk-${locale}.png`, fullPage: true });
+});

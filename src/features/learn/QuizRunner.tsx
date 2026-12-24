@@ -29,7 +29,7 @@ interface Props {
   /** Course text written answers are graded against. */
   context?: string;
   /** Each answer of the first try as it's checked (e.g. to remember the misses), with the very question that was given. */
-  onQuestion?: (question: Question, correct: boolean) => void;
+  onQuestion?: (question: Question, correct: boolean, given: string) => void;
 }
 
 /** One question's answer: what the student said and whether it was right. */
@@ -55,7 +55,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} alone={alone && !finished} label={finished ? tr.secondTry : undefined}
         topicId={topicId} context={context} onPractice={onPractice}
         // Right a minute after reading the answer proves little, so only the first try counts for the score and the weak spots.
-        onQuestion={finished ? undefined : (i, ok) => onQuestion?.(questions[i], ok)}
+        onQuestion={finished ? undefined : (i, ok, given) => onQuestion?.(questions[i], ok, given)}
         onDone={(answers) => {
           if (finished) {
             setLater((was) => ({ ...was, ...Object.fromEntries(playing.map((q, i) => [q, answers[i]])) }));
@@ -140,7 +140,7 @@ const MissedQuestion = ({ question: q, given, fixed }: { question: Question; giv
 interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone'> {
   /** Shown over the questions, e.g. "Second try". */
   label?: string;
-  onQuestion?: (index: number, correct: boolean) => void;
+  onQuestion?: (index: number, correct: boolean, given: string) => void;
   onDone: (answers: Answer[]) => void;
 }
 
@@ -187,7 +187,7 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, o
         alone={alone}
         main
         onAnswered={(ok, said) => {
-          if (results.length <= index) { onQuestion?.(index, ok); play(ok ? 'right' : 'wrong'); }
+          if (results.length <= index) { onQuestion?.(index, ok, said); play(ok ? 'right' : 'wrong'); }
           setResults((r) => (r.length > index ? r : [...r, { ok, given: said }]));
         }}
         onPractice={onPractice}

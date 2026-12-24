@@ -127,7 +127,7 @@ export default function ExamPage() {
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
-          onQuestion={(q, ok) => void recordQuizAnswer(q, null, ok)}
+          onQuestion={(q, ok, given) => void recordQuizAnswer(q, null, ok, given)}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>
             <Button variant="secondary" onClick={() => setPractice(null)}>{te.back}</Button>
