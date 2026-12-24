@@ -22,6 +22,13 @@ Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 53: Pure luck?
+- For the student who has heard "it's 6 out of 36" and still bets on 12: guessing first and then seeing it, which a lesson can't do. Better than another lesson, because the chance lesson was the one with nothing to do afterwards.
+- `shared/luck.ts` (races, switches, how unusual a row is; checked in `luck.test.ts` against all 1,024 rows of ten), `LuckPage.tsx`, `luckTexts.ts`, `luck.spec.ts`.
+- Decisions: losing the race is never "wrong", because a good choice can lose. The race really is random. A row is called unusual only when fewer than 10 of 100 real rows switch that often (or that rarely); a real coin is therefore also called unusual now and then.
+- `handsOn.test.ts` changed on purpose: the chance lesson now leads somewhere.
+- Full run on 0b2f0f2 (cycles 48–50): accounts 48 passed; demo 1,026 passed, 9 skipped, 1 failed (`talk-mode.spec.ts:67` on desktop, while three other test runs were using the machine). Alone it passed 3 times out of 3, so it was put down to the load, not proved.
+
 ### Cycle 52: go on where you stopped
 - For the student who listens on the bus and gets off halfway. Better than something new: the player already kept the place, but nothing outside it said so.
 - `went` in `src/features/media/place.ts` (key `bw.went.<id>`, this device only), `GoOn.tsx`, `goOnTexts.ts`, a step in `TodayPath.tsx`; test `go-on.spec.ts`.

@@ -99,7 +99,7 @@ export default function GamesPage() {
 
       {/* Always there, also for a student without a single lecture. */}
       <div className="space-y-3">
-        {(['where', 'when', 'lights', 'push', 'sides', 'numbers'] as const).map((g) => (
+        {(['where', 'when', 'lights', 'luck', 'push', 'sides', 'numbers'] as const).map((g) => (
           <Link key={g} to={`/play/${g}`} className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
             <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
             <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">

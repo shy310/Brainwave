@@ -11,8 +11,8 @@ import { cn } from '@/lib/cn';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'push' | 'when'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'push' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'push' | 'when'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'push' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -51,6 +51,16 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fill="#dbeaff"><circle cx="64" cy="92" r="7" /><circle cx="256" cy="92" r="7" /></g>
         <g transform="rotate(-7 160 36)"><rect x="128" y="12" width="64" height="46" rx="12" fill="#febf46" /><path d="M150 27a10 10 0 1 1 13 9q-3 1-3 5M160 48v.5" fill="none" stroke="#0b2559" strokeWidth="4.5" strokeLinecap="round" /></g>
         <path d="M160 66V78M154 73L160 79L166 73" fill="none" stroke="#febf46" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><circle cx="160" cy="92" r="7" fill="#0b2559" stroke="#febf46" strokeWidth="3" strokeDasharray="4 3" />
+      </>
+    ) : game === 'luck' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g stroke="#dbeaff" strokeOpacity={0.35} strokeWidth="2.5" strokeLinecap="round"><path d="M30 30H200M30 60H200M30 90H200" /></g>
+        <path d="M204 16V104" stroke="#fff" strokeWidth="3" strokeDasharray="6 5" />
+        <circle cx="96" cy="30" r="13" fill="#3d98ff" /><circle cx="180" cy="60" r="13" fill="#febf46" /><circle cx="70" cy="90" r="13" fill="#3d98ff" />
+        <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
+        <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
+        <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
       </>
     ) : game === 'push' ? (
       <>

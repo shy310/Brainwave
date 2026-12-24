@@ -270,6 +270,7 @@ export const en = {
     },
     lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
+    luck: { name: 'Pure luck?', body: 'Guess which number wins the race, or try to fake a coin.' },
     push: { name: 'Push and pull', body: 'See the forces, and say what happens next.' },
     sides: {
       name: 'Both sides', body: 'Balance equations with real molecules. Three new ones every day.', today: 'Today’s three', again: 'Once more', more: 'Three more',

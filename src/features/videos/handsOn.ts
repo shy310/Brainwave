@@ -26,6 +26,7 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
   // The first one: a later one often shows what goes wrong.
   const code = lesson.scenes.find((s) => s.kind === 'code' && s.code.trim().includes('\n') && (programOf(s.code).steps?.length ?? 0) > 1)?.code;
   if (code) return { kind: 'code', code };
+  if (lesson.scenes.some((s) => s.kind === 'chance')) return { kind: 'find', found: found('luck', locale) };
   if (lesson.scenes.some((s) => s.kind === 'forces')) return { kind: 'find', found: found('push', locale) };
   if (lesson.scenes.some((s) => s.kind === 'atoms' && s.items.some((it) => parseReaction(it.text)?.right.length))) return { kind: 'find', found: found('sides', locale) };
 

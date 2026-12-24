@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 53: a game about chance
+
+- **"Pure luck?"** (Games, or `/play/luck`; it needs no lectures). Two things to play:
+  - *The race*: pick a number from 2 to 12, throw two dice, and the sum moves a step. Then run 1,000 races at once and see who really wins.
+  - *Fake a coin*: make up 20 flips that look real. The app lays them beside 20 real ones and says what gave you away.
+- The lesson "The die owes you nothing" now ends with this game.
+
 ## Cycle 52: go on where you stopped
 
 - **A video or podcast you stopped halfway is at the top of its page**, with the chapter and the minutes left. In the list below, each one shows how far you are, or that you finished it. Try it: play one for a bit, leave, and open Videos or Podcasts.

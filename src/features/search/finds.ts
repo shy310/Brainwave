@@ -9,7 +9,7 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'luck' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
@@ -33,6 +33,7 @@ export const FINDS: Record<FindId, Find> = {
   code: { to: '/tutor/code', tool: 'tutor', topics: { 'code-e46-t2': 'give=swap', 'code-e46-t3': 'give=adding', 'code-mid-t1': 'give=swap', 'code-mid-t2': 'give=adding', 'code-mid-t3': 'give=giveBack', 'code-mid-t4': 'give=twoNames', 'code-mid-t5': '', 'code-mid-t6': 'give=typed', 'code-h1-t3': 'give=downToOne', 'code-h2-t2': 'give=itself' } },
   sheets: { to: '/lectures', tool: 'cheatSheet' },
   lights: { to: '/play/lights', tool: 'games', topics: at('sci-h2-t3') },
+  luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
   push: { to: '/play/push', tool: 'games', topics: at('sci-h2-t1', 'sci-mid-t5') },
   sides: { to: '/play/sides', tool: 'games', topics: at('sci-h-t5', 'sci-h-t6') },
   numbers: { to: '/play/numbers', tool: 'games', topics: at('math-e13-t4', 'math-elem-t1', 'math-elem-t3') },

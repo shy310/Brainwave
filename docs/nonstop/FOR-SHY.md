@@ -10,6 +10,7 @@ None of these needs AI or credits.
 - **Podcasts.** Podcasts → "Listen to an example". The hosts wait for your answer and react to it. "On the go" is for the bus.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
+- **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
 - **Go on where you stopped**: play a video or podcast for a bit, leave, and open Videos, Podcasts or the home page.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
 - **Wave reads quiz questions aloud**, by itself up to grade 2.
