@@ -138,8 +138,8 @@ export default function ExamPage() {
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
       <BackLink to="/exams" label={te.title} />
-      <header className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
+      <header className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1 basis-48">
           <h1 className="text-3xl font-bold" dir="auto">{exam.title}</h1>
           <p className="mt-1 text-muted">{fmt(exam.date, true)} · {te.lectures(status.lectures.length)}</p>
         </div>

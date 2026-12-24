@@ -134,7 +134,7 @@ export default function StudyFolderPage() {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <IconTile icon={Layers} tint={TOOL_META.review.tile} size="md" />
-          <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{ts.title(name)}</h1>
+          <h1 className="min-w-0 flex-1 basis-48 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{ts.title(name)}</h1>
           <Link to={`/play?folder=${folder}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">
             <Gamepad2 className="size-4" aria-hidden="true" />{t.game.play}
           </Link>

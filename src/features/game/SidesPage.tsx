@@ -167,7 +167,7 @@ export default function SidesPage() {
                 {side(ts.comesOut, reaction.right, reaction.left.length)}
               </div>
               <p role="status" className={cn('min-h-12 text-balance text-center', note ? 'font-semibold' : 'text-muted')} dir="auto">{note ? say(note) : ts.how}</p>
-              <div className="flex justify-center gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button size="lg" onClick={react} icon={<Flame className="size-5" />}>{ts.react}</Button>
                 <Button size="lg" variant="secondary" onClick={hint} icon={<Lightbulb className="size-5" />}>{t.game.numbers.hint}</Button>
               </div>

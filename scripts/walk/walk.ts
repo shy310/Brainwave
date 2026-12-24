@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Page } from '@playwright/test';
 import { LOCALES, type Locale } from '../../shared/locales';
+import { brokenWords } from './broken';
 import { student } from './students';
 
 const [out = 'walk', ...rest] = process.argv.slice(2);
@@ -20,7 +21,7 @@ const DEVICES = { phone: { width: 390, height: 780 }, small: { width: 320, heigh
 const PAGES = ['/', '/learn', '/learn/course/science-high910', '/learn/topic/sci-h-t3', '/learn/topic/sci-h-t3/quiz', '/lectures', '/lectures/new', '/words', '/lectures/lec1',
   '/lectures/lec2', '/lectures/lec1/map', '/lectures/lec1/cheatsheet', '/lectures/lec1/recall', '/lectures/lec1/print', '/lectures/study', '/lectures/review', '/lectures/schedule',
   '/videos', '/videos/vid1', '/podcasts', '/podcasts/pod1', '/tutor', '/grader', '/practice', '/search?q=atp', '/exams', '/exams/ex1', '/calendar',
-  '/play', '/play/glide', '/play/rush', '/groups', '/groups/g1', '/groups/g1/s/s1', '/settings', '/delete-account', '/nowhere'];
+  '/play', '/play/lights', '/play/push', '/play/numbers', '/play/sides', '/play/where', '/tutor/math', '/tutor/code', '/play/glide', '/play/rush', '/groups', '/groups/g1', '/groups/g1/s/s1', '/settings', '/delete-account', '/nowhere'];
 
 /** Text that doesn't fit its box and isn't meant to be shortened with "…". */
 const cutOff = (page: Page) => page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
@@ -59,6 +60,7 @@ await Promise.all(students.map(async (id) => {
     await page.locator('h1').first().waitFor({ timeout: 6000 }).catch(() => problems.push(`${path}  no h1`));
     await page.waitForTimeout(350);
     if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) problems.push(`${path}  scrolls sideways`);
+    for (const word of await brokenWords(page)) problems.push(`${path}  broken word: ${word}`);
     for (const text of await cutOff(page)) problems.push(`${path}  cut off: ${text}`);
     const file = `${dir}/${String(files.length).padStart(2, '0')}${path.replace(/[^\w]+/g, '_')}.jpg`;
     await page.screenshot({ path: file, type: 'jpeg', quality: 85 });

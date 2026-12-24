@@ -49,11 +49,11 @@ export const ToolGrid = () => {
         </li>
         {tiles.map((it) => (
           <li key={it.to} className={cn('min-w-0', it.span)}>
-            <Link to={it.to} className={cn('group flex h-full min-h-32 gap-3 rounded-[1.75rem] p-4 shadow-[var(--shadow-soft)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-[0.97]', it.tone,
+            <Link to={it.to} className={cn('group flex h-full min-h-32 gap-3 rounded-[1.75rem] p-4 max-[359px]:p-3 shadow-[var(--shadow-soft)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-[0.97]', it.tone,
               it.span ? 'flex-row items-center' : 'flex-col justify-between')}>
               {it.art ? <ToolArt tool={it.art} size={it.span ? 64 : 52} className="-ms-1" />
                 : it.icon && <it.icon className="tool-art size-12 shrink-0" weight="duotone" aria-hidden="true" />}
-              <span className="font-display text-lg font-bold leading-tight sm:text-xl">{it.label}</span>
+              <span className="font-display text-lg font-bold leading-tight max-[359px]:text-base sm:text-xl">{it.label}</span>
             </Link>
           </li>
         ))}

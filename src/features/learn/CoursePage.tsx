@@ -33,10 +33,10 @@ export default function CoursePage() {
   return (
     <div className="space-y-6">
       <BackLink to="/learn" label={t.learn.backToLearn} />
-      {/* The subject's field: the same colour and scene as its card on Learn. */}
-      <header className={cn('group relative flex items-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-44 sm:p-7', meta.field)}>
-        <div className="relative z-10 min-w-0 flex-1">
-          <h1 className="text-3xl font-bold sm:text-4xl">{t.subjects[course.subject]}</h1>
+      {/* The subject's field: the same colour and scene as its card on Learn. The picture goes above a word too long to stand beside it. */}
+      <header className={cn('group relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-44 sm:p-7', meta.field)}>
+        <div className="relative z-10 min-w-min flex-1">
+          <h1 className="text-3xl font-bold [overflow-wrap:break-word] sm:text-4xl">{t.subjects[course.subject]}</h1>
           <p className="mt-1 font-medium text-white">{t.bands[course.band]}</p>
         </div>
         <SubjectArt subject={course.subject} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
