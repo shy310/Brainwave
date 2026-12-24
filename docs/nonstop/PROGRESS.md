@@ -18,9 +18,14 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 75 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 76 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 76: small phones
+
+- Measured every main button at 360x640 (Russian) and 390x664 (Hebrew): seven pages had it out of sight. Four are fixed and tested (`short-phone.spec.ts`). Home and the group page are lists, so they stay. "Next" on Word lists is in sight in Hebrew, 66 px too low in Russian at 360x640.
+- `ToolHero`: the text flows around the picture (`float-right rtl:float-left`; the logical value needs Chrome 118).
 
 ### Cycle 75: a podcast for the youngest
 

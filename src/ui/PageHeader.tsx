@@ -70,8 +70,10 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
         </span>
         <LiveWave expression={TOOL_FACE[tool]} follow interactive size={40}
           className="mascot-live absolute end-3 top-[5.25rem] min-[360px]:end-[5.5rem] min-[360px]:top-[4.25rem] sm:end-40 sm:top-auto sm:bottom-5 sm:size-14" />
-        <div className="relative min-w-0 space-y-3 pe-[4.5rem] min-[360px]:pe-28 sm:pe-56">
+        <div className="relative min-w-0 sm:pe-56">
           <div className="space-y-1.5">
+            {/* On a phone the words flow around the picture, and have the whole width under it. */}
+            <span className="float-right h-[6.25rem] w-[4.5rem] min-[360px]:h-[5.5rem] min-[360px]:w-28 sm:hidden rtl:float-left" aria-hidden="true" />
             <h1 className="text-[1.6rem] font-extrabold leading-[1.02] min-[360px]:text-[2rem] sm:text-5xl" dir="auto">{title}</h1>
             {subtitle && <p className="max-w-[60ch] text-base text-muted sm:text-lg">{subtitle}</p>}
           </div>

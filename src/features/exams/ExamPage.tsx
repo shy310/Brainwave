@@ -158,7 +158,7 @@ export default function ExamPage() {
   const share = plan[0]?.tasks.find((x) => x.kind === 'learn');
   const shown = allDays ? plan : plan.slice(0, SHOWN_DAYS);
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-6">
+    <div className="stagger mx-auto max-w-2xl space-y-6 short:space-y-4">
       <BackLink to="/exams" label={te.title} />
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-40">
@@ -172,17 +172,17 @@ export default function ExamPage() {
       </header>
 
       {/* The countdown on the exam's sunshine field: how long is left, how ready you are, and practice. */}
-      <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 shadow-[var(--shadow-lift)] sm:p-6">
+      <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 shadow-[var(--shadow-lift)] short:p-4 sm:p-6">
         <div className="pointer-events-none absolute -end-6 top-3 w-56 text-brand-600 opacity-25" aria-hidden="true"><WaveLine width={224} waves={3} amp={8} stroke={4} /></div>
-        <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-start">
+        <div className="relative flex flex-col items-center gap-5 text-center short:grid short:grid-cols-[auto_1fr] short:gap-3 short:text-start sm:flex-row sm:text-start">
           <span className="rounded-full bg-white p-1.5 shadow-[var(--shadow-soft)]"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-display text-4xl font-extrabold leading-none tracking-tight">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
-            <p className="text-sm"><span className="font-semibold">{te.readiness}:</span> {te.readinessHint}</p>
+            <p className="font-display text-4xl font-extrabold leading-none tracking-tight short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
+            <p className="text-sm"><span className="font-semibold">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
             {exam.attempts > 0 && <p className="text-sm font-medium">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}
           </div>
           {status.days >= 0 && (
-            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'h-12 px-6 text-base disabled:opacity-50')}>{te.start}</button>
+            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'h-12 px-6 text-base disabled:opacity-50 short:col-span-2')}>{te.start}</button>
           )}
         </div>
       </section>

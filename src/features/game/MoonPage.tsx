@@ -28,21 +28,21 @@ export default function MoonPage() {
   const [round, setRound] = useState(0);
   useHideTabBar();
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <GameHead name={t.game.moon.name} />
+    <div className="mx-auto max-w-4xl space-y-4 short:space-y-2">
+      <GameHead name={t.game.moon.name} className="short:sr-only" />
       {round ? <Find key={round} onAgain={() => setRound(round + 1)} onLook={() => setRound(0)} /> : <Look onStart={() => setRound(1)} />}
     </div>
   );
 }
 
 /** From above, with the sunlight from the left. On a phone it leaves room for the question. */
-const Space = ({ at, children }: { at: number | null; children?: ReactNode }) => {
+const Space = ({ at, small, children }: { at: number | null; /** Nothing to tap in it: on a short phone it can be smaller. */ small?: boolean; children?: ReactNode }) => {
   const { locale } = useI18n();
   const w = SKY_WORDS[locale];
   return (
     <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)]">
       <div className="flex justify-between gap-3 text-sm text-white/80" dir="ltr"><bdi className="text-accent-300">{w.sunlight}</bdi><bdi>{w.space}</bdi></div>
-      <div className="relative mx-auto aspect-[50/43] w-full max-w-[min(26rem,46dvh)] md:max-w-[26rem]" dir="ltr">
+      <div className={cn('relative mx-auto aspect-[50/43] w-full max-w-[min(26rem,46dvh)] md:max-w-[26rem]', small && 'short:max-w-[33dvh]')} dir="ltr">
         <svg viewBox="0 3.5 50 43" className="absolute inset-0 size-full" aria-hidden="true"><Sunlight /><g transform="translate(27 25)"><MoonRound at={at ?? 0} r={R} look={at !== null} moon={at !== null} /></g></svg>
         {children}
       </div>
@@ -59,22 +59,22 @@ const Look = ({ onStart }: { onStart: () => void }) => {
   const [day, setDay] = useState(4);
   const at = 180 + (day / MONTH_DAYS) * 360, stop = nearest('moon', at);
   return (
-    <div className={layout}>
-      <Space at={at} />
-      <div className={cn(card, 'space-y-4')}>
+    <div className={cn(layout, 'short:gap-2')}>
+      <Space at={at} small />
+      <div className={cn(card, 'space-y-4 short:space-y-2')}>
         <div className="flex items-center gap-4">
-          <Face at={at} className="size-24 sm:size-32" />
+          <Face at={at} className="size-24 short:size-16 sm:size-32" />
           <div className="min-w-0">
             <p className="text-sm text-muted">{SKY_WORDS[locale].earth}</p>
             <p className="font-display text-xl font-bold first-letter:uppercase" data-testid="moon-name">{stop.name[locale]}</p>
             <p className="text-muted">{tx.dayOf(day)}</p>
           </div>
         </div>
-        <label className="block space-y-1">
+        <label className="block space-y-1 short:space-y-0">
           <span className="font-semibold">{tx.day}</span>
           <input type="range" min={0} max={29} step={1} value={day} onChange={(e) => setDay(Number(e.target.value))} aria-valuetext={`${tx.dayOf(day)}: ${stop.name[locale]}`} className="block h-11 w-full cursor-pointer accent-brand-600" />
         </label>
-        <p>{tx.lookBody}</p>
+        <p className="short:text-sm">{tx.lookBody}</p>
         <Button size="lg" onClick={onStart}>{tx.start}</Button>
         <p className="text-sm text-muted">{tx.note}</p>
       </div>

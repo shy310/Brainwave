@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 76: small phones
+
+- On a small phone, "Practise now", "Start a practice exam", the Moon game and "Draw the walk" now show their main button without scrolling.
+- The text at the top of each tool's page uses the full width under the picture, so pages start higher.
+
 ## Cycle 75: a podcast for the youngest
 
 - **New episode: "Who took my puddle?"**, about two minutes, for ages 5 to 8, in all four languages. A riddle, two wrong guesses, a question for the listener, and something to try with two plates and a spoon of water. Try it: set the grade to 1, open Podcasts → "Listen to an example"; for everyone else it is under "More examples".

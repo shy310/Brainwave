@@ -110,7 +110,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   if (!rows) return (
     <Card className="space-y-4 p-4 sm:p-6">
       <Field label={tx.paste} hint={tx.pasteHint}>{(id, by) => (
-        <Textarea id={id} aria-describedby={by} rows={7} dir="auto" value={text} spellCheck={false} placeholder={tx.sample.pairs.slice(0, 3).map((p) => `${p.word} - ${p.meaning}`).join('\n')}
+        <Textarea id={id} aria-describedby={by} rows={7} className="short:h-28" dir="auto" value={text} spellCheck={false} placeholder={tx.sample.pairs.slice(0, 3).map((p) => `${p.word} - ${p.meaning}`).join('\n')}
           onChange={(e) => { setText(e.target.value); setNote(''); }} />
       )}</Field>
       {note && <Alert>{note}</Alert>}
