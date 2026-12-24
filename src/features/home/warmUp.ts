@@ -1,5 +1,6 @@
 // The warm-up in Wave's speech bubble: three questions a day from the student's own material.
 // Which questions is decided here (pure and tested); WarmUp.tsx shows them.
+import { mixAnswers } from '@shared/fairQuiz';
 import type { StudyLecture } from '@/features/lectures/repo';
 import type { Question } from '@shared/learn';
 import type { Mistake } from '@shared/mistakes';
@@ -32,7 +33,7 @@ const shuffle = <T,>(xs: T[], rand: Rand): T[] => {
 const norm = (s: string) => s.trim().toLocaleLowerCase();
 const fits = (prompt: string, options: string[]) => prompt.length <= MAX_PROMPT && options.every((o) => o.trim() && o.length <= MAX_OPTION);
 
-const fromQuiz = (q: Question, lectureId: string | null, from: string): WarmUpQuestion | null =>
+const fromQuiz = (saved: Question, lectureId: string | null, from: string, rand: Rand, q = mixAnswers(saved, rand)): WarmUpQuestion | null =>
   q.kind === 'choice' && q.options.length >= 2 && q.options[q.correctIndex] !== undefined && fits(q.prompt, q.options)
     ? { prompt: q.prompt, options: q.options, correct: q.correctIndex, lectureId, from, quiz: q } : null;
 
@@ -47,7 +48,7 @@ export const pickWarmUp = (
   const newest = [...pool].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const titles = new Map(pool.map((l) => [l.id, title(l)]));
 
-  const missed = mistakes.map((m) => fromQuiz(m.question, m.lectureId, (m.lectureId && titles.get(m.lectureId)) || '')).filter((q) => q !== null);
+  const missed = mistakes.map((m) => fromQuiz(m.question, m.lectureId, (m.lectureId && titles.get(m.lectureId)) || '', rand)).filter((q) => q !== null);
   const due: { at: number; q: WarmUpQuestion }[] = [];
   const recent: WarmUpQuestion[] = [];
   for (const l of newest) {
@@ -67,7 +68,7 @@ export const pickWarmUp = (
       if (s && s.due <= now) due.push({ at: s.due, q });
       else if (!s) fresh.push(q);
     }
-    for (const quiz of l.quiz?.questions ?? []) { const q = fromQuiz(quiz, l.id, from); if (q) fresh.push(q); }
+    for (const quiz of l.quiz?.questions ?? []) { const q = fromQuiz(quiz, l.id, from, rand); if (q) fresh.push(q); }
     recent.push(...shuffle(fresh, rand));
   }
   const lists = [missed, due.sort((a, b) => a.at - b.at).map((d) => d.q), recent];

@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 26: quizzes you can't guess
+
+- **A wrong answer explains itself.** The AI now writes for every wrong option which thinking leads there and what's wrong with it. You see it at once, without another AI call. "Why not the others?" shows the rest. Works for new quizzes.
+- **The right answer isn't in the same place anymore.** Answers are mixed every time, also in quizzes you already have, so a second round tests the idea and not the place.
+- **"The longest answer is right" doesn't work anymore.** The app spots such questions and drops them first. In games and practice exams, wrong answers now look like the right one and come from the same lecture.
+- Fixed: lecture quizzes mostly lost their written questions, because the extra questions were cut off at the end, where the written ones are.
+- Fixed: practice exams showed only the lecture's name instead of the explanation of a quiz question.
+- Fixed: on small phones, long words in answer tiles were cut off.
+
 ## Cycle 25: a chemistry game
 
 - **Both sides** (Games → Both sides). Three equations a day to balance, the same three for everyone. Tap + and another molecule appears. When both sides have the same atoms, "Let it react" sends every atom to its new place, and you learn where this happens in real life: why a cake rises, what happens under a car, how astronauts get clean air.

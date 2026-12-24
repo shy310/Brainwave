@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
@@ -6,6 +6,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Mascot, WaveScene } from '@/ui/Mascot';
 import { SoundToggle } from '@/ui/SoundToggle';
+import { mixAnswers } from '@shared/fairQuiz';
 import type { Question } from '@shared/learn';
 import { QuestionCard } from './QuestionCard';
 import { MASTERY_SCORE } from './progress';
@@ -20,13 +21,15 @@ interface Props {
   resultActions?: ReactNode | ((missed: number) => ReactNode);
   /** Course text written answers are graded against. */
   context?: string;
-  /** Each answer as it's checked (e.g. to remember the misses). */
+  /** Each answer as it's checked (e.g. to remember the misses), with the very question that was given. */
   onQuestion?: (question: Question, correct: boolean) => void;
 }
 
 /** Plays a list of questions one at a time and shows the score at the end. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, context, onQuestion }: Props) => {
+export const QuizRunner = ({ questions: given, topicId, onFinish, onPractice, resultActions, context, onQuestion }: Props) => {
   const t = useT();
+  // The answers stand in another order each time, so a second round tests the idea and not the place. Same questions, same order while playing.
+  const questions = useMemo(() => given.map((q) => mixAnswers(q)), [given.map((q) => q.prompt).join('\n')]);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
   const [done, setDone] = useState(false);
@@ -89,7 +92,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
         topicId={topicId}
         context={context}
         onAnswered={(ok) => {
-          if (results.length <= index) { onQuestion?.(question, ok); play(ok ? 'right' : 'wrong'); }
+          if (results.length <= index) { onQuestion?.(given[index], ok); play(ok ? 'right' : 'wrong'); }
           setResults((r) => (r.length > index ? r : [...r, ok]));
         }}
         onPractice={onPractice}

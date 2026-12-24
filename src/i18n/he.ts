@@ -449,6 +449,7 @@ export const he: Dict = {
     writeAnswer: 'כתבו את התשובה בכמה משפטים', grading: 'קוראים את התשובה…', partial: 'נכון חלקית',
     modelAnswer: 'תשובה לדוגמה', outOf100: (n: number) => `${n}/100`, gradeFailed: 'לא הצלחנו לבדוק את התשובה. נסו שוב.',
     correct: 'נכון!', incorrect: 'לא בדיוק.', answerWas: 'התשובה היא', why: 'למה',
+    others: 'למה לא התשובות האחרות?',
     showSteps: 'הראו לי את השלבים', steps: 'שלב אחר שלב', loadingSteps: 'פותרים…',
     practice: 'תרגול', practiceSimilar: 'שאלה דומה', practiceEasier: 'שאלה קלה יותר', practiceHarder: 'שאלה קשה יותר',
     practiceTitle: 'שאלת תרגול', makingPractice: 'מכינים שאלת תרגול…',

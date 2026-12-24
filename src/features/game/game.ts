@@ -3,6 +3,8 @@
 // pages only draw them.
 
 import type { StudyLecture } from '@/features/lectures/repo';
+import { mixAnswers } from '@shared/fairQuiz';
+import type { Question } from '@shared/learn';
 import { cardKey } from '@shared/srs';
 
 export interface GameQuestion {
@@ -13,6 +15,8 @@ export interface GameQuestion {
   from: string;
   /** Flashcards feed back into spaced repetition. */
   card?: { key: string; lectureId: string };
+  /** The quiz question it comes from, with its explanation. */
+  quiz?: Question;
 }
 
 export const LIVES = 3;
@@ -30,10 +34,16 @@ export const shuffle = <T,>(xs: T[], rand: Rand): T[] => {
 };
 const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 
+/** Wrong answers that look like the right one: a one-word answer between long sentences gives itself away. Never always the same few. */
+export const lookalikes = (answer: string, others: string[], n: number, rand: Rand): string[] => {
+  const near = [...others].sort((a, b) => Math.abs(a.length - answer.length) - Math.abs(b.length - answer.length));
+  return shuffle(near.slice(0, Math.max(n * 2, Math.ceil(others.length / 3))), rand).slice(0, n);
+};
+
 /**
  * Questions for one game: each flashcard becomes "pick the right back" with 3
- * wrong backs from other cards; lecture quiz multiple-choice questions are used
- * as they are. Needs at least 4 distinct backs for flashcards to be used.
+ * wrong backs from other cards (of the same lecture, if it has enough); lecture quiz multiple-choice questions are used
+ * with their answers in another order. Needs at least 4 distinct backs for flashcards to be used.
  */
 export const buildGame = (lectures: StudyLecture[], title: (l: StudyLecture) => string, rand: Rand = Math.random, size = ROUND): GameQuestion[] => {
   const cards = lectures.flatMap((l) => (l.flashcards?.cards ?? []).map((c) => ({ ...c, lecture: l })));
@@ -41,15 +51,17 @@ export const buildGame = (lectures: StudyLecture[], title: (l: StudyLecture) => 
   const out: GameQuestion[] = [];
   if (backs.length >= 4) {
     for (const c of cards) {
-      const wrong = shuffle(backs.filter((b) => !same(b, c.back)), rand).slice(0, 3);
+      const own = [...new Map((c.lecture.flashcards?.cards ?? []).map((x) => [x.back.trim().toLocaleLowerCase(), x.back])).values()].filter((b) => !same(b, c.back));
+      const wrong = lookalikes(c.back, own.length >= 3 ? own : backs.filter((b) => !same(b, c.back)), 3, rand);
       const options = shuffle([c.back, ...wrong], rand);
       out.push({ prompt: c.front, options, correct: options.indexOf(c.back), from: title(c.lecture), card: { key: cardKey(c.lecture.id, c.front), lectureId: c.lecture.id } });
     }
   }
   for (const l of lectures) {
-    for (const q of l.quiz?.questions ?? []) {
-      if (q.kind !== 'choice' || q.options.length < 2 || q.correctIndex < 0) continue;
-      out.push({ prompt: q.prompt, options: q.options, correct: q.correctIndex, from: title(l) });
+    for (const saved of l.quiz?.questions ?? []) {
+      if (saved.kind !== 'choice' || saved.options.length < 2 || saved.correctIndex < 0) continue;
+      const q = mixAnswers(saved, rand);
+      out.push({ prompt: q.prompt, options: q.options, correct: q.correctIndex, from: title(l), quiz: q });
     }
   }
   return shuffle(out, rand).slice(0, size);

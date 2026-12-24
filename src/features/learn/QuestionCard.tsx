@@ -47,6 +47,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   const practice = useAiTask<Question>();
 
   const answered = verdict !== null;
+  /** Wrong answers nobody picked, with a reason to tell. */
+  const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
   const finish = (v: Verdict) => { setVerdict(v); onAnswered?.(v.correct); };
 
@@ -110,7 +112,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         {question.kind === 'choice' ? (
           <div role="radiogroup" aria-label={t.quiz.yourAnswer}
             // Short answers sit two by two, like answer tiles; anything longer (or with maths) gets a full row.
-            className={cn('grid gap-2.5', question.options.every((o) => o.length <= 24 && !o.includes('$')) && 'grid-cols-2')}>
+            // On a narrow phone they only do so when the longest word fits next to its letter.
+            className="grid gap-2.5" style={{ gridTemplateColumns: question.options.every((o) => o.length <= 24 && !o.includes('$'))
+              ? `repeat(auto-fit, minmax(min(100%, max(${(5 + Math.max(...question.options.flatMap((o) => o.split(/\s+/)).map((w) => w.length)) * 0.65).toFixed(1)}rem, calc(50% - 0.7rem))), 1fr))` : undefined }}>
             {question.options.map((opt, i) => {
               const isAnswer = answered && i === question.correctIndex;
               const isWrongPick = answered && i === choice && !verdict.correct;
@@ -133,7 +137,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                     {isAnswer ? <DrawCheck className="size-4" />
                       : isWrongPick ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
                   </span>
-                  <span className="min-w-0 flex-1"><RichInline text={opt} /></span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><RichInline text={opt} /></span>
                 </button>
               );
             })}
@@ -196,6 +200,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                 ))}
               </ul>
             )}
+            {/* What was wrong with this very answer comes first; it's there at once, without asking the AI. */}
+            {!verdict.correct && choice !== null && question.whyNot?.[choice] && <p className="mt-2" dir="auto"><RichInline text={question.whyNot[choice]} /></p>}
             {question.kind === 'open' ? (
               <div className="mt-2 text-sm"><p className="font-medium">{t.quiz.modelAnswer}:</p><Rich text={question.answer} /></div>
             ) : !verdict.correct && (
@@ -204,6 +210,16 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
             <div className="mt-3 border-t border-black/5 pt-3 text-sm dark:border-white/10">
               <Rich text={question.explanation} />
             </div>
+            {others.length > 0 && (
+              <details className="mt-3 text-sm">
+                <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold">{t.quiz.others}</summary>
+                <dl className="mt-1 space-y-2">
+                  {others.map((i) => (
+                    <div key={i}><dt className="font-medium" dir="auto"><RichInline text={question.options[i]} /></dt><dd dir="auto"><RichInline text={question.whyNot![i]} /></dd></div>
+                  ))}
+                </dl>
+              </details>
+            )}
             <ReportButton kind="question" className="-ms-2.5 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
           </div>
 

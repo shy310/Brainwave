@@ -7,6 +7,7 @@ import {
   DIFFICULTIES, GradeSchema, LessonSchema, QuestionSchema, QuizSchema, StepsSchema, type Question,
 } from '../../../shared/learn.js';
 import { sanitizeQuestion, sanitizeQuestions } from '../../../shared/math/validate.js';
+import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { AiError } from '../openrouter.js';
 
 const topicId = z.string().min(1).max(60).refine((id) => Boolean(findTopic(id)), 'Unknown topic');
@@ -53,7 +54,7 @@ ${QUESTION_RULES}`,
   post: (lesson) => {
     const checkpoint = sanitizeQuestion(lesson.checkpoint);
     if (!checkpoint) throw new AiError('The lesson came back incomplete. Please try again.', 502);
-    return { ...lesson, checkpoint };
+    return { ...lesson, checkpoint: mixAnswers(checkpoint) };
   },
 });
 
@@ -68,7 +69,7 @@ export const quizOp = defineOp({
   }),
   output: QuizSchema,
   cost: 2,
-  maxTokens: 7000,
+  maxTokens: 9000,
   temperature: 0.7,
   build: ({ topicId, count, difficulty, lesson }, ctx) => [
     system(ctx, 'You are BrainWave, an expert teacher who writes fair, accurate quiz questions.'),
@@ -84,10 +85,11 @@ ${QUESTION_RULES}`,
     },
   ],
   post: (quiz, { count }) => {
-    const questions = sanitizeQuestions(quiz.questions).slice(0, count);
+    const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q) => mixAnswers(q));
     if (questions.length < Math.min(3, count)) throw new AiError('Could not build a good quiz this time. Please try again.', 502);
     return { questions };
   },
+  review: (out) => ({ output: out, problems: quizProblems(out.questions), usable: true }),
 });
 
 export const practiceOp = defineOp({
@@ -120,7 +122,7 @@ ${QUESTION_RULES}`,
   post: (out) => {
     const question = sanitizeQuestion(out.question);
     if (!question) throw new AiError('Could not make a practice question. Please try again.', 502);
-    return { question };
+    return { question: mixAnswers(question) };
   },
 });
 

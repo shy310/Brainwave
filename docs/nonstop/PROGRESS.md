@@ -16,9 +16,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 26 starts: choose a new research topic and a new student. Ideas are under "Next".
+Cycle 27: notes that ask before they tell (AI notes alone gave the worst test results, see RESEARCH, cycle 26).
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 26: quizzes you can't guess
+- For the student who does every quiz twice and gets 100% without knowing why. Better than another kind of question, because quizzes are used after every lecture and feed games, practice exams, the warm-up and weak spots.
+- `shared/fairQuiz.ts`: `mixAnswers`, `givesAway`, `pickQuestions`, `quizProblems`. `whyNot` in `QuestionSchema` is optional, so old quizzes still work; no migration (it's inside the saved JSON).
+- Decision: code mixes the answers, not the AI. If a text says "option B" or "the second answer", the order stays.
+- Decision: the AI is asked a second time only if at least two questions, and more than a third, give themselves away. That can cost one more AI call for such a quiz.
+- The reasons are thrown away when they don't fit the marked answer.
+- Not tested with real AI: whether the model writes good reasons and answers of equal length.
 
 ### Cycle 25: a chemistry game
 - "Both sides" (`shared/sides.ts`, `src/features/game/SidesPage.tsx`, texts in `reactionTexts.ts`) helps the student who learned balancing as a trick with numbers, and the new student without a lecture. Better than a third style for an old game: only two games worked for everybody, and none was about science.
@@ -26,7 +34,7 @@ Cycle 26 starts: choose a new research topic and a new student. Ideas are under 
 - Decision: twice the smallest numbers isn't "wrong"; the game says to divide.
 - Decision: more than 60 atoms on a side aren't drawn. It says that smaller numbers are enough.
 - The facts were written by me from general knowledge and not checked by a chemist.
-- Checked: types, 947 unit tests, browser tests for games, accessibility and first load.
+- Checked: types, 947 unit tests, the whole browser suite (653 passed, 9 skipped, 0 failed).
 
 ### Cycle 24: chemistry in video lessons
 - Kind `atoms` (`shared/chem.ts`, `src/features/videos/stage/Atoms.tsx`) helps the student who can balance an equation but doesn't see what happens. Better than more styles for the old kinds: chemistry had only words and circles.

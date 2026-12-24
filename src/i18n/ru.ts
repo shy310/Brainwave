@@ -456,6 +456,7 @@ export const ru: Dict = {
     writeAnswer: 'Ответьте в нескольких предложениях', grading: 'Читаем ваш ответ…', partial: 'Частично верно',
     modelAnswer: 'Образцовый ответ', outOf100: (n: number) => `${n}/100`, gradeFailed: 'Не удалось проверить ответ. Попробуйте ещё раз.',
     correct: 'Верно!', incorrect: 'Не совсем.', answerWas: 'Правильный ответ:', why: 'Почему',
+    others: 'Почему не другие ответы?',
     showSteps: 'Показать решение', steps: 'Шаг за шагом', loadingSteps: 'Решаем…',
     practice: 'Практика', practiceSimilar: 'Похожий вопрос', practiceEasier: 'Вопрос проще', practiceHarder: 'Вопрос сложнее',
     practiceTitle: 'Тренировочный вопрос', makingPractice: 'Готовим тренировочный вопрос…',

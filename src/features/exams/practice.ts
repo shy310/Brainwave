@@ -12,8 +12,8 @@ export const PRACTICE_SIZE = 12;
 export const practiceQuestions = (lectures: StudyLecture[], title: (l: StudyLecture) => string, from: (title: string) => string,
   rand: Rand = Math.random, size = PRACTICE_SIZE): Question[] => {
   const choice: Question[] = buildGame(lectures, title, rand, 500).map((g) => ({
-    kind: 'choice', prompt: g.prompt, options: g.options, correctIndex: g.correct, answer: g.options[g.correct] ?? '',
-    accepted: [], check: '', hint: '', explanation: from(g.from),
+    ...(g.quiz ?? {}), kind: 'choice', prompt: g.prompt, options: g.options, correctIndex: g.correct, answer: g.options[g.correct] ?? '',
+    accepted: [], check: '', hint: g.quiz?.hint ?? '', explanation: g.quiz?.explanation || from(g.from),
   }));
   const typed: Question[] = lectures.flatMap((l) => (l.quiz?.questions ?? [])
     .filter((q) => q.kind === 'input' && q.answer.trim())

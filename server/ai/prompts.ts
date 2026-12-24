@@ -36,6 +36,9 @@ export const QUESTION_RULES = `Question rules:
 - "hint": one short nudge that does not give the answer away.
 - "moreHints": up to 2 further hints, each giving a little more away than the one before, still without stating the answer. [] if one hint is enough.
 - "explanation": why the answer is right, in 1–4 sentences, showing the key step.
+- "whyNot": for "choice", one short sentence per option, in the same order: the thinking that leads to this wrong option and what is wrong with it. "" for the correct option. [] for other kinds.
+- A student who doesn't know the answer must not be able to guess it: all options have about the same length, detail and grammar (the correct one is not the longest), each wrong option is a mistake students really make, and no wrong option is silly or uses "always" or "never".
+- Never refer to an option by its letter or place; the app shows them in another order.
 - Never write "all of the above" or "none of the above". Never make two options equivalent.
 - Vary the style: recall, understanding, applying to a new situation, spotting a mistake.`;
 

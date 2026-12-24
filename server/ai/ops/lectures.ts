@@ -7,6 +7,7 @@ import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
 import { QuizSchema } from '../../../shared/learn.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
+import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { candidateTopics, cleanTopicIds } from '../../../shared/topicMatch.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import { z } from 'zod';
@@ -199,7 +200,7 @@ export const lectureQuizOp = defineOp({
   input: LectureQuizInputSchema,
   output: QuizSchema,
   cost: 2,
-  maxTokens: 8000,
+  maxTokens: 10000,
   temperature: 0.6,
   build: ({ transcript, slides, title, count }, ctx) => [
     { role: 'system', content: `You write fair, accurate quiz questions that check understanding of a specific lecture.\n\n${audience(ctx)}` },
@@ -214,10 +215,11 @@ ${OPEN_QUESTION_RULES}`,
     },
   ],
   post: (quiz, { count }) => {
-    const questions = sanitizeQuestions(quiz.questions).slice(0, count);
+    const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q) => mixAnswers(q));
     if (questions.length < 3) throw new AiError('Could not build a good quiz this time. Please try again.', 502);
     return { questions };
   },
+  review: (out) => ({ output: out, problems: quizProblems(out.questions), usable: true }),
 });
 
 export const flashcardsOp = defineOp({

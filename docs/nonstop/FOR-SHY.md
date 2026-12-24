@@ -17,6 +17,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.
+- **Quizzes you can't guess.** Answers change places every time, and a wrong answer tells you at once what was wrong with it (new quizzes; making one needs real AI).
 - **Four new games.** Games → Where is it?, Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
@@ -43,6 +44,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.
+- Make a new quiz from a lecture and answer something wrong on purpose. Is the reason about *your* answer true and helpful? Are the wrong answers believable? A quiz with many easy-to-guess answers is sent back to the AI once, so it can cost one more call.
 - Get a question wrong in a lecture quiz, then tap "Hear what you missed". Does the episode explain your mistake without making you feel bad?
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?

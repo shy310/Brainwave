@@ -24,6 +24,8 @@ export const QuestionSchema = z.object({
   /** Further hints, each giving a little more away (shown one at a time after `hint`). */
   moreHints: z.array(z.string().max(600)).max(2).optional(),
   explanation: z.string().min(1).max(2000),
+  /** Choice questions: for each option, the thinking that leads there and what is wrong with it ("" for the right one). */
+  whyNot: z.array(z.string().max(400)).max(6).optional(),
 });
 export type Question = z.infer<typeof QuestionSchema>;
 

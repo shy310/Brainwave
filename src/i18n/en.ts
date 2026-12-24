@@ -448,6 +448,7 @@ export const en = {
     writeAnswer: 'Write your answer in a few sentences', grading: 'Reading your answer…', partial: 'Partly right',
     modelAnswer: 'A model answer', outOf100: (n: number) => `${n}/100`, gradeFailed: 'Couldn’t check this answer. Try again.',
     correct: 'Correct!', incorrect: 'Not quite.', answerWas: 'The answer is', why: 'Why',
+    others: 'Why not the others?',
     showSteps: 'Show the steps', steps: 'Step by step', loadingSteps: 'Working it out…',
     practice: 'Practice', practiceSimilar: 'Similar question', practiceEasier: 'Easier question', practiceHarder: 'Harder question',
     practiceTitle: 'Practice question', makingPractice: 'Making a practice question…',

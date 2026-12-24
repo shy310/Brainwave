@@ -23,10 +23,13 @@ describe('game questions', () => {
     }
   });
 
-  it('needs 4 different answers before using flashcards; uses quiz choice questions as they are', () => {
+  it('needs 4 different answers before using flashcards; quiz choice questions keep their answers, in another order', () => {
     const quiz = [{ kind: 'choice', prompt: 'Q?', options: ['x', 'y', 'z'], correctIndex: 2 }, { kind: 'input', prompt: 'Typed?', options: [], correctIndex: -1 }];
     const qs = buildGame([lecture('a', [card('a', '1'), card('b', '2')], quiz)], () => 'A', seeded());
-    expect(qs).toEqual([{ prompt: 'Q?', options: ['x', 'y', 'z'], correct: 2, from: 'A' }]);
+    expect(qs).toHaveLength(1);
+    expect(qs[0]).toMatchObject({ prompt: 'Q?', from: 'A' });
+    expect([...qs[0].options].sort()).toEqual(['x', 'y', 'z']);
+    expect(qs[0].options[qs[0].correct]).toBe('z');
   });
 
   it('deals at most `size` questions', () => {

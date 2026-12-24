@@ -11,6 +11,12 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\s+/g, ' 
 const sameOption = (a: string, b: string) =>
   norm(a) === norm(b) || (looksNumeric(a) && looksNumeric(b) && equivalent(a, b).equal);
 
+/** The reasons are only kept when they fit: one for every wrong option, none for the right one. Otherwise the model lost track. */
+const reasons = (q: Question, marked: number): string[] | undefined => {
+  const list = (q.whyNot ?? []).map((r) => r.trim());
+  return q.correctIndex === marked && list.length === q.options.length && list.every((r, i) => (i === marked ? !r : r.length > 2 && !BROKEN.test(r))) ? list : undefined;
+};
+
 /** Return a cleaned, verified copy of the question, or null if it can't be trusted. */
 export const sanitizeQuestion = (raw: Question): Question | null => {
   const q: Question = {
@@ -43,9 +49,11 @@ export const sanitizeQuestion = (raw: Question): Question | null => {
       else if (q.options.every((o) => looksNumeric(o))) return null; // no option is actually right
     }
     if (q.correctIndex < 0 || q.correctIndex >= q.options.length) return null;
-    return { ...q, answer: q.options[q.correctIndex], accepted: [] };
+    const { whyNot: _, ...rest } = q, whyNot = reasons(q, raw.correctIndex);
+    return { ...rest, answer: q.options[q.correctIndex], accepted: [], ...(whyNot ? { whyNot } : {}) };
   }
 
+  delete q.whyNot;
   if (q.kind === 'open') {
     // Graded by the AI against the model answer, so a model answer is required.
     if (q.answer.length < 3 || BROKEN.test(q.answer)) return null;

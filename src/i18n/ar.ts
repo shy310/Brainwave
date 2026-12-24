@@ -453,6 +453,7 @@ export const ar: Dict = {
     writeAnswer: 'اكتب إجابتك في بضع جمل', grading: 'جارٍ قراءة إجابتك…', partial: 'صحيح جزئيًا',
     modelAnswer: 'إجابة نموذجية', outOf100: (n: number) => `${n}/100`, gradeFailed: 'تعذّر التحقق من هذه الإجابة. حاول مرة أخرى.',
     correct: 'صحيح!', incorrect: 'ليس تمامًا.', answerWas: 'الإجابة هي', why: 'لماذا',
+    others: 'لماذا ليست الإجابات الأخرى؟',
     showSteps: 'اعرض الخطوات', steps: 'خطوة بخطوة', loadingSteps: 'جارٍ الحل…',
     practice: 'تدريب', practiceSimilar: 'سؤال مشابه', practiceEasier: 'سؤال أسهل', practiceHarder: 'سؤال أصعب',
     practiceTitle: 'سؤال تدريبي', makingPractice: 'جارٍ إعداد سؤال تدريبي…',
