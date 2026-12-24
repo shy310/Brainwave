@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 62 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 63 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 63: the pea detective
+
+- For the student in grade 7 to 10 who can fill in a Punnett square by heart and still thinks four children must be three round and one wrinkled. The lesson about it had nothing to do by hand afterwards.
+- `shared/peaGame.ts` (the square, the children, `proofOf`: how often a hidden r would stay unseen), `PeaPage.tsx`, `peaTexts.ts`, tests `peaGame.test.ts` and `peas.spec.ts`. The square is checked against `shared/genes.ts` in the unit test.
+- Decision: a right guess without evidence counts as right but is called a guess. "Sure enough" starts at 1 in 20.
+- Decision: at most twelve children for each hidden pea, so everything fits a phone.
+- Decision: a screen reader hears "a big R and a small r", because it reads RR, Rr and rr the same way.
+- `GamesPage.tsx`: grid instead of twelve wide rows; a link to the games from the student's own lectures.
 
 ### Cycle 62: where a number lives
 
@@ -547,7 +556,7 @@ Cycles 51 to 62 are built and pushed. Ideas: the Android app, first visit, a gam
 
 - Look and feel; new-student empty states.
 - Small things seen on the way: Schedule's "Turn on reminders" is both text and button; the rocket in "Push and pull" points up while it flies sideways; the podcast player grows while a question shows; the number of due cards is 0 when loading fails; the plan shows "Done 2/6" beside "Daily goals 3/3"; the Arabic placeholder in `/tutor/code` is cut off at 390 px.
-- Nothing to do by hand yet after lessons about heredity and geometry.
+- Nothing to do by hand yet after lessons about geometry.
 
 ## Decisions
 

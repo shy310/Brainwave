@@ -17,7 +17,7 @@ describe('what to do after a lesson', () => {
         const next = handsOn((await loadExample(id, locale)).lesson, { example: id }, locale);
         got[id] = !next ? undefined : next.kind === 'find' ? next.found.id : next.kind;
       }
-      expect(got).toEqual({ 'example-corner': undefined, 'example-summer': undefined, 'example-flame': 'sides', 'example-loop': 'code', 'example-lights': 'circuit', 'example-push': 'push', 'example-peas': undefined, 'example-six': 'luck', 'example-heart': 'parts', 'example-moon': 'moon' });
+      expect(got).toEqual({ 'example-corner': undefined, 'example-summer': undefined, 'example-flame': 'sides', 'example-loop': 'code', 'example-lights': 'circuit', 'example-push': 'push', 'example-peas': 'peas', 'example-six': 'luck', 'example-heart': 'parts', 'example-moon': 'moon' });
     }
   });
   it('gives the last circuit with nothing broken in it, on batteries the bench has', () => {
@@ -43,6 +43,6 @@ describe('what to do after a lesson', () => {
   });
   it('a topic leads to its game or workspace, never to another film', () => {
     expect(handsOn(lesson({ kind: 'timeline' }), { topicId: 'hist-mid-t1' }, 'he')).toMatchObject({ kind: 'find', found: { id: 'when' } });
-    expect(handsOn(lesson({ kind: 'genes' }), { topicId: 'sci-h-t2' }, 'ru')).toBeNull();
+    expect(handsOn(lesson({ kind: 'cycle' }), { topicId: 'sci-h-t2' }, 'ru')).toBeNull();
   });
 });

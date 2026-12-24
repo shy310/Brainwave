@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 63: the pea detective
+
+- **New game "Pea detective"** (Games, or `/play/peas`). First you fill the square of two parents, letter by letter, and grow twelve peas to see how close chance comes to it. Then you get a round pea that may hide a small r: choose a partner, grow its children and say what you think. The app tells you whether that was proof, good odds or a lucky guess.
+- **The lesson about the wrinkled pea ends in this game** ("Now you").
+- **The games page is much shorter.** Two games beside each other on a phone, three on a computer, and "No lectures needed" stands there once instead of twelve times. A link takes you straight to the games from your own lectures, which used to be below twelve big cards.
+
 ## Cycle 62: where a number lives
 
 - **A whole answer beats half of one.** When a quiz or a set of notes was cut off, the AI is asked again. If the second answer was whole but had a small flaw, the app still used the half. Now it takes the whole one, and a half is checked for mistakes too.

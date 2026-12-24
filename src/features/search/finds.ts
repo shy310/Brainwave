@@ -9,7 +9,7 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
@@ -35,6 +35,7 @@ export const FINDS: Record<FindId, Find> = {
   lights: { to: '/play/lights', tool: 'games', topics: at('sci-h2-t3') },
   luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
   ten: { to: '/play/ten', tool: 'games', topics: at('math-k-t1', 'math-k-t3', 'math-e13-t1') },
+  peas: { to: '/play/peas', tool: 'games', topics: at('sci-mid-t2') },
   line: { to: '/play/line', tool: 'games', topics: at('math-elem-t4', 'math-elem-t5', 'math-elem-t6', 'math-mid-t1') },
   moon: { to: '/play/moon', tool: 'games', topics: at('sci-elem-t4') },
   parts: { to: '/play/parts', tool: 'games', topics: at('sci-elem-t2', 'sci-mid-t1', 'sci-h-t1', 'sci-e13-t1') },

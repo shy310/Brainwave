@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
@@ -12,6 +12,7 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { ListSection } from '@/ui/List';
 import { DrawCheck } from '@/ui/Feedback';
+import { reducedMotion } from '@/ui/motion';
 import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { folderRepo, type Folder } from '@/features/lectures/folders';
@@ -24,9 +25,9 @@ import { gradeBand, isYoung } from '@shared/grades';
 
 /** The games that need nothing, the ones that suit the grade first. */
 const FREE = {
-  young: ['ten', 'numbers', 'luck', 'push', 'moon', 'lights', 'where', 'parts', 'when', 'line', 'sides'],
-  elementary: ['line', 'numbers', 'where', 'moon', 'lights', 'luck', 'push', 'parts', 'when', 'ten', 'sides'],
-  older: ['where', 'when', 'lights', 'luck', 'parts', 'push', 'sides', 'moon', 'line', 'numbers', 'ten'],
+  young: ['ten', 'numbers', 'luck', 'push', 'moon', 'lights', 'where', 'parts', 'when', 'line', 'peas', 'sides'],
+  elementary: ['line', 'numbers', 'where', 'moon', 'lights', 'luck', 'push', 'parts', 'when', 'peas', 'ten', 'sides'],
+  older: ['where', 'when', 'lights', 'luck', 'parts', 'peas', 'push', 'sides', 'moon', 'line', 'numbers', 'ten'],
 } as const;
 /** How many of them a young child meets first. */
 const EASY = 4;
@@ -70,6 +71,7 @@ export default function GamesPage() {
   const [params, setParams] = useSearchParams();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
+  const own = useRef<HTMLDivElement>(null);
   const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), folderRepo.list().catch(() => [])])
@@ -113,23 +115,27 @@ export default function GamesPage() {
       <ToolHero tool="games" back={{ to: '/', label: t.nav.home }} title={tg.title} subtitle={tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
-      <div className="space-y-3">
-        {free.map((g, i) => (
-          <Fragment key={g}>
-          {young && (i === 0 || i === EASY) && <h2 className={cn('font-display text-xl font-bold', i > 0 && 'pt-3')}>{YOUNG_TEXTS[locale][i ? 'later' : 'startHere']}</h2>}
-          <Link to={`/play/${g}`} className="pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow sm:flex-row">
-            <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-auto sm:w-56" />
-            <span className="flex flex-1 items-center gap-3 p-4 sm:p-5">
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-xl font-bold">{tg[g].name}</span>
-                <span className="block text-sm text-muted">{tg[g].body} {tg.needNothing}.</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-            </span>
-          </Link>
-          </Fragment>
-        ))}
-      </div>
+      {(young ? [free.slice(0, EASY), free.slice(EASY)] : [free]).map((list, part) => (
+        <section key={part} className="space-y-3" aria-labelledby={`free${part}`}>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 id={`free${part}`} className="me-auto font-display text-xl font-bold">{young ? YOUNG_TEXTS[locale][part ? 'later' : 'startHere'] : tg.quick}</h2>
+            {part === 0 && (options && options.all > 0
+              ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-brand-700 hover:underline dark:text-brand-300">{tg.fromLectures}</button>
+              : <p className="text-sm text-muted">{tg.needNothing}</p>)}
+          </div>
+          <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:grid-cols-3">
+            {list.map((g) => (
+              <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow">
+                <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-24" />
+                <span className="flex-1 p-3 sm:p-4">
+                  <span className="block font-display text-lg font-bold leading-snug">{tg[g].name}</span>
+                  <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {failed && !options && <NoConnection onRetry={retry} />}
       {!options && !failed && <Loading label={t.common.loading} />}
@@ -141,7 +147,8 @@ export default function GamesPage() {
       )}
 
       {options && options.all > 0 && (
-        <>
+        <div ref={own} className="scroll-mt-20 space-y-6">
+          <h2 className="font-display text-xl font-bold">{tg.fromLectures}</h2>
           <ListSection title={tg.source}>
             <div role="radiogroup" aria-label={tg.source} className="divide-y divide-line">
               <Row checked={folder === 'all'} onClick={() => set({ folder: 'all' })} icon={Library} label={tg.allLectures} hint={tg.questions(options.all)} />
@@ -202,7 +209,7 @@ export default function GamesPage() {
             ))}
             </ol>
           </section>
-        </>
+        </div>
       )}
     </div>
   );

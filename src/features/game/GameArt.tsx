@@ -1,5 +1,6 @@
 import type { GameId } from './PlayPage';
 import { cn } from '@/lib/cn';
+import { WAVY } from '@/features/videos/stage/wavy';
 
 /**
  * Each game's cartridge art: Glide is a paper plane on a blue sky with its
@@ -11,8 +12,8 @@ import { cn } from '@/lib/cn';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'when'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'when'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -61,6 +62,14 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
+      </>
+    ) : game === 'peas' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <rect x="112" y="12" width="96" height="96" rx="12" fill="#16397f" stroke="#fff" strokeWidth="3" /><path d="M160 12V108M112 60H208" stroke="#fff" strokeWidth="2.5" strokeOpacity="0.7" />
+        <g fill="#febf46" stroke="#0b2559" strokeWidth="1.5"><circle cx="136" cy="36" r="17" /><circle cx="184" cy="36" r="17" /><circle cx="136" cy="84" r="17" /><circle cx="54" cy="60" r="27" /></g>
+        <path d={WAVY} transform="translate(184 84) scale(18)" fill="#80b8ff" stroke="#0b2559" strokeWidth="0.08" /><path d={WAVY} transform="translate(266 60) scale(28)" fill="#80b8ff" stroke="#0b2559" strokeWidth="0.05" />
+        <g fontFamily="Varela Round, sans-serif" fontWeight="700" textAnchor="middle" fill="#0b2559" fontSize="15" direction="ltr"><text x="136" y="41">RR</text><text x="184" y="41">Rr</text><text x="136" y="89">Rr</text><text x="184" y="89">rr</text><text x="54" y="68" fontSize="22">R?</text><text x="266" y="67" fontSize="22">rr</text></g>
       </>
     ) : game === 'line' ? (
       <>

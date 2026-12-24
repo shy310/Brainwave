@@ -11,6 +11,7 @@ None of these needs AI or credits.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
 - **It fits a first-grader now.** Settings → grade 1, then look at Home and play "Make ten".
+- **"Pea detective"**, a new game about heredity: Games → Pea detective. The games page itself is shorter too.
 - **"On the line"**, a new game about fractions, decimals and negative numbers: Games → On the line.
 - **"Where is the Moon?"**, a new game: Games → Where is the Moon?
 - **"Name the part"**, a new game: cell, flower, heart, eye. Games → Name the part.

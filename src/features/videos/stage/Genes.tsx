@@ -4,17 +4,13 @@ import { lookOf, pairText, shareOf, squareOf, type Cross } from '@shared/genes';
 import { crossOf, type LessonScene, type Stage } from '@shared/videoLesson';
 import { parseBeats } from '@shared/speech';
 import { INK, useSlide, useStill } from './ink';
+import { WAVY } from './wavy';
 
 /** Where the square stands: its left upper corner and the size of a field. */
 const LEFT = 28, TOP = 17, FIELD = 15;
 /** The parents, and where each of their two letters goes. The first stands above the square, the second beside it. */
 const PARENT = [[LEFT + FIELD, 5.8], [9, TOP + FIELD]] as const;
 const HEAD = [[[LEFT + FIELD / 2, 13], [LEFT + FIELD * 1.5, 13]], [[LEFT - 4, TOP + FIELD / 2], [LEFT - 4, TOP + FIELD * 1.5]]] as const;
-
-const WAVY = (() => {
-  const at = Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2, r = 0.9 + 0.1 * Math.cos(a * 9); return `${(Math.cos(a) * r).toFixed(3)},${(Math.sin(a) * r).toFixed(3)}`; });
-  return `M${at.join('L')}Z`;
-})();
 
 /**
  * Somebody with this look. The winning one is smooth and yellow, the other one wavy and blue, a mixed
