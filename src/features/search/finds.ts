@@ -34,7 +34,7 @@ export const FINDS: Record<FindId, Find> = {
   sheets: { to: '/lectures', tool: 'cheatSheet' },
   lights: { to: '/play/lights', tool: 'games', topics: at('sci-h2-t3') },
   luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
-  ten: { to: '/play/ten', tool: 'games', topics: at('math-k-t1', 'math-k-t3', 'math-e13-t1') },
+  ten: { to: '/play/ten', tool: 'games', topics: { ...at('math-k-t1', 'math-k-t3', 'math-e13-t1'), 'math-e13-t2': 'part=take' } },
   trip: { to: '/play/trip', tool: 'games', topics: at('sci-mid-t5', 'sci-h2-t1', 'math-h1-t4') },
   peas: { to: '/play/peas', tool: 'games', topics: at('sci-mid-t2') },
   line: { to: '/play/line', tool: 'games', topics: at('math-elem-t4', 'math-elem-t5', 'math-elem-t6', 'math-mid-t1') },

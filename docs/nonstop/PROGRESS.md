@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 69 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 70 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 70: taking away, for the youngest
+
+- For the first-grader who can already add over ten. Better than another game: half of the sums of that year were missing in the one game made for that age.
+- Part `take` in `shared/ten.ts` (36 tasks, always from above ten to below it), `TenPage.tsx`, `tenTexts.ts`. The topic "Subtracting to 100" and the search open it with `?part=take`.
+- "13 − 5" would be shown as "5 − 13" in Hebrew and Arabic. `sum()` in `tenTexts.ts` keeps it from left to right; a test measures it on the page. The voice gets the words ("take away") and not the sign.
+- `Segmented` has `even={false}` (long words don't break) and `sign` for plus and minus icons.
 
 ### Cycle 69: a true story to listen to
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ROUNDS, TEN_PARTS, answerOf, choicesOf, makeRound, placeOf, tasksOf } from '../../shared/ten';
+import { ROUNDS, TEN_PARTS, answerOf, choicesOf, dotsOf, makeRound, placeOf, tasksOf } from '../../shared/ten';
+import { TEN_TEXTS } from '../../src/features/game/tenTexts';
 import { ideasFor } from '../../src/features/media/ideas';
 import { isYoung } from '../../shared/grades';
 import { LOCALES } from '../../shared/locales';
@@ -17,6 +18,19 @@ describe('make ten', () => {
     const adds = tasksOf('add').flat();
     for (const x of adds) { expect(x.a + x.b).toBeGreaterThan(10); expect(x.b).toBeLessThanOrEqual(x.a); expect(answerOf(x)).toBe(x.a + x.b); }
     expect(new Set(adds.map((x) => x.a + x.b))).toEqual(new Set([11, 12, 13, 14, 15, 16, 17, 18]));
+  });
+  it('taking away always goes from above ten to below it, with ten on the way', () => {
+    const takes = tasksOf('take').flat();
+    expect(new Set(takes.map((x) => `${x.a}-${x.b}`)).size).toBe(36);
+    for (const x of takes) {
+      expect(answerOf(x)).toBe(x.a - x.b);
+      expect(answerOf(x)).toBeGreaterThan(0);
+      expect(answerOf(x)).toBeLessThan(10);
+      expect(x.b).toBeLessThan(10);
+      expect(dotsOf(x)).toBe(x.a);
+      // What the explanation says in every language: the ones above ten, then the rest.
+      for (const l of LOCALES) expect(TEN_TEXTS[l].whyTake(x.a, x.b).match(/\d+/g)!.map(Number)).toEqual([x.a - 10, x.b - (x.a - 10), x.a - x.b]);
+    }
   });
   it('filling the ten moves the second number up, and no two dots share a place', () => {
     for (const task of tasksOf('add').flat()) for (const filled of [false, true]) {

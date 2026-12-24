@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 70: taking away, for the youngest
+
+- **"Make ten" has a fourth part: take away.** 13 − 5 with dots: touch five dots and they go, or tap "First down to ten". A child who answers "5" hears that this is what went away, and is asked what is left. Try it: `/play/ten?part=take`.
+- **The four parts have pictures** (dots, frame, plus, minus) for children who can't read the words yet, and on small phones all ten numbers are in sight without scrolling.
+
 ## Cycle 69: a true story to listen to
 
 - **A second podcast to hear right away**, in all four languages: "The street where the brewers stayed healthy". London, 1854, cholera: why did nobody die in the brewery? It isn't the beer. The listener finds the real reason before the hosts say it. Open `/podcasts/example-pump`, search for "cholera", or go to "More examples" under the first episode.

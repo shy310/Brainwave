@@ -63,6 +63,57 @@ test('adding: filling the ten shows why, and two misses show every number', asyn
   await expect(page.getByText(tx.why(9, 2))).toBeVisible();
 });
 
+test('taking away: down to ten first, dots come back, and the number that went is no answer', async ({ page }) => {
+  await first(page);
+  await start(page, '2');
+  await page.goto('/play/ten?part=take');
+  const place = (i: number) => page.locator(`[data-place="${i}"]`);
+  await expect(page.getByRole('heading', { name: tx.ask.take(11, 2) })).toBeVisible();
+  // By hand: two dots go, a third doesn't, and one that is touched again comes back.
+  await place(0).click();
+  await place(4).click();
+  await expect(page.getByText(tx.allGone(2))).toBeVisible();
+  await place(5).click();
+  await expect(place(5)).toHaveAccessibleName(tx.dot);
+  await place(0).click();
+  await expect(place(0)).toHaveAccessibleName(tx.dot);
+  await expect(page.getByText(tx.gone(1, 2))).toBeVisible();
+  await press(page, 9);
+  // However they were taken, the picture shows the way over ten.
+  await expect(page.getByText(tx.whyTake(11, 2))).toBeVisible();
+  await expect(place(8)).toHaveText('9');
+  await expect(place(9)).toHaveAccessibleName(tx.taken);
+  await page.getByRole('button', { name: tx.next }).click();
+
+  await expect(page.getByRole('heading', { name: tx.ask.take(11, 3) })).toBeVisible();
+  await page.getByRole('button', { name: tx.down }).click();
+  await expect(page.getByText(tx.tenLeft(2))).toBeVisible();
+  await expect(place(10)).toHaveAccessibleName(tx.taken);
+  await press(page, 3);
+  await expect(page.getByText(tx.thatWent(3))).toBeVisible();
+  await press(page, 7);
+  await expect(page.getByText(tx.notAgain(7))).toBeVisible();
+  await expect(place(7)).toHaveText('8');
+  await press(page, 8);
+  await expect(page.getByText(tx.yes.take(11, 3))).toBeVisible();
+});
+
+for (const locale of ['he', 'ar'] as L[]) {
+  test(`11 − 2 is not turned into 2 − 11 (${locale})`, async ({ page }) => {
+    await first(page);
+    await start(page, '2', locale);
+    await page.goto('/play/ten?part=take');
+    const heading = page.getByRole('heading', { name: TEN_TEXTS[locale].ask.take(11, 2) });
+    await expect(heading).toBeVisible();
+    const [eleven, two] = await heading.evaluate((h) => {
+      const text = [...h.childNodes].find((n) => n.nodeType === 3 && n.textContent!.includes('−'))!;
+      const left = (s: string) => { const r = document.createRange(); const i = text.textContent!.indexOf(s); r.setStart(text, i); r.setEnd(text, i + s.length); return r.getBoundingClientRect().left; };
+      return [left('11'), left(' 2')];
+    });
+    expect(eleven).toBeLessThan(two);
+  });
+}
+
 test('it is read aloud to a first-grader, and stays quiet once stopped', async ({ page }) => {
   await first(page);
   await page.addInitScript(() => {
@@ -110,7 +161,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as L[]) {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ten-${path.slice(1)}-${locale}.png` });
     }
     await page.goto('/play/ten');
-    for (const part of ['count', 'ten', 'add'] as const) {
+    for (const part of ['count', 'ten', 'take', 'add'] as const) {
       await page.getByRole('radio', { name: TEN_TEXTS[locale].parts[part], exact: true }).click();
       await expect(page.locator('[data-answer]')).toHaveCount(10);
       expect(await hasHorizontalOverflow(page)).toBe(false);

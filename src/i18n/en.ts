@@ -271,7 +271,7 @@ export const en = {
     },
     lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
-    ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add. It can be read aloud.' },
+    ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add and take away. It can be read aloud.' },
     moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
     trip: { name: 'Draw the walk', body: 'Watch a walk, then draw its graph. Or read one.' },
     peas: { name: 'Pea detective', body: 'Fill the square of two parents, and find a letter that hides.' },
