@@ -33,6 +33,12 @@ describe('sums in a text are worked out', () => {
     'Скорость 1,000 + 1 = 2', 'So a = 3 + 4 = 9 is a chain', '3 + 4 = 7x', '$a^2 = 9 + 16 = 25$',
   ])('is quiet about: %s', (text) => expect(wrong(text)).toEqual([]));
 
+  it('checks a student’s question, and a letter x for times', () => {
+    expect(claimsOf('is 3 x 14 = 44?', true).map((c) => [c.value, c.said])).toEqual([[42, 44]]);
+    expect(claimsOf('هل 6 × 7 = 42؟', true).map((c) => c.right)).toEqual([true]);
+    expect(claimsOf('2x = 6?', true)).toEqual([]);
+    expect(claimsOf('is 3 x 14 = 44?')).toEqual([]);
+  });
   it('says which sums were right', () => {
     expect(claimsOf('$3 \\cdot 4 = 12$ and 12 + 5 = 17').map((c) => c.right)).toEqual([true, true]);
     expect(claimsOf('The answer is $x = 4$.')).toEqual([]);

@@ -18,6 +18,8 @@ None of these needs AI or credits.
 - **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
 - **Go on where you stopped**: play a video or podcast for a bit, leave, and open Videos, Podcasts or the home page.
 - **A wrong answer gets a second look**: a reason or a hint, and one more try before the answer. Answer something wrong in the example lecture's quiz.
+- **The app checks the AI's sums** and puts a wrong one right under the answer. It only shows when the AI slips.
+- **Before a video lesson sums up, it asks you first.** `/videos/example-six`, the last part.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
 - **Wave reads quiz questions aloud**, by itself up to grade 2.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
@@ -50,6 +52,7 @@ None of these needs AI or credits.
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
+- **Write a wrong sum to the tutor** ("I got 3 x 14 = 44, right?"). It must not agree. Then send a photo of an exercise: does it first write down what it read, and is that right?
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.
 - **Talk to the tutor** (AI tutor → Talk) and stop for a second in the middle of a sentence. Does it wait? Is the wait after each question too long? On Android, does the phone beep twice? Then ask how to add ½ and ¼: is the maths said clearly?
 - Be the guest once, by voice, about a real lecture. Say one wrong thing on purpose. Does Maya ask something that makes you notice, without saying "wrong"? Is it put right at the end? Does the microphone go on when you pause? One interview is about six small AI calls.

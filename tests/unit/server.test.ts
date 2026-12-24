@@ -133,6 +133,18 @@ describe('learn operations', () => {
     expect(system('So 3 · 14 = 42.')).not.toContain('A calculator checked');
   });
 
+  it('tells the tutor which of the student\'s own sums are right', async () => {
+    const { tutorOp } = await import('../../server/ai/ops/tutor');
+    const system = (...said: string[]) => String(tutorOp.build(tutorOp.input.parse({
+      messages: said.map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content })), mode: 'tutor',
+    }), { userId: 'u', demo: true, locale: 'en', grade: '6' })[0].content);
+    const s = system('I did 3*14=44 and then 44+2=46, right?');
+    expect(s).toContain('- Wrong: 3 × 14 is 42, not 44.');
+    expect(s).toContain('- Right: 44 + 2 is 46');
+    expect(system('3*14=44', 'Look again.', 'ok, 3*14=42')).not.toContain('- Wrong');
+    expect(system('What is a noun?')).not.toContain('A calculator');
+  });
+
   it('builds tutor prompts with mode, topic and attachments', async () => {
     const { tutorOp } = await import('../../server/ai/ops/tutor');
     const input = tutorOp.input.parse({

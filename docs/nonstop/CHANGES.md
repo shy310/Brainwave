@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 82, first part: a tutor that doesn't just agree
+
+- Write "I got 3 x 14 = 44, right?" to the tutor: the app works the sum out first and tells the AI that it's wrong, so it can't answer "Yes, right!". Right sums are named too, so it can't call them wrong.
+- When you send a photo of an exercise, the tutor first writes down the exercise as it read it. You see at once if a number was misread. (Both need real AI to try.)
+
 ## Cycle 81: say it before you see it
 
 - Before the summary of a video lesson the teacher stops and asks: what were the main ideas? There is an empty line for each one. Say them out loud or in your head, tap "Show the main ideas", and the summary fills them in.

@@ -52,13 +52,14 @@ const claimsIn = (chain: string, comma: boolean): Claim[] => {
 /** Digits, signs and brackets with at least one "=" between them, in ordinary text. */
 const PLAIN = /[-−]?[\d(√][\d\s.,+\-−–×·*÷/^()²³√]*(?:=\s*[-−]?[\d(√][\d\s.,+\-−–×·*÷/^()²³√]*)+/g;
 
-export const claimsOf = (text: string): Claim[] => {
+/** `asking`: also what is asked ("3 · 14 = 44?"): a student's question is worth checking, the AI's claims nothing. */
+export const claimsOf = (text: string, asking = false): Claim[] => {
   const comma = /[а-яё]/i.test(text);
   const out: Claim[] = [];
-  const clean = text.replace(/```[\s\S]*?(?:```|$)/g, '\n').replace(/`[^`\n]*`/g, ' ~ ').replace(/\*\*|__/g, '').replace(/\{,\}/g, ',').replace(/^[ \t]*(?:[-*•>]|\d+[.)]|#+)[ \t]+/gm, '');
+  const clean = text.replace(/```[\s\S]*?(?:```|$)/g, '\n').replace(/`[^`\n]*`/g, ' ~ ').replace(/\*\*|__/g, '').replace(/(\d)[ \t]*[xXхХ][ \t]*(?=\d)/g, '$1×').replace(/\{,\}/g, ',').replace(/^[ \t]*(?:[-*•>]|\d+[.)]|#+)[ \t]+/gm, '');
   // Formulas first; a "~" stays in their place, so that text around one is not read as if it stood alone.
   const plain = clean.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g, (all, a: string | undefined, b: string | undefined, c: string | undefined, d: string | undefined, at: number) => {
-    if (/^\**\s*[?؟]/.test(clean.slice(at + all.length))) return ' ~ '; // a question claims nothing
+    if (!asking && /^\**\s*[?؟]/.test(clean.slice(at + all.length))) return ' ~ '; // a question claims nothing
     for (const part of (a ?? b ?? c ?? d ?? '').split(/\\(?:Rightarrow|implies|iff|to|quad|qquad|\\)|;|,\s|\n/)) out.push(...claimsIn(part, comma));
     return ' ~ ';
   });
@@ -68,7 +69,7 @@ export const claimsOf = (text: string): Claim[] => {
       const chain = m[0].replace(/[\s.,(]+$/, ''), before = line.slice(0, m.index).trimEnd(), after = line.slice(m.index + chain.length).replace(/^[.,)](?=\s|$)/, ' ');
       // "x + 3 = 5", "2x = 3 + 4", "12 : 4 = 3", "~ + 2 = 5": there is more to it than what was found.
       if (/[-−–+×·*÷/^=<>≤≥≈≠~]$|\d\s*:$|(?:^|[^\p{L}\p{M}])\p{L}$/u.test(before) || (m.index > 0 && /[\p{L}\d]/u.test(line[m.index - 1]))) continue;
-      if (/^\s*[-−+×·*÷/^=<>≤≥≈≠~%°:?؟]/.test(after) || /^[\p{L}\d_]/u.test(after)) continue;
+      if (/^\s*[-−+×·*÷/^=<>≤≥≈≠~%°:]/.test(after) || (!asking && /^\s*[?؟]/.test(after)) || /^[\p{L}\d_]/u.test(after)) continue;
       if ((chain.match(/\(/g)?.length ?? 0) !== (chain.match(/\)/g)?.length ?? 0)) continue;
       out.push(...claimsIn(chain, comma));
     }
@@ -97,7 +98,7 @@ export const wrongClaims = (reply: string, student: string[] = []): Claim[] => {
 
 const plainNumber = (v: number) => String(Number(v.toFixed(6)));
 /** "3 * 14 is 42, not 44", for the model. */
-export const claimLine = (c: Claim): string => `${show(c.sum)} is ${plainNumber(c.value)}, not ${plainNumber(c.said)}`;
+export const claimLine = (c: Claim): string => `${show(c.sum)} is ${plainNumber(c.value)}${c.right ? '' : `, not ${plainNumber(c.said)}`}`;
 
 /** For the model: the sums in its own texts that are wrong. */
 export const sumProblems = (texts: (string | undefined)[]): string[] => texts.flatMap((s) => (s ? wrongClaims(s) : [])).map((c) =>

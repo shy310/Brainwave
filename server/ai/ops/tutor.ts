@@ -2,7 +2,7 @@ import { defineOp } from '../ops.js';
 import { audience, likesPrompt } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
 import { essayFacts, programFacts, workspaceFacts } from '../../../shared/workspace.js';
-import { claimLine, wrongClaims } from '../../../shared/math/claims.js';
+import { claimLine, claimsOf, wrongClaims } from '../../../shared/math/claims.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import type { z } from 'zod';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
@@ -58,6 +58,16 @@ const slipFacts = (messages: TutorCall['messages']) => {
   return wrong.length ? `A calculator checked your earlier replies, and the student has seen this:\n${wrong.map((c) => `- ${claimLine(c)}.`).join('\n')}\nUse the right numbers from now on. If the slip changes something you told them, say so in one plain sentence and put it right.` : '';
 };
 
+/** The sums in the student's newest message, worked out by code: chatbots like to agree, also with a wrong one. */
+const theirSums = (messages: TutorCall['messages']) => {
+  const claims = claimsOf(messages.findLast((m) => m.role === 'user')?.content ?? '', true).slice(0, 8);
+  const right = claims.filter((c) => c.right), wrong = claims.filter((c) => !c.right);
+  return claims.length ? [
+    'A calculator checked the sums in the student\'s newest message. Trust it over your own arithmetic.',
+    ...right.map((c) => `- Right: ${claimLine(c)}`), ...wrong.map((c) => `- Wrong: ${claimLine(c)}. Don't agree with it, and don't open with "yes" or "right". Say which sum to look at again; the right value is theirs to find unless they ask for it.`),
+  ].join('\n') : '';
+};
+
 /** The essay is the student's own: Wave asks and points, and never hands over a sentence that could be pasted in. */
 const essayRules = (e: NonNullable<TutorCall['essay']>) => `The student is planning an essay. This is their plan now:
 """
@@ -95,6 +105,7 @@ export const tutorOp = defineOp({
       input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',
       input.workspace ? `The student is working in the maths workspace. Every line was checked by calculation, not by AI: trust these notes over your own arithmetic.\n"""\n${workspaceFacts(input.workspace)}\n"""\nTalk about the FIRST line marked WRONG before anything else, by its number. Never call a line wrong that is marked correct. Don't read the notes out; use them to ask or say the one useful thing. Their next line goes into the workspace, not into the chat.` : '',
       slipFacts(input.messages.slice(-20)),
+      theirSums(input.messages),
       input.program ? `The student is running this Python program one line at a time and is looking at one step of it. The values come from really running it, not from AI: trust them over your own tracing.\n"""\n${programFacts(input.program)}\n"""\nTalk about the step they are at, by its line number. Don't rewrite the program for them and don't tell them values of steps that haven't run yet: ask what they expect, or say which value to watch.` : '',
       input.essay ? essayRules(input.essay) : '',
       input.exercise ? exerciseFacts(input.exercise) : '',
@@ -102,7 +113,7 @@ export const tutorOp = defineOp({
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`
         : '',
-      'If a file or image is attached, read it carefully and refer to what it actually shows. If it is unreadable, say so. A message that begins with [file: …] came with a file you can no longer see: if you need it, ask them to attach it again instead of guessing what it shows.',
+      'If a file or image is attached, read it carefully and refer to what it actually shows. If it shows an exercise, begin by writing down the exercise as you read it, in one line, so the student can see if you misread a number. If part of it is unreadable, say which part instead of guessing. A message that begins with [file: …] came with a file you can no longer see: if you need it, ask them to attach it again instead of guessing what it shows.',
       'Stay on learning topics. If asked for something harmful or unrelated to studying, decline kindly and steer back.',
 
     ].filter(Boolean).join('\n\n');
