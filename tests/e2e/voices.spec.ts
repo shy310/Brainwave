@@ -138,7 +138,8 @@ test('the podcast and video language can differ from the app language, and the c
   await page.getByRole('button', { name: 'Make the video' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'נגזרות' })).toBeVisible();
   expect(locales).toEqual(['he', 'he']);
-  await expect(page.getByRole('link', { name: 'Podcasts' }).first()).toBeVisible();
+  // The tab bar steps aside for a lesson on a phone; the way back is there on every screen.
+  await expect(page.getByRole('link', { name: 'Videos' }).first()).toBeVisible();
 
   await page.goto('/videos');
   await page.getByRole('radio', { name: 'English' }).click();

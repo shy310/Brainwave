@@ -37,7 +37,7 @@ export default function TripPage() {
   const [round, setRound] = useState(0);
   const go = (m: Mode) => { setMode(m); setRound((r) => r + 1); };
   return (
-    <div className="mx-auto max-w-2xl space-y-4 short:space-y-2">
+    <div className="mx-auto max-w-2xl space-y-4 short:space-y-2 lg:max-w-4xl">
       <BackLink to="/play" label={t.game.title} />
       <h1 className="font-display text-2xl font-bold short:sr-only sm:text-3xl">{t.game.trip.name}</h1>
       <Segmented<Mode> fill label={tx.mode} value={mode} onChange={go} options={(['draw', 'read'] as const).map((m) => ({ value: m, label: tx.modes[m] }))} />
@@ -69,7 +69,6 @@ const Heading = ({ n, title, body, later, tx }: { n: number; title: string; body
 };
 
 const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: string; go: (m: Mode) => void }) => {
-  const { locale } = useI18n();
   const head = useRef<HTMLHeadingElement>(null);
   const other = mode === 'draw' ? 'read' : 'draw';
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
@@ -83,8 +82,7 @@ const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: strin
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(other)}>{mode === 'draw' ? tx.toRead : tx.toDraw}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
-        {/* The first example lesson is about speed only in English. */}
-        <Link to={locale === 'en' ? '/videos/example' : '/videos/example-push'} className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
+        <Link to="/videos/example-walk" className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
       </div>
     </section>
   );
@@ -163,7 +161,7 @@ const Graph = ({ drawn, truth, t, tx, onDraw }: { drawn?: Trip; truth?: Trip; t:
     onDraw!(s, Math.max(0, Math.min(FAR, drawn![s] + by[e.key])));
   };
   return (
-    <svg ref={box} viewBox={`0 0 ${W} ${H}`} direction="ltr" className={cn('mx-auto block w-full max-w-[34rem] select-none short:max-w-[16.5rem]', onDraw && 'cursor-pointer touch-none')} data-testid="graph"
+    <svg ref={box} viewBox={`0 0 ${W} ${H}`} direction="ltr" className={cn('mx-auto block w-full max-w-[34rem] select-none short:max-w-[16.5rem] lg:max-w-[clamp(16rem,calc(145vh-44rem),34rem)]', onDraw && 'cursor-pointer touch-none')} data-testid="graph"
       {...(onDraw ? { role: 'group', 'aria-label': tx.graph } : { 'aria-hidden': true })}
       onPointerDown={onDraw && ((e) => { e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); put(e); })}
       onPointerMove={onDraw && held ? put : undefined} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}>
@@ -231,10 +229,12 @@ const Draw = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
   return (
     <section className="space-y-3 short:space-y-2">
       <Heading n={n} title={tx.draw} body={tx.drawBody} later={!seen} tx={tx} />
-      <div ref={top} className={cn(board, 'space-y-2')}>
+      <div ref={top} className={cn(board, 'space-y-2 lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-6 lg:space-y-0')}>
         <Path tx={tx} t={t} walkers={[{ who: 'wave', trip }, { who: 'you', trip: drawn, waits: !compared }]} />
-        <Axis tx={tx} />
+        <div className="space-y-2">
+          <Axis tx={tx} />
         <Graph tx={tx} drawn={drawn} truth={over ? trip : undefined} t={compared ? t : null} onDraw={busy || over ? undefined : change} />
+        </div>
       </div>
       <p role="status" className="sr-only">{seen && !busy && said === 'none' ? tx.walked(trip) : ''}</p>
       {over ? (
@@ -273,11 +273,13 @@ const Read = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
   return (
     <section className="space-y-3 short:space-y-2">
       <Heading n={n} title={tx.read} body={tx.readBody} tx={tx} />
-      <div ref={top} className={cn(board, 'space-y-2')}>
+      <div ref={top} className={cn(board, 'space-y-2', picked && 'lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-6 lg:space-y-0')}>
         {picked && <Path tx={tx} t={t} walkers={[{ who: 'wave', trip }]} />}
-        <Axis tx={tx} />
+        <div className="space-y-2">
+          <Axis tx={tx} />
         <p className="sr-only">{legsOf(trip).map((l) => `${tx.now(l.from)}–${tx.now(l.to)}: ${tx.metres(String(trip[l.from]))} → ${tx.metres(String(trip[l.to]))}`).join('; ')}</p>
         <Graph tx={tx} truth={trip} t={picked ? t : null} />
+        </div>
       </div>
       <ul className="space-y-2">
         {options.filter((r) => !picked || r === 'right' || r === picked).map((r) => (

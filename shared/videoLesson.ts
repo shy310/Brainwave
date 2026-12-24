@@ -27,11 +27,12 @@ import { compilePlot, samplePlot } from './math/plot.js';
 import { sanitizeQuestion } from './math/validate.js';
 import { findPicture } from './pictures.js';
 import { plain } from './plain.js';
+import { GO, WALK_WORDS, momentsOf, parseWalk, readWalkCheck, wrongWalk, FAREST, LEAST, MOST, type Walk } from './walk.js';
 import { ROUND, SKY, SKY_VIEWS, SKY_WORDS, stopAfter, skyOf, stopNamed, type SkyView } from './sky.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'walk', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -159,9 +160,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'walk', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, chance: 1, parts: 1, sky: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, chance: 1, parts: 1, sky: 1, walk: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -185,9 +186,11 @@ export const sceneIds = (s: LessonScene): string[] => {
   if (s.kind === 'genes') return [...s.items.map((x) => x.id), ...CROSSED];
   if (s.kind === 'chance') return [...s.items.map((x) => x.id), ...THROWN];
   if (s.kind === 'sky') return [...s.items.map((x) => x.id), ...s.items.flatMap((x) => stopsIn(x.text as SkyView))];
+  if (s.kind === 'walk') return [...s.items.map((x) => x.id), ...momentsOf(walkOf(s.items[0]))];
   if (s.kind === 'parts') return [...s.items.map((x) => x.id), ...new Set(s.items.flatMap((x) => namesIn(x.text as PictureId)))];
   return [...s.shapes, ...s.items].map((x) => x.id);
 };
+const walkOf = (it: LessonItem): Walk => parseWalk(it.text)!;
 /** Where the Moon or the Earth can go in a picture of the sky. */
 const stopsIn = (view: SkyView): string[] => [...SKY[view].map((x) => x.id), ROUND];
 /** What can be pointed at or set in motion in a picture whose parts have names. */
@@ -283,6 +286,23 @@ const checkSky = (s: LessonScene, where: string, problems: string[], minor: stri
   const lost = [...cued].filter((id) => !known.has(id));
   if (lost.length) problems.push(`${where}: ${lost.map((x) => `{${x}}`).join(', ')} isn't in the picture "${view}". It has only: ${stopsIn(view).join(', ')}.`);
   if (![...cued].some((id) => stopsIn(view).includes(id))) minor.push(`${where}: nothing moves. Say where things go with cues like {${SKY[view][0].id}}.`);
+};
+/** One walker, or two on the same path at the same time. */
+const prepareWalk = (items: LessonItem[], where: string, problems: string[]): LessonItem[] => {
+  const all = items.slice(0, 2).filter((it) => {
+    if (parseWalk(it.text)) return true;
+    problems.push(`${where}: "${it.text}" is no walk. Write the metres from home at second 0, 1, 2 and so on: ${LEAST} to ${MOST} whole numbers from 0 to ${FAREST}, like "0 1 2 3 3 3 0".`);
+    return false;
+  });
+  if (all.length === 2 && walkOf(all[0]).length !== walkOf(all[1]).length) { problems.push(`${where}: both walks must be equally long.`); all.pop(); }
+  if (all.length === 2 && all.some((it) => !it.note.trim())) problems.push(`${where}: give each of the two walkers a short name in "note".`);
+  return all.map((it, i) => ({ ...it, id: /^(?:s\d|go)$/.test(it.id) ? `walker-${i + 1}` : it.id, text: walkOf(it).join(' ') }));
+};
+const checkWalk = (s: LessonScene, where: string, problems: string[], minor: string[]) => {
+  const times = momentsOf(walkOf(s.items[0])), known = new Set(sceneIds(s)), cued = new Set(parseBeats(s.say).flatMap((b) => b.cues).map((c) => c.id));
+  const lost = [...cued].filter((id) => !known.has(id));
+  if (lost.length) problems.push(`${where}: ${lost.map((x) => `{${x}}`).join(', ')} isn't in this walk. It has only: ${[...known].join(', ')}.`);
+  if (!times.some((id) => cued.has(id))) minor.push(`${where}: nobody walks. Say when with cues like {s2} (on to second 2) and {go} (to the end).`);
 };
 /** More names than this at once and nobody reads them. */
 export const MOST_NAMES = 6;
@@ -554,6 +574,13 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
     if (no) { problems.push(`${where}: "${q.check}" was looked up by a program: ${no}. Fix it.`); return null; }
     q = { ...q, check: '' };
   }
+  // About a walk: the app knows where everybody is, and how fast.
+  const walked = readWalkCheck(q.check);
+  if (walked) {
+    const no = wrongWalk(walked, before?.kind === 'walk' ? before.items.map((it) => ({ id: it.id, name: it.note.trim() || it.id, walk: walkOf(it) })) : [], q.options, q.correctIndex);
+    if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
+    q = { ...q, check: '' };
+  }
   const checked = sanitizeQuestion({ kind: 'choice', prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, answer: '', accepted: [], explanation: 'x', hint: '', moreHints: [], check: q.check } as never);
   // The replies were written for the AI's own answer: when the maths says another option is right, they are wrong too.
   if (!checked || checked.correctIndex !== q.correctIndex) {
@@ -742,13 +769,16 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     } else if (s.kind === 'sky') {
       s = { ...s, items: prepareSky(s.items, where, serious), shapes: [], keep: false, lang: isLocale(locale) ? locale : 'en' };
       if (s.items.length) checkSky(s, where, serious, minor);
+    } else if (s.kind === 'walk') {
+      s = { ...s, items: prepareWalk(s.items, where, serious), shapes: [], keep: false, lang: isLocale(locale) ? locale : 'en' };
+      if (s.items.length) checkWalk(s, where, serious, minor);
     } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)), chance: nextChance(raw.scenes.slice(i + 1), scenes.at(-1)) });
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'code'].includes(scenes.at(-1)?.kind ?? ''));
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'chance', 'parts', 'sky', 'walk', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -761,7 +791,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     // Cues for things that aren't there do nothing; many of them mean a confused script.
     const ids = new Set(sceneIds(s));
     const lost = [...new Set(parseBeats(s.say).flatMap((b) => b.cues).filter((c) => c.do !== 'run' || s.kind !== 'code').map((c) => c.id).filter((id) => !ids.has(id)))];
-    if (lost.length && s.kind !== 'parts' && s.kind !== 'sky') minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
+    if (lost.length && s.kind !== 'parts' && s.kind !== 'sky' && s.kind !== 'walk') minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
     scenes.push(s);
   });
   layFigures(scenes, figures);
@@ -784,7 +814,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "chance", "parts", "sky", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "chance", "parts", "sky", "walk", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -832,8 +862,10 @@ export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
   // Molecules come with their equation; a cue for one of them is a bonus.
-  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'circuit' || s.kind === 'forces' || s.kind === 'parts' || s.kind === 'sky' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'walk' ? [...s.items.map((x) => x.id), GO] : s.kind === 'circuit' || s.kind === 'forces' || s.kind === 'parts' || s.kind === 'sky' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
+  // A walk that no cue sets going goes by itself.
+  if (s.kind === 'walk' && momentsOf(walkOf(s.items[0])).some((id) => cued.has(id))) ids.splice(ids.indexOf(GO), 1);
   const left = ids.filter((id) => !cued.has(id));
   if (!left.length || s.kind === 'code') return beats;
   if (s.kind === 'atoms' && left.includes('go')) { beats[beats.length - 1].cues.push({ id: 'go', do: 'show', at: 0.6 }); left.splice(left.indexOf('go'), 1); ids.splice(ids.indexOf('go'), 1); }
@@ -914,6 +946,7 @@ export const sceneText = (s: LessonScene): string => {
   ].filter(Boolean).join(': ')).filter(Boolean);
   const lang = s.lang ?? 'en';
   const items = s.kind === 'parts' ? s.items.map((x) => { const p = x.text as PictureId; return `${PICTURE_NAMES[lang][p]}: ${PARTS[p].map((y) => y.name[lang]).join(', ')}`; })
+    : s.kind === 'walk' ? s.items.map((x) => `${WALK_WORDS[lang].metres}${x.note ? ` (${x.note})` : ''}: ${WALK_WORDS[lang].told(walkOf(x))}`)
     : s.kind === 'sky' ? s.items.map((x) => `${SKY_WORDS[lang].space}: ${SKY[x.text as SkyView].map((y) => [y.name[lang], SKY_WORDS[lang].seasons[y.id]].filter(Boolean).join(' — ')).join('; ')}`)
     : s.items.map((x) => [x.text, x.note].filter(Boolean).join(' — '));
   const q = s.question ? [s.question.prompt, ...s.question.options] : [];

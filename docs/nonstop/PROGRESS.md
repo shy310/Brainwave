@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 65 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 66 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 66: a graph that somebody walks
+
+- For the student who meets speed in school and sees a hill. Better than another subject: the new game had only a loosely related lesson to go with it, and the old "graph" scene can't show who is walking.
+- New scene kind `walk`: `shared/walk.ts` (reading, moments, checks), `stage/Walk.tsx`, lesson `shared/examples/walk.ts`. Cues are moments: `{s3}`, `{go}`. Question checks: `walk at 4`, `walk speed 0-3`, `walk faster 0-2`.
+- The research says that only watching a graph grow beside a movement teaches little. So the lesson stops three times to ask, and beside a question the walk can be dragged back (`look-back`), but never past what was shown.
+- Full run on eeb42b7 (cycle 64): accounts 49 passed; demo 1,240 passed, 9 skipped, 1 failed. That one looked for a link in the tab bar, which lessons now hide on phones; it checks the "Videos" back link now.
 
 ### Cycle 65: draw the walk
 

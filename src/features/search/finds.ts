@@ -10,7 +10,7 @@ import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonWalk'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -57,6 +57,7 @@ export const FINDS: Record<FindId, Find> = {
   lessonPeas: { to: '/videos/example-peas', tool: 'videos', topics: at('sci-mid-t2', 'sci-h-t2') },
   lessonHeart: { to: '/videos/example-heart', tool: 'videos', topics: {} },
   lessonMoon: { to: '/videos/example-moon', tool: 'videos', topics: at('sci-elem-t4') },
+  lessonWalk: { to: '/videos/example-walk', tool: 'videos', topics: at('sci-mid-t5', 'sci-h2-t1') },
   lessonSeasons: { to: '/videos/example-seasons', tool: 'videos', topics: at('sci-k-t3', 'geo-k-t3', 'geo-e46-t1', 'geo-mid-t2') },
   lessonSix: { to: '/videos/example-six', tool: 'videos', topics: at('math-mid-t7', 'math-h2-t5') },
   words: { to: '/words', tool: 'words' },

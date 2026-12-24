@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 66: a graph that somebody walks
+
+- **Video lessons can show a walk and its graph at the same time.** Somebody walks along a path, and the distance–time graph draws itself below, second by second; also two walkers at once. The app works out every point and checks the question. Next to a question you can drag back over the walk by hand.
+- **A thirteenth example lesson, "The hill that isn't a hill"**, for about grades 6 to 10: `/videos/example-walk`. "Draw the walk" comes right after it.
+- **When a podcast asks you something on a phone**, the answers and the play button are both in sight. Short answers stand side by side.
+- "Draw the walk" fits on a laptop screen: the path stands beside the graph.
+
 ## Cycle 65: draw the walk
 
 - **New game "Draw the walk"** (Games). Watch Wave walk between home and a tree, draw the distance–time graph with your finger, and see your own graph walked beside Wave. If they drift apart, it says what your line means at that moment. In "Read the graph" the wrong answers are the usual misreadings: the graph as a hill, or high taken for fast.

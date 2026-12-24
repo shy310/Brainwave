@@ -26,18 +26,20 @@ export const YourTurn = ({ asked, guess, onPick, onGo }: { asked: string; guess?
   }, [guess, onPick]);
   // A long line ends with the question itself.
   const question = asked.length > 130 ? splitSentences(asked).at(-1) ?? asked : asked;
+  // Prices, years and single words fit side by side, and the player's own buttons stay in sight.
+  const small = guess?.options.every((o) => o.length <= 8);
   return (
-    <div className="animate-fade-in space-y-3 rounded-2xl bg-accent-400 p-4 text-brand-950 sm:p-5">
+    <div className="animate-fade-in space-y-3 rounded-2xl bg-accent-400 p-4 text-brand-950 short:space-y-2 short:px-3 short:py-2.5 sm:p-5">
       <div role="status" className="space-y-1">
-        <p className="font-semibold">{tp.yourTurn}</p>
-        <p className="font-display text-xl font-bold leading-snug sm:text-2xl" dir="auto">{question}</p>
-        <p className="text-sm">{guess ? tp.guess.body : tp.yourTurnBody}</p>
+        <p className="font-semibold short:text-sm">{tp.yourTurn}</p>
+        <p className="font-display text-xl font-bold leading-snug short:text-lg short:leading-tight sm:text-2xl" dir="auto">{question}</p>
+        <p className={cn('text-sm', guess && 'short:hidden')}>{guess ? tp.guess.body : tp.yourTurnBody}</p>
       </div>
       {guess ? (
-        <div className="grid grid-cols-1 gap-2 [@media(max-height:30rem)_and_(min-width:40rem)]:grid-cols-3" role="group" aria-label={tp.yourTurn}>
+        <div className={cn('grid gap-2 short:gap-1.5', small ? 'grid-cols-3' : 'grid-cols-1 [@media(max-height:30rem)_and_(min-width:40rem)]:grid-cols-3')} role="group" aria-label={tp.yourTurn}>
           {guess.options.map((o, i) => (
             <button key={i} type="button" onClick={() => onPick(i)}
-              className="pressable min-h-12 rounded-2xl bg-white px-4 py-2.5 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 sm:text-lg">
+              className={cn('pressable min-h-12 rounded-2xl bg-white py-2.5 text-base font-semibold text-brand-950 hover:bg-brand-50 short:min-h-11 short:py-1.5 sm:text-lg', small ? 'px-1.5 text-center' : 'px-4 text-start')}>
               <span dir="auto">{o}</span>
             </button>
           ))}

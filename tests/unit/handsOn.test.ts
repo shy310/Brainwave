@@ -17,7 +17,7 @@ describe('what to do after a lesson', () => {
         const next = handsOn((await loadExample(id, locale)).lesson, { example: id }, locale);
         got[id] = !next ? undefined : next.kind === 'find' ? next.found.id : next.kind;
       }
-      expect(got).toEqual({ 'example-corner': undefined, 'example-summer': undefined, 'example-flame': 'sides', 'example-loop': 'code', 'example-lights': 'circuit', 'example-push': 'push', 'example-peas': 'peas', 'example-six': 'luck', 'example-heart': 'parts', 'example-moon': 'moon' });
+      expect(got).toEqual({ 'example-corner': undefined, 'example-summer': undefined, 'example-flame': 'sides', 'example-loop': 'code', 'example-lights': 'circuit', 'example-push': 'push', 'example-peas': 'peas', 'example-six': 'luck', 'example-heart': 'parts', 'example-moon': 'moon', 'example-walk': 'trip' });
     }
   });
   it('gives the last circuit with nothing broken in it, on batteries the bench has', () => {

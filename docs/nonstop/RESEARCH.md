@@ -795,3 +795,13 @@ Four searches, read as results and excerpts only.
 - **Seeing what your own graph would do** is why Desmos made [an activity where a sketch is acted out](https://blog.desmos.com/articles/carnival/): the student sees the consequence and doesn't need a mark. → Two walkers side by side. Our setting, drawing and rounds are our own.
 - **Walking in front of a sensor** to match a graph is [a classic physics lab](https://physics.wwu.edu/walking-position-and-velocity-motion-sensor). → A phone can't measure that, but it can show a walk.
 - **Matching stories and graphs** is the heart of [a well-known school lesson](https://map.mathshell.org/lessons.php?taskid=658). I found no numbers about how well it works.
+
+## Cycle 66: when a moving picture teaches
+
+Four searches, read as results and excerpts only.
+
+- **Moving pictures beat still ones, but not by much**: [d = 0.37 over 26 studies](https://wikicap.ulb.be/images/e/ef/Hoffler_Leutner_2007.pdf), and later [g = 0.23 over more of them](https://tecfa.unige.ch/perso/sandra/pdf/Earli2016_berney_betrancourt_FINAL.pdf). They help most [when the change itself is what has to be learned](https://link.springer.com/article/10.1007/s11251-021-09541-w). → A walk and its graph are exactly that; a moving decoration isn't.
+- **What moved is gone.** That is the usual reason why films help little; [stopping and going at one's own pace](https://link.springer.com/article/10.1007/s11423-012-9276-z) is the usual answer. → The line stays, and footprints stay for every second.
+- **Seeing the graph grow beside the movement was not enough**: a [study with the two side by side](https://projects.cos.ncsu.edu/physics_ed/Articles/Simultaneous_Motion_JRST.pdf) found no big advantage over ordinary lessons. In labs where students move themselves it works. → Watching is only the start: three questions in the lesson, then the student draws.
+- **Say first what will happen**: students who predicted a demonstration were [about 20% more likely to see correctly what happened](https://link.aps.org/doi/10.1103/PhysRevSTPER.9.020113), even when the prediction was wrong. → "What will the line do now?" comes before Wave turns round. I found no study of this with videos.
+- **A bar to drag** through an animation lies [between a still picture and a film](https://www.animations.physics.unsw.edu.au/appendices/Appendix9.pdf). The same authors warn that beginners then look at what stands out, not at what matters. → Dragging is offered only beside a question, which says what to look for.
