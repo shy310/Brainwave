@@ -2,6 +2,9 @@ import { defineOp } from '../ops.js';
 import { audience, likesPrompt } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
+import { NIGHT_LESSON } from '../../../shared/examples/night.js';
+import { splitSentences, spoken } from '../../../shared/speech.js';
+import { isYoung } from '../../../shared/grades.js';
 import { FIGURE_EXAMPLE } from '../../../shared/examples/corner.js';
 import { CODE_EXAMPLE } from '../../../shared/examples/loop.js';
 import { ATOMS_EXAMPLE } from '../../../shared/examples/flame.js';
@@ -60,7 +63,27 @@ const PARTS_LIST = Object.entries(PARTS).map(([id, parts]) => {
 }).join('; ');
 
 /** An example lesson as the model should write it: only the fields each scene uses. */
-const exampleFor = (locale: Locale) => JSON.stringify(LESSON_EXAMPLES[locale]);
+const exampleFor = (locale: Locale, young: boolean) => JSON.stringify((young ? NIGHT_LESSON : LESSON_EXAMPLES)[locale]);
+
+/** A child of five to eight can't read along yet, and holds one short sentence in mind at a time. */
+const YOUNGEST = `
+
+THIS STUDENT IS 5 TO 8 YEARS OLD, so some rules change
+- One new idea per scene. Most sentences have 4 to 9 words, none more than 15. "say" may be only 20 words long.
+- Words a child says at home. At most two new words in the whole lesson, each shown while you say it.
+- No formulas, no LaTeX, no graphs, no code. Things to look at: "sky", "parts", "map", "board" with icons, "flow", "compare", "line" with whole numbers.
+- They may not read yet: say every question and what to look at. Options have 1 to 5 words.
+- Let them guess right after the opening. A wrong guess is a good guess: say what is true about it, then go and look.
+- When the topic allows it, put a scene before the recap with something small to try at home, with things every home has and nothing hot, sharp, small enough to swallow, or alone in the dark. Say when a grown-up should help.`;
+/** Sentences that are too long to listen to at that age, said back to the model. */
+export const tooLongToHear = (say: string[]): string[] => {
+  const all = say.flatMap((x) => splitSentences(spoken(x))).map((text) => ({ text, n: text.split(/\s+/).length }));
+  const long = all.filter((x) => x.n > 18), mean = all.reduce((a, x) => a + x.n, 0) / Math.max(1, all.length);
+  return [
+    ...long.slice(0, 3).map((x) => `For a child of 5 to 8 this sentence is too long (${x.n} words): "${x.text}"`),
+    ...(mean > 11 ? [`The sentences have ${Math.round(mean)} words on average. For a child of 5 to 8 write 4 to 9.`] : []),
+  ];
+};
 
 export const videoScriptOp = defineOp({
   name: 'videoScript',
@@ -143,14 +166,15 @@ Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.
 ${canQuote(source.lecture?.text) ? `${quotePrompt('a scene').trim()}\n\n` : ''}AFTERWARDS
 ${KEEP_CARDS_PROMPT} Cards may use LaTeX in $...$.
 
-CORRECTNESS comes before everything. Compute every number. If you are not sure of a date, a figure or a quote, leave it out. Don't invent studies.
+CORRECTNESS comes before everything. Compute every number. If you are not sure of a date, a figure or a quote, leave it out. Don't invent studies.${isYoung(ctx.grade) ? YOUNGEST : ''}
 
-Here is a good lesson${ctx.locale === 'en' ? '' : ' in this language'}, on another topic and for grade ${EXAMPLE_LEVEL[ctx.locale]}. Learn from its craft (the timing, the questions, how it explains the mistake), and don't copy its words, structure or level. Leave out the fields a scene doesn't use, as it does.
-${exampleFor(ctx.locale)}`,
+Here is a good lesson${ctx.locale === 'en' ? '' : ' in this language'}, ${isYoung(ctx.grade) ? 'for a child in first grade' : `on another topic and for grade ${EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft (the timing, the questions, how it explains the mistake), and don't copy its words, structure or level. Leave out the fields a scene doesn't use, as it does.
+${exampleFor(ctx.locale, isYoung(ctx.grade))}`,
     },
   ],
   review: (lesson, input, ctx) => {
     const { lesson: output, problems } = prepareLesson(lesson, ctx.locale, input.source.lecture?.text, inCountry);
+    if (isYoung(ctx.grade)) problems.push(...tooLongToHear(output.scenes.map((s) => s.say)));
     return { output, problems, usable: output.scenes.length >= 4 && inLanguage(output.scenes.map((s) => s.say).join(' '), ctx.locale) };
   },
 });

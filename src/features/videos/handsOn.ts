@@ -33,6 +33,8 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
   if (picture) return { kind: 'find', found: found('parts', locale, `/play/parts?show=${picture}`) };
   if (lesson.scenes.some((s) => s.kind === 'walk')) return { kind: 'find', found: found('trip', locale) };
   if (lesson.scenes.some((s) => s.kind === 'sky' && s.items[0].text === 'moon')) return { kind: 'find', found: found('moon', locale) };
+  // Day and night: the lesson itself ends with something to try, and the Moon's phases are for later.
+  if (lesson.scenes.some((s) => s.kind === 'sky' && s.items[0].text === 'day')) return null;
   if (lesson.scenes.some((s) => s.kind === 'forces')) return { kind: 'find', found: found('push', locale) };
   if (lesson.scenes.some((s) => s.kind === 'atoms' && s.items.some((it) => parseReaction(it.text)?.right.length))) return { kind: 'find', found: found('sides', locale) };
 

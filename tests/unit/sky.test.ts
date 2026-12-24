@@ -1,3 +1,5 @@
+import { NIGHT_LESSON } from '../../shared/examples/night';
+import { splitSentences, spoken } from '../../shared/speech';
 import { describe, expect, it } from 'vitest';
 import { MOON_LESSON, SKY_EXAMPLE } from '../../shared/examples/moon';
 import { SEASONS_LESSON } from '../../shared/examples/seasons';
@@ -77,6 +79,17 @@ describe('the lesson about the moon', () => {
     expect(problems((s) => { s[1].question!.check = 'after noon'; })).toContain('the picture "moon" has no "noon"');
     expect(problems((s) => { s[0].items = [{ id: 'a', text: 'mars' }]; })).toContain('there is no picture of the sky "mars"');
     expect(problems((s) => { s[0].say = 'The moon {eclipse} goes dark.'; })).toContain('{eclipse} isn\'t in the picture "moon"');
+  });
+});
+
+describe('the lesson about day and night, for the youngest', () => {
+  it.each(LOCALES)('has nothing to correct, and is told in short sentences (%s)', (locale) => {
+    const { lesson, problems } = prepareLesson(fullLesson(NIGHT_LESSON[locale]), locale);
+    expect(problems).toEqual([]);
+    expect(lesson.scenes.map((s) => s.kind)).toEqual(['hook', 'question', 'sky', 'question', 'sky', 'compare', 'flow', 'recap']);
+    const sentences = lesson.scenes.flatMap((s) => splitSentences(spoken(s.say))).map((x) => x.split(/\s+/).length);
+    expect(Math.max(...sentences)).toBeLessThanOrEqual(17);
+    expect(sentences.reduce((a, b) => a + b) / sentences.length).toBeLessThan(8);
   });
 });
 

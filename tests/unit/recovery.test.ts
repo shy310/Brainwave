@@ -111,7 +111,7 @@ describe('local audio queue', () => {
       ai.setFail(new ApiError('x', status));
       await s.addPiece(tone(1), 0);
       await flush();
-      expect(s.status.blocked).toBe(reason);
+      await vi.waitFor(() => expect(s.status.blocked).toBe(reason));
       expect(await audioStore.listPieces(s.draft.id)).toHaveLength(1);
       ai.setFail(null);
       s.queue.retryNow();

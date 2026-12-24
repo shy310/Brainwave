@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 73: a video lesson for the youngest
+
+- **New example lesson: "Where does the Sun go at night?"**, for ages 5 to 8, in all four languages. Short sentences, a guess first, the real Earth turning with its land, and at the end day and night at home with a lamp and a ball. Try it: set the grade to 1 and open Video lessons, or search for "night".
+- **Lessons made for kindergarten to grade 3 follow their own rules now**: one idea per scene, short sentences, no formulas, a guess after the opening, and something safe to try at home. The AI sees this lesson as its model, and sentences that are too long go back to it.
+- Video lessons pause a little longer between sentences for these grades.
+
 ## Cycle 72: maths by ear
 
 - **Fixed: formulas in the tutor's Talk mode lost their meaning.** "½ + ¼" as a formula was said as "1 2 + 1 4". Now Wave says "1 over 2, plus 1 over 4", in all four languages, and the text on the screen shows the real formula.

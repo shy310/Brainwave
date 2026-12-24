@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/AuthProvider';
+import { isYoung } from '@shared/grades';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Captions, ChevronDown, ChevronLeft, ChevronRight, Maximize, MessageCircleQuestion, Minimize2, Pause, Play, RotateCcw, Volume2, VolumeX } from '@/ui/icons';
 import { useT } from '@/i18n';
@@ -40,6 +42,8 @@ interface Props {
 
 export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props) => {
   const t = useT();
+  // Most videos go too fast for the youngest. Longer pauses keep the voice natural; a slower voice would drawl.
+  const calm = isYoung(useAuth().profile?.grade);
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
   const [voiceOn, setVoiceOn] = useState(true);
@@ -60,11 +64,11 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       const last = k === beats[si].length - 1;
       const ms = estimateMs(b.text);
       // Each scene stays up a moment after its last sentence, so its picture can sink in.
-      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? 1000 : 320, hold: last && Boolean(scene.question), from, ms };
+      const unit = { text: b.text, scene: si, k, voice, cues: b.cues.map((c) => c.at), pauseAfter: last ? (calm ? 1700 : 1000) : calm ? 700 : 320, hold: last && Boolean(scene.question), from, ms };
       from += ms + unit.pauseAfter;
       return unit;
     }));
-  }, [lesson, beats, voice]);
+  }, [lesson, beats, voice, calm]);
   const total = units.length ? units[units.length - 1].from + units[units.length - 1].ms : 0;
   const [left] = useState(() => {
     let at = watched.get(id);

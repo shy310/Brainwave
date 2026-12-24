@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { NORTH, NORTH_R } from './land/north';
 import { AXIS, litPath, phaseAt, yearAt } from '@shared/sky';
 
 const SUN = '#febf46', NIGHT = '#1d3a78', SEA = '#3d98ff', LINE = '#dbeaff';
@@ -49,14 +50,18 @@ export const MoonFace = ({ at, r }: { at: number; r: number }) => {
   );
 };
 
-/** Someone standing on the turning Earth, seen from above the North Pole. */
+/** Where the little person lives: 35 degrees east. */
+const HOME = 35;
+/** Someone standing on the turning Earth, seen from above the North Pole. The land turns with them; the dark half stays where it is. */
 export const DayRound = ({ at }: { at: number }) => (
   <>
-    <Ball r={13.5} phase={270} lit={SEA} />
-    <circle r="0.7" fill="#fff" />
-    <path d="M-3.2,-1.6A3.6,3.6 0 1 0 0.8,-3.5M0.8,-3.5l1.7,-1.1M0.8,-3.5l1.5,1.3" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="0.45" strokeLinecap="round" />
+    <circle r="13.5" fill={SEA} />
+    <g transform={`rotate(${HOME - at}) scale(${13.5 / NORTH_R})`}><path d={NORTH} fill="#7fd6a0" stroke="#7fd6a0" strokeWidth="4" strokeLinejoin="round" data-testid="land" /></g>
+    <path d="M0,-13.5A13.5,13.5 0 0 1 0,13.5Z" fill="#0a1c47" fillOpacity="0.72" />
+    <circle r="13.5" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="0.35" />
+    <path d="M-10.6,12.6A16.5,16.5 0 0 0 -2.9,16.2M-2.9,16.2l-1.7,-1.5M-2.9,16.2l-1.9,0.9" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="0.5" strokeLinecap="round" />
     <g transform={`rotate(${-at}) translate(13.5 0) rotate(90)`} data-testid="person">
-      <path d="M0,0V-2.6M-1.3,-1.9H1.3" stroke={SUN} strokeWidth="0.8" strokeLinecap="round" /><circle cy="-3.9" r="1.25" fill={SUN} />
+      <path d="M0,0V-3.2M-1.6,-2.3H1.6" stroke={SUN} strokeWidth="1" strokeLinecap="round" /><circle cy="-4.8" r="1.6" fill={SUN} />
     </g>
   </>
 );

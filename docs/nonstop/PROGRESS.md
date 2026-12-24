@@ -18,9 +18,19 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 72 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 73 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 73: a video lesson for the youngest
+
+- Who it helps: a child of 5 to 8. The example lessons were written for about grade 3 and up, and the AI got one of those (grade 3 to 12, by language) as its model even for a child in kindergarten. Better than a fourteenth lesson for the older ones.
+- `shared/examples/night.ts`; the "day" picture of the sky was built in cycle 59 but no lesson used it. `DayRound` now shows the land from above the North Pole (`stage/land/north.ts`, made by `scripts/geo/north.mjs` from the public domain map we have).
+- `server/ai/ops/media.ts`: `YOUNGEST` rules, `tooLongToHear` (over 18 words, or more than 11 on average) for grades K to 3 only.
+- `VideoPlayer`: longer pauses for K to 3 (700 instead of 320 ms). `/videos` offers them this lesson as the example.
+- After this lesson there is no "Now you" box: the lesson ends with its own experiment, and the Moon game is for later.
+- `recovery.test.ts` waited one tick for a state and failed once on a busy machine; it now waits for the state.
+- Not checked: what a real six-year-old makes of it, and lessons by the real AI at this age.
 
 ### Cycle 72: maths by ear
 
