@@ -1,5 +1,6 @@
 import { test, expect, type Student } from './fixtures';
 import type { Page } from '@playwright/test';
+import { LESSON_EXAMPLES, fullLesson } from '../../shared/examples/lessons';
 import { en } from '../../src/i18n/en';
 
 /** Open the app once, so the student is known on this device, then lose the server. (The library also keeps the timetable, so that page has something true to show.) */
@@ -52,11 +53,36 @@ test('a new student with an account adds the example lecture; it is saved but no
   expect((await student.saved()).writes.filter((w) => w.path.startsWith('rpc/') && w.body.p_lectures)).toEqual([]);
 });
 
-for (const path of ['/videos/11111111-1111-4111-8111-111111111111', '/podcasts/11111111-1111-4111-8111-111111111111', '/groups/11111111-1111-4111-8111-111111111111/s/22222222-2222-4222-8222-222222222222']) {
-  test(`${path.split('/')[1]}: something that could not be loaded is not called "not found"`, async ({ page, student }) => {
+const ID = '11111111-1111-4111-8111-111111111111';
+for (const path of [`/videos/${ID}`, `/podcasts/${ID}`, `/groups/${ID}`, `/groups/${ID}/s/${ID}`, `/exams/${ID}`, `/lectures/${ID}/map`, `/lectures/${ID}/cheatsheet`, `/lectures/${ID}/print`, '/join/abcdefgh', '/s/abcdefghijklmnopqrstuv']) {
+  test(`${path}: what could not be loaded is not called "not found"`, async ({ page, student }) => {
     await openThenLose(page, student);
     await page.goto(path);
     await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeVisible({ timeout: 20_000 });
-    for (const text of [en.videos.notFound, en.podcasts.notFound, en.groups.notFound]) await expect(page.getByText(text)).toBeHidden();
+    for (const text of [en.videos.notFound, en.podcasts.notFound, en.groups.notFound, en.groups.badInvite, en.lectures.notFound, en.lectures.share.notFound]) await expect(page.getByText(text)).toBeHidden();
+    await expect(page.getByRole('button', { name: en.common.tryAgain })).toBeVisible();
   });
 }
+
+test('a link that cannot be real is still "not found", not a connection problem', async ({ page, student }) => {
+  await page.route('**/rest/v1/media*', (r) => r.fulfill({ status: 400, json: { code: '22P02', message: 'invalid input syntax for type uuid: "abc"' } }));
+  await student.signIn(page);
+  await page.goto('/videos/abc');
+  await expect(page.getByText(en.videos.notFound)).toBeVisible();
+});
+
+test('a video opened before is listed and plays without a connection; an unknown list says so', async ({ page, student }) => {
+  const script = fullLesson(LESSON_EXAMPLES.en);
+  await student.set({ tables: { ...(await student.saved()).tables, media: [{ id: ID, kind: 'video', title: script.title, origin: { type: 'prompt', label: 'Speed' }, locale: 'en', script, created_at: '2026-12-01T10:00:00Z' }] } });
+  await student.signIn(page);
+  await page.goto('/videos');
+  await page.getByRole('link', { name: script.title }).click();
+  await expect(page.getByRole('heading', { level: 1, name: script.title })).toBeVisible();
+  await student.set({ down: true });
+  await page.goto('/podcasts');
+  await expect(page.getByRole('alert').filter({ hasText: en.errors.noConnection })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(en.podcasts.none)).toBeHidden();
+  await page.goto('/videos');
+  await page.getByRole('link', { name: script.title }).click({ timeout: 20_000 });
+  await page.getByRole('button', { name: en.videos.startLesson }).click({ timeout: 20_000 });
+});

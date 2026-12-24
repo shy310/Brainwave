@@ -12,6 +12,8 @@ import { Textarea } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import type { MediaKind } from '@shared/limits';
 import { LOCALES, NATIVE_NAME, type Locale } from '@shared/locales';
+import { useFailed } from '@/lib/useFailed';
+import { PartFailed } from '@/ui/NoConnection';
 import { mediaRepo, type Media } from './repo';
 import { useMediaSource } from './useMediaSource';
 import { ToolHero } from '@/ui/PageHeader';
@@ -70,7 +72,8 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   const [saved, setSaved] = useState<Omit<Media, 'script'>[] | null>(null);
   const base = kind === 'video' ? '/videos' : '/podcasts';
 
-  useEffect(() => { mediaRepo.list(kind).then(setSaved).catch(() => setSaved([])); }, [kind]);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { mediaRepo.list(kind).then(setSaved).catch(fail); }, [kind, attempt, fail]);
   const here = useRef(true);
   useEffect(() => () => { here.current = false; }, []);
 
@@ -162,7 +165,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
 
       <section className="space-y-4" aria-labelledby="saved-media">
         <h2 id="saved-media" className="font-display text-xl font-bold">{s.saved}</h2>
-        {saved === null ? <WaveLoader label={t.common.loading} />
+        {failed ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
               {kind === 'video' ? <Mascot mood="curious" size={56} className="shrink-0" /> : <WaveScene scene="listen" size={88} className="-my-3" />}

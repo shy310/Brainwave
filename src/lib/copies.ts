@@ -9,8 +9,8 @@ import { isConnectionError, isOffline } from './connection';
 const DB = 'bw-copies', STORE = 'copies';
 /** A connection this slow might as well be none, if there's a copy to show. */
 const SLOW_MS = 5_000;
-/** Whole lectures kept, newest opened first. */
-const MAX_LECTURES = 40;
+/** Whole lectures, and videos and podcasts, kept: newest opened first. */
+const MAX_KEPT: Record<string, { most: number; list: string }> = { lecture: { most: 40, list: 'recent' }, medium: { most: 40, list: 'recent:medium' } };
 
 let opening: Promise<IDBDatabase> | null = null;
 const open = () => (opening ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -39,10 +39,11 @@ const write = async (user: string, name: string, value: unknown) => {
     // Signed out while this was loading: keep nothing.
     if (knownAccount()?.id !== user) return;
     await run('readwrite', (s) => s.put(value, `${user}|${name}`));
-    if (!name.startsWith('lecture:')) return;
-    const recent = [name, ...((await read<string[]>(user, 'recent')) ?? []).filter((n) => n !== name)];
-    for (const old of recent.slice(MAX_LECTURES)) await run('readwrite', (s) => s.delete(`${user}|${old}`));
-    await run('readwrite', (s) => s.put(recent.slice(0, MAX_LECTURES), `${user}|recent`));
+    const kept = MAX_KEPT[name.split(':')[0]];
+    if (!kept) return;
+    const recent = [name, ...((await read<string[]>(user, kept.list)) ?? []).filter((n) => n !== name)];
+    for (const old of recent.slice(kept.most)) await run('readwrite', (s) => s.delete(`${user}|${old}`));
+    await run('readwrite', (s) => s.put(recent.slice(0, kept.most), `${user}|${kept.list}`));
   } catch (err) { console.warn('Could not keep a copy on this device', err); }
 };
 

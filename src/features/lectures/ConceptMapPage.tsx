@@ -15,6 +15,8 @@ import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { layoutMap, type ConceptMap } from '@shared/conceptMap';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
 import { lectureTitle } from './title';
 
@@ -35,11 +37,12 @@ export default function ConceptMapPage() {
   const toMessage = useAiError();
   useHideTabBar();
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(() => setLecture(null)); }, [id]);
+  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
 
   const make = async () => {
     if (!lecture) return;
@@ -55,6 +58,7 @@ export default function ConceptMapPage() {
     } finally { setBusy(false); }
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
   if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
   const title = lectureTitle(lecture, t.lectures.untitled, locale);

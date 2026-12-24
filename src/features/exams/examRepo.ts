@@ -34,10 +34,13 @@ export const examRepo = {
   },
   async get(id: string): Promise<Exam | null> {
     if (!supabase) return readDemo().find((e) => e.id === id) ?? null;
-    let { data, error } = await supabase.from('exams').select(COLUMNS).eq('id', id).maybeSingle();
-    if (error) ({ data, error } = await supabase.from('exams').select(BASE).eq('id', id).maybeSingle());
-    if (error) throw error;
-    return data ? fromRow(data as Row) : null;
+    const db = supabase;
+    return withCopy(`exam:${id}`, async () => {
+      let { data, error } = await db.from('exams').select(COLUMNS).eq('id', id).maybeSingle();
+      if (error) ({ data, error } = await db.from('exams').select(BASE).eq('id', id).maybeSingle());
+      if (error) throw error;
+      return data ? fromRow(data as Row) : null;
+    });
   },
   async create(e: NewExam): Promise<Exam> {
     const full = { ...e, bestScore: null, attempts: 0 };

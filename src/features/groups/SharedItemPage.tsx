@@ -22,7 +22,7 @@ export default function SharedItemPage() {
   const { t } = useI18n();
   const tg = t.groups;
   const [item, setItem] = useState<{ group: Group; share: Share } | null | undefined>(undefined);
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, failOr, attempt, retry } = useFailed();
   const [tab, setTab] = useState<Tab>('notes');
 
   useEffect(() => {
@@ -30,8 +30,8 @@ export default function SharedItemPage() {
       const share = d?.shares.find((s) => s.id === shareId);
       setItem(d && share ? { group: d.group, share } : null);
       if (share && !share.notes) setTab(share.flashcards ? 'cards' : 'quiz');
-    }).catch(fail);
-  }, [id, shareId, attempt, fail]);
+    }).catch(failOr(() => setItem(null)));
+  }, [id, shareId, attempt, failOr]);
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (item === undefined) return <Loading label={t.common.loading} />;

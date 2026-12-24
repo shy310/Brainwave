@@ -103,7 +103,7 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="secondary" loading={state === 'saving'} icon={<Layers className="size-4" />} onClick={() => void save()}>{t.keep.save}</Button>
+          <Button loading={state === 'saving'} icon={<Layers className="size-4" />} onClick={() => void save()}>{t.keep.save}</Button>
           {children}
         </div>
       )}

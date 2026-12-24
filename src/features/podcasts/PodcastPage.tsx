@@ -43,16 +43,16 @@ export default function PodcastPage() {
 
   // "example" is an episode that comes with the app, so a new student can hear one before making one.
   const example = id === 'example';
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, failOr, attempt, retry } = useFailed();
   useEffect(() => {
-    if (!example) { mediaRepo.get<PodcastScript>(id).then(setEpisode).catch(fail); return; }
+    if (!example) { mediaRepo.get<PodcastScript>(id).then(setEpisode).catch(failOr(() => setEpisode(null))); return; }
     let alive = true;
     void import('@shared/examples/podcasts').then(({ PODCAST_EXAMPLES }) => {
       const script = PODCAST_EXAMPLES[locale];
       if (alive) setEpisode({ id, kind: 'podcast', title: script.title, origin: { type: 'prompt', label: t.podcasts.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
-  }, [id, example, locale, t, attempt, fail]);
+  }, [id, example, locale, t, attempt, failOr]);
 
   const context = useCallback(() => {
     const p = episode?.script;

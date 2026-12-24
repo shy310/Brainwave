@@ -14,6 +14,8 @@ import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
 import { examPlan, type Exam, type PlanTask } from '@shared/exam';
 import type { Question } from '@shared/learn';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { examRepo } from './examRepo';
 import { ExamSheet } from './ExamSheet';
 import { ReadinessRing } from './ReadinessRing';
@@ -32,13 +34,14 @@ export default function ExamPage() {
   const te = t.exams;
   const navigate = useNavigate();
   const [exam, setExam] = useState<Exam | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [editing, setEditing] = useState(false);
   const [practice, setPractice] = useState<Question[] | null>(null);
   /** The practice under way is the predicted mock exam (timed). */
   const [mock, setMock] = useState(false);
   const [round, setRound] = useState(0);
   const [allDays, setAllDays] = useState(false);
-  useEffect(() => { examRepo.get(id).then(setExam).catch(() => setExam(null)); }, [id]);
+  useEffect(() => { examRepo.get(id).then(setExam).catch(failOr(() => setExam(null))); }, [id, attempt, failOr]);
   const status = useExamStatus(exam);
 
   const today = localDay();
@@ -50,6 +53,7 @@ export default function ExamPage() {
   }, [exam, status, today]);
   const byId = useMemo(() => new Map(status?.lectures.map((l) => [l.id, l]) ?? []), [status]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (exam === undefined || (exam && !status)) return <Loading label={t.common.loading} />;
   if (!exam || !status) return <Alert tone="error">{t.lectures.notFound}</Alert>;
 

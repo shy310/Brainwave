@@ -31,16 +31,16 @@ export default function VideoPage() {
 
   // "example" is a lesson that comes with the app, so a new student can see one before making one.
   const example = id === 'example';
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, failOr, attempt, retry } = useFailed();
   useEffect(() => {
-    if (!example) { mediaRepo.get(id).then(setVideo).catch(fail); return; }
+    if (!example) { mediaRepo.get(id).then(setVideo).catch(failOr(() => setVideo(null))); return; }
     let alive = true;
     void import('@shared/examples/lessons').then(({ LESSON_EXAMPLES, fullLesson }) => {
       const script = prepareLesson(fullLesson(LESSON_EXAMPLES[locale]), locale).lesson;
       if (alive) setVideo({ id, kind: 'video', title: script.title, origin: { type: 'prompt', label: t.videos.exampleLabel }, locale, script, created_at: '' });
     });
     return () => { alive = false; };
-  }, [id, example, locale, t, attempt, fail]);
+  }, [id, example, locale, t, attempt, failOr]);
   const lesson = useMemo(() => toVideoLesson(video?.script), [video]);
 
   const context = useCallback(() => {

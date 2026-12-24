@@ -8,6 +8,8 @@ import { Button } from '@/ui/Button';
 import { Spinner } from '@/ui/Spinner';
 import { NotesView } from './NotesView';
 import { lectureTitle } from './title';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, type Lecture } from './repo';
 import { dateLocale } from '@shared/locales';
 
@@ -20,8 +22,9 @@ export default function PrintLecturePage() {
   const { id = '' } = useParams();
   const { t, locale } = useI18n();
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
 
-  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(() => setLecture(null)); }, [id]);
+  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
 
   // Open the print window once the notes and fonts are on screen.
   useEffect(() => {
@@ -31,6 +34,7 @@ export default function PrintLecturePage() {
     return () => { cancelled = true; };
   }, [lecture]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <p className="flex items-center gap-2 p-6 text-muted"><Spinner className="size-5" />{t.common.loading}</p>;
   if (!lecture?.notes) return <div className="p-6"><Alert tone="error">{t.lectures.notFound}</Alert></div>;
 

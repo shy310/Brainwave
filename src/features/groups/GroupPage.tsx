@@ -16,6 +16,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { lectureRepo, type Lecture, type LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
 import { lectureShare } from './share';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { groupsRepo, type Group, type Member, type Share } from './groupsRepo';
 import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
@@ -37,12 +39,16 @@ export default function GroupPage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
-  const load = () => groupsRepo.get(id).then(setData).catch(() => setData(null));
-  useEffect(() => { void load(); lectureRepo.list().then(setLectures).catch(() => {}); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { failed, failOr, attempt, retry } = useFailed();
+  const load = () => groupsRepo.get(id).then(setData);
+  /** After a change that went through: if only this fails, what's on screen stays, and it isn't an error of the change. */
+  const refresh = () => load().catch((err) => console.warn('Could not refresh the group', err));
+  useEffect(() => { load().catch(failOr(() => setData(null))); lectureRepo.list().then(setLectures).catch(() => {}); }, [id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   // Who I am on the group's boards: my id, and the name the group knows me by.
   const myName = data?.members.find((m) => m.user_id === user?.id)?.display_name || profile?.display_name || '';
   const me = useMemo(() => (user ? { id: user.id, name: myName } : null), [user, myName]);
 
+  if (failed && !data) return <NoConnection onRetry={retry} />;
   if (data === undefined) return <Loading label={t.common.loading} />;
   if (!data) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to="/groups" label={tg.title} /><Alert tone="error">{tg.notFound}</Alert></div>;
 
@@ -60,7 +66,7 @@ export default function GroupPage() {
       if (!l || !(l.notes || l.flashcards || l.quiz)) { setError(tg.nothingToShare); return; }
       await groupsRepo.share(id, lectureShare(l, lectureTitle(l, t.lectures.untitled, locale)), profile?.display_name ?? '', user.id);
       setSharing(false); setPick('');
-      await load();
+      await refresh();
     });
   };
 
@@ -69,7 +75,7 @@ export default function GroupPage() {
       <BackLink to="/groups" label={tg.title} />
       <header className="space-y-1">
         {renaming ? (
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { await groupsRepo.rename(id, name); setRenaming(false); await load(); }); }}>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { await groupsRepo.rename(id, name); setRenaming(false); await refresh(); }); }}>
             <Input aria-label={tg.name} value={name} maxLength={80} autoFocus dir="auto" onChange={(e) => setName(e.target.value)} />
             <Button type="submit">{t.common.save}</Button>
           </form>
@@ -127,7 +133,7 @@ export default function GroupPage() {
                 </div>
                 <Link to={`/groups/${id}/s/${s.id}`} className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">{tg.open}</Link>
                 {(s.shared_by === user?.id || isOwner) && (
-                  <Button variant="ghost" size="icon" aria-label={`${tg.removeShare}: ${s.title}`} onClick={() => void run(async () => { await groupsRepo.unshare(s.id); await load(); })}>
+                  <Button variant="ghost" size="icon" aria-label={`${tg.removeShare}: ${s.title}`} onClick={() => void run(async () => { await groupsRepo.unshare(s.id); await refresh(); })}>
                     <Trash2 className="size-4" aria-hidden="true" />
                   </Button>
                 )}
@@ -146,7 +152,7 @@ export default function GroupPage() {
               {m.role === 'owner' && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tg.owner}</span>}
               {isOwner && m.user_id !== user?.id && (
                 <Button variant="ghost" size="icon" aria-label={tg.removeMember(m.display_name)}
-                  onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await load(); }); }); }}>
+                  onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await refresh(); }); }); }}>
                   <UserMinus className="size-4" aria-hidden="true" />
                 </Button>
               )}

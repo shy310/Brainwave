@@ -4,7 +4,8 @@
 
 - **Every new video and podcast comes with 3–5 flashcards.** They stand under the player: answer from memory, then look. "Keep these for Review" saves them, and they come back in Review. Made from a lecture? Then they join that lecture's cards. Otherwise the app saves the video or episode as notes, without using AI. Try it: `/videos/example` or `/podcasts/example`.
 - Cards with false maths, or that only make sense right after watching, are left out by the app.
-- Videos, podcasts and shared group items no longer say "not found" when it's only the connection. They offer "Try again".
+- **A bad connection no longer looks like a broken link.** Lecture links shared with friends, group invitations, groups, exams, videos, podcasts, concept maps, cheat sheets and the print page said "not found" when only the connection failed. Now they say so and offer "Try again".
+- Videos and podcasts opened once also play without internet (with the phone's own voice), and so do exam pages.
 
 ## Cycle 11: reporting mistakes, and privacy
 

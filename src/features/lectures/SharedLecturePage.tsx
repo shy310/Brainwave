@@ -12,6 +12,8 @@ import { LanguageToggle } from '@/app/LanguageToggle';
 import { FlashcardDeck } from './Flashcards';
 import { NotesView } from './NotesView';
 import { lectureTitle } from './title';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, type SharedLecture } from './repo';
 
 /** Notes someone shared with a link. Anyone can open it; no sign-in. */
@@ -19,8 +21,9 @@ export default function SharedLecturePage() {
   const { token = '' } = useParams();
   const { t, locale } = useI18n();
   const [lecture, setLecture] = useState<SharedLecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
 
-  useEffect(() => { lectureRepo.getShared(token).then(setLecture).catch(() => setLecture(null)); }, [token]);
+  useEffect(() => { lectureRepo.getShared(token).then(setLecture).catch(failOr(() => setLecture(null))); }, [token, attempt, failOr]);
 
   return (
     <div className="min-h-dvh">
@@ -31,7 +34,8 @@ export default function SharedLecturePage() {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-3xl space-y-6 px-4 py-6 print:p-0">
-        {lecture === undefined && <Loading label={t.common.loading} />}
+        {failed && <NoConnection onRetry={retry} hint={t.errors.noConnectionShared} />}
+        {!failed && lecture === undefined && <Loading label={t.common.loading} />}
         {lecture === null && <Alert tone="error">{t.lectures.share.notFound}</Alert>}
         {lecture && (
           <>

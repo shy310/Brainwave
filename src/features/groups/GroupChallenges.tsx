@@ -11,6 +11,8 @@ import { buildGame } from '@/features/game/game';
 import type { StudyLecture } from '@/features/lectures/repo';
 import { dailyIndex, medal, rankBoard, utcDay, type BoardRow } from '@shared/challenge';
 import type { Member, Share } from './groupsRepo';
+import { useFailed } from '@/lib/useFailed';
+import { PartFailed } from '@/ui/NoConnection';
 import { answerDaily, loadBoard, loadDaily, type DailyAnswer, type Game } from './challenges';
 
 // A fixed "random" order, so every member builds the very same questions.
@@ -23,12 +25,15 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
   const [board, setBoard] = useState<Record<Game, BoardRow[]> | null>(null);
   const [daily, setDaily] = useState<DailyAnswer[] | null>(null);
   const [game, setGame] = useState<Game>('glide');
+  const scores = useFailed(), today = useFailed();
   const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
-    loadBoard(groupId, me).then(setBoard).catch(() => setBoard({ glide: [], rush: [] }));
-    loadDaily(groupId, me).then(setDaily).catch(() => setDaily([]));
-  }, [groupId, me]);
+    loadBoard(groupId, me).then(setBoard).catch(scores.fail);
+  }, [groupId, me, scores.attempt, scores.fail]);
+  useEffect(() => {
+    loadDaily(groupId, me).then(setDaily).catch(today.fail);
+  }, [groupId, me, today.attempt, today.fail]);
 
   // The question of the day: the same pick from the group's shared quizzes and flashcards for everyone.
   const question = useMemo(() => {
@@ -56,7 +61,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
           <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-accent-600 dark:text-accent-300" aria-hidden="true" />{tc.daily}</h2>
           <p className="text-sm text-muted">{tc.dailyHint}</p>
         </div>
-        {!question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
+        {today.failed ? <PartFailed onRetry={today.retry} /> : !question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
           <>
             <p className="font-semibold" dir="auto"><RichInline text={question.prompt} /></p>
             <div className="grid gap-2" role="group" aria-label={tc.daily}>
@@ -107,7 +112,8 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         </div>
         <Segmented<Game> label={tc.board} value={game} onChange={setGame} fill
           options={[{ value: 'glide', label: t.game.glide.name }, { value: 'rush', label: t.game.rush.name }]} />
-        {board && !ranked.length && <p className="text-sm text-muted">{tc.noScores}</p>}
+        {scores.failed && <PartFailed onRetry={scores.retry} />}
+        {!scores.failed && board && !ranked.length && <p className="text-sm text-muted">{tc.noScores}</p>}
         {ranked.length > 0 && (
           <ol className="space-y-1" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (

@@ -16,6 +16,8 @@ import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { CHEAT_FORMATS, type CheatFormat, type CheatSheet } from '@shared/cheatSheet';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
 import { lectureTitle } from './title';
 
@@ -38,13 +40,14 @@ export default function CheatSheetPage() {
   const toMessage = useAiError();
   useHideTabBar();
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [format, setFormat] = useState<CheatFormat>('bullets');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    lectureRepo.get(id).then((l) => { setLecture(l); if (l?.cheat_sheet?.format) setFormat(l.cheat_sheet.format); }).catch(() => setLecture(null));
-  }, [id]);
+    lectureRepo.get(id).then((l) => { setLecture(l); if (l?.cheat_sheet?.format) setFormat(l.cheat_sheet.format); }).catch(failOr(() => setLecture(null)));
+  }, [id, attempt, failOr]);
 
   const save = (sheet: CheatSheet) => {
     setLecture((l) => (l ? { ...l, cheat_sheet: sheet } : l));
@@ -62,6 +65,7 @@ export default function CheatSheetPage() {
     } finally { setBusy(false); }
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
   if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
   const title = lectureTitle(lecture, t.lectures.untitled, locale);

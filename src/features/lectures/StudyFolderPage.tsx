@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router';
 import { Gamepad2, Layers, Sparkles } from '@/ui/icons';
 import { IconTile } from '@/ui/IconTile';
 import { TOOL_META } from '@/ui/tools';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { storage } from '@/lib/storage';
@@ -44,6 +46,7 @@ export default function StudyFolderPage() {
   const folder = params.get('folder') ?? 'all';
   const lastKey = `bw.study.${folder}`;
   const [lectures, setLectures] = useState<StudyLecture[] | null>(null);
+  const { failed, fail, attempt, retry } = useFailed();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [tab, setTab] = useState<Tab>('cards');
   const [round, setRound] = useState(0);
@@ -54,8 +57,8 @@ export default function StudyFolderPage() {
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial(folder), folderRepo.list()])
       .then(([l, f]) => { setLectures(l); setFolders(f); })
-      .catch(() => { setLectures([]); setError(t.auth.errors.generic); });
-  }, [folder, t]);
+      .catch(fail);
+  }, [folder, attempt, fail]);
 
   const remember = (patch: Last) => {
     const next = { ...last, ...patch };
@@ -122,6 +125,7 @@ export default function StudyFolderPage() {
     setMaking(null);
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (!lectures) return <Loading label={t.common.loading} />;
 
   return (
