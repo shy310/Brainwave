@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
+import { useTabTitle } from './tabTitle';
 
 const KEY = 'bw.scroll', MOST = 50, WAIT = 3000;
 const load = (): Record<string, number> => { try { return (JSON.parse(sessionStorage.getItem(KEY) ?? '{}') ?? {}) as Record<string, number>; } catch { return {}; } };
@@ -18,6 +19,7 @@ export const PageTop = () => {
   /** Nothing is noted while the page is still on its way back to its place. */
   const settling = useRef(false);
   at.current ??= load();
+  useTabTitle();
 
   useLayoutEffect(() => {
     const before = page.current;

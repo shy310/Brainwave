@@ -19,6 +19,15 @@
   ],
   "headers": [
     {
+      "source": "/(s|join)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

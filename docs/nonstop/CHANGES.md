@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 54: links and tabs
+
+- **Shared notes stay out of Google.** Pages opened by a share link or a group invitation now ask search engines not to list them. The privacy page says so.
+- **A link to BrainWave shows a picture** in WhatsApp and other chats (once this is live).
+- **Every browser tab has the page's name**, for example "Games · BrainWave". A lecture saved as PDF gets the lecture's name.
+- A weak spot you put aside is no longer counted as "sorted out".
+
 ## Cycle 53: a game about chance
 
 - **"Pure luck?"** (Games, or `/play/luck`; it needs no lectures). Two things to play:

@@ -4,6 +4,7 @@ import { LectureThumb } from './LectureThumb';
 import { useBlocker, useNavigate, useSearchParams } from 'react-router';
 import { Check, Ear, Mic, Pause, Play, RefreshCw, Square, Star, Trash2, Upload } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { holdTitle } from '@/app/tabTitle';
 import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
@@ -310,9 +311,7 @@ export default function NewLecturePage() {
   // Show the recording time in the tab title, so it's visible from other tabs.
   useEffect(() => {
     if (!recordingActive) return;
-    const original = document.title;
-    document.title = `${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`;
-    return () => { document.title = original; };
+    return holdTitle(`${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`);
   }, [recordingActive, phase, elapsed, t]);
 
   // Keep the screen on, and notice when a phone stopped the microphone in the background.

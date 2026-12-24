@@ -161,6 +161,21 @@ const contentPolicy = (env: Record<string, string>): Plugin => ({
   },
 });
 
+/** What a chat app shows under a link to BrainWave. The picture needs its whole address, so the site's own one is written in. */
+const linkPreview = (env: Record<string, string>): Plugin => ({
+  name: 'brainwave-link-preview',
+  apply: 'build',
+  transformIndexHtml(html) {
+    const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    const site = (env.VITE_PUBLIC_URL || (host ? `https://${host}` : 'https://brainwave-kappa-livid.vercel.app')).replace(/\/$/, '');
+    const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
+    if (!description) throw new Error('index.html has no description.');
+    const og = { type: 'website', site_name: 'BrainWave', title: 'BrainWave', description, image: `${site}/brand/preview.png`, 'image:width': '1200', 'image:height': '630', 'image:alt': 'BrainWave' };
+    return [...Object.entries(og).map(([k, content]) => ({ tag: 'meta', attrs: { property: `og:${k}`, content }, injectTo: 'head' as const })),
+      { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' as const }];
+  },
+});
+
 /** Heights that follow a phone's moving address bar (dvh) came with Chrome 108. Older ones get the plain height, written before it. */
 const olderHeights = (): Plugin => ({
   name: 'brainwave-older-heights',
@@ -190,7 +205,7 @@ const pdfWorker = (): Plugin => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, 'VITE_');
   return {
-  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), contentPolicy(env), pdfWorker(), appFiles()],
+  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), linkPreview(env), contentPolicy(env), pdfWorker(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

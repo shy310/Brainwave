@@ -1,0 +1,4 @@
+# Links that students share (/s/, /join/) are not blocked here on purpose: an engine that may not open a page
+# never sees that the page asks not to be listed (vercel.json).
+User-agent: *
+Disallow: /api/

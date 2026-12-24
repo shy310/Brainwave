@@ -22,6 +22,14 @@ Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 54: links and tabs
+- For the student who posts a share link in an open class forum, and for the one with six tabs called "BrainWave". Better than a new feature: other AI apps had shared chats turn up in Google this way.
+- `vercel.json` (`X-Robots-Tag` for `/s/` and `/join/`), `public/robots.txt` (there was none: the address gave the app's page), `linkPreview` in `vite.config.ts`, `public/brand/preview.png` (made from our logo), `src/app/tabTitle.ts`; tests `links.test.ts`, `tab-title.spec.ts`.
+- Decisions: robots.txt does not block `/s/`, because then the "don't list" would never be read. The preview doesn't show the lecture's name: that needs a server page, and it would show the name to everyone in the chat. Home isn't named in the tab, because it greets by name.
+- Not tested: the header on the real Vercel address, and the picture in a real WhatsApp.
+- `puzzles.test.ts`: the two-year test may take 30 seconds instead of 5. It checks the same; it failed once on a busy machine and takes 1.7 seconds alone.
+- Account tests on 377d466 (cycles 51–53): 49 passed.
+
 ### Cycle 53: Pure luck?
 - For the student who has heard "it's 6 out of 36" and still bets on 12: guessing first and then seeing it, which a lesson can't do. Better than another lesson, because the chance lesson was the one with nothing to do afterwards.
 - `shared/luck.ts` (races, switches, how unusual a row is; checked in `luck.test.ts` against all 1,024 rows of ten), `LuckPage.tsx`, `luckTexts.ts`, `luck.spec.ts`.

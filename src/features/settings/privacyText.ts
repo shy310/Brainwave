@@ -35,7 +35,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'What can other people see?', a: [
         'Nothing, until you share it.',
-        'With a share link, anyone who has the link can see the notes and flashcards of that lecture. You can switch the link off.',
+        'With a share link, anyone who has the link can see the notes and flashcards of that lecture. You can switch the link off. We ask search engines not to list these pages.',
         'In a study group, the members see your name, what you share there and your challenge scores.',
       ] },
       { q: 'Are there ads or trackers?', a: ['No. BrainWave has no ads and no tracking tools.'] },
@@ -77,7 +77,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'מה אנשים אחרים רואים?', a: [
         'שום דבר, עד שמשתפים.',
-        'עם קישור שיתוף, כל מי שיש לו את הקישור רואה את הסיכום והכרטיסיות של אותה הרצאה. אפשר לכבות את הקישור.',
+        'עם קישור שיתוף, כל מי שיש לו את הקישור רואה את הסיכום והכרטיסיות של אותה הרצאה. אפשר לכבות את הקישור. אנחנו מבקשים ממנועי חיפוש לא להציג את הדפים האלה.',
         'בקבוצת לימוד, החברים רואים את השם שלך, את מה ששיתפת שם ואת התוצאות באתגרים.',
       ] },
       { q: 'יש פרסומות או מעקב?', a: ['לא. ב-BrainWave אין פרסומות ואין כלי מעקב.'] },
@@ -119,7 +119,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'ماذا يرى الآخرون؟', a: [
         'لا شيء، إلى أن تشاركه.',
-        'برابط المشاركة، يرى كل من لديه الرابط ملخص تلك المحاضرة وبطاقاتها. يمكنك إيقاف الرابط.',
+        'برابط المشاركة، يرى كل من لديه الرابط ملخص تلك المحاضرة وبطاقاتها. يمكنك إيقاف الرابط. ونطلب من محركات البحث ألا تعرض هذه الصفحات.',
         'في مجموعة الدراسة، يرى الأعضاء اسمك وما تشاركه هناك ونتائجك في التحديات.',
       ] },
       { q: 'هل توجد إعلانات أو أدوات تتبع؟', a: ['لا. لا توجد في BrainWave إعلانات ولا أدوات تتبع.'] },
@@ -161,7 +161,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Что видят другие люди?', a: [
         'Ничего, пока вы не поделитесь.',
-        'По ссылке любой, у кого она есть, увидит конспект и карточки этой лекции. Ссылку можно отключить.',
+        'По ссылке любой, у кого она есть, увидит конспект и карточки этой лекции. Ссылку можно отключить. Мы просим поисковики не показывать эти страницы.',
         'В учебной группе участники видят ваше имя, то, чем вы там делитесь, и результаты в состязаниях.',
       ] },
       { q: 'Есть ли реклама или слежка?', a: ['Нет. В BrainWave нет рекламы и средств отслеживания.'] },

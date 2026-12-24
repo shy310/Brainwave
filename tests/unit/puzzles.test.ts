@@ -34,7 +34,7 @@ describe('make the number', () => {
         expect(play(p.numbers, way!)).toContain(p.target);
       }
     }
-  });
+  }, 30_000); // two seconds alone, more on a busy machine
   it('gives everyone the same puzzles on a day, and new ones the next day', () => {
     expect(dailyPuzzles('2026-12-23', 'medium')).toEqual(dailyPuzzles('2026-12-23', 'medium'));
     expect(dailyPuzzles('2026-12-23', 'medium')).not.toEqual(dailyPuzzles('2026-12-24', 'medium'));

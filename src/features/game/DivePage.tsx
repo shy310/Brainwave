@@ -110,7 +110,7 @@ export default function DivePage() {
           {order && !over && q && (
             <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <p className="text-sm font-semibold text-muted">{td.question(at + 1, order.length)} · <span dir="auto">{q.from}</span></p>
-              <h1 ref={focus} tabIndex={-1} className="text-xl font-semibold leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
+              <h1 data-question ref={focus} tabIndex={-1} className="text-xl font-semibold leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
 
               {!sure ? (
                 <div className="space-y-3">

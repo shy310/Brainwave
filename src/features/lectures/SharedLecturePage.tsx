@@ -31,6 +31,8 @@ export default function SharedLecturePage() {
 
   return (
     <div className="min-h-dvh">
+      {/* For whoever got the link, not for a search engine. The same is said in vercel.json, for engines that run no code. */}
+      <meta name="robots" content="noindex" />
       <header className="border-b border-line bg-bg/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <Link to="/" aria-label="BrainWave"><Logo /></Link>

@@ -673,3 +673,11 @@ Four searches, read as results and not whole pages. Other probability playground
 - **"It's chance, so everything is equally likely"** is a known mistake, also about two dice ([review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4310748/)). → The race.
 - **Made-up coin rows switch too often** and have too few long stretches ([Falk and Konold](https://srri.umass.edu/sites/srri/files/FalkKonold1997/index.pdf), [NRICH](https://nrich.maths.org/7250/note), [Arizona's lesson](https://archive.math.arizona.edu/ime/g-teams/Profiles/DL/coinflips.pdf)). Nobody can say for sure whether one row is made up. → The app says how rare such a row is, never "this is fake".
 - [Seeing Theory](https://seeing-theory.brown.edu/) is liked for one control and one picture at a time. → One thing to press at each step.
+
+## Cycle 54: what happens to a link
+
+Three searches, read as results and not whole pages.
+
+- **Shared AI chats ended up in search engines** again and again: Grok's [more than 300,000](https://www.tomsguide.com/ai/hundreds-of-thousands-of-grok-chatbot-conversations-are-showing-up-in-google-search-heres-what-happened), and in July 2026 [Claude's](https://www.malwarebytes.com/blog/privacy/2026/07/shared-claude-chats-were-searchable-on-google). → Our share pages said nothing to search engines either. Now they do.
+- **Blocking a page in robots.txt is not the same as hiding it**: then the engine never reads "noindex" ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing), [what went wrong elsewhere](https://searchenginejournal.com/indexed-claude-chats-show-why-disallow-is-not-noindex/583852)). → A header, and no block.
+- **Link pictures**: a whole address, at least 300 px wide, under 600 kB by [WhatsApp's own page](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/); others say 300 kB. → 1200 × 630, 38 kB.
