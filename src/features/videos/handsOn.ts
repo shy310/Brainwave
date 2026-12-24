@@ -1,0 +1,37 @@
+import { FINDS, findsFor, found, type Found } from '@/features/search/finds';
+import type { Locale } from '@shared/locales';
+import { circuitText, parseCircuit, partsOf, solve } from '@shared/circuit';
+import { programOf } from '@shared/codeScene';
+import { parseReaction } from '@shared/chem';
+import type { VideoLesson } from '@shared/videoLesson';
+
+/** What a student can do right after a lesson: the lesson's own circuit or program, or a tool about the same thing. */
+export type HandsOn = { kind: 'circuit'; text: string } | { kind: 'code'; code: string } | { kind: 'find'; found: Found };
+
+const CELL = 1.5, MOST_CELLS = 6;
+/** The bench is powered by batteries of 1.5 V. */
+export const fitsBench = (volts: number) => { const cells = volts / CELL; return Number.isInteger(cells) && cells >= 1 && cells <= MOST_CELLS; };
+
+/** One thing at most, and only what really belongs to the lesson; null when there is nothing. */
+export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?: string }, locale: Locale): HandsOn | null => {
+  const circuits = lesson.scenes.filter((s) => s.kind === 'circuit').flatMap((s) => s.items).flatMap((it) => {
+    const r = parseCircuit(it.text);
+    return 'circuit' in r && fitsBench(r.circuit.volts) && !solve(r.circuit).short ? [r.circuit] : [];
+  });
+  // The last one that works: a circuit with a burnt-out bulb is no fun to start with.
+  const whole = circuits.filter((c) => partsOf(c.net).every((p) => !p.open)).at(-1) ?? circuits.at(-1);
+  if (whole) return { kind: 'circuit', text: circuitText(whole) };
+  if (lesson.scenes.some((s) => s.kind === 'circuit')) return { kind: 'find', found: found('lights', locale) };
+
+  // The first one: a later one often shows what goes wrong.
+  const code = lesson.scenes.find((s) => s.kind === 'code' && s.code.trim().includes('\n') && (programOf(s.code).steps?.length ?? 0) > 1)?.code;
+  if (code) return { kind: 'code', code };
+  if (lesson.scenes.some((s) => s.kind === 'forces')) return { kind: 'find', found: found('push', locale) };
+  if (lesson.scenes.some((s) => s.kind === 'atoms' && s.items.some((it) => parseReaction(it.text)?.right.length))) return { kind: 'find', found: found('sides', locale) };
+
+  // Otherwise by topic: a game or a workspace, not another film.
+  const find = about.example ? Object.values(FINDS).find((f) => f.to === `/videos/${about.example}`) : undefined;
+  const topics = about.topicId ? [about.topicId] : [...Object.keys(find?.topics ?? {}), ...(find?.topicsIn?.[locale] ?? [])];
+  const best = topics.flatMap((x) => findsFor(x, locale)).find((f) => f.tool !== 'videos');
+  return best ? { kind: 'find', found: best } : null;
+};

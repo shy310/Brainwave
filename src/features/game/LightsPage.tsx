@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ArrowRight, Check, Minus, Play, Plus, RotateCcw, Undo2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
@@ -64,7 +64,11 @@ export default function LightsPage() {
   const tx = LIGHTS_TEXTS[locale];
   const { profile } = useAuth();
   useHideTabBar();
-  const [saved, setSaved] = useState(load);
+  // A circuit that comes from a video lesson: it opens on the bench, and "undo" leads back to what was there.
+  const here = useLocation(), go = useNavigate();
+  const [brought] = useState(() => { const c = (here.state as { circuit?: unknown } | null)?.circuit; return typeof c === 'string' && 'circuit' in parseCircuit(c) ? c : undefined; });
+  const [saved, setSaved] = useState<Saved>(() => { const s = load(); return brought ? { ...s, mode: 'build' } : s; });
+  useEffect(() => { if (here.state) void go('.', { replace: true, state: null }); }, []);
   const save = (s: Partial<Saved>) => setSaved((old) => ({ ...old, ...s }));
   useEffect(() => { storage.set(KEY, JSON.stringify(saved)); }, [saved]);
   const level = saved.level ?? (profile && gradeBand(profile.grade) === 'college' ? 'medium' : 'easy');
@@ -77,7 +81,7 @@ export default function LightsPage() {
       </div>
       {saved.mode === 'guess'
         ? <Guessing key={level} level={level} onLevel={(l) => save({ level: l })} right={saved.right} onRight={(right) => save({ right })} />
-        : <Building start={saved.circuit} dares={saved.dares} onChange={(circuit, dares) => save({ circuit, dares })} />}
+        : <Building start={saved.circuit} brought={brought} dares={saved.dares} onChange={(circuit, dares) => save({ circuit, dares })} />}
     </div>
   );
 }
@@ -200,11 +204,11 @@ const happens = (tx: LightsTexts, c: { do: Doing; part: string }, fresh = '') =>
 
 // ── Build your own ─────────────────────────────────────────────────────────
 
-const Building = ({ start, dares, onChange }: { start: string; dares: DareId[]; onChange: (circuit: string, dares: DareId[]) => void }) => {
+const Building = ({ start, brought, dares, onChange }: { start: string; brought?: string; dares: DareId[]; onChange: (circuit: string, dares: DareId[]) => void }) => {
   const { locale } = useI18n();
   const tx = LIGHTS_TEXTS[locale];
   /** Every state so far, so each change can be taken back. */
-  const [past, setPast] = useState<string[]>([start]);
+  const [past, setPast] = useState<string[]>(brought && brought !== start ? [start, brought] : [start]);
   const text = past.at(-1)!, circuit = useMemo(() => (parseCircuit(text) as { circuit: Circuit }).circuit, [text]);
   const parts = partsOf(circuit.net), solved = useMemo(() => solve(circuit), [circuit]), spots = useMemo(() => drawCircuit(circuit).parts, [circuit]);
   const [chosen, setChosen] = useState(parts[0].id);

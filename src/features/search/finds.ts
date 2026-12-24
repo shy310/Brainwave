@@ -73,7 +73,7 @@ export const FINDS: Record<FindId, Find> = {
 export const FIND_IDS = Object.keys(FINDS) as FindId[];
 
 export interface Found { id: FindId; to: string; tool: Tool; title: string; body: string }
-const found = (id: FindId, locale: Locale, to = FINDS[id].to): Found => { const [title, body] = FIND_TEXTS[locale].finds[id]; return { id, to, tool: FINDS[id].tool, title, body }; };
+export const found = (id: FindId, locale: Locale, to = FINDS[id].to): Found => { const [title, body] = FIND_TEXTS[locale].finds[id]; return { id, to, tool: FINDS[id].tool, title, body }; };
 
 /** How well a name fits what was typed: the name itself first, then its other words. Every word that was typed has to be somewhere. */
 export const fit = (query: string, name: string, more: string): number => {

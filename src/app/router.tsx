@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { AppShell } from './AppShell';
+import { PageTop } from './PageTop';
 import { RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
 import { ProgressProvider } from '@/features/learn/ProgressProvider';
 import { RouteError } from './RouteError';
@@ -23,6 +24,7 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => async ()
 if (typeof window !== 'undefined') startAtSignIn();
 
 export const router = createBrowserRouter([{
+  element: <PageTop />,
   // While the first page's code is on its way.
   hydrateFallbackElement: <BootScreen />,
   // Any page that fails shows a friendly screen (with Reload) instead of the router's developer message.

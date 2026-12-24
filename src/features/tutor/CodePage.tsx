@@ -25,6 +25,8 @@ interface Board {
   typed: string[];
   /** Guesses by step. */
   answered: Record<number, Answered>;
+  /** The program as it came from an answer or a lesson; the student's own work starts when it is changed. */
+  given?: string;
 }
 const EMPTY: Board = { code: '', running: false, at: 0, guessing: true, typed: [], answered: {} };
 const load = (): Board => { try { const b = JSON.parse(storage.get(KEY) ?? 'null') as Board | null; return b && typeof b.code === 'string' && Array.isArray(b.typed) ? { ...EMPTY, ...b } : EMPTY; } catch { return EMPTY; } };
@@ -44,22 +46,22 @@ export default function CodePage() {
 
   // A program that comes from somewhere else, such as an answer of the tutor.
   const here = useLocation(), go = useNavigate();
-  const brought = (here.state as { code?: string } | null)?.code;
-  useEffect(() => {
-    if (typeof brought !== 'string') return;
-    const code = tidyCode(brought).slice(0, MOST_CODE);
-    setBoard((b) => ({ ...b, ...starts, code, running: runTyped(code, []).steps.length > 0 }));
-    void go('.', { replace: true, state: null });
-  }, [brought, go]);
+  const sent = here.state as { code?: unknown; name?: string } | null;
+  const brought = typeof sent?.code === 'string' ? tidyCode(sent.code).slice(0, MOST_CODE) : undefined;
+  const own = Boolean(board.code.trim()) && board.code !== board.given && !Object.values<string>(SAMPLES).includes(board.code);
+  const settle = () => void go('.', { replace: true, state: null });
+  const open = (code: string) => { setBoard((b) => ({ ...b, ...starts, code, given: code, running: runTyped(code, []).steps.length > 0 })); settle(); };
+  // The student's own program is never thrown away without asking.
+  useEffect(() => { if (brought !== undefined && (!own || brought === board.code)) open(brought); }, [brought]);
 
   // "…/tutor/code?give=itself": from a topic. A program the student wrote stays.
   const [params, setParams] = useSearchParams();
   const wanted = (Object.keys(SAMPLES) as SampleId[]).find((id) => id === params.get('give'));
-  const own = Boolean(board.code.trim()) && !Object.values<string>(SAMPLES).includes(board.code);
   const leave = () => setParams({}, { replace: true });
   const take = (id: SampleId) => { setBoard((b) => ({ ...b, ...starts, code: SAMPLES[id], running: true })); leave(); };
   useEffect(() => { if (wanted && !own) take(wanted); }, [wanted]);
-  const waiting = wanted && own ? <Suspense fallback={null}><Unfinished kind="code" name={tx.samples[wanted].title} onTake={() => take(wanted)} onKeep={leave} /></Suspense> : null;
+  const waiting = brought !== undefined && own ? <Suspense fallback={null}><Unfinished kind="code" name={sent?.name ?? brought.trim().split('\n')[0]} onTake={() => open(brought)} onKeep={settle} /></Suspense>
+    : wanted && own ? <Suspense fallback={null}><Unfinished kind="code" name={tx.samples[wanted].title} onTake={() => take(wanted)} onKeep={leave} /></Suspense> : null;
 
   const run = useMemo(() => (board.running ? runTyped(board.code, board.typed) : null), [board.running, board.code, board.typed]);
   if (run && (run.steps.length || run.asks !== undefined)) return <>{waiting}<Runner tx={tx} board={board} setBoard={setBoard} run={run} /></>;

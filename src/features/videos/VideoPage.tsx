@@ -1,5 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
@@ -22,6 +22,9 @@ import { useLectureQuotes } from '@/features/media/LectureWords';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
+
+/** On its own: it knows every tool by name, and that is a lot of text. */
+const NowYou = lazy(() => import('./NowYou'));
 
 export default function VideoPage() {
   const { id = '' } = useParams();
@@ -92,6 +95,8 @@ export default function VideoPage() {
 
       <VideoPlayer key={`${id}${video.locale}`} id={example ? `${id}.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length ? <RememberButton /> : next}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+
+      <Suspense fallback={null}><NowYou lesson={lesson} topicId={type === 'topic' ? ref : undefined} example={example ? id : undefined} /></Suspense>
 
       {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
