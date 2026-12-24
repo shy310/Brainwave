@@ -15,6 +15,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And heredity.** Open `/videos/example-peas`: how two round peas get a wrinkled child.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
 - **Examples from your own world.** Podcasts → "Examples from your world" → type football, or whatever you like. New podcasts, videos and the tutor may take an example from it (making one needs real AI).
+- **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear". Try it on your phone with headphones.
 - **Wave reads quiz questions aloud**, by itself up to grade 2. Set your grade to 1 in Settings and start a quiz in Learn. Listen in Hebrew and Arabic: it is your phone's own voice.
 - **Now you are the guest.** Under any episode → "You're the guest": a host who knows nothing asks you to explain it. The page opens without AI; the interview needs real AI (part 3).
 - **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.

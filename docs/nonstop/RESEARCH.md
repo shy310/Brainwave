@@ -630,3 +630,12 @@ Read as search results, not whole pages.
 - **Duolingo ABC**: parents like how it structures reading; some want fewer celebrations ([Common Sense](https://www.commonsensemedia.org/app-reviews/duolingo-abc-learn-to-read)).
 - **Browsers** don't speak before the first touch ([Chrome](https://groups.google.com/a/chromium.org/g/blink-dev/c/WsnBm53M4Pc)). → After a reload it waits for the button.
 - Nothing found about what parents say of the narrator in Khan Academy Kids.
+
+## Cycle 49: flashcards without looking
+
+Read as search results, not whole pages. No Reddit threads came up.
+
+- **Anki users ask for hands-free review.** Its timer turns cards but doesn't rate them ([forum: hands-free with voice ratings](https://forums.ankiweb.net/t/hands-free-srs-with-voice-ratings-hands-free-srs-mit-sprachbewertung/70861), [cards like a playlist](https://forums.ankiweb.net/t/play-card-audio-in-sequence-like-a-playlist/66189), [hands-free operation](https://forums.ankiweb.net/t/hands-free-operation-of-anki/23496)). One wish: listening shouldn't count as right or wrong. → No tap, no rating.
+- **Saying the answer** beats only thinking it, a little (0.17 in a review of studies, more for hard material), and in 8th grade science it made no difference ([review 2025](https://link.springer.com/article/10.1007/s10648-025-10040-4), [8th grade](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12292154/)). → "Say the answer out loud, then listen."
+- **Walking while learning words**: better recall later in some experiments with young adults ([2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4114134), [2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7186412)), nothing in a small pilot ([Montana](https://scholarworks.montana.edu/xmlui/handle/1/15946)). → No promise about it in the app.
+- **Pimsleur** lives from the pause before the answer; people like it for the commute and find it monotonous after months ([FluentU](https://www.fluentu.com/blog/reviews/pimsleur-review/), [Lingopie](https://lingopie.com/blog/pimsleur-review/), a competitor). → The pause is the heart of it, and its length can be chosen.

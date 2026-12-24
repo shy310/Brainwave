@@ -22,6 +22,13 @@ Cycles 46 (planning an essay) and 47 (you're the guest) are built. Next: the ful
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 49: review by ear
+- For the student with a twenty-minute walk to school and thirty cards due. Better than more card designs: people who use Anki ask for this, and there the rating is what still needs eyes.
+- `src/features/lectures/ByEar.tsx`, `earTexts.ts`, `src/features/media/sayAll.ts` (saying lines one after the other, also used by the quiz questions). `/lectures/review?ear` opens it.
+- Decisions: a card without a tap is never guessed; it goes back to the front of the review. The answer keys ignore a double tap on "Tell me the answer". No rating by voice, because a misheard word would move a card by weeks. Headphone buttons are only promised with the natural voice: with a device voice the browser doesn't send them.
+- Not solved: a locked phone may stop the device's voice. The screen is kept on instead.
+- Tests: `tests/e2e/by-ear.spec.ts`. Not tested: a real phone, headphones.
+
 ### Cycle 48: a child who can't read yet
 - For the six-year-old who picks an answer by its colour because nobody reads the question. The app says "from kindergarten", but only lessons and notes could be read aloud. Better than a new game, because without this no quiz works for them.
 - `src/features/learn/useSayQuestion.ts`, `sayQuestion.ts`, `sayTexts.ts`; `src/features/reading/sayText.ts` (shared with "Read to me"). `saySigns` says minus, plus and "blank".

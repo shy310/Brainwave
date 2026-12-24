@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 49: flashcards with the phone in your hand, not in your eyes
+
+- **Review by ear.** Lectures → Review → "Review by ear" (or search "listen"). The card is read to you, there is time to say the answer out loud, then you hear it. One tap on a big button: "I knew it" or "Again". The next card comes by itself.
+- No tap? Then the card isn't counted. It stays in today's review.
+- You choose the time to think: 4, 7 or 12 seconds. The screen stays on.
+
 ## Cycle 48: Wave reads the questions
 
 - **A loudspeaker beside every quiz question.** Wave reads the question and each answer, and what is being said gets a yellow frame. After that it goes on by itself with the next questions, the answer you tap, the hints and the explanation. Press the square to stop it.

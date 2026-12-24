@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { linkButton } from '@/ui/linkButton';
 import { BackLink, ToolHero } from '@/ui/PageHeader';
 import { useHideTabBar } from '@/app/chrome';
@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
-import { Undo2 } from '@/ui/icons';
+import { Headphones, Undo2 } from '@/ui/icons';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -24,6 +24,11 @@ import { lectureTitle } from './title';
 import { lectureRepo } from './repo';
 import { rate, reviewCards, unrate, reviewRepo, type ReviewCard } from './reviews';
 import { dateLocale } from '@shared/locales';
+import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
+import { useVoices } from '@/features/media/speech';
+import { voiceFor } from '@/features/media/sayAll';
+import { ByEar, cardLang } from './ByEar';
+import { EAR_TEXTS } from './earTexts';
 
 const RATINGS: { rating: Rating; variant: 'secondary' | 'primary' }[] = [
   { rating: 'again', variant: 'secondary' }, { rating: 'good', variant: 'primary' }, { rating: 'easy', variant: 'secondary' },
@@ -60,6 +65,28 @@ export default function ReviewPage() {
   const card = queue?.[0];
   useHideTabBar(Boolean(card));
 
+  // By ear: cards heard without a tap wait here, and come back to the front when the student looks again.
+  const [params, setParams] = useSearchParams();
+  const [ear, setEar] = useState<{ aside: ReviewCard[]; from: number } | null>(null);
+  const lang = card ? cardLang(card, locale) : locale;
+  useVoices(lang);
+  const cloud = !!useCloudVoices();
+  const canHear = voiceFor(lang, cloud) !== null;
+  const openEar = () => { primeAudio(); setEar({ aside: [], from: reviewed }); };
+  const closeEar = () => {
+    if (ear?.aside.length) { setQueue((q) => [...ear.aside, ...(q ?? [])]); setBefore(null); }
+    setFlipped(false);
+    setEar(null);
+  };
+  const skip = () => {
+    if (!card) return;
+    setEar((e) => e && { ...e, aside: [...e.aside, card] });
+    setQueue((q) => (q ? q.slice(1) : q));
+  };
+  // The search opens it directly ("?ear").
+  const wanted = params.has('ear') && !!card && canHear;
+  useEffect(() => { if (wanted) { setParams({}, { replace: true }); openEar(); } }, [wanted]);
+
   const answer = async (rating: Rating) => {
     if (!card || !states) return;
     setBefore(queue);
@@ -87,7 +114,7 @@ export default function ReviewPage() {
     setRest(after);
   };
   const flip = () => setFlipped((f) => !f);
-  useCardKeys({ flipped: flipped && Boolean(card), flip, answers: RATINGS.map(({ rating }) => () => void answer(rating)), undo });
+  useCardKeys({ flipped: flipped && Boolean(card) && !ear, flip: ear ? () => {} : flip, answers: RATINGS.map(({ rating }) => () => void answer(rating)), undo: ear ? undefined : undo });
   const undoButton = undo && (
     <Button variant="ghost" size="sm" icon={<Undo2 className="size-4 rtl:-scale-x-100" />} onClick={undo}>{t.lectures.undoAnswer}</Button>
   );
@@ -161,7 +188,12 @@ export default function ReviewPage() {
             </div>
           )}
           {flipped && <SwipeHint keys={3} />}
+          {!flipped && canHear && <div className="text-center"><Button variant="ghost" icon={<Headphones className="size-5" />} onClick={openEar}>{EAR_TEXTS[locale].title}</Button></div>}
         </div>
+      )}
+      {ear && (
+        <ByEar card={card} turn={`${card?.key}-${reviewed}-${ear.aside.length}`} left={tr.left(queue!.length)} answered={reviewed - ear.from} aside={ear.aside.length}
+          onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onSkip={skip} onClose={closeEar} />
       )}
     </div>
   );

@@ -25,3 +25,10 @@ export const langOf = (text: string, main: string): string => {
 /** The sentences of one part, as they are said. */
 export const sentencesOf = (nodes: Inline[], lang: string): string[] =>
   splitSentences(saySigns(sayInline(nodes, lang), lang)).filter((x) => /[\p{L}\p{N}]/u.test(x));
+
+/** A question, an answer or one side of a card, ready to be said. */
+export const linesOf = (text: string, main: string): { text: string; lang: string; last: boolean }[] => {
+  const lang = langOf(text, main);
+  const said = sentencesOf(parseInline(text), lang);
+  return said.map((x, i) => ({ text: x, lang, last: i === said.length - 1 }));
+};

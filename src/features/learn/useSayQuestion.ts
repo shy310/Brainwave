@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Question } from '@shared/learn';
-import { LOCALES, type Locale } from '@shared/locales';
 import { gradeBand } from '@shared/grades';
-import { VOICE_PAIRS } from '@shared/tts';
 import { useI18n } from '@/i18n';
 import { storage } from '@/lib/storage';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
-import { deviceVoice, speak, useVoices, type Voice } from '@/features/media/speech';
+import { useVoices } from '@/features/media/speech';
+import { sayAll, voiceFor } from '@/features/media/sayAll';
 import { bitsOf, questionBits, questionLang, type Bit } from './sayQuestion';
 import { SAY_TEXTS } from './sayTexts';
 
@@ -31,26 +30,15 @@ export const useSayQuestion = (q: Question, main: boolean) => {
   const quiet = useRef<() => void>(() => {});
   const early = !!profile && gradeBand(profile.grade) === 'early';
 
-  // The device's own voice first: it costs nothing. The natural one only where the device has none, and only when asked.
-  const voiceOf = (l: string): Voice => deviceVoice(l) ?? (cloud && (LOCALES as readonly string[]).includes(l) ? { cloud: VOICE_PAIRS[l as Locale][0] } : null);
+  // The natural voice only when asked for: see `on`.
+  const voiceOf = (l: string) => voiceFor(l, !!cloud);
   const can = voiceOf(lang) !== null;
   const on = () => { const saved = storage.get(KEY); return saved === null ? early && voices.length > 0 : saved === '1'; };
 
   const stop = () => { quiet.current(); quiet.current = () => {}; setAt(null); };
   const say = (bits: Bit[], after = 0) => {
     stop();
-    let end = () => {};
-    const step = (i: number, wait: number) => {
-      const bit = bits[i];
-      if (!bit) { setAt(null); return; }
-      const timer = setTimeout(() => {
-        setAt(bit.at);
-        end = speak(bit.text, { voice: voiceOf(bit.lang) ?? voiceOf(lang), rate: early ? 0.85 : 1 }, () => step(i + 1, bit.last ? 350 : 120));
-      }, wait);
-      end = () => clearTimeout(timer);
-    };
-    step(0, after);
-    quiet.current = () => end();
+    quiet.current = sayAll(bits, { voice: (l) => voiceOf(l) ?? voiceOf(lang), rate: early ? 0.85 : 1, after, onLine: (b) => setAt(b.at) }, () => setAt(null));
   };
 
   // Voices can arrive a moment after the page.
