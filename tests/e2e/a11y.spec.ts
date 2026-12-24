@@ -8,7 +8,7 @@ const lecture = { id: 'lec1', title: 'Derivatives', source: 'text', language: 'a
   segments: [{ start: 0, text: 'The derivative is the slope.' }], slides_text: null,
   notes: { title: 'D', summary: 'S', sections: [{ heading: 'H', points: ['p'] }, { heading: 'I', points: ['p'] }], keyTerms: [{ term: 'T', definition: 'D' }], reminders: ['r'], mode: 'exam', practice: [{ question: 'Q?', answer: 'A.' }], mistakes: ['m'] },
   quiz: null, flashcards: { cards: [{ front: 'F', back: 'B' }] }, folder_id: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '' };
-const SCREENS = ['/', '/learn', '/lectures', '/lectures/lec1', '/lectures/review', '/exams', '/practice', '/search', '/play', '/play/where', '/groups', '/tutor', '/grader', '/videos', '/videos/example', '/videos/example-summer', '/podcasts', '/podcasts?lecture=lec1', '/calendar', '/settings'];
+const SCREENS = ['/', '/learn', '/lectures', '/lectures/lec1', '/lectures/review', '/exams', '/practice', '/search', '/play', '/play/where', '/groups', '/tutor', '/tutor/math', '/grader', '/videos', '/videos/example', '/videos/example-summer', '/podcasts', '/podcasts/example', '/podcasts?lecture=lec1', '/calendar', '/settings'];
 
 for (const [lang, scheme] of [['en', 'light'], ['he', 'dark'], ['ar', 'light'], ['ru', 'dark']] as const) {
   test(`no accessibility violations on the main screens (${lang}, ${scheme})`, async ({ page }) => {

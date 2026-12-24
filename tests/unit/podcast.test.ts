@@ -61,6 +61,43 @@ describe('podcast checks', () => {
     expect(text).toContain('No question for the listener');
     expect(text).toMatch(/Only \d+ words/);
   });
+  describe('answers the listener can choose from', () => {
+    const line = (locale: Locale, edit: (l: PodcastLine) => PodcastLine) => {
+      const at = PODCAST_EXAMPLES[locale].lines.findIndex((l) => l.guess);
+      const out = check(change(locale, (ls) => ls.map((l, i) => (i === at ? edit(l) : l))), locale);
+      return { guess: out.script.lines[at].guess, problems: out.problems.join('\n'), usable: out.usable };
+    };
+    it.each(LOCALES)('the examples keep theirs, with the reply that belongs to each (%s)', (locale) => {
+      const before = PODCAST_EXAMPLES[locale].lines.find((l) => l.guess)!.guess!;
+      const { guess } = line(locale, (l) => l);
+      expect(guess!.options[guess!.answer]).toBe(before.options[before.answer]);
+      for (const [i, o] of before.options.entries()) expect(guess!.replies[guess!.options.indexOf(o)]).toBe(before.replies[i]);
+    });
+    it('numbers go by size, so the right one isn’t always first', () => {
+      const { guess } = line('ru', (l) => ({ ...l, guess: { options: ['1500 ₽', '500 ₽', '1 975 ₽'], answer: 0, replies: ['а', 'б', 'в'] } }));
+      expect(guess).toEqual({ options: ['500 ₽', '1500 ₽', '1 975 ₽'], answer: 1, replies: ['б', 'а', 'в'] });
+    });
+    it('is dropped, and sent back, when the maths says another one is right', () => {
+      const { guess, problems, usable } = line('ru', (l) => ({ ...l, guess: { ...l.guess!, answer: 0 } }));
+      expect(guess).toBeUndefined();
+      expect(problems).toContain('says another option');
+      // The episode itself is still right, so the student gets it without the choices.
+      expect(usable).toBe(true);
+    });
+    it.each([
+      ['the same answer twice', { options: ['Yes', 'yes!'], answer: 0, replies: ['a', 'b'] }, 'different answers'],
+      ['an answer that isn’t there', { options: ['Yes', 'No'], answer: 2, replies: ['a', 'b'] }, 'counted from 0'],
+      ['a reply missing', { options: ['Yes', 'No'], answer: 0, replies: ['a'] }, 'one reply for each'],
+    ])('is dropped with %s', (_, guess, words) => {
+      const out = line('en', (l) => ({ ...l, guess }));
+      expect(out.guess).toBeUndefined();
+      expect(out.problems).toContain(words);
+    });
+    it('a script without any is asked for one, and a broken one doesn’t lose the episode', () => {
+      expect(line('en', ({ guess: _, ...l }) => l).problems).toContain('answers to choose from');
+      expect(PodcastScriptSchema.parse({ ...PODCAST_EXAMPLES.en, lines: PODCAST_EXAMPLES.en.lines.map((l) => ({ ...l, guess: 'yes' })) }).lines[0].guess).toBeNull();
+    });
+  });
   it('directions for actors are not read aloud', () => {
     const acted = change('en', (ls) => ls.map((l, i) => (i === 1 ? { ...l, text: '[laughs] What’s a *leans in* ribosome?' } : i === 2 ? { ...l, text: '(sighs) It’s small.' } : l)));
     const { script } = check(acted, 'en');

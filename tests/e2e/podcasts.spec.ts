@@ -120,8 +120,14 @@ test('the example episode asks the listener, waits, and ends with what to rememb
   // The hosts ask; the episode leaves silence, and a student who is ready can go on at once.
   const player = await example(page, 'Then they came back a week later.');
   await expect(player.getByText('Your turn. What do you think?')).toBeVisible({ timeout: 8000 });
-  await player.getByRole('button', { name: 'I have an answer' }).click();
-  await expect(player.getByText('I have a bad feeling that it flipped.')).toBeVisible();
+  await expect(player.getByText('You, listening: who’s ahead now, and why?')).toBeVisible();
+  // The host who asked reacts to the answer that was picked, then the episode goes on by itself.
+  await player.getByRole('button', { name: 'Still the readers' }).click();
+  await expect(player.getByText('So you and Maya are on the same team.')).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect(player.getByText('I have a bad feeling that it flipped.')).toBeVisible({ timeout: 8000 });
+  await expect(player.getByText('Your answer: Still the readers')).toBeVisible();
+  await expect(player.getByLabel('Not quite')).toBeVisible();
 
   await page.getByRole('button', { name: 'Play from here: I closed the page first.' }).click();
   // First from memory, then the main points to compare with.
@@ -132,6 +138,37 @@ test('the example episode asks the listener, waits, and ends with what to rememb
   await expect(player.getByText('Close the book and say what you remember.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Make your own episode' })).toBeVisible();
 });
+
+test('whoever only listens hears the pause, and the keyboard can answer', async ({ page }) => {
+  await onboard(page);
+  await page.clock.install();
+  const player = await example(page, 'Then they came back a week later.');
+  const turn = player.getByText('Your turn. What do you think?');
+  await expect(async () => { await page.clock.runFor(1000); await expect(turn).toBeVisible({ timeout: 50 }); }).toPass({ timeout: 20_000 });
+  await page.clock.runFor(10_000);
+  await expect(player.getByText('I have a bad feeling that it flipped.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Play from here: Then they came back a week later.' }).click();
+  await expect(async () => { await page.clock.runFor(1000); await expect(turn).toBeVisible({ timeout: 50 }); }).toPass({ timeout: 20_000 });
+  await page.locator('h1').click();
+  await page.keyboard.press('1');
+  await expect(turn).toBeHidden();
+  // Pausing the reaction waits at the line after it.
+  await player.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(player.getByText('I have a bad feeling that it flipped.')).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
+for (const [locale, line] of [['he', 'שאלה אליכם, המאזינים'], ['ar', 'فكّروا أنتم أيضًا'], ['ru', 'И последний вопрос, для всех']] as const) {
+  test(`answering fits a small phone (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 340, height: 720 });
+    await onboard(page, { locale });
+    await page.goto('/podcasts/example');
+    await page.getByRole('listitem').getByRole('button').filter({ hasText: line }).first().click();
+    await expect(page.getByTestId('player').getByRole('group').getByRole('button')).toHaveCount(3, { timeout: 15_000 });
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+}
 
 test('the podcast remembers the place and the speed, and the keyboard works', async ({ page }) => {
   await onboard(page);

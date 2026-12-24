@@ -1,10 +1,17 @@
 # What's new
 
+## Cycle 22: the hosts hear your answer
+
+- **Podcasts: tap your answer.** When a host asks the listener something, two or three answers appear. Tap one, and the host who asked reacts to exactly that answer in their own voice; then the episode goes on. Try it in all four languages: `/podcasts/example` → play. No AI is used for this while listening.
+- Only listening, phone in the pocket? Then nothing changes: a pause, and the hosts answer.
+- The question now stays on the screen during the pause. The transcript shows what you answered.
+
 ## Cycle 21: the maths workspace grows up
 
 - **Derivatives.** Tutor → Maths workspace. Type `f(x) = x² sin x` and press "Take its derivative", or take a ready exercise. Every line is checked, also a half-finished one like `(x²)' sin x + x² (sin x)'`. Hints name the rule and show what u and v are. Forgot the inside in the chain rule? It says so.
 - **Two equations.** `2x + y = 7, x - y = 2`. There are now hints to the end (add, subtract, multiply first, put one in the other), the usual mistakes have a name, and finding x and then y counts as solved. Before, it stayed silent.
 - More keys (sin, cos, ln, y, …) behind the three dots, and the ready exercises are in groups.
+- The first page loads about 40 kB less: the list of all school topics now comes only when it's needed.
 - Fixed: `sin(x)²` was read as sin(x²), so right work could be marked wrong.
 
 ## Cycle 20: a new game

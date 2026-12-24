@@ -15,14 +15,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 21: a smarter tutor, the maths workspace for older students.
+Cycle 22: podcasts that hear the listener.
+- `guess` on the line after a "think" pause (`shared/podcast.ts`, `src/features/podcasts/YourTurn.tsx`): 2–3 answers and a spoken reply to each, written with the script. It helps the student who listens on the bus and drifts off. Better than a new style: the pause was there, but nothing happened with the answer.
+- Decision: the episode never waits for a tap. 9 seconds when the page is on the screen, 4.5 when it isn't.
+- Decision: a reply may tease but not praise, and the right answer still comes from the next line.
+- The code drops choices that contradict the calculation of the line, and puts numbers in order of size.
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 21: the maths workspace for older students
 - It helps the student in the last school years or at university who works alone at night: until now derivatives could not be read at all, and two equations got no hint and no reason. Better than more chat: the checking is done by code, and the tutor gets the checked lines.
 - `(…)'` is a value like any other (`shared/math/expr.ts`), so half-finished lines are compared by numbers. Named mistakes come from working the exercise out with one rule broken (`shared/math/derivatives.ts`, `pairs.ts`).
 - Decision: a letter the exercise doesn't have (u = x²) is "I can't check this one", never "wrong".
 - Decision: `u'v + uv'` with nothing said about u and v can't be checked, for the same reason.
 - Not done: mistakes in derivatives and pairs aren't saved to the weak spots, because an answer there can be written in many ways. Integrals and limits can't be read yet.
-
-## Done (newest first, then from cycle 1 on)
+- The whole browser suite passed: 609, 9 skipped, 0 failed.
 
 ### Cycle 20: a game that needs no lectures
 - "Where is it?" (`shared/places.ts`, `src/features/game/WherePage.tsx`, `PinMap.tsx`) helps the student who hears names in history or the news and can't place them, and the new student who has no lecture yet. Better than another game with questions: those need cards, and there was only one game for everybody.

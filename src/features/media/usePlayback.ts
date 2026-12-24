@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { prefetch, speak, type Voice } from './speech';
 
 export interface Unit {
-  text: string; voice: Voice; pitch?: number; pauseAfter?: number;
+  text: string; voice: Voice; pitch?: number;
+  /** Silence after the sentence, in ms; a function is asked when the sentence is over. */
+  pauseAfter?: number | (() => number);
   /** Moments inside the sentence (0–1, in order) when something should happen; `cue` counts how many have passed. */
   cues?: number[];
   /** Stop after this sentence and wait (a question): `held` is true until `go()`. */
@@ -41,7 +43,7 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
       gap = setTimeout(() => {
         if (index + 1 < unitsRef.current.length) { setIndex(index + 1); setCue(0); }
         else { setPlaying(false); setEnded(true); }
-      }, unit.pauseAfter ?? 150);
+      }, typeof unit.pauseAfter === 'function' ? unit.pauseAfter() : unit.pauseAfter ?? 150);
     });
     return () => { stop(); clearTimeout(gap); setWaiting(false); };
   }, [playing, index, rate]);

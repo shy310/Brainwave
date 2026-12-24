@@ -7,7 +7,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
 - **Video lessons can draw true geometry.** Open `/videos/example-corner`: a lesson about a tape measure and a square corner. Count the tiles.
 - **And real maps.** Open `/videos/example-summer`: how a volcano in Indonesia made it snow in New England in June.
-- **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
+- **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
 - **An exam plan that moves with you.** Exams → add one → tick lectures off. The rest is spread over the days left.
@@ -43,6 +43,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.
 - Get a question wrong in a lecture quiz, then tap "Hear what you missed". Does the episode explain your mistake without making you feel bad?
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
+- In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.

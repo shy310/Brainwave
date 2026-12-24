@@ -18,6 +18,17 @@ export type Pace = (typeof PACES)[number];
 
 const text = (max: number) => z.string().max(max).default('').catch('');
 
+/**
+ * The listener's own answer to the question just asked: two or three things a listener could think.
+ * They tap one, and the host who asked reacts to exactly that before the episode goes on.
+ */
+export interface Guess { options: string[]; /** Which one is right. */ answer: number; /** What the host says to each. */ replies: string[] }
+const GuessSchema = z.object({
+  options: z.array(z.string().max(80)).max(4),
+  answer: z.number().int(),
+  replies: z.array(z.string().max(300)).max(4),
+});
+
 export const PodcastLineSchema = z.object({
   speaker: z.number().int().min(0).max(1),
   text: z.string().min(1).max(1200),
@@ -29,6 +40,8 @@ export const PodcastLineSchema = z.object({
   check: text(160),
   /** Made from a lecture: the lecture's own words for this. */
   from: text(300),
+  /** On a "think" line: the answers the listener can choose from. */
+  guess: GuessSchema.nullish().catch(null),
 });
 
 export const PodcastScriptSchema = z.object({
@@ -41,7 +54,7 @@ export const PodcastScriptSchema = z.object({
   cards: KeepCardsSchema,
 });
 /** A saved episode; ones made before paces existed lack the newer fields. */
-export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string; from?: string }
+export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string; from?: string; guess?: Guess | null }
 export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[] }
 
 export const PodcastInputSchema = z.object({
@@ -54,6 +67,8 @@ export const PodcastInputSchema = z.object({
 
 /** Silence for the listener to answer in, whatever the playing speed. */
 export const THINK_MS = 4500;
+/** With answers to choose from on the screen: long enough to read them, short enough for someone who only listens. */
+export const CHOOSE_MS = 9000;
 
 /** The silence before line `i`, in ms. People leave about a fifth of a second between turns. */
 export const gapBefore = (lines: PodcastLine[], i: number, rate = 1): number => {
@@ -116,6 +131,35 @@ const pieces = (t: string): string[] => {
   return out;
 };
 
+/** The number an answer names: "1 500 ₽" → 1500, "0,75" → 0.75. */
+const numberIn = (s: string): number | null => {
+  const m = /-?\d+(?:\.\d+)?/.exec(s.replace(/(\d)[ \u00a0\u202f,](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d)/g, '$1.').replace('−', '-'));
+  return m ? Number(m[0]) : null;
+};
+
+/** Answers the listener can choose from, or null when they can't be trusted. */
+const prepareGuess = (l: PodcastLine, where: string, problems: string[]): Guess | null => {
+  const g = l.guess;
+  if (!g) return null;
+  const options = g.options.map(cleanSpoken), replies = options.map((_, i) => cleanSpoken(stageDirections(g.replies[i] ?? '')));
+  const bad = l.pace !== 'think' ? '"guess" belongs on the line with "pace": "think"'
+    : options.length < 2 || options.length > 3 || options.some((o) => !o) || new Set(options.map((o) => opening(o, 20) || o)).size < options.length ? '"guess" needs two or three different answers'
+    : !options[g.answer] ? '"answer" in "guess" must be the number of the right option, counted from 0'
+    : replies.some((r) => !r) || g.replies.length !== options.length ? '"guess" needs one reply for each option' : '';
+  if (bad) { problems.push(`${where}: ${bad}.`); return null; }
+  const values = options.map(numberIn);
+  const result = l.check?.includes('=') && checkEquation(l.check) ? numberIn(l.check.slice(l.check.lastIndexOf('=') + 1)) : null;
+  if (result !== null && values[g.answer] !== result && values.includes(result)) {
+    problems.push(`${where}: "${l.check}" says another option of "guess" is right than "answer" does.`);
+    return null;
+  }
+  // Writers put the right answer first. Numbers go by size, anything else starts at a place that depends on the words.
+  const at = options.map((_, i) => i);
+  if (values.every((v) => v !== null)) at.sort((a, b) => values[a]! - values[b]!);
+  else { const turn = [...options.join('')].reduce((n, c) => n + c.codePointAt(0)!, 0) % at.length; at.push(...at.splice(0, turn)); }
+  return { options: at.map((i) => options[i]), answer: at.indexOf(g.answer), replies: at.map((i) => replies[i]) };
+};
+
 export interface PreparedPodcast { script: PodcastScript; /** What a second try should fix, worst first. */ problems: string[]; /** Teaches nothing false and is in the right language. */ usable: boolean }
 
 /** Clean an episode, and say what keeps it from sounding like two real people. */
@@ -127,9 +171,15 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   const lecture = canQuote(o.lecture) ? o.lecture : undefined;
   const read = lecture ? quoteReader(lecture) : () => '';
   const turns = raw.lines
-    .map(({ from, ...l }) => ({ ...l, ...(lecture && from ? { from: read(from) } : {}), speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
+    .map(({ from, guess, ...l }) => ({ ...l, ...(lecture && from ? { from: read(from) } : {}), ...(guess && { guess }), speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
     .filter((l) => /[\p{L}\p{N}]/u.test(l.text));
   const lines: PodcastLine[] = turns.flatMap((l) => pieces(l.text).map((t, k) => (k ? { speaker: l.speaker, text: t, chapter: '', pace: '' as const, check: '' } : { ...l, text: t })));
+  const chosen: string[] = [];
+  for (const [i, l] of lines.entries()) {
+    if (!l.guess) continue;
+    const guess = i ? prepareGuess(l, `Line ${i + 1}`, chosen) : null;
+    if (guess) l.guess = guess; else delete l.guess;
+  }
   if (lines[0]) { lines[0].pace = ''; lines[0].chapter ||= raw.title; }
   const kept = prepareCards(raw.cards, { clean: cleanSpoken, isTrue: checkEquation, inLanguage: (x) => inLanguage(x, locale) });
   const script: PodcastScript = {
@@ -146,7 +196,8 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
     if (l.check && checkEquation(l.check) === false) { wrong = true; serious.push(`Line ${i + 1}: "${l.check}" is false. Compute it again and correct what the hosts say.`); }
   });
   const all = turns.map((l) => l.text).join(' ');
-  const rightLanguage = inLanguage(all, locale);
+  const aside = lines.flatMap((l) => (l.guess ? [...l.guess.options, ...l.guess.replies] : [])).join(' ');
+  const rightLanguage = inLanguage(all, locale) && (!aside || inLanguage(aside, locale));
   if (!rightLanguage) serious.push('The lines are not in the language that was asked for.');
 
   // Does it teach what the lecture taught?
@@ -169,7 +220,7 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   if (GREETING[locale].test(turns[0]?.text ?? '')) serious.push('It opens with a greeting. Start in the middle of the conversation, with something that makes the listener want the answer.');
 
   // Does it sound like every other generated podcast?
-  const stock = [...new Set([...all.matchAll(STOCK[locale])].map((m) => m[0].toLowerCase()))];
+  const stock = [...new Set([...`${all} ${aside}`.matchAll(STOCK[locale])].map((m) => m[0].toLowerCase()))];
   if (stock.length) minor.push(`Stock phrases: ${stock.slice(0, 5).map((s) => `"${s}"`).join(', ')}. Say something only these two people would say here.`);
   const agree = turns.filter((l) => AGREE[locale].test(l.text)).length;
   if (agree > Math.max(1, turns.length / 14)) minor.push(`${agree} lines start by agreeing ("${turns.find((l) => AGREE[locale].test(l.text))!.text.split(/\s+/)[0]}"). React to what was said instead, or disagree.`);
@@ -186,6 +237,8 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   const thinks = turns.filter((l) => l.pace === 'think').length;
   const wanted = style === 'exam' ? (length === 'long' ? 4 : 2) : 1;
   if (thinks < wanted) minor.push(`${thinks ? `Only ${thinks}` : 'No'} question for the listener. Ask ${wanted === 1 ? 'one' : `at least ${wanted}`} they can answer from what they heard, and put "pace": "think" on the line that answers it.`);
+  minor.push(...chosen);
+  if (thinks && !chosen.length && !lines.some((l) => l.guess)) minor.push('No question has answers to choose from. Give one "think" line a "guess": two or three short answers and a reply to each.');
   const [least] = wordRange(length, locale);
   if (total < least * 0.7) serious.push(`Only ${total} words; it should have at least ${least}. Add another example or an objection, not filler.`);
   if (length !== 'quick' && turns.filter((l) => l.chapter).length < 2) minor.push('Give the episode at least two chapters.');

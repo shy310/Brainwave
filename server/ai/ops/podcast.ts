@@ -48,6 +48,7 @@ THE SHAPE
 2. One of them believes the thing most people get wrong, and says why it seems true. It breaks on a concrete case, not on "actually…".
 3. Every idea arrives with an example that has numbers, objects or people in it. Go deep into one or two ideas; leave the rest out.
 4. In the middle, one of them asks the listener something that can be worked out from what was just said. The NEXT line has "pace": "think" (the app leaves a silence before it) and answers it with the reason.
+   On that "think" line also give "guess", so the listener can tap an answer: "options" (2–3 short answers, at most 6 words each: the right one and the mistakes real students make), "answer" (the number of the right option, from 0) and "replies" (for each option, ONE short spoken sentence from the host who asked). A reply shows that they heard this answer: for a wrong one, what is tempting about it or what doesn't fit; for the right one, a dare or a joke, never praise. It must also make sense just before the "think" line. Leave "guess" out only when a question has no short answer; at least one question has it.
 5. Come back to the opening line at the end. Finish on a small, human last line. No summary speech, no thanks, no goodbye.
 
 THE TALK

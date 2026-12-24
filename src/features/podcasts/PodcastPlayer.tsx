@@ -5,8 +5,8 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import type { Locale } from '@shared/locales';
-import { gapBefore, type PodcastScript } from '@shared/podcast';
-import { estimateMs, useVoices, type Voice } from '@/features/media/speech';
+import { CHOOSE_MS, gapBefore, type PodcastScript } from '@shared/podcast';
+import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { clock, listened } from '@/features/media/place';
 import { sting } from '@/features/media/sting';
@@ -14,6 +14,7 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { RaiseHand, type AskedQuestion } from './RaiseHand';
+import { YourAnswer, YourTurn } from './YourTurn';
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.podcastRate';
@@ -64,7 +65,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     pauseAfter: 220,
   }), [v0, v1, samePitch]);
   // The script says how the next line comes in: at once, after a beat, or after time to think.
-  const units = useMemo(() => lines.map((l, i) => ({ ...unit(l), pauseAfter: gapBefore(lines, i + 1, rate), think: lines[i + 1]?.pace === 'think' })), [lines, unit, rate]);
+  const units = useMemo(() => lines.map((l, i) => ({ ...unit(l), pauseAfter: () =>
+      // Answers to read need more time than silence, but only for someone who is looking.
+      (lines[i + 1]?.guess && !document.hidden ? CHOOSE_MS : gapBefore(lines, i + 1, rate)), think: lines[i + 1]?.pace === 'think' })), [lines, unit, rate]);
   const [left] = useState(() => { const at = listened.get(id); return at > 1 && at < lines.length - 1 ? at : 0; });
   const { index, playing, waiting, ended, play, pause, seek, toggle } = usePlayback(units, rate, left);
   const [started, setStarted] = useState(false);
@@ -85,13 +88,37 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   // Raise your hand: pause, ask, the hosts answer, then the episode carries on.
   const [hand, setHand] = useState(false);
   const [questions, setQuestions] = useState<AskedQuestion[]>([]);
-  const raise = () => { primeAudio(); pause(); setHand(true); };
+  const raise = () => { primeAudio(); setReply(null); pause(); setHand(true); };
   const resume = useCallback(() => { setHand(false); if (!ended) play(); }, [ended, play]);
 
-  const jump = (i: number) => seek(i);
-  const playFrom = (i: number) => { primeAudio(); seek(i, { play: true }); };
+  // The listener's answers, by the line that gives the hosts' own. `reply` is on while the host reacts to one.
+  const [picked, setPicked] = useState<Record<number, number>>({});
+  const [reply, setReply] = useState<{ line: number; speaker: number; text: string } | null>(null);
+  const pick = useCallback((n: number) => {
+    const at = index + 1, text = lines[at]?.guess?.replies[n];
+    if (!text) return;
+    primeAudio();
+    pause();
+    setPicked((all) => ({ ...all, [at]: n }));
+    setReply({ line: at, speaker: lines[index].speaker, text });
+  }, [index, lines, pause]);
+  const how = useRef({ unit, rate, seek });
+  how.current = { unit, rate, seek };
+  useEffect(() => {
+    if (!reply) return;
+    const u = how.current.unit(reply);
+    return speak(u.text, { voice: u.voice, rate: how.current.rate, pitch: u.pitch }, () => {
+      setReply(null);
+      how.current.seek(reply.line, { play: true });
+    });
+  }, [reply]);
+
+  const jump = (i: number) => { setReply(null); seek(i); };
+  const playFrom = (i: number) => { setReply(null); primeAudio(); seek(i, { play: true }); };
   const press = () => {
     primeAudio();
+    // Pausing the host's reaction: the episode waits at the line after it.
+    if (reply) { setReply(null); seek(reply.line); return; }
     if (!playing && (ended || !started) && (ended || index === 0)) sting('open');
     toggle();
   };
@@ -161,10 +188,12 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const line = lines[index];
+  const line = reply ?? lines[index];
+  const speaking = playing || reply !== null;
   if (!line) return null;
   const now = ended ? total : times[index].from;
   const takeaways = script.takeaways ?? [];
+  const answered = Object.entries(picked);
 
   return (
     <div className="space-y-5">
@@ -186,11 +215,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
               </ul>}
             </div>
           ) : waiting ? (
-            <div className="animate-fade-in space-y-3 rounded-2xl bg-accent-400 p-5 text-center text-brand-950" role="status">
-              <p className="font-display text-xl font-bold sm:text-2xl">{tp.yourTurn}</p>
-              <p>{tp.yourTurnBody}</p>
-              <Button variant="secondary" onClick={() => playFrom(index + 1)}>{tp.gotIt}</Button>
-            </div>
+            <YourTurn asked={line.text} guess={lines[index + 1]?.guess} onPick={pick} onGo={() => playFrom(index + 1)} />
           ) : (
             <>
               <div className="flex h-[5.25rem] items-end justify-between gap-3">
@@ -207,14 +232,15 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
                   );
                 })}
               </div>
-              <p key={index} dir="auto" className={cn('animate-fade-in rounded-2xl bg-white/12 px-4 py-3 text-lg font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
+              <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-2xl bg-white/12 px-4 py-3 text-lg font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
                 {line.text}
-                {playing && (
+                {speaking && (
                   <span className="ms-2 inline-flex h-3 items-end gap-0.5" aria-hidden="true">
                     {[0, 1, 2].map((b) => <span key={b} className="podcast-eq w-0.5 rounded-full bg-accent-400" style={{ animationDelay: `${b * 120}ms` }} />)}
                   </span>
                 )}
               </p>
+              {!reply && lines[index].guess && picked[index] !== undefined && <YourAnswer guess={lines[index].guess!} picked={picked[index]} className="animate-fade-in" />}
             </>
           )}
         </div>
@@ -242,9 +268,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           <button type="button" className={PLAYER_BTN} aria-label={tp.back} title={tp.back} onClick={() => jump(index - 1)}>
             <SkipBack className="size-5 rtl:rotate-180" aria-hidden="true" />
           </button>
-          <button type="button" aria-label={ended ? tp.replay : playing ? tp.pause : tp.play} onClick={press}
+          <button type="button" aria-label={ended ? tp.replay : speaking ? tp.pause : tp.play} onClick={press}
             className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-violet-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
-            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : playing ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ms-1 size-7 rtl:me-1 rtl:ms-0 rtl:-scale-x-100" weight="fill" aria-hidden="true" />}
+            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ms-1 size-7 rtl:me-1 rtl:ms-0 rtl:-scale-x-100" weight="fill" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.forward} title={tp.forward} onClick={() => jump(index + 1)}>
             <SkipForward className="size-5 rtl:rotate-180" aria-hidden="true" />
@@ -281,7 +307,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
       {ended && (
         <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">
-          <p className="me-auto font-semibold">{tp.finished}</p>
+          <p className="me-auto font-semibold">{tp.finished}{answered.length > 1 && <span className="block font-normal text-muted">{tp.guess.score(answered.filter(([i, n]) => lines[Number(i)]?.guess?.answer === n).length, answered.length)}</span>}</p>
           {after}
         </div>
       )}
@@ -333,6 +359,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
                   <span className="block text-sm font-medium text-muted">{hosts[l.speaker]?.name}</span>
                   <span className={cn('block', i === index && 'font-medium')} dir="auto">{l.text}</span>
                 </button>
+                {l.guess && picked[i] !== undefined && <YourAnswer guess={l.guess} picked={picked[i]} className="mt-1.5" />}
                 {sources?.[i] && <LectureWords quote={sources[i]} className="mt-2" />}
                 </div>
                 {onAsk && (

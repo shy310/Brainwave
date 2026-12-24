@@ -837,6 +837,7 @@ export const en = {
     styleHints: { chat: 'Two friends work it out together.', debate: 'Two sides, real arguments, and what to write in a test.', story: 'How someone found it out, and what went wrong on the way.', exam: 'Typical traps, step by step, with time to answer yourself.' },
     yourTurn: 'Your turn. What do you think?', yourTurnBody: 'The hosts are waiting. Say it out loud, or just in your head.', gotIt: 'I have an answer',
     sleep: 'Stop playing after', sleepOff: 'Sleep timer: off', sleepMin: (n: number) => `${n} min`, sleepChapter: 'End of this chapter', asleep: 'Stopped by the sleep timer.',
+    guess: { body: 'Tap your answer, or say it out loud.', yours: 'Your answer', score: (right: number, n: number) => `You answered ${n} questions, ${right} right.` },
     recall: { title: 'What stuck?', body: 'Say the main points out loud, or in your head. Then compare.', show: 'Show the main points' },
     takeaways: 'Worth remembering', position: 'Position in the episode', at: (a: string, b: string) => `${a} of ${b}`, start: 'Start listening',
     quizTopic: 'Try the quiz', openLecture: 'Open the lecture', example: 'Listen to an example', exampleLabel: 'An example episode', makeOwn: 'Make your own episode',

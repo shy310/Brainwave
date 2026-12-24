@@ -4,13 +4,13 @@
 import type { Locale } from '../locales.js';
 import type { KeepCard } from '../keep.js';
 import type { PodcastStyle } from '../limits.js';
-import type { Pace, PodcastScript } from '../podcast.js';
+import type { Guess, Pace, PodcastScript } from '../podcast.js';
 
-type Turn = [speaker: 0 | 1, text: string, more?: { chapter?: string; pace?: Pace; check?: string }];
+type Turn = [speaker: 0 | 1, text: string, more?: { chapter?: string; pace?: Pace; check?: string; guess?: Guess }];
 const episode = (title: string, hosts: [[string, string], [string, string]], takeaways: string[], turns: Turn[], cards: [front: string, back: string, check?: string][]): PodcastScript => ({
   title,
   hosts: hosts.map(([name, role]) => ({ name, role })),
-  lines: turns.map(([speaker, text, more]) => ({ speaker, text, chapter: more?.chapter ?? '', ...(more?.pace && { pace: more.pace }), ...(more?.check && { check: more.check }) })),
+  lines: turns.map(([speaker, text, more]) => ({ speaker, text, chapter: more?.chapter ?? '', ...(more?.pace && { pace: more.pace }), ...(more?.check && { check: more.check }), ...(more?.guess && { guess: more.guess }) })),
   takeaways,
   cards: cards.map(([front, back, check = '']): KeepCard => ({ front, back, check })),
 });
@@ -39,7 +39,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [1, 'The readers! About eighty-three percent, against seventy-one.'],
     [0, 'Ha! Cramming wins.', { pace: 'quick' }],
     [1, 'Then they came back a week later. You, listening: who’s ahead now, and why?'],
-    [0, 'I have a bad feeling that it flipped.', { pace: 'think' }],
+    [0, 'I have a bad feeling that it flipped.', { pace: 'think', guess: {
+      options: ['Still the readers', 'They’re about equal', 'The ones who tested themselves'], answer: 2,
+      replies: ['So you and Maya are on the same team. Hold on to that.', 'You think a week evens it out. Let’s see.', 'Bold. In the study, the people who kept rereading were the ones who felt sure.'],
+    } }],
     [1, 'It flipped. The readers were down to forty percent. The ones who had tested themselves still had sixty-one.'],
     [0, 'Forty-three points gone in one week. And the others lost ten.', { check: '83 - 40 = 43' }],
     [1, 'Same text, same number of sessions. One group practiced looking at it. The other practiced getting it out of their own head.'],
@@ -74,7 +77,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'אה. אז או שמוסיפים עוד ועוד, או שמחליטים איפה עובר הקו.', { pace: 'beat' }],
     [1, 'ושנה אחר כך החליטו. כוכב לכת צריך שלושה דברים: להקיף את השמש, להיות עגול בגלל כוח הכבידה שלו, ולהיות הגוף ששולט במסלול שלו. פלוטו עומד רק בשניים.'],
     [0, 'שאלה אליכם, המאזינים: באיזה תנאי הוא נופל?'],
-    [1, 'בשלישי. הוא עגול והוא מקיף את השמש, אבל האזור שלו מלא בגופים אחרים, והוא לא שולט בהם.', { pace: 'think' }],
+    [1, 'בשלישי. הוא עגול והוא מקיף את השמש, אבל האזור שלו מלא בגופים אחרים, והוא לא שולט בהם.', { pace: 'think', guess: {
+      options: ['להקיף את השמש', 'להיות עגול', 'לשלוט במסלול שלו'], answer: 2,
+      replies: ['הוא דווקא מקיף אותה, רק לאט: סיבוב אחד לוקח לו כמעט מאתיים וחמישים שנה.', 'ראיתם תמונות שלו? הוא עגול כמו כדור.', 'אוף. קיוויתי שלא תגידו את זה.'],
+    } }],
     [0, 'פה אני לא מוותרת. יש אסטרונומים שלא אוהבים את ההגדרה הזאת. אם היו מזיזים את כדור הארץ לשם, גם הוא היה מתקשה להשתלט על מסלול כל כך ענק.', { chapter: 'סיבוב אחרון' }],
     [1, 'זה הטיעון הכי חזק שלך, ואין לי תשובה מושלמת. לפי ההגדרה הזאת חשוב גם איפה הגוף נמצא, לא רק מה הוא.'],
     [0, 'רשמתי. איתן הודה.', { pace: 'quick' }],
@@ -107,7 +113,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'هكذا فكّر هو أيضًا. ولم يكتفِ بالكلام. وضع عدة مصابيح في صف أمام الثقب، فظهرت في الغرفة المظلمة بقع من الضوء، بقعة لكل مصباح. ثم غطّى مصباحًا واحدًا.', { chapter: 'المصابيح' }],
     [1, 'وماذا حدث؟', { pace: 'quick' }],
     [0, 'فكّروا أنتم أيضًا: ماذا تغيّر على الجدار؟'],
-    [1, 'أقول إن بقعة واحدة اختفت، والباقي كما هو.', { pace: 'think' }],
+    [1, 'أقول إن بقعة واحدة اختفت، والباقي كما هو.', { pace: 'think', guess: {
+      options: ['اختفت بقعة واحدة', 'اختفت كل البقع', 'لم يتغيّر شيء'], answer: 0,
+      replies: ['واحدة؟ لنسمع إن كان سامر يوافقكم.', 'هذا ما كان سيحدث لو اختلطت الأضواء داخل الثقب. فهل تختلط؟', 'لكن مصباحًا كاملًا صار مغطّى. أين ذهب ضوؤه؟'],
+    } }],
     [0, 'واحدة فقط، بقعة ذلك المصباح. وحين كشفه عادت إلى مكانها.'],
     [1, 'غريب. كل الأضواء تمر من الثقب نفسه، ولا تختلط!'],
     [0, 'لأن كل ضوء يسير في خط مستقيم. والآن ارجع إلى الشجرة: الضوء القادم من أعلاها يمر من الثقب نازلًا، فيصل إلى أسفل الجدار.'],
@@ -126,7 +135,7 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
   ]),
 
   ru: episode('Куда делись сорок рублей', [['Соня', 'придумывает ловушки'], ['Артём', 'в них попадается']], [
-    'Всегда спрашивай: процент от какого числа?',
+    'Всегда спрашивайте: процент от какого числа?',
     'Минус 25% — это умножить на 0,75. Плюс 20% — умножить на 1,2.',
     'Два раза по 10% — это плюс 21%, а не 20%.',
   ], [
@@ -140,7 +149,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [1, 'То есть каждый раз спрашиваем: процент от чего?'],
     [0, 'Напиши это на руке. Шучу, на контрольной за такое выгоняют.'],
     [0, 'Теперь вы. Наушники стоили две тысячи, скидка двадцать пять процентов. Сколько платить?', { chapter: 'Вторая ловушка' }],
-    [1, 'Четверть от двух тысяч — пятьсот. Платим полторы тысячи.', { pace: 'think', check: '2000 - 2000 * 25/100 = 1500' }],
+    [1, 'Четверть от двух тысяч — пятьсот. Платим полторы тысячи.', { pace: 'think', check: '2000 - 2000 * 25/100 = 1500', guess: {
+      options: ['500 ₽', '1500 ₽', '1975 ₽'], answer: 1,
+      replies: ['Пятьсот — это сама скидка. А сколько отдать на кассе?', 'Артём, тебя обгоняют!', 'Вы вычли двадцать пять рублей. А скидка у нас в процентах.'],
+    } }],
     [0, 'А теперь подлость. Скидка закончилась. На сколько процентов цена вырастет обратно?'],
     [1, 'На двадцать пять. Хотя нет, на этом я уже попался.'],
     [0, 'Умнеешь на глазах.', { pace: 'quick' }],
@@ -149,7 +161,10 @@ export const PODCAST_EXAMPLES: Record<Locale, PodcastScript> = {
     [0, 'Можно. Минус двадцать пять процентов — это умножить на ноль целых семьдесят пять сотых. Плюс двадцать — умножить на одну целую две десятых.'],
     [1, 'Тогда куртка — это тысяча, умножить на одну и две десятых, умножить на ноль целых восемь десятых. Девятьсот шестьдесят, в одну строчку!', { check: '1000 * 1.2 * 0.8 = 960' }],
     [0, 'И последний вопрос, для всех. Цену подняли на десять процентов, а потом ещё на десять. Это плюс двадцать?'],
-    [1, 'Нет! Одна целая одна десятая в квадрате — это одна целая двадцать одна сотая. Плюс двадцать один процент.', { pace: 'think', check: '1.1^2 = 1.21' }],
+    [1, 'Нет! Одна целая одна десятая в квадрате — это одна целая двадцать одна сотая. Плюс двадцать один процент.', { pace: 'think', check: '1.1^2 = 1.21', guess: {
+      options: ['Да, ровно двадцать', 'Нет, чуть больше', 'Нет, чуть меньше'], answer: 1,
+      replies: ['Ловушка захлопнулась. Артём, выручай!', 'А на сколько больше? Успеете посчитать раньше Артёма?', 'Меньше вышло с курткой. Но там цену сначала подняли, а потом снизили.'],
+    } }],
     [0, 'Всё. Теперь тебя не проведёт ни один магазин.', { pace: 'beat' }],
     [1, 'Меня и раньше… ладно. Теперь не проведёт.'],
   ], [
