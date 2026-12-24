@@ -1,4 +1,5 @@
 import { Fragment, memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { copyText } from '@/lib/copyText';
 import { Copy, Download, Pencil, Play, Search, Star, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { saveFile } from '@/lib/share';
@@ -118,8 +119,7 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
   const play = useCallback((start: number) => latestPlay.current?.(start), []);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(transcriptText(visible, false)).catch(() => {});
-    setCopied(true);
+    setCopied(await copyText(transcriptText(visible, false)));
     setTimeout(() => setCopied(false), 1500);
   };
 

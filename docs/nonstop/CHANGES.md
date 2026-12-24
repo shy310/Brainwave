@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 77: the app doesn't pretend
+
+- **A typed answer is no longer marked wrong because the internet dropped.** You see that it couldn't be checked, try again, or compare it with the right answer yourself. Try it: open a lecture's quiz, go offline, type an answer in words.
+- If a change to a lecture is refused by the server, the page says so and offers "Save again".
+- "Copied" is only shown when something was copied, and copying now also works in browsers that block the new way.
+- A daily reminder that couldn't be turned off is not shown as off.
+- "Rename" on a lecture puts the cursor in the name.
+
 ## Cycle 76: small phones
 
 - On a small phone, "Practise now", "Start a practice exam", the Moon game and "Draw the walk" now show their main button without scrolling.

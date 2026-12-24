@@ -119,7 +119,7 @@ export default function WarmUp({ onFace, onDone }: { onFace: (e: Expression) => 
         </div>
       </div>
       <div aria-live="polite" className="text-sm">
-        {answered && <p><span className="font-bold">{right ? t.quiz.correct : t.quiz.incorrect}</span> {!right && <>{t.quiz.answerWas} <bdi className="font-semibold"><RichInline text={q.options[q.correct]} /></bdi>. {tw.comesBack}</>}</p>}
+        {answered && <p><span className="font-bold">{right ? t.quiz.correct : t.quiz.incorrect}</span> {!right && <>{t.quiz.answerWas}: <bdi className="font-semibold"><RichInline text={q.options[q.correct]} /></bdi>. {tw.comesBack}</>}</p>}
         {why && why.length <= 360 && <p className="mt-1 text-muted" dir="auto"><RichInline text={why} /></p>}
       </div>
       {answered

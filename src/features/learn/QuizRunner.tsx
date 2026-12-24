@@ -132,7 +132,7 @@ const MissedQuestion = ({ question: q, given, fixed }: { question: Question; giv
         </summary>
         <div className="space-y-2 px-3.5 pb-4 text-sm [overflow-wrap:anywhere]">
           {given && !fixed && <p><span className="font-medium">{tr.yours}: </span><bdi><RichInline text={given} /></bdi></p>}
-          <p><span className="font-medium">{t.quiz.answerWas}{/[:：]$/.test(t.quiz.answerWas) ? ' ' : ': '}</span><bdi><RichInline text={answer} /></bdi></p>
+          <p><span className="font-medium">{t.quiz.answerWas}: </span><bdi><RichInline text={answer} /></bdi></p>
           <Rich text={q.explanation} className="text-muted" />
         </div>
       </details>

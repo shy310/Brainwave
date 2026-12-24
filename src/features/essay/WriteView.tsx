@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { copyText } from '@/lib/copyText';
 import { useNavigate } from 'react-router';
 import { Check, Copy } from '@/ui/icons';
 import { Button } from '@/ui/Button';
@@ -48,7 +49,7 @@ export const WriteView = ({ tx, essay, change, keep, wave }: {
       <p className="font-semibold tabular-nums">{tx.words(countWords(text))}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="lg" disabled={!text || long || !essay.question.trim()} onClick={() => { keep(); void navigate('/grader', { state: { question: essay.question.trim(), answer: text } }); }}>{tx.feedback}</Button>
-        <Button size="lg" variant="secondary" disabled={!text} icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />} onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {})}>{copied ? tx.copied : tx.copy}</Button>
+        <Button size="lg" variant="secondary" disabled={!text} icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />} onClick={() => void copyText(text).then(setCopied)}>{copied ? tx.copied : tx.copy}</Button>
         {wave}
       </div>
       {long && <p className="text-sm text-muted">{tx.tooLong(MAX_GRADED_ANSWER.toLocaleString())}</p>}

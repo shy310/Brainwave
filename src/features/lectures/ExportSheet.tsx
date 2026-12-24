@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { copyText } from '@/lib/copyText';
 import { BookMarked, Check, Copy, FileText, Layers } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { saveFile } from '@/lib/share';
@@ -35,7 +36,7 @@ export const ExportSheet = ({ open, onClose, lecture, title }: { open: boolean; 
           <ListRow icon={BookMarked} label={te.notion} hint={te.notionBody} chevron={false}
             onClick={() => { if (notes) save(fileName(title, 'md'), markdown(), 'text/markdown;charset=utf-8'); }} />
           <ListRow icon={copied ? Check : Copy} label={copied ? te.copied : te.copyNotion} chevron={false}
-            onClick={() => { if (!notes) return; void navigator.clipboard.writeText(markdown()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }} />
+            onClick={() => { if (!notes) return; void copyText(markdown()).then((ok) => { setCopied(ok); setTimeout(() => setCopied(false), 1500); }); }} />
         </ListSection>
       </div>
     </Sheet>

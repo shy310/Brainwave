@@ -1,4 +1,5 @@
 import { isRtl, type Locale } from '@shared/locales';
+import { copyText } from '@/lib/copyText';
 import type { Notes } from '@shared/lectures';
 
 export interface NotesLabels { summary: string; keyTerms: string; reminders: string; practice: string; mistakes: string }
@@ -81,7 +82,7 @@ export const notesToHtml = (title: string, n: Notes, labels: NotesLabels, locale
 };
 
 /** Copy as formatted text where the app supports it (pastes nicely in docs), with clean plain text alongside. */
-export const copyNotes = async (title: string, n: Notes, fallback: Locale) => {
+export const copyNotes = async (title: string, n: Notes, fallback: Locale): Promise<boolean> => {
   const locale = notesLocale(n, fallback);
   const labels = notesLabels(locale);
   const text = notesToText(title, n, labels);
@@ -91,8 +92,8 @@ export const copyNotes = async (title: string, n: Notes, fallback: Locale) => {
         'text/plain': new Blob([text], { type: 'text/plain' }),
         'text/html': new Blob([notesToHtml(title, n, labels, locale)], { type: 'text/html' }),
       })]);
-      return;
+      return true;
     } catch { /* fall back to plain text */ }
   }
-  await navigator.clipboard.writeText(text);
+  return copyText(text);
 };

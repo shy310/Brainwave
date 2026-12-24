@@ -3,14 +3,14 @@
  * small stand-in for the parts of Supabase it calls (sign-in tokens and tables, kept in memory).
  * Each test uses its own student, so tests can run at the same time.
  *
- *   POST /__test/<user>  { tables?, down?, denied? }   set the student's rows, or make their requests fail
+ *   POST /__test/<user>  { tables?, down?, refuse? }   set the student's rows, make their requests fail, or say no to changes
  *   GET  /__test/<user>  what's saved for the student, and the requests that changed something
  */
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 
 type Row = Record<string, unknown>;
-interface Student { tables: Record<string, Row[]>; down: boolean; writes: { method: string; path: string; body: unknown }[] }
+interface Student { tables: Record<string, Row[]>; down: boolean; refuse?: boolean; writes: { method: string; path: string; body: unknown }[] }
 const students = new Map<string, Student>();
 const student = (id: string) => {
   let s = students.get(id);
@@ -77,6 +77,7 @@ app.all('/rest/v1/*', (req, res) => {
       return made;
     });
   }
+  if (req.method === 'PATCH' && s.refuse) return res.status(403).json({ code: '42501', message: 'permission denied', details: null, hint: null });
   if (req.method === 'PATCH') found.forEach((r) => Object.assign(r, req.body));
   if (req.method === 'DELETE') s.tables[name] = rows.filter((r) => !found.includes(r));
   if (String(req.headers.accept).includes('pgrst.object')) {

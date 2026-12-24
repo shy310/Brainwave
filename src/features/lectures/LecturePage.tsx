@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { copyText } from '@/lib/copyText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -68,6 +69,7 @@ import { EditWithAi, type NoteSelection, type NotesEdited } from './EditWithAi';
 import { shiftBlocks } from '@shared/notesEdit';
 import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
+import { SAVE_TEXTS } from './saveTexts';
 
 /** Long words get smaller letters on a phone, so "Фотосинтез" stays in one piece. */
 const titleSize = (title: string) => {
@@ -176,9 +178,22 @@ export default function LecturePage() {
     folderRepo.list().then(setFolders).catch(() => setFolders([]));
   }, [id, attempt]);
 
+  /** Changes the server (or a full device) refused. */
+  const refused = useRef<LecturePatch>({}), newest = useRef<LecturePatch>({});
+  const [unsaved, setUnsaved] = useState(false);
   const patch = useCallback(async (p: LecturePatch) => {
     setLecture((l) => (l ? { ...l, ...p } : l));
-    await lectureRepo.update(id, p).catch((err) => console.error('Could not save lecture', err));
+    Object.assign(newest.current, p);
+    const keys = Object.keys(p) as (keyof LecturePatch)[];
+    try {
+      await lectureRepo.update(id, p); // without a connection it waits in the outbox; that is no failure
+      for (const k of keys) if (newest.current[k] === p[k]) delete refused.current[k];
+    } catch (err) {
+      console.error('Could not save lecture', err);
+      // Unless the same thing was changed again in the meantime.
+      for (const k of keys) if (newest.current[k] === p[k]) Object.assign(refused.current, { [k]: p[k] });
+    }
+    setUnsaved(Object.keys(refused.current).length > 0);
   }, [id]);
 
   const onEdited = (sel: NoteSelection, edit: NotesEdited) => {
@@ -353,7 +368,7 @@ export default function LecturePage() {
 
   const copyNotes = async () => {
     if (!lecture.notes) return;
-    await copyNotesToClipboard(title, lecture.notes, locale).catch(() => {});
+    if (!await copyNotesToClipboard(title, lecture.notes, locale)) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -370,7 +385,7 @@ export default function LecturePage() {
           className="mascot-live absolute bottom-2 end-3 sm:end-6 sm:size-24" />
         {renaming ? (
           <form className="relative flex gap-2 pe-20 sm:pe-28" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
-            <Input aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
+            <Input data-after-sheet aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
             <Button type="submit" variant="sun">{t.lectures.save}</Button>
           </form>
         ) : (
@@ -408,6 +423,14 @@ export default function LecturePage() {
           <div className="sticky top-16 z-20 -mx-4 bg-bg/95 px-4 py-2 sm:-mx-6 sm:px-6 print:hidden">
             <Segmented fill label={title} value={tab} onChange={setTab}
               options={TABS.map((v) => ({ value: v, label: t.lectures.tabsView[v], icon: TAB_ICON[v] }))} />
+            {unsaved && (
+              <Alert tone="error" className="mt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>{SAVE_TEXTS[locale].failed}</p>
+                  <Button size="sm" onClick={() => patch({ ...refused.current })}>{SAVE_TEXTS[locale].again}</Button>
+                </div>
+              </Alert>
+            )}
           </div>
 
           {error && <Alert tone="error">{error}</Alert>}
@@ -659,7 +682,7 @@ const SharePanel = ({ lectureId, token, demo, note, onChange }: {
             <>
               <Input readOnly aria-label={ts.link} value={url} dir="ltr" onFocus={(e) => e.target.select()} />
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void navigator.clipboard.writeText(url).then(() => onChange(token, ts.copied), () => {})}>{ts.copyLink}</Button>
+                <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void copyText(url).then((ok) => { if (ok) onChange(token, ts.copied); })}>{ts.copyLink}</Button>
                 {canShare() && (
                   <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void share({ url })}>{ts.send}</Button>
                 )}

@@ -63,6 +63,13 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   /** How many hints are showing; each one gives a little more away. */
   const [hintsShown, setHintsShown] = useState(0);
   const [gradeError, setGradeError] = useState('');
+  /** The answer couldn't be checked, so the student sees the right one and decides. */
+  const [comparing, setComparing] = useState(false);
+  const ask = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (comparing) {
+    ask.current?.focus({ preventScroll: true });
+    ask.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  } }, [comparing]);
   const hints = [question.hint, ...(question.moreHints ?? [])].filter(Boolean);
   const steps = useAiTask<Steps>();
   const practice = useAiTask<Question>();
@@ -73,11 +80,13 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   /** Wrong answers nobody picked, with a reason to tell. */
   const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
-  const finish = (v: Verdict) => {
+  const finish = (v: Verdict, last = false) => {
+    setGradeError('');
+    setComparing(false);
     const first = !miss;
     // A wrong answer gets one more look, with a hint, before the right one is shown. Written answers are graded in full
     // instead, and with two answers to choose from there would be nothing left to think about.
-    if (first && !v.correct && !alone && !seen && (question.kind === 'choice' ? question.options.length > 2 : question.kind !== 'open')) {
+    if (first && !last && !v.correct && !alone && !seen && (question.kind === 'choice' ? question.options.length > 2 : question.kind !== 'open')) {
       const why = choice !== null ? question.whyNot?.[choice] ?? '' : v.feedback ?? '';
       const useHint = !why || givesAway(why, question);
       const help = useHint ? hints[hintsShown] ?? '' : why;
@@ -113,8 +122,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
     }
     if (!typed.trim()) return;
     setChecking(true);
+    setGradeError('');
     if (question.kind === 'open') {
-      setGradeError('');
       try {
         const grade = await callAi<GradeAnswer>('gradeAnswer', {
           question: question.prompt, answer: typed.trim(), reference: question.answer, kind: 'quiz', context: context?.slice(0, 20_000) || undefined,
@@ -136,7 +145,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
       });
       finish(graded);
     } catch {
-      finish({ correct: false });
+      setGradeError(t.quiz.gradeFailed); // no connection says nothing about the answer
     } finally {
       setChecking(false);
     }
@@ -209,14 +218,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         ) : question.kind === 'open' ? (
           <div className="space-y-1.5">
             <label htmlFor={inputId} className="text-sm text-muted">{t.quiz.writeAnswer}</label>
-            <Textarea id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered} disabled={checking}
+            <Textarea id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered || comparing} disabled={checking}
               rows={4} maxLength={4000} dir="auto"
               className={cn(answered && (verdict.correct ? 'border-emerald-500' : 'border-amber-400'))} />
           </div>
         ) : (
           <div className="space-y-1.5">
             <label htmlFor={inputId} className="sr-only">{t.quiz.yourAnswer}</label>
-            <Input id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered} disabled={checking}
+            <Input id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered || comparing} disabled={checking}
               placeholder={t.quiz.answerPlaceholder} autoComplete="off" dir="auto"
               className={cn(answered && (verdict.correct ? 'border-emerald-500' : 'animate-shake border-rose-400'))} />
           </div>
@@ -229,7 +238,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           </div>
         )}
 
-        {!answered && (
+        {!answered && !comparing && (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" size="lg" loading={checking} className="min-w-36 rounded-full font-display text-lg"
               disabled={question.kind === 'choice' ? choice === null : !typed.trim() || typed.trim() === miss?.typed}>
@@ -245,7 +254,22 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         )}
       </form>
 
-      {gradeError && !answered && <Alert tone="error">{gradeError}</Alert>}
+      {gradeError && !answered && !comparing && (
+        <Alert tone="error">
+          <p>{gradeError}</p>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => { setComparing(true); voice.sayAgain(tr.compareAsk, question.answer); }}>{tr.compare}</Button>
+        </Alert>
+      )}
+      {comparing && !answered && (
+        <section className="scroll-mb-28 scroll-mt-40 space-y-3 rounded-[1.25rem] bg-surface-2 p-4 animate-fade-up">
+          <div><p className="text-sm font-medium">{question.kind === 'open' ? t.quiz.modelAnswer : t.quiz.answerWas}:</p><Rich text={question.answer} /></div>
+          <p ref={ask} tabIndex={-1} className="font-display text-lg font-bold outline-none">{tr.compareAsk}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => finish({ correct: true }, true)}>{tr.same}</Button>
+            <Button variant="secondary" onClick={() => finish({ correct: false }, true)}>{tr.notSame}</Button>
+          </div>
+        </section>
+      )}
       {!answered && hints.slice(0, hintsShown).map((h, i) => i !== miss?.hintAt && (
         <Alert key={i}>
           {hints.length > 1 && <p className="mb-0.5 text-xs font-semibold">{t.quiz.hintOf(i + 1, hints.length)}</p>}
@@ -253,7 +277,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         </Alert>
       ))}
       {/* The hints come first; they are there at once and cost nothing. */}
-      {!alone && !answered && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
+      {!alone && !answered && !comparing && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
 
       {answered && (
         <div className="space-y-4 animate-fade-up" aria-live="polite">

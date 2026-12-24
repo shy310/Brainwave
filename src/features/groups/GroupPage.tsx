@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { copyText } from '@/lib/copyText';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Link2, LogOut, Pencil, RefreshCw, Share2, Trash2, UserMinus, Users } from '@/ui/icons';
@@ -100,7 +101,7 @@ export default function GroupPage() {
         <p className="text-sm text-muted">{tg.inviteHint}</p>
         <Input readOnly aria-label={tg.invite} value={link} dir="ltr" onFocus={(e) => e.target.select()} />
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void navigator.clipboard.writeText(link).then(() => setNote(tg.copied), () => {})}>{tg.copy}</Button>
+          <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void copyText(link).then((ok) => { if (ok) setNote(tg.copied); })}>{tg.copy}</Button>
           {canShare() && <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareLink({ url: link, title: group.name })}>{tg.send}</Button>}
           {isOwner && <Button size="sm" variant="ghost" icon={<RefreshCw className="size-4" />} onClick={() => void run(async () => { await groupsRepo.resetInvite(id); await load(); setNote(tg.newLinkDone); })}>{tg.newLink}</Button>}
         </div>

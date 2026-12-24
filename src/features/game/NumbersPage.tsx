@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { copyText } from '@/lib/copyText';
 import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Undo2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { canShare, share } from '@/lib/share';
@@ -67,7 +68,7 @@ export default function NumbersPage() {
   const [showEnd, setShowEnd] = useState(finished);
   const shareResult = async () => {
     const s = tn.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), tn.levels[level], done.join(', '));
-    if (canShare()) await share({ text: s }); else await navigator.clipboard.writeText(s).then(() => setCopied(true), () => {});
+    if (canShare()) await share({ text: s }); else setCopied(await copyText(s));
   };
 
   return (

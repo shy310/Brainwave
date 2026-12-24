@@ -7,6 +7,7 @@
 import { supabase } from '@/lib/supabase';
 import { apiUrl, isNativeApp } from '@/lib/platform';
 import { storage } from '@/lib/storage';
+import { isConnectionError } from '@/lib/connection';
 import type { StudyReminder } from './notify';
 
 const ACTIVE = 'bw.pushActive';
@@ -57,7 +58,8 @@ const authHeader = async (): Promise<Record<string, string>> => {
 /** Save the reminder time and this device's time zone. */
 export const saveReminderSettings = async (study: StudyReminder) => {
   if (!supabase) return;
-  const { data } = await supabase.auth.getUser();
+  const { data, error: unknown } = await supabase.auth.getUser();
+  if (isConnectionError(unknown)) throw unknown;
   if (!data.user) return;
   const { error } = await supabase.from('reminder_settings').upsert({
     user_id: data.user.id, timezone: timeZone(), study_enabled: study.enabled, study_time: study.time, updated_at: new Date().toISOString(),

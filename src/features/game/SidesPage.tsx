@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { copyText } from '@/lib/copyText';
 import { ArrowRight, Flame, Lightbulb, Minus, Plus, RotateCcw, Share2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { canShare, share } from '@/lib/share';
@@ -100,7 +101,7 @@ export default function SidesPage() {
   const alone = round.done.filter((d) => d === 'alone').length, again = round.ids.filter((_, i) => round.done[i] === 'hint');
   const shareResult = async () => {
     const s = ts.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), t.game.numbers.levels[level], alone, SIDES_PER_DAY);
-    if (canShare()) await share({ text: s }); else await navigator.clipboard.writeText(s).then(() => setCopied(true), () => {});
+    if (canShare()) await share({ text: s }); else setCopied(await copyText(s));
   };
   const say = (n: Note) => n.kind === 'atoms' ? ts.hints.atoms : n.kind === 'counts' ? ts.hints.counts : n.kind === 'look' ? ts.hints.look(n.el, n.left, n.right)
     : n.kind === 'put' ? ts.hints.put(n.n, nameOf(terms.find((x) => x.formula === n.formula)!)) : n.kind === 'smaller' ? ts.smaller(n.by) : ts.notYet(n.el, n.left, n.right);

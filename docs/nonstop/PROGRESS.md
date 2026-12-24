@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 76 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 77 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 77: the app doesn't pretend
+
+- Went through every `catch` in `src/`. Serious: `QuestionCard` marked a typed answer wrong when the check failed. It counted in the score and went to Weak spots.
+- Now: `comparing` in `QuestionCard`, `refused`/`newest` in `LecturePage`, `src/lib/copyText.ts`, `StudyReminderControl` puts the old setting back.
+- `Sheet` hands the focus to a field marked `data-after-sheet` that a button in it brought up.
+- Tests: `second-look.spec.ts` (4 languages), `export.spec.ts`, `tests/account/refused.spec.ts` (new `refuse` switch in the stand-in server).
+- Left: when new AI notes, a map or a cheat sheet can't be saved, the page shows them but doesn't say that they aren't saved.
+- Decision: no second answer from the student changes a check that worked. Comparing is only offered when the check failed.
 
 ### Cycle 76: small phones
 

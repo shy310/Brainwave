@@ -20,6 +20,7 @@ interface Props {
  * focus stays inside while it's open and returns to where it was. If a link in it
  * opened another page, focus goes to that page's first field (`data-first-field`) instead:
  * the page asked for it while the sheet was still leaving, when nothing behind it can have it.
+ * On the same page a field that a button in the sheet brought up (`data-after-sheet`) gets it.
  */
 export const Sheet = ({ open, onClose, title, children, footer, className }: Props) => {
   const t = useT();
@@ -48,6 +49,7 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
         if (isOpen.current) return;
         d.close(); resetAnimations(d); setShown(false);
         if (window.location.href !== openedAt.current) document.querySelector<HTMLElement>('main [data-first-field]')?.focus();
+        else document.querySelector<HTMLElement>('main [data-after-sheet]')?.focus();
       });
     }
   }, [open]);

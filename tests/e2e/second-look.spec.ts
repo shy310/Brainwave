@@ -112,3 +112,40 @@ test('a young child hears the hint, and not the answer, before the second look',
   expect(await said()).toContain('Not quite. Have another look.');
   expect(await said()).not.toContain('Two divisions');
 });
+
+// A right answer that couldn't be checked used to be marked wrong.
+for (const lang of ['en', 'he', 'ar', 'ru'] as const) {
+  test(`no connection while an answer is checked: it is never marked wrong (${lang})`, async ({ page }) => {
+    const t = DICT[lang], r = RETRY_TEXTS[lang];
+    const worded = { ...typed, prompt: 'What do plants take in from the air?', answer: 'carbon dioxide', accepted: [], hint: 'A gas.', check: '' };
+    await open(page, [worded, { ...worded, prompt: 'And what do they give off?', answer: 'oxygen' }, base], lang);
+    let calls = 0;
+    await page.route('**/api/ai/grade', (route) => { calls += 1; return calls === 2 ? route.fulfill({ status: 503, json: { error: 'down' } }) : route.abort(); });
+    await page.getByRole('textbox').fill('the gas we breathe out');
+    await page.getByRole('button', { name: t.quiz.check }).click();
+    await expect(page.getByRole('alert')).toContainText(t.quiz.gradeFailed);
+    await expect(page.getByText(r.oneMore)).toHaveCount(0);
+    await expect(page.getByText('carbon dioxide')).toHaveCount(0);
+    // Trying again is still possible; so is deciding with the answer in view.
+    await page.getByRole('button', { name: t.quiz.check }).click();
+    await expect.poll(() => calls).toBe(2);
+    await page.getByRole('button', { name: r.compare }).click();
+    await expect(page.getByText('carbon dioxide')).toBeVisible();
+    await expect(page.getByText(r.compareAsk)).toBeFocused();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await violations(page)).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cmp-${lang}.png` });
+    await page.getByRole('button', { name: r.same }).click();
+    await expect(page.getByText(t.quiz.correct, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: t.quiz.next }).click();
+
+    await page.getByRole('textbox').fill('water');
+    await page.getByRole('button', { name: t.quiz.check }).click();
+    await page.getByRole('button', { name: r.compare }).click();
+    await page.getByRole('button', { name: r.notSame }).click();
+    await expect(page.getByText(t.quiz.incorrect, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: t.quiz.next }).click();
+    await expect(page.getByRole('radio', { name: 'Mitosis' })).toBeVisible();
+  });
+}

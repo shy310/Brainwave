@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { copyText } from '@/lib/copyText';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
@@ -89,7 +90,7 @@ export default function CheatSheetPage() {
           {sheet && (
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" icon={<Copy className="size-4" />}
-                onClick={() => void navigator.clipboard.writeText(sheetText(title, sheet)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>
+                onClick={() => void copyText(sheetText(title, sheet)).then((ok) => { setCopied(ok); setTimeout(() => setCopied(false), 2000); })}>
                 {copied ? t.lectures.copied : t.lectures.copy}
               </Button>
               <Button variant="secondary" size="sm" icon={<Printer className="size-4" />} onClick={() => printPage()}>{tc.print}</Button>
