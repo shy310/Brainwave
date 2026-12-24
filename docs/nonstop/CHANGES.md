@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 38: podcast hosts with a face
+
+- **You see how the hosts mean it.** Podcasts → "Listen to an example". The two hosts wear headphones now: they laugh, doubt, get excited or give in, and the one who listens reacts. The mouth moves with the voice. A word beside the name says it too ("Maya · doubtful"), for those who read along without sound.
+- **You hear it too.** With natural voices the host really laughs or hesitates on that line. The device's own voice changes a little.
+- **The play buttons stay where they are** when a line is longer than the one before.
+- **Ctrl+K works from the first moment** a page is visible. Before, a very quick press could be lost on a slow device.
+
 ## Cycle 37: easier to read
 
 - **Read to me.** Open a lecture's notes (the example works too) → "Read to me". Your device reads them out loud, the part being read is lit, and the page follows. Tap any part to go on from there. It remembers where you stopped. Lessons in Learn and notes that classmates share have it too. It's free and needs no AI.

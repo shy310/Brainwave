@@ -1,14 +1,19 @@
 import type { Response } from 'express';
 import type { AuthedRequest } from './auth.js';
 import { env, ttsService } from './env.js';
+import { TONE_SHIFT, directed, type Tone } from '../shared/tone.js';
 import { TtsInputSchema, VOICE_PAIRS, type CloudVoice } from '../shared/tts.js';
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
-export const ssml = (text: string, voice: string) => {
+const percent = (n: number) => `${n >= 1 ? '+' : ''}${Math.round((n - 1) * 100)}%`;
+
+export const ssml = (text: string, voice: string, tone: Tone = '') => {
   const lang = voice.slice(0, 5);
-  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${voice}">${escapeXml(text)}</voice></speak>`;
+  const { pitch, rate } = TONE_SHIFT[tone];
+  const said = tone ? `<prosody pitch="${percent(pitch)}" rate="${percent(rate)}">${escapeXml(text)}</prosody>` : escapeXml(text);
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${voice}">${said}</voice></speak>`;
 };
 
 /** Per-student daily narration budget in characters, kept apart from the AI budget. */
@@ -39,7 +44,7 @@ const fail = (res: Response, upstreamStatus: number) => {
   return res.status(status).json({ error: 'The voice service had a problem.', code: upstreamStatus });
 };
 
-const azureSpeech = (text: string, voice: CloudVoice) =>
+const azureSpeech = (text: string, voice: CloudVoice, tone: Tone) =>
   fetch(`https://${env.azureSpeechRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: {
@@ -48,11 +53,11 @@ const azureSpeech = (text: string, voice: CloudVoice) =>
       'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
       'User-Agent': 'BrainWave',
     },
-    body: ssml(text, voice),
+    body: ssml(text, voice, tone),
   });
 
 /** OpenRouter's OpenAI-compatible speech endpoint; it answers with the MP3 bytes. */
-const openRouterSpeech = (text: string, voice: CloudVoice) =>
+const openRouterSpeech = (text: string, voice: CloudVoice, tone: Tone) =>
   fetch(process.env.OPENROUTER_TTS_URL ?? env.openrouterUrl.replace(/\/chat\/completions\/?$/, '/audio/speech'), {
     method: 'POST',
     headers: {
@@ -60,7 +65,7 @@ const openRouterSpeech = (text: string, voice: CloudVoice) =>
       'Content-Type': 'application/json',
       'X-Title': 'BrainWave',
     },
-    body: JSON.stringify({ model: env.ttsModel, input: text, voice: openRouterVoice(voice), response_format: 'mp3', ...(env.privateAi ? { provider: { zdr: true } } : {}) }),
+    body: JSON.stringify({ model: env.ttsModel, input: env.ttsTones ? directed(text, tone, env.ttsModel) : text, voice: openRouterVoice(voice), response_format: 'mp3', ...(env.privateAi ? { provider: { zdr: true } } : {}) }),
   });
 
 /** POST /api/tts — turn one sentence or line into MP3 with a natural voice. */
@@ -69,14 +74,14 @@ export const ttsHandler = async (req: AuthedRequest, res: Response) => {
   if (!service) return res.status(503).json({ error: 'Natural voices are not set up on this server.' });
   const parsed = TtsInputSchema.safeParse(req.body ?? {});
   if (!parsed.success) return res.status(400).json({ error: 'Invalid request.' });
-  const { text, voice } = parsed.data;
+  const { text, voice, tone } = parsed.data;
 
   if (!req.demo && !(await consumeTts(req.userId!, text.length))) {
     return res.status(429).json({ error: 'You have used today’s narration allowance. The device voice will be used instead.' });
   }
 
   try {
-    const upstream = await (service === 'azure' ? azureSpeech(text, voice) : openRouterSpeech(text, voice));
+    const upstream = await (service === 'azure' ? azureSpeech(text, voice, tone) : openRouterSpeech(text, voice, tone));
     if (!upstream.ok) {
       console.error(`TTS error (${service})`, upstream.status, (await upstream.text().catch(() => '')).slice(0, 300));
       return fail(res, upstream.status);

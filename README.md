@@ -74,6 +74,7 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `TTS_PROVIDER` | server | Optional. Natural voices for videos and podcasts come from OpenRouter (same `OPENROUTER_API_KEY`) unless Azure is set up. `off` uses the device's built-in voice; `openrouter` or `azure` forces one. |
 | `TTS_MODEL`, `TTS_VOICES` | server | Optional OpenRouter voice model (default `elevenlabs/eleven-v4-turbo`; it must speak Hebrew) and its two voices, narrator first (default `sarah,brian`). |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | server | Optional: natural voices from Azure AI Speech instead (free F0 tier works). |
+| `TTS_TONES` | server | Optional. `off`: podcast hosts say every line the same way. Use it if a voice model reads a direction such as "[laughing]" out loud. |
 | `TTS_DAILY_CHARS` | server | Optional per-student daily narration limit in characters (default 60000) |
 
 Deleting an account (Settings → Account, required by Google Play) needs `SUPABASE_SERVICE_ROLE_KEY` on the server.

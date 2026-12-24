@@ -61,6 +61,7 @@ THE TALK
 
 THE TIMING
 "pace" says how a line follows the one before: "quick" (jumps in, almost interrupts), "beat" (a short silence first: doubt, a joke landing), "think" (time for the listener to answer), or leave it out. Use quick and beat a few times each.
+"tone" says how the host says the line, for the voice and for the face the student sees: "laugh", "doubt", "surprise", "unsure" (searching for words), "tease", "excited", "sigh" (caught out, or giving in). Only where the line itself calls for it, on about one line in four, and leave it out elsewhere: "laugh" only when something funny was just said or done, "surprise" only at something the listener didn't expect either. Say it with "tone", never with a word like (laughs) in the text.
 
 ${canQuote(source.lecture?.text) ? `${quotePrompt('a line').trim()}\n\n` : ''}FOR THE VOICE
 Everything in "text" is read aloud: numbers and maths in words, no Markdown, no LaTeX, no emoji, no stage directions such as (laughs). "chapter": a short, curious title on the first line of each chapter; leave it out elsewhere.

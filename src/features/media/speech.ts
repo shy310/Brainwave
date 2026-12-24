@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { CloudVoice } from '@shared/tts';
 import { estimateMs } from '@shared/speech';
+import { TONE_SHIFT, type Tone } from '@shared/tone';
 import { audioElement, loadSpeech, speechBounds } from './cloudVoice';
 
 /** A natural server voice, a built-in device voice, or none (timed captions). */
@@ -49,7 +50,7 @@ export const useVoices = (locale: string): SpeechSynthesisVoice[] => {
  * can appear with the right word: from the audio itself for natural voices,
  * from the device's word events, or from the clock.
  */
-export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: number; onProgress?: (at: number) => void }, onEnd: () => void): (() => void) => {
+export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: number; /** How it is said (podcast hosts). */ tone?: Tone; onProgress?: (at: number) => void }, onEnd: () => void): (() => void) => {
   let done = false;
   let safety: ReturnType<typeof setTimeout> | undefined;
   let ticker: ReturnType<typeof setInterval> | undefined;
@@ -72,7 +73,7 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
       stopDevice = speak(text, { ...opts, voice: deviceVoice(voice.cloud.slice(0, 2)) }, finish);
     };
     safety = setTimeout(finish, expected * 3 + 15000);
-    loadSpeech(text, voice.cloud).then(async (blob) => {
+    loadSpeech(text, voice.cloud, opts.tone).then(async (blob) => {
       const words = await speechBounds(blob);
       if (done) return;
       url = URL.createObjectURL(blob);
@@ -109,8 +110,9 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;
   u.lang = voice.lang;
-  u.rate = opts.rate;
-  u.pitch = opts.pitch ?? 1;
+  const shift = TONE_SHIFT[opts.tone ?? ''];
+  u.rate = opts.rate * shift.rate;
+  u.pitch = (opts.pitch ?? 1) * shift.pitch;
   u.onend = finish;
   // The clock runs until the first word event; devices that send none keep the clock.
   let heard = 0;
@@ -128,6 +130,6 @@ export const speak = (text: string, opts: { voice: Voice; rate: number; pitch?: 
 };
 
 /** Start downloading a sentence before it is needed, so there is no gap. */
-export const prefetch = (text: string, voice: Voice) => {
-  if (isCloud(voice)) void loadSpeech(text, voice.cloud).then(speechBounds).catch(() => {});
+export const prefetch = (text: string, voice: Voice, tone?: Tone) => {
+  if (isCloud(voice)) void loadSpeech(text, voice.cloud, tone).then(speechBounds).catch(() => {});
 };

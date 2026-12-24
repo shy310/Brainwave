@@ -85,8 +85,8 @@ export const streamAi = async (
 };
 
 /** Natural-voice narration for one sentence, as MP3. */
-export const fetchSpeech = async (text: string, voice: string, signal?: AbortSignal): Promise<Blob> => {
-  const res = await post('/api/tts', { text, voice }, signal);
+export const fetchSpeech = async (text: string, voice: string, tone = ''): Promise<Blob> => {
+  const res = await post('/api/tts', { text, voice, ...(tone && { tone }) });
   if (!res.ok) throw await failure(res);
   return res.blob();
 };

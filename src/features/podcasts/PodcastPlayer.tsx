@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import type { Locale } from '@shared/locales';
+import type { Tone } from '@shared/tone';
 import { CHOOSE_MS, gapBefore, type PodcastScript } from '@shared/podcast';
 import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
@@ -18,6 +19,8 @@ import { YourAnswer, YourTurn } from './YourTurn';
 import { lineMeant } from '@shared/moments';
 import { Moments } from './Moments';
 import { OnTheGo } from './OnTheGo';
+import { HostFace } from './HostFace';
+import { TONE_TEXTS } from './toneTexts';
 import { MOMENT_TEXTS } from './momentTexts';
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
@@ -63,8 +66,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   const v0: Voice = cloud ? { cloud: VOICE_PAIRS[locale][0] } : voices[0] ?? null;
   const v1: Voice = cloud ? { cloud: VOICE_PAIRS[locale][1] } : voices.find((v) => v !== v0) ?? v0;
   const samePitch = !cloud && v0 === v1;
-  const unit = useCallback((l: { speaker: number; text: string }) => ({
+  const unit = useCallback((l: { speaker: number; text: string; tone?: Tone }) => ({
     text: l.text,
+    tone: l.tone,
     voice: l.speaker === 1 ? v1 : v0,
     pitch: samePitch ? (l.speaker === 1 ? 0.85 : 1.15) : 1,
     pauseAfter: 220,
@@ -98,21 +102,22 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
   // The listener's answers, by the line that gives the hosts' own. `reply` is on while the host reacts to one.
   const [picked, setPicked] = useState<Record<number, number>>({});
-  const [reply, setReply] = useState<{ line: number; speaker: number; text: string } | null>(null);
+  const [reply, setReply] = useState<{ line: number; speaker: number; text: string; tone?: Tone } | null>(null);
   const pick = useCallback((n: number) => {
-    const at = index + 1, text = lines[at]?.guess?.replies[n];
+    const at = index + 1, guess = lines[at]?.guess, text = guess?.replies[n];
     if (!text) return;
     primeAudio();
     pause();
     setPicked((all) => ({ ...all, [at]: n }));
-    setReply({ line: at, speaker: lines[index].speaker, text });
+    // To a right answer the host says something cheeky, never praise.
+    setReply({ line: at, speaker: lines[index].speaker, text, ...(n === guess!.answer && { tone: 'tease' as const }) });
   }, [index, lines, pause]);
   const how = useRef({ unit, rate, seek });
   how.current = { unit, rate, seek };
   useEffect(() => {
     if (!reply) return;
     const u = how.current.unit(reply);
-    return speak(u.text, { voice: u.voice, rate: how.current.rate, pitch: u.pitch }, () => {
+    return speak(u.text, { voice: u.voice, rate: how.current.rate, pitch: u.pitch, tone: u.tone }, () => {
       setReply(null);
       how.current.seek(reply.line, { play: true });
     });
@@ -229,7 +234,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       {go && (
         <OnTheGo tx={tx} title={title} chapter={chapters[chapter]?.name} time={`${clock(now)} / ${clock(total)}`} done={total ? now / total : 0} speaking={speaking} ended={ended} asking={waiting} marks={marks.length} justMarked={justMarked > 0}
           onPress={press} onAgain={again} onMark={mark} onClose={() => setGo(false)}>
-          {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><span className="mb-1 block text-base font-semibold text-accent-300">{hosts[line.speaker]?.name}</span>{line.text}</p>}
+          {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><HostFace host={line.speaker === 1 ? 1 : 0} tone={line.tone} talks speaking={speaking} className="mx-auto mb-1 size-20 [@media(max-height:36rem)]:hidden" /><span className="mb-1 block text-base font-semibold text-accent-300"><bdi>{hosts[line.speaker]?.name}</bdi>{line.tone && ` · ${TONE_TEXTS[words][line.tone]}`}</span>{line.text}</p>}
         </OnTheGo>
       )}
       <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#003ef0,#003176)] p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
@@ -240,7 +245,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         <p className="sr-only">{hosts.map((h) => h.name).join(' · ')}</p>
 
         {/* The two hosts at their table. Whoever speaks leans in, and what they say comes from their side. */}
-        <div className="mt-2 grid min-h-[13rem] content-start gap-3 sm:min-h-[12rem]">
+        <div className="mt-2 grid min-h-[15.75rem] content-start gap-3 sm:min-h-[14rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
               <h2 className="font-display text-lg font-bold">{recalled ? tp.takeaways : tp.recall.title}</h2>
@@ -253,16 +258,14 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             turn
           ) : (
             <>
-              <div className="flex h-[5.25rem] items-end justify-between gap-3">
-                {[0, 1].map((n) => {
+              <div className="flex h-[7rem] items-end justify-between gap-3 px-1 sm:px-4">
+                {([0, 1] as const).map((n) => {
                   const talks = line.speaker === n;
                   return (
-                    <span key={n} className={cn('flex min-w-0 flex-col items-center gap-1 transition-opacity duration-300', !talks && 'opacity-65')}>
-                      <span className={cn('flex size-14 items-center justify-center rounded-full font-display text-xl font-bold transition-transform duration-300 ease-[var(--ease-out)]',
-                        n ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-violet-700', talks ? 'ring-4 ring-accent-400' : 'translate-y-1.5 scale-75')} aria-hidden="true">
-                        {hosts[n]?.name.charAt(0)}
-                      </span>
-                      <span className="max-w-32 truncate text-sm font-semibold" dir="auto">{hosts[n]?.name}</span>
+                    <span key={n} className={'flex min-w-0 flex-col items-center gap-1'}>
+                      <HostFace host={n} tone={line.tone} talks={talks} speaking={speaking}
+                        className={cn('size-[4.75rem] origin-bottom transition-transform duration-300 ease-[var(--ease-out)]', !talks && 'scale-[0.78]')} />
+                      <span className={cn('max-w-40 truncate text-sm', talks ? 'font-semibold' : 'text-white/80')}><bdi>{hosts[n]?.name}</bdi>{talks && line.tone && <span className="font-normal"> · {TONE_TEXTS[words][line.tone]}</span>}</span>
                     </span>
                   );
                 })}

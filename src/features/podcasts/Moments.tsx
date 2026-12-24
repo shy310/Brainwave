@@ -2,16 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, Star } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { speak, type Voice } from '@/features/media/speech';
+import { speak } from '@/features/media/speech';
+import type { Unit } from '@/features/media/usePlayback';
 import { clock } from '@/features/media/place';
 import { passage } from '@shared/moments';
-import type { PodcastScript } from '@shared/podcast';
+import type { PodcastLine, PodcastScript } from '@shared/podcast';
 import type { MomentTexts } from './momentTexts';
 
 /** What the listener marked on the way: hear it again, have it explained, tick it off. */
 export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, onExplain, onGot }: {
   tx: MomentTexts; script: PodcastScript; marks: number[]; /** When a line starts, in ms. */ at: (line: number) => number;
-  unit: (l: { speaker: number; text: string }) => { text: string; voice: Voice; pitch?: number }; rate: number;
+  unit: (l: PodcastLine) => Unit; rate: number;
   /** The episode itself is playing. */ playing: boolean;
   onHear: () => void; onExplain?: (line: number) => void; onGot: (line: number) => void;
 }) => {
@@ -32,7 +33,7 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
     if (!line) { setNow(null); return; }
     const u = how.current.unit(line);
     let gap: ReturnType<typeof setTimeout> | undefined;
-    const stop = speak(u.text, { voice: u.voice, rate: how.current.rate, pitch: u.pitch }, () => { gap = setTimeout(() => setNow({ ...now, step: now.step + 1 }), 250); });
+    const stop = speak(u.text, { voice: u.voice, rate: how.current.rate, pitch: u.pitch, tone: u.tone }, () => { gap = setTimeout(() => setNow({ ...now, step: now.step + 1 }), 250); });
     return () => { stop(); clearTimeout(gap); };
   }, [now, lines]);
 

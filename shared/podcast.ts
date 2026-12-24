@@ -9,6 +9,7 @@ import { KeepCardsSchema, prepareCards, type KeepCard } from './keep.js';
 import { MediaSourceSchema, cleanSpoken } from './media.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { splitSentences } from './speech.js';
+import { TONES, type Tone } from './tone.js';
 import { checkEquation, inLanguage } from './videoLesson.js';
 export { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle } from './limits.js';
 
@@ -36,6 +37,8 @@ export const PodcastLineSchema = z.object({
   chapter: text(120),
   /** quick: jumps right in. beat: after a short silence. think: after time for the listener to answer. */
   pace: z.enum(PACES).default('').catch(''),
+  /** How the host says it: laughing, doubtful, caught out. Most lines have none. */
+  tone: z.enum(TONES).default('').catch(''),
   /** A calculation said in this line, as plain maths ("3*4 = 12"), for the checker. */
   check: text(160),
   /** Made from a lecture: the lecture's own words for this. */
@@ -54,7 +57,7 @@ export const PodcastScriptSchema = z.object({
   cards: KeepCardsSchema,
 });
 /** A saved episode; ones made before paces existed lack the newer fields. */
-export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string; from?: string; guess?: Guess | null }
+export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; tone?: Tone; check?: string; from?: string; guess?: Guess | null }
 export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[] }
 
 export const PodcastInputSchema = z.object({
@@ -171,7 +174,7 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   const lecture = canQuote(o.lecture) ? o.lecture : undefined;
   const read = lecture ? quoteReader(lecture) : () => '';
   const turns = raw.lines
-    .map(({ from, guess, ...l }) => ({ ...l, ...(lecture && from ? { from: read(from) } : {}), ...(guess && { guess }), speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
+    .map(({ from, guess, tone, ...l }) => ({ ...l, ...(tone && { tone }), ...(lecture && from ? { from: read(from) } : {}), ...(guess && { guess }), speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
     .filter((l) => /[\p{L}\p{N}]/u.test(l.text));
   const lines: PodcastLine[] = turns.flatMap((l) => pieces(l.text).map((t, k) => (k ? { speaker: l.speaker, text: t, chapter: '', pace: '' as const, check: '' } : { ...l, text: t })));
   const chosen: string[] = [];
@@ -179,6 +182,13 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
     if (!l.guess) continue;
     const guess = i ? prepareGuess(l, `Line ${i + 1}`, chosen) : null;
     if (guess) l.guess = guess; else delete l.guess;
+  }
+  // A host who laughs at every line sounds mad: the same tone twice in a row counts once.
+  const last: (Tone | undefined)[] = [];
+  for (const l of lines) {
+    const same = l.tone && last[l.speaker] === l.tone;
+    last[l.speaker] = l.tone;
+    if (same) delete l.tone;
   }
   if (lines[0]) { lines[0].pace = ''; lines[0].chapter ||= raw.title; }
   const kept = prepareCards(raw.cards, { clean: cleanSpoken, isTrue: checkEquation, inLanguage: (x) => inLanguage(x, locale) });
@@ -230,6 +240,8 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   else if (oneN >= 5 && oneN > turns.length * 0.2) minor.push(`${oneN} lines begin with "${one}". Begin them differently.`);
   const [again, againN] = most(turns.filter((l) => words(l.text) > 2).map((l) => opening(l.text, 40)));
   if (againN > 1) minor.push(`The same line is said ${againN} times: "${again.slice(0, 60)}".`);
+  const acted = turns.filter((l) => l.tone).length;
+  if (acted > turns.length * 0.5) minor.push(`${acted} of ${turns.length} lines have a "tone". Keep the ones where something really happens to the host, at most one line in three.`);
   const named = script.hosts.reduce((n, h) => n + turns.filter((l) => l.text.includes(h.name)).length, 0);
   if (named > Math.max(3, turns.length / 6)) minor.push(`The hosts say each other's names ${named} times. Friends rarely do: twice in the whole episode is enough.`);
 

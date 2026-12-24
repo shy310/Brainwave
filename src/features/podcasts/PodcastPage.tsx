@@ -95,7 +95,7 @@ export default function PodcastPage() {
     try {
       const parts: Blob[] = [];
       for (let i = 0; i < lines.length; i++) {
-        parts.push(await loadSpeech(lines[i].text, pair[lines[i].speaker]));
+        parts.push(await loadSpeech(lines[i].text, pair[lines[i].speaker], lines[i].tone));
         setMp3({ done: i + 1, total: lines.length });
       }
       await saveFile(`${episode.title}.mp3`, new Blob(parts, { type: 'audio/mpeg' }));

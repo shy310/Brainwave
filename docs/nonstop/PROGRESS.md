@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 37 is built. Next: the full test runs for it, then cycle 38: podcasts (last touched in cycle 30).
+Cycle 38 is built. Next: the full test runs for cycles 37 and 38, then cycle 39: use the app as different students with screenshots, then choose. Ideas: the tutor (last touched in cycle 29), more fun.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 38: podcast hosts with a face
+- For the student who drifts off because both voices say every line the same way, and for the one who reads along without sound. Better than another podcast style, because every episode gets it.
+- `shared/tone.ts`: seven tones a line can have. The script names it (`tone` in `shared/podcast.ts`), the voice acts it (`directed` for Eleven v3 and v4, `prosody` for Azure, a small shift for device voices), `HostFace.tsx` shows it, `toneTexts.ts` says it in a word.
+- A direction like "[laughing]" is only sent to voice models that follow it; others would read it out loud. `TTS_TONES=off` turns it off without new code.
+- The hosts are a round one and a square one, so nobody needs to tell them apart by colour. No hair, skin or beards: their names come from four languages and I didn't want to guess what they look like.
+- Checks: the same tone twice in a row by one host counts once, and a script where every other line is acted goes back to the AI. A script without any tone is fine and isn't sent back, because a second try costs money.
+- Ctrl+K: a test failed once in 840. I could repeat it (3 of 50 on a busy machine): the page was painted about a tenth of a second before the shortcut listened. Fixed in the app (`AppShell.tsx`), then 40 of 40.
+- Not tested: how it sounds. OpenRouter's page says the voice we use follows such directions; I couldn't hear it, and I found nothing about Hebrew, Arabic and Russian.
 
 ### Cycle 37: easier to read
 - For the student with dyslexia, ADHD, tired eyes or a second language. Better than improving something that exists, because notes are the heart of the app and couldn't be heard at all.

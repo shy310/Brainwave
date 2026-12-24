@@ -7,6 +7,7 @@ import { ApiError, fetchSpeech } from '@/lib/api';
 import { apiUrl } from '@/lib/platform';
 import { encodeWav } from '@/features/lectures/audio';
 import type { CloudVoice } from '@shared/tts';
+import type { Tone } from '@shared/tone';
 
 let available: Promise<boolean> | null = null;
 let broken = false;
@@ -36,24 +37,24 @@ export const useCloudVoices = (): boolean => {
 const memory = new Map<string, Promise<Blob>>();
 const CACHE = 'bw-tts-v1';
 
-const cacheKey = async (voice: string, text: string) => {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${voice}|${text}`));
+const cacheKey = async (clip: string) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clip));
   return `/__tts/${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')}.mp3`;
 };
 
 /** Get (and remember) the MP3 for one sentence. */
-export const loadSpeech = (text: string, voice: CloudVoice): Promise<Blob> => {
-  const k = `${voice}|${text}`;
+export const loadSpeech = (text: string, voice: CloudVoice, tone: Tone = ''): Promise<Blob> => {
+  const k = `${voice}|${text}${tone && `|${tone}`}`;
   const hit = memory.get(k);
   if (hit) return hit;
   const p = (async () => {
     let url = '';
     try {
-      url = await cacheKey(voice, text);
+      url = await cacheKey(k);
       const cached = await (await caches.open(CACHE)).match(url);
       if (cached) return await cached.blob();
     } catch { /* Cache Storage unavailable */ }
-    const blob = await fetchSpeech(text, voice);
+    const blob = await fetchSpeech(text, voice, tone);
     try { if (url) await (await caches.open(CACHE)).put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch { /* ignore */ }
     return blob;
   })();

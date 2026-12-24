@@ -485,6 +485,8 @@ describe('narration voices', () => {
     const { ssml } = await import('../../server/tts');
     expect(ssml('a < b & "c"', 'he-IL-HilaNeural')).toContain('a &lt; b &amp; &quot;c&quot;');
     expect(ssml('hi', 'he-IL-HilaNeural')).toContain('xml:lang="he-IL"');
+    expect(ssml('hi', 'he-IL-HilaNeural')).not.toContain('prosody');
+    expect(ssml('a < b', 'he-IL-HilaNeural', 'sigh')).toContain('<prosody pitch="-9%" rate="-10%">a &lt; b</prosody>');
   });
 
   it('says so when natural voices are turned off', async () => {
@@ -523,6 +525,11 @@ describe('narration voices', () => {
     expect(sent[0].body).toEqual({ model: 'elevenlabs/eleven-v4-turbo', input: 'שלום לכולם', voice: 'sarah', response_format: 'mp3', provider: { zdr: true } });
     await call({ text: 'Hi there', voice: 'en-US-AndrewNeural' });
     expect(sent[1].body.voice).toBe('brian'); // the second podcast host
+    // How a host says it goes along as a direction; one this server doesn't know changes nothing.
+    await call({ text: 'Ha!', voice: 'en-US-AndrewNeural', tone: 'laugh' });
+    expect(sent[2].body.input).toBe('[laughing] Ha!');
+    await call({ text: 'Ha!', voice: 'en-US-AndrewNeural', tone: 'sing' });
+    expect(sent[3].body.input).toBe('Ha!');
     expect(await (await realFetch(`${url}/api/health`)).json()).toMatchObject({ tts: true });
 
     // No credit: the browser is told to use device voices instead.

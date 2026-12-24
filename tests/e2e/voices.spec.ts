@@ -50,6 +50,25 @@ test('podcasts use two natural voices and can be downloaded as MP3', async ({ pa
   expect((await download).suggestedFilename()).toBe('Black holes.mp3');
 });
 
+test('the voice hears how a line is said, and the hosts show it', async ({ page }) => {
+  const asked: { text: string; tone?: string }[] = [];
+  await mockNaturalVoices(page);
+  await page.route('**/api/tts', (r) => { asked.push(r.request().postDataJSON()); return r.fulfill({ body: tone(), headers: { 'Content-Type': 'audio/wav' } }); });
+  await onboard(page);
+  await page.goto('/podcasts/example');
+  const player = page.getByTestId('player');
+  await page.getByRole('slider').fill('10');
+  await expect(player.locator('.host-face').first()).toHaveAttribute('data-look', 'unsure');
+  await expect(player.getByText('· hesitating')).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(player.locator('.host-face.is-talking')).toHaveCount(1);
+  await expect.poll(() => asked.find((a) => a.text.startsWith('The readers. Please'))?.tone).toBe('unsure');
+  await expect.poll(() => asked.find((a) => a.text.startsWith('Ha! Cramming'))?.tone).toBe('laugh');
+  expect(asked.find((a) => a.text.startsWith('The readers! About'))).not.toHaveProperty('tone');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(player.locator('.is-talking')).toHaveCount(0);
+});
+
 test('without natural voices the device voice is used and nothing is requested', async ({ page }) => {
   let ttsCalls = 0;
   await page.route('**/api/tts', (r) => { ttsCalls++; return r.fulfill({ status: 503, json: { error: 'off' } }); });

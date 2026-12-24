@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Tone } from '@shared/tone';
 import { prefetch, speak, type Voice } from './speech';
 
 export interface Unit {
-  text: string; voice: Voice; pitch?: number;
+  text: string; voice: Voice; pitch?: number; tone?: Tone;
   /** Silence after the sentence, in ms; a function is asked when the sentence is over. */
   pauseAfter?: number | (() => number);
   /** Moments inside the sentence (0–1, in order) when something should happen; `cue` counts how many have passed. */
@@ -34,11 +35,11 @@ export const usePlayback = (units: Unit[], rate: number, startAt = 0) => {
     const unit = unitsRef.current[index];
     if (!unit) { setPlaying(false); setEnded(true); return; }
     let gap: ReturnType<typeof setTimeout> | undefined;
-    for (const next of unitsRef.current.slice(index + 1, index + 3)) prefetch(next.text, next.voice);
+    for (const next of unitsRef.current.slice(index + 1, index + 3)) prefetch(next.text, next.voice, next.tone);
     const cues = unit.cues ?? [];
     const onProgress = cues.length ? (at: number) => setCue((c) => Math.max(c, cues.filter((x) => x <= at).length)) : undefined;
     onProgress?.(0);
-    const stop = speak(unit.text, { voice: unit.voice, rate, pitch: unit.pitch, onProgress }, () => {
+    const stop = speak(unit.text, { voice: unit.voice, rate, pitch: unit.pitch, tone: unit.tone, onProgress }, () => {
       setCue(cues.length);
       if (unit.hold) { setPlaying(false); setHeld(true); return; }
       if (unit.think) setWaiting(true);

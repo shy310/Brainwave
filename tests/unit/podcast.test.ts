@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BAD_TALK, PODCAST_EXAMPLES, PODCAST_EXAMPLE_STYLE } from '../../shared/examples/podcasts';
 import { THINK_MS, gapBefore, preparePodcast, wordRange, PodcastScriptSchema, type PodcastLine, type PodcastScript } from '../../shared/podcast';
 import { checkEquation } from '../../shared/videoLesson';
+import { TONES, directed } from '../../shared/tone';
 import { LOCALES, type Locale } from '../../shared/locales';
 
 const check = (script: PodcastScript, locale: Locale, more = {}) => preparePodcast(script, { locale, length: 'quick', style: PODCAST_EXAMPLE_STYLE[locale], ...more });
@@ -25,6 +26,13 @@ describe.each(LOCALES)('the example episode (%s)', (locale) => {
     expect(n).toBeGreaterThan(from * 0.85);
     expect(n).toBeLessThan(to * 1.25);
   });
+  it('says how some lines are said, and keeps it', () => {
+    const tones = script.lines.map((l) => l.tone).filter(Boolean);
+    expect(tones.length).toBeGreaterThan(script.lines.length / 6);
+    expect(tones.length).toBeLessThan(script.lines.length / 2);
+    expect(new Set(tones).size).toBeGreaterThanOrEqual(4);
+    expect(check(script, locale).script.lines.map((l) => l.tone)).toEqual(script.lines.map((l) => l.tone));
+  });
   it('a generated-sounding version is caught', () => {
     const [hello, praise, agree, sum] = BAD_TALK[locale];
     const bad = change(locale, (ls) => [{ speaker: 0, text: hello, chapter: 'x' }, { speaker: 1, text: praise, chapter: '' }, { speaker: 0, text: agree, chapter: '' }, { speaker: 1, text: sum, chapter: '' }, { speaker: 0, text: agree, chapter: '' }, ...ls]);
@@ -33,6 +41,25 @@ describe.each(LOCALES)('the example episode (%s)', (locale) => {
     expect(text).toContain('Stock phrases');
     expect(text).toContain('start by agreeing');
     expect(text).toContain('is said 2 times');
+  });
+});
+
+describe('how a line is said', () => {
+  it('an unknown tone is left out, and the same one twice in a row by one host counts once', () => {
+    const odd = PodcastScriptSchema.parse({ ...PODCAST_EXAMPLES.en, lines: PODCAST_EXAMPLES.en.lines.map((l) => ({ ...l, tone: 'screaming' })) });
+    expect(odd.lines.every((l) => l.tone === '')).toBe(true);
+    const giggles = check(change('en', (ls) => ls.map((l, i) => ({ ...l, tone: i < 6 ? 'laugh' as const : undefined }))), 'en').script.lines;
+    expect(giggles.slice(0, 6).map((l) => l.tone)).toEqual(['laugh', 'laugh', undefined, undefined, undefined, undefined]);
+  });
+  it('too much acting is sent back', () => {
+    const ham = change('en', (ls) => ls.map((l, i) => ({ ...l, tone: (['laugh', 'surprise', 'excited'] as const)[i % 3] })));
+    expect(check(ham, 'en').problems.join()).toContain('have a "tone"');
+  });
+  it('a direction goes only to a voice that follows it, never to one that would read it out', () => {
+    expect(directed('Ha! Cramming wins.', 'laugh', 'elevenlabs/eleven-v4-turbo')).toBe('[laughing] Ha! Cramming wins.');
+    expect(directed('Hello.', '', 'elevenlabs/eleven-v4-turbo')).toBe('Hello.');
+    for (const model of ['elevenlabs/eleven-flash-v2.5', 'elevenlabs/eleven-multilingual-v2', 'inworld/inworld-tts-2']) expect(directed('Ha!', 'laugh', model)).toBe('Ha!');
+    expect(TONES.filter((x) => x).every((x) => directed('a', x, 'eleven_v3') !== 'a')).toBe(true);
   });
 });
 

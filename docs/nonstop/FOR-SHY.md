@@ -11,7 +11,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And programs that run.** Open `/videos/example-loop`: what a loop really does.
 - **And electric circuits.** Open `/videos/example-lights`: why the other lights stay on when one bulb dies.
 - **And forces.** Open `/videos/example-push`: does a moving thing need a push?
-- **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it.
+- **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
 - **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
@@ -65,6 +65,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
+- **Play an episode with natural voices and listen for "[laughing]".** The voice now gets a direction for some lines. It should laugh, not say the word. If it says it, set `TTS_TONES=off` in Vercel and tell me. Is the laughing natural in Hebrew too?
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - On your own phone, press "Read to me" in Hebrew notes and in notes with formulas. This uses the phone's voice and costs nothing. Is it pleasant enough? Natural voices would sound better, but the one set now costs 40 dollars per million letters on OpenRouter (about 16 cents for notes of two pages); tell me if you want them there.
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
