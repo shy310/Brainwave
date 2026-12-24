@@ -81,5 +81,6 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 ## 4. Ready to go live?
 
 - The code: yes as far as I could test here. Please do the checks in part 3 first.
+- What students saved with today's live version opens in the new one. I checked it with made-up students, not with the real database.
 - Risk: the app now keeps itself on the student's device (`public/sw.js`), so it opens offline. New versions still arrive at once, and a test checks it. If it ever causes trouble, publish the old `public/sw.js`; browsers replace it by themselves.
 - Risk: new video lessons are saved in a new format. If you go back to the old version later, videos made in the meantime won't play there (nothing is lost; they play again in the new version).

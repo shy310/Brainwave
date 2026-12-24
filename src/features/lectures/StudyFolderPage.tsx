@@ -169,7 +169,8 @@ export default function StudyFolderPage() {
             </Card>
           )}
 
-          {tab === 'quiz' && quiz.questions.length > 0 && (
+          {/* A quiz keeps the questions it started with, so it waits until the missing ones are made. */}
+          {tab === 'quiz' && !making && quiz.questions.length > 0 && (
             <div className="space-y-3">
               <p className="text-sm text-muted">{ts.questionsFrom(Math.min(QUIZ_ROUND, quiz.total), quiz.lectures)}</p>
               <QuizRunner key={round} questions={quiz.questions} onFinish={(score) => remember({ quiz: { score } })}

@@ -68,6 +68,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
   test(`the tab bar gives every place the same room (${locale})`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the tab bar is a side menu on wide screens');
     await onboard(page, { locale });
+    await expect(page.locator('.tab-bar li a')).toHaveCount(5);
     const widths = await page.locator('.tab-bar li a').evaluateAll((a) => a.map((x) => Math.round(x.getBoundingClientRect().width)));
     expect(widths).toHaveLength(5);
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);

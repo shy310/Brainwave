@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 42: nothing gets lost
+
+- Everything a student saved with today's live version opens in the new one: lectures, old videos and podcasts, quizzes, exams, groups. A test checks it from now on.
+- Folder → "Study this folder" → Quiz → "Make the missing ones": the quiz has all its questions again.
+
 ## Cycle 41: heredity you can watch
 
 - **Two round peas, one wrinkled child.** Video lessons → examples, or `/videos/example-peas`. The letters of both parents travel into the square, the four fields fill, and three pods show that a real family can look different from the square. Two questions stop you at the usual mistakes.

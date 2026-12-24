@@ -14,12 +14,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 - How fast is it on a weak phone: `npx tsx scripts/walk/weak-phone.ts [--heavy]` (built app on :4173, nothing else running).
 - Look at every page as different students: `npx tsx scripts/walk/walk.ts <folder> [he-dark-phone …] [--only=/videos]`.
 - Let four students tap and type at random: `BASE=http://localhost:4173 npx tsx scripts/walk/monkey.ts [steps] [seed] [student…]`. The same seed taps the same things again.
+- Does what an older version saved still open: `npx tsx scripts/walk/old-data.ts <folder with dumps>`. To make dumps: check out the old version in a git worktree, let its test fixture write `localStorage` to a file after each test, and run its browser tests. One student made of all shapes is kept in `tests/e2e/old-student.json`.
 
 ## Now
 
-Cycle 41 is built. Next: the full test run for it, then cycle 42. Ideas: podcasts again (last: 38), the Android app, the small things listed under "Next".
+Cycle 42 is built. Next: the full test run for cycles 41 and 42, then cycle 43. Ideas: podcasts again (last: 38), the Android app, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 42: does everything from the old version survive?
+- For every student who already uses the live site. Better than a new feature, because lost work is what students forgive least, and nobody had tried it.
+- I ran the live version's own browser tests against the live version (built here), kept what each one left in the browser (172 students, 37 kinds of lectures, old videos, podcasts, quizzes, exams, groups) and opened all of it in the new version: every page opens, nothing is lost, old videos and podcasts play. `tests/e2e/old-data.spec.ts` keeps checking it.
+- I also compared what the new code writes with the limits in the database files: nothing new is refused.
+- Fixed: in a folder, "Make the missing ones" made the quizzes one by one, and the quiz stayed at the first question it got. That was my mistake from cycle 39; the full test run found it. The quiz now waits until all are made.
+- Checked on f1ec124 (cycle 40): 44 account tests passed; 886 browser tests passed, 9 skipped, 5 failed. Four were the folder quiz above, one was a test that measured the tab bar before it was there. Both fixed.
+- Not tested: the real database with real students' rows. The old version's tests use made-up lectures.
 
 ### Cycle 41: heredity in video lessons, and random tapping
 - For the student who fills in a square of letters without seeing what it says about real children. Better than improving an existing drawing, because biology was the only big subject without one of its own.
