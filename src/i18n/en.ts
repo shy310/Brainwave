@@ -267,6 +267,7 @@ export const en = {
       allDone: 'That’s all five for today.', roundDone: 'Round finished.', points: (n: number, all: number) => `${n} of ${all} points`, comesBack: 'The ones that were far off come back later, so they stick.', tomorrow: 'There are five new ones tomorrow.',
       tryFar: 'Try the far ones again', playMore: 'Five more', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, Where is it?, ${day} (${level})\n${n} of ${all} points`,
     },
+    lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
     sides: {
       name: 'Both sides', body: 'Balance equations with real molecules. Three new ones every day.', today: 'Today’s three', again: 'Once more', more: 'Three more',
       step: (n: number, all: number) => `${n} of ${all}`, goesIn: 'Goes in', comesOut: 'Comes out',

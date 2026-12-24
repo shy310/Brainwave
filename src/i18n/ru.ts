@@ -275,6 +275,7 @@ export const ru: Dict = {
       allDone: 'На сегодня это все пять.', roundDone: 'Раунд окончен.', points: (n: number, all: number) => `Очки: ${n} из ${all}`, comesBack: 'Города, до которых было далеко, вернутся позже, чтобы запомниться.', tomorrow: 'Завтра будут пять новых.',
       tryFar: 'Ещё раз далёкие', playMore: 'Ещё пять', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, Где это?, ${day} (${level})\nОчки: ${n} из ${all}`,
     },
+    lights: { name: 'Да будет свет', body: 'Угадайте, что станет с лампочкой, или соберите свою цепь.' },
     sides: {
       name: 'Обе стороны', body: 'Уравнивайте реакции настоящими молекулами. Каждый день три новые.', today: 'Три на сегодня', again: 'Ещё раз', more: 'Ещё три',
       step: (n: number, all: number) => `${n} из ${all}`, goesIn: 'Входит', comesOut: 'Выходит',

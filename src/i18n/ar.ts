@@ -272,6 +272,7 @@ export const ar: Dict = {
       allDone: 'هذه مدن اليوم كلها.', roundDone: 'انتهت الجولة.', points: (n: number, all: number) => `النقاط: ${n} من ${all}`, comesBack: 'المدن التي كنت بعيدًا عنها تعود لاحقًا كي تبقى في الذاكرة.', tomorrow: 'غدًا خمس مدن جديدة.',
       tryFar: 'أعد محاولة البعيدة', playMore: 'خمس مدن أخرى', shareText: (day: string, level: string, n: number, all: number) => `BrainWave، أين تقع؟، ${day} (${level})\nالنقاط: ${n} من ${all}`,
     },
+    lights: { name: 'أضئها', body: 'خمّن ما سيحدث لمصباح، أو ابنِ دائرتك الكهربائية.' },
     sides: {
       name: 'الطرفان', body: 'وازن المعادلات بجزيئات حقيقية. ثلاث جديدة كل يوم.', today: 'ثلاث اليوم', again: 'مرة أخرى', more: 'ثلاث أخرى',
       step: (n: number, all: number) => `${n} من ${all}`, goesIn: 'يدخل', comesOut: 'يخرج',

@@ -268,6 +268,7 @@ export const he: Dict = {
       allDone: 'אלה כל החמש להיום.', roundDone: 'הסיבוב נגמר.', points: (n: number, all: number) => `${n} מתוך ${all} נקודות`, comesBack: 'מה שהיה רחוק חוזר בהמשך, כדי שיישאר בזיכרון.', tomorrow: 'מחר מחכות חמש חדשות.',
       tryFar: 'לנסות שוב את הרחוקות', playMore: 'עוד חמש', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, איפה זה?, ${day} (${level})\n${n} מתוך ${all} נקודות`,
     },
+    lights: { name: 'להאיר', body: 'מנחשים מה יקרה לנורה, או בונים מעגל חשמלי משלכם.' },
     sides: {
       name: 'שני הצדדים', body: 'מאזנים משוואות עם מולקולות אמיתיות. שלוש חדשות בכל יום.', today: 'השלוש של היום', again: 'עוד פעם', more: 'עוד שלוש',
       step: (n: number, all: number) => `${n} מתוך ${all}`, goesIn: 'נכנס', comesOut: 'יוצא',

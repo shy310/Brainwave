@@ -5,12 +5,13 @@ import { cn } from '@/lib/cn';
  * Each game's cartridge art: Glide is a paper plane on a blue sky with its
  * dashed flight path; Lane Rush is a three-lane road with a car and coins;
  * Dive is the sea getting darker; Make the number is tiles that add up;
- * Where is it? is a globe with a pin on it.
+ * Where is it? is a globe with a pin on it; Light it up is a circuit with one
+ * bulb shining and one dark.
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -31,6 +32,14 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
           <text x="201" y="70" fill="#febf46">=</text>
           <rect x="224" y="28" width="68" height="64" rx="18" fill="#febf46" /><text x="258" y="71" fill="#0b2559">24</text>
         </g>
+      </>
+    ) : game === 'lights' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g fill="none" stroke="#dbeaff" strokeWidth="3" strokeLinejoin="round"><path d="M150 100H70V46H250V100H164" /><path d="M150 86V114" strokeLinecap="round" /><path d="M164 93V107" strokeWidth="6" strokeLinecap="round" /></g>
+        <path d="M146 100H70V46H250V100H170" fill="none" stroke="#febf46" strokeWidth="5" strokeLinecap="round" strokeDasharray="0 13" />
+        <g fill="#febf46"><circle cx="160" cy="46" r="40" fillOpacity={0.14} /><circle cx="160" cy="46" r="30" fillOpacity={0.22} /></g>
+        <circle cx="160" cy="46" r="20" fill="#febf46" stroke="#fff" strokeWidth="3.5" /><path d="M146 32L174 60M174 32L146 60" stroke="#0b2559" strokeWidth="3" strokeLinecap="round" />
       </>
     ) : game === 'sides' ? (
       <>

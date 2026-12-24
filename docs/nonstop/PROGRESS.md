@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 32: not chosen yet.
+Cycle 33: not chosen yet. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 32: electric circuits
+- For the student with a test on circuits and no kit at home. Better than polishing the pictures we have: nearly everybody gets circuits wrong first (the battery "always gives the same", the first bulb "uses up" the current), and AI models do too.
+- `shared/circuit.ts`: reads a circuit from one line (`6V: A + (B | C)`), solves it, lays it out, and checks what is said about it. `src/features/videos/stage/Circuit.tsx` draws it: the light and the speed of the dots come from the solution.
+- New scene kind "circuit" in video lessons. Cues like `{amps a=0.3, b=0.3}` and `{shine a<before}` are checked by the program; if the script says something false, it goes back to the AI once. A question can be about the next circuit, and its answer is worked out too.
+- "Light it up" (`/play/lights`, `src/features/game/LightsPage.tsx`, texts in `lightsTexts.ts`, rules in `shared/bench.ts`): 25 guesses in three levels, and a bench to build your own circuit with six things to find out. The answers in the tests were worked out by hand.
+- Decision: batteries and wires without resistance, bulbs that don't change with heat, as in school books. A short circuit is never drawn as if it were fine; the bench says that it's dangerous in real life.
+- Decision: no exact numbers before the guess unless the student asks for them.
+- Not tested with real AI: whether the model writes circuits and cues well.
 
 ### Cycle 31: word lists
 
@@ -27,6 +36,7 @@ Cycle 32: not chosen yet.
 - No migration: a list is a lecture whose `flashcards` also has `words` (language, spelling words, other right answers). So Review, games, exams and sharing work with it. On the lecture page such a list has no "New set" button, because that would replace the student's words.
 - Decisions: nearly right is never counted as right by itself; one written answer a day moves a word forward in Review; at most 100 words in a list, like a set of cards.
 - Not tested: real voices (this container has none; the tests use a stand-in).
+- Checked on commit 497c351: account suite 44 passed; whole demo suite 749 passed, 9 skipped, 0 failed; CI green.
 
 ### Cycle 30: podcasts on the go
 - For the student on the bus with the phone in a pocket who loses the thread and can't stop to write it down. Better than another podcast style, because spoken words are gone at once.

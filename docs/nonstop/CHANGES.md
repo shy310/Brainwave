@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 32: electric circuits
+
+- **Circuits in video lessons.** Open `/videos/example-lights`: "One bulb dies. Why do the others stay on?" You see the current run, twice as fast where it's twice as strong, and every bulb is exactly as bright as it would be. You guess before the circuit changes.
+- **Light it up** (Games). A bulb burns out, or a new one is added: what happens to the others? Guess, watch it happen, and read why. What you got wrong comes back first.
+- **Or build your own**: tap a bulb and unscrew it, add one after it or beside it, put in a switch, take out a battery. Six things to find out, such as "a bulb that is fine, but dark".
+- A program works everything out, so the numbers are right. No AI, no credits, no lecture needed.
+
 ## Cycle 31: word lists
 
 - **Word lists** (the grid button at the top → "Word lists", or "+" → "Word list"). Paste the words for the test, also straight from Quizlet, Anki or a table, or open a .txt or .csv file. BrainWave finds the word and the meaning by itself, and which language it is.

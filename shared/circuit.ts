@@ -214,3 +214,9 @@ export const isNumber = (option: string, v: number): boolean => {
   const m = /(\d+(?:[.,]\d+)?)\s*([a-zа-я]*)/iu.exec(option.replace(/[$\\{}~]|\\,/g, ' '));
   return Boolean(m) && near(Number(m![1].replace(',', '.')) / (/^(m|м)/i.test(m![2]) ? 1000 : 1), v);
 };
+
+/** Numbers with their unit. All in one unit, so they can be compared; Russian books write 0,3 А and 6 В. */
+export const unitsFor = (most: number, russian: boolean) => {
+  const milli = most > 0 && most < 0.1, write = (v: number) => (russian ? short(v).replace('.', ',') : short(v));
+  return { amps: (v: number) => `${write(milli ? v * 1000 : v)} ${milli ? (russian ? 'мА' : 'mA') : russian ? 'А' : 'A'}`, volts: (v: number) => `${write(v)} ${russian ? 'В' : 'V'}` };
+};
