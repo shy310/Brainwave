@@ -5,6 +5,7 @@
 - **After a video lesson you go on by hand.** Under the lesson stands "Now you". After the lesson about circuits (`/videos/example-lights`) its own circuit opens on the bench: unscrew a bulb and watch the other. After the one about loops, its own program opens and runs line by line. Other lessons lead to the game about the same thing, or to nothing if nothing fits.
 - What you built or wrote before is not lost: "Undo" on the bench brings it back, and your own program is only replaced if you say so. (A program from a tutor's answer used to replace it without asking.)
 - **Every page opens at its top, and going back brings you to where you were.** Before, a link far down a page opened the next page halfway down.
+- A lecture named after its file (`Thermodynamics_and_…_v2.m4a`) no longer pushes the exam plan, the calendar and Home sideways on phones.
 
 ## Cycle 44: small rough edges
 

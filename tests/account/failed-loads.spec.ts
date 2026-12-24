@@ -106,12 +106,20 @@ test('weak spots and the essay helper: one failed list is said, not shown as not
   await expect(page.getByLabel(en.grader.lecture)).toBeVisible();
 });
 
-test('a setting the server refuses jumps back, and says so', async ({ page, student }) => {
-  await student.signIn(page);
-  await page.goto('/settings');
-  await page.route('**/rest/v1/profiles*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 403, json: { code: '42501', message: 'permission denied' } })));
-  await page.getByRole('button', { name: new RegExp(`^${en.lectures.notesStyle}`) }).click();
-  await page.getByRole('radio', { name: en.lectures.summaryModes.short }).click();
-  await expect(page.getByRole('alert').filter({ hasText: en.auth.errors.generic })).toBeVisible();
-  await expect(page.getByRole('radio', { name: en.lectures.summaryModes.short })).not.toBeChecked();
+test.describe('refused by the server', () => {
+  // The app's own worker sends requests past page.route, and then the setting really is saved.
+  test.use({ serviceWorkers: 'block' });
+  test('a setting the server refuses jumps back, and says so', async ({ page, student }) => {
+    await student.signIn(page);
+    await page.goto('/settings');
+    await page.route('**/rest/v1/profiles*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 403, json: { code: '42501', message: 'permission denied' } })));
+    await page.getByRole('button', { name: new RegExp(`^${en.lectures.notesStyle}`) }).click();
+    await page.getByRole('radio', { name: en.lectures.summaryModes.short }).click();
+    await expect(page.getByRole('alert').filter({ hasText: en.auth.errors.generic })).toBeInViewport({ ratio: 1 });
+    // Not only there, but seen: it once waited invisibly for its turn to fade in.
+    await page.waitForTimeout(350);
+    expect(await page.getByRole('alert').filter({ hasText: en.auth.errors.generic }).evaluate((el) => { let o = 1; for (let e: Element | null = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; })).toBeGreaterThan(0.95);
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+    await expect(page.getByRole('radio', { name: en.lectures.summaryModes.short })).not.toBeChecked();
+  });
 });

@@ -28,7 +28,10 @@ Cycles 44 and 45 are built. Next: the full test run for 43 to 45, then cycle 46.
 - Circuits go to `/play/lights` and programs to `/tutor/code` in the router's state, not in the address. The bench only takes batteries it can show (whole cells of 1.5 V, up to 9 V).
 - Decision: one thing at most, never another film. A lesson about heredity or summer gets nothing, because there is nothing to do by hand yet.
 - Found on the way, in the whole app: a new page opened as far down as the last one was. `src/app/PageTop.tsx` puts it at the top, brings "back" and reload to the old place, and waits for lists that are still loading. The router's own `ScrollRestoration` doesn't wait and would also jump when only the address's search part changes.
-- Tests: `tests/unit/handsOn.test.ts`, `tests/e2e/now-you.spec.ts` (four languages, 320 px), `tests/e2e/page-top.spec.ts`.
+- Also in the whole app: names without a space pushed six pages wide. `overflow-wrap` stands on `body` now, and every grid that gets its columns only on wide screens has `grid-cols-1`. The full test run found it, because the exam plan shows other lectures every day.
+- The alert of cycle 44 in Settings was there but not seen: it waited its turn in the page's entrance. It is drawn outside the page now.
+- Tests: `tests/unit/handsOn.test.ts`, `tests/e2e/now-you.spec.ts` (four languages, 320 px), `tests/e2e/page-top.spec.ts`, one more in `old-data.spec.ts`.
+- Checked on 243a74e (cycles 41 and 42): 44 account tests passed; 903 browser tests passed, 9 skipped, 4 failed. Three passed when run again on a quiet machine; the fourth was the exam plan above.
 
 ### Cycle 44: small rough edges
 - For everybody, a little each day. A cycle of small repairs instead of one feature, after going through the list of things seen on the way.
