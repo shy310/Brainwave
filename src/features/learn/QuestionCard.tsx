@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
-import { Lightbulb, ListOrdered, Repeat, TrendingDown, X } from '@/ui/icons';
+import { Lightbulb, ListOrdered, Square, Volume2, Repeat, TrendingDown, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -15,6 +15,7 @@ import { useAiTask } from './useAiTask';
 import { DrawCheck } from '@/ui/Feedback';
 import { WhyWrong } from './WhyWrong';
 import { Stuck } from './Stuck';
+import { useSayQuestion } from './useSayQuestion';
 import { LiveWave } from '@/ui/LiveWave';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
@@ -33,9 +34,11 @@ interface Props {
   onPractice?: () => void;
   /** Course text written answers are graded against (e.g. the lecture). */
   context?: string;
+  /** The question is all there is on the page: it may read itself out for a student who wants that. */
+  main?: boolean;
 }
 
-export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, onPractice, context }: Props) => {
+export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, onPractice, context, main }: Props) => {
   const t = useT();
   const inputId = useId();
   const [choice, setChoice] = useState<number | null>(null);
@@ -49,11 +52,17 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   const steps = useAiTask<Steps>();
   const practice = useAiTask<Question>();
 
+  const voice = useSayQuestion(question, !!main);
+
   const answered = verdict !== null;
   /** Wrong answers nobody picked, with a reason to tell. */
   const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
-  const finish = (v: Verdict) => { setVerdict(v); onAnswered?.(v.correct, choice !== null ? question.options[choice] ?? '' : typed.trim()); };
+  const finish = (v: Verdict) => {
+    setVerdict(v);
+    voice.sayVerdict(v.correct ? t.quiz.correct : v.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect, v.correct, choice, v.feedback, t.quiz.answerWas);
+    onAnswered?.(v.correct, choice !== null ? question.options[choice] ?? '' : typed.trim());
+  };
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -104,9 +113,18 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
     <div className="space-y-4">
       {/* Wave asks the question in a speech bubble, and reacts once you've answered. */}
       <div className="flex items-start gap-3">
+        <div className="flex shrink-0 flex-col items-center gap-2">
         <LiveWave expression={!answered ? 'thinking' : verdict.correct ? 'starry' : verdict.grade?.verdict === 'partial' ? 'wink' : 'determined'}
           size={extras ? 56 : 40} className="mascot-live mt-1 shrink-0 sm:size-16" />
-        <div className="min-w-0 flex-1 rounded-[1.5rem] rounded-ss-md bg-surface-2 px-4 py-3 sm:px-5 sm:py-4">
+        {/* Wave says it: a picture of a loudspeaker needs no reading. */}
+        {voice.can && (
+          <button type="button" onClick={voice.press} aria-label={voice.at === null ? voice.texts.say : voice.texts.stop} title={voice.at === null ? voice.texts.say : voice.texts.stop}
+            className={cn('pressable flex size-11 items-center justify-center rounded-full transition-colors', voice.at === null ? 'bg-brand-100 text-brand-700 hover:bg-brand-200 dark:bg-brand-400/20 dark:text-brand-100' : 'bg-brand-600 text-white')}>
+            {voice.at === null ? <Volume2 className="size-5" weight="fill" /> : <Square className="size-4" weight="fill" />}
+          </button>
+        )}
+        </div>
+        <div className={cn('min-w-0 flex-1 rounded-[1.5rem] rounded-ss-md bg-surface-2 px-4 py-3 sm:px-5 sm:py-4', voice.at === 'q' && 'saying')}>
           <Rich text={question.prompt} className="font-display text-xl font-bold leading-snug sm:text-2xl" />
         </div>
       </div>
@@ -123,13 +141,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               const isWrongPick = answered && i === choice && !verdict.correct;
               return (
                 <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered}
-                  onClick={() => setChoice(i)}
+                  onClick={() => { setChoice(i); voice.sayOption(i); }}
                   className={cn(
                     'flex min-h-16 items-center gap-3 rounded-[1.25rem] border-2 px-3.5 py-3 text-start font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out)]',
                     // The picked tile turns solid blue, like a pressed key.
                     !answered && (choice === i ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_0_var(--color-brand-800)]' : 'border-line bg-surface shadow-[0_3px_0_var(--line)] hover:border-brand-300 active:translate-y-0.5 active:shadow-none'),
                     // Right answer: solid mint (dashed mint when it wasn't the one picked). Wrong pick: solid coral. Each also has its mark, never colour alone.
                     isAnswer && (verdict.correct ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-dashed border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40'),
+                    voice.at === i && 'saying',
                     isWrongPick && 'animate-shake border-coral-600 bg-coral-600 text-white',
                     answered && !isAnswer && !isWrongPick && 'border-line opacity-55',
                   )}>
@@ -168,7 +187,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               {checking ? (question.kind === 'open' ? t.quiz.grading : t.quiz.checking) : t.quiz.check}
             </Button>
             {hintsShown < hints.length && (
-              <Button variant="ghost" className="rounded-full" icon={<Lightbulb className="size-4 text-accent-500" weight="fill" />} onClick={() => setHintsShown((n) => n + 1)}>
+              <Button variant="ghost" className="rounded-full" icon={<Lightbulb className="size-4 text-accent-500" weight="fill" />} onClick={() => { setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
                 {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
               </Button>
             )}
@@ -281,7 +300,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           {practice.data && (
             <section className="rounded-xl border border-dashed border-brand-300 p-4 dark:border-brand-700" aria-label={t.quiz.practiceTitle}>
               <p className="mb-3 text-sm font-semibold text-brand-700 dark:text-brand-300">{t.quiz.practiceTitle}</p>
-              <QuestionCard key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
+              <QuestionCard main key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
                 onAnswered={() => onPractice?.()} />
             </section>
           )}

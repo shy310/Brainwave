@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { sayMath, saySigns } from '@shared/say';
 import { LOCALES } from '@shared/locales';
 import type { Notes } from '@shared/lectures';
-import { langOf, lessonParts, notesParts } from '@/features/reading/parts';
+import { lessonParts, notesParts } from '@/features/reading/parts';
+import { langOf } from '@/features/reading/sayText';
 import { READ_TEXTS } from '@/features/reading/readTexts';
 
 describe('formulas as a voice says them', () => {

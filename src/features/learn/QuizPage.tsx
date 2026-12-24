@@ -58,7 +58,7 @@ export default function QuizPage() {
       {/* The subject's field, as on its course page: this quiz belongs to that world. The picture goes above a word too long to stand beside it. */}
       <header className={cn('relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-36 sm:p-6', meta.field)}>
         <h1 className="relative z-10 min-w-min flex-1 text-2xl font-bold leading-tight [overflow-wrap:break-word] sm:text-3xl">{t.quiz.title}: {ref.topic.title[locale]}</h1>
-        <SubjectArt subject={ref.course.subject} className="pointer-events-none -my-3 -me-3 h-20 w-32 shrink-0 sm:h-28 sm:w-48" />
+        <SubjectArt subject={ref.course.subject} band={ref.course.band} className="pointer-events-none -my-3 -me-3 h-20 w-32 shrink-0 sm:h-28 sm:w-48" />
       </header>
 
       {!quiz.data && !quiz.loading && (

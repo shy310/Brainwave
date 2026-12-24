@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 48: Wave reads the questions
+
+- **A loudspeaker beside every quiz question.** Wave reads the question and each answer, and what is being said gets a yellow frame. After that it goes on by itself with the next questions, the answer you tap, the hints and the explanation. Press the square to stop it.
+- **From kindergarten to grade 2 it starts by itself.** Try it: Settings → grade 1, then Learn → any topic → Quiz.
+- It uses the device's own voice, so it is free. Without any voice there is no loudspeaker.
+- "7 - 2" is now said "7 minus 2" everywhere the app reads aloud. Voices used to leave the minus out.
+- Maths for the youngest shows counting blocks, not π and x².
+
 ## Cycle 47: you're the guest
 
 - **A podcast where the student explains.** Podcasts → open an episode → "You're the guest" under the player, or a lecture → "Be the guest", or search "interview". Maya, who has never learned it, asks five short questions, and each one follows from the last answer. Talk or type.

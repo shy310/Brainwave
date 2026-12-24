@@ -91,7 +91,7 @@ export default function LearnPage() {
                 className={cn('subject-card group relative flex min-h-[17rem] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white shadow-[var(--shadow-lift)] active:scale-[0.97]',
                   SUBJECT_META[course.subject].field, i % 2 ? 'sm:rotate-[1.5deg]' : 'sm:-rotate-[1.5deg]')}>
                 <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 size-44 rounded-full bg-white/12" />
-                <SubjectArt subject={course.subject} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
+                <SubjectArt subject={course.subject} band={course.band} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
                 <div className="relative flex flex-col gap-2">
                   <div className="flex items-end justify-between gap-3">
                     <h3 className="font-display text-xl font-extrabold leading-none min-[360px]:text-3xl">{t.subjects[course.subject]}</h3>

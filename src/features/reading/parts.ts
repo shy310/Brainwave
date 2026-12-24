@@ -3,32 +3,12 @@
 import type { Notes } from '@shared/lectures';
 import type { Lesson } from '@shared/learn';
 import type { Locale } from '@shared/locales';
-import { sayMath, saySigns } from '@shared/say';
-import { splitSentences } from '@shared/speech';
 import { guessLanguage } from '@shared/words';
 import { parseInline, parseRich, type Inline } from '@/lib/rich';
+import { langOf, sayInline, sentencesOf } from './sayText';
 import { notesLabels, notesLocale } from '@/features/lectures/notesExport';
 
 export interface ReadPart { id: string; lang: string; sentences: string[]; /** The heading it stands under, for the player. */ under: string }
-
-const sayInline = (nodes: Inline[], lang: string): string => nodes.map((n) => {
-  switch (n.t) {
-    case 'text': case 'code': return n.v;
-    case 'br': return '. ';
-    case 'math': return ` ${sayMath(n.v, lang)} `;
-    default: return sayInline(n.c, lang);
-  }
-}).join('');
-
-const SCRIPT: [string, RegExp][] = [['he', /[\u0590-\u05ff]/g], ['ar', /[\u0600-\u06ff]/g], ['ru', /[\u0400-\u04ff]/g], ['', /[a-z\u00c0-\u024f]/gi]];
-/** The language of one part: the text's own, unless this part is clearly in another script (an English term in Hebrew notes). */
-export const langOf = (text: string, main: string): string => {
-  const words = parseInline(text).filter((n) => n.t !== 'math' && n.t !== 'code').map((n) => ('v' in n ? n.v : 'c' in n ? sayInline(n.c, main) : ' ')).join('');
-  const counts = SCRIPT.map(([lang, re]) => [lang, words.match(re)?.length ?? 0] as const);
-  const own = counts.find(([lang]) => lang === (SCRIPT.some(([l]) => l === main) ? main : main === 'uk' ? 'ru' : ''))![1];
-  const [best, n] = counts.reduce((a, b) => (b[1] > a[1] ? b : a));
-  return own > 0 || n < 3 ? main : best || 'en';
-};
 
 const collector = (all: string, fallback: Locale) => {
   const main = /\p{L}/u.test(all) ? guessLanguage([all]) : fallback;
@@ -37,7 +17,7 @@ const collector = (all: string, fallback: Locale) => {
   const add = (id: string, text: string | undefined, nodes?: Inline[]) => {
     if (!text?.trim()) return;
     const lang = langOf(text, main);
-    const sentences = splitSentences(saySigns(sayInline(nodes ?? parseInline(text), lang), lang)).filter((x) => /[\p{L}\p{N}]/u.test(x));
+    const sentences = sentencesOf(nodes ?? parseInline(text), lang);
     if (sentences.length) parts.push({ id, lang, sentences, under });
   };
   const head = (id: string, text: string | undefined) => { under = text ?? ''; add(id, text); };

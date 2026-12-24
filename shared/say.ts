@@ -10,6 +10,7 @@ interface Words {
   signs: Record<'eq' | 'ne' | 'approx' | 'lt' | 'gt' | 'le' | 'ge' | 'plus' | 'minus' | 'pm' | 'times' | 'div' | 'to' | 'infty' | 'deg' | 'percent' | 'int' | 'sum' | 'lim' | 'from' | 'until' | 'near' | 'prime' | 'of', string>;
   squared: string; cubed: string; power: (n: string) => string;
   over: (a: string, b: string) => string; root: (x: string) => string; rootN: (n: string, x: string) => string;
+  /** "5 + ___ = 8" */ blank: string;
   sin: string; cos: string; tan: string; log: string; ln: string;
   greek: Partial<Record<string, string>>;
 }
@@ -19,28 +20,28 @@ const WORDS: Record<Locale, Words> = {
     signs: { eq: 'equals', ne: 'is not equal to', approx: 'is about', lt: 'is less than', gt: 'is greater than', le: 'is at most', ge: 'is at least', plus: 'plus', minus: 'minus', pm: 'plus or minus', times: 'times', div: 'divided by', to: 'gives', infty: 'infinity', deg: 'degrees', percent: 'percent', int: 'the integral', sum: 'the sum', lim: 'the limit', from: 'from', until: 'to', near: 'goes to', prime: 'prime', of: 'of' },
     squared: 'squared', cubed: 'cubed', power: (n) => `to the power of ${n}`, over: (a, b) => `${a} over ${b}`,
     root: (x) => `the square root of ${x}`, rootN: (n, x) => (n === '3' ? `the cube root of ${x}` : `the root of degree ${n} of ${x}`),
-    sin: 'sine', cos: 'cosine', tan: 'tangent', log: 'log', ln: 'natural log',
+    blank: 'blank', sin: 'sine', cos: 'cosine', tan: 'tangent', log: 'log', ln: 'natural log',
     greek: { epsilon: 'epsilon', mu: 'mu', nu: 'nu', xi: 'xi', rho: 'rho', phi: 'phi', chi: 'chi', psi: 'psi' },
   },
   he: {
     signs: { eq: 'שווה', ne: 'שונה מ־', approx: 'שווה בערך ל־', lt: 'קטן מ־', gt: 'גדול מ־', le: 'קטן או שווה ל־', ge: 'גדול או שווה ל־', plus: 'ועוד', minus: 'פחות', pm: 'פלוס מינוס', times: 'כפול', div: 'חלקי', to: 'נותן', infty: 'אינסוף', deg: 'מעלות', percent: 'אחוז', int: 'האינטגרל', sum: 'הסכום', lim: 'הגבול', from: 'מ־', until: 'עד', near: 'שואף ל־', prime: 'תג', of: 'של' },
     squared: 'בריבוע', cubed: 'בשלישית', power: (n) => `בחזקת ${n}`, over: (a, b) => `${a} חלקי ${b}`,
     root: (x) => `השורש של ${x}`, rootN: (n, x) => `השורש מסדר ${n} של ${x}`,
-    sin: 'סינוס', cos: 'קוסינוס', tan: 'טנגנס', log: 'לוג', ln: 'לן',
+    blank: 'מקום ריק', sin: 'סינוס', cos: 'קוסינוס', tan: 'טנגנס', log: 'לוג', ln: 'לן',
     greek: { alpha: 'אלפא', beta: 'בטא', gamma: 'גמא', delta: 'דלתא', epsilon: 'אפסילון', theta: 'תטא', lambda: 'למדא', mu: 'מיו', pi: 'פאי', rho: 'רו', sigma: 'סיגמא', phi: 'פי', omega: 'אומגה' },
   },
   ar: {
     signs: { eq: 'يساوي', ne: 'لا يساوي', approx: 'يساوي تقريبًا', lt: 'أصغر من', gt: 'أكبر من', le: 'أصغر من أو يساوي', ge: 'أكبر من أو يساوي', plus: 'زائد', minus: 'ناقص', pm: 'زائد أو ناقص', times: 'ضرب', div: 'مقسوم على', to: 'يعطي', infty: 'ما لا نهاية', deg: 'درجة', percent: 'بالمئة', int: 'التكامل', sum: 'المجموع', lim: 'النهاية', from: 'من', until: 'إلى', near: 'يقترب من', prime: 'فتحة', of: 'لـ' },
     squared: 'تربيع', cubed: 'تكعيب', power: (n) => `أس ${n}`, over: (a, b) => `${a} على ${b}`,
     root: (x) => `الجذر التربيعي لـ ${x}`, rootN: (n, x) => (n === '3' ? `الجذر التكعيبي لـ ${x}` : `الجذر من الدرجة ${n} لـ ${x}`),
-    sin: 'جيب', cos: 'جيب التمام', tan: 'ظل', log: 'لوغاريتم', ln: 'اللوغاريتم الطبيعي',
+    blank: 'فراغ', sin: 'جيب', cos: 'جيب التمام', tan: 'ظل', log: 'لوغاريتم', ln: 'اللوغاريتم الطبيعي',
     greek: { alpha: 'ألفا', beta: 'بيتا', gamma: 'غاما', delta: 'دلتا', epsilon: 'إبسلون', theta: 'ثيتا', lambda: 'لامدا', mu: 'ميو', pi: 'باي', rho: 'رو', sigma: 'سيغما', phi: 'فاي', omega: 'أوميغا' },
   },
   ru: {
     signs: { eq: 'равно', ne: 'не равно', approx: 'примерно равно', lt: 'меньше', gt: 'больше', le: 'меньше или равно', ge: 'больше или равно', plus: 'плюс', minus: 'минус', pm: 'плюс-минус', times: 'умножить на', div: 'разделить на', to: 'даёт', infty: 'бесконечность', deg: 'градусов', percent: 'процентов', int: 'интеграл', sum: 'сумма', lim: 'предел', from: 'от', until: 'до', near: 'стремится к', prime: 'штрих', of: 'от' },
     squared: 'в квадрате', cubed: 'в кубе', power: (n) => `в степени ${n}`, over: (a, b) => `${a} делить на ${b}`,
     root: (x) => `корень из ${x}`, rootN: (n, x) => `корень степени ${n} из ${x}`,
-    sin: 'синус', cos: 'косинус', tan: 'тангенс', log: 'логарифм', ln: 'натуральный логарифм',
+    blank: 'пропуск', sin: 'синус', cos: 'косинус', tan: 'тангенс', log: 'логарифм', ln: 'натуральный логарифм',
     greek: { alpha: 'альфа', beta: 'бета', gamma: 'гамма', delta: 'дельта', epsilon: 'эпсилон', theta: 'тета', lambda: 'лямбда', mu: 'мю', pi: 'пи', rho: 'ро', sigma: 'сигма', phi: 'фи', omega: 'омега' },
   },
 };
@@ -141,6 +142,11 @@ export const saySigns = (text: string, lang: string): string => {
     .replace(/\s*[→⇒⟶]\s*/g, ', ')
     .replace(/²/g, ` ${w.squared} `).replace(/³/g, ` ${w.cubed} `)
     .replace(/[₀-₉]/g, (c) => ` ${c.charCodeAt(0) - 0x2080}`)
+    // "7 - 2" is a sum; voices leave the minus out.
+    .replace(/(\d|\))\s+[-−]\s+(?=[\d(_?])/g, `$1 ${w.signs.minus} `).replace(/(\d)−(?=\d)/g, `$1 ${w.signs.minus} `)
+    .replace(/(\d|\))\s*\+\s*(?=[\d(_?])/g, `$1 ${w.signs.plus} `)
+    // A place to fill in.
+    .replace(/_{2,}/g, ` ${w.blank} `)
     .replace(/\s*([=≠≈≤≥×÷±∞])\s*/g, (_m, c: string) => ` ${w.signs[CHARS[c]]} `)
     .replace(/(\d)\s*°(?![CFС])/g, `$1 ${w.signs.deg} `)
     .replace(/\s+/g, ' ').replace(/־ /g, '־').replace(/ ([,.;:!?)])/g, '$1').trim();

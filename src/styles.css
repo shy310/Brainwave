@@ -417,6 +417,8 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
 .is-reading [data-read]:not([data-lit]):not(figure), .is-reading [data-read]:not([data-lit]):not(figure) :not([aria-hidden]) { color: var(--color-muted); }
 .is-reading [data-lit] { --lit: #ffedc2; background-color: var(--lit); box-shadow: 0 0 0 0.4em var(--lit); border-radius: 0.375rem; }
 .dark .is-reading [data-lit] { --lit: #4a3f2c; }
+/* The question or answer that is being said (a quiz). */
+.saying { outline: 3px solid var(--color-accent-500); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .is-reading [data-read] { transition: none; } }
 @media print { .is-reading [data-read], .is-reading [data-read] * { color: inherit !important; } .is-reading [data-lit] { background: none; box-shadow: none; } }
 

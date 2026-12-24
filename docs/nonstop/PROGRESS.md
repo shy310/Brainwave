@@ -22,6 +22,13 @@ Cycles 46 (planning an essay) and 47 (you're the guest) are built. Next: the ful
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 48: a child who can't read yet
+- For the six-year-old who picks an answer by its colour because nobody reads the question. The app says "from kindergarten", but only lessons and notes could be read aloud. Better than a new game, because without this no quiz works for them.
+- `src/features/learn/useSayQuestion.ts`, `sayQuestion.ts`, `sayTexts.ts`; `src/features/reading/sayText.ts` (shared with "Read to me"). `saySigns` says minus, plus and "blank".
+- Decisions: on from the start only for kindergarten to grade 2 and only with a free device voice. The paid natural voice is used only where the device has none and only after the student presses. The checkpoint in a lesson never starts by itself, because "Read to me" may be reading. The choice is remembered in `bw.sayQuestions`.
+- Known limit: a question like "Which word says cat?" is given away by reading the answers.
+- Tests: `tests/unit/sayQuestion.test.ts`, `tests/e2e/say-question.spec.ts`. Not tested: real voices.
+
 ### Cycle 47: the student is the guest
 - For the student who listens to three episodes, nods, and can't say any of it in the oral exam. Better than another podcast style, because explaining to somebody who asks back is what studies find to work, and the app only had "From memory" (writing alone).
 - `shared/guest.ts` (the two answers of the AI and their checks), `shared/interview.ts` (the small part the page needs, and turning the interview into an episode), `server/ai/ops/guest.ts` (`guestAsk`, `guestEnd`), `src/features/podcasts/GuestPage.tsx`, `Interview.tsx`, `useGuestSource.ts`, `guestTexts.ts`. Page `/podcasts/guest` with `?lecture=`, `?episode=` or `?topic=`.

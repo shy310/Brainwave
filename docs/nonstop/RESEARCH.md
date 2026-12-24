@@ -617,3 +617,16 @@ Read as search results, not whole pages.
 - **Interviewers**: short questions, listen, and leave the list for a good follow-up ([Descript](https://descript.com/blog/article/how-to-write-interview-questions-that-get-the-best-from-your-guest), [Spotify](https://creators.spotify.com/resources/podcast-interview-questions)).
 - **NotebookLM** now keeps the place in an episode and plays offline ([App Store](https://apps.apple.com/my/app/id6737527615)). Both are here already. Making one takes minutes and sometimes fails ([Android Central](https://www.androidcentral.com/apps-software/ai/the-notebooklm-app-for-android-kept-making-me-want-to-go-back-to-the-website)).
 - **How long people listen**: numbers going around have no clear source ([Podder](https://www.podderapp.com/post/completion-rate-benchmarks)). Not used.
+
+## Cycle 48: a child who can't read yet
+
+Read as search results, not whole pages.
+
+- **Google's advice for children's apps**: no buttons with only text, and answer with sound and picture together ([Google](https://developers.google.com/building-for-kids/designing-engaging-apps)). → A loudspeaker, a light on what is said, and the answer said when it's tapped.
+- **Tests for grades K to 1** have a play button per question and one for the answers ([Imagine Galileo](https://help.imaginelearning.com/hc/en-us/articles/360057790754-Student-experience-in-the-Grade-K-1-Imagine-Galileo-ELA-Benchmark-test)); [Zearn](https://help.zearn.org/hc/en-us/articles/115006258507-Audio-Supports-in-Independent-Digital-Lessons) reads kindergarten prompts by itself. → On from the start up to grade 2.
+- **Older students**: reading aloud helped with word problems that are hard to read, not with plain sums; middle students who kept switching it on and off did worse ([Digital Promise](https://digitalpromise.org/2026/04/20/when-text-to-speech-helps-in-math-and-when-it-does-not/), [Education Week](https://www.edweek.org/teaching-learning/students-can-hear-questions-aloud-when-they-take-many-tests-does-it-help/2026/04?view=register)). → Off by default from grade 3, and once on it stays on.
+- **Highlighting** words in time with the voice drew the eyes but taught nothing extra ([study with children](https://hal.archives-ouvertes.fr/hal-01575227)). → Only the whole question or answer is lit.
+- **Short spoken instructions with a picture**; small children lose patience ([A List Apart](https://alistapart.com/article/kids-4-6-the-muddy-middle/)).
+- **Duolingo ABC**: parents like how it structures reading; some want fewer celebrations ([Common Sense](https://www.commonsensemedia.org/app-reviews/duolingo-abc-learn-to-read)).
+- **Browsers** don't speak before the first touch ([Chrome](https://groups.google.com/a/chromium.org/g/blink-dev/c/WsnBm53M4Pc)). → After a reload it waits for the button.
+- Nothing found about what parents say of the narrator in Khan Academy Kids.

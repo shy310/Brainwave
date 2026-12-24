@@ -39,7 +39,7 @@ export default function CoursePage() {
           <h1 className="text-3xl font-bold [overflow-wrap:break-word] sm:text-4xl">{t.subjects[course.subject]}</h1>
           <p className="mt-1 font-medium text-white">{t.bands[course.band]}</p>
         </div>
-        <SubjectArt subject={course.subject} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
+        <SubjectArt subject={course.subject} band={course.band} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
       </header>
 
       {course.units.map((unit, ui) => (
