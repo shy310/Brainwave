@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 24: chemistry you can see
+
+- **Video lessons show molecules and reactions.** Open `/videos/example-flame`: burn 1 kg of gas and almost 3 kg of carbon dioxide come out. Why? Every molecule is drawn, the atoms are counted under the picture, and then the same atoms move over and take new partners.
+- The app works all this out itself: the AI only writes the equation. If it isn't balanced, the script goes back to the AI, unless it's a puzzle the lesson solves later. A molecule whose shape the app doesn't know is only counted, never made up.
+- A question about any picture now keeps that picture on the screen when the lesson asks for it, not only for geometry.
+
 ## Cycle 23: weak phones and slow internet
 
 - **The first visit no longer starts with an empty screen.** On slow internet nothing was drawn for about three seconds; now Wave is there after less than one, stays until the page is ready, and the page itself comes about 0.7 seconds sooner (measured on slow 3G with a slowed-down processor).

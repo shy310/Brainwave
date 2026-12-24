@@ -7,6 +7,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
 - **Video lessons can draw true geometry.** Open `/videos/example-corner`: a lesson about a tape measure and a square corner. Count the tiles.
 - **And real maps.** Open `/videos/example-summer`: how a volcano in Indonesia made it snow in New England in June.
+- **And real molecules.** Open `/videos/example-flame`: why gas gets heavier when it burns.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
@@ -38,6 +39,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
 - Ask for a geometry video ("why do the angles of a triangle make 180?"). Are there real figures in it, and does what the voice says match them? The app checks the numbers on the drawing, not the spoken words.
 - Ask for a history video with a map ("the Silk Road", "Magellan's journey"). Are the places right, and does the map help?
+- Ask for a chemistry video ("what happens when iron rusts", "acid and base"). The app checks the equation; does the voice say the same as the picture?
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.

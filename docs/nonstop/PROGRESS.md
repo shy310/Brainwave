@@ -16,9 +16,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 24 starts: choose a new research topic and a new student. Ideas are under "Next".
+Cycle 25: a chemistry game that needs no lectures (balance the equation), with `shared/chem.ts`.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 24: chemistry in video lessons
+- Kind `atoms` (`shared/chem.ts`, `src/features/videos/stage/Atoms.tsx`) helps the student who can balance an equation but doesn't see what happens. Better than more styles for the old kinds: chemistry had only words and circles.
+- Drawn: about 60 molecules with their bonds, and salts as ions. A test counts the atoms and the bonds of every drawing. Everything else is counted in a dashed frame.
+- Decision: no electrons, no fractions and no reaction steps. The picture shows what goes in and what comes out.
+- Decision: one product is filled after the other. In the first version all atoms flew at once and nobody could follow.
+- `shared/examples/flame.ts` is the fourth built-in lesson; three of its scenes are the AI's model.
+- Checked: types, 882 unit tests, 90 browser tests (videos, accessibility, first load).
 
 ### Cycle 23: weak phones and slow internet
 - For the student with an old phone, slow internet or a two-hour lecture. Better than a new feature: a screen that freezes or stays empty is where people leave, and nobody measured it before.
@@ -28,7 +36,7 @@ Cycle 24 starts: choose a new research topic and a new student. Ideas are under 
 - Found by a browser test that failed once: a maths key put the cursor back one frame late, so letters typed right after it landed in the wrong place. It looked like a flaky test and was a real bug.
 - Decision: no list that only draws what is on the screen (virtual list). Searching the page and screen readers would miss the rest.
 - Known limit: in Safari, "Find on page" may miss paragraphs far off the screen (WebKit bug 283846). The transcript has its own search.
-- The whole browser suite passed on all of this except the last commit (first download): 633, 9 skipped, 0 failed. For that commit: 77 browser tests that touch it and all 42 account tests pass.
+- The whole browser suite passed on all of this except the last commit (first download): 633, 9 skipped, 0 failed. Later the whole suite also passed on the last commit: 639, 9 skipped, 0 failed; account tests 42.
 
 ### Cycle 22: podcasts that hear the listener
 - `guess` on the line after a "think" pause (`shared/podcast.ts`, `src/features/podcasts/YourTurn.tsx`): 2–3 answers and a spoken reply to each, written with the script. It helps the student who listens on the bus and drifts off. Better than a new style: the pause was there, but nothing happened with the answer.
@@ -203,7 +211,7 @@ Cycle 24 starts: choose a new research topic and a new student. Ideas are under 
 ## Next
 
 - Look and feel; new-student empty states.
-- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones.
+- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button.
 
 ## Decisions
 
