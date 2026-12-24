@@ -60,7 +60,8 @@ export default function SchedulePage() {
 
   const remove = async (s: ClassSlot) => {
     if (!(await askConfirm({ message: ts.confirmRemove(s.name), action: 'delete' }))) return;
-    await scheduleRepo.remove(s.id).catch(() => {});
+    setError('');
+    try { await scheduleRepo.remove(s.id); } catch { setError(t.auth.errors.generic); return; }
     const all = (slots ?? []).filter((x) => x.id !== s.id);
     setSlots(all);
     resync(all);
@@ -93,6 +94,7 @@ export default function SchedulePage() {
         </Card>
       )}
 
+      {error && !draft && <Alert tone="error">{error}</Alert>}
       {slots.length === 0 && !draft && <EmptyState icon={CalendarDays} body={ts.empty} />}
 
       {slots.length > 0 && (

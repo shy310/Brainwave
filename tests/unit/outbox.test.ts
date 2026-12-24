@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextCall } from '../../src/lib/outbox';
+import { missingColumn, nextCall } from '../../src/lib/outbox';
 import { isConnectionError } from '../../src/lib/connection';
 
 describe('waiting study activity', () => {
@@ -27,5 +27,15 @@ describe('no connection or a real answer', () => {
     expect(isConnectionError({ message: 'permission denied for table lectures', code: '42501' })).toBe(false);
     expect(isConnectionError(new TypeError("Cannot read properties of undefined (reading 'x')"))).toBe(false);
     expect(isConnectionError(null)).toBe(false);
+  });
+});
+
+describe('a column the database does not have yet', () => {
+  it('is named in the answer of the API and of the database', () => {
+    expect(missingColumn({ code: 'PGRST204', message: "Could not find the 'learned' column of 'exams' in the schema cache" })).toBe('learned');
+    expect(missingColumn({ code: '42703', message: 'column exams.learned does not exist' })).toBe('learned');
+    expect(missingColumn({ code: '42703', message: 'column "learned" does not exist' })).toBe('learned');
+    expect(missingColumn({ code: '23505', message: "duplicate key 'x' column" })).toBeUndefined();
+    expect(missingColumn(null)).toBeUndefined();
   });
 });

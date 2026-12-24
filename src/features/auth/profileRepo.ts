@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { saveChange, withChanges } from '@/lib/outbox';
 import { storage } from '@/lib/storage';
 import { parseProfile } from '@shared/parseProfile';
 import type { Profile, ProfileUpdate } from '@shared/profile';
@@ -42,8 +43,13 @@ export const profileRepo = {
       .eq('id', userId)
       .maybeSingle();
     if (error) throw error;
-    return parseProfile(data);
+    const profile = parseProfile(data);
+    // Settings changed without a connection are newer than what the server has.
+    return profile && withChanges('profiles', [profile])[0];
   },
+
+  /** A setting changed by a student this device knows: kept here until the server has it. */
+  change: (userId: string, patch: ProfileUpdate) => saveChange('profiles', userId, { ...patch, updated_at: new Date().toISOString() }, patch),
 
   async update(userId: string, patch: ProfileUpdate): Promise<Profile> {
     if (!supabase) {

@@ -7,17 +7,18 @@ import { Link } from 'react-router';
 import { BookOpen, CalendarClock, ChevronLeft, ChevronRight, ClipboardList, FileUp, GraduationCap, Layers, Plus, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
 import { Sheet } from '@/ui/Sheet';
 import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
-import { daysUntil, examPlan, type Exam, type PlanTask } from '@shared/exam';
+import { daysUntil, type Exam, type PlanTask } from '@shared/exam';
 import type { ClassSlot } from '@shared/schedule';
 import { DEADLINE_KINDS, itemsOn, monthGrid, shiftMonth, weekStart, type Deadline, type DeadlineKind } from '@shared/syllabus';
 import { examRepo, examLectures } from '@/features/exams/examRepo';
-import { useStudyPool } from '@/features/exams/useExamData';
+import { planFor, useStudyPool } from '@/features/exams/useExamData';
 import { scheduleRepo } from '@/features/schedule/scheduleRepo';
 import { deadlineRepo } from './deadlineRepo';
 import { SyllabusImport } from './SyllabusImport';
@@ -41,7 +42,7 @@ export default function CalendarPage() {
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [deadlines, setDeadlines] = useState<Deadline[] | null>(null);
   const [sheet, setSheet] = useState<'' | 'import' | 'deadline'>('');
-  const { pool, title } = useStudyPool();
+  const { pool, states, title } = useStudyPool();
 
   const { failed, fail, attempt, retry } = useFailed();
   const load = useCallback(() => {
@@ -54,9 +55,12 @@ export default function CalendarPage() {
   // Every upcoming exam's day-by-day plan, so study tasks show on their days.
   // (Only exams that have lectures to study get a plan.)
   const plan = useMemo<PlanItem[]>(() => (exams && pool ? exams.filter((e) => daysUntil(e.date, today) > 0).flatMap((exam) => {
-    const ids = examLectures(exam, pool).map((l) => l.id);
-    return ids.length ? examPlan(ids, today, exam.date).flatMap((d) => d.tasks.map((task) => ({ date: d.date, exam, task }))) : [];
-  }) : []), [exams, pool, today]);
+    return planFor(exam, examLectures(exam, pool), states, title, today).days.flatMap((d) => d.tasks
+      // What's done today doesn't need to be on the list any more.
+      .map((task): PlanTask => (task.kind === 'learn' ? { kind: 'learn', lectureIds: task.lectureIds.filter((id) => !task.done?.includes(id)) } : task))
+      .filter((task) => task.kind !== 'learn' || task.lectureIds.length)
+      .map((task) => ({ date: d.date, exam, task })));
+  }) : []), [exams, pool, states, title, today]);
 
   if (failed && !(classes && exams && deadlines)) return <NoConnection onRetry={retry} />;
   if (!classes || !exams || !deadlines) return <Loading label={t.common.loading} />;
@@ -71,13 +75,15 @@ export default function CalendarPage() {
   const lectureName = new Map((pool ?? []).map((l) => [l.id, title(l)]));
   const nothing = !selected.classes.length && !selected.exams.length && !selected.deadlines.length && !selected.plan.length;
 
+  /** The server said no (without a connection it waits on this device): show what's true. */
+  const refused = (err: unknown) => { console.warn('The server refused this change', err); load(); };
   const toggleDone = (d: Deadline) => {
     setDeadlines((all) => all?.map((x) => (x.id === d.id ? { ...x, done: !x.done } : x)) ?? null);
-    void deadlineRepo.update(d.id, { done: !d.done }).catch(() => {});
+    deadlineRepo.update(d.id, { done: !d.done }).catch(refused);
   };
   const removeDeadline = (d: Deadline) => {
     setDeadlines((all) => all?.filter((x) => x.id !== d.id) ?? null);
-    void deadlineRepo.remove(d.id).catch(() => {});
+    deadlineRepo.remove(d.id).catch(refused);
   };
 
   // One Tab stop for the month; the arrows move a day or a week, Page Up and Down a month.
@@ -219,12 +225,14 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
   const [date, setDate] = useState(day);
   const [kind, setKind] = useState<DeadlineKind>('assignment');
   const [saving, setSaving] = useState(false);
+  const [refused, setRefused] = useState(false);
   useEffect(() => { if (open) { setTitle(''); setDate(day); setKind('assignment'); } }, [open, day]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
     setSaving(true);
-    try { await onSave({ title: title.trim().slice(0, 160), date, kind, course: null }); } finally { setSaving(false); }
+    setRefused(false);
+    try { await onSave({ title: title.trim().slice(0, 160), date, kind, course: null }); } catch (err) { console.warn('Could not save the deadline', err); setRefused(true); } finally { setSaving(false); }
   };
   return (
     <Sheet open={open} onClose={onClose} title={tc.addDeadline}>
@@ -239,6 +247,7 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
               {DEADLINE_KINDS.map((k) => <option key={k} value={k}>{tc.kindsOf[k]}</option>)}
             </Select></label>
         </div>
+        {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
         <Button type="submit" size="lg" block loading={saving} disabled={!title.trim()}>{tc.save}</Button>
       </form>
     </Sheet>

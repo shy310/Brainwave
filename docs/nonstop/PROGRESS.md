@@ -15,14 +15,23 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 15: videos and podcasts you can check.
+Cycle 16: the weeks before an exam.
+- Lost changes come first: `saveChange`/`withChanges` in `src/lib/outbox.ts` hold what is added, changed and deleted in exams, deadlines and classes. New things get their id on the device, so sending twice can't make two.
+- The plan (`examPlan`, `learnedSoFar` in `shared/exam.ts`; `planFor` in `useExamData.ts`, used by the exam page, the calendar and Home) helps the student with three weeks and eight lectures. Better than a new feature: the old plan told them to learn lecture 1 every day.
+- Migration `0033_exam_progress.sql` (tested on the test database). Without it the ticks stay on the device.
+- Decision: ticking something doesn't pull in more work for today.
+- Found while testing: `flush` let a refusal pass unnoticed when another send was under way; a language picked offline stopped the app from starting (`bw.locale` was stored before its file was there); the exam plan pulled zod into Home (`rankLectures` now lives in `shared/exam.ts`).
+- Tests: cycle 15's full browser suite passed (555, 9 skipped). Account tests: 38 of 40 passed on the first cycle 16 code; the two failures are fixed and pass, the whole suite runs again next.
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 15: videos and podcasts you can check
 - Lecture quotes: for the student the night before an exam who can't tell whether the podcast says what the lecturer said. Better than more pictures or styles, because errors in AI episodes are subtle and wrong content is a serious bug.
 - `shared/quotes.ts` (finding and checking quotes, the text the AI gets), `src/features/media/LectureWords.tsx`, `?say=` on the lecture page.
 - Focus: for the student who failed three quiz questions and doesn't need the other forty minutes again. `src/features/media/FocusPicker.tsx`, `focus` in `shared/media.ts`, `describeFocus` in `server/ai/ops/media.ts`.
 - Decision: quotes are asked for only when the lecture has at least 60 words of its own; the first of three or more chapters may go without one.
 - Decision: only the last few misses of that one lecture are sent, with the right answers, and only when the student picks them.
 
-## Done
 
 ### Cycle 1
 - Baseline on `main`: types clean, 324 unit tests pass, build works. Browser tests: see below.

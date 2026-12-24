@@ -31,6 +31,8 @@ interface I18n {
   dir: 'ltr' | 'rtl';
   t: Dict;
   setLocale: (l: Locale) => void;
+  /** Picked, but its file isn't on this device yet and can't be downloaded now. */
+  later: Locale | null;
 }
 
 const Ctx = createContext<I18n | null>(null);
@@ -40,23 +42,35 @@ export const I18nProvider = ({ initial, children }: { initial: Locale; children:
   const [lang, setLang] = useState<{ locale: Locale; t: Dict }>(() => ({ locale: initial, t: loaded.get(initial)! }));
   // Tapping two languages quickly: the last one wins, whichever file arrives first.
   const wanted = useRef(initial);
+  const [later, setLater] = useState<Locale | null>(null);
 
   const setLocale = useCallback((l: Locale) => {
     wanted.current = l;
-    storage.set(KEY, l);
     loadDict(l).then(
-      (t) => { if (wanted.current === l) setLang((cur) => (cur.locale === l ? cur : { locale: l, t })); },
-      // Offline: stay in the current language. The choice is saved, so the next visit uses it.
-      (err) => console.warn(`Language "${l}" could not be loaded`, err),
+      (t) => {
+        if (wanted.current !== l) return;
+        setLater(null);
+        // Remembered only now: starting in a language that isn't on the device would not start at all.
+        storage.set(KEY, l);
+        setLang((cur) => (cur.locale === l ? cur : { locale: l, t }));
+      },
+      (err) => { console.warn(`Language "${l}" could not be loaded`, err); if (wanted.current === l) setLater(l); },
     );
   }, []);
+  // The connection is back: now it can be downloaded.
+  useEffect(() => {
+    if (!later) return;
+    const again = () => setLocale(later);
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [later, setLocale]);
 
   useEffect(() => {
     document.documentElement.lang = lang.locale;
     document.documentElement.dir = isRtl(lang.locale) ? 'rtl' : 'ltr';
   }, [lang.locale]);
 
-  const value = useMemo<I18n>(() => ({ locale: lang.locale, dir: isRtl(lang.locale) ? 'rtl' : 'ltr', t: lang.t, setLocale }), [lang, setLocale]);
+  const value = useMemo<I18n>(() => ({ locale: lang.locale, dir: isRtl(lang.locale) ? 'rtl' : 'ltr', t: lang.t, setLocale, later }), [lang, setLocale, later]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };
 

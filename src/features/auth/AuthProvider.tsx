@@ -12,6 +12,7 @@ import { forgetChats } from '@/features/tutor/chats';
 import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
 import type { Profile, ProfileUpdate } from '@shared/profile';
+import type { Locale } from '@shared/locales';
 
 interface AuthUser { id: string; email: string | null }
 
@@ -78,6 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const known = supabase ? knownAccount() : null;
     if (known?.id === u.id) {
       setProfile((p) => (p?.id === u.id ? p : known.profile));
+      setLocale(known.profile.locale); // it may have been picked without a connection
       setUnreachable(false);
       void fetchProfile();
     } else await fetchProfile();
@@ -97,7 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // No answer about the sign-in (it ran out, and renewing it needs a connection). It's still a sign-in.
     const withoutAnswer = () => {
       if (!active) return;
-      if (known) { setUser({ id: known.id, email: known.email }); setProfile(known.profile); } else setUnreachable(true);
+      if (known) { setUser({ id: known.id, email: known.email }); setProfile(known.profile); setLocale(known.profile.locale); } else setUnreachable(true);
       setLoading(false);
     };
     const waited = setTimeout(withoutAnswer, known ? (isOffline() ? 0 : KNOWN_WAIT_MS) : UNKNOWN_WAIT_MS);
@@ -118,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') loadProfile(u);
     });
     return () => { active = false; clearTimeout(waited); sub.subscription.unsubscribe(); };
-  }, [loadProfile, attempt]);
+  }, [loadProfile, attempt, setLocale]);
 
   const retry = useCallback(() => { setLoading(true); setAttempt((n) => n + 1); }, []);
   // The connection came back: try again without being asked.
@@ -174,6 +176,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (supabase) await unsubscribePush().catch(() => {});
       if (supabase) { await flush(); await clearCopies(); forgetAccount(); }
       forgetChats();
+      storage.remove('bw.examTicks');
       if (supabase) await supabase.auth.signOut();
       else storage.remove(DEMO_USER_KEY);
       setUser(null);
@@ -181,10 +184,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async updateProfile(patch) {
       if (!user) return;
-      const next = await profileRepo.update(user.id, patch);
-      setProfile(next);
-      if (supabase && next.onboarded) rememberAccount({ ...user, profile: next });
-      if (patch.locale) setLocale(patch.locale);
+      const known = supabase && profile?.onboarded && knownAccount()?.id === user.id;
+      const use = (p: Profile, locale?: Locale) => {
+        setProfile(p);
+        if (supabase && p.onboarded) rememberAccount({ ...user, profile: p });
+        if (locale) setLocale(locale);
+      };
+      if (!known) { use(await profileRepo.update(user.id, patch), patch.locale); return; }
+      // Shown right away, also on a slow connection; taken back when the server says no.
+      use({ ...profile, ...patch }, patch.locale);
+      try { await profileRepo.change(user.id, patch); } catch (err) { use(profile, patch.locale && profile.locale); throw err; }
     },
   }), [user, profile, loading, unreachable, retry, loadProfile, setLocale]);
 

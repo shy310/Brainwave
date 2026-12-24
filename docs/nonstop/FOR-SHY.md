@@ -8,6 +8,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
 - **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
+- **An exam plan that moves with you.** Exams → add one → tick lectures off. The rest is spread over the days left.
 - **Flashcards under every video and podcast**, which come back in Review. Try them under `/videos/example`.
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
@@ -23,6 +24,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 - Only for the Android app: in Supabase → Authentication → URL Configuration → Redirect URLs, add `com.brainwave.app://signin`. Without it, Google sign-in in the app ends in the browser instead of the app. The website doesn't need it.
 - Database: run `supabase/migrations/0032_ai_reports.sql` (Supabase → SQL Editor → paste → Run). Reports from students then appear in Table Editor → `ai_reports`. Look there often. Without it they only go to the Vercel log ("AI report").
+- Database: also run `supabase/migrations/0033_exam_progress.sql`, so the ticks in an exam's plan appear on all of a student's devices. Without it they stay on the device where they were made.
 - Before launch, read the new privacy page (`/privacy`) and let someone who knows the law check it. I described what the code does; I'm not a lawyer, and it doesn't name you or a company. Two things are yours to decide: may children under 13 use it (parents' permission, stricter Google Play rules), and do you want to add terms of use.
 - Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
 - In Google Play, the privacy link is `https://brainwave-kappa-livid.vercel.app/privacy` once this is live.

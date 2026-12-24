@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { BookOpen, ClipboardList, Layers, Pencil, Trash2 } from '@/ui/icons';
+import { Check, ChevronDown, ClipboardList, Layers, Pencil, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
@@ -12,7 +12,7 @@ import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
-import { examPlan, type Exam, type PlanTask } from '@shared/exam';
+import { FULL_DAY, type Exam, type Learned, type PlanTask } from '@shared/exam';
 import type { Question } from '@shared/learn';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
@@ -20,10 +20,10 @@ import { examRepo } from './examRepo';
 import { ExamSheet } from './ExamSheet';
 import { ReadinessRing } from './ReadinessRing';
 import { practiceQuestions } from './practice';
-import { useExamStatus } from './useExamData';
+import { planFor, useExamStatus } from './useExamData';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
 import { ExamPredictor } from './ExamPredictor';
-import { mockMinutes, rankLectures, type Prediction } from '@shared/examPredict';
+import { mockMinutes, type Prediction } from '@shared/examPredict';
 
 const SHOWN_DAYS = 7;
 
@@ -41,16 +41,13 @@ export default function ExamPage() {
   const [mock, setMock] = useState(false);
   const [round, setRound] = useState(0);
   const [allDays, setAllDays] = useState(false);
+  const [showBefore, setShowBefore] = useState(false);
   useEffect(() => { examRepo.get(id).then(setExam).catch(failOr(() => setExam(null))); }, [id, attempt, failOr]);
   const status = useExamStatus(exam);
 
   const today = localDay();
   // With a prediction, the lectures behind the likely topics come first in the plan.
-  const plan = useMemo(() => {
-    if (!exam || !status) return [];
-    const ids = status.lectures.map((l) => l.id);
-    return examPlan(exam.prediction ? rankLectures(ids, exam.prediction.topics) : ids, today, exam.date);
-  }, [exam, status, today]);
+  const { ids, learned, days: plan } = useMemo(() => (exam && status ? planFor(exam, status.lectures, status.states, status.title, today) : { ids: [], learned: {} as Learned, days: [] }), [exam, status, today]);
   const byId = useMemo(() => new Map(status?.lectures.map((l) => [l.id, l]) ?? []), [status]);
 
   if (failed) return <NoConnection onRetry={retry} />;
@@ -69,14 +66,21 @@ export default function ExamPage() {
     setPractice(p.questions);
     setRound((r) => r + 1);
   };
+  /** Kept on this device until the server has it (outbox). */
+  const save = (patch: Partial<Omit<Exam, 'id'>>) => { examRepo.update(exam.id, patch).catch((err) => console.warn('The server refused this change', err)); };
   const savePrediction = (prediction: Prediction) => {
     setExam({ ...exam, prediction });
-    void examRepo.update(exam.id, { prediction }).catch(() => {});
+    save({ prediction });
   };
-  const finished = async (score: number) => {
+  const tick = (lectureId: string) => {
+    const next = { ...exam.learned, [lectureId]: learned[lectureId] ? '' : today };
+    setExam({ ...exam, learned: next });
+    save({ learned: next });
+  };
+  const finished = (score: number) => {
     const next = { bestScore: Math.max(score, exam.bestScore ?? 0), attempts: exam.attempts + 1 };
     setExam({ ...exam, ...next });
-    await examRepo.update(exam.id, next).catch(() => {});
+    save(next);
   };
   const remove = async () => {
     if (!(await askConfirm({ message: te.confirmDelete, action: 'delete' }))) return;
@@ -85,16 +89,13 @@ export default function ExamPage() {
   };
   const canPractice = practiceQuestions(status.lectures, status.title, t.game.from).length > 0;
 
-  const Task = ({ task }: { task: PlanTask }) => {
+  const taskRow = (task: PlanTask) => {
     const row = 'pressable flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface-2';
     const icon = 'flex size-8 shrink-0 items-center justify-center rounded-[10px]';
     if (task.kind === 'learn') {
       return (
         <>{task.lectureIds.map((lid) => byId.get(lid) && (
-          <Link key={lid} to={`/lectures/${lid}`} className={row}>
-            <span className={cn(icon, 'bg-brand-500/10 text-brand-700 dark:text-brand-300')}><BookOpen className="size-4" aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 text-sm font-medium" dir="auto">{te.learn(status.title(byId.get(lid)!))}</span>
-          </Link>
+          <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done={Boolean(learned[lid])} onTick={() => tick(lid)} />
         ))}</>
       );
     }
@@ -120,7 +121,7 @@ export default function ExamPage() {
         <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {mock && <MockTimer key={round} minutes={mockMinutes(practice)} />}
-        <QuizRunner key={round} questions={practice} onFinish={(s) => void finished(s)}
+        <QuizRunner key={round} questions={practice} onFinish={finished}
           onQuestion={(q, ok) => void recordQuizAnswer(q, null, ok)}
           resultActions={<>
             <Button onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>
@@ -130,6 +131,9 @@ export default function ExamPage() {
     );
   }
 
+  const before = ids.filter((lid) => learned[lid] && learned[lid] !== today);
+  const count = ids.filter((lid) => learned[lid]).length;
+  const share = plan[0]?.tasks.find((x) => x.kind === 'learn');
   const shown = allDays ? plan : plan.slice(0, SHOWN_DAYS);
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
@@ -170,7 +174,23 @@ export default function ExamPage() {
 
       {plan.length > 0 && (
         <section aria-labelledby="exam-plan" className="space-y-3">
-          <h2 id="exam-plan" className="px-1 text-sm font-semibold text-muted">{te.plan}</h2>
+          <div className="space-y-1 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <h2 id="exam-plan" className="text-sm font-semibold text-muted">{te.plan}</h2>
+              {before.length ? (
+                <button type="button" aria-expanded={showBefore} onClick={() => setShowBefore((x) => !x)}
+                  className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  {te.progress(count, ids.length)}<ChevronDown className={cn('size-4 transition-transform duration-200 motion-reduce:transition-none', showBefore && 'rotate-180')} aria-hidden="true" />
+                </button>
+              ) : ids.length > 0 && <span className="text-sm text-muted">{te.progress(count, ids.length)}</span>}
+            </div>
+            <p className="text-sm text-muted">{(share?.lectureIds.length ?? 0) >= FULL_DAY ? te.tight : te.moves}</p>
+          </div>
+          {showBefore && before.length > 0 && (
+            <div className="space-y-0.5 rounded-[var(--radius-card)] border border-line bg-surface p-2 animate-tab-in">
+              {before.map((lid) => <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done onTick={() => tick(lid)} />)}
+            </div>
+          )}
           <ol className="space-y-3">
             {shown.map((d, i) => (
               <li key={d.date} className={cn('rounded-[var(--radius-card)] border bg-surface p-2 shadow-[var(--shadow-soft)]',
@@ -178,7 +198,9 @@ export default function ExamPage() {
                 <p className={cn('px-3 pb-1 pt-2 text-sm font-semibold', i === 0 ? 'text-brand-700 dark:text-brand-300' : 'text-muted')}>
                   {i === 0 ? te.today : fmt(d.date)}
                 </p>
-                <div className="space-y-0.5">{d.tasks.map((task, k) => <Task key={k} task={task} />)}</div>
+                {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}
+                <div className="space-y-0.5">{d.tasks.map((task, k) => <Fragment key={`${task.kind}${k}`}>{taskRow(task)}</Fragment>)}</div>
+                {i === 0 && share?.done && share.done.length === share.lectureIds.length && <p role="status" className="px-3 pb-2 pt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{te.todayDone}</p>}
               </li>
             ))}
           </ol>
@@ -193,6 +215,21 @@ export default function ExamPage() {
     </div>
   );
 }
+
+/** A lecture in the plan: open it, or tick it off. */
+const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; done: boolean; onTick: () => void }) => {
+  const te = useI18n().t.exams;
+  return (
+    <div className="flex min-h-12 items-center rounded-xl hover:bg-surface-2">
+      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="pressable flex h-12 w-14 shrink-0 items-center justify-center rounded-xl">
+        <span className={cn('flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150', done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-brand-400 dark:border-brand-300')} aria-hidden="true">
+          {done && <Check className="size-3.5" weight="bold" />}
+        </span>
+      </button>
+      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 pe-3 text-sm font-medium', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
+    </div>
+  );
+};
 
 /** Time left in the mock exam; it turns amber near the end and says when time is up (you can still finish). */
 const MockTimer = ({ minutes }: { minutes: number }) => {

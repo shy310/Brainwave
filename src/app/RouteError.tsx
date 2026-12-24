@@ -1,4 +1,4 @@
-import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
+import { Link, isRouteErrorResponse, useNavigate, useRouteError } from 'react-router';
 import { useT } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Mascot } from '@/ui/Mascot';
@@ -10,8 +10,11 @@ import { isChunkError } from './chunks';
 export const RouteError = () => {
   const t = useT();
   const err = useRouteError();
+  const navigate = useNavigate();
+  // The page before this one is on the device (the router counts its pages in the history).
+  const cameFrom = Number((window.history.state as { idx?: number } | null)?.idx) > 0;
   const updated = isChunkError(err);
-  if (updated && isOffline()) return <NoConnection hint={t.errors.pageNotHere} onRetry={() => window.location.reload()} />;
+  if (updated && isOffline()) return <NoConnection hint={t.errors.pageNotHere} onRetry={() => window.location.reload()} onBack={cameFrom ? () => void navigate(-1) : undefined} />;
   if (!updated) console.error(err);
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (

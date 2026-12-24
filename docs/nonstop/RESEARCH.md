@@ -249,3 +249,20 @@ Read as search results; most of the pages themselves were blocked here.
 | [TheoremExplainAgent](https://arxiv.org/abs/2502.19400), [Code2Video](https://arxiv.org/abs/2510.01174) | AI-made lessons fail more on layout than on words. Our layout is done by code. |
 
 Not found: a measured error rate for AI audio overviews.
+
+## Cycle 16: the weeks before an exam
+
+Read as search results, not full pages. No Reddit threads came up.
+
+| Source | What we took from it |
+|---|---|
+| [Pychyl, Morin and Salmon on study plans](https://learningspaces.dundee.ac.uk/asc/?p=1412) (as reported in search results; 32 students) | Students who put things off planned as realistically as the others, but started later and did less. So the plan mustn't scold; it moves what's left to the days left. |
+| [Dundee: planning](https://learningspaces.dundee.ac.uk/asc/?p=1412), [Twente](https://www.utwente.nl/en/stories/student/328827/planning-101-how-to-make-a-study-planning-you-will-actually-stick-to) | Not finishing a plan is demoralising, and people keep rewriting it. The app does the rewriting. |
+| [Blueprint: behind on the MCAT plan](https://blog.blueprintprep.com/mcat/how-to-get-back-on-track-when-you-fall-behind-on-your-mcat-study-timeline/), [USMLE](https://blog.blueprintprep.com/medical/falling-behind-on-your-usmle-study-plan-heres-how-to-save-it/) | Don't cram everything you missed into one day; often the plan is simply too full. From four lectures a day on, the plan says so. |
+| [Runna, tried by a designer](https://uxdesign.cc/garmin-has-all-my-data-so-why-did-runna-build-me-a-better-training-plan-915f4ff316b5), [Garmin Coach](https://the5krunner.com/garmin-features/training/garmin-coach/) | Runners like a plan that adapts after missed sessions, and dislike one they can't correct by hand. Ours adapts by itself, and every tick can be changed. |
+| [Cepeda et al. 2009](https://home.cs.colorado.edu/~mozer/Research/Selected%20Publications/reprints/Cepedaetal2009.pdf), [Cohen et al. 2013](https://gwern.net/doc/psychology/spaced-repetition/2013-cohen.pdf) | Spread out beats massed; the best gap depends on how far away the exam is. Our plan spreads lectures and reviews cards from day two. |
+| [Successive relearning, 2023](https://link.springer.com/article/10.1007/s10648-023-09809-2) | Recalling beats rereading. So once all lectures are done, today offers a practice exam instead of nothing. |
+| [My Study Life reviews](https://justuseapp.com/en/app/910639339/my-study-life-school-planner/reviews) | People who trusted a planner for years were angry about lost data after an update. A planner that forgets is worse than none. |
+| [web.dev: offline](https://web.dev/articles/offline-ux-design-guidelines), [Expensify's offline rules](https://github.com/Expensify/App/blob/main/contributingGuides/OFFLINE_UX.md) | Let people go on, keep the change, and only speak up when the server really refuses. |
+
+Not found: a study on testing against restudying in exactly the last days before an exam.

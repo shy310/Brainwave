@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 16: the weeks before an exam
+
+- **The exam plan knows what you've done.** Until now it started over every morning: the same first lecture each day, and all the others on the last one. Now you tick lectures off (or it notices by itself, once you've gone through half of a lecture's flashcards), and the rest is spread over the days left. Nothing scolds you for a missed day. Try it: Exams → add an exam in a week → tick the first lecture.
+- When there's too much for the days left, the plan says so. When every lecture is done, it offers a practice exam. Home names today's lecture, and the calendar shows only what's still to do.
+- **Exams, deadlines and classes are never lost on a bad connection.** Until now, a practice-exam score, a predicted exam (which costs AI credits), a ticked deadline or a deleted class was silently thrown away when the connection failed. Now it waits on the device and is sent later. You can add them without internet too.
+- **Picking a language without internet no longer locks you out.** The app remembered the language before it had it, and then couldn't start offline. Now it waits, says so, and switches when the connection is back. Settings change right away on slow internet too.
+- A page you never opened, without internet, now has a Back button.
+- When the server refuses something, the form says so and keeps what you typed. Before, nothing happened.
+
 ## Cycle 15: videos and podcasts you can check
 
 - **"In your lecture at 12:40: …"** A podcast or video made from a lecture now shows the lecture's own words under the lines that rest on them. A tap opens the transcript at that place, with the words marked. The app looks every quote up in the lecture; a quote the AI made up is never shown, and sends the script back to the AI once.

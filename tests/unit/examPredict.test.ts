@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXAM_CUE, cleanPrediction, mockMinutes, predictionText, rankLectures } from '../../shared/examPredict';
+import { EXAM_CUE, cleanPrediction, mockMinutes, predictionText } from '../../shared/examPredict';
+import { rankLectures } from '../../shared/exam';
 
 const seg = (start: number, text: string) => ({ start, text });
 

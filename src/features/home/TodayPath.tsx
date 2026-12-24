@@ -14,7 +14,7 @@ import type { LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
 import { examRepo } from '@/features/exams/examRepo';
-import { useExamStatus } from '@/features/exams/useExamData';
+import { planFor, useExamStatus } from '@/features/exams/useExamData';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { topicStatus } from '@/features/learn/progress';
 
@@ -42,6 +42,13 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
     }).catch(() => setExam(null));
   }, []);
   const status = useExamStatus(exam);
+  // Today's first lecture in the exam's plan that isn't ticked off yet.
+  const goOver = useMemo(() => {
+    if (!exam || !status || status.days <= 0) return undefined;
+    const task = planFor(exam, status.lectures, status.states, status.title).days[0]?.tasks.find((x) => x.kind === 'learn');
+    const next = task?.lectureIds.find((id) => !task.done?.includes(id));
+    return status.lectures.find((l) => l.id === next);
+  }, [exam, status]);
   const { progress } = useProgress();
   const learning = useMemo(() => Object.values(progress)
     .filter((p) => topicStatus(p) === 'learning' && findTopic(p.topic_id))
@@ -64,7 +71,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
   }
   if (exam && status && status.days >= 0) {
     add({ key: 'exam', to: `/exams/${exam.id}`, icon: CalendarClock, tint: TOOL_META.exams.tile,
-      title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: t.exams.plan }, false);
+      title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: goOver ? t.exams.learn(status.title(goOver)) : t.exams.plan }, false);
   }
   const minutes = Math.min(DAILY_MINUTES, today?.minutes ?? 0);
   const topic = learning ? findTopic(learning.topic_id) : null;

@@ -120,13 +120,6 @@ export const cleanPrediction = (out: Pick<ExamPredictOutput, 'topics'>, lectureI
     .sort((a, b) => RANK[a.likelihood] - RANK[b.likelihood]);
 };
 
-/** The exam's lectures, the ones the likely topics come from first (for the study plan). */
-export const rankLectures = (ids: string[], topics: PredictedTopic[]): string[] => {
-  const weight = new Map<string, number>();
-  for (const t of topics) for (const e of t.evidence) weight.set(e.lectureId, (weight.get(e.lectureId) ?? 0) + (3 - RANK[t.likelihood]));
-  return ids.map((id, i) => ({ id, i, w: weight.get(id) ?? 0 })).sort((a, b) => b.w - a.w || a.i - b.i).map((x) => x.id);
-};
-
 /** Time for the mock exam: about 1.5 minutes a question (3 for written answers). */
 export const mockMinutes = (questions: Pick<Question, 'kind'>[]) =>
   Math.max(5, Math.round(questions.reduce((m, q) => m + (q.kind === 'open' ? 3 : 1.5), 0)));
