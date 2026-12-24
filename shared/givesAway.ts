@@ -1,4 +1,4 @@
-import type { Question } from './learn';
+import type { Question } from './learn.js';
 
 const plain = (s: string) => ` ${s.toLowerCase().replace(/[\u0591-\u05c7\u064b-\u0652]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 
