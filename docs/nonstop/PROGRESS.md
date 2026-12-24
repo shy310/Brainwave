@@ -11,17 +11,31 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 - Browser tests use that same port: `npx playwright test --workers=4 --trace off --reporter=line` (about 9 minutes; AI answers are mocked). They serve `dist/`, so build first and don't rebuild while they run.
 - Everything quick: `npm run check` (types, unit tests, build).
 - Database tests: `npm run test:db` (needs a local PostgreSQL; set `PSQL="psql -h … -p … -U postgres"` for another one).
+- How fast is it on a weak phone: `npx tsx scripts/walk/weak-phone.ts [--heavy]` (built app on :4173, nothing else running).
 - Look at every page as different students: `npx tsx scripts/walk/walk.ts <folder> [he-dark-phone …] [--only=/videos]`.
 
 ## Now
 
-Cycle 22: podcasts that hear the listener.
+Cycle 24 starts: choose a new research topic and a new student. Ideas are under "Next".
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 23: weak phones and slow internet
+- For the student with an old phone, slow internet or a two-hour lecture. Better than a new feature: a screen that freezes or stays empty is where people leave, and nobody measured it before.
+- `scripts/walk/weak-phone.ts` measures every main page with the processor slowed down six times; `--heavy` is a student with 80 lectures, one of two hours, and 200 cards. All pages answered a tap in under 170 ms with normal data. With the heavy student, the transcript froze.
+- The transcript draws its first 30 paragraphs at once and the rest in the background (`TranscriptPanel.tsx`); a jump waits until its paragraph is there (`showPart.ts`).
+- First download (`firstDownload` in `vite.config.ts`): Wave first, then the code; the stylesheet stands below the start screen; the page a visitor will see is fetched with the app, not after it. A new visitor goes straight to sign-in (`startAtSignIn`), without downloading Home.
+- Found by a browser test that failed once: a maths key put the cursor back one frame late, so letters typed right after it landed in the wrong place. It looked like a flaky test and was a real bug.
+- Decision: no list that only draws what is on the screen (virtual list). Searching the page and screen readers would miss the rest.
+- Known limit: in Safari, "Find on page" may miss paragraphs far off the screen (WebKit bug 283846). The transcript has its own search.
+- The whole browser suite passed on all of this except the last commit (first download): 633, 9 skipped, 0 failed. For that commit: 77 browser tests that touch it and all 42 account tests pass.
+
+### Cycle 22: podcasts that hear the listener
 - `guess` on the line after a "think" pause (`shared/podcast.ts`, `src/features/podcasts/YourTurn.tsx`): 2–3 answers and a spoken reply to each, written with the script. It helps the student who listens on the bus and drifts off. Better than a new style: the pause was there, but nothing happened with the answer.
 - Decision: the episode never waits for a tap. 9 seconds when the page is on the screen, 4.5 when it isn't.
 - Decision: a reply may tease but not praise, and the right answer still comes from the next line.
 - The code drops choices that contradict the calculation of the line, and puts numbers in order of size.
-
-## Done (newest first, then from cycle 1 on)
+- The whole browser suite: 616 passed, 9 skipped, 1 failed (the maths key above, fixed in cycle 23).
 
 ### Cycle 21: the maths workspace for older students
 - It helps the student in the last school years or at university who works alone at night: until now derivatives could not be read at all, and two equations got no hint and no reason. Better than more chat: the checking is done by code, and the tutor gets the checked lines.

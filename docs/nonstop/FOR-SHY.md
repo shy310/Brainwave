@@ -20,7 +20,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
-- **The app opens much faster** on phones: the main file is about six times smaller.
+- **The app opens much faster** on phones: the main file is about six times smaller, and on slow internet Wave is there at once instead of an empty screen. Long lectures no longer freeze weak phones.
 - Everything else: CHANGES.md.
 
 ## 2. What you must do yourself
@@ -49,7 +49,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.
-- On a real iPhone: full screen, and the voice after locking the screen.
+- On a real iPhone: full screen, and the voice after locking the screen. Start a podcast, lock the phone for a minute: does it go on from line to line? I can't test that here.
 
 ## 4. Ready to go live?
 

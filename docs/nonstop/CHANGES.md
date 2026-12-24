@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 23: weak phones and slow internet
+
+- **The first visit no longer starts with an empty screen.** On slow internet nothing was drawn for about three seconds; now Wave is there after less than one, stays until the page is ready, and the page itself comes about 0.7 seconds sooner (measured on slow 3G with a slowed-down processor).
+- **Long lectures don't freeze any more.** With a two-hour lecture on a weak phone: opening the transcript took a second and now a quarter of one; typing five letters in its search took three seconds and now 0.2.
+- **Lecture tabs say what they are.** On phones, three of the four tabs were icons without a name and the open one said "Tran…". Now every tab and every button in the bar below shows its whole word, in all four languages, also on the smallest phone.
+- Fixed: in the maths workspace, letters typed right after tapping a key could land in the wrong place (2x+10 = 7 became 2x0 = 7+1).
+- Fixed: if the app's code can't be downloaded, "Try again" appears again instead of Wave waiting forever.
+
 ## Cycle 22: the hosts hear your answer
 
 - **Podcasts: tap your answer.** When a host asks the listener something, two or three answers appear. Tap one, and the host who asked reacts to exactly that answer in their own voice; then the episode goes on. Try it in all four languages: `/podcasts/example` → play. No AI is used for this while listening.
