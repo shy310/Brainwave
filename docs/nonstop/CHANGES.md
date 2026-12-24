@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 41: heredity you can watch
+
+- **Two round peas, one wrinkled child.** Video lessons → examples, or `/videos/example-peas`. The letters of both parents travel into the square, the four fields fill, and three pods show that a real family can look different from the square. Two questions stop you at the usual mistakes.
+- New lessons about heredity can draw this too. A program works out every square and compares it with what the voice says.
+- A very long word in the search no longer pushes the page sideways.
+
 ## Cycle 40: a history game
 
 - **Which came first?** (Games, a new one, or `/play/when`). Put the pyramids, printing, the Moon landing and 60 other events in their place on a timeline. After each one you see the year and something worth remembering. A wrong one moves to its right place and comes back next round.

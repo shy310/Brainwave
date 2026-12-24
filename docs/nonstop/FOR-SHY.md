@@ -11,6 +11,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **And programs that run.** Open `/videos/example-loop`: what a loop really does.
 - **And electric circuits.** Open `/videos/example-lights`: why the other lights stay on when one bulb dies.
 - **And forces.** Open `/videos/example-push`: does a moving thing need a push?
+- **And heredity.** Open `/videos/example-peas`: how two round peas get a wrinkled child.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam). When a host asks you something, tap an answer: the host reacts to it. The hosts have faces now that show how they mean it.
 - **Podcasts for the bus.** In the example podcast, tap "On the go". Tap "Mark this" while they talk, close it, and look under the player.
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
@@ -23,7 +24,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.
 - **"From memory" in the notes.** Open a lecture (the example works too) → the yellow button. Write what you still know, compare, and turn what got away into flashcards. It uses no credits.
 - **Quizzes you can't guess.** Answers change places every time, and a wrong answer tells you at once what was wrong with it (new quizzes; making one needs real AI).
-- **Six new games.** Games → Where is it?, Light it up (guess what a circuit does, or build one), Push and pull (what do these forces do?), Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
+- **Seven new games.** Games → Where is it?, Which came first? (put events on a timeline), Light it up (guess what a circuit does, or build one), Push and pull (what do these forces do?), Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.
 - **Swipe the flashcards** on your phone, and turn on the sounds with the little speaker. Do you like them?
 - **Notes can be read out loud.** Open a lecture → "Read to me", then tap a part further down. "Aa" next to it makes letters bigger and wider. It's free and needs no AI.
@@ -57,6 +58,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Ask for a video about a loop, a list or a function in Python. Does the program run on the screen with the voice, and does it stop for a guess? If the lines only light up, tell me.
 - Ask for a video about series and parallel circuits. Is there a circuit that really runs, and does the voice say the same as the numbers on it?
 - Ask for a video about Newton's laws or a parachute. Are the forces the right ones, and does the voice say the same as the arrows?
+- Ask for a video about dominant and recessive genes. Is there a square that fills in, and does the voice say the same as the numbers?
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
 - Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.

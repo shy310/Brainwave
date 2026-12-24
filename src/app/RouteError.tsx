@@ -18,7 +18,7 @@ export const RouteError = () => {
   if (!updated) console.error(err);
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (
-    <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
+    <div role="alert" data-route-error className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       <Mascot mood={updated ? 'waving' : 'confused'} size={120} />
       <div className="space-y-1">
         <p className="font-display text-xl font-bold">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>

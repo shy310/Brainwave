@@ -10,7 +10,7 @@ import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -47,6 +47,7 @@ export const FINDS: Record<FindId, Find> = {
   lessonLoop: { to: '/videos/example-loop', tool: 'videos', topics: at('code-e46-t3', 'code-mid-t2') },
   lessonLights: { to: '/videos/example-lights', tool: 'videos', topics: at('sci-h2-t3') },
   lessonPush: { to: '/videos/example-push', tool: 'videos', topics: at('sci-h2-t1', 'sci-mid-t5') },
+  lessonPeas: { to: '/videos/example-peas', tool: 'videos', topics: at('sci-mid-t2', 'sci-h-t2') },
   words: { to: '/words', tool: 'words' },
   spelling: { to: '/words?new=1', tool: 'words' },
   review: { to: '/lectures/review', tool: 'review' },

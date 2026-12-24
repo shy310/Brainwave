@@ -13,12 +13,21 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 - Database tests: `npm run test:db` (needs a local PostgreSQL; set `PSQL="psql -h … -p … -U postgres"` for another one).
 - How fast is it on a weak phone: `npx tsx scripts/walk/weak-phone.ts [--heavy]` (built app on :4173, nothing else running).
 - Look at every page as different students: `npx tsx scripts/walk/walk.ts <folder> [he-dark-phone …] [--only=/videos]`.
+- Let four students tap and type at random: `BASE=http://localhost:4173 npx tsx scripts/walk/monkey.ts [steps] [seed] [student…]`. The same seed taps the same things again.
 
 ## Now
 
-Cycle 40 is built. Next: the full test runs for cycles 39 and 40, then cycle 41. Ideas: video lessons and podcasts again (last: 36 and 38), the Android app, the small things listed under "Next".
+Cycle 41 is built. Next: the full test run for it, then cycle 42. Ideas: podcasts again (last: 38), the Android app, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 41: heredity in video lessons, and random tapping
+- For the student who fills in a square of letters without seeing what it says about real children. Better than improving an existing drawing, because biology was the only big subject without one of its own.
+- `shared/genes.ts` works the cross out, `stage/Genes.tsx` draws it, scene kind `genes`, eighth example lesson `/videos/example-peas` (`shared/examples/peas.ts`), instructions for the AI in `media.ts`. A program checks the parents, the looks, how often each look comes, the families and the question.
+- Decision: one gene with two forms only. Two genes at once and genes on the X chromosome are left out, and the AI is told so.
+- Decision: a family may differ from the square (4 to 0, 2 to 2). That is the point: the square shows chances.
+- `scripts/walk/monkey.ts` taps, types, goes back and reloads at random, with an AI that only answers with mistakes. About 2600 steps as four students found one fault: a very long search word pushed Lectures sideways. Fixed, with a test.
+- Not tested: whether a real AI writes good crosses. A biology teacher could look over the lesson; the Arabic and Russian words for the looks are mine.
 
 ### Cycle 40: "Which came first?"
 - For the student who learns history as loose dates and has no feeling for what came before what. Better than improving something that exists, because history was the only big subject without anything to do yourself.
@@ -26,7 +35,7 @@ Cycle 40 is built. Next: the full test runs for cycles 39 and 40, then cycle 41.
 - Decision: only events whose order nobody can argue about lie in one round. Rough dates ("about 2560 BC") keep a safe distance; the tests check 900 rounds. The years come from what I know and I left out events with a disputed date. A history teacher could still look over the list.
 - Decision: no lives and no game over, because a player who loses early learns the least. Wrong ones come back (at most three a round).
 - Not tested: whether the Arabic and Russian names are the ones used in school there.
-- Checked on commit 65f44c4 (cycle 38): 44 account tests passed. The browser tests were still running when this was written.
+- Checked on commit 65f44c4 (cycle 38): 44 account tests and 859 browser tests passed, 9 skipped on purpose.
 
 ### Cycle 39: help at the question
 - For the student who gets 6 of 10 and has nothing to do with the 4 that were wrong, and for the one who is stuck and would rather guess than open another page. Better than a new feature somewhere else, because every quiz in the app gets it (lessons, lectures, folders, mock exams, weak spots).

@@ -82,3 +82,13 @@ test('a link never throws away an exercise or a program that is not finished', a
   await expect(page.getByText(tf.stillCode)).toBeVisible();
   await expect(page.getByRole('textbox').first()).toHaveValue(/mine = 7/);
 });
+
+test('a very long search word never pushes the page sideways', async ({ page }) => {
+  await onboard(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.evaluate(() => localStorage.setItem('bw.lectures', JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ id: `l${i}`, title: `Lecture ${i}`, source: 'text', language: 'en', status: 'ready', duration_sec: 0, segments: [], slides_text: null, notes: null, quiz: null, flashcards: null, folder_id: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '' })))));
+  await page.goto('/lectures');
+  await page.locator('input[type=search]:visible').first().fill('a'.repeat(400));
+  await expect(page.getByText('a'.repeat(400)).first()).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+});

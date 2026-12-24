@@ -22,7 +22,7 @@ export const EmptyState = ({ icon: Icon, mood = 'curious', scene, title, body, a
       )}
     </span>}
     {title && <p className="font-display text-xl font-bold">{title}</p>}
-    <p className="max-w-sm text-sm text-muted">{body}</p>
+    <p className="max-w-sm text-sm [overflow-wrap:anywhere] text-muted">{body}</p>
     {action}
   </div>
 );
