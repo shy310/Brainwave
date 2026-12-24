@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 74: practice exams that say what to do next
+
+- **A practice exam now shows how each lecture went**, weakest first, each a link to that lecture. The list stays on the exam's page and gets better with every practice exam. Try it: an exam with two or more lectures that have flashcards → "Start a practice exam".
+- **Every lecture gets its share of the questions.** Before, twelve questions were drawn from one big pile, so a long lecture could push out a short one. The next practice exam asks new questions first.
+- Questions missed in a practice exam now know which lecture they come from, also in Weak spots.
+
 ## Cycle 73: a video lesson for the youngest
 
 - **New example lesson: "Where does the Sun go at night?"**, for ages 5 to 8, in all four languages. Short sentences, a guess first, the real Earth turning with its land, and at the end day and night at home with a lamp and a ball. Try it: set the grade to 1 and open Video lessons, or search for "night".

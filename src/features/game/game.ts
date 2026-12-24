@@ -13,6 +13,7 @@ export interface GameQuestion {
   correct: number;
   /** Lecture title, shown small under the question. */
   from: string;
+  lectureId: string;
   /** Flashcards feed back into spaced repetition. */
   card?: { key: string; lectureId: string };
   /** The quiz question it comes from, with its explanation. */
@@ -54,14 +55,14 @@ export const buildGame = (lectures: StudyLecture[], title: (l: StudyLecture) => 
       const own = [...new Map((c.lecture.flashcards?.cards ?? []).map((x) => [x.back.trim().toLocaleLowerCase(), x.back])).values()].filter((b) => !same(b, c.back));
       const wrong = lookalikes(c.back, own.length >= 3 ? own : backs.filter((b) => !same(b, c.back)), 3, rand);
       const options = shuffle([c.back, ...wrong], rand);
-      out.push({ prompt: c.front, options, correct: options.indexOf(c.back), from: title(c.lecture), card: { key: cardKey(c.lecture.id, c.front), lectureId: c.lecture.id } });
+      out.push({ prompt: c.front, options, correct: options.indexOf(c.back), from: title(c.lecture), lectureId: c.lecture.id, card: { key: cardKey(c.lecture.id, c.front), lectureId: c.lecture.id } });
     }
   }
   for (const l of lectures) {
     for (const saved of l.quiz?.questions ?? []) {
       if (saved.kind !== 'choice' || saved.options.length < 2 || saved.correctIndex < 0) continue;
       const q = mixAnswers(saved, rand);
-      out.push({ prompt: q.prompt, options: q.options, correct: q.correctIndex, from: title(l), quiz: q });
+      out.push({ prompt: q.prompt, options: q.options, correct: q.correctIndex, from: title(l), lectureId: l.id, quiz: q });
     }
   }
   return shuffle(out, rand).slice(0, size);

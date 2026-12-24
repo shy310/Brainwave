@@ -24,6 +24,8 @@ interface Props {
   onPractice?: () => void;
   /** Buttons shown on the results card: how many were missed at first, and how many are still wrong. */
   resultActions?: ReactNode | ((missed: number, left: number) => ReactNode);
+  /** Shown on the results card under the score, e.g. how each lecture went. */
+  summary?: ReactNode;
   /** An exam: Wave doesn't help in the middle of a question. */
   alone?: boolean;
   /** Course text written answers are graded against. */
@@ -36,7 +38,7 @@ interface Props {
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, context, onQuestion, alone }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, summary, context, onQuestion, alone }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -94,6 +96,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       {left.length > 0 && (
         <Button size="lg" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
       )}
+      {summary}
       {missed.length > 0 && (
         <section aria-label={tr.missed} className="space-y-2 text-start">
           <h3 className="font-semibold">{tr.missed}</h3>

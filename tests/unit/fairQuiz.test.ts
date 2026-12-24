@@ -4,7 +4,7 @@ import { sanitizeQuestion } from '../../shared/math/validate';
 import { seeded } from '../../shared/numbers';
 import type { Question } from '../../shared/learn';
 import { buildGame, lookalikes } from '../../src/features/game/game';
-import { practiceQuestions } from '../../src/features/exams/practice';
+import { practicePool } from '../../src/features/exams/practice';
 import type { StudyLecture } from '../../src/features/lectures/repo';
 
 const q = (over: Partial<Question> = {}): Question => ({
@@ -90,7 +90,8 @@ describe('questions made from cards and saved quizzes', () => {
     for (const g of buildGame([geo, bio], (l) => l.title)) expect(g.options.every((o) => (g.from === 'geo' ? ['Paris', 'Tokyo', 'Lima', 'Rome'] : ['Cellulose', 'ATP', 'DNA', 'Chlorophyll']).includes(o))).toBe(true);
   });
   it('a practice exam keeps the explanation and the reasons of a quiz question', () => {
-    const [one] = practiceQuestions([lecture('bio', [], [q()])], (l) => l.title, (x) => `From ${x}`);
+    const [{ question: one, lectureId }] = practicePool([lecture('bio', [], [q()])], (l) => l.title, (x) => `From ${x}`);
+    expect(lectureId).toBe('bio');
     expect(one).toMatchObject({ explanation: 'They build sugar from it.', answer: 'Carbon dioxide' });
     expect(one.options[one.correctIndex]).toBe('Carbon dioxide');
     expect(one.whyNot![one.options.indexOf('Oxygen')]).toBe('They give it off.');

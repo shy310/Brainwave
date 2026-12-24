@@ -20,7 +20,8 @@ import { NoConnection } from '@/ui/NoConnection';
 import { examRepo } from './examRepo';
 import { ExamSheet } from './ExamSheet';
 import { ReadinessRing } from './ReadinessRing';
-import { practiceQuestions } from './practice';
+import { askedStore, practiceExam, practicePool, standings, type Asked } from './practice';
+import { StandingList } from './StandingList';
 import { planFor, useExamStatus } from './useExamData';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
 import { ExamPredictor } from './ExamPredictor';
@@ -38,6 +39,9 @@ export default function ExamPage() {
   const { failed, failOr, attempt, retry } = useFailed();
   const [editing, setEditing] = useState(false);
   const [practice, setPractice] = useState<Question[] | null>(null);
+  /** Which lecture each question under way comes from. */
+  const [lectureOf, setLectureOf] = useState<Map<Question, string>>(new Map());
+  const [asked, setAsked] = useState<Asked[]>(() => askedStore.of(id));
   /** The practice under way is the predicted mock exam (timed). */
   const [mock, setMock] = useState(false);
   /** The mock exam's clock runs until its last question is answered. */
@@ -61,12 +65,15 @@ export default function ExamPage() {
     long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
   const startPractice = () => {
     setMock(false);
-    setPractice(practiceQuestions(status.lectures, status.title, t.game.from));
+    const next = practiceExam(practicePool(status.lectures, status.title, t.game.from), asked);
+    setLectureOf(new Map(next.map((p) => [p.question, p.lectureId])));
+    setPractice(next.map((p) => p.question));
     setRound((r) => r + 1);
   };
   const startMock = (p: Prediction) => {
     setMock(true);
     setTiming(true);
+    setLectureOf(new Map());
     setPractice(p.questions);
     setRound((r) => r + 1);
   };
@@ -90,9 +97,19 @@ export default function ExamPage() {
   const remove = async () => {
     if (!(await askConfirm({ message: te.confirmDelete, action: 'delete' }))) return;
     await examRepo.remove(exam.id);
+    askedStore.forget(exam.id);
     navigate('/exams', { replace: true });
   };
-  const canPractice = practiceQuestions(status.lectures, status.title, t.game.from).length > 0;
+  const canPractice = practicePool(status.lectures, status.title, t.game.from).length > 0;
+  const answered = (q: Question, ok: boolean, given: string) => {
+    const lectureId = lectureOf.get(q);
+    // The predicted exam's questions belong to no single lecture.
+    if (lectureId) setAsked(askedStore.add(exam.id, { question: q, lectureId }, ok));
+    void recordQuizAnswer(q, lectureId ?? null, ok, given);
+  };
+  const rows = standings(status.lectures.map((l) => l.id), asked);
+  /** Says something only when there are lectures to choose between. */
+  const standing = rows.length > 1 && rows[0].asked > 0 && <StandingList rows={rows} title={(lid) => status.title(byId.get(lid)!)} />;
 
   const taskRow = (task: PlanTask) => {
     const row = 'pressable flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface-2';
@@ -127,7 +144,7 @@ export default function ExamPage() {
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
-          onQuestion={(q, ok, given) => void recordQuizAnswer(q, null, ok, given)}
+          onQuestion={answered} summary={mock ? undefined : standing}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>
             <Button variant="secondary" onClick={() => setPractice(null)}>{te.back}</Button>
@@ -171,6 +188,8 @@ export default function ExamPage() {
       </section>
 
       {!canPractice && <Alert>{te.noQuestions}</Alert>}
+
+      {standing}
 
       {status.days >= 0 && (
         <ExamPredictor examTitle={exam.title} prediction={exam.prediction} lectures={status.lectures} title={status.title}

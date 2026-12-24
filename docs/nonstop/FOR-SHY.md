@@ -10,7 +10,7 @@ None of these needs AI or credits.
 - **Podcasts.** Podcasts → "Listen to an example". A second one, a true story, is under "More examples". The hosts wait for your answer and react to it. "On the go" is for the bus.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
-- **It fits a first-grader now.** Settings → grade 1, then look at Home and play "Make ten".
+- **It fits a first-grader now.** Settings → grade 1, then look at Home, play "Make ten" and watch the new lesson "Where does the Sun go at night?" (Video lessons).
 - **"Pea detective"**, a new game about heredity: Games → Pea detective. The games page itself is shorter too.
 - **"On the line"**, a new game about fractions, decimals and negative numbers: Games → On the line.
 - **"Where is the Moon?"**, a new game: Games → Where is the Moon?

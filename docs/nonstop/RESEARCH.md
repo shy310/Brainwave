@@ -868,3 +868,12 @@ Three searches, read as results and abstracts only. More about day and night is 
 - **Asking the child only helps if the child answers** ([172 preschoolers](https://www.proquest.com/docview/807619529/abstract/DE1765FA498C4E56PQ/1)). → The lesson waits for a tap and doesn't answer itself.
 - **From the screen to the table**: [SRI](https://www.sri.com/publication/education-learning-pubs/digital-media-can-help-preschoolers-learn-real-world-science-skills/) saw some skills carry over to real things and others not; [PEEP's apps](https://www.nsta.org/blog/preschool-science-home-peep-family-science-apps) always follow a video with something to do. → The lamp and the ball, with a grown-up for the light.
 - No study found about sentence length at this age; our limits are our own judgement.
+
+## Cycle 74: what to study when there's little time
+
+Three searches, read as results and abstracts only.
+
+- **Topic by topic**: [Save My Exams](https://www.savemyexams.com/learning-hub/sme-articles/how-to-use-strengths-and-weaknesses-tool/) shows strong and weak topics after ten questions and suggests a few to revise. Teachers do it on paper with an "exam wrapper" ([Iowa](https://learning.uiowa.edu/sites/learning.uiowa.edu/files/2026-03/Exam-or-Assignment-Wrapper.pdf)). → Our list, from the student's own lectures. Honest limit: [one report on such wrappers](https://peer.asee.org/37120.pdf) saw no better exam scores, though students found them worth the time.
+- **What to pick first**: with too little time for everything, learners do well to take what is nearly known before what is hardest ([Kornell and Metcalfe](https://psychology.columbia.edu/sites/default/files/2016-11/Metcalfe.Kornell.2005_0.pdf)); [others](https://link.springer.com/content/pdf/10.3758/s13423-017-1261-4.pdf) explain the same data differently. These are word lists, not exams. → We show the numbers and let the student choose; we don't order them to the weakest.
+- **The same questions again** is a complaint about [Khan Academy](https://support.khanacademy.org/hc/hy/community/posts/360078545772-Repeated-questions); the cause was a used-up pile. → New questions first, then the ones asked longest ago.
+- **Free tests**: students dislike the [limit on practice tests at Quizlet](https://waghostwriter.com/?p=84703). → Ours have none.

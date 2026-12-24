@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 73 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 74 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 74: practice exams that say what to do next
+
+- Who it helps: a university student with two days and five lectures, who needs to know which one to open. Better than a new tool: the practice exam was there and only gave a total.
+- `src/features/exams/practice.ts` (`practicePool`, `practiceExam`, `standings`, `askedStore`), `StandingList.tsx`; `QuizRunner` has a `summary`.
+- Decision: only questions with a lecture count, so the predicted exam's don't. A lecture nobody was asked about is called "not asked yet", never weak.
+- The list is kept on the device (`bw.practised`) and says so. Keeping it in the account needs a new column; not worth a fourth database step for Shy before launch.
+- Bug fixed on the way: misses were saved without their lecture, so the same question could stand in Weak spots twice.
+- Full run 71 (0322c57): accounts 49 passed; demo 1,317 passed, 9 skipped, 0 failed.
 
 ### Cycle 73: a video lesson for the youngest
 
