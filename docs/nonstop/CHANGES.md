@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 36: forces
+
+- **Video lessons can show forces.** Open `/videos/example-push`: "Does a moving thing need a push?" You see who pushes and how hard, with arrows to scale, and the thing really moves that way. A dot stays behind at every beat, so you can see whether it gets faster.
+- **Push and pull** (Games, a new one). You see the forces: does it get faster, keep its speed or slow down? Say it, then watch it happen. The hard ones turn it round: a lift goes up, but which force is stronger? What you got wrong comes back first. No lectures and no AI needed.
+- **After an answer, the picture stays on the screen** in "Light it up", also on a small phone. Before, the page jumped down to the button just when the circuit changed.
+
 ## Cycle 35: safety
 
 - **Only our own code runs in the app.** The browser now refuses any other script, and refuses to send anything to a stranger's server, even if a mistake somewhere let one in. Before, only the app's care stood in between.

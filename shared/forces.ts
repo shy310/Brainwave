@@ -135,6 +135,9 @@ export const filmLength = (p: Pushed, scale: Scale): number => {
   return Infinity;
 };
 
+/** Seconds of film until it stands for the first time, when it gets slower. */
+export const untilStop = (p: Pushed, scale: Scale): number => (changeOf(p) === 'slower' ? (p.speed || scale[3]) / (size(netOf(p)) / p.kg) / scale[2] : Infinity);
+
 /** The forces at a moment of the film: what holds back shrinks when the thing stands, or turns round with it. */
 export const forcesNow = (p: Pushed, hold: number): Pushed => hold === 1 ? p : { ...p, forces: p.forces.map((f) => (f.holds ? { ...f, n: f.n * Math.abs(hold), way: hold < 0 ? BACK[f.way] : f.way } : f)).filter((f) => f.n > 1e-9) };
 

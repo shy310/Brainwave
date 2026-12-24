@@ -273,6 +273,7 @@ export const ar: Dict = {
       tryFar: 'أعد محاولة البعيدة', playMore: 'خمس مدن أخرى', shareText: (day: string, level: string, n: number, all: number) => `BrainWave، أين تقع؟، ${day} (${level})\nالنقاط: ${n} من ${all}`,
     },
     lights: { name: 'أضئها', body: 'خمّن ما سيحدث لمصباح، أو ابنِ دائرتك الكهربائية.' },
+    push: { name: 'ادفع واسحب', body: 'انظر إلى القوى، وقل ماذا يحدث بعدها.' },
     sides: {
       name: 'الطرفان', body: 'وازن المعادلات بجزيئات حقيقية. ثلاث جديدة كل يوم.', today: 'ثلاث اليوم', again: 'مرة أخرى', more: 'ثلاث أخرى',
       step: (n: number, all: number) => `${n} من ${all}`, goesIn: 'يدخل', comesOut: 'يخرج',

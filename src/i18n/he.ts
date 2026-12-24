@@ -269,6 +269,7 @@ export const he: Dict = {
       tryFar: 'לנסות שוב את הרחוקות', playMore: 'עוד חמש', shareText: (day: string, level: string, n: number, all: number) => `BrainWave, איפה זה?, ${day} (${level})\n${n} מתוך ${all} נקודות`,
     },
     lights: { name: 'להאיר', body: 'מנחשים מה יקרה לנורה, או בונים מעגל חשמלי משלכם.' },
+    push: { name: 'דוחפים ומושכים', body: 'רואים את הכוחות ואומרים מה יקרה עכשיו.' },
     sides: {
       name: 'שני הצדדים', body: 'מאזנים משוואות עם מולקולות אמיתיות. שלוש חדשות בכל יום.', today: 'השלוש של היום', again: 'עוד פעם', more: 'עוד שלוש',
       step: (n: number, all: number) => `${n} מתוך ${all}`, goesIn: 'נכנס', comesOut: 'יוצא',

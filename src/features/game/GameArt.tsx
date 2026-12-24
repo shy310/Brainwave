@@ -6,12 +6,12 @@ import { cn } from '@/lib/cn';
  * dashed flight path; Lane Rush is a three-lane road with a car and coins;
  * Dive is the sea getting darker; Make the number is tiles that add up;
  * Where is it? is a globe with a pin on it; Light it up is a circuit with one
- * bulb shining and one dark.
+ * bulb shining and one dark; Push and pull is a box with two forces on it.
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'push'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'push' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -40,6 +40,14 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M146 100H70V46H250V100H170" fill="none" stroke="#febf46" strokeWidth="5" strokeLinecap="round" strokeDasharray="0 13" />
         <g fill="#febf46"><circle cx="160" cy="46" r="40" fillOpacity={0.14} /><circle cx="160" cy="46" r="30" fillOpacity={0.22} /></g>
         <circle cx="160" cy="46" r="20" fill="#febf46" stroke="#fff" strokeWidth="3.5" /><path d="M146 32L174 60M174 32L146 60" stroke="#0b2559" strokeWidth="3" strokeLinecap="round" />
+      </>
+    ) : game === 'push' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <path d="M34 92H286" stroke="#dbeaff" strokeWidth="3" strokeLinecap="round" />
+        <g fill="#dbeaff"><circle cx="124" cy="104" r="4" /><circle cx="98" cy="104" r="4" fillOpacity={0.75} /><circle cx="76" cy="104" r="4" fillOpacity={0.5} /><circle cx="58" cy="104" r="4" fillOpacity={0.3} /></g>
+        <rect x="134" y="48" width="44" height="42" rx="9" fill="#fff" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M188 69H252M238 55L253 69L238 83" stroke="#febf46" strokeWidth="8" /><path d="M124 69H92M102 59L91 69L102 79" stroke="#3d98ff" strokeWidth="6" /></g>
       </>
     ) : game === 'sides' ? (
       <>

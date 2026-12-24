@@ -19,6 +19,7 @@ import { circuitText, drawCircuit, parseCircuit, partsOf, solve, unitsFor, type 
 import { gradeBand } from '@shared/grades';
 import type { Locale } from '@shared/locales';
 import { LIGHTS_TEXTS, type LightsTexts } from './lightsTexts';
+import { showAfter } from './showAfter';
 
 const KEY = 'bw.lights';
 interface Saved { mode: 'guess' | 'build'; level?: BenchLevel; /** Guessed right, by id. */ right: GuessId[]; circuit: string; dares: DareId[] }
@@ -93,7 +94,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   const [numbers, setNumbers] = useState(false);
   /** After the answer the student may look at "before" once more. */
   const [replay, setReplay] = useState(false);
-  const known = useRef(right), top = useRef<HTMLDivElement>(null), asked = useRef<HTMLHeadingElement>(null);
+  const known = useRef(right), top = useRef<HTMLDivElement>(null), asked = useRef<HTMLHeadingElement>(null), onward = useRef<HTMLButtonElement>(null);
   const over = at >= ids.length, id = ids[Math.min(at, ids.length - 1)], guess = GUESSES[id];
   const o = useMemo(() => outcomeOf(guess), [guess]);
   const most = useMemo<[number, number]>(() => {
@@ -102,6 +103,10 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   }, [o]);
   const say = inText(most[0], locale), battery = guess.ask === 'battery', done = picked !== null, after = done && !replay;
   useEffect(() => { if (!replay) return; const timer = setTimeout(() => setReplay(false), 1600); return () => clearTimeout(timer); }, [replay]);
+
+  // The board is the picture; it stays on the screen.
+  useEffect(() => { if (done) showAfter(top.current?.querySelector<HTMLElement>('[data-testid="board"]') ?? null, onward.current); }, [done, id]);
+  useEffect(() => { if (over) { asked.current?.focus({ preventScroll: true }); top.current?.scrollIntoView({ block: 'start' }); } }, [over]);
 
   const pick = (a: Answer) => {
     if (done) return;
@@ -119,11 +124,11 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
       <div className="flex flex-wrap items-center gap-5">
         <LiveWave expression={got === ids.length ? 'starry' : 'happy'} size={96} className="shrink-0" />
         <div className="min-w-0 flex-[1_1_14rem]">
-          <h2 className="font-display text-xl font-bold">{tx.over(got, ids.length)}</h2>
+          <h2 ref={asked} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
         </div>
       </div>
@@ -139,7 +144,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
         })}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Button autoFocus onClick={more}>{tx.more}</Button>
+        <Button onClick={more}>{tx.more}</Button>
         <Link to="/videos/example-lights" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
       </div>
     </section>
@@ -184,7 +189,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
       </div>
       {done && (
         <div className="flex flex-wrap gap-2">
-          <Button size="lg" onClick={next} autoFocus icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at + 1 < ids.length ? tx.next : tx.finish}</Button>
+          <Button size="lg" onClick={next} ref={onward} icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at + 1 < ids.length ? tx.next : tx.finish}</Button>
           <Button size="lg" variant="secondary" onClick={() => setReplay(true)} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>
         </div>
       )}

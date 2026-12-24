@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 35 is built. Next: the full test runs for it, then cycle 36. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
+Cycle 36 is built. Next: the full test runs for it, then cycle 37: walk through the app as different students with screenshots (last done in cycle 33), then choose. Idea: podcasts (last touched in cycle 30).
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 36: forces
+- For the student who believes that everything that moves is being pushed: the wrong idea in physics that survives teaching most. Better than improving something that exists, because until now a physics video could only write "F = ma".
+- `shared/forces.ts`: the AI only writes down who pushes, how hard and which way. The program adds it up, says what the speed does, and moves the thing. It refuses impossible drawings, and checks every sentence and question about them (`checkForces` in `shared/videoLesson.ts`). `src/features/videos/stage/ForcesDrawing.tsx` draws it, for lessons (`Forces.tsx`) and the game.
+- Seventh example lesson, `shared/examples/push.ts`, in four languages.
+- Game "Push and pull" (`/play/push`, `shared/pushGame.ts`, `PushPage.tsx`, `pushTexts.ts`). No answer is written down in the game; the tests compare the program with answers I worked out by hand. Decision: films of things that would stay in motion for real (parachute, tired cyclist, lift) end before the simple model would turn them round, because that would teach something wrong.
+- `showAfter.ts`: after an answer the page moves only as far as the picture stays visible. "Light it up" had this fault too: on a phone the circuit was half hidden when it changed.
+- **40 tests of cycle 35 failed in the full run**, all because the accessibility checker was put into the page as a foreign script, which the new policy refuses. The app was fine. The checker now comes in another way; the policy and the checks are unchanged.
+- Not tested: whether real AI writes sensible force scenes.
 
 ### Cycle 35: safety
 - For every student whose lectures, mistakes and calendar are stored here, above all children. Better than a new feature: security comes first, and it was last looked at before half of the app existed.
