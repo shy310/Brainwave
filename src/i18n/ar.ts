@@ -821,6 +821,7 @@ export const ar: Dict = {
     failed: 'تعذّر حفظ البطاقات. تحقق من الاتصال وحاول مرة أخرى.',
   },
   videos: {
+    program: { empty: 'لا متغيّرات بعد', printed: 'ما طُبع', loopOver: 'انتهت', same: (name: string) => `نفس ${name}`, line: (n: number) => `السطر ${n}` },
     title: 'دروس الفيديو', subtitle: 'دروس متحركة قصيرة عن أي شيء تتعلمه، مع شرح صوتي.',
     createTitle: 'أنشئ درس فيديو', promptLabel: 'ماذا تريد أن تتعلم؟',
     promptPlaceholder: 'مثال: كيف تعمل اللقاحات؟ · حل المعادلات التربيعية · أسباب الحرب العالمية الأولى',

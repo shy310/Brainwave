@@ -469,7 +469,7 @@ const binary = (op: string, a: Value, b: Value, sign = op): Value => {
 // ── Running ────────────────────────────────────────────────────────────────
 interface Env { vars: Map<string, Value>; up: Env | null; fn: Func | null; label: string }
 /** One variable as it stands. */
-export interface Shown { name: string; text: string; /** A list or tuple, cell by cell. */ cells?: string[]; brackets?: string; /** It is the very same list as this other name. */ same?: string }
+export interface Shown { name: string; text: string; /** A list, tuple or dict, cell by cell. */ cells?: string[]; brackets?: string; /** It is the very same list as this other name. */ same?: string }
 /** What a program looks like right after one of its lines. */
 export interface Step {
   line: number;
@@ -518,10 +518,10 @@ class Machine {
     for (const [name, v] of env.vars) {
       const o = obj(v);
       if (o?.t === 'func') continue;
-      const cells = o?.t === 'list' || o?.t === 'tuple' ? o.v.map((x) => repr(x)) : undefined;
+      const cells = o?.t === 'list' || o?.t === 'tuple' ? o.v.map((x) => repr(x)) : o?.t === 'dict' ? [...o.m.values()].map(([k, x]) => `${repr(k)}: ${repr(x)}`) : undefined;
       const same = o?.t === 'list' || o?.t === 'dict' ? before.get(o) : undefined;
       if (o && !same) before.set(o, name);
-      list.push({ name, text: repr(v), ...(cells && { cells, brackets: o!.t === 'list' ? '[]' : '()' }), ...(same && { same }) });
+      list.push({ name, text: repr(v), ...(cells && { cells, brackets: { list: '[]', tuple: '()', dict: '{}' }[o!.t as 'list'] }), ...(same && { same }) });
     }
     return list;
   }

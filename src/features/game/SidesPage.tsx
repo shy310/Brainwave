@@ -67,7 +67,7 @@ export default function SidesPage() {
   const crowded = atomsOn(withNumbers(id, numbers)) > CROWD;
   const text = equationOf(id, numbers);
   const scene = useMemo(() => ({ kind: 'atoms', items: [{ id: 'eq', text, note: '' }], shapes: [] }) as unknown as LessonScene, [text]);
-  const stage = useMemo(() => ({ shown: new Set(['eq', ...(aid > 1 ? ['count'] : []), ...(solved ? ['go'] : [])]), focus: null, moved: new Map() }), [aid, solved]);
+  const stage = useMemo(() => ({ shown: new Set(['eq', ...(aid > 1 ? ['count'] : []), ...(solved ? ['go'] : [])]), focus: null, moved: new Map(), ran: 0 }), [aid, solved]);
 
   const begin = (r: Round, l: SidesLevel) => {
     const next = r.ids[r.done.length] ?? r.ids[0];

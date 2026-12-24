@@ -818,6 +818,7 @@ export const en = {
     failed: 'The cards couldn’t be saved. Check your connection and try again.',
   },
   videos: {
+    program: { empty: 'No variables yet', printed: 'Printed', loopOver: 'done', same: (name: string) => `the same as ${name}`, line: (n: number) => `Line ${n}` },
     title: 'Video lessons', subtitle: 'Short animated lessons on anything you are learning, narrated for you.',
     createTitle: 'Make a video lesson', promptLabel: 'What do you want to learn?',
     promptPlaceholder: 'e.g. How do vaccines work? · Solving quadratic equations · The causes of World War I',

@@ -13,6 +13,7 @@ import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSub
 import { boardSpot, layoutBoard, moveShape } from './board.js';
 import { holds, kmBetween, kmIn, placeMap, viewOf } from './geo.js';
 import { FIGURE_SHAPES, namesOf, placeFigure, solveFigure, type Solved } from './figure.js';
+import { askedValue, claimsOf, isAsked, linesAfter, programOf, runTo, wrongClaim } from './codeScene.js';
 import { KeepCardsSchema, prepareCards } from './keep.js';
 import { equivalent, parseAnswer } from './math/check.js';
 import { placeAnswers, type Place } from './math/place.js';
@@ -107,6 +108,8 @@ export const LessonSceneSchema = z.object({
   /** Column names for compare. */
   columns: z.array(z.string().max(60)).max(2).default([]).catch([]),
   code: str(900),
+  /** Computed: how much of the program (codeScene.ts) ran in the scenes before. */
+  ran: z.number().int().min(0).max(400).optional().catch(undefined),
   question: LessonQuestionSchema.nullable().default(null).catch(null),
   /** Made from a lecture: the lecture's own words for this scene. */
   from: str(300),
@@ -126,7 +129,7 @@ export type VideoLesson = z.infer<typeof VideoLessonSchema>;
 /** What the AI fills in: the same, without what the app computes, and in plain types every provider accepts. */
 export const LessonScriptSchema = z.object({
   title: z.string().min(1).max(160),
-  scenes: z.array(LessonSceneSchema.omit({ view: true }).extend({
+  scenes: z.array(LessonSceneSchema.omit({ view: true, ran: true }).extend({
     question: LessonQuestionSchema.optional().catch(undefined),
     shapes: z.array(ShapeSchema.omit({ kept: true, w: true, h: true, lx: true, ly: true, lw: true, lh: true, at: true, marks: true, grid: true })).max(16).default([]).catch([]),
   })).min(3).max(20),
@@ -321,8 +324,19 @@ const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: st
 };
 
 /** A question the viewer can answer, or null when its answer can't be trusted. */
-const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[]): LessonQuestion | null => {
+const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene): LessonQuestion | null => {
   if (!q) { problems.push(`${where}: a "question" scene needs its "question".`); return null; }
+  // About a program: the app runs on from where the lesson stopped, and looks.
+  const runs = /^\s*run\b/i.test(q.check);
+  if (runs) {
+    const real = before?.kind === 'code' ? askedValue(before.code, ranAfter(before), q.check) : null;
+    const right = real && q.options.map((o) => isAsked(o, real));
+    if (!right || right.filter(Boolean).length !== 1 || !right[q.correctIndex]) {
+      problems.push(`${where}: ${real ? `run by a program, "${q.check}" gives ${real[0]}. Exactly that must be the right option, and only one` : `"${q.check}" can't be run. Write it like "run l4 total", for a line that runs after the scene before`}. Fix it.`);
+      return null;
+    }
+    q = { ...q, check: '' };
+  }
   const checked = sanitizeQuestion({ kind: 'choice', prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, answer: '', accepted: [], explanation: 'x', hint: '', moreHints: [], check: q.check } as never);
   // The replies were written for the AI's own answer: when the maths says another option is right, they are wrong too.
   if (!checked || checked.correctIndex !== q.correctIndex) {
@@ -331,6 +345,35 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
   }
   if (q.replies.filter((r) => r.trim()).length !== q.options.length) problems.push(`${where}: give one reply for each option.`);
   return { ...q, prompt: clean(q.prompt), options: checked.options, replies: q.options.map((_, i) => cleanSay(spoken(q.replies[i] ?? ''))) };
+};
+
+/** How far a scene's program has run when the scene ends. */
+const ranAfter = (s: LessonScene): number => { const beats = parseBeats(s.say); return stageAt(s, beats, beats.length - 1, beats.at(-1)?.cues.length ?? 0).ran; };
+
+/** Runs the program of a "code" scene as its cues say. null: what is said about it isn't true, so it can't be shown. */
+const prepareCode = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[], minor: string[]): LessonScene | null => {
+  const goesOn = s.keep && before?.kind === 'code' && (!s.code || s.code === before.code);
+  s = { ...s, keep: goesOn, code: goesOn ? before.code : s.code, ran: goesOn ? ranAfter(before) : undefined };
+  const { steps, why } = programOf(s.code), cues = parseBeats(s.say).flatMap((b) => b.cues).filter((c) => c.do === 'run');
+  if (!cues.length) {
+    if (steps && steps.length > 2) minor.push(`${where}: this program can run. Use {run l3 total=6} cues instead of {l3}, so the student sees what changes.`);
+    return s;
+  }
+  if (!steps) { problems.push(`${where}: this can't be run here because of ${why}. Write the program with simpler Python, or use {l3} cues without "run".`); return s; }
+  let at = s.ran ?? 0, wrong = false;
+  for (const c of cues) {
+    const next = runTo(steps, at, c.id), cue = `{run ${c.id}${c.claim ? ` ${c.claim}` : ''}}`;
+    if (next === null) { problems.push(`${where}: at ${cue} that line doesn't run any more; ${linesAfter(steps, at)}.`); wrong = true; break; }
+    at = next;
+    for (const claim of claimsOf(c.claim ?? '')) {
+      const no = wrongClaim(steps[at - 1], claim);
+      if (no) { problems.push(`${where}: a program ran it, and at ${cue} ${no}. Correct everything you say about it.`); wrong = true; }
+    }
+  }
+  const error = steps[at - 1]?.error;
+  if (error && !cues.some((c) => /\berror\s*=/.test(c.claim ?? ''))) { problems.push(`${where}: the program stops in line ${steps[at - 1].line} with "${error.type}: ${error.message}". Fix it, or if the lesson is about this mistake, write {run end error=${error.type}}.`); wrong = true; }
+  if (!wrong && cues.length > 2 && !cues.some((c) => c.claim)) minor.push(`${where}: write what you say about the values into the cues, like {run l3 total=6}, so a program can check it.`);
+  return wrong ? null : s;
 };
 
 /** Openings that say nothing. The first sentence decides whether a student stays. */
@@ -400,14 +443,18 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
       const place = preparePlace(s, before, where, serious);
       if (!place) return;
       s = place;
+    } else if (s.kind === 'code') {
+      const program = prepareCode({ ...s, shapes: [] }, before, where, serious, minor);
+      if (!program) return;
+      s = program;
     } else if (s.kind === 'atoms') s = { ...s, items: prepareAtoms(s.items, where, serious), shapes: [], keep: false };
     else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
-      const question = prepareQuestion(s.question, where, serious);
+      const question = prepareQuestion(s.question, where, serious, scenes.at(-1));
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || scenes.at(-1)?.kind === 'atoms');
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -419,7 +466,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     }
     // Cues for things that aren't there do nothing; many of them mean a confused script.
     const ids = new Set(sceneIds(s));
-    const lost = [...new Set(parseBeats(s.say).flatMap((b) => b.cues).map((c) => c.id).filter((id) => !ids.has(id)))];
+    const lost = [...new Set(parseBeats(s.say).flatMap((b) => b.cues).filter((c) => c.do !== 'run' || s.kind !== 'code').map((c) => c.id).filter((id) => !ids.has(id)))];
     if (lost.length) minor.push(`${where}: the cue ${lost.map((x) => `{${x}}`).join(', ')} has no item or shape with that id.`);
     scenes.push(s);
   });
@@ -524,23 +571,28 @@ export interface Stage {
   focus: string | null;
   /** Where moved things went. */
   moved: Map<string, { x: number; y?: number }>;
+  /** A program: how many of its steps (codeScene.ts) are done. */
+  ran: number;
 }
 
 /** What is on the picture after `cue` cues of sentence `beat`. Pure, so jumping anywhere in a lesson is exact. */
 export const stageAt = (s: LessonScene, beats: Beat[], beat: number, cue: number): Stage => {
   const shown = new Set(s.shapes.filter((x) => x.kept).map((x) => x.id));
   const moved: Stage['moved'] = new Map();
-  let focus: string | null = null;
+  let focus: string | null = null, ran = s.ran ?? 0;
+  const steps = s.kind === 'code' ? programOf(s.code).steps : undefined;
   for (let b = 0; b <= Math.min(beat, beats.length - 1); b++) {
     if (b === beat) focus = null;
     for (const c of b === beat ? beats[b].cues.slice(0, cue) : beats[b].cues) {
+      // Without a program to run, the line at least lights up.
+      if (c.do === 'run' && steps) { ran = runTo(steps, ran, c.id) ?? ran; focus = null; continue; }
       if (c.do === 'hide') { shown.delete(c.id); if (focus === c.id) focus = null; continue; }
       shown.add(c.id);
       focus = c.id;
       if (c.do === 'move') moved.set(c.id, { x: c.x!, y: c.y });
     }
   }
-  return { shown, focus, moved };
+  return { shown, focus, moved, ran };
 };
 
 /** About how long a lesson takes, in ms. */

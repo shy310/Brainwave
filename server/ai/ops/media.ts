@@ -3,6 +3,7 @@ import { audience } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { EXAMPLE_LEVEL, LESSON_EXAMPLES } from '../../../shared/examples/lessons.js';
 import { FIGURE_EXAMPLE } from '../../../shared/examples/corner.js';
+import { CODE_EXAMPLE } from '../../../shared/examples/loop.js';
 import { ATOMS_EXAMPLE } from '../../../shared/examples/flame.js';
 import { MAP_EXAMPLE } from '../../../shared/examples/summer.js';
 import { inCountry } from '../../places.js';
@@ -97,11 +98,12 @@ Use at least four different kinds, and more than half of the scenes must draw so
 - "timeline": items with "note" = when, "text" = what happened.
 - "bars": items with "value" (a number) and "note" = its unit. Only true numbers.
 - "flow": 2–5 items, one leads to the next. "cycle": 3–6 items that return to the start.
-- "code": "code"; the cues are {L1}, {L2}… for its lines.
+- "code": "code", a short program (at most 9 lines of 40 characters) that REALLY RUNS. When it is Python, use the cue {run l3}: the program goes on until line 3 has just run, and the student sees what every variable holds now, what a condition decided and what was printed. {run end} runs it to the end. You never write those values on the board, a program computes them. Whatever you SAY about a value, also write into the cue, so it can be checked: {run l3 total=6}, {run l3 i=2, total=6}, {run l5 print=6}, {run end error=IndexError}. Lines run in the order Python runs them: in a loop, {run l3} again means the next round. {l3} without "run" only lights a line up, for reading it before it runs. With "keep": true and no "code", the next code scene goes on where this one stopped. Use simple Python: numbers, text, lists, dicts, if, while, for, def, print; no input, import, class or try. For other languages use {l1}, {l2}. The best question about code comes right BEFORE a line runs: a "question" with "keep": true and "check": "run l4 total" (which line runs next, and which variable or "print" is asked). For a good example:
+  ${JSON.stringify(CODE_EXAMPLE)}
 - "sentence": one sentence taken apart, for grammar and languages: each item is a word or a group of words in "text", in order, and its job or its translation in "note" ("" when it has none). The whole sentence is there from the start; a part gets its colour and its note at its cue. Parts with the same note get the same colour.
 - "term": "heading" is a new word, items[0].text its meaning in plain words.
 - "list": only when nothing else fits, at most once.
-- "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number. "keep": true leaves the drawing from the scene before in sight: use it when the question is about that drawing, and only when the answer isn't written on it.
+- "question": "question" with "prompt", 2–4 short "options", "correctIndex", "replies" (what you say after each option, same order), and "check" when the right option is a computable number (or, after a program, "run l4 total"). "keep": true leaves the drawing from the scene before in sight: use it when the question is about that drawing, and only when the answer isn't written on it.
 - "place": a question the student answers with a finger, right after a "graph" or a "line" scene (it uses that picture, so leave "shapes" out). "question" has the "prompt", the right "x", a "check" in x that a program solves ("slope(x) = 4", "f(x) = 9", "x = 3/4"), and exactly three "replies": what is true at the right spot (no praise, because it is also said when the answer is shown), what it means to stop too far left, what it means to stop too far right. Say what that place would mean, don't give the answer away. When the lesson has a graph or a number line, prefer this to one of the "question" scenes. The picture before it must not already mark the answer.
 Colours: white, yellow, blue, green, red, purple. A colour means the same thing in the whole lesson.
 Icons: ${PICTURES.join(', ')}. If none fits, use a "circle" with a label.

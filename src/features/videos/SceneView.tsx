@@ -3,6 +3,7 @@ import { Check } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
 import type { Picture } from '@shared/pictures';
+import { programOf } from '@shared/codeScene';
 import type { LessonItem, LessonScene, Stage } from '@shared/videoLesson';
 import { PICTURE } from './pictures';
 import { Atoms } from './stage/Atoms';
@@ -11,6 +12,7 @@ import { Figure } from './stage/Figure';
 import { WorldMap } from './stage/WorldMap';
 import { INK } from './stage/ink';
 import { NumberLine, Plot } from './stage/Plot';
+import { Memory, StepInWords, useWalk, Verdict } from './stage/Program';
 
 /** Shrinks its content when it would not fit: long formulas and long lists stay whole on a small phone. */
 const Fit = ({ children, className, wide }: { children: ReactNode; className?: string; /** One-line content that may be wider than the stage. */ wide?: boolean }) => {
@@ -183,17 +185,36 @@ const Cycle = ({ scene, stage }: ViewProps) => {
   );
 };
 
+/** The program, and once it runs, what every variable holds after the line that is lit up. */
 const Code = ({ scene, stage }: ViewProps) => {
+  const steps = programOf(scene.code).steps;
+  // Only a script that runs its program shows the table.
+  const runs = Boolean(steps && (scene.ran || /\{\s*run\b/i.test(scene.say)));
+  const at = useWalk(stage.ran);
+  const step = runs ? steps![at - 1] : undefined;
+  const lines = scene.code.split('\n');
   const notes = new Map(scene.items.map((it) => [it.id, it.text]));
+  // Room at the end of a line for what it decides or gives back, so the box keeps its width.
+  const broken = runs ? steps!.at(-1)!.error && steps!.at(-1)! : undefined;
+  const wide = Math.max(...lines.map((x, i) => x.length + (broken?.line === i + 1 ? broken.error!.type.length + 3 : runs ? (/^\s*(if|elif|while|for)\b/.test(x) ? 7 : /^\s*return\b/.test(x) ? 9 : 0) : 0)));
+  const lit = stage.focus ?? (step && `l${step.line}`);
   return (
-    <Fit>
-      <pre className="mx-auto w-fit rounded-2xl bg-black/35 px-[2.5cqw] py-[1.8cqw] font-mono text-[clamp(0.8125rem,2.9cqw,1.9rem)] leading-[1.65]" dir="ltr">
-        {scene.code.split('\n').map((line, i) => {
-          const id = `l${i + 1}`, on = stage.focus === id;
-          return <code key={id} className={cn('-mx-[1cqw] block rounded-lg px-[1cqw] transition-[background-color,opacity] duration-300', on ? 'bg-brand-600' : stage.focus && 'opacity-60')}><span className="me-[1.2em] inline-block w-[1.2em] select-none text-end text-white/50">{i + 1}</span>{line || ' '}{on && notes.get(id) && <span className="ms-[1.5em] font-sans text-accent-300" dir="auto">{notes.get(id)}</span>}</code>;
+    <div className="mx-auto flex w-fit flex-col justify-center gap-[0.6em] text-[1.125rem] @2xl:flex-row @2xl:items-center @2xl:gap-[2.5cqw] @2xl:text-[clamp(1rem,2.7cqw,1.75rem)]" dir="ltr">
+      <pre className="rounded-2xl bg-black/35 px-[2.5cqw] py-[1.8cqw] font-mono leading-[1.65]" style={{ minWidth: `calc(${wide + 2}ch + 7.4cqw)` }} data-testid="program">
+        {lines.map((line, i) => {
+          const id = `l${i + 1}`, on = lit === id, here = step?.line === i + 1;
+          return (
+            <code key={id} data-on={on || undefined} className={cn('-mx-[1cqw] block rounded-lg px-[1cqw] transition-[background-color,opacity] duration-300', on ? 'bg-brand-600' : lit && 'opacity-60')}>
+              <span className="me-[1.2em] inline-block w-[1.2em] select-none text-end text-white/50">{i + 1}</span>{line || ' '}
+              {here && <Verdict step={step} loop={/^\s*for\b/.test(line)} />}
+              {stage.focus === id && notes.get(id) && <span className="ms-[1.5em] font-sans text-accent-300" dir="auto">{notes.get(id)}</span>}
+            </code>
+          );
         })}
       </pre>
-    </Fit>
+      {runs && <Memory steps={steps!} at={at} box={wide + 4} />}
+      <StepInWords step={step} />
+    </div>
   );
 };
 
@@ -239,6 +260,7 @@ const BODY = { board: Board, figure: Figure, map: WorldMap, atoms: Atoms, graph:
 
 /** Only the drawing of a scene, to look at while answering a question about it. */
 export const ScenePicture = ({ scene, stage }: ViewProps) => {
+  if (scene.kind === 'code') return <div className="flex w-full min-w-0 [container-type:inline-size]" data-testid="question-picture"><Fit wide><Code scene={scene} stage={stage} /></Fit></div>;
   const Picture = scene.kind in BODY ? BODY[scene.kind as keyof typeof BODY] : null;
   return Picture && <div className="relative aspect-[2/1] w-full [container-type:inline-size]" dir="ltr" data-testid="question-picture"><Picture scene={scene} stage={stage} /></div>;
 };
@@ -260,7 +282,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
       case 'flow': return <Flow scene={scene} stage={stage} />;
       case 'cycle': return <Cycle scene={scene} stage={stage} />;
       case 'sentence': return <Sentence scene={scene} stage={stage} />;
-      case 'code': return <Code scene={scene} stage={stage} />;
+      case 'code': return <Fit wide><Code scene={scene} stage={stage} /></Fit>;
       case 'hook': case 'term': return <Words scene={scene} stage={stage} />;
       case 'question': return null;
       default: return <Lines scene={scene} stage={stage} />;

@@ -161,7 +161,7 @@ test('on an iPhone, full screen fills the window and can be left again', async (
   await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
 });
 
-for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer'], ['en', 320, 'example-flame'], ['he', 390, 'example-flame'], ['ar', 820, 'example-flame'], ['ru', 1280, 'example-flame']] as const) {
+for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer'], ['en', 320, 'example-flame'], ['he', 390, 'example-flame'], ['ar', 820, 'example-flame'], ['ru', 1280, 'example-flame'], ['en', 320, 'example-loop'], ['he', 390, 'example-loop'], ['ar', 1280, 'example-loop'], ['ru', 820, 'example-loop']] as const) {
   test(`every picture of ${path} fits the stage (${lang}, ${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await onboard(page);
@@ -177,7 +177,7 @@ for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'
       // Nothing readable may stick out of the picture.
       const out = await page.getByTestId('stage').evaluate((el) => {
         const s = el.getBoundingClientRect();
-        return [...el.querySelectorAll('h3, li, p, button, .katex, [dir="auto"]')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < s.left - 1 || r.right > s.right + 1 || r.top < s.top - 1 || r.bottom > s.bottom + 1); }).map((x) => x.textContent);
+        return [...el.querySelectorAll('h3, li, p, button, pre, .katex, [dir="auto"], [data-testid="variables"]')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < s.left - 1 || r.right > s.right + 1 || r.top < s.top - 1 || r.bottom > s.bottom + 1); }).map((x) => x.textContent);
       });
       expect(out, `sentence ${i + 1}`).toEqual([]);
     }
@@ -230,6 +230,38 @@ test('chemistry: the atoms are counted, the student finds the mistake, and every
   await expect(count.getByRole('listitem')).toHaveText(['C1=1', 'H4=4', 'O4=4']);
   // Nine atoms went in, and the same nine come out.
   await expect(stage.locator('[data-testid="moved"] circle')).toHaveCount(9);
+});
+
+test('programming: the program runs with the voice, waits for a prediction, and goes on', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example-loop');
+  const stage = page.getByTestId('stage'), vars = stage.getByTestId('variables').locator('[data-changed]'), on = stage.locator('code[data-on]');
+  await page.locator('summary').last().click();
+  await lineOf(page, 'Three prices, and a total').click();
+  await expect(vars).toHaveText(['total0']);
+  // Read before it runs: the line lights up, and nothing has changed yet.
+  await lineOf(page, 'Read it from the right').click();
+  await expect(on).toHaveText(/^4\s+total = total \+ price/);
+  await expect(vars).toHaveText(['price3']);
+  await lineOf(page, 'Only then put the answer back').click();
+  await expect(vars).toHaveText(['total0 →3']);
+  await lineOf(page, 'What will the total be').click();
+  await expect(stage.getByTestId('question-picture').getByTestId('variables')).toContainText('total3');
+  await stage.getByRole('button', { name: '5', exact: true }).click();
+  await expect(stage.getByText('takes what is already in the total')).toBeVisible();
+  await stage.getByRole('button', { name: '8', exact: true }).click();
+  await expect(stage.getByText('That is how a total grows.')).toBeVisible();
+  await lineOf(page, 'Three and five make eight').click();
+  await expect(vars).toHaveText(['total3 →8']);
+  await expect(stage.getByTestId('printed')).toHaveText('');
+  await lineOf(page, 'now, once, the result is printed').click();
+  await expect(stage.getByTestId('printed')).toHaveText('10');
+  // The same program with one line moved, and back again: every jump shows exactly that moment.
+  await lineOf(page, 'only the last price is left').click();
+  await expect(stage.getByTestId('printed')).toHaveText('2');
+  await lineOf(page, 'wipes out the three').click();
+  await expect(vars).toHaveText(['total3 →0']);
+  await expect(stage.getByTestId('printed')).toHaveText('');
 });
 
 test('a map: real coastlines, and it moves back when a place further away comes in', async ({ page }) => {
