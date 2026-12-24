@@ -445,7 +445,7 @@ export default function LecturePage() {
                     <div className="flex items-center gap-3 rounded-full bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg shadow-[var(--shadow-lift)] animate-pop-in">
                       <span>{t.lectures.edit.done}</span>
                       <button type="button" onClick={() => { void patch(written.undo); setWritten(null); }}
-                        className="rounded-full bg-bg/15 px-3 py-1 font-medium hover:bg-bg/25">{t.lectures.edit.undo}</button>
+                        className="rounded-full bg-white/15 px-3 py-1 font-medium hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
                     </div>
                   </div>
                 )}

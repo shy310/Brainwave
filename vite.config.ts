@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, transformWithEsbuild, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -127,8 +128,25 @@ const appFiles = (): Plugin => ({
   },
 });
 
+/**
+ * Reading a PDF happens in a file that is copied as it is, so it still has words that iOS 15 doesn't know (static blocks),
+ * and it runs apart from the page, so it needs its own copy of shared/oldEngine.ts.
+ */
+const OLDEST = ['chrome99', 'edge99', 'firefox97', 'safari15.4'];
+const pdfWorker = (): Plugin => ({
+  name: 'brainwave-pdf-worker',
+  apply: 'build',
+  enforce: 'pre',
+  async load(id) {
+    if (!id.endsWith('pdf.worker.min.mjs?url')) return null;
+    const helper = (await transformWithEsbuild(readFileSync(path.resolve(__dirname, 'shared/oldEngine.ts'), 'utf8').replace('export const fillIn', 'const fillIn'), 'oldEngine.ts')).code;
+    const { code } = await transformWithEsbuild(`{\n${helper}\nfillIn();\n}\n${readFileSync(id.slice(0, -4), 'utf8')}`, 'worker.js', { target: OLDEST, minify: true, legalComments: 'inline', sourcemap: false });
+    return `export default import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: 'asset', name: 'pdf.worker.min.mjs', source: code })}`;
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phosphorWeights(), firstDownload(), appFiles()],
+  plugins: [react(), tailwindcss(), phosphorWeights(), firstDownload(), pdfWorker(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
@@ -141,7 +159,7 @@ export default defineConfig({
   },
   build: {
     // As far back as phones and tablets that schools still use: iOS 15 (iPhone 7, iPad Air 2), Chrome 99.
-    target: ['chrome99', 'edge99', 'firefox97', 'safari15.4'],
+    target: OLDEST,
     // mathjs (~650 kB) is only loaded when a typed answer is checked.
     chunkSizeWarningLimit: 700,
     rollupOptions: {

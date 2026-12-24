@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+// This one has no types of its own: it only has to be loaded.
+declare module 'container-query-polyfill';
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_ANON_KEY?: string;

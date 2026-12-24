@@ -202,6 +202,13 @@
   to { opacity: 1; }
 }
 
+/* Chrome 99 to 103 (Chromebooks that get no more updates) moves things only with "transform". */
+@supports not (translate: 0) {
+  @layer base {
+    [class*='translate-'] { transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)); }
+  }
+}
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   /* Scrollbars in the app's colours: thin, rounded, on a clear track (not the browser's grey bar). */

@@ -24,7 +24,10 @@ export const DOC_ACCEPT = '.pdf,.docx,.pptx,.odt,.odp,.txt,.md,.markdown,.csv,.s
 // ── Reading a .zip ─────────────────────────────────────────────────────────
 
 const inflate = async (data: Uint8Array): Promise<Uint8Array> => {
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  // "deflate-raw" came with Safari 16.4 and Firefox 113. Older ones get a small unpacker of their own.
+  let unpack: DecompressionStream;
+  try { unpack = new DecompressionStream('deflate-raw'); } catch { return (await import('fflate')).inflateSync(data); }
+  const stream = new Blob([data as BlobPart]).stream().pipeThrough(unpack);
   return new Uint8Array(await new Response(stream).arrayBuffer());
 };
 

@@ -1,5 +1,5 @@
 import { deflateRawSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DocumentError, docKind, documentText, readZip } from '../../src/features/lectures/documentText';
 
 /** A real .zip with deflated files (like Word and PowerPoint save). */
@@ -34,6 +34,13 @@ describe('reading documents', () => {
     const b = zip({ 'a.txt': 'hello', 'b/c.xml': '<x>שלום</x>' });
     const out = await readZip(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, () => true);
     expect([...out.entries()]).toEqual([['a.txt', 'hello'], ['b/c.xml', '<x>שלום</x>']]);
+  });
+
+  it('unzips where the browser can\'t do it by itself (Safari before 16.4)', async () => {
+    vi.stubGlobal('DecompressionStream', class { constructor() { throw new TypeError('Unsupported compression format'); } });
+    const long = 'A derivative measures how fast a function changes. '.repeat(400);
+    const b = zip({ 'word/document.xml': long });
+    try { expect((await readZip(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, () => true)).get('word/document.xml')).toBe(long); } finally { vi.unstubAllGlobals(); }
   });
 
   it('Word: paragraphs in order, runs joined, entities decoded, tabs and breaks kept', async () => {

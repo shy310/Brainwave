@@ -17,7 +17,7 @@ const TOO_NEW: [RegExp, string][] = [
 
 describe('devices that schools still use', () => {
   it('our code has nothing an iPad Air 2 stumbles over', () => {
-    const found = files.filter((f) => f !== 'shared/regex.ts').flatMap((f) => {
+    const found = files.filter((f) => f !== 'shared/regex.ts' && f !== 'shared/oldEngine.ts').flatMap((f) => {
       const text = readFileSync(join(root, f), 'utf8').split('\n').map((l) => (/regex\(/.test(l) || (f === 'shared/fairQuiz.ts' && /String\.raw/.test(l)) ? '' : l)).join('\n');
       return TOO_NEW.filter(([r]) => r.test(text)).map(([, tip]) => `${f}: ${tip}`);
     });
