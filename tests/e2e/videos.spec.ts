@@ -161,7 +161,7 @@ test('on an iPhone, full screen fills the window and can be left again', async (
   await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
 });
 
-for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer']] as const) {
+for (const [lang, width, path] of [['en', 320, 'example'], ['he', 390, 'example'], ['ar', 390, 'example'], ['ru', 820, 'example'], ['en', 820, 'example-corner'], ['he', 320, 'example-corner'], ['ar', 1280, 'example-corner'], ['ru', 360, 'example-corner'], ['en', 390, 'example-summer'], ['he', 820, 'example-summer'], ['ar', 320, 'example-summer'], ['ru', 390, 'example-summer'], ['en', 320, 'example-flame'], ['he', 390, 'example-flame'], ['ar', 820, 'example-flame'], ['ru', 1280, 'example-flame']] as const) {
   test(`every picture of ${path} fits the stage (${lang}, ${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await onboard(page);
@@ -209,6 +209,27 @@ test('geometry: the figure grows, and stays in sight while the student counts on
   await lineOf(page, 'What must the tape show across').click();
   await expect(stage.getByRole('button', { name: '10 m' })).toBeVisible();
   await expect(stage.getByTestId('question-picture')).toHaveCount(0);
+});
+
+test('chemistry: the atoms are counted, the student finds the mistake, and every atom gets a new place', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/videos/example-flame');
+  const stage = page.getByTestId('stage'), count = stage.getByTestId('count');
+  await page.locator('summary').last().click();
+  await lineOf(page, 'Where would the third one come from').click();
+  await expect(count.getByRole('listitem')).toHaveText(['C1=1', 'H42', 'O23']);
+  await expect(count.getByLabel('≠')).toHaveCount(2);
+  await lineOf(page, 'Something has to change').click();
+  // The picture stays, so the answer can be found by counting.
+  await expect(stage.getByTestId('question-picture').getByLabel('≠')).toHaveCount(2);
+  await stage.getByRole('button', { name: /H₄O/ }).click();
+  await expect(stage.getByText('The small number says what a thing is')).toBeVisible();
+  await stage.getByRole('button', { name: /2 H₂O/ }).click();
+  await expect(stage.getByText('Water stays water.')).toBeVisible();
+  await lineOf(page, 'None is made, and none is lost').click();
+  await expect(count.getByRole('listitem')).toHaveText(['C1=1', 'H4=4', 'O4=4']);
+  // Nine atoms went in, and the same nine come out.
+  await expect(stage.locator('[data-testid="moved"] circle')).toHaveCount(9);
 });
 
 test('a map: real coastlines, and it moves back when a place further away comes in', async ({ page }) => {

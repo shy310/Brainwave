@@ -19,7 +19,7 @@ import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', graph: 'thinking', atoms: 'determined', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
@@ -79,7 +79,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   // A question about a drawing keeps that drawing in sight, as it was left.
   const asked = scene?.kind === 'question' && scene.keep ? lesson.scenes[sceneIndex - 1] : undefined;
   const drawing = useMemo(() => {
-    if (!asked?.shapes.length) return null;
+    if (!asked) return null;
     const b = beats[sceneIndex - 1];
     return <ScenePicture scene={asked} stage={{ ...stageAt(asked, b, b.length - 1, b.at(-1)?.cues.length ?? 0), focus: null }} />;
   }, [asked, beats, sceneIndex]);

@@ -9,6 +9,7 @@
 // what is wrong with it. Lessons saved before this format (narration + bullets)
 // still play: toVideoLesson() converts them.
 import { z } from 'zod';
+import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
 import { boardSpot, layoutBoard, moveShape } from './board.js';
 import { holds, kmBetween, kmIn, placeMap, viewOf } from './geo.js';
 import { FIGURE_SHAPES, namesOf, placeFigure, solveFigure, type Solved } from './figure.js';
@@ -22,7 +23,7 @@ import { plain } from './plain.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -142,9 +143,9 @@ const cleanSay = (s: string) => clean(plain(s).replace(/\*\*|__|`/g, '').replace
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -162,7 +163,13 @@ export interface Prepared {
 /** Every name a scene's cues can use. */
 export const sceneIds = (s: LessonScene): string[] => {
   if (s.kind === 'code') return s.code.split('\n').map((_, i) => `l${i + 1}`);
+  if (s.kind === 'atoms') return [...atomsIds(s), ...new Set(s.items.flatMap((x) => { const e = parseReaction(x.text); return e ? [...e.left, ...e.right].map((t) => substanceId(t.formula)) : []; }))];
   return [...s.shapes, ...s.items].map((x) => x.id);
+};
+/** An "atoms" scene also has the counting under the equation, and the reaction itself: "go", once the equation is balanced. */
+const atomsIds = (s: LessonScene): string[] => {
+  const all = s.items.map((x) => parseReaction(x.text)), last = all.at(-1), ids = s.items.map((x) => x.id);
+  return [...ids.slice(0, 1), ...(all.some((e) => e?.right.length) ? ['count'] : []), ...ids.slice(1), ...(last?.right.length && isBalanced(last) ? ['go'] : [])];
 };
 
 const prepareItems = (s: LessonScene, where: string, problems: string[]): LessonItem[] => {
@@ -176,6 +183,24 @@ const prepareItems = (s: LessonScene, where: string, problems: string[]): Lesson
     if (!it.text) return false;
     if (it.check && checkEquation(it.check) === false) { problems.push(`${where}: this maths is false: "${it.check}". Work it out again and fix every place that uses it.`); return false; }
     return true;
+  });
+};
+
+/** The equations of an "atoms" scene, read by a program; what can't be read or drawn is left out. */
+const prepareAtoms = (items: LessonItem[], where: string, problems: string[]): LessonItem[] => items.slice(0, 3).map((it): LessonItem | null => {
+  const e = parseReaction(it.text);
+  if (!e) { problems.push(`${where}: "${it.text}" is not an equation or a formula a program can read. Write it like "CH4 + 2 O2 -> CO2 + 2 H2O", with whole numbers in front, real element symbols, ions like "Ca2+" or "SO4^2-", and no electrons.`); return null; }
+  const most = Math.max(...[e.left, e.right].map((side) => side.reduce((n, t) => n + t.n * Object.values(t.atoms).reduce((a, b) => a + b, 0), 0)));
+  if (most > MOST_ATOMS) { problems.push(`${where}: "${it.text}" has ${most} atoms on one side, too many to see. Take an example with at most ${MOST_ATOMS}.`); return null; }
+  return { ...it, id: it.id === 'go' || it.id === 'count' ? `${it.id}1` : it.id, text: reactionText(e) };
+}).filter((it) => it !== null);
+
+/** An equation that doesn't fit yet is a good puzzle, but only when the lesson solves it. */
+const checkAtoms = (scenes: LessonScene[], problems: string[]) => {
+  const all = scenes.flatMap((s, i) => (s.kind === 'atoms' ? s.items.map((it) => ({ where: `Scene ${i + 1}`, text: it.text, e: parseReaction(it.text)! })) : [])).filter((x) => x.e.right.length);
+  all.forEach((x, i) => {
+    if (isBalanced(x.e) || all.slice(i + 1).some((y) => sameSubstances(x.e, y.e) && isBalanced(y.e))) return;
+    problems.push(`${x.where}: "${x.text}" is not balanced: ${imbalance(x.e)}. Correct the numbers in front, or show the balanced equation later in the lesson.`);
   });
 };
 
@@ -375,13 +400,14 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
       const place = preparePlace(s, before, where, serious);
       if (!place) return;
       s = place;
-    } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
+    } else if (s.kind === 'atoms') s = { ...s, items: prepareAtoms(s.items, where, serious), shapes: [], keep: false };
+    else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
       const question = prepareQuestion(s.question, where, serious);
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && isPicture(scenes.at(-1)?.kind ?? 'list');
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || scenes.at(-1)?.kind === 'atoms');
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -399,6 +425,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   });
   layFigures(scenes, figures);
   layMaps(scenes);
+  checkAtoms(scenes, serious);
   if (scenes[0] && !scenes[0].chapter) scenes[0].chapter = scenes[0].heading.slice(0, 60);
 
   if (lecture) {
@@ -414,7 +441,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -461,10 +488,13 @@ export const toVideoLesson = (script: unknown): VideoLesson | null => {
 export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
-  const ids = sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  // Molecules come with their equation; a cue for one of them is a bonus.
+  const ids = s.kind === 'atoms' ? atomsIds(s) : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
   const left = ids.filter((id) => !cued.has(id));
   if (!left.length || s.kind === 'code') return beats;
+  if (s.kind === 'atoms' && left.includes('go')) { beats[beats.length - 1].cues.push({ id: 'go', do: 'show', at: 0.6 }); left.splice(left.indexOf('go'), 1); ids.splice(ids.indexOf('go'), 1); }
+  if (!left.length) return beats;
   if (left.length === ids.length) {
     // No cues at all: one per sentence while there are enough, otherwise spread over the words.
     if (left.length <= beats.length) { left.forEach((id, i) => beats[Math.floor((i * beats.length) / left.length)].cues.push({ id, do: 'show', at: 0 })); return beats; }

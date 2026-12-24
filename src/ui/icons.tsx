@@ -54,6 +54,7 @@ export { CaretDoubleLeft as ChevronsLeft } from '@phosphor-icons/react/dist/csr/
 export { CaretDoubleRight as ChevronsRight } from '@phosphor-icons/react/dist/csr/CaretDoubleRight';
 export { Circle as Circle } from '@phosphor-icons/react/dist/csr/Circle';
 export { WarningCircle as CircleAlert } from '@phosphor-icons/react/dist/csr/WarningCircle';
+export { NotEquals as NotEqual } from '@phosphor-icons/react/dist/csr/NotEquals';
 export { CheckCircle as CircleCheck } from '@phosphor-icons/react/dist/csr/CheckCircle';
 export { CircleDashed as CircleDashed } from '@phosphor-icons/react/dist/csr/CircleDashed';
 export { FilmSlate as Clapperboard } from '@phosphor-icons/react/dist/csr/FilmSlate';

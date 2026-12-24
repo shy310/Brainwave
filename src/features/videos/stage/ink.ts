@@ -13,6 +13,8 @@ export const stillMotion = () => typeof matchMedia !== 'undefined' && matchMedia
 
 export interface Spot { x: number; y: number }
 const MOVE_MS = 1100;
+/** The part of the time after which the last one starts. */
+export const LATEST = 0.55;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Glides every thing from where it is to where it should be, so arrows, graphs and tangents can follow it exactly. */
@@ -41,10 +43,11 @@ export const useGlide = (target: Record<string, Spot>): Record<string, Spot> => 
   return at;
 };
 
-/** The same for whole drawings: each is a list of numbers, and slides to its new place when that list changes. */
-export const useSlide = (target: Record<string, number[]>): Record<string, number[]> => {
+/** The same for whole drawings: each is a list of numbers, and slides to its new place when that list changes. With `lag` (0–1) some start later than others, in the same `ms`. */
+export const useSlide = (target: Record<string, number[]>, ms = MOVE_MS, lag?: (id: string) => number): Record<string, number[]> => {
   const [at, setAt] = useState(target);
-  const now = useRef(target), key = JSON.stringify(target);
+  const now = useRef(target), key = JSON.stringify(target), late = useRef(lag);
+  late.current = lag;
   useEffect(() => {
     const to = JSON.parse(key) as Record<string, number[]>, from = now.current;
     const moving = Object.keys(to).filter((id) => from[id]?.length === to[id].length && from[id].some((v, i) => v !== to[id][i]));
@@ -52,15 +55,18 @@ export const useSlide = (target: Record<string, number[]>): Record<string, numbe
     const start = performance.now();
     let frame = 0;
     const step = (t: number) => {
-      const k = ease(Math.min(1, Math.max(0, t - start) / MOVE_MS)), next = { ...to };
-      for (const id of moving) next[id] = to[id].map((v, i) => from[id][i] + (v - from[id][i]) * k);
+      const gone = Math.min(1, Math.max(0, t - start) / ms), next = { ...to };
+      for (const id of moving) {
+        const k = ease(late.current ? Math.min(1, Math.max(0, gone - late.current(id) * LATEST) / (1 - LATEST)) : gone);
+        next[id] = to[id].map((v, i) => from[id][i] + (v - from[id][i]) * k);
+      }
       now.current = next;
       setAt(next);
-      if (k < 1) frame = requestAnimationFrame(step);
+      if (gone < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [key]);
+  }, [key, ms]);
   // A drawing that is new right now isn't in the state yet.
   return { ...target, ...Object.fromEntries(Object.entries(at).filter(([id, v]) => target[id]?.length === v.length)) };
 };
