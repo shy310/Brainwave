@@ -5,6 +5,7 @@ import { IconTile } from '@/ui/IconTile';
 import { Loading } from '@/ui/Wave';
 import { TOOL_META } from '@/ui/tools';
 import { useI18n } from '@/i18n';
+import { canShare, share as shareLink } from '@/lib/share';
 import { publicUrl } from '@/lib/platform';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -91,7 +92,7 @@ export default function GroupPage() {
         <Input readOnly aria-label={tg.invite} value={link} dir="ltr" onFocus={(e) => e.target.select()} />
         <div className="flex flex-wrap gap-2">
           <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void navigator.clipboard.writeText(link).then(() => setNote(tg.copied), () => {})}>{tg.copy}</Button>
-          {typeof navigator.share === 'function' && <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void navigator.share({ url: link, title: group.name }).catch(() => {})}>{tg.send}</Button>}
+          {canShare() && <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareLink({ url: link, title: group.name })}>{tg.send}</Button>}
           {isOwner && <Button size="sm" variant="ghost" icon={<RefreshCw className="size-4" />} onClick={() => void run(async () => { await groupsRepo.resetInvite(id); await load(); setNote(tg.newLinkDone); })}>{tg.newLink}</Button>}
         </div>
         {note && <p className="text-sm" role="status">{note}</p>}

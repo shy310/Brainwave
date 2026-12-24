@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Copy, Download, Pencil, Play, Search, Star, X } from '@/ui/icons';
 import { useT } from '@/i18n';
+import { saveFile } from '@/lib/share';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -71,12 +72,7 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([transcriptText(visible, timed)], { type: 'text/plain;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `${fileName}.txt` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = () => void saveFile(`${fileName}.txt`, new Blob([transcriptText(visible, timed)], { type: 'text/plain;charset=utf-8' }));
 
   const save = async () => {
     if (!draft) return;

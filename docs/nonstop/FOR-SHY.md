@@ -15,7 +15,8 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 ## 2. What you must do yourself
 
-- Nothing for the changes so far: no database files, no settings.
+- Only for the Android app: in Supabase → Authentication → URL Configuration → Redirect URLs, add `com.brainwave.app://signin`. Without it, Google sign-in in the app ends in the browser instead of the app. The website doesn't need it.
+- No database files.
 
 ## 3. What to try with real AI (I only used fake answers and voices)
 
@@ -25,6 +26,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - A video or podcast script with mistakes is now sent back to the AI once. That can double the AI cost of that one item; the student's quota isn't charged twice.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
+- On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.
 - On a real iPhone: full screen, and the voice after locking the screen.
 
 ## 4. Ready to go live?

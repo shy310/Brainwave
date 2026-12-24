@@ -26,15 +26,26 @@ app.route('/__test/:user')
   .post((req, res) => { Object.assign(student(req.params.user), req.body); res.json({}); })
   .get((req, res) => { res.json(student(req.params.user)); });
 
-const who = (req: Request) => (req.headers.authorization ?? '').replace('Bearer ', '');
+/** Tokens are the student's id, or (after Google) a real-looking token that carries it. */
+const who = (req: Request) => {
+  const token = (req.headers.authorization ?? '').replace('Bearer ', ''), body = token.split('.')[1];
+  return body ? String((JSON.parse(Buffer.from(body, 'base64url').toString()) as { sub: string }).sub) : token;
+};
+const jwt = (id: string) => [{ alg: 'HS256', typ: 'JWT' }, { sub: id, exp: Math.floor(Date.now() / 1000) + 3600 }]
+  .map((x) => Buffer.from(JSON.stringify(x)).toString('base64url')).concat('c2ln').join('.');
 /** No connection: the request ends without an answer. */
 const cut = (req: Request, res: Response) => { req.socket.destroy(); res.destroy(); };
 
 app.post('/auth/v1/token', (req, res) => {
-  const id = String((req.body as { refresh_token?: string }).refresh_token ?? '');
+  const body = req.body as { refresh_token?: string; auth_code?: string; code_verifier?: string };
+  // Back from Google: the one-time code only works together with the secret of the app that asked.
+  if (req.query.grant_type === 'pkce' && (body.auth_code === 'bad' || !body.code_verifier)) return res.status(400).json({ code: 'bad_code_verifier', message: 'code challenge does not match' });
+  const id = String(body.refresh_token ?? body.auth_code ?? '');
   if (student(id).down) return cut(req, res);
-  res.json(session(id));
+  res.json(req.query.grant_type === 'pkce' ? { ...session(id), access_token: jwt(id) } : session(id));
 });
+app.get('/auth/v1/settings', (_req, res) => { res.json({ external: { google: true } }); });
+app.get('/auth/v1/user', (req, res) => { res.json(session(who(req)).user); });
 app.post('/auth/v1/logout', (_req, res) => { res.status(204).end(); });
 export const session = (id: string, expiresIn = 3600) => ({
   access_token: id, refresh_token: id, token_type: 'bearer', expires_in: expiresIn,

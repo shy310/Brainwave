@@ -4,6 +4,7 @@ import { Loading } from '@/ui/Wave';
 import { useParams } from 'react-router';
 import { Copy, Printer, RefreshCw, ScrollText } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { printPage } from '@/lib/share';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
@@ -85,7 +86,7 @@ export default function CheatSheetPage() {
                 onClick={() => void navigator.clipboard.writeText(sheetText(title, sheet)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>
                 {copied ? t.lectures.copied : t.lectures.copy}
               </Button>
-              <Button variant="secondary" size="sm" icon={<Printer className="size-4" />} onClick={() => window.print()}>{tc.print}</Button>
+              <Button variant="secondary" size="sm" icon={<Printer className="size-4" />} onClick={() => printPage()}>{tc.print}</Button>
             </div>
           )}
           </>

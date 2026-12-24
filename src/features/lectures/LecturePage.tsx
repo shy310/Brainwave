@@ -8,6 +8,7 @@ import { ToolArt } from '@/ui/ToolArt';
 import { ListRow, ListSection } from '@/ui/List';
 import { publicUrl } from '@/lib/platform';
 import { useI18n, useT } from '@/i18n';
+import { canShare, saveFrom, share } from '@/lib/share';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { dismissJob, useJobs } from '@/lib/jobs';
@@ -543,7 +544,7 @@ export default function LecturePage() {
             {lecture.notes && <ListRow icon={RefreshCw} label={t.lectures.regenerate} onClick={then(() => void generate('notes'))} chevron={false} />}
             {lecture.audio_path && recordingUrl && (
               <ListRow icon={Download} label={tk.download} chevron={false} onClick={then(() => {
-                Object.assign(document.createElement('a'), { href: recordingUrl, download: `${title}.${recordingExtension(lecture.audio_type)}` }).click();
+                void saveFrom(`${title}.${recordingExtension(lecture.audio_type)}`, recordingUrl).catch(() => setError(t.auth.errors.generic));
               })} />
             )}
           </ListSection>
@@ -625,8 +626,8 @@ const SharePanel = ({ lectureId, token, demo, note, onChange }: {
               <Input readOnly aria-label={ts.link} value={url} dir="ltr" onFocus={(e) => e.target.select()} />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void navigator.clipboard.writeText(url).then(() => onChange(token, ts.copied), () => {})}>{ts.copyLink}</Button>
-                {typeof navigator.share === 'function' && (
-                  <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void navigator.share({ url }).catch(() => {})}>{ts.send}</Button>
+                {canShare() && (
+                  <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void share({ url })}>{ts.send}</Button>
                 )}
                 <Button size="sm" variant="ghost" loading={busy} onClick={() => void run(async () => { await lectureRepo.unshare(lectureId); onChange(null, ts.stopped); })}>{ts.stop}</Button>
               </div>

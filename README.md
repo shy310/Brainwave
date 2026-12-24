@@ -58,7 +58,7 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `OPENROUTER_API_KEY` | server | Your OpenRouter key |
 | `OPENROUTER_MODEL` | server | Optional, defaults to `google/gemini-3.8-flash`. It must accept audio and PDFs (lecture transcription). |
 | `OPENROUTER_MEDIA_FALLBACK_MODEL` | server | Optional, defaults to `google/gemini-3.5-flash-lite`. Used for audio and PDFs when the main model fails or is retired. |
-| `VITE_PUBLIC_URL` | browser | Optional public web address (e.g. `https://brainwave.app`), used for share links made in the Android app. The web app uses its own address. |
+| `VITE_PUBLIC_URL` | browser | Optional public web address (e.g. `https://brainwave.app`), used for share links and emails made in the Android app (default there: `VITE_API_URL`). The web app uses its own address. |
 | `VITE_SUPPORT_EMAIL` | browser | Optional support address shown in Settings and on the public `/delete-account` page. |
 | `TRANSCRIBE_MODE` | server | Optional. `llm` (default) transcribes lectures with the chat model. `stt` uses a dedicated speech-to-text model and falls back to `llm` if it fails. |
 | `TRANSCRIBE_MODEL` | server | Optional speech-to-text model for `stt` mode (default `openai/gpt-4o-mini-transcribe`). Choose it with `scripts/eval-transcription.ts` (see `eval/transcription/README.md`). |
@@ -106,7 +106,9 @@ VITE_API_URL=https://your-deployment.vercel.app npm run android:apk
 ```
 
 The server allows the app's WebView origin (`https://localhost`) by default. Change it with `CORS_ORIGINS`
-(comma-separated). Email sign-in works in the app. Google sign-in in the app still needs a deep-link redirect (not set up yet).
+(comma-separated). Email sign-in works in the app. Google sign-in
+opens the phone's browser and comes back through `com.brainwave.app://signin`; add that address in Supabase →
+Authentication → URL Configuration → Redirect URLs.
 
 ## How Learn works
 

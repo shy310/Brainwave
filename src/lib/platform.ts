@@ -11,6 +11,6 @@ const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
  */
 export const apiUrl = (path: string) => `${API_BASE}${path}`;
 
-/** The public web address, for links people open elsewhere (share links). */
+/** The public web address, for links people open elsewhere (shared lectures, emails). In the app, the page's own address is only the phone itself. */
 export const publicUrl = (path: string) =>
-  `${(import.meta.env.VITE_PUBLIC_URL || (isNativeApp() ? '' : window.location.origin) || window.location.origin).replace(/\/$/, '')}${path}`;
+  `${(import.meta.env.VITE_PUBLIC_URL || (isNativeApp() ? API_BASE : window.location.origin) || window.location.origin).replace(/\/$/, '')}${path}`;

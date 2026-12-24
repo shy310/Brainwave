@@ -127,3 +127,17 @@ Read as search results, not full pages.
 | [Recall after a recorded lecture](https://pmc.ncbi.nlm.nih.gov/articles/PMC4731506) and [Karpicke's review, 2025](https://learninglab.psych.purdue.edu/downloads/2025/2025_Karpicke_Retrieval_Based_Learning_Review.pdf) | Saying it from memory wins after a week, not right away. A podcast now asks "What stuck?" before it shows the main points. No study tested podcasts. |
 
 Not found: students' own complaints about NotebookLM's videos, or a study of why students stop watching.
+
+## Cycle 9: an Android app that behaves like one
+
+Read as search results; the plugin's own code was read in full.
+
+| Source | What we took from it |
+|---|---|
+| [Supabase: deep links in mobile apps](https://supabase.com/docs/guides/auth/native-mobile-deep-linking) and [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) | An address like `com.brainwave.app://signin` works, but only if it is on the list. Otherwise Supabase quietly uses the website. |
+| [Ionic forum: Supabase and Google in Capacitor](https://forum.ionicframework.com/t/setting-up-supabase-google-oauth-with-capacitor-android/234165) | Others got stuck on exchanging the code. The secret must survive Android closing the app. |
+| [Capgo: native Google sign-in](https://capgo.app/docs/plugins/social-login/supabase/google/android/) | The other way: Google's own account picker. Nicer, but needs keys and settings at Google for every build. Maybe later. |
+| [Privy: sign-in with Capacitor](https://docs.privy.io/recipes/capacitor-oauth.md) | Prefers https links to the app. Those need a file on the live site and the app's signing key, which doesn't exist yet. |
+| [Downloads in a web view](https://proandroiddev.com/blob-downloads-not-working-in-android-web-view-heres-the-real-fix-243144a2a426) and [Capgo's printer](https://capgo.app/docs/plugins/printer/getting-started/) | Downloads and `window.print()` do nothing there. Android's own printing takes about 20 lines, so no extra plugin. |
+| [Google Play policies](https://developer.android.com/distribute/play-policies) | Still to read before publishing: rules for AI content and for children. |
+

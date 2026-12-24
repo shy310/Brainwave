@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, Printer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { printPage } from '@/lib/share';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Spinner } from '@/ui/Spinner';
@@ -26,7 +27,7 @@ export default function PrintLecturePage() {
   useEffect(() => {
     if (!lecture?.notes) return;
     let cancelled = false;
-    void document.fonts.ready.then(() => setTimeout(() => { if (!cancelled) window.print(); }, 300));
+    void document.fonts.ready.then(() => setTimeout(() => { if (!cancelled) printPage(); }, 300));
     return () => { cancelled = true; };
   }, [lecture]);
 
@@ -40,7 +41,7 @@ export default function PrintLecturePage() {
         <Link to={`/lectures/${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium hover:bg-surface-2">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{t.common.back}
         </Link>
-        <Button size="sm" icon={<Printer className="size-4" />} onClick={() => window.print()}>{t.lectures.share.print}</Button>
+        <Button size="sm" icon={<Printer className="size-4" />} onClick={() => printPage()}>{t.lectures.share.print}</Button>
         <p className="w-full text-sm text-muted">{t.lectures.share.printHint}</p>
       </div>
       <header className="space-y-1">

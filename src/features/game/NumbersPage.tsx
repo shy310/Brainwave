@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Undo2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { canShare, share } from '@/lib/share';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
@@ -63,9 +64,9 @@ export default function NumbersPage() {
     if (open >= 0) setAt(open); else setShowEnd(true);
   };
   const [showEnd, setShowEnd] = useState(finished);
-  const share = async () => {
+  const shareResult = async () => {
     const s = tn.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), tn.levels[level], done.join(', '));
-    try { if (typeof navigator.share === 'function') await navigator.share({ text: s }); else { await navigator.clipboard.writeText(s); setCopied(true); } } catch { /* closed the share sheet */ }
+    if (canShare()) await share({ text: s }); else await navigator.clipboard.writeText(s).then(() => setCopied(true), () => {});
   };
 
   return (
@@ -97,7 +98,7 @@ export default function NumbersPage() {
             <p className="text-muted">{tn.allDoneBody}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setFree(makePuzzle(level, 1))}>{tn.more}</Button>
-              <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void share()}>{copied ? tn.copied : tn.share}</Button>
+              <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? tn.copied : tn.share}</Button>
             </div>
           </div>
         </section>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookMarked, Check, Copy, FileText, Layers } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { saveFile } from '@/lib/share';
 import { Sheet } from '@/ui/Sheet';
 import { ListRow, ListSection } from '@/ui/List';
 import { isRtl } from '@shared/locales';
@@ -8,11 +9,7 @@ import type { Lecture } from './repo';
 import { ankiTsv, docxBytes, fileName } from './exporters';
 import { notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 
-const save = (name: string, data: BlobPart, type: string) => {
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
+const save = (name: string, data: BlobPart, type: string) => void saveFile(name, new Blob([data], { type }));
 
 /** Take a lecture to other apps: flashcards to Anki, notes to Google Docs (.docx) or Notion (Markdown). */
 export const ExportSheet = ({ open, onClose, lecture, title }: { open: boolean; onClose: () => void; lecture: Lecture; title: string }) => {

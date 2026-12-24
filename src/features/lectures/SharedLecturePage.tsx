@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Printer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { printPage } from '@/lib/share';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/Wave';
 import { Button } from '@/ui/Button';
@@ -46,7 +47,7 @@ export default function SharedLecturePage() {
               </Card>
             )}
             <div className="flex flex-wrap gap-2 print:hidden">
-              <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => window.print()}>{t.lectures.share.print}</Button>
+              <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => printPage()}>{t.lectures.share.print}</Button>
               <Link to="/signin" className="inline-flex h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">{t.lectures.share.tryIt}</Link>
             </div>
           </>

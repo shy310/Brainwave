@@ -85,11 +85,19 @@ Cycle 7 (answers that feel good) is built. Next: cycle 8, back to videos and pod
 - Tests: 593 unit, the video, podcast, accessibility, study and first-load browser tests (76), 15 account tests: all pass. Full demo suite not yet run on this code.
 - Not tested: whether real AI writes good "place" and "sentence" scenes.
 
+### Cycle 9: launch readiness, the Android app
+- Google sign-in helps the student who made their account with Google on a laptop: until now they couldn't open it in the app at all.
+- `src/app/androidApp.ts` (sign-in, back button), `src/app/androidFiles.ts` (files, sharing, printing), `src/lib/share.ts` (what pages call), `PagePrinterPlugin.java`. Loaded only in the app.
+- Decision: Google sign-in uses its own client with a one-time code (PKCE), so another app that catches the link can't use it. Emails keep the old flow, because they may be opened on another device.
+- New free Capacitor plugins (MIT): app, browser, filesystem, share.
+- `.github/workflows/check.yml`: the first CI. The Android SDK can't be downloaded in this session, so GitHub is what compiles the app.
+- Tests: 595 unit and 16 account tests pass, 5 of them new in `tests/account/android.spec.ts`. The phone's side is a stand-in.
+
 ## Next
 
-- Cycle 9: look and feel, or launch readiness (Google sign-in in the Android app).
+- Look and feel; new-student empty states.
 - Idea: cards from a video or podcast in Review. `card_reviews` only accepts lecture cards, so it needs a database file.
-- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones, Google sign-in in the Android app.
+- Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones.
 
 ## Decisions
 

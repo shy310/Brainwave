@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Download, FileAudio, Trash2, X } from '@/ui/icons';
 import { Cover } from '@/features/media/Cover';
 import { useI18n } from '@/i18n';
+import { saveFile } from '@/lib/share';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/Wave';
 import { Button } from '@/ui/Button';
@@ -72,12 +73,7 @@ export default function PodcastPage() {
     navigate('/podcasts', { replace: true });
   };
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([`# ${episode.title}\n\n${scriptText(episode.script)}\n`], { type: 'text/plain;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `${episode.title}.txt` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = () => void saveFile(`${episode.title}.txt`, new Blob([`# ${episode.title}\n\n${scriptText(episode.script)}\n`], { type: 'text/plain;charset=utf-8' }));
 
   // Natural-voice MP3s concatenate cleanly, so the episode is just every line joined.
   const downloadMp3 = async () => {
@@ -91,10 +87,7 @@ export default function PodcastPage() {
         parts.push(await loadSpeech(lines[i].text, pair[lines[i].speaker]));
         setMp3({ done: i + 1, total: lines.length });
       }
-      const url = URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: `${episode.title}.mp3` });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      await saveFile(`${episode.title}.mp3`, new Blob(parts, { type: 'audio/mpeg' }));
     } catch {
       setMp3Error(true);
     } finally {

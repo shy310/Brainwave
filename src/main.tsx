@@ -13,9 +13,11 @@ import type { Locale } from '@shared/locales';
 import '@fontsource-variable/rubik/index.css';
 import '@fontsource/varela-round/index.css';
 import './styles.css';
+import { isNativeApp } from './lib/platform';
 import { registerServiceWorker } from './features/schedule/webPush';
 
 registerServiceWorker();
+if (isNativeApp()) void import('./app/androidApp').then((m) => m.startAndroidApp()).catch((err) => console.error('App features did not start', err));
 // iOS Safari only shows :active (the pressed look) on touch when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 

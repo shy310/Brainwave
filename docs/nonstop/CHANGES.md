@@ -1,5 +1,16 @@
 # What's new
 
+## Cycle 9: the Android app
+
+Tested with a stand-in for the phone, not on a real one.
+
+- **Google sign-in in the app.** It opens the phone's own browser and comes back signed in, also if Android closed the app meanwhile. It needs one setting from you (FOR-SHY, part 2).
+- **The back button** closes what's open first, then goes back, then leaves the app without stopping a recording.
+- **Files, sharing and printing in the app.** Downloads (transcript, Anki, Word, podcast MP3, recording) and "Save as PDF" did nothing inside the app. Now they open the phone's share sheet or its print window.
+- Links in emails sent from the app (confirm, new password, new email) no longer point to the phone itself.
+- Downloading a kept recording on the web saves the file instead of leaving the app.
+- Every pull request is now checked by GitHub for free: types, unit tests, web build and the Android app.
+
 ## Cycle 8: lessons you do something in
 
 - **Answer on the picture.** Some video lessons now ask you to drag a point along a graph or a number line. If you miss, the teacher says what your place means ("it is 6 there, and we want 4") and you go on from there. After two misses you can ask to see it. Try it: `/videos/example`, the part "You drive" (English) or "جرب بنفسك" (Arabic).

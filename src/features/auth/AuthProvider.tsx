@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabase, isDemo } from '@/lib/supabase';
 import { unsubscribePush } from '@/features/schedule/webPush';
 import { storage } from '@/lib/storage';
+import { isNativeApp, publicUrl } from '@/lib/platform';
 import { setAiContext } from '@/lib/api';
 import { isConnectionError, isOffline } from '@/lib/connection';
 import { useI18n } from '@/i18n';
@@ -141,7 +142,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signUp(email, password) {
       if (!supabase) return { needsConfirmation: false };
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: `${window.location.origin}/` },
+        email, password, options: { emailRedirectTo: publicUrl('/') },
       });
       if (error) throw error;
       if (alreadyRegistered(data.user)) throw new Error('User already registered');
@@ -149,6 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async signInWithGoogle() {
       if (!supabase) return;
+      if (isNativeApp()) { await (await import('@/app/androidApp')).googleSignIn(); return; }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google', options: { redirectTo: `${window.location.origin}/` },
       });
@@ -156,7 +158,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async resetPassword(email) {
       if (!supabase) return;
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/settings` });
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: publicUrl('/settings') });
       if (error) throw error;
     },
     startDemo() {
