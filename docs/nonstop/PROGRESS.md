@@ -16,17 +16,26 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 27: notes that ask before they tell (AI notes alone gave the worst test results, see RESEARCH, cycle 26).
+Cycle 28: podcasts and videos again (last visit: cycle 24), or ready to launch.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 27: from memory
+- For the student who reads the notes three times the night before and thinks they know them. Better than nicer notes, because notes made by AI alone gave the worst test results.
+- `/lectures/:id/recall` (`src/features/lectures/RecallPage.tsx`, `shared/recall.ts`, `recallStore.ts`). No AI, no credits, works offline and with every lecture that has notes.
+- Decision: the student compares, not the AI. It's at once, free, and comparing point by point is part of the learning. An AI check could come later as an extra.
+- Decision: what stayed and what got away is kept on this device only (`bw.recall`, the newest 60 lectures; gone after signing out). No migration. The flashcards made from it are saved like all others.
+- Fixed on the way: long words in a lecture's title broke in the middle on small phones (Russian).
+
 ### Cycle 26: quizzes you can't guess
+- The browser tests caught a bug before the commit: weak spots were never cleared, because mixing the answers makes a copy of the question. `QuizRunner` hands back the question it was given.
 - For the student who does every quiz twice and gets 100% without knowing why. Better than another kind of question, because quizzes are used after every lecture and feed games, practice exams, the warm-up and weak spots.
 - `shared/fairQuiz.ts`: `mixAnswers`, `givesAway`, `pickQuestions`, `quizProblems`. `whyNot` in `QuestionSchema` is optional, so old quizzes still work; no migration (it's inside the saved JSON).
 - Decision: code mixes the answers, not the AI. If a text says "option B" or "the second answer", the order stays.
 - Decision: the AI is asked a second time only if at least two questions, and more than a third, give themselves away. That can cost one more AI call for such a quiz.
 - The reasons are thrown away when they don't fit the marked answer.
 - Not tested with real AI: whether the model writes good reasons and answers of equal length.
+- Checked: 975 unit tests, 42 account tests, the whole browser suite (653 passed, 9 skipped, 2 failed: one test, on phone and computer, tapped "the last answer" as the wrong one; it now picks a wrong answer by its text).
 
 ### Cycle 25: a chemistry game
 - "Both sides" (`shared/sides.ts`, `src/features/game/SidesPage.tsx`, texts in `reactionTexts.ts`) helps the student who learned balancing as a trick with numbers, and the new student without a lecture. Better than a third style for an old game: only two games worked for everybody, and none was about science.

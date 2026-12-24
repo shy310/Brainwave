@@ -61,7 +61,7 @@ test('from a quiz with a mistake straight to an episode about it', async ({ page
   const asked = await mock(page, script);
   await page.goto('/lectures/lec1');
   await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click();
-  await page.getByRole('radiogroup', { name: en.quiz.yourAnswer }).getByRole('radio').last().click();
+  await page.getByRole('radiogroup', { name: en.quiz.yourAnswer }).getByRole('radio').filter({ hasNotText: 'Friction' }).first().click();
   await page.getByRole('button', { name: en.quiz.check }).click();
   await page.getByRole('button', { name: new RegExp(`^${en.quiz.finish}`) }).click();
   await page.getByRole('link', { name: en.mediaFocus.hear }).click();

@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 27: from memory
+
+- **From memory** (open a lecture → the yellow "From memory" button above the notes). You see only a heading. Write what you still know, then compare with the notes and tick each point you had. At most five points at a time.
+- Stuck? "Show the first words" gives a small push.
+- At the end you see what got away. Try only those again, or make flashcards of them. Next time it offers to start there.
+- No AI, no credits, and closing the tab in the middle loses nothing. Also works with the example lecture.
+- Fixed: on small phones, long words in a lecture's title no longer break in the middle.
+
 ## Cycle 26: quizzes you can't guess
 
 - **A wrong answer explains itself.** The AI now writes for every wrong option which thinking leads there and what's wrong with it. You see it at once, without another AI call. "Why not the others?" shows the rest. Works for new quizzes.

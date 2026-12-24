@@ -78,6 +78,7 @@ export const router = createBrowserRouter([{
         { path: 'lectures/review', lazy: page(() => import('@/features/lectures/ReviewPage')) },
         { path: 'lectures/schedule', lazy: page(() => import('@/features/schedule/SchedulePage')) },
         { path: 'lectures/:id/map', lazy: page(() => import('@/features/lectures/ConceptMapPage')) },
+        { path: 'lectures/:id/recall', lazy: page(() => import('@/features/lectures/RecallPage')) },
         { path: 'lectures/:id/cheatsheet', lazy: page(() => import('@/features/lectures/CheatSheetPage')) },
         { path: 'lectures/:id', lazy: page(() => import('@/features/lectures/LecturePage')) },
         { path: 'videos', lazy: page(() => import('@/features/videos/VideosPage')) },

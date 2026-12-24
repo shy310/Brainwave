@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
+import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, PenLine, ScrollText } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { Loading } from '@/ui/Wave';
 import { LiveWave } from '@/ui/LiveWave';
@@ -63,6 +63,12 @@ import { EditWithAi, type NoteSelection, type NotesEdited } from './EditWithAi';
 import { shiftBlocks } from '@shared/notesEdit';
 import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
+
+/** Long words get smaller letters on a phone, so "Фотосинтез" stays in one piece. */
+const titleSize = (title: string) => {
+  const longest = Math.max(0, ...title.split(/[\s-]+/).map((w) => w.length));
+  return longest > 13 ? 'text-xl min-[400px]:text-2xl' : longest > 9 ? 'text-2xl min-[400px]:text-3xl' : 'text-3xl';
+};
 
 const TABS = ['notes', 'transcript', 'quiz', 'cards'] as const;
 const TAB_ICON = { notes: NotebookText, transcript: AudioLines, quiz: ListChecks, cards: Layers } as const;
@@ -361,7 +367,7 @@ export default function LecturePage() {
           </form>
         ) : (
           <div className="relative min-w-0 space-y-3 pe-20 sm:pe-32">
-            <h1 className="text-3xl font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-4xl" dir="auto">{title}</h1>
+            <h1 className={cn('font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-4xl', titleSize(title))} dir="auto">{title}</h1>
             {/* Where it came from, how long, when, and its folder: small chips under the title. */}
             <p className="flex flex-wrap items-center gap-1.5 text-sm">
               {videoId ? (
@@ -415,7 +421,10 @@ export default function LecturePage() {
             : lecture.notes ? (
               <article className="space-y-4">
                 {/* The notes' style is a setting of the notes: a chip that opens Customize, not a second row of tabs. */}
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link to={`/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <PenLine className="size-4" aria-hidden="true" />{t.lectures.recall.open}
+                  </Link>
                   <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
                     <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />

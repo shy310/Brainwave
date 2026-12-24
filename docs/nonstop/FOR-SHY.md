@@ -17,6 +17,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
 - **Report a mistake**: the small flag under a tutor answer, and in quizzes, notes, videos and podcasts.
+- **"From memory" in the notes.** Open a lecture (the example works too) → the yellow button. Write what you still know, compare, and turn what got away into flashcards. It uses no credits.
 - **Quizzes you can't guess.** Answers change places every time, and a wrong answer tells you at once what was wrong with it (new quizzes; making one needs real AI).
 - **Four new games.** Games → Where is it?, Both sides (chemistry), Dive and Make the number. All but Dive work without any lecture.
 - **It works without internet.** Sign in on your phone, wait ten seconds, turn on flight mode and reload: the newest lectures and Review still work.

@@ -644,6 +644,16 @@ export const en = {
     liveTranscript: 'Live transcript', waitingFirst: 'The first minute will appear here soon…',
     leaveWarning: 'Your lecture is still being processed. Leave anyway?',
     // Lecture page
+    recall: {
+      open: 'From memory', title: 'What do you still know?', part: (i: number, n: number) => `Part ${i} of ${n}`,
+      points: (n: number) => (n === 1 ? 'One point belongs here.' : `${n} points belong here.`), terms: 'What do these words mean?',
+      how: 'Write what you remember. Key words are enough.', hint: 'Show the first words', compare: 'Compare', yours: 'You wrote', tick: 'Tick what you had.',
+      next: 'Next part', finish: 'See what stayed', result: (k: number, n: number) => `${k} of ${n} stayed with you.`,
+      gaps: 'These got away. Now you know what to look at.', noGaps: 'Nothing got away.', tryMissed: 'Try these again', makeCards: 'Make flashcards of them',
+      cardsMade: 'They’re in your flashcards now.', cardsFailed: 'The cards couldn’t be saved. Please try again.',
+      lastTime: (n: number) => (n === 1 ? 'Last time, one point got away. Start with it?' : `Last time, ${n} points got away. Start with those?`), onlyMissed: 'Start there', everything: 'Everything',
+      noNotes: 'This lecture has no notes yet.', toLecture: 'Open the lecture',
+    },
     tabsView: { notes: 'Notes', transcript: 'Transcript', quiz: 'Quiz', cards: 'Cards', ask: 'Ask' },
     writingNotes: 'Writing your notes…', notesFailed: 'Could not write notes.', summary: 'Summary', keyTerms: 'Key terms',
     reminders: 'Homework & reminders', regenerate: 'Write again', copy: 'Copy', copied: 'Copied', download: 'Download',

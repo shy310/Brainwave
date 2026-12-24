@@ -54,7 +54,7 @@ test('a new student with an account adds the example lecture; it is saved but no
 });
 
 const ID = '11111111-1111-4111-8111-111111111111';
-for (const path of [`/videos/${ID}`, `/podcasts/${ID}`, `/groups/${ID}`, `/groups/${ID}/s/${ID}`, `/exams/${ID}`, `/lectures/${ID}/map`, `/lectures/${ID}/cheatsheet`, `/lectures/${ID}/print`, '/join/abcdefgh', '/s/abcdefghijklmnopqrstuv']) {
+for (const path of [`/videos/${ID}`, `/podcasts/${ID}`, `/groups/${ID}`, `/groups/${ID}/s/${ID}`, `/exams/${ID}`, `/lectures/${ID}/map`, `/lectures/${ID}/cheatsheet`, `/lectures/${ID}/recall`, `/lectures/${ID}/print`, '/join/abcdefgh', '/s/abcdefghijklmnopqrstuv']) {
   test(`${path}: what could not be loaded is not called "not found"`, async ({ page, student }) => {
     await openThenLose(page, student);
     await page.goto(path);
