@@ -1,5 +1,9 @@
 # What's new
 
+## Cycle 55: what is that part called?
+
+- **"Name the part"** (Games, or `/play/parts`): an animal cell, a plant cell, a flower, a heart, an eye and a nerve cell. Tap the names first to see where each part is and what it does. Then play without the names. What you miss comes once more at the end.
+
 ## Cycle 54: links and tabs
 
 - **Shared notes stay out of Google.** Pages opened by a share link or a group invitation now ask search engines not to list them. The privacy page says so.

@@ -11,8 +11,8 @@ import { cn } from '@/lib/cn';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'push' | 'when'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'push' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'when'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -61,6 +61,15 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
+      </>
+    ) : game === 'parts' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <path d="M112 14C150 8 196 24 200 58C202 92 164 110 118 108C74 106 48 88 50 58C52 32 80 18 112 14Z" fill="#a9d2ff" stroke="#fff" strokeWidth="5" />
+        <circle cx="98" cy="58" r="24" fill="#b9a7ff" stroke="#0b2559" strokeWidth="2.5" /><circle cx="105" cy="51" r="7" fill="#5b3fc4" />
+        <g transform="translate(158 44) rotate(28)"><rect x="-18" y="-9.5" width="36" height="19" rx="9.5" fill="#ff8f7a" stroke="#0b2559" strokeWidth="2.5" /><path d="M-11 4V-3Q-8 -7 -5 -3V3Q-2 7 1 3V-3Q4 -7 7 -3V3" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g>
+        <g fill="none" stroke="#0f8a5f" strokeWidth="4.5" strokeLinecap="round"><path d="M132 80q17 9 34 -2M135 88q14 7 27 -2" /></g>
+        <path d="M174 46H232" stroke="#febf46" strokeWidth="3" strokeLinecap="round" /><rect x="232" y="28" width="58" height="36" rx="18" fill="#febf46" /><text x="261" y="54" fontFamily="Varela Round, sans-serif" fontSize="23" fontWeight="700" textAnchor="middle" fill="#0b2559">?</text>
       </>
     ) : game === 'push' ? (
       <>

@@ -22,6 +22,13 @@ Cycles 49 (review by ear) and 50 (chance in video lessons) are built and pushed.
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 55: Name the part
+- For the student with a biology test on Thursday where a drawing has to be labelled. Better than more quiz questions, because those only have words. The same drawings can later be used in video lessons.
+- `shared/parts.ts` (parts, places, names), `src/features/videos/stage/PartsDrawing.tsx` (all drawn in code, no outside pictures), `PartsPage.tsx`, `partsTexts.ts`; tests `parts.test.ts`, `parts.spec.ts`.
+- Decisions: someone who can't see the picture is asked by what the part does. The heart says that its right side is on your left, and that blue doesn't mean blue blood: students get both wrong. On phones the names nobody chose disappear after the answer, so picture, reason and button fit on one screen.
+- Please check: the Arabic, Hebrew and Russian names are the ones I know from schoolbooks. A teacher should look at them once.
+- `videos.spec.ts` ("make a video from a request") now expects the new video twice, because since cycle 52 it also stands on top to go on with.
+
 ### Cycle 54: links and tabs
 - For the student who posts a share link in an open class forum, and for the one with six tabs called "BrainWave". Better than a new feature: other AI apps had shared chats turn up in Google this way.
 - `vercel.json` (`X-Robots-Tag` for `/s/` and `/join/`), `public/robots.txt` (there was none: the address gave the app's page), `linkPreview` in `vite.config.ts`, `public/brand/preview.png` (made from our logo), `src/app/tabTitle.ts`; tests `links.test.ts`, `tab-title.spec.ts`.

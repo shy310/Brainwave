@@ -56,7 +56,8 @@ test('make a video from a request, play it, jump scenes and ask about a moment',
 
   // Saved and listed.
   await page.getByRole('link', { name: 'Video lessons' }).first().click();
-  await expect(page.getByRole('link', { name: /Parabolas in two minutes/ })).toBeVisible();
+  // Twice: it was stopped halfway, so it also stands on top to go on with.
+  await expect(page.getByRole('link', { name: /Parabolas in two minutes/ })).toHaveCount(2);
 });
 
 test('a topic page opens the video maker for that topic', async ({ page }) => {

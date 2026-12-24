@@ -681,3 +681,11 @@ Three searches, read as results and not whole pages.
 - **Shared AI chats ended up in search engines** again and again: Grok's [more than 300,000](https://www.tomsguide.com/ai/hundreds-of-thousands-of-grok-chatbot-conversations-are-showing-up-in-google-search-heres-what-happened), and in July 2026 [Claude's](https://www.malwarebytes.com/blog/privacy/2026/07/shared-claude-chats-were-searchable-on-google). → Our share pages said nothing to search engines either. Now they do.
 - **Blocking a page in robots.txt is not the same as hiding it**: then the engine never reads "noindex" ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing), [what went wrong elsewhere](https://searchenginejournal.com/indexed-claude-chats-show-why-disallow-is-not-noindex/583852)). → A header, and no block.
 - **Link pictures**: a whole address, at least 300 px wide, under 600 kB by [WhatsApp's own page](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/); others say 300 kB. → 1200 × 630, 38 kB.
+
+## Cycle 55: naming parts
+
+Five searches, read as results and not whole pages. What students say about labelling apps didn't turn up.
+
+- **Being asked beats looking again in anatomy**: 13% more after six months in [one course](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8368804/). For pictures without meaning [no such effect was found](https://www.colorado.edu/lab/cowell-lab/media/68). → Look first, then without names, and every part comes with its job, not only a name.
+- **Blue vessels in drawings may teach that blood is blue** ([a teacher](https://sites.miamioh.edu/exemplary-science-teaching/2019/02/what-do-you-mean-my-bloods-not-blue/)), and left and right get swapped. → The heart says both in words.
+- Quizlet's free diagrams stop at [eight places](https://help.quizlet.com/hc/articles/360029631292). → Ours have up to ten, and nothing to pay.
