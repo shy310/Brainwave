@@ -718,3 +718,16 @@ Six searches, read as results, not as whole pages.
 - **Going over ten**: schools teach it as [filling the ten first](https://education.nsw.gov.au/teaching-and-learning/curriculum/mathematics/mathematics-curriculum-resources-k-12/thinking-mathematically-resources/mathematics-s1-capture-10). → The dots move and show it.
 - **What parents dislike** in maths apps: [paywalls and distractions](https://www.commonsensemedia.org/app-reviews/prodigy-kids-math-game/user-reviews/adult), and [time pressure that upsets children](https://www.commonsensemedia.org/website-reviews/explorelearning-reflex/user-reviews/adult). → No clock.
 - **Rules everyone at the table understands**: the makers of [Mario Party](https://gamegene.app/en/library/records/claims/95829afa-8a94-43ca-ac4a-6c8396e7da2c?utm_source=mcp) kept them plain so a family can play. → One question, one touch.
+
+## Cycle 59: the Moon, day and night, the seasons
+
+Four searches, read as results and abstracts, not as whole papers.
+
+- **The commonest wrong answer is the Earth's shadow** ([NSTA](https://www.nsta.org/phases-moon)). It only falls on the Moon in an eclipse. → The lesson and the first card say so.
+- **From space and from here, side by side.** Seeing the Moon's way from space helped five of six students aged 12 to 14 ([planetarium study](https://link.springer.com/article/10.1007/s11165-015-9460-3)); a tiny group. → Every sky picture shows both.
+- **Changing the point of view is the hard part** for children; a Japanese sixth-grade class did better with a model that puts [the observer in the middle](https://www.jstage.jst.go.jp/article/sjst/63/1/63_B21013/_article/-char/en). → The dotted line from the Earth to the Moon, and the hint "go from the Earth to the Moon with your eyes".
+- **Children also show day and night with their hands**, from both points of view ([Frontiers](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2020.01123/pdf)). → Move it yourself, don't only watch.
+- **An animation isn't better by itself.** A thesis with grades 5 and 6 compared drawings, animations and models and found [no clear winner](https://physics.byu.edu/docs/thesis/831). → We promise nothing, and let the student place the Moon.
+- **Seasons**: many think the Earth is closer to the sun in summer, partly because of [drawings with a stretched way round](https://indico.unina.it/event/73/contributions/1042/attachments/359/639/2010_-_How_different_variants_of_orbit_diagrams_influence_students.pdf); [McGill](https://www.mcgill.ca/sciedchantier7/evidence-based-interventions/earth-and-space-science-seasons) lists the same mistake. → A circle, a leaning axis, and a rule for the AI.
+- **Facts used**: the round takes about [29.5 days](https://science.nasa.gov/moon/moon-phases); a daytime moon is easiest to find in the [afternoon, in the week before full moon](https://earthsky.org/space/when-can-you-see-a-daytime-moon/).
+- **How a class does it**: turning around a lamp with a ball in the hand ([NASA JPL](https://www.jpl.nasa.gov/edu/resources/lesson-plan/moon-phases/)). An idea for later: "do it at home" after the lesson.

@@ -104,19 +104,20 @@ export const partAfter = (picture: PictureId, id: string): string | null => {
 /** A question about it: "after left-atrium". */
 export const readPartsCheck = (check: string): string | null => /^\s*after\s+([a-z-]+)\s*$/i.exec(check)?.[1].toLowerCase() ?? null;
 
-/** Words without what differs from one writer to the next: capitals, "the" in every language, a plural s. */
+/** Words without what differs from one writer to the next: capitals, articles, a plural s. */
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\s־-]/gu, ' ').split(/[\s־-]+/)
-  .filter((w) => w && w !== 'the').map((w) => (w.length > 3 ? w.replace(/^(?:ال|ה)/, '').replace(/([a-z])s$/, '$1') : w));
-/** Which part of this picture an answer names; it may go on after the name. */
-export const partNamed = (picture: PictureId, said: string): string | null => {
+  .filter((w) => w && !['the', 'a', 'an'].includes(w)).map((w) => (w.length > 3 ? w.replace(/^(?:ال|ה)/, '').replace(/([a-z])s$/, '$1') : w));
+/** Which of these things an answer names; it may go on after the name. */
+export const namedIn = (list: { id: string; name: Record<Locale, string> }[], said: string): string | null => {
   const has = words(said);
   let best: string | null = null, most = 0;
-  for (const part of PARTS[picture]) for (const name of Object.values(part.name)) {
+  for (const it of list) for (const name of Object.values(it.name)) {
     const w = words(name);
-    if (w.length > most && w.every((x, i) => has[i] === x)) { best = part.id; most = w.length; }
+    if (w.length > most && w.every((x, i) => has[i] === x)) { best = it.id; most = w.length; }
   }
   return best;
 };
+export const partNamed = (picture: PictureId, said: string) => namedIn(PARTS[picture], said);
 /** A picture as an AI asks for it. */
 export const pictureOf = (text: string): PictureId | null => {
   const t = text.trim().toLowerCase().replace(/^(?:an?|the|human)\s+/, '').replace(/\s+cell$/, '');

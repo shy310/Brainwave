@@ -24,9 +24,9 @@ import { gradeBand, isYoung } from '@shared/grades';
 
 /** The games that need nothing, the ones that suit the grade first. */
 const FREE = {
-  young: ['ten', 'numbers', 'luck', 'push', 'lights', 'where', 'parts', 'when', 'sides'],
-  elementary: ['numbers', 'where', 'lights', 'luck', 'push', 'parts', 'when', 'ten', 'sides'],
-  older: ['where', 'when', 'lights', 'luck', 'parts', 'push', 'sides', 'numbers', 'ten'],
+  young: ['ten', 'numbers', 'luck', 'push', 'moon', 'lights', 'where', 'parts', 'when', 'sides'],
+  elementary: ['numbers', 'where', 'moon', 'lights', 'luck', 'push', 'parts', 'when', 'ten', 'sides'],
+  older: ['where', 'when', 'lights', 'luck', 'parts', 'push', 'sides', 'moon', 'numbers', 'ten'],
 } as const;
 /** How many of them a young child meets first. */
 const EASY = 4;

@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 59: the sky
+
+- **Video lessons can show the sky**: the Moon on its way around us, day and night, and the seasons. One picture shows it from space, the other shows what we see from here. The app works out how much of the Moon is bright, so the drawing can't be wrong.
+- **An eleventh example lesson, "Why the Moon changes its shape"**, and the first one a young child can follow: `/videos/example-moon`.
+- **"Where is the Moon?"**, a new game (Games, or `/play/moon`): push the Moon around the Earth and watch it change, then find the right place for six moons. After a wrong place you see what the Moon would look like from there, and try again.
+
 ## Cycle 58: an app that fits a first-grader too
 
 - **"Make ten"** (Games, or `/play/ten`), a new game for the youngest: count dots, fill a frame of ten, and see why 8 + 5 is 13. Touch the dots to count them. The questions are read aloud by themselves up to grade 2, where the device has a voice. No clock and no score.

@@ -11,8 +11,8 @@ import { cn } from '@/lib/cn';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'when'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'when'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'when' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -61,6 +61,15 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
+      </>
+    ) : game === 'moon' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <g stroke="#febf46" strokeWidth="3.5" strokeLinecap="round" fill="none"><path d="M28 36h30m-8 -7l8 7l-8 7M28 84h30m-8 -7l8 7l-8 7" /></g>
+        <circle cx="130" cy="60" r="44" fill="none" stroke="#dbeaff" strokeOpacity={0.6} strokeWidth="2.5" strokeDasharray="7 7" />
+        <circle cx="130" cy="60" r="17" fill="#1d3a78" /><path d="M130 43a17 17 0 0 0 0 34Z" fill="#3d98ff" /><circle cx="130" cy="60" r="17" fill="none" stroke="#fff" strokeWidth="2.5" />
+        <circle cx="130" cy="104" r="11" fill="#1d3a78" /><path d="M130 93a11 11 0 0 0 0 22Z" fill="#fff6dc" /><circle cx="130" cy="104" r="11" fill="none" stroke="#fff" strokeWidth="2" />
+        <g transform="translate(246 60)"><circle r="38" fill="#17305f" stroke="#fff" strokeOpacity={0.5} strokeWidth="2" /><path d="M0 -38A38 38 0 0 1 0 38Z" fill="#fff6dc" /><g fill="#d9cda6"><circle cx="13" cy="-14" r="6.5" /><circle cx="22" cy="6" r="5" /><circle cx="9" cy="17" r="4" /></g></g>
       </>
     ) : game === 'ten' ? (
       <>

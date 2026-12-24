@@ -271,6 +271,7 @@ export const en = {
     lights: { name: 'Light it up', body: 'Guess what happens to a bulb, or build your own circuit.' },
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
     ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add. It can be read aloud.' },
+    moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
     luck: { name: 'Pure luck?', body: 'Guess which number wins the race, or try to fake a coin.' },
     parts: { name: 'Name the part', body: 'A cell, a heart, an eye: what is what?' },
     push: { name: 'Push and pull', body: 'See the forces, and say what happens next.' },

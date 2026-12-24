@@ -10,6 +10,8 @@ import { GENES_EXAMPLE } from '../../../shared/examples/peas.js';
 import { CHANCE_EXAMPLE } from '../../../shared/examples/six.js';
 import { FORCES_EXAMPLE } from '../../../shared/examples/push.js';
 import { PARTS_EXAMPLE } from '../../../shared/examples/heart.js';
+import { SKY_EXAMPLE } from '../../../shared/examples/moon.js';
+import { SKY } from '../../../shared/sky.js';
 import { PARTS, ROUTES } from '../../../shared/parts.js';
 import { MAP_EXAMPLE } from '../../../shared/examples/summer.js';
 import { inCountry } from '../../places.js';
@@ -48,6 +50,8 @@ const describeWhole = (source: MediaSource): string => {
   return `Teach what the student asked for: """${source.prompt}"""\nIf the request is not a learning topic, or is harmful, teach a closely related safe learning topic instead.`;
 };
 
+/** Where the sky can go, as the AI can ask for it. */
+const SKY_LIST = Object.entries(SKY).map(([view, stops]) => `"${view}" has {${stops.map((x) => x.id).join('}, {')}}`).join('; ');
 /** The pictures whose parts have names, as the AI can ask for them. */
 const PARTS_LIST = Object.entries(PARTS).map(([id, parts]) => {
   const ways = ROUTES[id as keyof typeof PARTS] ?? [];
@@ -114,6 +118,8 @@ Use at least four different kinds, and more than half of the scenes must draw so
   ${JSON.stringify(CHANCE_EXAMPLE)}
 - "parts": a picture from biology whose parts have names. The app draws it and writes the names itself, in the student's language and spelled right. "items": one picture in "text", or two to compare ("animal" and "plant"). There are only these, each with the ids of its parts: ${PARTS_LIST}. A cue with a part's id, like {left-ventricle}, lights that part and writes its name next to it, exactly when you say it; in two pictures it lights in both. The cue for what moves sets it going: blood, light, a signal, a pollen tube. 3 to 6 parts in one scene: say what each does, not only what it's called. The heart is that of someone facing you: its right side is on the student's left, so say so once. Never say that blood is blue. The best question asks what comes next: "keep": true, options that are names of parts, and as "check" "after left-atrium" (a program knows the order in the heart, the eye, the nerve cell and the flower). When a topic is about one of these pictures, use this kind instead of "board". For example:
   ${JSON.stringify(PARTS_EXAMPLE)}
+- "sky": the Sun's light, the Earth and the Moon, drawn and moved by the app, from space and as we see it. "items": exactly one, with "text" "moon" (the Moon's month; a second picture shows its shape in our sky), "day" (the Earth turns; a second picture shows what someone on it sees) or "year" (the Earth goes round the Sun with its leaning axis). The cues move it, and the app writes the name: ${SKY_LIST}, and in every one {round} (once all the way around). Everything only goes forwards, so name the places in this order. The sunlight comes from the left. The app never draws an eclipse, and never a way round the Sun that looks long and thin: the seasons come from the leaning axis, not from the distance. The dark part of the Moon is not the Earth's shadow. The best question asks what comes next: "keep": true, options that are names of these places, and as "check" "after waxing-gibbous". When a topic is about the Moon's shape, day and night or the seasons, use this kind instead of "board" or "cycle". For example:
+  ${JSON.stringify(SKY_EXAMPLE)}
 - "graph": "xMin", "xMax" and shapes "curve" ("fn" in plain maths: "x^2 - 2*x", "sin(x)"), and on it "point" (at "x"), "tangent" (at "x"), "area" (from "x" to "x2"). Heights are computed for you. Slide a point with {p>3}.
 - "line": a number line from "xMin" to "xMax" with "point" (at "x"), "jump" (from "x" to "x2") and "area". Good for counting, negatives, fractions.
 - "math": "items", one line of a calculation each: "text" with LaTeX in $...$, "note" = why this step. For every line that can be computed, put the calculation in "check" as plain maths, like "3*4 + 2 = 14". It is verified by a program.

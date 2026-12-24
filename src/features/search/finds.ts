@@ -9,8 +9,8 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'guest' | 'ear' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -35,6 +35,7 @@ export const FINDS: Record<FindId, Find> = {
   lights: { to: '/play/lights', tool: 'games', topics: at('sci-h2-t3') },
   luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
   ten: { to: '/play/ten', tool: 'games', topics: at('math-k-t1', 'math-k-t3', 'math-e13-t1') },
+  moon: { to: '/play/moon', tool: 'games', topics: at('sci-elem-t4') },
   parts: { to: '/play/parts', tool: 'games', topics: at('sci-elem-t2', 'sci-mid-t1', 'sci-h-t1', 'sci-e13-t1') },
   push: { to: '/play/push', tool: 'games', topics: at('sci-h2-t1', 'sci-mid-t5') },
   sides: { to: '/play/sides', tool: 'games', topics: at('sci-h-t5', 'sci-h-t6') },
@@ -52,6 +53,7 @@ export const FINDS: Record<FindId, Find> = {
   lessonPush: { to: '/videos/example-push', tool: 'videos', topics: at('sci-h2-t1', 'sci-mid-t5') },
   lessonPeas: { to: '/videos/example-peas', tool: 'videos', topics: at('sci-mid-t2', 'sci-h-t2') },
   lessonHeart: { to: '/videos/example-heart', tool: 'videos', topics: {} },
+  lessonMoon: { to: '/videos/example-moon', tool: 'videos', topics: at('sci-elem-t4') },
   lessonSix: { to: '/videos/example-six', tool: 'videos', topics: at('math-mid-t7', 'math-h2-t5') },
   words: { to: '/words', tool: 'words' },
   spelling: { to: '/words?new=1', tool: 'words' },

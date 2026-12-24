@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 57 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
+Cycles 51 to 59 are built and pushed. Ideas: the Android app, first visit, a game about heredity, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 59: the sky
+
+- Why: all ten example lessons were for older students, and the app suggested "Why does the moon change its shape?" and "Why do we have seasons?" without being able to draw either.
+- `shared/sky.ts` knows the places on the way round (8 phases, 4 times of day, 4 months), what comes next, and how much of the Moon is lit. `stage/SkyDrawing.tsx` draws it, `stage/Sky.tsx` moves it to where the voice is, always forwards. New scene kind `sky` with the views `moon`, `day`, `year`; a question can be checked with `after waxing-gibbous`.
+- Decisions: sunlight always from the left, also in Hebrew and Arabic. Phases as seen from the northern half of the world (the game says so). The way round the sun is a circle seen from the side, never a stretched one, and the axis always leans the same way. "Not to scale" is written on the pictures.
+- Not checked with real AI: whether it chooses this picture by itself. The views `day` and `year` have no example lesson yet.
 
 ### Cycle 58: an app that fits a first-grader
 - For the child in grade K to 3, and the parent beside them, who met derivatives and lectures on the first screen. Better than another tool for older students, because the app says "K to college" and had no game for the first three years.

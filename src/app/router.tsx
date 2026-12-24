@@ -70,6 +70,7 @@ export const router = createBrowserRouter([{
         { path: 'play/lights', lazy: page(() => import('@/features/game/LightsPage')) },
         { path: 'play/when', lazy: page(() => import('@/features/game/WhenPage')) },
         { path: 'play/luck', lazy: page(() => import('@/features/game/LuckPage')) },
+        { path: 'play/moon', lazy: page(() => import('@/features/game/MoonPage')) },
         { path: 'play/ten', lazy: page(() => import('@/features/game/TenPage')) },
         { path: 'play/parts', lazy: page(() => import('@/features/game/PartsPage')) },
         { path: 'play/push', lazy: page(() => import('@/features/game/PushPage')) },
