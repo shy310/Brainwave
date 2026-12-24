@@ -21,6 +21,7 @@ import { TOOL_META } from '@/ui/tools';
 import { WaveLoader } from '@/ui/Wave';
 import { Mascot, WaveScene } from '@/ui/Mascot';
 import { cn } from '@/lib/cn';
+import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { Cover } from './Cover';
 
 export interface StudioStrings {
@@ -54,7 +55,9 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const toMessage = useAiError();
-  const { resolved, loading: sourceLoading, clear } = useMediaSource();
+  const { resolved, loading: sourceLoading, missing, failed: sourceFailed, retry: retrySource, startWith, clear } = useMediaSource();
+  // "What I got wrong" is already chosen when the student comes from a quiz.
+  const [focus, setFocus] = useState({ ...NO_FOCUS, wrong: startWith === 'wrong' });
   const [prompt, setPrompt] = useState('');
   const [length, setLength] = useState('short');
   const [style, setStyle] = useState(styles?.options[0].value ?? '');
@@ -78,11 +81,14 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   useEffect(() => () => { here.current = false; }, []);
 
   const create = async (text = prompt) => {
-    const source = resolved?.source ?? (text.trim().length >= 3 ? { prompt: text.trim() } : null);
+    const chosen = resolved && focusInput(focus, resolved.wrong);
+    const source = resolved ? { ...resolved.source, ...(chosen && { focus: chosen }) } : text.trim().length >= 3 ? { prompt: text.trim() } : null;
     if (!source) return;
     setWorking(true);
     setError('');
-    const origin = resolved?.origin ?? { type: 'prompt' as const, label: text.trim() };
+    // Two episodes from one lecture are told apart by what they are about.
+    const about = chosen?.parts.length ? chosen.parts.join(', ') : chosen?.wrong.length ? t.mediaFocus.wrongLabel : chosen?.wish;
+    const origin = resolved ? { ...resolved.origin, label: about ? `${resolved.origin.label} · ${about}`.slice(0, 200) : resolved.origin.label } : { type: 'prompt' as const, label: text.trim() };
     try {
       // A job: it goes on if the student leaves, and the side panel offers to open it when ready.
       const media = await runJob(`${kind}:${Date.now()}`, { kind, title: origin.label, href: base }, async () => {
@@ -109,16 +115,19 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
           <div className="space-y-4 p-5 sm:p-6">
             <h2 id="media-create" className="sr-only">{s.createTitle}</h2>
             {sourceLoading ? <p className="flex items-center gap-2 text-muted"><WaveLoader />{s.loadingSource}</p>
-              : resolved ? (
+              : sourceFailed ? <PartFailed onRetry={retrySource} />
+              : resolved ? (<>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted">{s.from}:</span>
                   <span className={cn('inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold', meta.soft)} dir="auto">
                     <Icon className="size-4" aria-hidden="true" />{resolved.origin.label}
-                    <button type="button" aria-label={t.tutor.remove} onClick={clear} className="-me-1 rounded-full p-1 hover:bg-black/5 dark:hover:bg-white/10"><X className="size-3.5" aria-hidden="true" /></button>
+                    <button type="button" aria-label={t.tutor.remove} onClick={() => { clear(); setFocus(NO_FOCUS); }} className="-me-1 rounded-full p-1 hover:bg-black/5 dark:hover:bg-white/10"><X className="size-3.5" aria-hidden="true" /></button>
                   </span>
                 </p>
-              ) : (
+                <FocusPicker value={focus} onChange={setFocus} parts={resolved.parts} wrong={resolved.wrong.length} disabled={working} />
+              </>) : (
                 <div className="space-y-3">
+                  {missing && <Alert tone="error">{t.lectures.notFound}</Alert>}
                   {/* Prompt first: the question is the heading, the box is big. */}
                   <label htmlFor="media-prompt" className="block font-display text-2xl font-bold leading-tight sm:text-3xl">{s.promptLabel}</label>
                   <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={s.promptPlaceholder}

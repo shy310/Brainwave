@@ -5,6 +5,7 @@ import { BAD_TALK, PODCAST_EXAMPLES, PODCAST_EXAMPLE_LEVEL, PODCAST_EXAMPLE_STYL
 import { PodcastAnswerInputSchema, PodcastAnswerSchema, cleanSpoken } from '../../../shared/media.js';
 import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { PodcastInputSchema, PodcastScriptSchema, preparePodcast, wordRange, type PodcastStyle } from '../../../shared/podcast.js';
+import { canQuote, quotePrompt } from '../../../shared/quotes.js';
 import { describeSource } from './media.js';
 
 const STYLE: Record<PodcastStyle, string> = {
@@ -60,7 +61,7 @@ THE TALK
 THE TIMING
 "pace" says how a line follows the one before: "quick" (jumps in, almost interrupts), "beat" (a short silence first: doubt, a joke landing), "think" (time for the listener to answer), or leave it out. Use quick and beat a few times each.
 
-FOR THE VOICE
+${canQuote(source.lecture?.text) ? `${quotePrompt('a line').trim()}\n\n` : ''}FOR THE VOICE
 Everything in "text" is read aloud: numbers and maths in words, no Markdown, no LaTeX, no emoji, no stage directions such as (laughs). "chapter": a short, curious title on the first line of each chapter; leave it out elsewhere.
 When a line contains a calculation or its result, put it in "check" as plain maths, like "83 - 40 = 43". A program verifies it.
 "takeaways": 2–4 short sentences worth remembering, true on their own.
@@ -73,7 +74,7 @@ ${JSON.stringify(PODCAST_EXAMPLES[ctx.locale])}`,
     ];
   },
   review: (raw, input, ctx) => {
-    const { script, problems, usable } = preparePodcast(raw, { locale: ctx.locale, length: input.length, style: input.style });
+    const { script, problems, usable } = preparePodcast(raw, { locale: ctx.locale, length: input.length, style: input.style, lecture: input.source.lecture?.text });
     return { output: script, problems, usable };
   },
 });

@@ -16,8 +16,8 @@ interface Props {
   topicId?: string;
   onFinish?: (score: number) => void;
   onPractice?: () => void;
-  /** Buttons shown on the results card. */
-  resultActions?: ReactNode;
+  /** Buttons shown on the results card; they may depend on how many were missed. */
+  resultActions?: ReactNode | ((missed: number) => ReactNode);
   /** Course text written answers are graded against. */
   context?: string;
   /** Each answer as it's checked (e.g. to remember the misses). */
@@ -62,7 +62,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
           {results.map((ok, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', ok ? 'bg-emerald-400' : 'bg-coral-400')} />)}
         </div>
         <p>{score >= MASTERY_SCORE ? t.quiz.masteredMsg : t.quiz.keepGoing}</p>
-        {resultActions && <div className="flex flex-wrap justify-center gap-2">{resultActions}</div>}
+        {resultActions && <div className="flex flex-wrap justify-center gap-2">{typeof resultActions === 'function' ? resultActions(results.length - correct) : resultActions}</div>}
       </Card>
     );
   }

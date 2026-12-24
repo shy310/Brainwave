@@ -22,7 +22,7 @@ export const fullLesson = (d: LessonDraft): VideoLesson => ({
   v: 2, title: d.title,
   cards: d.cards?.map((c) => ({ check: '', ...c })),
   scenes: d.scenes.map((s) => ({
-    chapter: '', heading: '', keep: false, xMin: 0, xMax: 0, columns: [], code: '', ...s,
+    chapter: '', heading: '', keep: false, xMin: 0, xMax: 0, columns: [], code: '', from: '', ...s,
     items: (s.items ?? []).map((x) => ({ ...ITEM, ...x })),
     shapes: (s.shapes ?? []).map((x) => ({ ...SHAPE, ...x })),
     question: s.question ? { prompt: '', options: [], replies: [], correctIndex: 0, x: 0, check: '', ...s.question } : null,

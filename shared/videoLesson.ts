@@ -17,6 +17,7 @@ import { compilePlot, samplePlot } from './math/plot.js';
 import { sanitizeQuestion } from './math/validate.js';
 import { findPicture } from './pictures.js';
 import { plain } from './plain.js';
+import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
 export const LESSON_KINDS = ['hook', 'board', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
@@ -97,6 +98,8 @@ export const LessonSceneSchema = z.object({
   columns: z.array(z.string().max(60)).max(2).default([]).catch([]),
   code: str(900),
   question: LessonQuestionSchema.nullable().default(null).catch(null),
+  /** Made from a lecture: the lecture's own words for this scene. */
+  from: str(300),
 });
 export type LessonScene = z.infer<typeof LessonSceneSchema>;
 
@@ -278,13 +281,15 @@ export const inLanguage = (text: string, locale: string): boolean => {
   return (text.match(/[a-z]/gi)?.length ?? 0) / letters > 0.5;
 };
 
-/** Clean a lesson, make every scene drawable, check its maths and say what is wrong. */
-export const prepareLesson = (raw: LessonScript, locale?: string): Prepared => {
+/** Clean a lesson, make every scene drawable, check its maths and say what is wrong. `source` is the lecture it was made from. */
+export const prepareLesson = (raw: LessonScript, locale?: string, source?: string): Prepared => {
+  const lecture = canQuote(source) ? source : undefined;
+  const read = lecture ? quoteReader(lecture) : () => '';
   const serious: string[] = [], minor: string[] = [];
   const scenes: LessonScene[] = [];
   raw.scenes.forEach((r, i) => {
     const where = `Scene ${i + 1}`;
-    let s: LessonScene = { ...r, question: r.question ?? null, chapter: clean(r.chapter), heading: clean(r.heading), say: cleanSay(r.say), columns: r.columns.map(clean).filter(Boolean), code: r.code.replace(/^\n+|\s+$/g, '') };
+    let s: LessonScene = { ...r, question: r.question ?? null, chapter: clean(r.chapter), heading: clean(r.heading), say: cleanSay(r.say), columns: r.columns.map(clean).filter(Boolean), code: r.code.replace(/^\n+|\s+$/g, ''), from: r.from ? read(r.from) : '' };
     if (!spoken(s.say)) { serious.push(`${where}: nothing is said.`); return; }
     s.items = prepareItems(s, where, serious);
     // A question in between doesn't wipe the board: "keep" goes on with the last picture.
@@ -314,6 +319,15 @@ export const prepareLesson = (raw: LessonScript, locale?: string): Prepared => {
     scenes.push(s);
   });
   if (scenes[0] && !scenes[0].chapter) scenes[0].chapter = scenes[0].heading.slice(0, 60);
+
+  if (lecture) {
+    const parts: { name: string; quotes: string[] }[] = [];
+    for (const s of raw.scenes) {
+      if (s.chapter || !parts.length) parts.push({ name: s.chapter || raw.title, quotes: [] });
+      parts[parts.length - 1].quotes.push(s.from ?? '');
+    }
+    serious.push(...checkQuotes(parts, read));
+  }
 
   const say = scenes.map((s) => spoken(s.say));
   const first = say[0] ?? '';

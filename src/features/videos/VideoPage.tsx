@@ -17,6 +17,7 @@ import { watched } from '@/features/media/place';
 import { VideoPlayer } from './VideoPlayer';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
 import { lessonAsLecture } from '@shared/keep';
+import { useLectureQuotes } from '@/features/media/LectureWords';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
@@ -42,6 +43,8 @@ export default function VideoPage() {
     return () => { alive = false; };
   }, [id, example, locale, t, attempt, failOr]);
   const lesson = useMemo(() => toVideoLesson(video?.script), [video]);
+
+  const sources = useLectureQuotes(video?.origin, useMemo(() => lesson?.scenes.map((s) => s.from) ?? [], [lesson]));
 
   const context = useCallback(() => {
     const scenes = lesson?.scenes ?? [];
@@ -85,7 +88,7 @@ export default function VideoPage() {
           {!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>}
         </>} />
 
-      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} after={cards.length ? <RememberButton /> : next}
+      <VideoPlayer key={`${id}${video.locale}`} id={example ? `example.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length ? <RememberButton /> : next}
         onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}

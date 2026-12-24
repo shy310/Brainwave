@@ -26,15 +26,14 @@ export const transcriptText = (segments: Segment[], withTimes: boolean) =>
     .map((s) => (withTimes ? `[${formatTime(s.start)}] ${s.text.trim()}` : s.text.trim()))
     .join('\n\n');
 
-const Highlighted = ({ text, query }: { text: string; query: string }) => {
-  const ranges = findMatches(text, query);
+const Highlighted = ({ text, ranges, id }: { text: string; ranges: [number, number][]; id?: string }) => {
   let at = 0;
   return (
     <p className="min-w-0 flex-1 whitespace-pre-wrap" dir="auto">
       {ranges.map(([a, b], i) => {
         const before = text.slice(at, a);
         at = b;
-        return <Fragment key={i}>{before}<mark className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700/60">{text.slice(a, b)}</mark></Fragment>;
+        return <Fragment key={i}>{before}<mark id={i ? undefined : id} className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700/60">{text.slice(a, b)}</mark></Fragment>;
       })}
       {text.slice(at)}
     </p>
@@ -51,10 +50,12 @@ interface Props {
   onPlay?: (start: number) => void;
   /** Which segments were marked as important while recording. */
   marked?: boolean[];
+  /** Words a video or podcast quoted, to show in place (`#said`). */
+  said?: { start: number; from: number; to: number } | null;
 }
 
 /** The transcript with search, copy, export and editing. */
-export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, marked }: Props) => {
+export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, marked, said }: Props) => {
   const t = useT();
   const tt = t.lectures.transcriptTools;
   const [query, setQuery] = useState('');
@@ -134,7 +135,8 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
               <Play className="size-3 shrink-0" weight="fill" />{formatTime(s.start)}
             </button>
           ) : timed && <span className="w-12 shrink-0 pt-0.5 text-xs tabular-nums text-muted">{formatTime(s.start)}</span>}
-          {query.trim() ? <Highlighted text={s.text} query={query} /> : <Rich text={s.text} className="min-w-0 flex-1" />}
+          {query.trim() ? <Highlighted text={s.text} ranges={findMatches(s.text, query)} />
+            : said?.start === s.start ? <Highlighted text={s.text} ranges={[[said.from, said.to]]} id="said" /> : <Rich text={s.text} className="min-w-0 flex-1" />}
           {marked?.[segments.indexOf(s)] && <Star className="mt-1 size-4 shrink-0 text-accent-500" weight="fill" role="img" aria-hidden={false} aria-label={t.lectures.marks.badge} />}
         </div>
       ))}

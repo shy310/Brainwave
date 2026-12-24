@@ -7,6 +7,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Video lessons are new.** Open Video lessons → "Watch an example" (shown while you have no videos; or go to `/videos/example`). Try it in Hebrew too. It uses no credits. In the English one, stop at "You drive" and drag the point.
 - **Podcasts are new too.** Podcasts → "Listen to an example", then try the styles (friends, debate, true story, exam).
 - **A new student now has something to try at once.** Open the test link in a private window → "Try BrainWave" → "Try an example lecture". It uses no credits.
+- **Podcasts and videos show where your lecture says it**, and you can choose what they are about: a part of the lecture, or what you got wrong. Open a lecture → "Podcast". Making one needs real AI (part 3).
 - **Flashcards under every video and podcast**, which come back in Review. Try them under `/videos/example`.
 - **Three questions from Wave** on Home, once a day, from the student's own lectures.
 - **The tutor remembers.** AI tutor: ask something, close the tab, come back → "Earlier chats". There are quick replies under each answer.
@@ -32,6 +33,8 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Make 3–4 video lessons: one maths, one history, one for a young child, one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - Send the tutor a photo of an exercise, then answer its question twice. Does it still know what's in the photo? The photo now goes along with every message, so such a chat costs more than before.
+- Make a podcast from a real recording. Under some lines it should say "In your lecture at …"; tap one. Is that really where the lecturer says it? If no line has it, tell me: then the AI doesn't copy the words exactly enough.
+- Get a question wrong in a lecture quiz, then tap "Hear what you missed". Does the episode explain your mistake without making you feel bad?
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?

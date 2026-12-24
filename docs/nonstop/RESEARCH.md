@@ -229,3 +229,23 @@ Read as search results, not full pages. Nothing useful came up about students lo
 | [NN/g: controls around the prompt](https://www.nngroup.com/articles/prompt-controls-genai/) | Buttons near the message box save typing and show what is possible. |
 | [Smashing: stable streaming](https://smashingmagazine.com/2026/05/designing-stable-interfaces-streaming-content/), [ChatGPT users](https://community.openai.com/t/option-to-stop-auto-scrolling-while-chatgpt-is-responding/1397872) | People hate being pulled down while reading. The page follows only until the question is at the top, and stops when they scroll. |
 | [A professor's lost chats](https://www.windowscentral.com/artificial-intelligence/openai-chatgpt/chatgpt-erased-two-years-of-a-professors-work-with-one-click-and-there-was-no-way-back) | One click, no way back. Deleting here can be undone, and "New chat" never erases. |
+
+## Cycle 15: can you trust a video or podcast made from your lecture?
+
+Read as search results; most of the pages themselves were blocked here.
+
+| Source | What we took from it |
+|---|---|
+| [Pitt: AI podcasts about Mars papers](https://www.pittwire.pitt.edu/features-articles/2026/02/17/ian-flynn-notebooklm-podcasts-agu-perspectives), [Futurity](https://www.futurity.org/ai-generated-podcasts-3323312/) | Mistakes sat mostly near the end, and someone who isn't an expert doesn't notice. So every chapter must rest on the lecture, not only the opening. |
+| [SAN: news turned into AI audio](https://san.com/cc/when-ai-converts-news-to-audio-tone-and-truth-can-shift/) | Audio added a label that wasn't in the source and missed satire. Showing the original words lets people judge. |
+| [NotebookLM in medical teaching](https://arxiv.org/abs/2505.01955) | It can't tell that an upload itself is wrong. So we say "in your lecture", never "this is true". |
+| [Verified quotes, DeepMind](https://arxiv.org/pdf/2203.11147) | A program can check that a quote is word for word. That is how ours are checked, not by asking the AI again. |
+| [NeMo fact checking](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/guardrail-catalog/fact-checking.md) | An AI checking itself is only as good as the model, and costs another call. |
+| [Times Higher Education survey](https://www.timeshighereducation.com/node/742988) | 85% of students have met AI errors, under half check regularly. Checking has to be one tap. |
+| [NotebookLM video overviews, tried by a teacher](https://aigoestocollege.substack.com/p/notebooklm-gets-even-better-video), [Google](https://blog.google/technology/google-labs/notebooklm-video-overviews-studio-upgrades/) | They miss the point unless you say what to focus on. So the question "What should it be about?" comes first, with answers ready to tap. |
+| [Muller: videos that start from the mistake](https://thejournal.com/articles/2015/05/05/watching-videos-does-not-necessarily-lead-to-learning.aspx) | Clear videos feel good and teach little; those that take up the wrong idea teach more. So "What I got wrong" tells the AI to explain why the mistake is tempting. |
+| [Expertise reversal, meta-analysis](https://d-nb.info/1398457086/34) | Help that lifts beginners can slow down others. So the focus is a choice, never automatic. |
+| [Apple Podcasts transcripts](https://support.apple.com/en-ca/127831) | Tapping a line to jump there is something people already know. |
+| [TheoremExplainAgent](https://arxiv.org/abs/2502.19400), [Code2Video](https://arxiv.org/abs/2510.01174) | AI-made lessons fail more on layout than on words. Our layout is done by code. |
+
+Not found: a measured error rate for AI audio overviews.

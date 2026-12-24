@@ -6,11 +6,23 @@ export { LENGTHS, MEDIA_KINDS, type MediaLength, type MediaKind } from './limits
 
 // (The video lesson format has its own file: videoLesson.ts.)
 
+/** What the student wants out of a lecture or a topic, instead of all of it. */
+export const MediaFocusSchema = z.object({
+  /** Headings from the lecture's notes. */
+  parts: z.array(z.string().max(200)).max(20).default([]),
+  /** Quiz questions they got wrong, with the right answer. */
+  wrong: z.array(z.object({ question: z.string().max(400), answer: z.string().max(300) })).max(6).default([]),
+  /** In their own words. */
+  wish: z.string().max(300).default(''),
+});
+export type MediaFocus = z.infer<typeof MediaFocusSchema>;
+
 /** What a video or podcast is about: a curriculum topic, a lecture, or a free request. */
 export const MediaSourceSchema = z.object({
   topicId: z.string().max(60).optional(),
   lecture: z.object({ title: z.string().max(200), text: z.string().min(20).max(80_000) }).optional(),
   prompt: z.string().min(3).max(500).optional(),
+  focus: MediaFocusSchema.optional(),
 }).refine((s) => [s.topicId, s.lecture, s.prompt].filter(Boolean).length === 1, 'Give exactly one of topicId, lecture or prompt');
 export type MediaSource = z.infer<typeof MediaSourceSchema>;
 

@@ -57,7 +57,8 @@ export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage;
   })), [shapes, xMin, xMax, yMin, yMax]);
   const glide = useGlide(Object.fromEntries(shapes.map((s) => [s.id, { x: clamp(stage.moved.get(s.id)?.x ?? s.x, xMin, xMax), y: 0 }])));
   const spots = live ? { ...glide, [LIVE]: { x: live.x, y: 0 }, [RULER]: { x: live.x, y: 0 } } : glide;
-  const visible = shapes.filter((s) => stage.shown.has(s.id));
+  // Without a function there is no height: leave it out rather than break the lesson.
+  const visible = shapes.filter((s) => stage.shown.has(s.id) && compilePlot(s.fn));
   if (live) {
     const fn = shapes.find((s) => s.shape === 'curve')?.fn ?? '';
     if (live.ruler) visible.push({ ...BLANK, id: RULER, shape: 'tangent', fn, x: live.x, color: 'green' });

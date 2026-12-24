@@ -7,6 +7,7 @@ import type { Locale } from './locales.js';
 import { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle } from './limits.js';
 import { KeepCardsSchema, prepareCards, type KeepCard } from './keep.js';
 import { MediaSourceSchema, cleanSpoken } from './media.js';
+import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { splitSentences } from './speech.js';
 import { checkEquation, inLanguage } from './videoLesson.js';
 export { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle } from './limits.js';
@@ -26,6 +27,8 @@ export const PodcastLineSchema = z.object({
   pace: z.enum(PACES).default('').catch(''),
   /** A calculation said in this line, as plain maths ("3*4 = 12"), for the checker. */
   check: text(160),
+  /** Made from a lecture: the lecture's own words for this. */
+  from: text(300),
 });
 
 export const PodcastScriptSchema = z.object({
@@ -38,7 +41,7 @@ export const PodcastScriptSchema = z.object({
   cards: KeepCardsSchema,
 });
 /** A saved episode; ones made before paces existed lack the newer fields. */
-export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string }
+export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; check?: string; from?: string }
 export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[] }
 
 export const PodcastInputSchema = z.object({
@@ -116,13 +119,15 @@ const pieces = (t: string): string[] => {
 export interface PreparedPodcast { script: PodcastScript; /** What a second try should fix, worst first. */ problems: string[]; /** Teaches nothing false and is in the right language. */ usable: boolean }
 
 /** Clean an episode, and say what keeps it from sounding like two real people. */
-export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?: PodcastLength; style?: PodcastStyle }): PreparedPodcast => {
+export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?: PodcastLength; style?: PodcastStyle; /** The lecture it was made from. */ lecture?: string }): PreparedPodcast => {
   const serious: string[] = [], minor: string[] = [];
   const { locale, length = 'quick', style = 'chat' } = o;
 
   // What the student gets: clean spoken lines.
+  const lecture = canQuote(o.lecture) ? o.lecture : undefined;
+  const read = lecture ? quoteReader(lecture) : () => '';
   const turns = raw.lines
-    .map((l) => ({ ...l, speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
+    .map(({ from, ...l }) => ({ ...l, ...(lecture && from ? { from: read(from) } : {}), speaker: l.speaker === 1 ? 1 : 0, text: cleanSpoken(stageDirections(l.text)), chapter: (l.chapter ?? '').trim(), pace: l.pace ?? '', check: (l.check ?? '').trim() }))
     .filter((l) => /[\p{L}\p{N}]/u.test(l.text));
   const lines: PodcastLine[] = turns.flatMap((l) => pieces(l.text).map((t, k) => (k ? { speaker: l.speaker, text: t, chapter: '', pace: '' as const, check: '' } : { ...l, text: t })));
   if (lines[0]) { lines[0].pace = ''; lines[0].chapter ||= raw.title; }
@@ -143,6 +148,16 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   const all = turns.map((l) => l.text).join(' ');
   const rightLanguage = inLanguage(all, locale);
   if (!rightLanguage) serious.push('The lines are not in the language that was asked for.');
+
+  // Does it teach what the lecture taught?
+  if (lecture) {
+    const parts: { name: string; quotes: string[] }[] = [];
+    for (const l of raw.lines) {
+      if (l.chapter?.trim() || !parts.length) parts.push({ name: l.chapter?.trim() || raw.title, quotes: [] });
+      parts[parts.length - 1].quotes.push(l.from ?? '');
+    }
+    serious.push(...checkQuotes(parts, read));
+  }
 
   // Is it a conversation?
   const total = words(all) || 1;

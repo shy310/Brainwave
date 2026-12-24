@@ -6,9 +6,9 @@ import { test, expect, onboard } from './fixtures';
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const lecture = { id: 'lec1', title: 'Derivatives', source: 'text', language: 'auto', status: 'ready', duration_sec: 0,
   segments: [{ start: 0, text: 'The derivative is the slope.' }], slides_text: null,
-  notes: { title: 'D', summary: 'S', sections: [{ heading: 'H', points: ['p'] }], keyTerms: [{ term: 'T', definition: 'D' }], reminders: ['r'], mode: 'exam', practice: [{ question: 'Q?', answer: 'A.' }], mistakes: ['m'] },
+  notes: { title: 'D', summary: 'S', sections: [{ heading: 'H', points: ['p'] }, { heading: 'I', points: ['p'] }], keyTerms: [{ term: 'T', definition: 'D' }], reminders: ['r'], mode: 'exam', practice: [{ question: 'Q?', answer: 'A.' }], mistakes: ['m'] },
   quiz: null, flashcards: { cards: [{ front: 'F', back: 'B' }] }, folder_id: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '' };
-const SCREENS = ['/', '/learn', '/lectures', '/lectures/lec1', '/lectures/review', '/exams', '/practice', '/search', '/play', '/groups', '/tutor', '/grader', '/videos', '/videos/example', '/podcasts', '/calendar', '/settings'];
+const SCREENS = ['/', '/learn', '/lectures', '/lectures/lec1', '/lectures/review', '/exams', '/practice', '/search', '/play', '/groups', '/tutor', '/grader', '/videos', '/videos/example', '/podcasts', '/podcasts?lecture=lec1', '/calendar', '/settings'];
 
 for (const [lang, scheme] of [['en', 'light'], ['he', 'dark'], ['ar', 'light'], ['ru', 'dark']] as const) {
   test(`no accessibility violations on the main screens (${lang}, ${scheme})`, async ({ page }) => {

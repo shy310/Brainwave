@@ -264,8 +264,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
         </Alert>
       )}
 
+      {/* "static", not "relative": `bottom` would push a relative box up, over what stands above it. */}
       <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-linear-to-t from-bg from-70% to-transparent px-2 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
-        : cn(inline ? 'relative @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'relative', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
+        : cn(inline ? 'static @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'static', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
       <form onSubmit={onSubmit} className="space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (

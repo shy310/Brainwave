@@ -784,6 +784,8 @@ export const ar: Dict = {
     takeaways: 'يستحق أن تتذكره', position: 'الموضع في الحلقة', at: (a: string, b: string) => `${a} من ${b}`, start: 'ابدأ الاستماع',
     quizTopic: 'جرّب الاختبار', openLecture: 'افتح المحاضرة', example: 'استمع إلى مثال', exampleLabel: 'حلقة للتجربة', makeOwn: 'أنشئ حلقتك',
   },
+  mediaFocus: { title: 'على ماذا نركّز؟', whole: 'المحاضرة كلها', wrong: (n: number) => `ما أخطأت فيه (${n})`, wrongLabel: 'ما أخطأت فيه', more: (n: number) => `${n} أخرى`, wish: 'شيء محدد؟ مثلًا: الجزء عن الاحتكاك', hear: 'استمع إلى ما فاتك' },
+  lectureWords: { title: 'في محاضرتك', at: (time: string) => `في محاضرتك عند ${time}`, podcastHint: 'الاقتباسات هي كلمات محاضرتك نفسها. اضغط على أي اقتباس للانتقال إليه. أما الباقي فهو أسلوب المقدّمين في الشرح.' },
   notFound: { title: 'الصفحة غير موجودة', body: 'لم نعثر على هذه الصفحة.', home: 'إلى الرئيسية' },
   errors: {
     noConnection: 'لا يمكن الاتصال بـ BrainWave الآن.', noConnectionShared: 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى. قد يكون الرابط نفسه سليمًا.', noConnectionHint: 'كل ما أنجزته محفوظ. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.',

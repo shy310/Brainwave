@@ -15,9 +15,12 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 14: the tutor.
-- Which student: one with a photo of tonight's homework, on a small phone. Better than a new feature, because the tutor lost the photo after the first message and the message box covered its answer.
-- `src/features/tutor/chats.ts` (kept chats), `EarlierChats.tsx`, `useFollow.ts` (scrolling), `toTurns` in `ChatPanel.tsx` with `attachmentBack` in `shared/learn.ts` (the photo keeps its place in the chat).
+Cycle 15: videos and podcasts you can check.
+- Lecture quotes: for the student the night before an exam who can't tell whether the podcast says what the lecturer said. Better than more pictures or styles, because errors in AI episodes are subtle and wrong content is a serious bug.
+- `shared/quotes.ts` (finding and checking quotes, the text the AI gets), `src/features/media/LectureWords.tsx`, `?say=` on the lecture page.
+- Focus: for the student who failed three quiz questions and doesn't need the other forty minutes again. `src/features/media/FocusPicker.tsx`, `focus` in `shared/media.ts`, `describeFocus` in `server/ai/ops/media.ts`.
+- Decision: quotes are asked for only when the lecture has at least 60 words of its own; the first of three or more chapters may go without one.
+- Decision: only the last few misses of that one lecture are sent, with the right answers, and only when the student picks them.
 
 ## Done
 
@@ -123,9 +126,13 @@ Cycle 14: the tutor.
 - Sets of ten in Review (`nextSet` in `shared/srs.ts`) help the student who comes back after a break to a hundred cards. Better than a daily limit, because nothing is hidden or postponed.
 - Full browser suite on 7c70c02: cut off at 432 of 522 when the machine went away, nothing had failed until then. GitHub's checks on it: all passed. It runs again on cycle 14.
 
+### Cycle 14: the tutor
+- Which student: one with a photo of tonight's homework, on a small phone. Better than a new feature, because the tutor lost the photo after the first message and the message box covered its answer.
+- `src/features/tutor/chats.ts` (kept chats), `EarlierChats.tsx`, `useFollow.ts` (scrolling), `toTurns` in `ChatPanel.tsx` with `attachmentBack` in `shared/learn.ts` (the photo keeps its place in the chat).
+- Full browser suite: 527 passed, 9 skipped, 2 failed. The two were a real bug of this cycle: `relative` with a `bottom` pushed the message box over the ready-made questions on phones. Fixed in cycle 15.
+
 ## Next
 
-- Check the last part of a podcast script against its source.
 - Look and feel; new-student empty states.
 - Small things seen on the way: plain spinners in the jobs tray, Schedule's "Turn on reminders" is both text and button, inactive lecture tabs show only icons on phones.
 

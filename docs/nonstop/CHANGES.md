@@ -1,5 +1,15 @@
 # What's new
 
+## Cycle 15: videos and podcasts you can check
+
+- **"In your lecture at 12:40: …"** A podcast or video made from a lecture now shows the lecture's own words under the lines that rest on them. A tap opens the transcript at that place, with the words marked. The app looks every quote up in the lecture; a quote the AI made up is never shown, and sends the script back to the AI once.
+- **"What should it be about?"** When you make a video or podcast from a lecture you can now choose parts of it, "What I got wrong", or write a wish. Choosing nothing means the whole lecture, as before.
+- **From a mistake to an episode.** A lecture quiz with a wrong answer ends with "Hear what you missed".
+- The end of a very long lecture is no longer cut off before the AI sees it. The middle is shortened instead.
+- Fixed: when a lecture couldn't be loaded, the video and podcast pages looked as if none had been chosen. Now they say so and offer "Try again".
+- Fixed: a graph with a formula the app can't draw crashed the whole video page.
+- Fixed (came in with cycle 14): on phones the message box covered the ready-made questions under videos and podcasts.
+
 ## Cycle 14: a tutor that keeps up with you
 
 - **The tutor still sees your photo.** Send a picture of an exercise and answer the tutor's question: until now it no longer had the picture from the second message on. The newest file now goes along for the next twenty messages. If a file is gone (for example the next day), the tutor is told, and asks for it instead of guessing. This costs a little more AI per message in chats with a file.

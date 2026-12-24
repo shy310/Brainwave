@@ -780,6 +780,8 @@ export const he: Dict = {
     takeaways: 'כדאי לזכור', position: 'המיקום בפרק', at: (a: string, b: string) => `${a} מתוך ${b}`, start: 'להתחיל להאזין',
     quizTopic: 'לנסות את החידון', openLecture: 'לפתוח את ההרצאה', example: 'להאזין לדוגמה', exampleLabel: 'פרק לדוגמה', makeOwn: 'ליצור פרק משלכם',
   },
+  mediaFocus: { title: 'במה להתמקד?', whole: 'כל ההרצאה', wrong: (n: number) => `מה שטעיתי בו (${n})`, wrongLabel: 'מה שטעיתי בו', more: (n: number) => `עוד ${n}`, wish: 'משהו מיוחד? למשל: החלק על החיכוך', hear: 'להאזין למה שפספסת' },
+  lectureWords: { title: 'בהרצאה שלכם', at: (time: string) => `בהרצאה שלכם, בדקה ${time}`, podcastHint: 'הציטוטים הם מילה במילה מההרצאה שלכם. הקישו על ציטוט כדי להגיע אליו. כל השאר הוא הדרך של המגישים להסביר.' },
   notFound: { title: 'הדף לא נמצא', body: 'לא מצאנו את הדף הזה.', home: 'לדף הבית' },
   errors: {
     noConnection: 'אי אפשר להתחבר ל‑BrainWave כרגע.', noConnectionShared: 'בדקו את החיבור לאינטרנט ונסו שוב. ייתכן שהקישור עצמו תקין.', noConnectionHint: 'כל מה שעשיתם שמור. בדקו את החיבור לאינטרנט ונסו שוב.',

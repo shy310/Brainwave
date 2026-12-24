@@ -65,6 +65,9 @@ export const newShareToken = (): string => {
 export type StudyLecture = Pick<Lecture, 'id' | 'title' | 'created_at' | 'status' | 'folder_id' | 'flashcards' | 'quiz'>;
 export type LecturePatch = Partial<Omit<Lecture, 'id' | 'created_at' | 'updated_at'>>;
 
+/** Its parts carry real times (a recording), not just an order (text, photos). */
+export const isTimed = (l: Pick<Lecture, 'source'>) => l.source === 'record' || l.source === 'upload' || l.source === 'youtube';
+
 export const transcriptOf = (l: Pick<Lecture, 'segments'>) => l.segments.map((s) => s.text.trim()).filter(Boolean).join('\n\n');
 
 /** The lecture's notes (or, without notes, its transcript) as plain text for the AI. */

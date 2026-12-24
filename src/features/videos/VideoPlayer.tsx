@@ -15,6 +15,7 @@ import { RichInline } from '@/ui/Rich';
 import { SceneView } from './SceneView';
 import { PlaceView } from './PlaceView';
 import { QuestionView } from './QuestionView';
+import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
@@ -30,11 +31,13 @@ interface Props {
   locale: Locale;
   /** Pause and ask the tutor about the current scene. */
   onAsk?: (sceneIndex: number) => void;
+  /** Per scene: where the lecture it was made from says it. */
+  sources?: (LectureQuote | null)[];
   /** What to do after the lesson. */
   after?: ReactNode;
 }
 
-export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
+export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props) => {
   const t = useT();
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
@@ -158,6 +161,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
       {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picked={picked} onPick={pick} onGo={goOn} />)}
     </SceneView>
   );
+  // The last quote stays up until the next one, so the page under the picture doesn't jump.
+  const source = sources?.slice(0, sceneIndex + 1).findLast(Boolean) ?? sources?.find(Boolean);
   const quietButton = full ? 'text-white hover:bg-white/15' : '';
 
   return (
@@ -256,6 +261,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, after }: Props) => {
       {voicesChecked && voiceOn && !cloud && voices.length === 0 && <p className="text-sm text-muted">{t.videos.noVoice}</p>}
 
       {onAsk && <Button variant="secondary" icon={<MessageCircleQuestion className="size-4" />} onClick={() => { pause(); quiet(); onAsk(sceneIndex); }}>{t.videos.ask}</Button>}
+
+      {source && <LectureWords quote={source} className="min-h-[4.5rem]" />}
 
       {/* Everything that is said, to read, search and jump: tap a sentence to hear it. */}
       <details className="group rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">

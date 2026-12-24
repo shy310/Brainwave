@@ -12,6 +12,7 @@ import { clock, listened } from '@/features/media/place';
 import { sting } from '@/features/media/sting';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
+import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { RaiseHand, type AskedQuestion } from './RaiseHand';
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
@@ -35,11 +36,13 @@ interface Props {
   onAsk?: (lineIndex: number) => void;
   /** The listener's first name, for the hosts to greet them when they raise their hand. */
   listener?: string;
+  /** Per line: where the lecture it was made from says it. */
+  sources?: (LectureQuote | null)[];
   /** What to do next, shown when the episode is over. */
   after?: ReactNode;
 }
 
-export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, after }: Props) => {
+export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sources, after }: Props) => {
   const t = useT();
   const tp = t.podcasts;
   const { lines, hosts } = script;
@@ -316,6 +319,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, afte
 
       <section aria-labelledby="podcast-transcript" className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
         <h2 id="podcast-transcript" className="px-4 pt-4 font-display text-lg font-bold sm:px-6">{tp.transcript}</h2>
+        {sources?.some(Boolean) && <p className="px-4 pt-1 text-sm text-muted sm:px-6">{t.lectureWords.podcastHint}</p>}
         <ol ref={box} className="relative mt-2 max-h-[min(70vh,34rem)] space-y-1 overflow-y-auto overscroll-contain px-2 pb-4 sm:px-4">
           {lines.map((l, i) => (
             <li key={i}>
@@ -324,10 +328,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, afte
                 <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', HOST_STYLE[l.speaker])} aria-hidden="true">
                   {hosts[l.speaker]?.name.charAt(0)}
                 </span>
-                <button type="button" onClick={() => playFrom(i)} aria-current={i === index || undefined} className="min-w-0 flex-1 text-start" aria-label={`${tp.playFrom}: ${l.text}`}>
+                <div className="min-w-0 flex-1">
+                <button type="button" onClick={() => playFrom(i)} aria-current={i === index || undefined} className="w-full text-start" aria-label={`${tp.playFrom}: ${l.text}`}>
                   <span className="block text-sm font-medium text-muted">{hosts[l.speaker]?.name}</span>
                   <span className={cn('block', i === index && 'font-medium')} dir="auto">{l.text}</span>
                 </button>
+                {sources?.[i] && <LectureWords quote={sources[i]} className="mt-2" />}
+                </div>
                 {onAsk && (
                   <Button variant="ghost" size="icon" className="opacity-70 group-hover:opacity-100" aria-label={tp.askLine} title={tp.askLine}
                     onClick={() => { pause(); onAsk(i); }}>

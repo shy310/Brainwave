@@ -11,6 +11,7 @@ import { publicUrl } from '@/lib/platform';
 import { useI18n, useT } from '@/i18n';
 import { canShare, saveFrom, share } from '@/lib/share';
 import { cn } from '@/lib/cn';
+import { linkButton } from '@/ui/linkButton';
 import { useAiError } from '@/lib/useAiError';
 import { dismissJob, useJobs } from '@/lib/jobs';
 import { lectureTranscript, startLectureJob } from './lectureJobs';
@@ -44,13 +45,14 @@ import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
 import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
-import { lectureRepo, type Lecture, type LecturePatch } from './repo';
+import { isTimed, lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';
 import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
 import { markedSegments } from '@shared/marks';
+import { placeInLecture } from '@shared/quotes';
 import { ImportantMoments } from './ImportantMoments';
 import { youtubeId, youtubeUrl } from '@shared/youtube';
 import { Highlighter } from './Highlighter';
@@ -84,6 +86,8 @@ export default function LecturePage() {
   // Opened from search at a moment (?t=seconds): show it in the transcript, and cue the recording there.
   const [params] = useSearchParams();
   const jumpTo = params.get('t');
+  const quoted = params.get('say') ?? '';
+  const said = useMemo(() => (lecture && quoted ? placeInLecture(lecture.segments, quoted) : null), [lecture, quoted]);
   const [jumped, setJumped] = useState(false);
   const ask = useRef<AskPanelHandle>(null);
   // The lecture has its own bar at the bottom (actions and player) instead of the app's tabs.
@@ -267,14 +271,15 @@ export default function LecturePage() {
     if (!Number.isFinite(at)) return;
     setJumped(true);
     setTab('transcript');
-    const seg = [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
+    // Quoted words are looked up again: the transcript may have been edited since.
+    const seg = said ? lecture.segments.find((s) => s.start === said.start) : [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = seg && document.getElementById(`seg-${seg.start}`);
+      const el = (said && document.getElementById('said')) || (seg && document.getElementById(`seg-${seg.start}`));
       el?.scrollIntoView({ block: 'center' });
       el?.classList.add('animate-flash');
       if (audio.current) audio.current.currentTime = seg?.start ?? at;
     }));
-  }, [lecture, jumpTo, jumped]);
+  }, [lecture, jumpTo, jumped, said]);
 
   // A lecture made from a YouTube video: times open the video there.
   const videoId = lecture?.source === 'youtube' && lecture.source_url ? youtubeId(lecture.source_url) : null;
@@ -462,7 +467,7 @@ export default function LecturePage() {
           )}
 
           {tab === 'transcript' && (
-            <TranscriptPanel segments={lecture.segments} timed={lecture.source === 'record' || lecture.source === 'upload' || lecture.source === 'youtube'} fileName={title}
+            <TranscriptPanel segments={lecture.segments} timed={isTimed(lecture)} fileName={title} said={said}
               marked={lecture.marks?.length ? markedSegments(lecture.segments, lecture.marks) : undefined}
               onPlay={lecture.audio_path ? playFrom : openVideoAt}
               onSave={async (segments: Segment[]) => {
@@ -478,9 +483,10 @@ export default function LecturePage() {
             : lecture.quiz ? (
               <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
                 onQuestion={(q, ok) => void recordQuizAnswer(q, id, ok)}
-                resultActions={<>
+                resultActions={(missed) => <>
                   <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{t.quiz.retry}</Button>
                   <Button icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
+                  {missed > 0 && <Link to={`/podcasts?lecture=${id}&focus=wrong`} className={cn(linkButton, 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Headphones className="size-4" aria-hidden="true" />{t.mediaFocus.hear}</Link>}
                 </>} />
             ) : (
               <Card className="flex flex-col items-center gap-4 p-8">

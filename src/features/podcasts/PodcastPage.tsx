@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Download, FileAudio, Trash2, X } from '@/ui/icons';
@@ -21,6 +21,7 @@ import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { KeepCards, RememberButton } from '@/features/media/KeepCards';
 import { episodeAsLecture } from '@shared/keep';
+import { useLectureQuotes } from '@/features/media/LectureWords';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
@@ -53,6 +54,8 @@ export default function PodcastPage() {
     });
     return () => { alive = false; };
   }, [id, example, locale, t, attempt, failOr]);
+
+  const sources = useLectureQuotes(episode?.origin, useMemo(() => episode?.script.lines.map((l) => l.from ?? '') ?? [], [episode]));
 
   const context = useCallback(() => {
     const p = episode?.script;
@@ -139,7 +142,7 @@ export default function PodcastPage() {
         </Card>
       )}
 
-      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `example.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]}
+      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `example.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
         onAsk={(i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       {cards.length > 0 && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
