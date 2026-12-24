@@ -25,6 +25,7 @@ import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
+import { RETRY_TEXTS } from '@/features/learn/retryTexts';
 import { SUMMARY_MODES, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
@@ -498,9 +499,9 @@ export default function LecturePage() {
             : lecture.quiz ? (
               <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
                 onQuestion={(q, ok) => void recordQuizAnswer(q, id, ok)}
-                resultActions={(missed) => <>
-                  <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{t.quiz.retry}</Button>
-                  <Button icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
+                resultActions={(missed, left) => <>
+                  <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{RETRY_TEXTS[locale].all}</Button>
+                  <Button variant={left ? 'secondary' : 'primary'} icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
                   {missed > 0 && <Link to={`/podcasts?lecture=${id}&focus=wrong`} className={cn(linkButton, 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Headphones className="size-4" aria-hidden="true" />{t.mediaFocus.hear}</Link>}
                 </>} />
             ) : (

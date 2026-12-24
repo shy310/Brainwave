@@ -91,3 +91,13 @@ describe('the photo stays with the conversation', () => {
     expect(turns.messages).toHaveLength(20);
   });
 });
+
+describe('stuck in the middle of a question', () => {
+  const exercise = { question: 'Which planet is the largest?', options: ['Mars', 'Jupiter'], hints: ['It is a gas giant.'], answer: 'Jupiter', explanation: 'Ten times as wide as Earth.' };
+  const system = (extra: object) => String(tutorOp.build(tutorOp.input.parse({ messages: [{ role: 'user', content: 'help' }], ...extra }), { userId: null, profile: null, locale: 'en' } as never)[0].content);
+  it('the tutor knows the question, the hints and the answer, and is told to keep the answer to itself', () => {
+    const text = system({ exercise });
+    for (const part of ['Which planet is the largest?', '- Mars', 'It is a gas giant.', 'only you see it): Jupiter', 'Never say, write or confirm which answer is right']) expect(text).toContain(part);
+    expect(system({})).not.toContain('quiz question and got stuck');
+  });
+});

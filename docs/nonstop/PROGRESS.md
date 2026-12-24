@@ -16,9 +16,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 38 is built. Next: the full test runs for cycles 37 and 38, then cycle 39: use the app as different students with screenshots, then choose. Ideas: the tutor (last touched in cycle 29), more fun.
+Cycle 39 is built. Next: the full test runs for it, then cycle 40. Ideas: more fun (last game: cycle 36), look and feel, the small things listed under "Next".
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 39: help at the question
+- For the student who gets 6 of 10 and has nothing to do with the 4 that were wrong, and for the one who is stuck and would rather guess than open another page. Better than a new feature somewhere else, because every quiz in the app gets it (lessons, lectures, folders, mock exams, weak spots).
+- `QuizRunner.tsx`: the first round, the result, and rounds with only the missed questions. Texts in `retryTexts.ts`.
+- Decision: only the first try counts for the score and for weak spots. Being right a minute after reading the answer proves little, so a missed question still comes back on another day.
+- `Stuck.tsx` asks the tutor with the question, the hints and the right answer (`exercise` in the tutor's input). The rules on the server: never say which answer is right, one useful thing in 1 to 3 sentences, and no lecture for somebody who gives up. The hints that are already there come first, because they are instant and free.
+- Not tested: whether the real AI keeps the answer to itself. The tests use a fake reply.
 
 ### Cycle 38: podcast hosts with a face
 - For the student who drifts off because both voices say every line the same way, and for the one who reads along without sound. Better than another podcast style, because every episode gets it.

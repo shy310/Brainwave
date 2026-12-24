@@ -174,7 +174,7 @@ export default function StudyFolderPage() {
               <p className="text-sm text-muted">{ts.questionsFrom(Math.min(QUIZ_ROUND, quiz.total), quiz.lectures)}</p>
               <QuizRunner key={round} questions={quiz.questions} onFinish={(score) => remember({ quiz: { score } })}
                 onQuestion={(q, ok) => void recordQuizAnswer(q, null, ok)}
-                resultActions={<Button onClick={() => setRound((r) => r + 1)}>{ts.newRound}</Button>} />
+                resultActions={(_, left) => <Button variant={left ? 'secondary' : 'primary'} onClick={() => setRound((r) => r + 1)}>{ts.newRound}</Button>} />
             </div>
           )}
         </>

@@ -99,8 +99,8 @@ export default function QuizPage() {
           topicId={topicId}
           onFinish={(score) => recordQuiz(topicId, score)}
           onPractice={() => recordPractice(topicId)}
-          resultActions={<>
-            <Button icon={<RotateCcw className="size-4" />} onClick={() => quiz.reset()}>{t.quiz.retry}</Button>
+          resultActions={(_, left) => <>
+            <Button variant={left ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => quiz.reset()}>{t.quiz.retry}</Button>
             <Link to={`/tutor?topic=${topicId}`} className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>
               <MessageCircle className="size-4" aria-hidden="true" />{t.learn.askTutor}
             </Link>

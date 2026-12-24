@@ -14,6 +14,7 @@ import type { GradeAnswer } from '@shared/grading';
 import { useAiTask } from './useAiTask';
 import { DrawCheck } from '@/ui/Feedback';
 import { WhyWrong } from './WhyWrong';
+import { Stuck } from './Stuck';
 import { LiveWave } from '@/ui/LiveWave';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
@@ -22,7 +23,7 @@ interface Props {
   question: Question;
   topicId?: string;
   /** Called once, when the student checks their answer. */
-  onAnswered?: (correct: boolean) => void;
+  onAnswered?: (correct: boolean, given: string) => void;
   /** Rendered after answering (e.g. a Next button). */
   footer?: ReactNode;
   /** Offer worked steps and practice questions after answering. */
@@ -50,7 +51,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   /** Wrong answers nobody picked, with a reason to tell. */
   const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
-  const finish = (v: Verdict) => { setVerdict(v); onAnswered?.(v.correct); };
+  const finish = (v: Verdict) => { setVerdict(v); onAnswered?.(v.correct, choice !== null ? question.options[choice] ?? '' : typed.trim()); };
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -180,6 +181,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           <RichInline text={h} />
         </Alert>
       ))}
+      {/* The hints come first; they are there at once and cost nothing. */}
+      {!answered && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
 
       {answered && (
         <div className="space-y-4 animate-fade-up" aria-live="polite">

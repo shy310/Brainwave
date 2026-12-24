@@ -65,6 +65,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - Look at the flashcards under a new video or podcast. Would they make sense to you a week later?
 - In a new podcast, tap a wrong answer on purpose. Does the reply fit what you tapped, and does the next line still make sense after it?
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
+- **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.
 - **Play an episode with natural voices and listen for "[laughing]".** The voice now gets a direction for some lines. It should laugh, not say the word. If it says it, set `TTS_TONES=off` in Vercel and tell me. Is the laughing natural in Hebrew too?
 - Listen in Hebrew, Arabic and Russian: does the voice read numbers well?
 - On your own phone, press "Read to me" in Hebrew notes and in notes with formulas. This uses the phone's voice and costs nothing. Is it pleasant enough? Natural voices would sound better, but the one set now costs 40 dollars per million letters on OpenRouter (about 16 cents for notes of two pages); tell me if you want them there.

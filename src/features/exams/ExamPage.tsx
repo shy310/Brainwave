@@ -39,6 +39,8 @@ export default function ExamPage() {
   const [practice, setPractice] = useState<Question[] | null>(null);
   /** The practice under way is the predicted mock exam (timed). */
   const [mock, setMock] = useState(false);
+  /** The mock exam's clock runs until its last question is answered. */
+  const [timing, setTiming] = useState(false);
   const [round, setRound] = useState(0);
   const [allDays, setAllDays] = useState(false);
   const [showBefore, setShowBefore] = useState(false);
@@ -63,6 +65,7 @@ export default function ExamPage() {
   };
   const startMock = (p: Prediction) => {
     setMock(true);
+    setTiming(true);
     setPractice(p.questions);
     setRound((r) => r + 1);
   };
@@ -78,6 +81,7 @@ export default function ExamPage() {
     save({ learned: next });
   };
   const finished = (score: number) => {
+    setTiming(false); // a second try isn't part of the exam
     const next = { bestScore: Math.max(score, exam.bestScore ?? 0), attempts: exam.attempts + 1 };
     setExam({ ...exam, ...next });
     save(next);
@@ -120,11 +124,11 @@ export default function ExamPage() {
       <div className="mx-auto max-w-2xl space-y-5">
         <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
-        {mock && <MockTimer key={round} minutes={mockMinutes(practice)} />}
+        {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished}
           onQuestion={(q, ok) => void recordQuizAnswer(q, null, ok)}
-          resultActions={<>
-            <Button onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>
+          resultActions={(_, left) => <>
+            <Button variant={left ? 'secondary' : 'primary'} onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>
             <Button variant="secondary" onClick={() => setPractice(null)}>{te.back}</Button>
           </>} />
       </div>

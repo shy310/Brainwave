@@ -457,7 +457,6 @@ export const en = {
     practiceTitle: 'Practice question', makingPractice: 'Making a practice question…',
     resultTitle: 'Quiz complete', score: (c: number, n: number) => `You got ${c} of ${n} right`,
     masteredMsg: 'You’ve mastered this topic. Great work!',
-    keepGoing: 'Review the lesson or ask the tutor, then try again — you’re getting there.',
     retry: 'New quiz', backToTopic: 'Back to topic', review: 'Review',
   },
   tutor: {

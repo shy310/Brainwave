@@ -59,8 +59,8 @@ export default function WeakSpotsPage() {
 
       {round ? (
         <QuizRunner key={n} questions={round.map((it) => it.q)} onQuestion={answered}
-          resultActions={<>
-            <Button onClick={() => { setRound(null); window.dispatchEvent(new Event('bw-mistakes')); }}>{tw.again}</Button>
+          resultActions={(_, left) => <>
+            <Button variant={left ? 'secondary' : 'primary'} onClick={() => { setRound(null); window.dispatchEvent(new Event('bw-mistakes')); }}>{tw.again}</Button>
             <Link to="/lectures" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tw.done}</Link>
           </>} />
       ) : total === 0 ? (

@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 39: quizzes that help where it goes wrong
+
+- **Try only the ones you missed.** Finish any quiz with a mistake: the result shows what went wrong (tap a question to see why) and a button "Try the 2 you missed". You can repeat it until everything is right. Your first score stays.
+- **"I'm stuck" at the question itself.** After the hints, tap "I'm stuck" and tell Wave where: you don't understand the question, you don't know how to start, or you're between two answers. Wave helps you think and doesn't give the answer away.
+- The clock of a mock exam stops when you've answered the last question.
+- A lecture's quiz had two buttons called "New quiz". One of them repeats the same questions and says so now.
+
 ## Cycle 38: podcast hosts with a face
 
 - **You see how the hosts mean it.** Podcasts → "Listen to an example". The two hosts wear headphones now: they laugh, doubt, get excited or give in, and the one who listens reacts. The mouth moves with the voice. A word beside the name says it too ("Maya · doubtful"), for those who read along without sound.

@@ -462,7 +462,6 @@ export const ar: Dict = {
     practiceTitle: 'سؤال تدريبي', makingPractice: 'جارٍ إعداد سؤال تدريبي…',
     resultTitle: 'اكتمل الاختبار', score: (c: number, n: number) => `أجبت بشكل صحيح عن ${c} من ${n}`,
     masteredMsg: 'لقد أتقنت هذا الموضوع. عمل رائع!',
-    keepGoing: 'راجع الدرس أو اسأل المعلّم، ثم حاول مرة أخرى. أنت تقترب.',
     retry: 'اختبار جديد', backToTopic: 'العودة إلى الموضوع', review: 'مراجعة',
   },
   tutor: {

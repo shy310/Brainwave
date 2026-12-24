@@ -465,7 +465,6 @@ export const ru: Dict = {
     practiceTitle: 'Тренировочный вопрос', makingPractice: 'Готовим тренировочный вопрос…',
     resultTitle: 'Тест завершён', score: (c: number, n: number) => `Верных ответов: ${c} из ${n}`,
     masteredMsg: 'Вы освоили эту тему. Отличная работа!',
-    keepGoing: 'Повторите урок или спросите репетитора и попробуйте снова — у вас получается.',
     retry: 'Новый тест', backToTopic: 'Назад к теме', review: 'Разбор',
   },
   tutor: {

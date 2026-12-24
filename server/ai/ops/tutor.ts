@@ -3,7 +3,10 @@ import { audience } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
 import { programFacts, workspaceFacts } from '../../../shared/workspace.js';
 import { findTopic } from '../../../shared/curriculum.js';
+import type { z } from 'zod';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
+
+type TutorCall = z.output<typeof TutorInputSchema>;
 
 const MODES: Record<TutorMode, string> = {
   tutor: `MODE — "Tutor me". The student does the thinking, and you keep them moving.
@@ -32,6 +35,21 @@ const SPOKEN = `MODE — spoken conversation. Your reply is read aloud by a voic
 - Never use lists, numbering, headings, Markdown, LaTeX, emoji or symbols. Say maths in words ("x to the power of n", "n times x to the n minus one").
 - One idea at a time. Often end with a short question back to keep the conversation going.`;
 
+/** The student asks in the middle of a quiz question. The answer and its explanation appear by themselves once they answer. */
+const exerciseFacts = (x: NonNullable<TutorCall['exercise']>) => [
+  'The student is in the middle of this quiz question and got stuck. They have not answered it yet.',
+  `Question: ${x.question}`,
+  x.options?.length ? `Options they see (without letters or order, because yours could differ):\n${x.options.map((o) => `- ${o}`).join('\n')}` : '',
+  `Right answer (only you see it): ${x.answer}`,
+  `Explanation (only you see it): ${x.explanation}`,
+  x.hints.length ? `Hints they have read:\n${x.hints.map((h) => `- ${h}`).join('\n')}\nDon't repeat these.` : '',
+  `For this question, these rules replace point 3 of the mode:
+- Never say, write or confirm which answer is right, and don't rule options out until one is left. Never call a right idea wrong either.
+- Say one useful thing in 1–3 sentences: what the question asks in simpler words, the one idea it needs, or what tells two options apart.
+- If they want an example, solve a similar one with other numbers or another case, all the way.
+- If they say they give up, don't refuse and don't lecture: tell them to pick what seems likeliest and press the check button. The full explanation appears right after, and a wrong guess is fine.`,
+].filter(Boolean).join('\n');
+
 export const tutorOp = defineOp({
   name: 'tutor',
   input: TutorInputSchema,
@@ -54,6 +72,7 @@ export const tutorOp = defineOp({
       input.misses?.length ? `Questions they answered wrong lately:\n${input.misses.map((m) => `- ${m}`).join('\n')}\nIf one of these is behind today's trouble, connect the two in one sentence. Otherwise leave them out.` : '',
       input.workspace ? `The student is working in the maths workspace. Every line was checked by calculation, not by AI: trust these notes over your own arithmetic.\n"""\n${workspaceFacts(input.workspace)}\n"""\nTalk about the FIRST line marked WRONG before anything else, by its number. Never call a line wrong that is marked correct. Don't read the notes out; use them to ask or say the one useful thing. Their next line goes into the workspace, not into the chat.` : '',
       input.program ? `The student is running this Python program one line at a time and is looking at one step of it. The values come from really running it, not from AI: trust them over your own tracing.\n"""\n${programFacts(input.program)}\n"""\nTalk about the step they are at, by its line number. Don't rewrite the program for them and don't tell them values of steps that haven't run yet: ask what they expect, or say which value to watch.` : '',
+      input.exercise ? exerciseFacts(input.exercise) : '',
       input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`

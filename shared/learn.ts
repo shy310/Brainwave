@@ -102,6 +102,11 @@ export const TutorInputSchema = z.object({
   workspace: WorkspaceSchema.optional(),
   /** A Python program they step through, with the values it really has. */
   program: ProgramSchema.optional(),
+  /** The question on screen that they haven't answered yet. */
+  exercise: z.object({
+    question: z.string().max(1200), options: z.array(z.string().max(300)).max(6).optional(), answer: z.string().max(300),
+    explanation: z.string().max(2000), hints: z.array(z.string().max(600)).max(3),
+  }).optional(),
   attachment: AttachmentSchema.optional(),
   /** How many turns ago the file was sent (0: with the newest message). */
   attachmentBack: z.number().int().min(0).max(19).optional(),

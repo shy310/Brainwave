@@ -458,7 +458,6 @@ export const he: Dict = {
     practiceTitle: 'שאלת תרגול', makingPractice: 'מכינים שאלת תרגול…',
     resultTitle: 'סיימתם את הבוחן', score: (c: number, n: number) => `ענית נכון על ${c} מתוך ${n}`,
     masteredMsg: 'שלטתם בנושא. כל הכבוד!',
-    keepGoing: 'חזרו על השיעור או שאלו את המורה, ונסו שוב — אתם בדרך הנכונה.',
     retry: 'בוחן חדש', backToTopic: 'חזרה לנושא', review: 'סקירה',
   },
   tutor: {
