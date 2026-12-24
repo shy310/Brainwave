@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkWork, lineTex, nextMove, readLine, solutionsOf, type StepStatus, type SlipId } from '../../shared/math/steps';
+import { checkWork, lineTex, nextMove, nextMoveFor, proofOf, readLine, solutionsOf, type StepStatus, type SlipId } from '../../shared/math/steps';
 import { EXERCISES, makeExercise } from '../../shared/math/practice';
 import { compilePlot } from '../../shared/math/plot';
 import { evalExpr, parseExpr, show, tidyMath } from '../../shared/math/expr';
@@ -9,8 +9,8 @@ const last = (problem: string, ...lines: string[]) => checkWork(problem, lines).
 describe('reading what students type', () => {
   it.each<[string, Record<string, number>, number]>([
     ['2x+3', { x: 4 }, 11], ['2(x+1)', { x: 4 }, 10], ['-x²', { x: 3 }, -9], ['(-3)^2', {}, 9], ['1/2x', { x: 4 }, 2], ['3½', {}, 3.5], ['√9 + 1', {}, 4], ['√(x+5)', { x: 4 }, 3],
-    ['|x-5|', { x: 2 }, 3], ['2π', {}, 2 * Math.PI], ['\\frac{x+1}{2}', { x: 3 }, 2], ['6 ÷ 2 × 3', {}, 9], ['xy', { x: 2, y: 5 }, 10], ['1,000 + 1', {}, 1001], ['٣ + ٤', {}, 7], ['x(x-1)', { x: 5 }, 20], ['2^-1', {}, 0.5],
-  ])('%s', (text, at, value) => expect(evalExpr(parseExpr(tidyMath(text))!, at)).toBeCloseTo(value, 9));
+    ['|x-5|', { x: 2 }, 3], ['2π', {}, 2 * Math.PI], ['\\frac{x+1}{2}', { x: 3 }, 2], ['6 ÷ 2 × 3', {}, 9], ['xy', { x: 2, y: 5 }, 10], ['sin(x)^2', { x: 1 }, Math.sin(1) ** 2], ['sin x^2', { x: 2 }, Math.sin(4)], ['√(x)^2', { x: -1 }, NaN], ['1,000 + 1', {}, 1001], ['٣ + ٤', {}, 7], ['x(x-1)', { x: 5 }, 20], ['2^-1', {}, 0.5],
+  ])('%s', (text, at, value) => { const got = evalExpr(parseExpr(tidyMath(text))!, at); if (Number.isNaN(value)) expect(got).toBeNaN(); else expect(got).toBeCloseTo(value, 9); });
   it.each(['2 3', 'x +', '(x', 'hello world!', 'שלום', '3..2', ''])('does not read "%s"', (t) => expect(parseExpr(tidyMath(t))).toBeNull());
   it('reads a decimal comma only where it is one', () => {
     expect(evalExpr(parseExpr(tidyMath('0,5 + 1', true))!)).toBe(1.5);
@@ -49,7 +49,9 @@ describe('right work', () => {
     ['3(x+2) - x', ['3x + 6 - x', '2x + 6']],
     ['x² - 9', ['(x-3)(x+3)']],
     ['√50', ['√(25·2)', '5√2']],
-    ['2x + y = 7, x - y = 2', ['3x = 9', 'x = 3', 'y = 1', 'x = 3, y = 1']],
+    ['2x + y = 7, x - y = 2', ['3x = 9', 'x = 3', 'x = 3, y = 1']],
+    ['2x + y = 7, x - y = 2', ['y = 7 - 2x', 'x - (7 - 2x) = 2', '3x = 9', 'x = 3', 'y = 1']],
+    ['2x + 3y = 8, 3x - y = 1', ['9x - 3y = 3', '11x = 11', 'x = 1', '3 - y = 1', 'y = 2']],
   ])('%s', (problem, lines) => {
     const got = checkWork(problem, lines).map((c) => c.status);
     expect(got.slice(0, -1).every((s) => s === 'ok'), got.join()).toBe(true);
@@ -104,9 +106,47 @@ describe('exercises made by code', () => {
     for (let i = 0; i < 300; i++) {
       const p = makeExercise(kind, rnd);
       const lines: string[] = [];
-      for (let at = p, k = 0; k < 10; k++) { const m = nextMove(at); if (!m) break; lines.push(m.line); at = m.line; }
-      expect(checkWork(p, lines).at(-1)?.status, `${p}: ${lines.join(' | ')}`).toBe('done');
+      for (let k = 0; k < 14; k++) { const m = nextMoveFor(p, lines); if (!m) break; lines.push(m.line); }
+      const checks = checkWork(p, lines);
+      expect(checks.every((c) => c.status === 'ok' || c.status === 'done'), `${p}: ${lines.join(' | ')} ${JSON.stringify(checks)}`).toBe(true);
+      expect(checks.at(-1)?.status, `${p}: ${lines.join(' | ')}`).toBe('done');
       if (kind === 'linear' || kind === 'brackets' || kind === 'quadratic') expect(solutionsOf(p), p).not.toBeNull();
     }
+  });
+});
+
+describe('two equations', () => {
+  const pair = '2x + y = 7, x - y = 2';
+  it.each<[string, string, SlipId | undefined]>([
+    [pair, 'x = 10', undefined], [pair, 'x = 9', 'combine'], [pair, '3x = 5', 'combine'], ['3x + 2y = 12, x + 2y = 8', '2x = 20', 'combine'], ['3x + 2y = 12, x - 2y = -4', '2x = 8', 'combine'],
+    ['2x + 3y = 8, 3x - y = 1', '9x - 3y = 1', 'scaleAll'], ['y = x + 2, 3x + 2y = 14', '3x + 2x + 2 = 14', 'distribute'], ['y = x - 3, 5x - y = 11', '5x - x - 3 = 11', 'distributeSign'],
+  ])('%s → %s', (p, line, slip) => expect(last(p, line)).toEqual({ status: 'wrong', ...(slip && { slip }) }));
+  it('one unknown is not the end, both are, in either order', () => {
+    expect(checkWork(pair, ['x = 3', 'y = 1']).map((c) => c.status)).toEqual(['ok', 'done']);
+    expect(checkWork(pair, ['y = 1', 'x = 3']).map((c) => c.status)).toEqual(['ok', 'done']);
+    expect(checkWork(pair, ['x = 3', 'y = 2']).map((c) => c.status)).toEqual(['ok', 'wrong']);
+  });
+  it('puts both answers back into both equations', () => expect(proofOf(pair).map((p) => p.line)).toEqual(['2 \\cdot 3 + 1 = 7', '3 - 1 = 2']));
+});
+
+describe('derivatives', () => {
+  it.each<[string, string[]]>([
+    ["(x³ - 4x² + 7)'", ['3x² - 8x']], ["(x² sin x)'", ["(x²)' sin x + x² (sin x)'", '2x sin x + x² cos x']], ["d/dx (x^2 + 1)^3", ['3(x²+1)² · 2x', '6x(x²+1)²']],
+    ["(sin(3x))'", ["f'(x) = 3cos(3x)"]], ["(x/(x+1))'", ['((x+1) - x)/(x+1)²', '1/(x+1)²']], ["(e^(2x))'", ['2e^(2x)']], ["(√x)'", ['1/(2√x)']], ["(ln(5x))'", ['5/(5x)', '1/x']], ["(1/x)'", ['-1/x²']], ["(t²)'", ["2t"]], ["(cos x)'", ["y' = -sin x"]], ["(x^3)''", ['(3x²)\'', '6x']],
+  ])('%s', (p, lines) => { const got = checkWork(p, lines); expect(got.every((c) => c.status === 'ok' || c.status === 'done'), JSON.stringify(got)).toBe(true); expect(got.at(-1)!.status, JSON.stringify(got)).toBe('done'); });
+  it.each<[string, string, SlipId]>([
+    ["(x² sin x)'", '2x cos x', 'productRule'], ["(sin(3x))'", 'cos(3x)', 'chainRule'], ["((2x+1)^4)'", '4(2x+1)^3', 'chainRule'], ["(x/(x+1))'", '1/1', 'quotientRule'], ["(sin x/x)'", '(sin x - x cos x)/x²', 'quotientRule'],
+    ["(x^5)'", 'x^4', 'powerDown'], ["(x^5)'", '5x^5', 'powerDown'], ["(x² + 7)'", '2x + 7', 'derivConstant'], ["(cos x)'", 'sin x', 'trigSign'], ["(x² cos x)'", '2x cos x + x² sin x', 'trigSign'], ["(e^x)'", 'x e^(x-1)', 'expRule'],
+  ])('%s → %s', (p, line, slip) => expect(last(p, line)).toEqual({ status: 'wrong', slip }));
+  it('is not finished while a mark or plain arithmetic is left', () => {
+    for (const l of ["(x³)' + (x²)'", '3x² + 2·1x', '3x^2 + 2x^1', '3x^(3-1) + 2x']) expect(last("(x³ + x²)'", l).status, l).toBe('ok');
+  });
+  it('a name the student gives a part is not a mistake', () => { for (const l of ['u = x²', "u' = 2x", "u'v + uv'"]) expect(last("(x² sin x)'", l).status, l).toBe('unsure'); });
+  it('sin(x)\' is the derivative of the whole', () => expect(evalExpr(parseExpr("sin(x)'")!, { x: 1 })).toBeCloseTo(Math.cos(1), 9));
+  it.each(["(x² sin(3x))'", "((x²+1)/(x-1))'", "(3x² + sin(2x))'", "(-2(x+1)^3)'", "(x e^(-x))'", "(√(x²+1))'", "((x+1)(x-2)²)'", "(5 ln x)'", "(2^x)'", "(tan(2x))'"])('the hints lead to the end of %s', (p) => {
+    const lines: string[] = [];
+    for (let k = 0; k < 14; k++) { const m = nextMoveFor(p, lines); if (!m) break; lines.push(m.line); }
+    const got = checkWork(p, lines);
+    expect(got.every((c) => c.status === 'ok' || c.status === 'done') && got.at(-1)?.status === 'done', JSON.stringify([lines, got])).toBe(true);
   });
 });

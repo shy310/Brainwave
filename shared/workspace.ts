@@ -3,7 +3,8 @@
 import { z } from 'zod';
 
 export const STEP_STATUSES = ['ok', 'done', 'rounded', 'lost', 'extra', 'wrong', 'carried', 'unsure', 'unreadable'] as const;
-export const SLIPS = ['signMove', 'distribute', 'distributeSign', 'square', 'unlike', 'inverse', 'divideAll', 'flip', 'fractionAdd', 'order', 'negativeSquare', 'powerRule', 'rootSum', 'signOnly', 'arithmetic'] as const;
+export const SLIPS = ['signMove', 'distribute', 'distributeSign', 'square', 'unlike', 'inverse', 'divideAll', 'flip', 'fractionAdd', 'order', 'negativeSquare', 'powerRule', 'rootSum', 'signOnly', 'arithmetic',
+  'combine', 'scaleAll', 'derivConstant', 'powerDown', 'productRule', 'quotientRule', 'chainRule', 'trigSign', 'expRule'] as const;
 
 export const WorkspaceSchema = z.object({
   problem: z.string().max(300),
@@ -32,6 +33,15 @@ const SLIP_FACT: Record<(typeof SLIPS)[number], string> = {
   rootSum: 'split the root of a sum into a sum of roots',
   signOnly: 'has the right size but the wrong sign',
   arithmetic: 'made a calculation slip; the method looks right',
+  combine: 'added or subtracted the two equations, but not every part the same way (some signs did not turn)',
+  scaleAll: 'multiplied an equation but left one of its parts as it was',
+  derivConstant: 'kept a constant term in the derivative, where it should become 0',
+  powerDown: 'used the power rule only half: the power comes down as a factor AND goes down by one',
+  productRule: 'took the derivative of a product as the product of the derivatives',
+  quotientRule: 'used the quotient rule wrongly (the order or sign on top, or the square below)',
+  chainRule: 'forgot to multiply by the derivative of the inside (chain rule)',
+  trigSign: 'has the wrong sign in the derivative of sine or cosine',
+  expRule: 'treated an exponential function like a power of x',
 };
 
 /** The workspace as facts for the tutor's instructions. */

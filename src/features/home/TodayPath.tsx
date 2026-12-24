@@ -9,7 +9,6 @@ import type { PathStep } from '@/ui/StudyPath';
 import { TOOL_META } from '@/ui/tools';
 import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/activity';
 import { nextExam, type Exam } from '@shared/exam';
-import { findTopic } from '@shared/curriculum';
 import type { LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
@@ -17,6 +16,7 @@ import { examRepo } from '@/features/exams/examRepo';
 import { planFor, useExamStatus } from '@/features/exams/useExamData';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { topicStatus } from '@/features/learn/progress';
+import type { Text } from '@shared/curriculum';
 
 /**
  * Today's path: the day's real study steps in order, from what you have.
@@ -50,9 +50,18 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
     return status.lectures.find((l) => l.id === next);
   }, [exam, status]);
   const { progress } = useProgress();
-  const learning = useMemo(() => Object.values(progress)
-    .filter((p) => topicStatus(p) === 'learning' && findTopic(p.topic_id))
-    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0], [progress]);
+  // The curriculum is heavy, so it's only fetched when there is a topic in progress to name.
+  const [topic, setTopic] = useState<{ id: string; title: Text } | null>(null);
+  useEffect(() => {
+    const learning = Object.values(progress).filter((p) => topicStatus(p) === 'learning')
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    if (!learning.length) { setTopic(null); return; }
+    let on = true;
+    import('@shared/curriculum').then(({ findTopic }) => {
+      if (on) setTopic(learning.map((p) => findTopic(p.topic_id)?.topic).find((x) => !!x) ?? null);
+    }).catch(() => { /* the step still works without the topic's name */ });
+    return () => { on = false; };
+  }, [progress]);
 
   type Draft = Omit<PathStep, 'state' | 'status'> & { done: boolean };
   const steps: Draft[] = [];
@@ -74,9 +83,8 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
       title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: goOver ? t.exams.learn(status.title(goOver)) : t.exams.plan }, false);
   }
   const minutes = Math.min(DAILY_MINUTES, today?.minutes ?? 0);
-  const topic = learning ? findTopic(learning.topic_id) : null;
-  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
-    title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
+  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
+    title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
   add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
 
   // Finished steps first, then the rest in order; the first one left is "now".

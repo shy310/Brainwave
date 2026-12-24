@@ -15,13 +15,22 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 20: more fun, a game that needs no lectures.
+Cycle 21: a smarter tutor, the maths workspace for older students.
+- It helps the student in the last school years or at university who works alone at night: until now derivatives could not be read at all, and two equations got no hint and no reason. Better than more chat: the checking is done by code, and the tutor gets the checked lines.
+- `(…)'` is a value like any other (`shared/math/expr.ts`), so half-finished lines are compared by numbers. Named mistakes come from working the exercise out with one rule broken (`shared/math/derivatives.ts`, `pairs.ts`).
+- Decision: a letter the exercise doesn't have (u = x²) is "I can't check this one", never "wrong".
+- Decision: `u'v + uv'` with nothing said about u and v can't be checked, for the same reason.
+- Not done: mistakes in derivatives and pairs aren't saved to the weak spots, because an answer there can be written in many ways. Integrals and limits can't be read yet.
+
+## Done (newest first, then from cycle 1 on)
+
+### Cycle 20: a game that needs no lectures
 - "Where is it?" (`shared/places.ts`, `src/features/game/WherePage.tsx`, `PinMap.tsx`) helps the student who hears names in history or the news and can't place them, and the new student who has no lecture yet. Better than another game with questions: those need cards, and there was only one game for everybody.
 - Places come from two public lists (`scripts/geo/places.mjs`), and a test checks them against a third (Natural Earth). A few Arabic names were old or misspelt in the list; I corrected them by hand (`FIX`).
 - Decision: no cities whose country is disputed (so no Jerusalem, Taipei or Simferopol). The game never takes a side.
 - Decision: no points lost for a hint and no clock. The points are only for you.
-
-## Done (newest first, then from cycle 1 on)
+- The whole browser suite passed: 603, 9 skipped, 0 failed.
+- Also: Russian texts say "вы" everywhere (`tests/unit/tone.test.ts`); Wave still says "ты".
 
 ### Cycle 19: maps in video lessons
 - Kind `map` (`shared/geo.ts`, `src/features/videos/stage/WorldMap.tsx`) helps the student who hears about the Silk Road or an ocean current and has no picture of where it is. Better than more styles for the old kinds: history and geography had only lists and timelines.

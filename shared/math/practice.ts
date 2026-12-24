@@ -2,7 +2,7 @@
 // and for "one more like this" after a mistake.
 import type { SlipId } from './steps.js';
 
-export const EXERCISES = ['order', 'fractions', 'linear', 'brackets', 'bothSides', 'inequality', 'expand', 'quadratic'] as const;
+export const EXERCISES = ['order', 'fractions', 'linear', 'brackets', 'bothSides', 'inequality', 'expand', 'quadratic', 'system', 'derivative', 'product', 'quotient', 'chain'] as const;
 export type ExerciseKind = (typeof EXERCISES)[number];
 
 /** `rnd` gives 0…1, like Math.random. */
@@ -24,6 +24,20 @@ export const makeExercise = (kind: ExerciseKind, rnd: () => number = Math.random
       const s = -(x + y), p = x * y, mid = s === 1 ? '+ x' : s === -1 ? '- x' : `${s < 0 ? '-' : '+'} ${Math.abs(s)}x`;
       return `x² ${mid} ${plus(p)} = 0`;
     }
+    case 'system': {
+      let y = some(1, 6);
+      if (y === x) y = -y;
+      const [p, q, r] = [int(1, 4), int(1, 3), int(1, 4)];
+      let s = -int(1, 3);
+      if (rnd() < 0.4 && p * -s !== r * q) s = -s;
+      const k = (n: number) => (Math.abs(n) === 1 ? '' : String(Math.abs(n)));
+      const eq = (m: number, n: number) => `${k(m)}x ${n < 0 ? '-' : '+'} ${k(n)}y = ${m * x + n * y}`;
+      return `${eq(p, q)}, ${eq(r, s)}`;
+    }
+    case 'derivative': { const n = int(3, 5), k = int(2, 4); return `(${k === 1 ? '' : k}x^${n} ${plus(some(2, 6))}x^2 ${plus(b)})'`; }
+    case 'product': return `(${['x', 'x^2', 'x^3', '3x^2'][int(0, 3)]} × ${['sin(x)', 'cos(x)', 'e^x', 'ln(x)'][int(0, 3)]})'`;
+    case 'quotient': return `(${['sin(x)', 'e^x', 'ln(x)'][int(0, 2)]}/${['x', 'x^2'][int(0, 1)]})'`;
+    case 'chain': return [`((${a}x ${plus(b)})^${int(3, 5)})'`, `(sin(${a}x))'`, `(cos(x^2 ${plus(b)}))'`, `(e^(${a}x))'`, `(√(x^2 + ${Math.abs(b)}))'`, `(ln(x^2 + ${Math.abs(b)}))'`][int(0, 5)];
   }
 };
 
@@ -31,4 +45,5 @@ export const makeExercise = (kind: ExerciseKind, rnd: () => number = Math.random
 export const EXERCISE_FOR: Record<SlipId, ExerciseKind> = {
   signMove: 'linear', distribute: 'brackets', distributeSign: 'brackets', square: 'expand', unlike: 'bothSides', inverse: 'linear', divideAll: 'linear',
   flip: 'inequality', fractionAdd: 'fractions', order: 'order', negativeSquare: 'order', powerRule: 'expand', rootSum: 'order', signOnly: 'linear', arithmetic: 'linear',
+  combine: 'system', scaleAll: 'system', derivConstant: 'derivative', powerDown: 'derivative', productRule: 'product', quotientRule: 'quotient', chainRule: 'chain', trigSign: 'product', expRule: 'product',
 };

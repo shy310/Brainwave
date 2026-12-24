@@ -11,7 +11,7 @@ import { Logo } from '@/ui/Logo';
 import { Mascot } from '@/ui/Mascot';
 import { WaveEdge } from '@/ui/Wave';
 import { LanguageToggle } from '@/app/LanguageToggle';
-import { SUBJECTS } from '@shared/curriculum';
+import { SUBJECTS } from '@shared/subjects';
 import { SubjectArt } from '@/features/learn/SubjectArt';
 import { SUBJECT_META } from '@/features/learn/subjects';
 import { LandingHero } from './LandingHero';

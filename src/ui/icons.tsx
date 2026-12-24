@@ -102,6 +102,7 @@ export { SignOut as LogOut } from '@phosphor-icons/react/dist/csr/SignOut';
 export { Envelope as Mail } from '@phosphor-icons/react/dist/csr/Envelope';
 export { CornersOut as Maximize } from '@phosphor-icons/react/dist/csr/CornersOut';
 export { ArrowsOut as Maximize2 } from '@phosphor-icons/react/dist/csr/ArrowsOut';
+export { DotsThree as Ellipsis } from '@phosphor-icons/react/dist/csr/DotsThree';
 export { ChatCircleDots as MessageCircle } from '@phosphor-icons/react/dist/csr/ChatCircleDots';
 export { ChatTeardropText as MessageCircleQuestion } from '@phosphor-icons/react/dist/csr/ChatTeardropText';
 export { ChatCenteredDots as MessageSquarePlus } from '@phosphor-icons/react/dist/csr/ChatCenteredDots';

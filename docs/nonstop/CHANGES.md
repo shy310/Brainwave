@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 21: the maths workspace grows up
+
+- **Derivatives.** Tutor → Maths workspace. Type `f(x) = x² sin x` and press "Take its derivative", or take a ready exercise. Every line is checked, also a half-finished one like `(x²)' sin x + x² (sin x)'`. Hints name the rule and show what u and v are. Forgot the inside in the chain rule? It says so.
+- **Two equations.** `2x + y = 7, x - y = 2`. There are now hints to the end (add, subtract, multiply first, put one in the other), the usual mistakes have a name, and finding x and then y counts as solved. Before, it stayed silent.
+- More keys (sin, cos, ln, y, …) behind the three dots, and the ready exercises are in groups.
+- Fixed: `sin(x)²` was read as sin(x²), so right work could be marked wrong.
+
 ## Cycle 20: a new game
 
 - **Where is it?** (Games → Where is it?). Five cities a day to put on the map, the same five for everyone. One tap comes closer, the next puts the pin. Then you see how far off you were and on which side, and often a surprise: New York is about as far north as Madrid.

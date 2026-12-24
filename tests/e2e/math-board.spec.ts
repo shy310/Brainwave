@@ -108,3 +108,52 @@ for (const [lang, width] of [['en', 1440], ['he', 390], ['ar', 320], ['ru', 820]
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 }
+
+test('a rule for f(x) can be differentiated: hints name the rule, and a broken one is explained', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/tutor/math');
+  await page.getByLabel('What are you solving?').fill('f(x) = x² sin x');
+  await page.getByRole('button', { name: 'Take its derivative' }).click();
+  await write(page, '2x cos x');
+  await page.getByRole('button', { name: 'Tell me' }).click();
+  await expect(page.getByText('The derivative of a product isn’t the product of the derivatives.')).toBeVisible();
+  await page.getByRole('button', { name: 'Fix it' }).click();
+  await page.getByLabel('Change line 1').fill("(x²)' sin x + x² (sin x)'");
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Line 1: Right')).toBeVisible();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.getByText('What does a derivative do to a power of x')).toBeVisible();
+  await write(page, "f'(x) = 2x sin x + x² cos x");
+  await expect(page.getByRole('heading', { name: 'Solved.' })).toBeVisible();
+  // One more practises the rule that was broken.
+  await page.getByRole('button', { name: 'One more like this' }).click();
+  await expect(page.getByLabel('Your next line')).toBeVisible();
+  expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('bw.mathBoard')!) as { kind: string }).kind)).toBe('product');
+});
+
+test('two equations: one letter at a time, with hints to the end', async ({ page }) => {
+  await open(page, '2x + y = 7, x - y = 2');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.getByText('What happens if you add the two equations?')).toBeVisible();
+  await write(page, '3x = 9');
+  await write(page, 'x = 3');
+  await expect(page.getByRole('heading', { name: 'Solved.' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.getByText('You know one of the two.')).toBeVisible();
+  await page.getByRole('button', { name: 'y', exact: true }).click();
+  await page.keyboard.type(' = 1');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Solved.' })).toBeVisible();
+});
+
+test('more keys open on request and leave the cursor inside the bracket', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/tutor/math');
+  const box = page.getByLabel('What are you solving?');
+  await expect(page.getByRole('button', { name: 'sin', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'More keys' }).click();
+  await expect(box).toBeFocused();
+  await page.getByRole('button', { name: 'sin', exact: true }).click();
+  await page.keyboard.type('x');
+  await expect(box).toHaveValue('sin(x');
+});

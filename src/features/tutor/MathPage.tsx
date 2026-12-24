@@ -8,8 +8,8 @@ import { LiveWave } from '@/ui/LiveWave';
 import { BackLink } from '@/ui/PageHeader';
 import { RichInline } from '@/ui/Rich';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
-import { checkWork, lineTex, nextMove, proofOf, readLine, solutionsOf, type SlipId, type StepCheck } from '@shared/math/steps';
-import { EXERCISES, EXERCISE_FOR, makeExercise, type ExerciseKind } from '@shared/math/practice';
+import { checkWork, lineTex, nextMoveFor, proofOf, readLine, solutionsOf, type SlipId, type StepCheck } from '@shared/math/steps';
+import { EXERCISE_FOR, makeExercise, type ExerciseKind } from '@shared/math/practice';
 import type { Question } from '@shared/learn';
 import { ChatPanel } from './ChatPanel';
 import { MathInput } from './MathInput';
@@ -44,11 +44,15 @@ export default function MathPage() {
   const chatBox = useRef<HTMLElement>(null);
 
   const checks = useMemo(() => checkWork(problem, rows.map((r) => r.text), comma), [problem, rows, comma]);
-  const lastGood = useMemo(() => { const i = checks.findLastIndex((c) => GOOD.includes(c.status)); return i < 0 ? problem : rows[i].text; }, [checks, rows, problem]);
   const firstWrong = checks.findIndex((c) => c.status === 'wrong');
   const done = checks.at(-1)?.status === 'done';
-  const move = useMemo(() => (done || firstWrong >= 0 ? null : nextMove(lastGood, comma)), [done, firstWrong, lastGood, comma]);
+  const move = useMemo(() => (done || firstWrong >= 0 ? null : nextMoveFor(problem, rows.filter((_, i) => GOOD.includes(checks[i]?.status)).map((r) => r.text), comma)), [done, firstWrong, problem, rows, checks, comma]);
+  /** The keys for a second letter or for derivatives are open when the exercise needs them. */
+  const wide = /['′’]|d\/d|,|y/.test(problem);
+  const oneSided = !/[=<>≤≥≠]/.test(problem);
   const maths = useCallback((s: string) => { const l = readLine(s, comma); return `$${l ? lineTex(l) : s}$`; }, [comma]);
+  /** The same inside a sentence: a short part ("u = x²") isn't torn apart at the end of a line. */
+  const inText = (s: string) => s.split(', ').map((p) => (p.length > 24 ? maths(p) : `\${${maths(p).slice(1, -1)}}$`)).join(', ');
 
   /** The exercise as a question, so a miss comes back in the weak spots. Only when it has a plain answer. */
   const question = useCallback((p: string): Question | null => {
@@ -101,13 +105,16 @@ export default function MathPage() {
       case 'unsure': return tb.unsure;
       case 'unreadable': return tb.unreadable;
       case 'carried': return tb.carried;
-      case 'wrong': return told.includes(rows[i].text) ? (c.slip ? tb.slips[c.slip] : tb.noSlip) : tb.find(i + 1);
+      case 'wrong': return told.includes(rows[i].text) ? (c.slip ? tb.slips[c.slip] : oneSided ? tb.noSlipPart : tb.noSlip) : tb.find(i + 1);
       default: return '';
     }
   };
 
   if (!problem) {
     const habits = commonSlips();
+    // "f(x) = x² sin x" is a rule, not something to solve: offer what is usually wanted.
+    const named = /^\s*(?:f\s*\(\s*x\s*\)|y)\s*=\s*([^=]+)$/.exec(draft)?.[1].trim();
+    const rule = named && /x/.test(named) && readLine(named, comma)?.kind === 'expr' ? named : null;
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         <BackLink to="/tutor" label={t.tutor.title} />
@@ -118,7 +125,10 @@ export default function MathPage() {
         <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
           {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-coral-700 dark:text-coral-300">{tb.bad}</p>}
-          <Button onClick={() => start(draft)} disabled={!draft.trim()}>{tb.start}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => start(draft)} disabled={!draft.trim()}>{tb.start}</Button>
+            {rule && <Button variant="secondary" onClick={() => start(`(${rule})'`)}>{tb.differentiate}</Button>}
+          </div>
         </section>
         {habits.length > 0 && (
           <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
@@ -126,7 +136,7 @@ export default function MathPage() {
             <ul className="space-y-3">
               {habits.map((h) => (
                 <li key={h} className="flex flex-wrap items-center gap-3">
-                  <p className="min-w-0 flex-[1_1_14rem]">{tb.slips[h]}</p>
+                  <p className="min-w-0 flex-[1_1_14rem]"><RichInline text={tb.slips[h]} /></p>
                   <Button size="sm" variant="secondary" onClick={() => give(EXERCISE_FOR[h])}>{tb.practise}</Button>
                 </li>
               ))}
@@ -135,14 +145,19 @@ export default function MathPage() {
         )}
         <section className="space-y-3">
           <h2 className="font-display text-lg font-bold">{tb.give}</h2>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {EXERCISES.map((k) => (
+          {GROUPS.map(({ name, kinds }) => (
+          <div key={name} className="space-y-2">
+          <h3 className="text-sm font-semibold text-muted">{tb.groups[name]}</h3>
+          <div className={cn('grid grid-cols-2 gap-2.5', kinds.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
+            {kinds.map((k) => (
               <button key={k} type="button" onClick={() => give(k)}
                 className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3 text-center text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-surface-2 active:scale-[0.98]">
-                <span aria-hidden="true" className="text-lg text-brand-700 dark:text-brand-200"><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
+                <span aria-hidden="true" className="whitespace-nowrap text-base text-brand-700 min-[24rem]:text-lg dark:text-brand-200"><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
               </button>
             ))}
           </div>
+          </div>
+          ))}
         </section>
       </div>
     );
@@ -168,7 +183,7 @@ export default function MathPage() {
                 <li key={i} className={cn('p-4 sm:px-6', wrong && 'bg-coral-50 dark:bg-coral-500/15')}>
                   {editing?.i === i ? (
                     <div className="space-y-3">
-                      <MathInput autoFocus label={tb.edit(i + 1)} value={editing.text} onChange={(text) => setEditing({ i, text })} onEnter={saveEdit} onEscape={() => setEditing(null)} />
+                      <MathInput autoFocus wide={wide} label={tb.edit(i + 1)} value={editing.text} onChange={(text) => setEditing({ i, text })} onEnter={saveEdit} onEscape={() => setEditing(null)} />
                       <div className="flex gap-2"><Button size="sm" onClick={saveEdit}>{tb.save}</Button><Button size="sm" variant="ghost" onClick={() => setEditing(null)}>{t.common.cancel}</Button></div>
                     </div>
                   ) : (
@@ -204,13 +219,13 @@ export default function MathPage() {
             <Solved board={board} comma={comma} onAgain={() => give(board.slips[0] ? EXERCISE_FOR[board.slips[0]] : board.kind ?? 'linear')} />
           ) : !editing && firstWrong < 0 && (
             <div className="space-y-4 border-t border-line p-4 sm:p-6">
-              <MathInput label={tb.next} value={draft} onChange={setDraft} onEnter={add} />
+              <MathInput wide={wide} label={tb.next} value={draft} onChange={setDraft} onEnter={add} />
               {hint > 0 && (
                 <div role="status" className="animate-fade-in space-y-2 rounded-2xl bg-accent-200 p-4 text-brand-950">
                   {!move ? <p>{tb.noHint}</p> : (
                     <>
                       <p className="font-semibold">{tb.ask1[move.move]}</p>
-                      {hint > 1 && <p className="animate-fade-in"><RichInline text={/^(gather|constant)$/.test(move.move) && move.what.startsWith('-') ? tb.ask2.add(maths(move.what.slice(1))) : tb.ask2[move.move](maths(move.what))} /></p>}
+                      {hint > 1 && <p className="animate-fade-in"><RichInline text={/^(gather|constant)$/.test(move.move) && move.what.startsWith('-') ? tb.ask2.add(inText(move.what.slice(1))) : tb.ask2[move.move](inText(move.what))} /></p>}
                     </>
                   )}
                 </div>
@@ -238,8 +253,14 @@ export default function MathPage() {
   );
 }
 
+const GROUPS: { name: 'numbers' | 'equations' | 'derivatives'; kinds: ExerciseKind[] }[] = [
+  { name: 'numbers', kinds: ['order', 'fractions', 'expand'] },
+  { name: 'equations', kinds: ['linear', 'brackets', 'bothSides', 'inequality', 'quadratic', 'system'] },
+  { name: 'derivatives', kinds: ['derivative', 'product', 'quotient', 'chain'] },
+];
 const SAMPLE: Record<ExerciseKind, string> = {
-  order: '$2+3\\cdot 4$', fractions: '$\\frac12+\\frac13$', linear: '$3x+2=11$', brackets: '$2(x+3)=10$', bothSides: '$5x=2x+9$', inequality: '$-2x<6$', expand: '$(x+2)(x-1)$', quadratic: '$x^2-5x+6=0$',
+  system: '$\\begin{cases}x+y=5\\\\x-y=1\\end{cases}$', derivative: "$(x^3)'$", product: "$(x\\sin x)'$", quotient: "$\\left(\\frac{\\ln x}{x}\\right)'$", chain: "$((3x+2)^4)'$",
+  order: '$2+3\\cdot 4$', fractions: '$\\frac12+\\frac13$', linear: '$3x+2=11$', brackets: '$2(x+3)=10$', bothSides: '$5x=2x+9$', inequality: '$-2x<6$', expand: '$(x+2)(x-1)$', quadratic: '$x^2+3x=10$',
 };
 
 /** The end of an exercise: proof that it works, what went well, and one more. */

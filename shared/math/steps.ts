@@ -3,7 +3,9 @@
 // cycle 4). A line is only called wrong when a number proves it; when this
 // can't decide, it says "unsure".
 import type { SLIPS, STEP_STATUSES } from '../workspace.js';
-import { asFraction, bin, evalExpr, negate, niceNumber, nodes, num, parseExpr, show, sumOf, termsOf, tidyMath, varsOf, type Expr } from './expr.js';
+import { brokenDerivatives, derivativeDone, derivativeMove, type RuleMove } from './derivatives.js';
+import { asFraction, bin, derived, evalExpr, hasPrime, isPrime, neat, negate, niceNumber, nodes, num, parseExpr, show, sumOf, termsOf, tidyMath, varsOf, type Expr } from './expr.js';
+import { pairMove, pairPoint, pairProof, pairSlip, valuesIn, type PairMove } from './pairs.js';
 
 export type Rel = '=' | '<' | '>' | '≤' | '≥' | '≠';
 interface Part { l: Expr; rel: Rel; r: Expr }
@@ -28,7 +30,9 @@ export const readLine = (raw: string, decimalComma = false): Line | null => {
   let s = tidyMath(raw, decimalComma).replace(/^(?:=>|⇒|→|⟹|∴)\s*/, '').replace(/[.\s]+$/, '');
   if (!s || s.length > 200) return null;
   // Words are not algebra ("divide by two" would otherwise read as d·i·v·i·d·e).
-  if (/[a-z]{4,}/i.test(s.replace(/sqrt|abs|sin|cos|tan|ln|log|pi|\bor\b|\band\b/g, ' '))) return null;
+  if (/[a-z]{4,}/i.test(s.replace(/sqrt|abs|sin|cos|tan|ln|log|exp|pi|\bor\b|\band\b/g, ' '))) return null;
+  // "f'(x) = 2x" and "dy/dx = 2x" are the same line as "= 2x".
+  s = s.replace(/^(?:f\s*'\s*\(\s*[a-z]\s*\)|y\s*'|d[yf]\s*\/\s*dx)\s*=/, '=');
   const lead = /^=(?!=)/.test(s);
   if (lead) s = s.slice(1);
   const pm = (x: string) => (x.includes('±') ? [x.replace(/±/g, '+'), x.replace(/±/g, '-')] : [x]);
@@ -93,6 +97,7 @@ export const ratioOf = (e: Expr, x: string): Ratio | null => {
   if (!vars.has(x)) { if (vars.size) return null; const v = evalExpr(e); return Number.isFinite(v) ? { n: [v], d: [1] } : null; }
   if (e.t === 'var') return { n: [0, 1], d: [1] };
   if (e.t === 'neg') { const a = ratioOf(e.a, x); return a && { n: a.n.map((c) => -c), d: a.d }; }
+  if (isPrime(e)) return ratioOf(derived(e), x);
   if (e.t === 'fn' || e.t === 'num') return null;
   const a = ratioOf(e.a, x);
   if (!a) return null;
@@ -241,32 +246,18 @@ const compareAny = (prev: Part[][], next: Part[][], vars: string[]): Compared =>
   return { ...none, same: null };
 };
 
-/** The one solution of a pair of straight-line equations. */
-const systemPoint = (line: Line): Record<string, number> | null => {
-  const g = line.any.length === 1 ? line.any[0] : [];
-  if (g.length !== 2 || line.vars.length !== 2 || g.some((p) => p.rel !== '=')) return null;
-  const rows = g.map((p) => {
-    const f = bin('sub', p.l, p.r), at = (a: number, b: number) => evalExpr(f, { [line.vars[0]]: a, [line.vars[1]]: b });
-    const c = at(0, 0), a = at(1, 0) - c, b = at(0, 1) - c;
-    return near(at(2, 3), 2 * a + 3 * b + c) && near(at(-1, 4), -a + 4 * b + c) ? [a, b, c] : null;
-  });
-  const [r, s] = rows;
-  if (!r || !s) return null;
-  const D = r[0] * s[1] - r[1] * s[0];
-  return Math.abs(D) < 1e-10 ? null : { [line.vars[0]]: (-r[2] * s[1] + r[1] * s[2]) / D, [line.vars[1]]: (-r[0] * s[2] + r[2] * s[0]) / D };
-};
-
 const compare = (prev: Line, next: Line): Compared => {
   const none = { lost: [], extra: [], finite: false };
   if (prev.kind === 'expr') {
     const sides = next.kind === 'expr' ? next.exprs : next.any.length === 1 && next.any[0].every((p) => p.rel === '=') ? [next.any[0][0].l, ...next.any[0].map((p) => p.r)] : null;
     // "x = 5" can't be judged against an expression unless its first side repeats it.
-    if (!sides || (next.kind === 'relation' && sides[0].t === 'var' && prev.exprs[0].t !== 'var')) return { ...none, same: null };
+    // A letter the exercise doesn't have is a name the student gave something (u = x²).
+    if (!sides || next.vars.some((v) => !prev.vars.includes(v)) || (next.kind === 'relation' && sides[0].t === 'var' && prev.exprs[0].t !== 'var')) return { ...none, same: null };
     const all = sides.map((s) => sameValue(prev.exprs[prev.exprs.length - 1], s));
     return { ...none, same: all.includes(false) ? false : all.includes(null) ? null : true };
   }
   if (next.kind === 'expr') return { ...none, same: null };
-  const point = systemPoint(prev);
+  const point = pairPoint(prev);
   if (point) return next.vars.every((v) => v in point) ? { ...none, same: says(next.any, point) } : { ...none, same: null };
   const vars = [...new Set([...prev.vars, ...next.vars])];
   if (vars.length > prev.vars.length) return { ...none, same: null }; // a new letter: a substitution
@@ -284,6 +275,7 @@ const isPow = (e: Expr): e is { t: 'pow'; a: Expr; b: Expr } => e.t === 'pow';
 const brokenExprs = (root: Expr): { slip: SlipId; e: Expr }[] => nodes(root).flatMap(({ e, put }) => {
   const out: { slip: SlipId; e: Expr }[] = [];
   const add = (slip: SlipId, x: Expr) => out.push({ slip, e: put(x) });
+  if (isPrime(e)) return hasPrime(e.a) ? out : brokenDerivatives(e.a).map((b) => ({ slip: b.slip, e: put(b.e) }));
   if (e.t === 'mul') for (const [k, s] of [[e.a, e.b], [e.b, e.a]]) {
     if (!isSum(s)) continue;
     const [first, ...rest] = termsOf(s);
@@ -396,6 +388,7 @@ const finishedNumber = (e: Expr): boolean => plainNumber(e) || (constant(e) && !
 const finished = (start: Line, line: Line): boolean => {
   if (start.kind === 'expr') {
     const last = line.kind === 'expr' ? line.exprs[line.exprs.length - 1] : line.any[0][line.any[0].length - 1].r;
+    if (start.exprs.some(hasPrime)) return derivativeDone(last, finishedNumber);
     if (!start.vars.length) return finishedNumber(last);
     const [x] = start.vars;
     if (start.vars.length > 1 || show(last) === show(start.exprs[0])) return false;
@@ -407,7 +400,7 @@ const finished = (start: Line, line: Line): boolean => {
     return isSum(start.exprs[0]) && tidy(start.exprs[0]) ? q.n.length > 2 : tidy(last);
   }
   const [x] = start.vars;
-  if (start.vars.length === 2 && systemPoint(start)) return start.vars.every((v) => line.any.length === 1 && line.any[0].some((p) => p.rel === '=' && p.l.t === 'var' && p.l.n === v && finishedNumber(p.r)));
+  if (start.vars.length === 2 && pairPoint(start)) return start.vars.every((v) => line.any.length === 1 && line.any[0].some((p) => p.rel === '=' && p.l.t === 'var' && p.l.n === v && finishedNumber(p.r)));
   if (start.vars.length !== 1) return false;
   const alone = (e: Expr) => e.t === 'var' && e.n === x;
   return line.any.every((g) => g.every((p) => (alone(p.l) && finishedNumber(p.r)) || (alone(p.r) && finishedNumber(p.l))));
@@ -429,12 +422,15 @@ const names = (vs: number[]) => [...new Set(vs.map((v) => show(niceNumber(v))))]
 export const checkWork = (problem: string, lines: string[], decimalComma = false): StepCheck[] => {
   const start = readLine(problem, decimalComma);
   let prev = start, broken = false;
+  // Two unknowns are found one at a time: "x = 3", and later "y = 1".
+  const pair = start && pairPoint(start) ? start : null, found = new Set<string>();
+  const ends = (line: Line) => { if (pair) for (const [v, e] of valuesIn(line)) if (finishedNumber(e)) found.add(v); return finished(start!, line) || (!!pair && pair.vars.every((v) => found.has(v))); };
   return lines.map((raw): StepCheck => {
     const line = readLine(raw, decimalComma);
     if (!line) return { status: 'unreadable' };
     if (!start || !prev) return { status: 'unsure' };
     const c = compare(start, line);
-    if (c.same === true) { prev = line; broken = false; return { status: finished(start, line) ? 'done' : 'ok' }; }
+    if (c.same === true) { prev = line; broken = false; return { status: ends(line) ? 'done' : 'ok' }; }
     if (roundedMatch(start, line)) { prev = line; broken = false; return { status: 'rounded' }; }
     if (c.same === null) return { status: 'unsure' };
     const step = prev === start ? c : compare(prev, line);
@@ -444,7 +440,7 @@ export const checkWork = (problem: string, lines: string[], decimalComma = false
       return { status: 'lost', values: names(c.lost) }; // the next line may still bring it back
     }
     if (equations && c.finite && c.extra.length && !c.lost.length) return { status: 'extra', values: names(c.extra) };
-    const slip = findSlip(prev, line);
+    const slip = (pair && pairSlip([prev, pair], line, pair.vars)) || findSlip(prev, line);
     prev = line;
     broken = true;
     return { status: 'wrong', ...(slip && { slip }) };
@@ -453,7 +449,7 @@ export const checkWork = (problem: string, lines: string[], decimalComma = false
 
 // ── The next move ───────────────────────────────────────────────────────────
 
-export type MoveId = 'expand' | 'clear' | 'collect' | 'gather' | 'constant' | 'divide' | 'divideFlip' | 'zero' | 'factor' | 'product' | 'root' | 'formula' | 'surd' | 'compute' | 'fractions' | 'multiplyOut';
+export type MoveId = 'expand' | 'clear' | 'collect' | 'gather' | 'constant' | 'divide' | 'divideFlip' | 'zero' | 'factor' | 'product' | 'root' | 'formula' | 'surd' | 'compute' | 'fractions' | 'multiplyOut' | RuleMove | PairMove | 'dTidy';
 /** What to do next, what with, and the line it gives. */
 export interface Move { move: MoveId; what: string; line: string }
 
@@ -475,6 +471,7 @@ export const nextMove = (source: string, decimalComma = false): Move | null => {
   const [x] = line.vars;
   if (line.kind === 'expr') {
     const e = line.exprs[line.exprs.length - 1];
+    if (hasPrime(e)) return derivativeMove(e);
     if (x) {
       const q = ratioOf(e, x);
       if (!q || q.d.length > 1) return null;
@@ -545,6 +542,19 @@ export const nextMove = (source: string, decimalComma = false): Move | null => {
   return { move: 'formula', what: '', line: `${x} = (${show(niceNumber(-b))} ± √(${show(niceNumber(b * b - 4 * a * c))}))/${show(niceNumber(2 * a))}` };
 };
 
+/** The next move, knowing the whole page: with two unknowns the last line alone isn't enough. */
+export const nextMoveFor = (problem: string, good: string[], decimalComma = false): Move | null => {
+  const start = readLine(problem, decimalComma), at = good.at(-1) ?? problem;
+  if (start?.exprs.some(hasPrime)) {
+    // The rules are done: only shorter writing is left, never opening brackets.
+    const last = readLine(at, decimalComma)?.exprs.at(-1);
+    if (last && !hasPrime(last)) { const short = show(neat(last)); return short === show(last) ? null : { move: 'dTidy', what: '', line: short }; }
+  }
+  if (!start || !pairPoint(start)) return nextMove(at, decimalComma);
+  const m = pairMove(start, good.map((l) => readLine(l, decimalComma)).filter((l): l is Line => !!l));
+  return m === 'single' ? nextMove(at, decimalComma) : m;
+};
+
 /** The solutions of a one-letter equation, for the "answer" of a saved question. */
 export const solutionsOf = (problem: string, decimalComma = false): string[] | null => {
   const line = readLine(problem, decimalComma);
@@ -559,6 +569,7 @@ export const solutionsOf = (problem: string, decimalComma = false): string[] | n
 /** The exercise with a solution put in: 2(2 + 3) = 10, and what both sides come to. */
 export const proofOf = (problem: string, decimalComma = false): { line: string; value: string }[] => {
   const line = readLine(problem, decimalComma), sols = solutionsOf(problem, decimalComma);
+  if (line && pairPoint(line)) return pairProof(line).map((l) => ({ line: l, value: '' }));
   if (!line || line.kind !== 'relation' || !sols || line.any.length !== 1 || line.any[0].length !== 1) return [];
   const { l, r } = line.any[0][0], [x] = line.vars;
   return sols.slice(0, 2).flatMap((s) => {
