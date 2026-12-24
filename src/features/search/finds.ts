@@ -1,0 +1,130 @@
+/**
+ * Everything a student can open by name: tools, workspaces, games, example
+ * lessons and settings. Used by the search page, and by the topics in Learn to
+ * offer what can be tried right away. Nothing in here needs the AI.
+ */
+import { normalize, scorePassage, terms } from '@shared/search';
+import { LOCALES, type Locale } from '@shared/locales';
+import type { Tool } from '@/ui/tools';
+import { FIND_TEXTS } from './findTexts';
+
+export type FindId =
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'lights' | 'sides' | 'numbers' | 'where' | 'dive' | 'glide'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights'
+  | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'record' | 'upload' | 'youtube' | 'pdf'
+  | 'videos' | 'podcasts' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
+
+export interface Find {
+  to: string; tool: Tool;
+  /** Topics in Learn it belongs to; the text is what the link opens there ("give=fractions"). */
+  topics?: Record<string, string>;
+  /** Only in these languages (the first example lesson is another one in each). */
+  topicsIn?: Partial<Record<Locale, string[]>>;
+}
+const at = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, '']));
+
+export const FINDS: Record<FindId, Find> = {
+  equations: { to: '/tutor/math?give=linear', tool: 'tutor', topics: at('math-mid-t3') },
+  fractions: { to: '/tutor/math?give=fractions', tool: 'tutor', topics: at('math-elem-t4') },
+  order: { to: '/tutor/math?give=order', tool: 'tutor', topics: at('math-elem-t3') },
+  quadratics: { to: '/tutor/math?give=quadratic', tool: 'tutor', topics: at('math-h1-t1') },
+  expand: { to: '/tutor/math?give=expand', tool: 'tutor', topics: at('math-mid-t2', 'math-h1-t2') },
+  derivatives: { to: '/tutor/math?give=derivative', tool: 'tutor', topics: { 'math-h2-t3': '', 'math-col-t2': 'give=chain' } },
+  code: { to: '/tutor/code', tool: 'tutor', topics: { 'code-e46-t2': 'give=swap', 'code-e46-t3': 'give=adding', 'code-mid-t1': 'give=swap', 'code-mid-t2': 'give=adding', 'code-mid-t3': 'give=giveBack', 'code-mid-t4': 'give=twoNames', 'code-mid-t5': '', 'code-mid-t6': 'give=typed', 'code-h1-t3': 'give=downToOne', 'code-h2-t2': 'give=itself' } },
+  sheets: { to: '/lectures', tool: 'cheatSheet' },
+  lights: { to: '/play/lights', tool: 'games', topics: at('sci-h2-t3') },
+  sides: { to: '/play/sides', tool: 'games', topics: at('sci-h-t5', 'sci-h-t6') },
+  numbers: { to: '/play/numbers', tool: 'games', topics: at('math-e13-t4', 'math-elem-t1', 'math-elem-t3') },
+  where: { to: '/play/where', tool: 'games', topics: at('geo-e13-t2', 'geo-e46-t2', 'geo-e46-t3', 'geo-h1-t1', 'geo-h1-t2', 'geo-col-t2', 'hist-e13-t3', 'hist-mid-t4') },
+  dive: { to: '/play/dive', tool: 'games' },
+  glide: { to: '/play', tool: 'games' },
+  lessonExample: { to: '/videos/example', tool: 'videos', topicsIn: { en: ['math-h2-t3', 'math-col-t2'], he: ['sci-h-t3'], ar: ['math-elem-t4'], ru: ['hist-h-t3'] } },
+  lessonCorner: { to: '/videos/example-corner', tool: 'videos', topics: at('math-mid-t5', 'math-h1-t5') },
+  lessonSummer: { to: '/videos/example-summer', tool: 'videos', topics: at('sci-elem-t3', 'geo-mid-t2') },
+  lessonFlame: { to: '/videos/example-flame', tool: 'videos', topics: at('sci-h-t5', 'sci-h-t6') },
+  lessonLoop: { to: '/videos/example-loop', tool: 'videos', topics: at('code-e46-t3', 'code-mid-t2') },
+  lessonLights: { to: '/videos/example-lights', tool: 'videos', topics: at('sci-h2-t3') },
+  words: { to: '/words', tool: 'words' },
+  spelling: { to: '/words?new=1', tool: 'words' },
+  review: { to: '/lectures/review', tool: 'review' },
+  weak: { to: '/practice', tool: 'practice' },
+  exams: { to: '/exams', tool: 'exams' },
+  schedule: { to: '/lectures/schedule', tool: 'schedule' },
+  calendar: { to: '/calendar', tool: 'calendar' },
+  groups: { to: '/groups', tool: 'groups' },
+  tutor: { to: '/tutor', tool: 'tutor' },
+  grader: { to: '/grader', tool: 'grader' },
+  record: { to: '/lectures/new', tool: 'lectures' },
+  upload: { to: '/lectures/new?tab=upload', tool: 'lectures' },
+  youtube: { to: '/lectures/new?tab=youtube', tool: 'lectures' },
+  pdf: { to: '/lectures/new?tab=pdf', tool: 'lectures' },
+  videos: { to: '/videos', tool: 'videos' },
+  podcasts: { to: '/podcasts', tool: 'podcasts' },
+  learn: { to: '/learn', tool: 'learn' },
+  settings: { to: '/settings', tool: 'settings' },
+  privacy: { to: '/privacy', tool: 'settings' },
+  deleteAccount: { to: '/delete-account', tool: 'settings' },
+};
+export const FIND_IDS = Object.keys(FINDS) as FindId[];
+
+export interface Found { id: FindId; to: string; tool: Tool; title: string; body: string }
+const found = (id: FindId, locale: Locale, to = FINDS[id].to): Found => { const [title, body] = FIND_TEXTS[locale].finds[id]; return { id, to, tool: FINDS[id].tool, title, body }; };
+
+/** How well a name fits what was typed: the name itself first, then its other words. Every word that was typed has to be somewhere. */
+export const fit = (query: string, name: string, more: string): number => {
+  const words = terms(query), phrase = normalize(query).trim();
+  if (!words.length) return 0;
+  if (words.some((w) => !scorePassage(`${name} ${more}`, [w], ''))) return 0;
+  const inName = words.every((w) => scorePassage(name, [w], ''));
+  return scorePassage(name, words, phrase) * 2 + (inName ? 13 : scorePassage(more, words, phrase)) + (normalize(name).startsWith(phrase) ? 8 : 0);
+};
+
+/** How many letters have to change to get from one word to the other; anything above `most` counts as too many. */
+const apart = (a: string, b: string, most: number): number => {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+};
+/** The query with mistyped words put right ("derivitives"), from the words that exist; null when there is nothing to put right. */
+export const repaired = (query: string, texts: string[]): string | null => {
+  const known = [...new Set(texts.flatMap((x) => terms(x)))];
+  let changed = false;
+  const out = terms(query).map((w) => {
+    const most = w.length >= 8 ? 2 : w.length >= 5 ? 1 : 0;
+    if (!most || known.some((k) => k.startsWith(w))) return w;
+    const best = known.map((k) => ({ k, d: apart(w, k, most) })).filter((x) => x.d <= most).sort((a, b) => a.d - b.d)[0];
+    if (best) changed = true;
+    return best?.k ?? w;
+  });
+  return changed ? out.join(' ') : null;
+};
+
+/** A Hebrew app doesn't stop a student from typing "derivative": the names in the other languages count too, a little less. */
+const elsewhere = (id: FindId, locale: Locale) => LOCALES.filter((l) => l !== locale).map((l) => `${FIND_TEXTS[l].finds[id][0]} ${FIND_TEXTS[l].finds[id][2]}`).join(' ');
+
+const toolsFor = (query: string, locale: Locale, most: number): Found[] => FIND_IDS
+  .map((id) => { const [name, body, more] = FIND_TEXTS[locale].finds[id]; return { id, score: fit(query, name, `${more} ${body}`) || fit(query, '', elsewhere(id, locale)) }; })
+  .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, most).map((x) => found(x.id, locale));
+
+export const findTools = (query: string, locale: Locale, most = 4): Found[] => {
+  const list = toolsFor(query, locale, most);
+  if (list.length) return list;
+  const better = repaired(query, Object.values(FIND_TEXTS[locale].finds).map((x) => x.join(' ')));
+  return better ? toolsFor(better, locale, most) : [];
+};
+
+/** What a student can try right away for a topic in Learn: playing and working first, then watching. */
+export const findsFor = (topicId: string, locale: Locale): Found[] => FIND_IDS.flatMap((id) => {
+  const f = FINDS[id], opens = f.topics?.[topicId];
+  if (opens !== undefined) return [found(id, locale, opens ? `${f.to.split('?')[0]}?${opens}` : f.to)];
+  return f.topicsIn?.[locale]?.includes(topicId) ? [found(id, locale)] : [];
+});
+
+/** Tools that are easy to miss, shown before anything is typed. */
+export const EASY_TO_MISS: FindId[] = ['equations', 'code', 'words', 'lights', 'where', 'grader'];
+export const easyToMiss = (locale: Locale): Found[] => EASY_TO_MISS.map((id) => found(id, locale));

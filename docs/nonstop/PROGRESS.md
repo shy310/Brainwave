@@ -16,9 +16,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycle 33: not chosen yet. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
+Cycle 34: not chosen yet. Idea: forces in video lessons (arrows to scale, what the net force does), or something for podcasts.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 33: finding the right tool
+- For the student who types "circuits" or opens that topic, and never learns that there's a free tool for it. Better than another tool: every new one makes the others harder to find.
+- `src/features/search/finds.ts` (one list of everything that can be opened, and which topics it belongs to), `findTexts.ts` (names and other words in four languages, 11 kB, never in the first download), `topics.ts` (the curriculum, loaded by the search page only), `TryNow.tsx` (under a topic).
+- A new tool, game or example lesson needs a line in `finds.ts` and `findTexts.ts`. `tests/unit/finds.test.ts` checks that every link, exercise and topic exists and that names are the same as on the page itself.
+- `/tutor/math?give=fractions` and `/tutor/code?give=itself` open an exercise or a program. If the student is in the middle of one, the page asks first (`src/features/tutor/Unfinished.tsx`).
+- Decision: Home, the tab bar and the menus stay as they are. People remember places.
+- Decision: with matches in the student's own lectures, tools and topics show two rows each, so the lectures stay near.
+- Fixed on the way: the search took the end of a word for a word ("circuits" found "its"). That rule is for Hebrew and Arabic prefixes only.
 
 ### Cycle 32: electric circuits
 - For the student with a test on circuits and no kit at home. Better than polishing the pictures we have: nearly everybody gets circuits wrong first (the battery "always gives the same", the first bulb "uses up" the current), and AI models do too.

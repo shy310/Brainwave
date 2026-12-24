@@ -39,6 +39,9 @@ export const passages = (l: SearchableLecture): Passage[] => {
   return out;
 };
 
+/** "בכיתה" and "والدرس" hold "כיתה" and "الدرس": up to three letters stand in front of a word. Not in other alphabets, where "circuits" would find "its". */
+const behindPrefix = (q: string, w: string) => w.length >= 3 && q.length > w.length && q.length - w.length <= 3 && q.endsWith(w) && /^[\u0590-\u06FF]/.test(q);
+
 /**
  * How well a passage matches: each query word found counts (a word that
  * starts with it counts a bit less, for Hebrew/Arabic prefixes and plurals),
@@ -50,7 +53,7 @@ export const scorePassage = (text: string, qTerms: string[], phrase: string): nu
   let found = 0, score = 0;
   for (const q of qTerms) {
     if (words.includes(q)) { found++; score += 3; }
-    else if (words.some((w) => w.startsWith(q) || (q.length >= 4 && w.includes(q)) || (w.length >= 3 && q.length > w.length && q.endsWith(w)))) { found++; score += 2; }
+    else if (words.some((w) => w.startsWith(q) || (q.length >= 4 && w.includes(q)) || behindPrefix(q, w))) { found++; score += 2; }
   }
   if (!found) return 0;
   if (found === qTerms.length) score += 4;

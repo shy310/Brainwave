@@ -1,11 +1,19 @@
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useFailed } from '@/lib/useFailed';
-import { NoConnection } from '@/ui/NoConnection';
+import { NoConnection, PartFailed } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
 import { FileText, Search, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { mediaRepo, type Media } from '@/features/media/repo';
+import { ToolArt } from '@/ui/ToolArt';
+import type { Tool } from '@/ui/tools';
+import { linkButton } from '@/ui/linkButton';
+import { FIND_TEXTS } from './findTexts';
+import { easyToMiss, findTools, fit } from './finds';
+import type { TopicHit } from './topics';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { callAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
@@ -36,12 +44,31 @@ const Marked = ({ text, query }: { text: string; query: string }) => {
   );
 };
 
+/** One thing that can be opened: a tool, a topic, something the student made. */
+const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string; body: string }) => (
+  <li>
+    <Link to={to} className="pressable flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start transition-colors hover:bg-surface-2">
+      <ToolArt tool={tool} size={44} />
+      <span className="min-w-0"><span className="block font-semibold leading-tight" dir="auto">{title}</span><span className="mt-0.5 block text-sm text-muted" dir="auto">{body}</span></span>
+    </Link>
+  </li>
+);
+const Rows = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="space-y-2">
+    <h2 className="px-1 font-display text-lg font-bold">{title}</h2>
+    <ul className="grid gap-2 sm:grid-cols-2">{children}</ul>
+  </section>
+);
+/** Rows of one kind: fewer when the lectures have something too, so that stays near. */
+const MOST = 4, FEW = 2;
+
 const hitLink = (h: Hit) => `/lectures/${h.lectureId}${h.kind === 'transcript' && h.start !== undefined ? `?t=${Math.floor(h.start)}` : ''}`;
 
-/** Search every lecture's transcript and notes, and ask a question answered from them with sources. */
+/** One place to find anything: tools, topics, what the student made, and every word in their lectures. A question can be answered from those, with sources. */
 export default function SearchPage() {
-  const { t } = useI18n();
-  const ts = t.search;
+  const { t, locale } = useI18n();
+  const ts = t.search, tf = FIND_TEXTS[locale];
+  const { profile } = useAuth();
   const toMessage = useAiError();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
@@ -54,6 +81,14 @@ export default function SearchPage() {
 
   const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => { lectureRepo.searchable().then(setLectures).catch(fail); }, [attempt, fail]);
+  // Topics and saved media come when they come: the tools can be found at once, also without internet.
+  const [findTopics, setFindTopics] = useState<((q: string) => TopicHit[]) | null>(null);
+  const [media, setMedia] = useState<Omit<Media, 'script'>[]>([]);
+  const grade = profile?.grade;
+  useEffect(() => { void import('./topics').then((m) => setFindTopics(() => (q: string) => m.searchTopics(q, locale, grade, MOST))).catch(() => {}); }, [locale, grade]);
+  const saved = useFailed();
+  const { fail: mediaFailed, attempt: mediaAttempt } = saved;
+  useEffect(() => { for (const kind of ['video', 'podcast'] as const) mediaRepo.list(kind).then((l) => setMedia((m) => [...m.filter((x) => x.kind !== kind), ...l])).catch(mediaFailed); }, [mediaAttempt, mediaFailed]);
   // Keep the query in the address, so Back returns to the same results.
   // This page stays on screen while the next one downloads. By then the address belongs to that page:
   // writing the query into it would throw away the moment (?t=95) the student just opened.
@@ -68,6 +103,16 @@ export default function SearchPage() {
   }, [deferred, setParams]);
 
   const hits = useMemo(() => (lectures && deferred.trim() ? search(lectures, deferred) : []), [lectures, deferred]);
+  const asked = deferred.trim();
+  const most = hits.length ? FEW : MOST;
+  const tools = useMemo(() => (asked ? findTools(asked, locale, most) : []), [asked, locale, most]);
+  const topics = useMemo(() => (asked && findTopics ? findTopics(asked).slice(0, most) : []), [asked, findTopics, most]);
+  /** What the student made, by its name. */
+  const mine = useMemo(() => (asked ? [
+    ...(lectures ?? []).map((l) => ({ to: `/lectures/${l.id}`, tool: 'lectures' as Tool, title: l.title, body: tf.kind.lecture })),
+    ...media.map((m) => ({ to: `/${m.kind}s/${m.id}`, tool: `${m.kind}s` as Tool, title: m.title, body: tf.kind[m.kind] })),
+  ].map((x) => ({ ...x, score: x.title ? fit(asked, x.title, '') : 0 })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, MOST) : []), [asked, lectures, media, tf]);
+  const others = tools.length + topics.length + mine.length;
   const titles = useMemo(() => new Map(lectures?.map((l) => [l.id, l.title || t.lectures.untitled]) ?? []), [lectures, t]);
 
   const ask = async (e?: FormEvent) => {
@@ -111,7 +156,7 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5" onClickCapture={keepQuery}>
-      <ToolHero tool="search" back={{ to: '/lectures', label: t.lectures.title }} title={ts.title} subtitle={ts.subtitle} />
+      <ToolHero tool="search" back={{ to: '/', label: t.nav.home }} title={ts.title} subtitle={ts.subtitle} />
 
       <form onSubmit={ask} role="search" className="space-y-2">
         <div className="relative">
@@ -119,22 +164,13 @@ export default function SearchPage() {
           <Input ref={input} type="search" autoFocus aria-label={ts.title} placeholder={ts.placeholder} value={query} dir="auto"
             onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-11 text-base" />
         </div>
-        {!query.trim() && <p className="px-1 text-sm text-muted">{ts.hint}</p>}
+        {!query.trim() && <p className="px-1 text-sm text-muted">{tf.hint}</p>}
         {hits.length > 0 && (
           <Button type="submit" loading={asking} icon={<Sparkles className="size-4" />}>{ts.ask}</Button>
         )}
       </form>
 
-      {failed && !lectures && <NoConnection onRetry={retry} />}
-      {!lectures && !failed && <Loading label={t.common.loading} />}
-      {lectures?.length === 0 && (
-        <Alert>
-          <p>{ts.empty}</p>
-          <div className="mt-3"><ExampleLectureButton onAdded={() => { retry(); input.current?.focus(); }} /></div>
-        </Alert>
-      )}
       {error && <Alert tone="error">{error}</Alert>}
-
       {asking && <Card className="p-5 text-muted"><Shimmer text={ts.asking} /></Card>}
       {answer && !asking && (
         <Card className="space-y-3 border-brand-200 p-5 animate-pop-in dark:border-brand-800" aria-live="polite">
@@ -162,9 +198,32 @@ export default function SearchPage() {
         </Card>
       )}
 
-      {deferred.trim() && lectures && (
-        <section aria-label={ts.results(hits.length)} className="space-y-2">
-          <p className="px-1 text-sm text-muted" aria-live="polite">{hits.length ? ts.results(hits.length) : ts.none(deferred.trim())}</p>
+      <p role="status" className="sr-only">{asked ? ts.results(others + hits.length) : ''}</p>
+      {!query.trim() && <Rows title={tf.missed}>{easyToMiss(locale).map((x) => <Row key={x.id} {...x} />)}</Rows>}
+      {mine.length > 0 && <Rows title={tf.mine}>{mine.map((x) => <Row key={x.to} {...x} />)}</Rows>}
+      {tools.length > 0 && <Rows title={tf.tools}>{tools.map((x) => <Row key={x.id} {...x} />)}</Rows>}
+      {topics.length > 0 && <Rows title={tf.topics}>{topics.map((x) => <Row key={x.id} to={`/learn/topic/${x.id}`} tool="learn" title={x.title} body={`${t.subjects[x.subject]} · ${t.bands[x.band]}`} />)}</Rows>}
+      {asked && saved.failed && !failed && <PartFailed onRetry={saved.retry} />}
+      {asked && lectures && !saved.failed && !others && !hits.length && (
+        <div className="space-y-3 rounded-2xl bg-surface-2 p-4">
+          <p className="font-semibold">{tf.nothing(asked)}</p>
+          <Link to="/tutor" className={`${linkButton} border border-line bg-surface hover:bg-surface-2`}>{tf.tryTutor}</Link>
+        </div>
+      )}
+
+      {failed && !lectures && <NoConnection onRetry={retry} />}
+      {!lectures && !failed && <Loading label={t.common.loading} />}
+      {lectures?.length === 0 && !others && (
+        <Alert>
+          <p>{ts.empty}</p>
+          <div className="mt-3"><ExampleLectureButton onAdded={() => { retry(); input.current?.focus(); }} /></div>
+        </Alert>
+      )}
+
+      {asked && lectures && lectures.length > 0 && (hits.length > 0 || others > 0) && (
+        <section className="space-y-2">
+          <h2 className="px-1 font-display text-lg font-bold">{tf.lectures}</h2>
+          <p className="px-1 text-sm text-muted">{hits.length ? ts.results(hits.length) : ts.none(deferred.trim())}</p>
           <ul className="space-y-2">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>

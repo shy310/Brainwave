@@ -22,6 +22,7 @@ import { BackLink } from './CoursePage';
 import { QuestionCard } from './QuestionCard';
 import { SUBJECT_META } from './subjects';
 import { useProgress } from './ProgressProvider';
+import { TryNow } from '@/features/search/TryNow';
 import { topicStatus } from './progress';
 import { StatusText } from './StatusBadge';
 import { useAiTask } from './useAiTask';
@@ -186,6 +187,8 @@ export default function TopicPage() {
           </div>
         </article>
       )}
+
+      <TryNow topicId={topicId} />
     </div>
   );
 }

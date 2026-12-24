@@ -8,7 +8,7 @@ export const he: Dict = {
     skip: 'דילוג לתוכן', main: 'תפריט ראשי',
   },
   shell: {
-    create: 'חדש', createTitle: 'מה תרצו ליצור?', study: 'תרגול', studyTitle: 'כלי תרגול',
+    create: 'חדש', createTitle: 'מה תרצו ליצור?', study: 'תרגול', studyTitle: 'כלי תרגול', findAnything: 'למצוא כלי, נושא או הרצאה',
     sections: { learn: 'ללמוד וליצור', study: 'תרגול', help: 'עזרה' },
     make: {
       record: { title: 'הקלטת הרצאה', body: 'בזמן אמת, מהמיקרופון' },
@@ -224,7 +224,7 @@ export const he: Dict = {
     again: 'עוד סבב', done: 'חזרה להרצאות', home: 'לתרגל את נקודות החולשה',
   },
   search: {
-    title: 'חיפוש בהרצאות', subtitle: 'למצוא כל דבר שהמרצה אמר או שכתוב בסיכומים, ולקפוץ ישר אליו.',
+    title: 'חיפוש', subtitle: 'מה שהמרצה אמר, נושאים ללמוד וכל הכלים של BrainWave.',
     placeholder: 'חיפוש או שאלה…', open: 'חיפוש בכל ההרצאות',
     results: (n: number) => (n === 1 ? 'תוצאה אחת' : `${n} תוצאות`), none: (q: string) => `אין בהרצאות שלך שום דבר שמתאים ל„${q}”.`,
     inNotes: 'בסיכום', at: (time: string) => `ב־${time}`, jump: (time: string) => `לפתוח ב־${time}`,

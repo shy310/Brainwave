@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Lightbulb, MessageCircle, Pencil, Trash2, X } from '@/ui/icons';
+import { useSearchParams } from 'react-router';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
@@ -14,6 +15,9 @@ import type { Question } from '@shared/learn';
 import { ChatPanel } from './ChatPanel';
 import { MathInput } from './MathInput';
 import { commonSlips, countSlip, easeSlips } from './slips';
+
+/** Only for a link that finds something unfinished: its texts are heavy. */
+const Unfinished = lazy(() => import('./Unfinished').then((m) => ({ default: m.Unfinished })));
 
 const KEY = 'bw.mathBoard';
 interface Row { text: string; helped?: boolean }
@@ -35,6 +39,9 @@ export default function MathPage() {
   useEffect(() => { storage.set(KEY, JSON.stringify(board)); }, [board]);
   const { problem, rows } = board;
   const [draft, setDraft] = useState('');
+  // "…/tutor/math?give=fractions": from a topic or from search. What the student is in the middle of stays.
+  const [params, setParams] = useSearchParams();
+  const wanted = GROUPS.flatMap((g) => g.kinds).find((k) => k === params.get('give'));
   const [bad, setBad] = useState(false);
   const [editing, setEditing] = useState<{ i: number; text: string } | null>(null);
   /** Lines whose mistake has been named (first the student looks for it). */
@@ -67,6 +74,9 @@ export default function MathPage() {
     setBoard({ ...EMPTY, problem: p.trim(), kind });
   };
   const give = (kind: ExerciseKind) => start(makeExercise(kind), kind);
+  const open = Boolean(problem) && rows.length > 0 && !done;
+  const leave = () => setParams({}, { replace: true });
+  useEffect(() => { if (wanted && !open) { give(wanted); leave(); } }, [wanted]);
 
   const write = (next: Row[], at: number, helped = false) => {
     const now = checkWork(problem, next.map((r) => r.text), comma), c = now[at];
@@ -167,6 +177,7 @@ export default function MathPage() {
     <div className="@container"><div className={cn('mx-auto grid gap-5', chat ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-2xl')}>
       <div className="min-w-0 space-y-4">
         <BackLink to="/tutor" label={t.tutor.title} />
+        {wanted && open && <Suspense fallback={null}><Unfinished kind="math" name={tb.kinds[wanted]} onTake={() => { give(wanted); leave(); }} onKeep={leave} /></Suspense>}
         <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
           <header className="flex flex-wrap items-center gap-3 bg-brand-950 p-4 text-white sm:px-6">
             <div className="min-w-0 flex-[1_1_14rem]">

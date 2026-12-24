@@ -7,7 +7,7 @@ export const en = {
     skip: 'Skip to content', main: 'Main menu',
   },
   shell: {
-    create: 'New', createTitle: 'What do you want to make?', study: 'Study', studyTitle: 'Study tools',
+    create: 'New', createTitle: 'What do you want to make?', study: 'Study', studyTitle: 'Study tools', findAnything: 'Find a tool, a topic or a lecture',
     sections: { learn: 'Learn and create', study: 'Study', help: 'Help' },
     make: {
       record: { title: 'Record a lecture', body: 'Live, from your microphone' },
@@ -223,7 +223,7 @@ export const en = {
     again: 'Another round', done: 'Back to your lectures', home: 'Practise your weak spots',
   },
   search: {
-    title: 'Search your lectures', subtitle: 'Find anything a teacher said or wrote in your notes, and jump right to it.',
+    title: 'Search', subtitle: 'What your teacher said, topics to learn, and every tool in BrainWave.',
     placeholder: 'Search or ask a question…', open: 'Search all lectures',
     results: (n: number) => (n === 1 ? '1 match' : `${n} matches`), none: (q: string) => `Nothing in your lectures matches “${q}”.`,
     inNotes: 'In the notes', at: (time: string) => `At ${time}`, jump: (time: string) => `Open at ${time}`,

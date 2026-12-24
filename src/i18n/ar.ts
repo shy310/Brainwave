@@ -12,7 +12,7 @@ export const ar: Dict = {
     skip: 'تخطَّ إلى المحتوى', main: 'القائمة الرئيسية',
   },
   shell: {
-    create: 'جديد', createTitle: 'ماذا تريد أن تصنع؟', study: 'المذاكرة', studyTitle: 'أدوات المذاكرة',
+    create: 'جديد', createTitle: 'ماذا تريد أن تصنع؟', study: 'المذاكرة', studyTitle: 'أدوات المذاكرة', findAnything: 'ابحث عن أداة أو موضوع أو محاضرة',
     sections: { learn: 'تعلّم وأنشئ', study: 'المذاكرة', help: 'مساعدة' },
     make: {
       record: { title: 'تسجيل محاضرة', body: 'مباشرة من الميكروفون' },
@@ -228,7 +228,7 @@ export const ar: Dict = {
     again: 'جولة أخرى', done: 'العودة إلى المحاضرات', home: 'تدرّب على نقاط ضعفك',
   },
   search: {
-    title: 'ابحث في محاضراتك', subtitle: 'اعثر على أي شيء قاله المحاضر أو كُتب في ملاحظاتك، وانتقل إليه مباشرة.',
+    title: 'البحث', subtitle: 'ما قاله المحاضر، ومواضيع للتعلّم، وكل أدوات BrainWave.',
     placeholder: 'ابحث أو اطرح سؤالًا…', open: 'ابحث في كل المحاضرات',
     results: (n: number) => count(n, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'), none: (q: string) => `لا شيء في محاضراتك يطابق «${q}».`,
     inNotes: 'في الملاحظات', at: (time: string) => `عند ${time}`, jump: (time: string) => `افتح عند ${time}`,

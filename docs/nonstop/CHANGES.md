@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 33: finding things
+
+- **Search finds everything.** Type "circuits", "spelling" or "dark mode" and you get the tool, the topic in Learn, your own lectures, videos and podcasts, and what was said in your lectures. It forgives typing mistakes ("derivitives"), and an English word works in the Hebrew app too. No lecture needed, and no AI.
+- Open it from the grid button at the top ("Find a tool, a topic or a lecture"), or with Ctrl+K (⌘K on a Mac).
+- **"Try it right away" on topics.** Learn → "Electricity & Magnetism": the circuit game and the circuit video are now right there. Fractions, equations, derivatives, Python, reactions, maps and more have the same. Something to do while a lesson is being written, too.
+- Such a link never throws away an exercise or a program you are in the middle of. It asks first.
+
 ## Cycle 32: electric circuits
 
 - **Circuits in video lessons.** Open `/videos/example-lights`: "One bulb dies. Why do the others stay on?" You see the current run, twice as fast where it's twice as strong, and every bulb is exactly as bright as it would be. You guess before the circuit changes.

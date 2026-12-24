@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, Link, useLocation } from 'react-router';
+import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { LogoMark } from '@/ui/Logo';
@@ -43,6 +43,13 @@ export const AppShell = () => {
     return () => clearTimeout(later);
   }, []);
   const { pathname } = useLocation();
+  // Ctrl+K or ⌘K, as in many other apps.
+  const go = useNavigate();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !document.querySelector('[role="dialog"], dialog[open]')) { e.preventDefault(); void go('/search'); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [go]);
   const tab = activeItem(NAV, pathname);
   const tabIndex = tab ? NAV.indexOf(tab) : -1;
   const [sheet, setSheet] = useState<'create' | 'study' | null>(null);

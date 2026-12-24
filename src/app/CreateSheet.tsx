@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Clapperboard, FileText, Headphones, Languages, MessageCircle, Mic, MonitorPlay, Upload, type IconType } from '@/ui/icons';
+import { Clapperboard, FileText, Headphones, Languages, MessageCircle, Mic, MonitorPlay, Search, Upload, type IconType } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Sheet } from '@/ui/Sheet';
 import { KeyTile } from '@/ui/KeyTile';
@@ -53,7 +53,11 @@ export const StudySheet = ({ open, onClose }: { open: boolean; onClose: () => vo
   const t = useT();
   return (
     <Sheet open={open} onClose={onClose} title={t.shell.studyTitle}>
-      {[[t.shell.sections.study, STUDY_NAV], [t.shell.sections.help, HELP_NAV]].map(([heading, items]) => (
+      <Link to="/search" onClick={onClose} aria-keyshortcuts="Control+K Meta+K" className="mb-4 flex min-h-12 items-center gap-3 rounded-full bg-surface-2 px-4 text-muted transition-colors hover:bg-brand-100 dark:hover:bg-brand-800">
+        <Search className="size-5 shrink-0" aria-hidden="true" />{t.shell.findAnything}
+        <kbd aria-hidden="true" dir="ltr" className="ms-auto rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-xs max-lg:hidden">{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
+      </Link>
+      {[[t.shell.sections.study, STUDY_NAV], [t.shell.sections.help, HELP_NAV.filter((x) => x.to !== '/search')]].map(([heading, items]) => (
         <section key={heading as string} className="pb-4">
           <h3 className="mb-2 text-sm font-semibold text-muted">{heading as string}</h3>
           <ul className="create-grid grid grid-cols-3 gap-2">

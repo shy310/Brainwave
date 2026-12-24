@@ -28,6 +28,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 - **Word lists.** The grid button at the top → "Word lists" → "Fill in an example". Write a word with one letter wrong and see what it says. For a spelling test, paste only the words. It needs no AI.
 - **Maths workspace.** AI tutor → "Maths workspace". Solve something and make a mistake on purpose. It now also does derivatives and two equations. It needs no AI.
 - **Your own Python, slowly.** AI tutor → "Code, step by step" → "Swap two numbers. Or not?". Guess each line. It needs no AI.
+- **Search finds everything now**, not only lectures. Press Ctrl+K and type "circuits" or "dark mode". And topics in Learn show what can be tried at once: open "Electricity & Magnetism".
 - **The app opens much faster** on phones: the main file is about six times smaller, and on slow internet Wave is there at once instead of an empty screen. Long lectures no longer freeze weak phones.
 - Everything else: CHANGES.md.
 

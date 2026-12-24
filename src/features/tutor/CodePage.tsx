@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ChevronsLeft, ChevronsRight, MessageCircle, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -14,6 +14,9 @@ import { ChatPanel } from './ChatPanel';
 import { CodeInput, MOST_CODE, tidyCode } from './CodeInput';
 import { Listing, Question, StepText, type Answered } from './CodeSteps';
 import { CODE_TEXTS, type CodeTexts } from './codeTexts';
+
+/** Only for a link that finds something unfinished: its texts are heavy. */
+const Unfinished = lazy(() => import('./Unfinished').then((m) => ({ default: m.Unfinished })));
 
 const KEY = 'bw.codeBoard';
 interface Board {
@@ -49,9 +52,18 @@ export default function CodePage() {
     void go('.', { replace: true, state: null });
   }, [brought, go]);
 
+  // "…/tutor/code?give=itself": from a topic. A program the student wrote stays.
+  const [params, setParams] = useSearchParams();
+  const wanted = (Object.keys(SAMPLES) as SampleId[]).find((id) => id === params.get('give'));
+  const own = Boolean(board.code.trim()) && !Object.values<string>(SAMPLES).includes(board.code);
+  const leave = () => setParams({}, { replace: true });
+  const take = (id: SampleId) => { setBoard((b) => ({ ...b, ...starts, code: SAMPLES[id], running: true })); leave(); };
+  useEffect(() => { if (wanted && !own) take(wanted); }, [wanted]);
+  const waiting = wanted && own ? <Suspense fallback={null}><Unfinished kind="code" name={tx.samples[wanted].title} onTake={() => take(wanted)} onKeep={leave} /></Suspense> : null;
+
   const run = useMemo(() => (board.running ? runTyped(board.code, board.typed) : null), [board.running, board.code, board.typed]);
-  if (run && (run.steps.length || run.asks !== undefined)) return <Runner tx={tx} board={board} setBoard={setBoard} run={run} />;
-  return <Writer tx={tx} board={board} setBoard={setBoard} back={t.tutor.title} />;
+  if (run && (run.steps.length || run.asks !== undefined)) return <>{waiting}<Runner tx={tx} board={board} setBoard={setBoard} run={run} /></>;
+  return <>{waiting}<Writer tx={tx} board={board} setBoard={setBoard} back={t.tutor.title} /></>;
 }
 
 /** Writing the program, or taking one. */
