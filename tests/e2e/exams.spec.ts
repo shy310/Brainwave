@@ -79,7 +79,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByRole('link', { name: new RegExp(`Geography test · ${te.inDays(7)}`) })).toBeVisible();
 
     // Delete, with the app's confirm.
-    await page.getByRole('link', { name: /Geography test/ }).click();
+    await page.getByRole('region', { name: t.home.plan }).getByRole('link', { name: /Geography test/ }).click();
     await page.getByRole('button', { name: te.delete }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: t.common.delete }).click();
     await expect(page.getByText(te.empty)).toBeVisible();

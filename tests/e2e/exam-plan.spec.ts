@@ -35,7 +35,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
 
     // Home names the first one.
     await page.goto('/');
-    await expect(page.getByRole('link', { name: new RegExp('Physics final') }).first()).toContainText(t.learn('Forces'));
+    await expect(page.getByRole('region', { name: DICT[locale].home.plan }).getByRole('link', { name: /Physics final/ })).toContainText(t.learn('Forces'));
     await page.goBack();
 
     // Ticking with the keyboard: the rest of today stays as it was, and the focus too.
@@ -60,7 +60,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
 
     // Home names what's next once there is something: today is done, so it points to the plan.
     await page.goto('/');
-    await expect(page.getByRole('link', { name: new RegExp('Physics final') }).first()).toContainText(t.plan);
+    await expect(page.getByRole('region', { name: DICT[locale].home.plan }).getByRole('link', { name: /Physics final/ })).toContainText(t.plan);
 
     // "Heat" counted by itself; the student can say no.
     await page.goto('/exams/e1');

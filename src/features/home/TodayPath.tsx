@@ -10,14 +10,12 @@ import { useI18n } from '@/i18n';
 import type { PathStep } from '@/ui/StudyPath';
 import { TOOL_META } from '@/ui/tools';
 import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/activity';
-import { nextExam, type Exam } from '@shared/exam';
 import type { LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
-import { went } from '@/features/media/place';
 import { GO_ON_TEXTS, minutesLeft } from '@/features/media/goOnTexts';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
-import { examRepo } from '@/features/exams/examRepo';
 import { planFor, useExamStatus } from '@/features/exams/useExamData';
+import { useNextExam, useOpenMedia } from './goOn';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { topicStatus } from '@/features/learn/progress';
 import type { Text } from '@shared/curriculum';
@@ -40,13 +38,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
 
   const { data: weak } = useWeakSpots();
   const weakTotal = weak ? weak.mistakes.length + weak.cards.length : 0;
-  const [exam, setExam] = useState<Exam | null>(null);
-  useEffect(() => {
-    examRepo.list().then((all) => {
-      const e = nextExam(all, localDay());
-      setExam(e && Date.parse(e.date) - Date.parse(localDay()) <= 31 * 86_400_000 ? e : null);
-    }).catch(() => setExam(null));
-  }, []);
+  const exam = useNextExam(31) ?? null;
   const status = useExamStatus(exam);
   // Today's first lecture in the exam's plan that isn't ticked off yet.
   const goOver = useMemo(() => {
@@ -69,18 +61,7 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
     return () => { on = false; };
   }, [progress]);
 
-  // A video or podcast that was stopped halfway in the last days.
-  const [open, setOpen] = useState<{ kind: 'video' | 'podcast'; id: string; title: string; leftMs: number } | null>(null);
-  useEffect(() => {
-    const found = went.open()[0];
-    if (!found || Date.now() - found.went.when > 5 * 86_400_000) return;
-    let on = true;
-    import('@/features/media/repo').then(({ mediaRepo }) => mediaRepo.list(found.went.kind)).then((all) => {
-      const m = all.find((x) => x.id === found.id);
-      if (on && m) setOpen({ kind: m.kind, id: m.id, title: m.title, leftMs: found.went.leftMs });
-    }).catch(() => { /* one step less */ });
-    return () => { on = false; };
-  }, []);
+  const open = useOpenMedia();
 
   type Draft = Omit<PathStep, 'state' | 'status'> & { done: boolean };
   const steps: Draft[] = [];

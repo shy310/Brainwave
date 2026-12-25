@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 95: Home starts where you stopped
+
+- Come back to the app and the first thing on Home is the way on: the video or podcast you stopped halfway, or the lecture you opened last, and beside it an exam within a week or the cards that are due. Before, you had to scroll past Wave and all the tools. New students see Home as it was.
+- "Pick up where you left off" now means the lecture you opened last. It was always the newest one.
+
 ## Cycle 94: studying together
 
 - New game for friends around one phone: "Fingers up!" Everyone thinks alone, shows the number of an answer on their fingers at the same moment, and those who differ convince each other. No names, no scores, no accounts. Games → Fingers up!

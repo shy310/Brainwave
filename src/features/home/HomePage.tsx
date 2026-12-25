@@ -11,6 +11,7 @@ import { WaveScene } from '@/ui/Mascot';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { useWaveWork } from '@/lib/jobs';
 import { WARM_UP, warmUpToday } from './warmUp';
+import { GoOn } from './GoOn';
 import { TodayCard } from './TodayCard';
 import { TodayPath } from './TodayPath';
 import { ToolGrid } from './ToolGrid';
@@ -22,6 +23,7 @@ import { activityRepo } from '@/features/stats/activity';
 import { lectureRepo, type LectureSummary } from '@/features/lectures/repo';
 import { isYoung } from '@shared/grades';
 import { useDueCount } from '@/features/lectures/reviews';
+import { lastOpened } from '@/features/lectures/lastOpened';
 import { lectureTitle } from '@/features/lectures/title';
 import { LectureThumb } from '@/features/lectures/LectureThumb';
 import { dateLocale } from '@shared/locales';
@@ -35,7 +37,8 @@ const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'
 
 /**
  * Home is for fun first: Wave's stage (hello, a fun fact, Wave in whatever mood
- * you pick), then the playground of things to make and play, and below it the
+ * you pick). A student who comes back finds the way on above it (GoOn),
+ * then the playground of things to make and play, and below it the
  * study side (today's plan, your week, your latest lectures).
  */
 export default function HomePage() {
@@ -44,9 +47,11 @@ export default function HomePage() {
   const due = useDueCount();
   const lateNight = new Date().getHours() < 5;
   const [recent, setRecent] = useState<LectureSummary[] | null>(null);
+  /** The lecture opened last; null when there is none. */
+  const [last, setLast] = useState<LectureSummary | null>();
   const [days, setDays] = useState<DayActivity[] | null>(null);
   const { failed, fail, attempt, retry } = useFailed();
-  useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(fail); }, [attempt, fail]);
+  useEffect(() => { lectureRepo.list().then((l) => { setRecent(l.slice(0, 6)); setLast(lastOpened.of(l) ?? null); }).catch(fail); }, [attempt, fail]);
   useEffect(() => { activityRepo.list().then(setDays).catch(fail); }, [attempt, fail]);
 
   const fun = t.home.fun;
@@ -64,6 +69,7 @@ export default function HomePage() {
 
   return (
     <div className="stagger space-y-10">
+      {last !== null && <GoOn last={last} due={due} />}
       {/* Wave's stage: hello, a fun fact in a speech bubble, and Wave, whose mood you can pick. */}
       <section aria-labelledby="hello" className="relative overflow-hidden rounded-[2.5rem] bg-surface p-5 text-fg shadow-[var(--shadow-lift)] sm:p-8">
         <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-20 size-64 rounded-full bg-brand-500/8" />
@@ -128,7 +134,7 @@ export default function HomePage() {
         {failed && !(days && recent) && <NoConnection onRetry={retry} />}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
           <div className="min-w-0">
-            {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
+            {days && recent && <TodayPath days={days} due={due} latest={last ?? undefined} showWave={false} />}
           </div>
         {/* The side column: your streak and goals, your week, your latest lectures. */}
         <aside className="min-w-0 space-y-6">

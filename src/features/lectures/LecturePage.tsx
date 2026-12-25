@@ -52,6 +52,7 @@ import { ShareToGroupPanel } from './ShareToGroupPanel';
 import { rateFrom, unrateFrom, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
+import { lastOpened } from './lastOpened';
 import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
 import { isTimed, lectureRepo, type Lecture, type LecturePatch } from './repo';
@@ -179,7 +180,7 @@ export default function LecturePage() {
 
   useEffect(() => {
     setUnreachable(false);
-    lectureRepo.get(id).then((l) => setLecture(withUnsaved(l))).catch((err) => { if (isConnectionError(err)) setUnreachable(true); else setLecture(null); });
+    lectureRepo.get(id).then((l) => { setLecture(withUnsaved(l)); if (l) lastOpened.set(id); }).catch((err) => { if (isConnectionError(err)) setUnreachable(true); else setLecture(null); });
     folderRepo.list().then(setFolders).catch(() => setFolders([]));
   }, [id, attempt]);
 

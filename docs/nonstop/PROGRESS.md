@@ -18,9 +18,15 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 94 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 95 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 95: Home starts where you stopped
+
+- Student of this cycle: one in the third week, phone in hand between two classes. Better than a new feature: it shortens the way to everything they already have.
+- `src/features/home/GoOn.tsx`, `goOn.ts` (also used by today's plan), `src/features/lectures/lastOpened.ts` (on this device only). The place of the rows is kept while they load, so Wave doesn't jump.
+- Decision: tried under Wave first, but on a phone it was still out of sight behind the warm-up questions; so it stands on top. DESIGN.md says so. The tools below were left as they are: people remember places, and the studies about "too much choice" contradict each other.
 
 ### Cycle 94: studying together
 

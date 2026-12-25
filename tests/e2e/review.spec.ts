@@ -71,7 +71,7 @@ test('a big pile comes in sets of ten, with a place to stop', async ({ page }) =
   await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])),
     { ...lecture, created_at: new Date(now).toISOString(), flashcards: { cards: Array.from({ length: 18 }, (_, i) => ({ front: `Card ${i}?`, back: `Answer ${i}.` })) } });
   await page.goto('/');
-  await expect(page.getByText(en.home.hero.reviewSets(3))).toBeVisible();
+  await expect(page.getByRole('region', { name: en.home.plan }).getByText(en.home.hero.reviewSets(3))).toBeVisible();
   await page.goto('/lectures/review');
   await expect(page.getByText(tr.left(10))).toBeVisible();
   const knew = async () => {

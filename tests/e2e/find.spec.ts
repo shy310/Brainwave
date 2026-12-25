@@ -57,7 +57,7 @@ test('a topic offers what is ready for it, and only then', async ({ page }) => {
   // An exercise is waiting, and the address is clean, so a refresh doesn't bring another one.
   await expect(page.getByRole('heading', { level: 1, name: en.tutor.board.exercise })).toBeVisible();
   await expect(page).toHaveURL(/\/tutor\/math$/);
-  await page.goto('/learn/topic/econ-h-t1');
+  await page.goto('/learn/topic/econ-h2-t1');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: tf.tryNow })).toBeHidden();
 });

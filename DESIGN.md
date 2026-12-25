@@ -252,6 +252,7 @@ Rounded badges with a white keyline and a little lift for real numbers only: str
 ### Home (Wave's stage)
 Home opens for fun, not for study numbers.
 - **The stage:** a big white card with soft blue circles, holding your greeting in the display face, a big live Wave (follows the pointer, tap to react) and a pale speech bubble with a **Did you know?** fact. **Tell me another** rolls a new one and surprises Wave. A row of mood faces lets you make Wave happy, laughing, in love, starry, surprised or sleepy.
+- **The way on (`GoOn`):** for a student who comes back, at most two flat rows above the stage, their place kept while they load: what was left open (a video or podcast stopped halfway, else the lecture opened last) and what can't wait (an exam within a week, else cards that are due). New students don't see it.
 - **Quick start, a bento playground:** a big blue **Play a game** tile, then tiles of different sizes in white and blues (record, podcasts, video, review, upload), with Ask AI the one Sunshine tile and chips for the rest.
 - **Study side, after the fun:** today's numbers as small pills, the Today's plan path on navy, and on wide screens a side column with your week, Continue and Your week.
 

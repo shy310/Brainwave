@@ -1040,3 +1040,15 @@ Read as search summaries, not whole pages.
 - **Rankings can discourage the weakest** ([overview of negative effects](https://arxiv.org/pdf/2305.08346), [paper on leaderboards](https://trepo.tuni.fi/bitstream/10024/130150/1/GaLA_Conf_2020_paper_leaderboard.pdf)). -> The group shows the best three and yourself, and how many were right instead of who was wrong.
 - **Quizlet lets friends join by a link and shows results only to those who play** ([help page](https://help.quizlet.com/hc/en-ca/articles/48158602540685-Using-Study-with-friends)); [Tembo](https://apps.apple.com/us/app/tembo-learn-with-friends/id1479996976) is liked for playing with friends.
 - **Party games on one phone**: [Heads Up!](https://mechanicsofmagic.com/?p=5035) works because the rules take seconds and nothing else is needed; [Jackbox](https://www.builtinchicago.org/articles/jackbox-games-design-party-pack) because the fun is between the people, not on the screen. Its novelty [wears off](https://www.gamezebo.com/reviews/heads-up-review/). -> Your own quizzes keep it fresh.
+
+## Cycle 95: a full home screen
+
+Read as search summaries, not whole pages.
+
+- **Does more choice hurt?** The studies disagree: [50 experiments together show almost no effect](https://abcwest.cogs.indiana.edu/pmwiki/pdf/scheibehenne.options.2010.pdf); [later work names conditions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11111947/) such as not knowing what you want. -> No reason to take tools away.
+- **What you were doing belongs on top**: A+E moved "continue watching" further down and [clicks fell by 16 %](https://www.amplitude.com/blog/ae-networks-amplitude-viewer-engagement.md); Netflix [works out how likely you are to go on](https://www.slideshare.net/slideshow/balancing-discovery-and-continuation-in-recommendations/66179198) and places the row by that. -> The new first row.
+- **People like to finish what they began**: [a meta-analysis from 2025](https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html) finds that people tend to take up interrupted tasks again; that they remember them better is not confirmed.
+- **Spotify's new home made people angry** because their own lists disappeared under suggestions ([forum](https://community.spotify.com/t5/Social-Random/Spotify-s-UI-Needs-a-Redesign-It-s-Cluttered-Messy-and/td-p/6690860), [Trusted Reviews](https://www.trustedreviews.com/opinion/the-spotify-redesign-is-a-mess-4312654)). -> Only the student's own things in the row.
+- **Duolingo's one path** makes [the next step clear](https://blog.duolingo.com/new-duolingo-home-screen-design), but [people missed choosing](https://www.nbcnews.com/tech/tech-news/duolingos-update-redesign-luis-von-ahn-interview-rcna44655). -> Two suggestions, everything else still there.
+- **Show the few common things first, the rest one step away** ([Nielsen Norman Group](https://nngroup.com/articles/progressive-disclosure/)). Ours do that already with tiles, chips and the tools sheet.
+- What students say about too many features: only articles came up, no students ([one on Notion](https://uxplanet.org/why-i-stopped-using-notion-an-honest-ux-review-ebf03e268a01)).
