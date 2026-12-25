@@ -36,7 +36,7 @@ const HTML = (id: string) => `
   <g class="raw"><path d="M-15-20H4M-15-11H14M-15-3H10M-15 5H14M-15 13H6M-15 21H12"/></g><g class="snd"><path d="M-15-2V6M-9-10V14M-3-4V8M3-14V18M9-6V10M15 0V4"/></g><g class="lnk"><path d="M-3 7a6 6 0 0 1 0-9l5-5a6.500 6.500 0 0 1 9 9l-3 3M3-1a6 6 0 0 1 0 9l-5 5a6.500 6.500 0 0 1-9-9l3-3"/></g>
   <g class="done"><path class="h" d="M-15-22H3"/><path class="b" d="M-15-12H14M-15-5H9"/><path class="c" d="M-15 4C-9 20 0 23 15 24"/><path class="ax" d="M-15 2V26H16"/></g></svg>
 <svg class="wave-self" viewBox="-160 -240 320 270" focusable="false">
-  <clipPath id="${id}e"><rect data-p="edge" x="-400" y="-600" width="800" height="1200"/></clipPath>
+  <clipPath id="${id}e"><rect data-p="edge" x="-3000" y="-600" width="6000" height="1200"/></clipPath>
   <clipPath id="${id}b"><path data-p="bodyClip"/></clipPath>
   <ellipse data-p="shadow" class="wave-shadow" cy="1"/>
   <g data-p="cut"><g data-p="sink">
@@ -254,9 +254,9 @@ export class Actor {
       if (!this.still) { q.sq += Math.sin(this.t * (asleep ? 1.5 : 2.1)) * (asleep ? 0.035 : 0.011); q.curl += Math.sin(this.t * 1.3) * 2.2; q.lean += this.sp.auto.v; q.sy += Math.sin(this.t * 1.7) * 2.2; q.sx += Math.sin(this.t * 1.1) * 1.4; }
       // The edge he is behind. In the air it only counts for as long as part of him is still below it.
       const f = this.flight, e = f ? (f.from && f.t / f.T < 0.55 ? f.from : f.d1 > 2 ? this.where(f.to) : null) : this.spot && this.sp.d.v > 0.8 ? this.where(this.spot) : null, side = e && !f ? (e as Point & { side: number }).side : 0;
-      if (!e) { this.put('edge', 'x', '-400'); this.put('edge', 'y', '-600'); this.put('edge', 'width', '800'); this.put('edge', 'height', '1200'); }
-      else if (side) { const x = (e.x - this.g.x) / k; this.put('edge', 'x', (side > 0 ? x : x - 800).toFixed(1)); this.put('edge', 'height', '1200'); }
-      else { this.put('edge', 'x', '-400'); this.put('edge', 'height', Math.max(0, 600 + (e.y - this.g.y) / k).toFixed(1)); }
+      if (!e) { this.put('edge', 'x', '-3000'); this.put('edge', 'y', '-600'); this.put('edge', 'width', '6000'); this.put('edge', 'height', '1200'); }
+      else if (side) { const x = (e.x - this.g.x) / k; this.put('edge', 'x', (side > 0 ? x : x - 6000).toFixed(1)); this.put('edge', 'height', '1200'); }
+      else { this.put('edge', 'x', '-3000'); this.put('edge', 'height', Math.max(0, 600 + (e.y - this.g.y) / k).toFixed(1)); }
       const b = body(q); this.put('body', 'd', b); this.put('bodyClip', 'd', b); this.put('lit', 'd', lit(q)); this.put('hollow', 'd', hollow(q));
       this.put('eyeA', 'd', eye(q, 0, this.blink)); this.put('eyeB', 'd', eye(q, 1, this.blink));
       const [sx, sy] = sparkHome(q); this.put('spark', 'transform', `translate(${(sx + q.sx).toFixed(1)} ${(sy + q.sy).toFixed(1)}) rotate(${q.sr.toFixed(0)}) scale(${Math.max(0, q.ss).toFixed(2)})`);

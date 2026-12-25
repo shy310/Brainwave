@@ -90,6 +90,14 @@ test.describe('design 5', () => {
     await page.getByRole('button', { name: 'Upload a file' }).click(); await expect(page.locator('li.new.put')).toBeVisible({ timeout: 20_000 }); await expect(wave(page)).toHaveCount(0);
   });
 
+  test('a file is never lost, however early it comes and whatever else happens', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const wait of [0, 120, 400]) { await start(page, '/design/5/home'); await expect(wave(page)).toHaveCount(1); await page.waitForTimeout(wait); await page.getByRole('button', { name: 'Upload a file' }).click(); await expect(page.locator('.making')).toBeVisible({ timeout: 4_500 }); }
+    // Turned off while the file is still in the air.
+    await start(page, '/design/5/home'); await expect(wave(page)).toBeVisible(); await page.getByRole('button', { name: 'Upload a file' }).click(); await page.waitForTimeout(300);
+    await page.getByRole('radio', { name: 'Off' }).first().check(); await expect(page.locator('.making')).toBeVisible({ timeout: 500 });
+  });
+
   test('a wrong answer is explained and comes back at the end, a hint waits to be asked for', async ({ page }) => {
     await page.clock.install(); await page.addInitScript(() => localStorage.setItem('bw.wave', 'off')); await start(page, '/design/5/quiz');
     await page.clock.runFor(19_000); await page.getByRole('button', { name: 'Show it' }).click(); await expect(page.locator('.slip')).toContainText('Hint:');

@@ -101,5 +101,36 @@ From Mobbin (25 December 2026): 64 screens from 53 apps. What to learn from each
 - Alto's Odyssey ([team](https://www.gamedeveloper.com/business/road-to-the-igf-team-alto-s-i-alto-s-odyssey-i-)): a few hues set the hour of the day. **For us:** dark mode is the same place at night, not the same page in grey.
 - GameGene: [bring players back without pressure](https://gamegene.app/en/joseki/bring-players-back-without-pressure) and [build in game feel](https://gamegene.app/en/joseki/build-in-game-feel): answer at once, forgive, exaggerate a little.
 
+# Third round: a real study app, and what makes a character alive (for design 5)
+Looked at whole flows on Mobbin: adding material, reading, studying, finishing. **Turbo AI and Khan Academy did not come up in Mobbin's results**, so nothing here is from their screens; Brilliant, Brainly and Canva Design School were looked at in their place.
+
+## Material in, study things out
+- NotebookLM, also called Gemini Notebook ([adding](https://mobbin.com/flows/2626c993-d1fd-4c4b-a312-57bd6230c0e1), [sources](https://mobbin.com/flows/0103dde1-4c4d-44d8-b69a-fc7b1ee61c8a), [studio](https://mobbin.com/flows/b6a062fb-dcb1-459f-8146-3c7014127b10), [three columns](https://mobbin.com/screens/d882f7f1-5886-4896-9bb6-ddda52eb4b62)): sources, chat and results next to each other, and adding is one place for files, links and text. **For us:** one band at the top of home with record, file, and one field for a link or a question; on the lecture page contents, notes, tools.
+- Evernote ([recording](https://mobbin.com/screens/6c3f03b4-835f-4aa7-86a5-3cf67024cc03), [levels](https://mobbin.com/screens/fb669647-c629-4dfb-8d9c-c458172923b6), [after](https://mobbin.com/screens/059f2b65-246e-4ef5-91ad-16d171503097)): time, level, pause and stop in one bar, and it says what will come out. **For us:** the recording bar, which Wave stands on.
+- Goodnotes ([library](https://mobbin.com/screens/f9dce871-ecc2-4753-9727-ec2c7b7d76eb), [new](https://mobbin.com/screens/7c7ff1bd-0a46-4be1-aa40-2a99ebc8e863)): each thing looks like what it is. **For us:** a small picture for recording, video, document and folder instead of four icons.
+
+## Reading
+- Notion ([page](https://mobbin.com/screens/5e0de26e-3e6b-4892-9a94-31acb58635e1), [contents](https://mobbin.com/screens/a8a31a8c-2a1f-4d2d-9aee-ea8bddfac529), [callout](https://mobbin.com/screens/20853e41-53dc-4344-9fba-db3fef7b8eee)): a narrow column, one big title, quiet everything else. **For us:** 680 px of text, numbered headings, contents at the edge.
+- Coursera ([lesson](https://mobbin.com/flows/41867acc-2fc5-4e0e-9873-abd8bfd3c49d), [plan](https://mobbin.com/flows/507d21e5-4dd7-4fd9-b0f2-12d37febb9b1)): contents left, what you can do right, kind and minutes on every row, and "go on" on the row where you stopped. **For us:** the same three jobs, and what is read gets a yellow tick.
+
+## Questions and endings
+- Quizlet ([wrong](https://mobbin.com/screens/4f303c97-3a12-49ee-83ab-97254c04e17b), [right](https://mobbin.com/screens/c6d6f72a-d039-402e-bf1f-0f17414933a8), [end](https://mobbin.com/screens/ed1ddb57-4ef7-47a5-a9f5-60aafbbf2014)): progress in pieces, symbol and colour, kind words. [Canva Design School](https://mobbin.com/screens/197674e4-2391-48e2-8985-99139252814d): the reason stands with the answer. [Brilliant](https://mobbin.com/screens/53d96faf-91a1-4af0-a917-53dc15960836): one thing on the page. **For us:** one question, a reason after every answer, the wrong ones once more, and an ending that lists what sits now.
+
+## How Duo behaves
+Seen on Mobbin:
+- He comes [from behind the bottom bar](https://mobbin.com/flows/32a7ef04-1040-4203-9b85-723679d0894f) at a milestone, half of him, and is gone again. The surprise is the coming and going, not the picture.
+- He [handles](https://mobbin.com/screens/817844ed-f7df-4645-b18b-a9803879821f) [real things](https://mobbin.com/screens/e319cd42-df5e-4862-ad4a-9cffdc5234d2) and [lies on a widget](https://mobbin.com/screens/02616458-9551-4f91-bd89-5c9e16046dc8) as if it had weight.
+- He [leaps at the end](https://mobbin.com/screens/a5edfc91-474c-4ff6-b1b2-e418bfe5a383), and [longer runs make the scene wilder](https://mobbin.com/flows/c199f9a9-7a91-4795-8ba5-5a3c24847009).
+
+Read about (search excerpts only: Duolingo's own pages can't be opened from here):
+- A simple body, so that it is easy to move ([Apple](https://developer.apple.com/news/?id=e2e1faj4), [Design Week](https://www.designweek.co.uk/issues/2-6-january-2019/duolingo-owl-receives-makeover-as-app-becomes-more-gamified)); feelings tied to what the learner does ([Apple](https://developer.apple.com/news/?id=jhkvppla), [Pronk](https://www.pronk.com/the-next-frontier-for-educational-publishing-real-time-animation/)); layers that blend, a body and a face that blinks on its own ([DEV](https://dev.to/uianimation/engineering-interactive-mascots-with-rives-state-machine-and-runtime-architecture-4e2h)).
+
+| Duo | Wave |
+|---|---|
+| Wants you to come back, and is known for making you feel guilty | Wants to know what you are learning. Never mentions a day you missed |
+| Stern coach | Curious, cheeky, proud of you, a bit clumsy |
+| A bird with wings and a beak | Water: no mouth, no arms. Uses his body, his curl and his spark |
+| Ready-made clips | One drawing on springs, which can change its mind at any moment |
+
 ## Skills used
 `mengto/no-ai-design-slop`, `emilkowalski/apple-design` and `jakubkrehel/better-ui` (UI Skills).

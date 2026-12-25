@@ -18,7 +18,7 @@ const Home = ({ x, doc, lang, names }: Page) => {
   const w = WORDS[lang], [phase, setPhase] = useState<Phase>('empty'), [name, setName] = useState(''), [part, setPart] = useState(0), [put, setPut] = useState(false), [over, setOver] = useState(false), timer = useRef(0);
   const cards = useMemo(() => [0, 1, 2, 3].flatMap((i) => [{ ...doc.flashcards.cards[i], from: w.folders[0] }, ...(w.bio[i] ? [{ front: w.bio[i][0], back: w.bio[i][1], from: w.folders[1] }] : [])]), [doc, w]);
   const [left, setLeft] = useState(cards.length);
-  useEffect(() => { const t = window.setTimeout(() => tellWave({ is: 'hello' }), 500); return () => { clearTimeout(t); clearInterval(timer.current); }; }, []);
+  useEffect(() => { tellWave({ is: 'hello' }); return () => clearInterval(timer.current); }, []);
 
   const make = useCallback((title: string) => {
     setName(title); setPhase('making'); setPart(0); let p = 0; clearInterval(timer.current);

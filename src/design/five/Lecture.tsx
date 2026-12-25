@@ -59,7 +59,7 @@ const Lecture = ({ x, doc, lang }: Page) => {
         </header>
         <p className="lead">{n.lead}</p>
         {sec(0, <><Text>{n.one[0]}</Text><Curve n={n} /><Text>{n.one[1]}</Text>
-          <div className="formula"><p>{n.formula[0]}</p><div className="math" dangerouslySetInnerHTML={{ __html: FORMULA }} /><p>{n.formula[1]}</p></div></>)}
+          <div className="formula"><p>{n.formula[0]}</p><div className="math" tabIndex={0} role="group" aria-label={n.formula[0]} dangerouslySetInnerHTML={{ __html: FORMULA }} /><p>{n.formula[1]}</p></div></>)}
         {sec(1, <><Text>{n.two[0]}</Text><Slots n={n} /><Text>{n.two[1]}</Text></>)}
         {sec(2, <><Text>{n.three}</Text><table><caption>{doc.notes.sections[2].visual!.title}</caption><thead><tr>{table[0].map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{table.slice(1).map((r, i) => <tr key={i}><th scope="row">{r[0]}</th>{r.slice(1).map((c, j) => <td key={j} className={i === j ? 'best' : ''}>{c}</td>)}</tr>)}</tbody></table></>)}
         {sec(3, <ol className="do">{n.four.map(([a, b]) => <li key={a}><div><b>{a}</b><Text>{b}</Text></div></li>)}</ol>)}

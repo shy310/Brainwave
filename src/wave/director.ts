@@ -25,7 +25,12 @@ export class Director {
   private scene: Scene = 'none'; private busy = false; private quietFrom = 0; private lastPoke = -1; private pokes = 0; private pokeAt = 0; private lastPlay = -1;
   private said = new Map<Saying, number>(); private saidAt = -99; private raf = 0; private part = 0; private stop = false;
   constructor(private w: Actor, public locale: Locale, public mode: WaveMode) { this.setMode(mode); this.watch(); }
-  destroy() { this.stop = true; clearTimeout(this.raf); }
+  destroy() { this.stop = true; clearTimeout(this.raf); this.keep(); }
+
+  /** What the page is waiting for him to do. It happens for certain, whatever interrupts him: he may never lose a file. */
+  private owed: (() => void) | null = null; private latest = 0;
+  private owe(fn: (() => void) | undefined, seconds: number) { this.keep(); if (!fn) return; this.owed = fn; this.latest = window.setTimeout(() => this.keep(), seconds * 1000); }
+  private keep() { const fn = this.owed; this.owed = null; clearTimeout(this.latest); fn?.(); }
   setMode(mode: WaveMode) { this.mode = mode; this.w.calm = mode === 'calm'; }
 
   /** The student did something: a sleeping Wave notices. */
@@ -42,7 +47,7 @@ export class Director {
   /** Runs one moment. A newer one stops it at its next breath. */
   private go(moment: () => Promise<void>, then?: Scene) {
     const run = this.w.begin(); this.w.say(null); this.busy = true; this.bored = false; if (then) this.scene = then;
-    this.w.item.fly = null;
+    this.w.item.fly = null; this.keep();
     // The page first gets to show what changed: he may need it to stand on.
     w0(this.w).then(() => moment.call(this)).then(() => { if (run !== this.w.run) return; this.busy = false; this.rest(); }, (e) => { if (e !== STOPPED) console.error(e); });
   }
@@ -56,14 +61,14 @@ export class Director {
     switch (news.is) {
       case 'voice': w.level = news.level; return true;
       case 'working': this.part = news.part; return true;
-      case 'upload': this.part = 0; this.go(() => this.upload(news), 'works'); return true;
-      case 'ready': this.part = 1; this.go(() => this.ready(news.put), 'sits'); return true;
+      case 'upload': this.part = 0; this.go(() => this.upload(news), 'works'); this.owe(news.placed, 4); return true;
+      case 'ready': this.part = 1; this.go(this.ready, 'sits'); this.owe(news.put, 9); return true;
       case 'recording': this.go(this.startsRecording, 'records'); return true;
       case 'recorded': this.go(this.recorded, 'works'); return true;
       case 'question': this.go(async () => { await this.settleBehind({ name: 'card', at: 0.74 }); }, 'thinks'); return true;
       case 'right': this.go(() => this.right(news.inARow), 'thinks'); return true;
       case 'wrong': this.go(this.wrong, 'none'); return true;
-      case 'stuck': this.go(() => this.stuck(news.push), 'offers'); return true;
+      case 'stuck': this.go(() => this.stuck(news.push), 'offers'); this.owe(() => news.push?.(0), 9); return true;
       case 'hint': this.go(() => (news.wanted ? this.gives(news.push) : this.takesBack(news.push)), 'thinks'); return true;
       case 'asking': if (this.scene !== 'listens') this.go(async () => { await this.up({ name: 'ask', at: 0.78 }); }, 'listens'); return true;
       case 'pondering': this.go(async () => { await this.up({ name: 'ask', at: 0.78 }); }, 'ponders'); return true;
@@ -134,7 +139,7 @@ export class Director {
     // It is heavier than he thought.
     w.look = null; w.feel(null).bump('sq', -7).bump('wob', 5).do({ sq: 0.68, eye: 1.1, curl: 24 }); this.say('caught', true); await w.wait(0.5);
     w.bump('lean', 1.5).do({ sq: 0.96 }).feel('happy'); await w.wait(0.3);
-    o.placed?.(); await w.wait(0.12);
+    this.keep(); await w.wait(0.12);
     const work = this.spot({ name: 'work', at: 0.8 }, start);
     if (work.name !== 'work') return;
     // Off he goes with it on his head, a little wobbly.
@@ -158,7 +163,7 @@ export class Director {
       w.feel(null);
     }
   }
-  private async ready(put?: () => void) {
+  private async ready() {
     const w = this.w; if (w.hidden || w.spot?.name !== 'work') await this.up(this.spot({ name: 'work', at: 0.8 })); w.item.on = true; w.item.part = 1; w.item.kind = 'notes'; w.item.to = this.beside;
     w.feel('surprised'); w.look = () => ({ x: w.item.x, y: w.item.y }); await w.wait(0.28);
     // Up with it, for everyone to see.
@@ -169,9 +174,9 @@ export class Director {
     if (w.seen(row) && !w.still) {
       // One look at where it belongs, a swing, and off it goes.
       const there = () => w.mid('row', 0.06, 0.5); w.feel('curious').say(null).do({ tilt: 0 }); w.look = there; await w.wait(0.45); w.nudge({ sq: 0.6, lean: -0.3 }, 0.24); await w.wait(0.24); w.bump('sq', 8); const thrown = w.toss(there, 0.8, 70 * w.k); w.look = () => ({ x: w.item.x, y: w.item.y });
-      await w.wait(0.3); w.let('curl'); await thrown; w.item.on = false; put?.(); await w.wait(0.25); w.look = null; w.feel('cheeky').bump('sq', 3); await w.wait(1.2); w.feel(null);
+      await w.wait(0.3); w.let('curl'); await thrown; w.item.on = false; this.keep(); await w.wait(0.25); w.look = null; w.feel('cheeky').bump('sq', 3); await w.wait(1.2); w.feel(null);
     }
-    else { put?.(); await w.wait(0.5); w.let('curl').item.on = false; w.feel('cheeky').say(null); await w.wait(0.7); w.feel(null); const home = this.spot(); await this.up(home); }
+    else { this.keep(); await w.wait(0.5); w.let('curl').item.on = false; w.feel('cheeky').say(null); await w.wait(0.7); w.feel(null); const home = this.spot(); await this.up(home); }
   }
 
   // ---- recording

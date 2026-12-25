@@ -27,5 +27,10 @@ describe('Wave', () => {
   it('lets a page go on by itself when he is not there', () => {
     expect(tellWave({ is: 'question' })).toBe(false); const quit = listenForWave((n) => n.is === 'right'); expect(tellWave({ is: 'right', inARow: 1 })).toBe(true); quit(); expect(tellWave({ is: 'right', inARow: 1 })).toBe(false);
   });
+  it('hears what brought him in when he loads late, but not when something else happened since', () => {
+    const heard: string[] = [], hear = () => listenForWave((n) => { heard.push(n.is); return true; })();
+    tellWave({ is: 'hello' }); hear(); hear(); expect(heard).toEqual(['hello']);
+    tellWave({ is: 'question' }); tellWave({ is: 'right', inARow: 1 }); hear(); expect(heard).toEqual(['hello']);
+  });
   it('remembers how lively he may be', () => { expect(waveMode()).toBe('lively'); setWaveMode('calm'); expect(waveMode()).toBe('calm'); store.set('bw.wave', 'nonsense'); expect(waveMode()).toBe('lively'); });
 });

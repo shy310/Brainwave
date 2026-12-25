@@ -5,10 +5,11 @@
 export type Feeling = 'happy' | 'curious' | 'thinking' | 'surprised' | 'proud' | 'worried' | 'sleepy' | 'cheeky';
 export type Point = { x: number; y: number };
 export type WaveNews =
-  /** A file, link or recording came in. `from` is where it was let go. `placed` is called when Wave has put it down. */
+  /** A file, link or recording came in. `from` is where it was let go. `placed` is always called once: when
+   *  Wave has put it down, or at once when something else comes in between. */
   | { is: 'upload'; from?: Point; kind?: 'page' | 'sound' | 'link'; placed?: () => void }
   /** How far the notes are, 0 to 1. */ | { is: 'working'; part: number }
-  /** The notes are ready. `put` is called when he has put them with the other material. */ | { is: 'ready'; put?: () => void }
+  /** The notes are ready. `put` is always called once: when he has put them with the other material, or earlier. */ | { is: 'ready'; put?: () => void }
   | { is: 'recording' } | { is: 'voice'; level: number } | { is: 'recorded' }
   | { is: 'question' } | { is: 'right'; inARow: number } | { is: 'wrong' }
   /** `push` moves the hint in or out: 1 is outside, 0 is in its place. */
@@ -19,10 +20,15 @@ export type WaveNews =
   | { is: 'feel'; feeling: Feeling } | { is: 'reading' };
 
 type Listener = (news: WaveNews) => boolean;
-let listener: Listener | null = null;
+let listener: Listener | null = null, missed: WaveNews | null = null;
 /** Answers false when Wave is not there (off, or not loaded yet): the page then goes on by itself. */
-export const tellWave = (news: WaveNews): boolean => listener?.(news) ?? false;
-export const listenForWave = (fn: Listener) => { listener = fn; return () => { if (listener === fn) listener = null; }; };
+export const tellWave = (news: WaveNews): boolean => {
+  if (listener) return listener(news);
+  // On a slow phone the page is ready before he is. What brings him in waits for him, unless something else happened since.
+  missed = news.is === 'hello' || news.is === 'back' || news.is === 'question' ? news : null;
+  return false;
+};
+export const listenForWave = (fn: Listener) => { listener = fn; const late = missed; missed = null; if (late) fn(late); return () => { if (listener === fn) listener = null; }; };
 
 /** How much of Wave a student wants. Kept on the device. */
 export type WaveMode = 'lively' | 'calm' | 'off';

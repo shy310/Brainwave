@@ -94,80 +94,77 @@ components:
     height: "36px"
 ---
 
-# Wave's world (the new design, being tried at `/design/4`)
+# A study app with a living Wave (the new design, being tried at `/design/5`)
 
-Shy's choice in December 2026: the order, the calm menu and the book covers of design 3, with the colour, size and energy of design 2, all built from Wave himself. Until Shy says yes this is a proposal. The older rules below still describe the live app; step 2 of the redesign replaces them.
+From Shy's message of 25 December 2026. It replaces "Wave's world" (design 4): no other characters, no peach, no scenes behind the content. Until Shy says yes this is a proposal; the rules under "The live app until then" still describe the live app.
 
-**The test:** cover Wave with your hand. The page must still look like the place he lives in.
+**Two tests.** Cover the name and Wave: it must still be clearly a study app. Take away sound and text: you must still see what Wave feels and wants.
 
-## What Wave is made of
-Everything below comes from the drawing of Wave, not from taste.
-
-| In Wave | In the app |
-|---|---|
-| A round body that flows up into **a curl**, with a gap beside it | **The curl corner.** Things you can finish (a cover, a game, a day) have one corner that flows up to a tip with a gap beside it. The other corners are quiet. |
-| **The spark** floats in that gap | **The spark lands in the curl when it's finished.** Until then the gap is empty. The one other spark is Wave's own, which always floats in his curl. |
-| Light from the **top left**, one hard-edged **crescent** of deeper colour at the bottom right | **The crescent.** Everything solid (a button, a cover, a stone, a globe, a big number) has the same light and the same crescent. Text, lines and paper have none. |
-| His shade is not a darker blue but **a bluer blue** | Every colour has a shade that leans to its cooler or redder neighbour, never the same colour with black. |
-| Two white pill eyes, no mouth | All friends have the same eyes. Feeling is in the eyes, the lean and the movement. |
-| He is a drop: he **stretches, lands and settles** | One movement: go, stretch a little along the way, squash a little, settle. |
-
-## Shapes
-- Straight and in order: columns, rows, text, menus. Curved: the land, the covers, what you press.
-- Big curves run through a whole page: hills and waves with one crest that curls over, never a row of equal bumps.
-- Four kinds of surface, and they look different because they do different things:
-  1. **Land**: a field of colour from edge to edge, with a flowing edge. For a place (a subject, the top of a page).
-  2. **Curl corner**: something you can finish.
-  3. **Paper**: plain, square-edged and quiet. For reading and writing.
-  4. **Drop**: a button. Fully round, lit, with the crescent.
-- Never a box in a box. A list is lines on the land or on paper.
+## What a page is for
+My material goes in; notes, quizzes, flashcards and podcasts come out.
+- **Home**, in this order: add something (record, file, link, question); today (cards, next exam, go on); my material by subject, with progress. On a laptop all three without scrolling, on a phone the first two. The first card can be answered right there: one tap and you are studying.
+- **Lecture**: contents, notes, tools. On a phone the notes first, and the tools in the bar at the bottom, always one tap away.
+- **Quiz**: one question, a clear answer, a kind reason, progress. A wrong one comes back at the end.
+- **Games** are a break. They come last and never lead.
+- A recording looks like a recording, a video like a video, a document like a page, a folder like a folder.
 
 ## Colour
-Wave is a strong blue with a yellow spark. He stands out best against warm colours and against night, so that's what the world around him is made of. Blue is his, and the colour of the next thing to do.
+Taken from Wave: his blues, navy, white, and yellow only for what is finished or matters now.
 
-| | Light | Shade | For |
+| | Light | Dark | For |
 |---|---|---|---|
-| Wave blue | `#1482ff` | `#0a48df` | Wave. Buttons use `#0b62ee` and `#0a3fc4`, so white letters pass 4.5:1 |
-| Spark | `#ffc02e` | `#f39a12` | Understood or finished. Nothing else |
-| Coral | `#ff5a47` | `#cf2f3a` | Maths, and Pi |
-| Green | `#1fb866` | `#0b7f5a` | Science, and Sprout |
-| Turquoise | `#12b5b0` | `#0a7d92` | Geography |
-| Clay | `#e07a3a` | `#ad4a22` | History |
-| Violet | `#7d5cf5` | `#5433cf` | Computers |
-| Pink | `#ff86b3` | `#dd3f83` | Languages (word lists) |
-| Plum | `#a1489c` | `#6d2478` | Economics |
-| Ground | `#fff1ea` | | The page by day: the colour of the light, not grey and not pale blue |
-| Paper | `#ffffff` | | Reading and writing |
-| Ink | `#1c1440` | | Text |
-| Night | `#17123f`, `#221b58` | | The same world after sunset, for dark mode |
+| Page | `#ffffff`, `#edf5ff` | `#0b2559`, `#12326f` | Pages and quiet areas. Dark is navy, never black |
+| Navy | `#0b2559` | `#06163a` | The menu, the "add" band, asking Wave. This is what gives the pages their strong light and dark |
+| Text | `#0b2559`, `#4a6190` | `#edf4ff`, `#a9c0ea` | |
+| Blue | `#0064e6` | `#0a69ea` | The next thing to do, and the flashcard |
+| Yellow | `#febf46` | same | Finished, solid, or a key term. Never decoration, never a background |
+| Right | `#0b7a4b` with ✓ | `#6fe0aa` | Always colour and symbol |
+| Wrong | `#c12a4a` with ✕ | `#ff9db0` | Always colour and symbol |
+| Subjects | `#6d5ce8`, `#1a9be8`, `#e0589a` | same | Only covers and small labels |
 
-White letters on a field use the shade when the light tone is too light for them.
+Wave himself is `#007efd` with `#003ef0` for his shade. No peach, teal, wine-red or green pages.
 
-## Letters
-**Rubik**, one family for all four languages, already in the app and free (OFL-1.1).
-- Titles: Rubik Black (900), tight, large: 44 to 120 px. Round and heavy like Wave. One very large word or number per page may carry the crescent too.
-- Text: Rubik 400 at 17 to 19 px and 1.6 line height, at most 66 letters a line. Labels: 600.
+## Letters and lines
+- **Rubik** for all four languages. Titles 800 to 850 and tight (37 px on home, 46 px on a lecture), text 18 px with 1.68 line height, at most 680 px wide.
+- Lists are lines on the page. A box is only for something you can pick up, press or answer: a card, a question, a button. Never a box in a box.
+- Corners 12 px on buttons, 18 to 20 px on cards. No blur, no glow; a card has a 2 px edge below it.
 
-## Movement
-- 180 to 420 ms. Leaves fast, arrives soft, one small settle. Stretch at most 8 %.
-- A press squashes the thing; letting go springs it back.
-- Going from a cover to its lecture, the cover itself grows into the page.
-- Scenes move only while you can see them, and stand still for people who prefer less movement.
+## Wave
+**Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.
 
-## When Wave appears
-At most once on a screen, never small, and always *on* something: he sits, leans, rides or looks. His eyes point at the next thing to do. He listens to a recording, thinks along in a quiz, comes close after a mistake, jumps when something is finished, sleeps when there is nothing to do. If a page has no moment for him, he isn't there.
+**What he is:** water. A drop with a curl, two white eyes and a yellow spark. Shy's words: "dont make him human", "he doesnt need to have pupils", "no mouth", "he doesnt have hands". So: no mouth, pupils, eyebrows, arms, hands or legs, and no human poses. This is stronger than the first message, which still allowed small arms and a mouth.
 
-## His friends
-One for each subject. Same light, same eyes, no mouth, one shape you know from its shadow alone. They stand on their own subject's land, covers and games, and never speak for Wave.
-- **Pi**, maths: a living π. Neat and proud, stands very straight, counts with small nods.
-- **Sprout**, science: a bean that has just come up. Curious, leans in to look.
-- Later: geography, history, computers, languages, economics. (The app's six subjects are maths, science, geography, history, coding and economics; languages live in the word lists.)
+**What he does it with instead:**
+- **His body** catches, carries (on top of his head), pushes, gets flat, gets tall, peeks and leans.
+- **His spark** leaves him for a moment to write on the page, to run along a line of text, to draw in the air, to be played with. It always comes back.
+- **His curl** greets, looks over the edge first, and droops when he sleeps.
+- **His eyes** move first, then the body. Feelings are eyes, body, curl and spark.
 
-## Rich and calm
-Rich: home, subjects, games, the top of a lecture, finishing. Calm: notes, writing, questions: paper, ink, and at most one touch of the style per screen.
+**How he moves:** every number is on a spring, so nothing starts or stops suddenly and anything can be interrupted. He leans before he moves, stretches in the air, gets flat when he lands, and settles. Small things in between (blinking, looking around, a tickle) come at uneven times.
+
+**When he comes:** with a reason. He does something, and leaves.
+
+| News from the page | What he does |
+|---|---|
+| Upload | Jumps for the file, is squashed by it, carries it in on his head, writes on it, and tosses the finished notes into their row |
+| Recording | Headphones fall on his head; the spark writes when someone speaks and waits when it's quiet |
+| Question | Looks over the edge of the card |
+| Right | Jumps; higher and wilder with several in a row |
+| Wrong | Thinks along, comes down to the explanation, and his spark runs along it |
+| Stuck for 18 s | Pushes a hint in from the side. It opens only if the student wants it |
+| Asking | Listens, thinks, and explains by getting big and small and drawing with his spark |
+| Finished | One of four parties; all four before one comes back |
+| Back after days | Jumps out, glad |
+| Nothing happens | Plays with his spark, yawns, falls asleep; wakes when the student moves |
+| Touched | One of five answers, never the same twice in a row |
+| Error, no internet | Pushes the plug in with his side; it jumps out again until the page works |
+
+**Manners:** he never lies on words the student is reading, never takes a click, and there is never more than one of him. While the student reads he is gone. A line is under 48 letters, funny or useful, and not said again soon. Settings: lively, calm, off. With "less movement" he changes his pose and stays where he is. Every page works the same without him.
+
+**In code:** `src/wave/`. A page says what happened with `tellWave({ is: 'right', inARow: 2 })` and marks the things he may stand on with `data-wave="card"`. `shape.ts` draws him, `actor.ts` moves him, `director.ts` decides, `lines.ts` has what he says. No page animates him itself.
 
 ## Not allowed
-Pale blobs, sparkles, blue gradients, tilted cards, boxes in boxes, the same header on two kinds of page, an icon in a pale circle, yellow that means nothing, a small Wave in a corner.
+Other mascots. Hills, waves or scenes behind the content. Pale blobs, sparkles, blue gradients, tilted cards, boxes in boxes, an icon in a pale circle, the same header on two kinds of page, yellow that means nothing, a Wave who only sits there.
 
 ---
 

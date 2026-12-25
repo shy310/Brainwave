@@ -6,7 +6,7 @@
 .design-switch :is(a, button) { display: grid; place-items: center; min-width: 28px; height: 40px; padding-inline: 7px; color: #b9b9b9; cursor: pointer; }
 .design-switch [aria-current] { color: #000; background: #fff; }
 .design-switch :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-@media (max-width: 480px) { .design-switch { gap: 4px; } .design-switch > a { display: none; } .design-switch :is(a, button) { min-width: 20px; padding-inline: 5px; font-size: 12px; } }
+@media (max-width: 480px) { .design-switch { gap: 2px; padding-inline: 4px; } .design-switch > a { display: none; } .design-switch :is(a, button) { min-width: 24px; padding-inline: 4px; font-size: 12px; } }
 @media print { .design-switch { display: none; } }
 .design-start { min-height: calc(100vh - 40px); padding: 40px max(24px, calc(50vw - 480px)) 80px; background: #fff; color: #111; font: 400 18px/1.5 system-ui, sans-serif; }
 .dark .design-start { background: #111; color: #f3f3f3; }
