@@ -1,7 +1,7 @@
 /* Every small scene. Things flow, stretch a little and settle; all of it waits while it can't be seen. */
 .scene { display: block; width: 100%; height: 100%; font-family: 'Rubik Variable', sans-serif; }
-.scene *, .who * { animation-play-state: paused; }
-.scene[data-live] *, .who[data-live] * { animation-play-state: running; }
+.scene * { animation-play-state: paused; }
+.scene[data-live] * { animation-play-state: running; }
 .scene .tc { transform-box: fill-box; transform-origin: center; }
 @keyframes spin4 { to { transform: translateX(-150px); } }
 .s-spin { animation: spin4 14s linear infinite; }
@@ -64,4 +64,4 @@
 .s-supply { animation: supply4 5s ease-in-out infinite; } .s-meet { animation: meet4 5s ease-in-out infinite; }
 @keyframes key4 { 0%, 14%, 100% { transform: none; } 6% { transform: translateY(8px); } }
 .s-cap { animation: key4 2.8s ease-out calc(var(--i) * .32s) infinite; }
-@media (prefers-reduced-motion: reduce) { .scene *, .who * { animation: none !important; } .s-late, .s-sum-c { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } .s-late, .s-sum-c { opacity: 0; } }
