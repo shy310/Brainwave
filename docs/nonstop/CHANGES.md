@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 106: a wrong answer stays yours
+
+- Study groups, question of the day: the page never showed who was wrong, but somebody technical could read it from the server's answer. With the new database file `0035_daily_privacy.sql` the server doesn't say it any more.
+- "3 of 5 got it right" now appears only from three answers on. With two it would tell you about the other one.
+
 ## Cycle 105: twenty games without a wall
 
 - The games page (`/play`) now has four big cards in front: the game you played last, and new ones that suit your grade. The others are short rows under "Numbers", "Nature and technology" and "People and the world".

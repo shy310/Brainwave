@@ -13,7 +13,7 @@ import { dailyIndex, rankBoard, shortBoard, utcDay, type BoardRow } from '@share
 import type { Member, Share } from './groupsRepo';
 import { useFailed } from '@/lib/useFailed';
 import { PartFailed } from '@/ui/NoConnection';
-import { answerDaily, loadBoard, loadDaily, type DailyAnswer, type Game } from './challenges';
+import { answerDaily, loadBoard, loadDaily, type Daily, type Game } from './challenges';
 
 // A fixed "random" order, so every member builds the very same questions.
 const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -23,7 +23,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
   const { t } = useI18n();
   const tc = t.groups.challenge;
   const [board, setBoard] = useState<Record<Game, BoardRow[]> | null>(null);
-  const [daily, setDaily] = useState<DailyAnswer[] | null>(null);
+  const [daily, setDaily] = useState<Daily | null>(null);
   const [game, setGame] = useState<Game>('glide');
   const scores = useFailed(), today = useFailed();
   const [picked, setPicked] = useState<number | null>(null);
@@ -43,20 +43,22 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
     return i >= 0 ? all[i] : null;
   }, [shares, groupId]);
 
-  const mine = daily?.find((a) => a.userId === me.id);
+  const mine = daily?.mine ?? null;
   /** An answer the server doesn't have yet: the others wouldn't see it. */
   const [unsent, setUnsent] = useState<boolean | null>(null);
   const send = async (correct: boolean) => {
     setUnsent(null);
     try { await answerDaily(groupId, correct); } catch (err) { console.warn('Could not send the answer', err); setUnsent(correct); return; }
-    setDaily((d) => [...(d ?? []), { userId: me.id, name: me.name, correct }]);
+    setDaily((d) => ({ answered: [...(d?.answered ?? []), { userId: me.id, name: me.name }], mine: correct, right: null }));
+    // How many were right is told only now. If that can't be loaded, the names are enough.
+    try { setDaily(await loadDaily(groupId, me)); } catch (err) { console.warn('Could not load how the others did', err); }
   };
   const answer = async (i: number) => {
-    if (!question || mine || picked !== null) return;
+    if (!question || mine !== null || picked !== null) return;
     setPicked(i);
     await send(i === question.correct);
   };
-  const shownPick = picked ?? (mine ? (mine.correct ? question?.correct ?? -1 : -1) : null);
+  const shownPick = picked ?? (mine !== null ? (mine ? question?.correct ?? -1 : -1) : null);
   const ranked = board ? shortBoard(rankBoard(board[game], me.id)) : [];
 
   return (
@@ -91,13 +93,13 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
               })}
             </div>
             {shownPick !== null && question.quiz?.explanation && <Rich text={question.quiz.explanation} className="text-sm" />}
-            {daily && daily.length > 0 && (
+            {daily && daily.answered.length > 0 && (
               <div className="space-y-1.5 border-t border-line pt-3" aria-live="polite">
-                <p className="text-sm font-medium">{tc.answered(daily.length, members.length)}</p>
+                <p className="text-sm font-medium">{tc.answered(daily.answered.length, members.length)}</p>
                 {/* How many, never who: a wrong answer is nobody else's business. */}
-                {shownPick !== null && daily.length > 1 && <p className="text-sm">{tc.right(daily.filter((a) => a.correct).length, daily.length)}{daily.some((a) => !a.correct) && ` ${tc.talk}`}</p>}
+                {shownPick !== null && daily.right !== null && <p className="text-sm">{tc.right(daily.right, daily.answered.length)}{daily.right < daily.answered.length && ` ${tc.talk}`}</p>}
                 <ul className="flex flex-wrap gap-1.5">
-                  {daily.map((a) => (
+                  {daily.answered.map((a) => (
                     <li key={a.userId} className="inline-flex items-center rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium">
                       <span dir="auto">{a.name || '—'}{a.userId === me.id ? ` (${tc.you})` : ''}</span>
                     </li>

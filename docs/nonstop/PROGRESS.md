@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 105 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 106 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 106: who was wrong is nobody else's business
+
+- Helps: a student who isn't sure and would rather not answer in front of the group. Better than a new group feature: the page promised this, and the database didn't keep it.
+- `supabase/migrations/0035_daily_privacy.sql` (own row only, function `group_daily_today`), `src/features/groups/challenges.ts` `Daily`. Without the migration the app works as before. The account test runs both ways and checks what the server sends; `supabase/tests/rls_test.sql` checks the rules.
+- Known limit: from three answers on, two members who compare their own results can work out the third. The week's game scores stay visible with names, because that board is what people play for.
+- Order: run it after the new version is live. The old version would show members only their own name.
 
 ### Cycle 105: the games page
 

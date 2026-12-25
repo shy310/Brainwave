@@ -58,6 +58,18 @@ app.all('/rest/v1/*', (req, res) => {
   if (s.down) return cut(req, res);
   const name = req.path.replace('/rest/v1/', '');
   if (req.method !== 'GET') s.writes.push({ method: req.method, path: name, body: req.body });
+  if (name === 'rpc/group_daily_today') {
+    // Only there when a test says that the database has migration 0035.
+    if (!s.tables.has_0035?.length) return res.status(404).json({ code: 'PGRST202', message: 'no such function' });
+    const all = (s.tables.group_daily ?? []).filter((r) => r.group_id === (req.body as Row).p_group);
+    const mine = all.find((r) => r.user_id === who(req))?.correct ?? null;
+    return res.json({ answered: all.map((r) => ({ user_id: r.user_id, display_name: r.display_name })), mine, right: mine !== null && all.length > 2 ? all.filter((r) => r.correct).length : null });
+  }
+  if (name === 'rpc/answer_group_daily') {
+    const b = req.body as { p_group: string; p_correct: boolean };
+    (s.tables.group_daily ??= []).push({ group_id: b.p_group, user_id: who(req), day: new Date().toISOString().slice(0, 10), correct: b.p_correct, display_name: 'Maya' });
+    return res.json(null);
+  }
   if (name.startsWith('rpc/')) return res.json(null);
   const rows = (s.tables[name] ??= []);
   const wanted = (row: Row) => Object.entries(req.query).every(([k, v]) => {

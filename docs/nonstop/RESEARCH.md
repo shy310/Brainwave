@@ -1163,3 +1163,12 @@ Search summaries, not full papers.
 - [Spotify](https://community.spotify.com/t5/Your-Library/Bring-back-quot-Recently-Played-quot-please/td-p/4923697) users ask for "Recently played" back whenever it moves, and others complain when it is all they see. -> The last one and new ones side by side, always in the same place.
 - Cards or lists: in a [test with shop pages](https://www.realeye.io/blog/post/list-vs-grid-which-product-layout-drives-more-sales-on-smartphones/) lists drew more attention to text and grids to pictures. -> Big cards in front, rows for the rest.
 - Children: names beside pictures help at [different ages](https://www.usertesting.com/blog/ux-for-kids), and children scroll when they can see that something follows ([Nielsen Norman](https://nngroup.com/articles/childrens-websites-usability-issues)).
+
+## Cycle 106: being wrong in front of others
+
+Search summaries, not full papers.
+
+- The more anonymous the way to answer, the more students take part ([University of Sydney](https://doi.org/10.14742/ajet.1286)); shy students and those afraid of a wrong answer prefer it most ([summary](https://www.socialsciencespace.com/2013/05/does-anonymity-increase-class-participation/)). With raised hands people follow the majority ([Harvard](https://scholarworks.iu.edu/journals/index.php/josotl/article/view/22068)). That it also improves learning is less clear. -> Only numbers, never who.
+- A live leaderboard: 75% found the competition motivating and 24% found the board stressful in one [small survey](https://files.cdha.ca/profession/journal/2841.pdf). -> Our board already shows only the top and yourself.
+- The UK [Children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/faqs-on-the-15-standards-of-the-children-s-code/): a child's data is visible to other users only if the child chooses so. Nothing found on wrong answers in groups in particular.
+- Supabase: access rules work on [rows, not columns](https://supabase.com/docs/guides/database/postgres/row-level-security), so a hidden column needs a function, closed to `public` and with a fixed `search_path`. -> `group_daily_today`.

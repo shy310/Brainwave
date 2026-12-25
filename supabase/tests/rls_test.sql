@@ -162,9 +162,22 @@ select pg_temp.refused($$insert into public.group_scores (group_id, user_id, wee
 select pg_temp.refused($$select public.submit_game_score('glide', -5)$$, 'a negative score');
 select pg_temp.refused($$select public.submit_game_score('chess', 5)$$, 'an unknown game');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
-select pg_temp.ok((select count(*) from public.group_scores) = 1 and (select count(*) from public.group_daily) = 1, 'members see the group board');
+select pg_temp.ok((select count(*) from public.group_scores) = 1, 'members see the group board');
+select pg_temp.ok((select count(*) from public.group_daily) = 0, 'members cannot read whether another one was right');
+select pg_temp.ok((select public.group_daily_today(gid) -> 'answered' -> 0 ->> 'display_name' from ids) = 'Ben', 'members see who answered today');
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'right' from ids) is null and (select public.group_daily_today(gid) ->> 'mine' from ids) is null, 'nothing about right or wrong before the own answer');
+select pg_temp.ok((select public.group_daily_today(gid)::text not like '%correct%' from ids), 'the list of names says nothing about right or wrong');
+select public.answer_group_daily((select gid from ids), false);
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'mine' from ids) = 'false', 'the own result comes back');
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'right' from ids) is null, 'with two answers the number would name the other one');
+reset role;
+insert into public.group_daily (group_id, user_id, day, correct, display_name) select gid, 'cccccccc-0000-0000-0000-000000000003', (now() at time zone 'utc')::date, true, 'Cy' from ids;
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.ok((select (public.group_daily_today(gid) ->> 'right')::int from ids) = 2, 'from three answers on the number is told');
 select pg_temp.as_user('cccccccc-0000-0000-0000-000000000003');
 select pg_temp.ok((select count(*) from public.group_scores) = 0 and (select count(*) from public.group_daily) = 0, 'outsiders cannot see the board');
+select pg_temp.refused($$select public.group_daily_today((select gid from ids))$$, 'outsiders asking who answered');
 select pg_temp.refused($$select public.answer_group_daily((select gid from ids), true)$$, 'outsiders answering the question of the day');
 
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');

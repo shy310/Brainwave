@@ -20,3 +20,5 @@ export const useOffline = () => useSyncExternalStore(subscribe, isOffline, () =>
 
 /** The database doesn't have this table (yet): a migration that hasn't been run, not a failed request. */
 export const isMissingTable = (error: { code?: string } | null | undefined): boolean => error?.code === '42P01' || error?.code === 'PGRST205';
+/** The same for a function. */
+export const isMissingFunction = (error: { code?: string } | null | undefined): boolean => error?.code === '42883' || error?.code === 'PGRST202';
