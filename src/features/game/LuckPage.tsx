@@ -28,14 +28,14 @@ export default function LuckPage() {
       <GameHead name={t.game.luck.name} />
       <Segmented<Part> label={tx.part} value={part} onChange={setPart} options={[{ value: 'race', label: tx.race }, { value: 'coin', label: tx.coin }]} />
       {part === 'race' ? <Race tx={tx} /> : <Coin tx={tx} />}
-      <Link to="/videos/example-six" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
+      <Link to="/videos/example-six" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
     </div>
   );
 }
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const Die = ({ face }: { face: number }) => (
-  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white shadow-[0_3px_0_rgb(0_0_0/0.25)] ring-1 ring-line max-[360px]:size-9">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
+  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white ring-1 ring-line max-[360px]:size-9">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
 );
 
 const Race = ({ tx }: { tx: LuckTexts }) => {

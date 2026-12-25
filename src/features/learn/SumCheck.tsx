@@ -17,7 +17,7 @@ export const SumCheck = ({ text, student }: { text: string; student?: string[] }
   if (!wrong.length) return null;
   const tx = CHECK_TEXTS[locale];
   return (
-    <div role="note" data-testid="sum-check" className="mt-3 flex gap-2.5 rounded-xl bg-accent-200/50 px-3 py-2 text-sm text-fg dark:bg-accent-500/15">
+    <div role="note" data-testid="sum-check" className="mt-3 flex gap-2.5 rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg">
       <Calculator className="mt-0.5 size-[18px] shrink-0" weight="bold" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{tx.title}</p>

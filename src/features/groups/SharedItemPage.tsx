@@ -9,7 +9,6 @@ import { FINGER_TEXTS } from '@/features/game/fingerTexts';
 import { canPlay } from '@/features/game/fingers';
 import { useI18n } from '@/i18n';
 import { Loading } from '@/ui/WaveLoader';
-import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
@@ -53,14 +52,14 @@ export default function SharedItemPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <BackLink to={`/groups/${id}`} label={group.name} />
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{share.title}</h1>
-        <p className="text-sm text-muted" dir="auto">{share.sharer_name}</p>
+        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{share.title}</h1>
+        <p className="text-muted" dir="auto">{share.sharer_name}</p>
       </header>
       {tabs.length > 1 && <Segmented<Tab> label={share.title} value={tab} onChange={setTab} options={tabs.map((x) => ({ value: x, label: tg.tabs[x] }))} />}
       {tab === 'notes' && share.notes && <div className="space-y-4"><ReadingTools key={shareId} id={`group.${shareId}`} parts={parts}><NotesView notes={share.notes} /></ReadingTools></div>}
-      {tab === 'cards' && share.flashcards && <Card className="p-6"><FlashcardDeck deck={share.flashcards} /></Card>}
+      {tab === 'cards' && share.flashcards && <FlashcardDeck deck={share.flashcards} />}
       {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} />}
-      {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
+      {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit press bg-surface-2 text-fg hover:bg-line')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
       <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>
   );

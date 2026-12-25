@@ -144,7 +144,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
   /** Counting on from the price is shown at first, and later once it is needed. */
   const count = task.part === 'change' && (at < 2 || misses > 0 || over) ? tx.upTo(money(task.price + total(coins), locale)) : task.part === 'pay' && (misses > 0 || over) ? tx.soFar(money(total(coins), locale)) : '';
   const Good = task.part === 'more' ? null : PICTURE[task.good];
-  const cell = 'flex size-14 items-center justify-center rounded-full transition-[scale,opacity] duration-150 active:scale-90 short:size-11 sm:size-16 low:size-11';
+  const cell = 'flex size-14 items-center justify-center rounded-full transition-[scale,opacity] duration-150 short:size-11 sm:size-16 low:size-11';
 
   return (
     <section className="space-y-3 [--mm:2.2px] short:space-y-2 short:[--mm:1.8px] sm:[--mm:2.5px] low:space-y-2 low:[--mm:1.8px]">
@@ -164,7 +164,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
               <button key={side} type="button" data-side={side} aria-disabled={Boolean(over) || wrong.includes(side) || undefined} onClick={() => { if (!over) choose(side); }}
                 aria-label={tx.holds(tx[side], task[side].map((v) => money(v, locale)).join(', '))}
                 className={cn('relative flex min-h-48 flex-wrap content-center items-center justify-center gap-2 rounded-[var(--radius-card)] bg-[#0b2559] p-3 pb-9 transition-[opacity,box-shadow,scale] duration-150 short:min-h-36',
-                  over && task.answer === side ? 'ring-4 ring-accent-400' : wrong.includes(side) ? 'opacity-55' : !over && 'hover:bg-[#12337a] active:scale-[0.98]')}>
+                  over && task.answer === side ? 'ring-4 ring-accent-400' : wrong.includes(side) ? 'opacity-55' : !over && 'hover:bg-[#12337a]')}>
                 {task[side].map((v, i) => <Money key={i} value={v} locale={locale} size={1.3} />)}
                 {over && <bdi className="absolute inset-x-0 bottom-2 text-center text-lg font-extrabold tracking-tight text-white">{money(total(task[side]), locale)}</bdi>}
               </button>

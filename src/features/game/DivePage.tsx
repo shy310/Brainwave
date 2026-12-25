@@ -204,7 +204,7 @@ export default function DivePage() {
               )}
               <div className="flex flex-wrap gap-2">
                 <Button icon={<RotateCcw className="size-4" />} onClick={start}>{td.again}</Button>
-                <Link to={back} className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tg.all}</Link>
+                <Link to={back} className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>{tg.all}</Link>
               </div>
             </section>
           )}

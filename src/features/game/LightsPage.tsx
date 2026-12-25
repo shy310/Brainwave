@@ -147,7 +147,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
       </ul>
       <div className="flex flex-wrap gap-2">
         <Button onClick={more}>{tx.more}</Button>
-        <Link to="/videos/example-lights" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
+        <Link to="/videos/example-lights" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
       </div>
     </section>
   );

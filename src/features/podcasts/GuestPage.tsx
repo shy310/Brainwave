@@ -53,7 +53,7 @@ const Pick = () => {
           <ul className="space-y-2">
             {list.slice(0, 30).map((l) => (
               <li key={l.id}>
-                <Link to={`/podcasts/guest?lecture=${l.id}`} className="group flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 transition-transform duration-150 active:scale-[0.99]">
+                <Link to={`/podcasts/guest?lecture=${l.id}`} className="group flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 transition-transform duration-150">
                   <bdi className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{lectureTitle(l, t.lectures.untitled, locale)}</bdi>
                   <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />
                 </Link>

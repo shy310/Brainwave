@@ -1,4 +1,3 @@
-import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, MessageCircle } from '@/ui/icons';
@@ -7,7 +6,6 @@ import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { linkButton } from '@/ui/linkButton';
 import { WaveLoader } from '@/ui/WaveLoader';
 import { useAiTask } from '@/features/learn/useAiTask';
@@ -55,33 +53,32 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
     <div className="mx-auto w-full max-w-2xl space-y-5 short:space-y-3">
       <Button variant="ghost" size="sm" className="-ms-3" icon={<ArrowLeft className="size-4 rtl:-scale-x-100" />} onClick={onBack}>{tx.back}</Button>
       {(!played.length || task.loading) ? (
-        <Card className="flex flex-col items-center gap-4 p-6 text-center short:gap-2.5 short:p-4 sm:p-8" aria-busy={task.loading}>
-          <WaveHere />
-          <h1 ref={heading} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{tx.title}</h1>
+        <section className="space-y-5 border-t-2 border-fg pt-6 short:space-y-3" data-wave="work" aria-busy={task.loading}>
+          <h1 ref={heading} tabIndex={-1} className="text-[2rem] font-extrabold leading-[1.08] tracking-tight outline-none">{tx.title}</h1>
           {task.loading ? <p role="status" className="flex items-center gap-3 font-medium text-muted">{tx.writing}<WaveLoader /></p>
-            : task.data ? <><p role="status" className="max-w-md text-balance">{tx.nothing}</p><Button size="lg" onClick={onBack}>{tx.back}</Button></>
+            : task.data ? <><p role="status" className="max-w-md">{tx.nothing}</p><Button size="lg" onClick={onBack}>{tx.back}</Button></>
               : task.error && guess !== null ? <><Alert tone="error">{task.error}</Alert><Button size="lg" onClick={() => start(guess)}>{t.common.tryAgain}</Button></>
                 : (
                   <>
-                    <p className="max-w-md text-balance text-muted">{tx.intro}</p>
+                    <p className="max-w-md text-muted">{tx.intro}</p>
                     <div role="group" aria-labelledby="own-guess" className="space-y-3">
                       <h2 id="own-guess" className="text-lg font-extrabold tracking-tight">{tx.ask}</h2>
-                      <div className="flex justify-center gap-3" dir="ltr">
+                      <div className="flex gap-3" dir="ltr">
                         {GUESSES.map((n) => (
                           <button key={n} type="button" aria-label={tx.guess(n)} onClick={() => start(n)}
-                            className="flex size-14 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-extrabold tracking-tight tabular-nums text-white shadow-[0_4px_0_var(--color-brand-800)] transition-transform hover:bg-brand-700 active:translate-y-0.5">{n}</button>
+                            className="flex size-14 items-center justify-center press rounded-xl bg-brand-600 text-2xl font-extrabold tabular-nums text-white hover:bg-brand-700">{n}</button>
                         ))}
                       </div>
                     </div>
                   </>
                 )}
-        </Card>
+        </section>
       ) : (
         <>
           <h1 className="sr-only">{tx.title}</h1>
           <QuizRunner questions={played} alone onQuestion={answered}
-            verdict={guess !== null && <span className="mx-auto block max-w-md text-balance font-semibold">{got === guess ? tx.as(got) : got > guess ? tx.more(guess, got) : tx.fewer(guess, got)}</span>}
-            summary={<p className="mx-auto max-w-md text-balance text-muted">{missed.length ? tx.some : tx.all}</p>}
+            verdict={guess !== null && <span className="block max-w-[58ch] font-semibold">{got === guess ? tx.as(got) : got > guess ? tx.more(guess, got) : tx.fewer(guess, got)}</span>}
+            summary={<p className="max-w-[58ch] text-muted">{missed.length ? tx.some : tx.all}</p>}
             resultActions={(wrong) => <>
               {wrong > 0 && (
                 <Button variant="secondary" icon={<MessageCircle className="size-4" />}

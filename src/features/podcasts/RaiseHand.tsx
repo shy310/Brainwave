@@ -101,7 +101,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
             <div className="flex flex-col items-center gap-2 py-1">
               <button type="button" onClick={() => (mic.listening ? mic.stop() : mic.start((words) => void ask(words)))}
                 aria-pressed={mic.listening} aria-label={mic.listening ? th.stop : th.speak}
-                className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform active:scale-95',
+                className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform',
                   mic.listening ? 'bg-rose-500' : 'bg-brand-600 hover:bg-brand-700')}>
                 {mic.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50 motion-reduce:hidden" aria-hidden="true" />}
                 {mic.listening ? <Square className="relative size-6" weight="fill" aria-hidden="true" /> : <Mic className="size-7" aria-hidden="true" />}

@@ -19,9 +19,9 @@ export default function PrivacyPage() {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
-        <h1 className="text-3xl font-extrabold tracking-tight">{p.title}</h1>
+        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{p.title}</h1>
         <p className="mt-2 text-lg text-muted">{p.intro}</p>
-        <div className="mt-8 divide-y divide-line border-y border-line">
+        <div className="mt-8 divide-y-[1.5px] divide-line border-t-2 border-fg">
           {p.sections.map((s) => (
             <section key={s.q} className="space-y-2 py-6">
               <h2 className="text-xl font-extrabold tracking-tight">{s.q}</h2>

@@ -8,19 +8,15 @@ import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Shimmer } from '@/ui/Feedback';
 import { formatTime } from '@/features/lectures/audio';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { markedSegments } from '@shared/marks';
-import {
-  MAX_PREDICT_CHARS, MAX_PREDICT_LECTURES, cleanPrediction, mockMinutes, predictionText,
-  type ExamPredictOutput, type Likelihood, type Prediction,
-} from '@shared/examPredict';
+import { MAX_PREDICT_CHARS, MAX_PREDICT_LECTURES, cleanPrediction, mockMinutes, predictionText, type ExamPredictOutput, type Likelihood, type Prediction } from '@shared/examPredict';
 
 const PILL: Record<Likelihood, string> = {
-  high: 'bg-rose-500/12 text-rose-700 dark:text-rose-300',
-  medium: 'bg-amber-400/20 text-amber-800 dark:text-amber-300',
+  high: 'bg-navy text-white',
+  medium: 'bg-brand-200 text-brand-950',
   low: 'bg-surface-2 text-muted',
 };
 
@@ -72,8 +68,8 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
 
   return (
     <section aria-labelledby="exam-predict" className="space-y-3">
-      <div className="flex items-center gap-2 px-1">
-        <h2 id="exam-predict" className="flex-1 text-sm font-semibold text-muted">{tp.title}</h2>
+      <div className="flex items-center gap-2">
+        <h2 id="exam-predict" className="flex-1 text-[1.6rem] font-extrabold leading-tight tracking-tight">{tp.title}</h2>
         {prediction && !busy && (
           <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={() => void predict()}>{tp.again}</Button>
         )}
@@ -81,31 +77,30 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
       {error && <Alert tone="error">{error}</Alert>}
 
       {!prediction || busy ? (
-        <Card className="flex flex-col items-center gap-3 p-6 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-link"></span>
+        <div className="space-y-4" data-wave={busy ? 'work' : undefined}>
           {busy ? <Shimmer text={tp.reading} /> : (
             <>
-              <p className="max-w-sm text-sm text-muted">{tp.body}</p>
+              <p className="max-w-[58ch] text-muted">{tp.body}</p>
               <Button onClick={() => void predict()} disabled={!lectures.length}>{tp.make}</Button>
             </>
           )}
-        </Card>
+        </div>
       ) : (
-        <Card className="space-y-4 p-4 sm:p-5">
-          <ol className="divide-y divide-line">
+        <div className="space-y-4">
+          <ol className="border-t-2 border-fg">
             {prediction.topics.map((topic, i) => (
-              <li key={i} className="py-1">
+              <li key={i} className="border-b-[1.5px] border-line">
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start hover:bg-surface-2">
-                  <span className={cn('w-[5.75rem] shrink-0 rounded-xl px-2 py-0.5 text-center text-xs font-semibold', PILL[topic.likelihood])}>{tp.likelihood[topic.likelihood]}</span>
+                  className="flex w-full items-center gap-3 rounded-lg py-3 text-start hover:bg-surface-2">
+                  <span className={cn('w-[5.75rem] shrink-0 rounded-lg px-2 py-1 text-center text-sm font-semibold', PILL[topic.likelihood])}>{tp.likelihood[topic.likelihood]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium" dir="auto">{topic.title}</span>
+                    <span className="block text-lg font-bold leading-snug" dir="auto">{topic.title}</span>
                     <span className="block text-sm text-muted" dir="auto">{topic.why}</span>
                   </span>
                   {topic.evidence.length > 0 && <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', open === i && 'rotate-180')} aria-hidden="true" />}
                 </button>
                 {open === i && topic.evidence.length > 0 && (
-                  <ul className="mb-2 ms-2 space-y-2 border-s-2 border-line ps-3 animate-fade-up">
+                  <ul className="mb-2 ms-2 space-y-2 border-s-4 border-line ps-4 animate-fade-in">
                     {topic.evidence.map((e, k) => (
                       <li key={k} className="text-sm">
                         <q className="italic" dir="auto">{ltr(e.quote)}</q>
@@ -120,12 +115,12 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
               </li>
             ))}
           </ol>
-          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button icon={<Timer className="size-4" />} onClick={() => onStart(prediction)}>{tp.mock}</Button>
             <span className="text-sm text-muted">{tp.mockInfo(prediction.questions.length, mockMinutes(prediction.questions))}</span>
           </div>
           <p className="text-xs text-muted">{tp.disclaimer}</p>
-        </Card>
+        </div>
       )}
     </section>
   );

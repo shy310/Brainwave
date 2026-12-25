@@ -26,10 +26,10 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
         <h2 id="then-now" ref={title} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.then}</h2>
         <p className="text-muted">{tx.fixed(fixed.length)}</p>
       </div>
-      <ul className="space-y-2">
+      <ul className="border-t-2 border-fg">
         {(all ? fixed : fixed.slice(0, FIRST)).map((m) => (
-          <li key={m.key} data-testid="then-now" className="space-y-2 rounded-2xl bg-surface p-3.5 [overflow-wrap:anywhere]">
-            <p className="font-medium" dir="auto"><RichInline text={m.question.prompt} /></p>
+          <li key={m.key} data-testid="then-now" className="space-y-2.5 border-b-[1.5px] border-line py-4 [overflow-wrap:anywhere]">
+            <p className="text-lg font-bold leading-snug" dir="auto"><RichInline text={m.question.prompt} /></p>
             <div className="flex items-start gap-3 text-muted">
               <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-hidden="true" />
               <p className="min-w-0"><span className="block text-sm">{m.picked ? tx.said(day(m.lastWrong)) : tx.away(day(m.lastWrong))}</span>{m.picked && <bdi><RichInline text={m.picked} /></bdi>}</p>

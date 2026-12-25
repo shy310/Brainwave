@@ -9,7 +9,6 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
 import { Sheet } from '@/ui/Sheet';
 import { localDay } from '@shared/activity';
@@ -25,7 +24,7 @@ import { SyllabusImport } from './SyllabusImport';
 
 interface PlanItem { date: string; exam: Exam; task: PlanTask }
 
-const DOT = { class: 'bg-brand-500', exam: 'bg-rose-500', deadline: 'bg-amber-500', plan: 'bg-emerald-500' } as const;
+const DOT = { class: 'bg-brand-500', exam: 'bg-rose-500', deadline: 'bg-accent-400', plan: 'bg-brand-300' } as const;
 
 /**
  * The study calendar: classes, exams, deadlines and each exam's study plan on
@@ -109,8 +108,8 @@ export default function CalendarPage() {
     requestAnimationFrame(() => el.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus());
   };
 
-  const row = 'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2';
-  const icon = 'flex size-8 shrink-0 items-center justify-center rounded-[10px]';
+  const row = 'flex min-h-12 items-center gap-3 border-b-[1.5px] border-line py-2.5';
+  const icon = 'flex w-7 shrink-0 text-link';
   const taskLabel = (p: PlanItem) => p.task.kind === 'learn'
     ? tc.learn(p.task.lectureIds.map((id) => lectureName.get(id) ?? '').filter(Boolean).join(', '))
     : p.task.kind === 'review' ? tc.review : tc.practice;
@@ -125,8 +124,8 @@ export default function CalendarPage() {
         </>
       )} />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Card className="p-3 sm:p-4">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
+        <section>
           <div className="mb-2 flex items-center gap-1 max-[359px]:flex-wrap max-[359px]:justify-between">
             <h2 className="flex-1 px-2 text-xl font-extrabold tracking-tight first-letter:uppercase max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
             <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
@@ -146,9 +145,9 @@ export default function CalendarPage() {
                 <button key={d} type="button" role="gridcell" data-day={d} tabIndex={d === tabStop ? 0 : -1} aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
                   aria-label={dots.length ? `${label}: ${dots.map((x) => tc.kinds[x]).join(', ')}` : label}
                   onClick={() => setDay(d)}
-                  className={cn('press flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
+                  className={cn('press flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[17px] sm:aspect-[4/3]',
                     d.slice(0, 7) !== month && 'text-muted',
-                    d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-link ring-2 ring-brand-500/40 ' : 'hover:bg-surface-2')}>
+                    d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-link ring-2 ring-inset ring-brand-500' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5" aria-hidden="true">
                     {dots.map((x) => <span key={x} className={cn('size-1.5 rounded-full', d === day ? 'bg-white' : DOT[x])} />)}
@@ -160,52 +159,52 @@ export default function CalendarPage() {
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted" aria-hidden="true">
             {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-1.5"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}
           </ul>
-        </Card>
+        </section>
 
-        <section aria-labelledby="calendar-day" className="space-y-2">
-          <h2 id="calendar-day" className="px-1 font-semibold">
+        <section aria-labelledby="calendar-day">
+          <h2 id="calendar-day" className="flex min-h-10 items-center border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">
             {day === today ? tc.today : new Date(`${day}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
-          <Card key={day} className="space-y-0.5 p-2 animate-tab-in">
-            {nothing && <p className="px-3 py-6 text-center text-sm text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
+          <div key={day} className="animate-fade-in">
+            {nothing && <p className="py-5 text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
             {selected.exams.map((e) => (
               <Link key={e.id} to={`/exams/${e.id}`} className={cn(row, 'press hover:bg-surface-2')}>
-                <span className={cn(icon, 'bg-rose-500/12 text-rose-600 dark:text-rose-300')}><GraduationCap className="size-4" aria-hidden="true" /></span>
-                <span className="min-w-0 flex-1 text-sm font-semibold" dir="auto">{e.title}</span>
+                <span className={icon}><GraduationCap className="size-6" aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1 font-semibold" dir="auto">{e.title}</span>
               </Link>
             ))}
             {selected.classes.map((c) => (
               <div key={c.id} className={row}>
-                <span className={cn(icon, 'bg-surface-2 text-link')}><CalendarClock className="size-4" aria-hidden="true" /></span>
-                <span className="min-w-0 flex-1 text-sm font-medium" dir="auto">{c.name}</span>
+                <span className={icon}><CalendarClock className="size-6" aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1 font-semibold" dir="auto">{c.name}</span>
                 <span className="shrink-0 text-sm tabular-nums text-muted">{c.starts}–{c.ends}</span>
               </div>
             ))}
             {selected.deadlines.map((d) => (
               <div key={d.id} className={cn(row, 'group')}>
-                <input type="checkbox" checked={d.done} onChange={() => toggleDone(d)} aria-label={tc.done(d.title)} className="size-5 shrink-0 accent-amber-500" />
+                <input type="checkbox" checked={d.done} onChange={() => toggleDone(d)} aria-label={tc.done(d.title)} className="size-5 shrink-0 accent-brand-600" />
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block text-sm font-medium', d.done && 'text-muted line-through')} dir="auto">{d.title}</span>
-                  <span className="block text-xs text-muted" dir="auto">{tc.kindsOf[d.kind]}{d.course ? ` · ${d.course}` : ''}</span>
+                  <span className={cn('block font-semibold', d.done && 'text-muted line-through')} dir="auto">{d.title}</span>
+                  <span className="block text-sm text-muted" dir="auto">{tc.kindsOf[d.kind]}{d.course ? ` · ${d.course}` : ''}</span>
                 </span>
                 <button type="button" onClick={() => removeDeadline(d)} aria-label={tc.remove(d.title)}
-                  className="flex size-8 items-center justify-center rounded-full text-muted opacity-60 hover:bg-rose-500/10 hover:text-rose-600 group-hover:opacity-100">
+                  className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-rose-500/10 hover:text-rose-600 ">
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
             {selected.plan.map((p, i) => (
               <Link key={i} to={`/exams/${p.exam.id}`} className={cn(row, 'press hover:bg-surface-2')}>
-                <span className={cn(icon, 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300')}>
-                  {p.task.kind === 'learn' ? <BookOpen className="size-4" aria-hidden="true" /> : p.task.kind === 'review' ? <Layers className="size-4" aria-hidden="true" /> : <ClipboardList className="size-4" aria-hidden="true" />}
+                <span className={icon}>
+                  {p.task.kind === 'learn' ? <BookOpen className="size-6" aria-hidden="true" /> : p.task.kind === 'review' ? <Layers className="size-6" aria-hidden="true" /> : <ClipboardList className="size-6" aria-hidden="true" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium" dir="auto">{taskLabel(p)}</span>
-                  <span className="block text-xs text-muted" dir="auto">{tc.for(p.exam.title)}</span>
+                  <span className="block font-semibold" dir="auto">{taskLabel(p)}</span>
+                  <span className="block text-sm text-muted" dir="auto">{tc.for(p.exam.title)}</span>
                 </span>
               </Link>
             ))}
-          </Card>
+          </div>
         </section>
       </div>
 
@@ -237,12 +236,12 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
   return (
     <Sheet open={open} onClose={onClose} title={tc.addDeadline}>
       <form onSubmit={(e) => void submit(e)} className="space-y-3">
-        <label className="block space-y-1"><span className="text-sm font-medium">{tc.what}</span>
+        <label className="block space-y-1"><span className="font-semibold">{tc.what}</span>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder={tc.whatPlaceholder} dir="auto" autoFocus /></label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block space-y-1"><span className="text-sm font-medium">{tc.due}</span>
+          <label className="block space-y-1"><span className="font-semibold">{tc.due}</span>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
-          <label className="block space-y-1"><span className="text-sm font-medium">{tc.kind}</span>
+          <label className="block space-y-1"><span className="font-semibold">{tc.kind}</span>
             <Select value={kind} onChange={(e) => setKind(e.target.value as DeadlineKind)}>
               {DEADLINE_KINDS.map((k) => <option key={k} value={k}>{tc.kindsOf[k]}</option>)}
             </Select></label>

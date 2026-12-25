@@ -94,7 +94,7 @@ export default function EssayPage() {
         {full && <Alert tone="error">{tx.notSaved}</Alert>}
         {writing ? <WriteView tx={tx} essay={essay} change={change} keep={keep} wave={wave} />
           : <PlanView tx={tx} essay={essay} change={change} beside={!chat} wave={wave} onWrite={() => setParams({ write: '1' })} />}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t-[1.5px] border-line pt-4">
           <Button variant="ghost" size="sm" icon={<Trash2 className="size-4" />} onClick={async () => {
             if (!await askConfirm({ message: tx.confirmDelete, action: 'delete' })) return;
             unsaved.current = false;
@@ -106,7 +106,7 @@ export default function EssayPage() {
         </div>
       </div>
       {chat && (
-        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start border-line @5xl:border-s-[1.5px] @5xl:ps-6 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold tracking-tight">{tx.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={tx.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline sessionKey={`bw.essayChat.${id}`} context={context} emptyTitle={tx.chatEmpty} starters={tx.starters} />

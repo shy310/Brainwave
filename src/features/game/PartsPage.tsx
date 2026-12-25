@@ -32,7 +32,7 @@ export default function PartsPage() {
           <h2 className="text-muted">{tx.choose}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PICTURES.map((p) => (
-              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start transition-transform active:scale-[0.98]">
+              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start transition-transform">
                 <span className="block bg-[#0b2559] p-3"><svg viewBox="-1 -1 52 52" className="mx-auto aspect-square w-full max-w-44 overflow-hidden" aria-hidden="true"><PartsDrawing picture={p} /></svg></span>
                 <span className="block px-3 py-2.5 font-semibold leading-snug">{PICTURE_NAMES[locale][p]}</span>
               </button></li>

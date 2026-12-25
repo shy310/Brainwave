@@ -18,7 +18,7 @@ const WAITS = [4, 7, 12] as const;
 const WAIT_KEY = 'bw.earWait';
 /** After the answer: time for one tap. Without it the card is put aside, not guessed. */
 const TAP_MS = 4500;
-const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97] [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
+const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
 
 type Phase = 'front' | 'think' | 'back' | 'tap';
 export interface EarCard { front: string; back: string }

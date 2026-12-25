@@ -38,7 +38,7 @@ export default function EssaysPage() {
       <BackLink to="/tutor" label={t.tutor.title} />
       <header className="flex items-center gap-4">
         
-        <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
+        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>
       </header>
       {!list ? <Loading label={t.common.loading} /> : (
         <>
@@ -51,22 +51,22 @@ export default function EssaysPage() {
           {list.length === 0 ? (
             <>
               {/* The first one starts right here, with the question. */}
-              <form className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
+              <form className="space-y-4 border-t-2 border-fg pt-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
                 <Field label={tx.question} hint={tx.empty}>
                   {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
                 </Field>
                 <Button type="submit" size="lg" icon={<Plus className="size-5" />}>{tx.make}</Button>
               </form>
               {/* What comes out of it: a plan as short as it really is. */}
-              <section aria-label={tx.exampleTag} className="space-y-3 rounded-[var(--radius-card)] border border-line p-5">
+              <section aria-label={tx.exampleTag} className="space-y-3 rounded-[var(--radius-card)] bg-surface-2 p-5 sm:p-6">
                 <p className="text-sm font-semibold text-muted">{tx.exampleTag}</p>
                 <p className="text-lg font-extrabold tracking-tight">{tx.sample.question}</p>
                 <p>{tx.sample.answer}</p>
                 <ol className="space-y-2">
                   {tx.sample.points.map((p, i) => (
                     <li key={i} className="flex gap-3">
-                      <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-400 text-sm font-bold text-brand-950">{i + 1}</span>
-                      <span className="min-w-0 pt-0.5">{p.text}</span>
+                      <span aria-hidden="true" className="w-5 shrink-0 text-xl font-extrabold leading-tight text-link">{i + 1}</span>
+                      <span className="min-w-0">{p.text}</span>
                     </li>
                   ))}
                 </ol>
@@ -74,15 +74,15 @@ export default function EssaysPage() {
               </section>
             </>
           ) : (
-            <ul className="space-y-3">
+            <ul className="border-t-2 border-fg">
               {list.map((e) => {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (
                   <li key={e.id}>
-                    <Link to={`/essays/${e.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 transition-transform duration-200 active:scale-[0.99] sm:p-5">
+                    <Link to={`/essays/${e.id}`} className="press group flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
                       <span className="min-w-0 flex-1 space-y-1">
-                        <bdi className="block text-lg font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
-                        <span className="block text-sm text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>
+                        <bdi className="block text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
+                        <span className="block text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />
                     </Link>

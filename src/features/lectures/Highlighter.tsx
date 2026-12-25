@@ -215,7 +215,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
 
   const swatches = (onPick: (c: HighlightColor) => void, active?: HighlightColor) => HIGHLIGHT_COLORS.map((c) => (
     <button key={c} type="button" onClick={() => onPick(c)} aria-label={th.color(th.colors[c])} aria-pressed={active === c}
-      className={cn('size-8 rounded-full border-2 transition-transform active:scale-90', SWATCH[c], active === c ? 'border-fg' : 'border-transparent hover:scale-110')} />
+      className={cn('size-8 rounded-full border-2 transition-transform', SWATCH[c], active === c ? 'border-fg' : 'border-transparent')} />
   ));
 
   return (
@@ -233,13 +233,13 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
               <div className="flex items-center gap-1">
               {onAsk && (
                 <button type="button" onClick={() => { const q = pending.quote; window.getSelection()?.removeAllRanges(); setPending(null); onAsk(q); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700 active:scale-95">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700">
                   {th.ask}
                 </button>
               )}
               {onEdit && (
                 <button type="button" onClick={() => { const { block, quote, offset } = pending; window.getSelection()?.removeAllRanges(); setPending(null); onEdit({ block, quote, offset }); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-link transition-transform hover:bg-surface-2 active:scale-95 ">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-link transition-transform hover:bg-surface-2 ">
                   <PenLine className="size-4" aria-hidden="true" />{th.edit}
                 </button>
               )}

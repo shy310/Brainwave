@@ -236,7 +236,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
             </span>
             <button type="button" disabled={phase !== 'playing' && phase !== 'paused'} onClick={() => setPhase(phase === 'paused' ? 'playing' : 'paused')}
               aria-label={phase === 'paused' ? tg.resume : tg.pause}
-              className="flex size-9 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2 disabled:opacity-40">
+              className="flex size-9 items-center justify-center rounded-full press bg-surface-2 hover:bg-line disabled:opacity-40">
               {phase === 'paused' ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
             </button>
           </div>

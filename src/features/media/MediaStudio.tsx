@@ -195,7 +195,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               {saved.map((m) => (
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
-                    <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group- group-active:translate-y-0 group-active:scale-[0.99] motion-reduce:transform-none" />
+                    <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] group- group- group-active:translate-y-0 group- motion-reduce:transform-none" />
                     <p className="mt-2.5 line-clamp-2 font-semibold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
                     <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
                     <HowFar kind={kind} id={m.id} />

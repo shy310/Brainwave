@@ -105,8 +105,8 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
             const isRight = answered && i === q.correct, isWrong = answered && i === picked && !right;
             return (
               <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
-                className={cn('flex min-h-12 items-center gap-3 rounded-xl border-2 px-3.5 py-2 text-start font-semibold transition-[background-color,border-color,opacity,transform] duration-200 ease-[var(--ease-out)]',
-                  !answered && 'border-line bg-surface hover:border-brand-400 active:scale-[0.98]',
+                className={cn('flex min-h-12 items-center gap-3 rounded-xl border-2 px-3.5 py-2 text-start font-semibold',
+                  !answered && 'border-line bg-surface hover:border-brand-400',
                   isRight && 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
                   isWrong && 'border-rose-600 bg-rose-100 dark:bg-rose-700/20',
                   answered && !isRight && !isWrong && 'border-line opacity-55')}>

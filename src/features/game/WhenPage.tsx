@@ -174,7 +174,7 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
           </div>
           <div className="flex flex-wrap gap-2">
             <Button onClick={again}>{tx.more}</Button>
-            <Link to="/play" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{t.game.title}</Link>
+            <Link to="/play" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>{t.game.title}</Link>
           </div>
         </div>
       </section>

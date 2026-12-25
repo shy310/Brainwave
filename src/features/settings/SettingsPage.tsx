@@ -22,6 +22,7 @@ import { setSounds, useSounds } from '@/lib/sound';
 import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
 import { MyData } from './MyData';
 import { MY_DATA_TEXTS } from './myDataTexts';
+import { WaveRow } from './WaveRow';
 import { StudyReminderControl, useStudyReminder } from './StudyReminderControl';
 
 /** A list of choices that applies on tap (radio semantics), used inside rows that open in place. */
@@ -30,8 +31,8 @@ const Choices = <T extends string>({ label, value, options, onChange }: { label:
     {options.map((o) => (
       <button key={o.value} type="button" role="radio" aria-checked={value === o.value} lang={o.lang} onClick={() => onChange(o.value)}
         className={value === o.value
-          ? 'h-10 rounded-xl bg-brand-600 px-4 text-sm font-medium text-white'
-          : 'h-10 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2'}>
+          ? 'press min-h-11 rounded-xl bg-fg px-4 font-semibold text-bg'
+          : 'press min-h-11 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line'}>
         {o.label}
       </button>
     ))}
@@ -106,12 +107,12 @@ export default function SettingsPage() {
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-brand-700 text-xl font-semibold text-white" aria-hidden="true">
+      <div className="flex items-center gap-4 border-y-2 border-fg py-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-semibold" dir="auto">{name || t.home.greeting('')}</p>
+          <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
           <p className="truncate text-sm text-muted">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-label={ts.editProfile}>{ts.edit}</Button>
@@ -157,6 +158,7 @@ export default function SettingsPage() {
         <ExpandRow icon={Palette} label={ts.theme} value={themes.find((x) => x.value === theme)?.label}>
           <Segmented<Theme> label={ts.theme} value={theme} onChange={setTheme} options={themes} />
         </ExpandRow>
+        <WaveRow />
         <ExpandRow icon={Volume2} label={ts.sounds} value={sounds ? ts.on : ts.off}>
           <div className="space-y-2">
             <Segmented<'on' | 'off'> label={ts.sounds} value={sounds ? 'on' : 'off'} onChange={(v) => setSounds(v === 'on')}
@@ -174,7 +176,7 @@ export default function SettingsPage() {
         )}
         {support && (
           <ListItem icon={LifeBuoy} label={ts.support} hint={t.account.supportHint}>
-            <a className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line px-3 text-sm font-medium hover:bg-surface-2"
+            <a className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line shrink-0"
               href={`mailto:${support}?subject=${encodeURIComponent('BrainWave')}`}>{t.account.support}</a>
           </ListItem>
         )}

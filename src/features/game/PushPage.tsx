@@ -108,7 +108,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
       </ul>
       <div className="flex flex-wrap gap-2">
         <Button onClick={more}>{tx.more}</Button>
-        <Link to="/videos/example-push" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
+        <Link to="/videos/example-push" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}><Play className="size-4" aria-hidden="true" />{tx.lesson}</Link>
       </div>
     </section>
   );

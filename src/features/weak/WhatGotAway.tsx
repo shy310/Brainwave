@@ -40,21 +40,21 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
         </p>
       )}
       {rows.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="border-t-2 border-fg">
           {(all ? rows : rows.slice(0, FIRST)).map((r) => (
             <li key={r.key}>
-              <details className="group rounded-2xl bg-surface" data-testid="got-away">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-3.5 py-3 [&::-webkit-details-marker]:hidden">
-                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', r.back ? 'bg-accent-400 text-brand-950' : 'bg-rose-600 text-white')}>
+              <details className="group border-b-[1.5px] border-line" data-testid="got-away">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg py-3.5 [&::-webkit-details-marker]:hidden">
+                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', r.back ? 'bg-brand-300 text-brand-950' : 'bg-rose-600 text-white')}>
                     {r.back ? <Timer className="size-4" aria-hidden="true" /> : <X className="size-4" aria-hidden="true" />}
                   </span>
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <span className="block font-medium" dir="auto"><RichInline text={r.prompt} /></span>
+                    <span className="block font-semibold" dir="auto"><RichInline text={r.prompt} /></span>
                     {(r.back || !r.m || r.m.wrong > 1) && <span className="block text-sm text-muted">{r.back ? tx.back(day(r.back)) : r.m ? tx.times(r.m.wrong) : tx.card}</span>}
                   </span>
                   <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <div className="space-y-2 px-3.5 pb-4 text-sm [overflow-wrap:anywhere]">
+                <div className="space-y-2 pb-5 ps-10 [overflow-wrap:anywhere]">
                   {r.m?.picked && <p><span className="font-medium">{tx.yours}: </span><bdi><RichInline text={r.m.picked} /></bdi></p>}
                   <p><span className="font-medium">{tx.right}: </span><bdi><RichInline text={r.answer} /></bdi></p>
                   {r.m && <Rich text={r.m.question.explanation} className="text-muted" />}

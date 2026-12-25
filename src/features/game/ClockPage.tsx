@@ -125,7 +125,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
           <div dir="ltr" className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-between">
             {([[-1, tx.back, Minus], [1, tx.on, Plus]] as const).map(([by, label, Icon]) => (
               <button key={by} type="button" aria-label={label} title={label} onClick={() => turn(wrap(mine + by * STEP[part]))}
-                className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-white text-[#0b2559] shadow-[0_3px_0_rgb(0_0_0/0.25)] active:translate-y-0.5 focus-visible:outline-white"><Icon className="size-6" weight="bold" aria-hidden="true" /></button>
+                className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-white text-[#0b2559] focus-visible:outline-white"><Icon className="size-6" weight="bold" aria-hidden="true" /></button>
             ))}
           </div>
         )}
@@ -166,7 +166,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
                   return (
                     <button key={c.t} type="button" aria-disabled={no || undefined} data-answer={c.slip ?? 'right'}
                       onClick={() => { if (!no) { if (c.slip) miss(c.t, [tx.readSlips[c.slip](h, (h % 12) + 1)]); else { asked.current = true; end('right'); } } }}
-                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg shadow-[0_3px_0_var(--color-line)] ring-1 ring-line hover:bg-surface-2 active:scale-95')}>
+                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg ring-1 ring-line hover:bg-surface-2')}>
                       <bdi className="text-xl font-extrabold tracking-tight tabular-nums">{digital(c.t)}</bdi>
                       {part !== 'five' && <span className="text-sm leading-tight">{timeWords(c.t, locale)}</span>}
                     </button>

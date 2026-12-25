@@ -7,7 +7,6 @@ import { photoToDataUrl } from '@/features/lectures/documents';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Input, Select, Textarea } from '@/ui/Field';
 import { Loading } from '@/ui/WaveLoader';
 import { guessLanguage, isTurned, LONGEST_MEANING, LONGEST_WORD, MOST_WORDS, readList, turned, WORD_LANGUAGES, type Pair, type ReadPair } from '@shared/words';
@@ -98,17 +97,17 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   if (!rows && photos.length) return (
-    <Card className="space-y-4 p-4 sm:p-6">
+    <section className="space-y-5 border-t-2 border-fg pt-5">
       <ListPhoto tx={tx} urls={photos.map((p) => p.url)} className="h-[min(22rem,45vh)]" />
       {reading ? <Loading label={tx.reading} /> : <Alert tone="error">{photoError}</Alert>}
       <div className="flex flex-wrap gap-2">
         {!reading && <Button size="lg" onClick={() => void readPhotos(photos)}>{t.common.tryAgain}</Button>}
         <Button size="lg" variant="ghost" onClick={dropPhotos}>{tx.cancel}</Button>
       </div>
-    </Card>
+    </section>
   );
   if (!rows) return (
-    <Card className="space-y-4 p-4 sm:p-6">
+    <section className="space-y-5 border-t-2 border-fg pt-5">
       <Field label={tx.paste} hint={tx.pasteHint}>{(id, by) => (
         <Textarea id={id} aria-describedby={by} rows={7} className="short:h-28" dir="auto" value={text} spellCheck={false} placeholder={tx.sample.pairs.slice(0, 3).map((p) => `${p.word} - ${p.meaning}`).join('\n')}
           onChange={(e) => { setText(e.target.value); setNote(''); }} />
@@ -116,7 +115,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
       {note && <Alert>{note}</Alert>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg" icon={<ArrowRight className="size-5 rtl:-scale-x-100" />} onClick={() => read(text)}>{tx.read}</Button>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface px-5 font-bold ring-1 ring-inset ring-line hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
+        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface-2 px-5 font-semibold hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
           <Camera className="size-5" aria-hidden="true" />{tx.photo}
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { takePhotos(e.target.files); e.target.value = ''; }} />
         </label>
@@ -127,7 +126,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
         {!text.trim() && <Button variant="ghost" size="lg" onClick={() => { setText(tx.sample.pairs.map((p) => `${p.word} - ${p.meaning}`).join('\n')); setName(tx.sample.name); }}>{tx.example}</Button>}
         {onCancel && <Button variant="ghost" size="lg" onClick={onCancel}>{tx.cancel}</Button>}
       </div>
-    </Card>
+    </section>
   );
 
   const full = rows.filter((r) => r.word.trim());
@@ -160,7 +159,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   return (
-    <Card className="space-y-5 p-4 sm:p-6">
+    <section className="space-y-5 border-t-2 border-fg pt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{start ? tx.edit : tx.check}</h2>
         {!spelling && <Button size="sm" variant="secondary" icon={<Languages className="size-4" />} onClick={() => { const next = turned(rows); setRows(rowsOf(next).map((r, i) => ({ ...r, doubt: rows[i].doubt }))); setLang(guessLanguage(next.map((p) => p.word))); }}>{tx.swap}</Button>}
@@ -174,7 +173,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
         <div aria-hidden="true" className="flex gap-2 pb-1.5 pe-11 text-sm font-semibold text-muted"><span className="flex-1">{tx.word}</span>{!spelling && <span className="flex-1">{tx.meaning}</span>}</div>
         <ol ref={table} className={cn('space-y-2', photos.length > 0 && '[&_:is(input,button)]:scroll-mt-[calc(28vh+9rem)] [&_:is(input,button)]:scroll-mb-24 md:[&_:is(input,button)]:scroll-mt-24')}>
           {rows.map((r, i) => (
-            <li key={r.id} data-row={r.id} onFocus={photos.length ? () => setAt((i + 0.5) / rows.length) : undefined} className={cn('flex flex-wrap items-center gap-2', r.doubt && '-mx-2 rounded-2xl bg-accent-200 p-2 dark:bg-accent-400/15')}>
+            <li key={r.id} data-row={r.id} onFocus={photos.length ? () => setAt((i + 0.5) / rows.length) : undefined} className={cn('flex flex-wrap items-center gap-2', r.doubt && '-mx-2 rounded-xl border-2 border-accent-400 p-2')}>
               <Input aria-label={`${tx.word} ${i + 1}`} lang={lang} dir="auto" maxLength={LONGEST_WORD} value={r.word} spellCheck={false} data-empty={r.word.trim() ? undefined : ''} onChange={(e) => change(r.id, { word: e.target.value })} className="min-w-0 flex-1" />
               {!spelling && <Input aria-label={`${tx.meaning} ${i + 1}`} dir="auto" maxLength={LONGEST_MEANING} value={r.meaning} data-empty={r.meaning.trim() ? undefined : ''} aria-invalid={(r.word.trim() && !r.meaning.trim()) || undefined} onChange={(e) => change(r.id, { meaning: e.target.value })} className={`min-w-0 flex-1 ${r.word.trim() && !r.meaning.trim() ? 'border-accent-500!' : ''}`} />}
               <Button size="icon" variant="ghost" aria-label={tx.remove(r.word.trim())} onClick={() => setRows(rows.filter((x) => x.id !== r.id))} className="-me-1.5"><X className="size-4" aria-hidden="true" /></Button>
@@ -198,6 +197,6 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
         <Button ref={saveButton} size="lg" loading={state === 'saving'} disabled={!full.length} onClick={() => void save()}>{start ? tx.saveChanges : tx.save}</Button>
         <Button size="lg" variant="ghost" onClick={() => (start ? onCancel?.() : (setRows(null), setNote(''), dropPhotos()))}>{start ? tx.cancel : t.common.back}</Button>
       </div>
-    </Card>
+    </section>
   );
 };

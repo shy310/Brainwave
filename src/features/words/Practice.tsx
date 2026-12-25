@@ -5,7 +5,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play, touch } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { checkWord, compare, isRtlLanguage, looseLetters, nextTurns, specialLetters, startRound, type Pair, type RoundKind, type Turn, type Verdict } from '@shared/words';
 import { useWordVoice } from './useWordVoice';
 import type { WordTexts } from './wordTexts';
@@ -96,15 +95,15 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
   if (!turn) {
     const right = round.filter((i) => first[i]).length;
     return (
-      <Card className="animate-fade-in space-y-5 p-5 sm:p-7" data-testid="round-done">
-        <div className="flex flex-wrap items-center gap-5">
-          <WaveHere />
-          <div className="min-w-0 flex-[1_1_14rem]">
+      <div className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7" data-testid="round-done">
+        <WaveHere />
+        <div>
+          <div>
             <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
             <p role="status">{tx.first(right, round.length)}</p>
           </div>
         </div>
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="border-t-[1.5px] border-line *:border-b-[1.5px] *:border-line">
           {round.map((i) => (
             <li key={i} className="flex items-center gap-3 py-2.5">
               <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', first[i] ? 'bg-emerald-600 text-white' : 'bg-accent-400 text-brand-950')}>{first[i] ? <Check className="size-3.5" weight="bold" aria-label={tx.right} /> : <Undo2 className="size-3.5" weight="bold" aria-label={tx.moreTime} />}</span>
@@ -118,7 +117,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
           {more > 0 && <Button size="lg" onClick={onMore}>{tx.more(more)}</Button>}
           <Button size="lg" variant={more > 0 ? 'ghost' : 'primary'} onClick={onStop}>{tx.enough}</Button>
         </div>
-      </Card>
+      </div>
     );
   }
 
@@ -131,12 +130,12 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div role="progressbar" aria-label={tx.progress(doneWords, round.length)} aria-valuemin={0} aria-valuemax={round.length} aria-valuenow={doneWords} className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
-          <span className="block h-full rounded-full bg-brand-600 transition-[width] duration-500 ease-out dark:bg-brand-300" style={{ width: `${100 * Math.max(0.03, 1 - toGo / total)}%` }} />
+        <div role="progressbar" aria-label={tx.progress(doneWords, round.length)} aria-valuemin={0} aria-valuemax={round.length} aria-valuenow={doneWords} className="h-3 flex-1 overflow-hidden rounded bg-line">
+          <span className="block h-full bg-brand-600 transition-[width] duration-500 ease-out dark:bg-brand-300" style={{ width: `${100 * Math.max(0.03, 1 - toGo / total)}%` }} />
         </div>
         <Button size="icon" variant="ghost" aria-label={tx.stop} title={tx.stop} onClick={onStop}><X className="size-5" aria-hidden="true" /></Button>
       </div>
-      <Card key={turns} className="animate-fade-in space-y-5 p-5 sm:p-8">
+      <div key={turns} className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-8">
         {turn.step === 'meet' && (
           <>
             <p ref={title as React.RefObject<HTMLHeadingElement>} className="text-sm font-semibold text-muted">{isNew(turn.word) && !(turn.word in first) ? tx.isNew : tx.look}</p>
@@ -156,7 +155,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                 const isRight = o === card.meaning, state = picked === null ? '' : isRight ? 'right' : o === picked ? 'wrong' : 'rest';
                 return (
                   <button key={o} type="button" disabled={picked !== null} dir="auto" onClick={() => { setPicked(o); play(isRight ? 'right' : 'wrong'); touch(); }}
-                    className={cn('flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-start text-lg font-semibold transition-[background-color,border-color,opacity] duration-200 [overflow-wrap:anywhere]',
+                    className={cn('flex min-h-14 items-center gap-3 press rounded-xl border-2 px-4 py-2.5 text-start text-lg font-semibold transition-[background-color,border-color,opacity] duration-200 [overflow-wrap:anywhere]',
                       state === 'right' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : state === 'wrong' ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : state === 'rest' ? 'border-line opacity-60' : 'border-line bg-surface hover:border-brand-300')}>
                     <span className="min-w-0 flex-1">{o}</span>
                     {state === 'right' && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={tx.right} />}
@@ -181,15 +180,15 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
               <>
                 <input ref={input} aria-label={tx.answer} aria-describedby={hint ? 'word-hint' : undefined} value={text} readOnly={Boolean(tiles)} lang={lang} dir={dir} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done" maxLength={160}
                   onChange={(e) => setText(e.target.value)}
-                  className="h-16 w-full rounded-2xl border-2 border-line bg-surface px-4 text-2xl font-semibold text-fg transition-[border-color,box-shadow] duration-200 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15" />
-                <p id="word-hint" role="status" className={cn('rounded-2xl font-medium', !hint && 'sr-only', hint && 'bg-accent-200/70 px-4 py-3 dark:bg-accent-600/20')}>{hint && `${tx.almost[hint]} ${tx.once}`}</p>
+                  className="h-16 w-full rounded-xl border-2 border-line bg-surface px-4 text-2xl font-semibold text-fg transition-[border-color,box-shadow] duration-200 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15" />
+                <p id="word-hint" role="status" className={cn('rounded-2xl font-medium', !hint && 'sr-only', hint && 'bg-surface-2 px-4 py-3')}>{hint && `${tx.almost[hint]} ${tx.once}`}</p>
                 {tiles ? (
                   <div dir={dir} className="flex flex-wrap gap-2">
-                    {tiles.letters.map((l, i) => <button key={i} type="button" lang={lang} disabled={tiles.used.includes(i)} onClick={() => tap([...tiles.used, i])} className="flex size-12 items-center justify-center rounded-xl bg-surface-2 text-xl font-bold ring-1 ring-inset ring-line transition-[opacity,transform] duration-150 active:scale-95 disabled:opacity-25">{l}</button>)}
+                    {tiles.letters.map((l, i) => <button key={i} type="button" lang={lang} disabled={tiles.used.includes(i)} onClick={() => tap([...tiles.used, i])} className="flex size-12 items-center justify-center rounded-xl bg-surface-2 text-xl font-bold ring-1 ring-inset ring-line disabled:opacity-25">{l}</button>)}
                     <button type="button" aria-label={tx.erase} disabled={!tiles.used.length} onClick={() => tap(tiles.used.slice(0, -1))} className="flex size-12 items-center justify-center rounded-xl ring-1 ring-inset ring-line disabled:opacity-40"><Undo2 className="size-5 rtl:-scale-x-100" aria-hidden="true" /></button>
                   </div>
                 ) : keys.length > 0 && (
-                  <div dir={dir} className="flex flex-wrap gap-1.5">{keys.map((k) => <button key={k} type="button" lang={lang} onClick={() => put(k)} className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-surface-2 px-2 text-lg font-semibold ring-1 ring-inset ring-line active:scale-95">{k}</button>)}</div>
+                  <div dir={dir} className="flex flex-wrap gap-1.5">{keys.map((k) => <button key={k} type="button" lang={lang} onClick={() => put(k)} className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-surface-2 px-2 text-lg font-semibold ring-1 ring-inset ring-line">{k}</button>)}</div>
                 )}
                 <button type="button" className="-my-1 min-h-11 text-sm font-semibold text-link underline-offset-4 hover:underline " onClick={() => { setText(''); setTiles(tiles ? null : { letters: looseLetters(card.word.split(/\s*[/;]\s*/)[0].replace(/[()]/g, '')), used: [] }); if (tiles) requestAnimationFrame(() => input.current?.focus()); }}>{tiles ? tx.keyboard : tx.letters}</button>
                 <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +198,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
               </>
             ) : (
               <>
-                <div role="status" className={cn('animate-fade-in space-y-2 rounded-2xl border-2 px-4 py-4', said.right ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-rose-600 bg-rose-50 dark:bg-rose-500/15')}>
+                <div role="status" className={cn('animate-fade-in space-y-2 rounded-xl border-2 px-4 py-4', said.right ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-rose-600 bg-rose-50 dark:bg-rose-500/15')}>
                   <p className="flex items-center gap-2 text-sm font-semibold">
                     <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-rose-600')}>{said.right ? <Check className="size-3.5" weight="bold" /> : <X className="size-3.5" weight="bold" />}</span>
                     {said.right ? tx.right : tx.itIs}
@@ -219,7 +218,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
             )}
           </form>
         )}
-      </Card>
+      </div>
     </div>
   );
 };

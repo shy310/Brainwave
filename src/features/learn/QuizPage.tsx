@@ -8,7 +8,6 @@ import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { WaveLoader } from '@/ui/WaveLoader';
 import { findTopic } from '@shared/curriculum';
 import { type Quiz } from '@shared/learn';
@@ -58,34 +57,34 @@ export default function QuizPage() {
       </header>
 
       {!quiz.data && !quiz.loading && (
-        <Card className="space-y-6 p-5 short:space-y-4 sm:p-6">
+        <section className="space-y-6 short:space-y-4">
           <h2 className="text-xl font-extrabold tracking-tight">{t.quiz.setupTitle}</h2>
           <div className="space-y-2">
-            <p className="text-sm font-semibold">{t.quiz.count}</p>
+            <p className="font-semibold">{t.quiz.count}</p>
             <div role="radiogroup" aria-label={t.quiz.count} className="flex gap-2">
               {COUNTS.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={count === c} onClick={() => setCount(c)}
-                  className={cn('flex size-14 short:size-12 items-center justify-center rounded-2xl border-2 text-2xl font-extrabold tracking-tight tabular-nums transition-[border-color,background-color,color,transform] duration-200 active:scale-95',
-                    count === c ? 'border-brand-500 bg-brand-600 text-white shadow-[0_3px_0_var(--color-brand-800)]' : 'border-line bg-surface text-fg hover:border-brand-200 dark:hover:border-brand-800')}>
+                  className={cn('press flex size-14 short:size-12 items-center justify-center rounded-xl border-2 text-2xl font-extrabold tabular-nums',
+                    count === c ? 'border-brand-600 bg-surface-2 text-link dark:border-brand-400' : 'border-line text-fg hover:border-brand-300')}>
                   {c}
                 </button>
               ))}
             </div>
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-semibold">{t.quiz.difficulty}</p>
+            <p className="font-semibold">{t.quiz.difficulty}</p>
             <DifficultyPicker value={difficulty} onChange={setDifficulty} />
           </div>
           {quiz.error && <Alert tone="error">{quiz.error}</Alert>}
           <Button size="lg" onClick={start}>{quiz.error ? t.common.tryAgain : t.quiz.start}</Button>
-        </Card>
+        </section>
       )}
 
       {quiz.loading && (
-        <Card className="flex items-center gap-4 p-5" aria-busy="true">
+        <div className="flex items-center gap-4 border-t-2 border-fg pt-5" data-wave="work" aria-busy="true">
           
           <span className="flex items-center gap-3 font-medium text-muted">{t.quiz.writing}<WaveLoader /></span>
-        </Card>
+        </div>
       )}
 
       {quiz.data && !quiz.loading && (
@@ -97,7 +96,7 @@ export default function QuizPage() {
           onPractice={() => recordPractice(topicId)}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => quiz.reset()}>{t.quiz.retry}</Button>
-            <Link to={`/tutor?topic=${topicId}`} className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>
+            <Link to={`/tutor?topic=${topicId}`} className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>
               <MessageCircle className="size-4" aria-hidden="true" />{t.learn.askTutor}
             </Link>
             <Link to={`/learn/topic/${topicId}`} className={cn(linkButton, 'hover:bg-surface-2')}>{t.quiz.backToTopic}</Link>

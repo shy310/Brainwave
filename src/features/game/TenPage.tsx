@@ -194,7 +194,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
             {choicesOf(task).map((n) => (
               <button key={n} type="button" aria-disabled={wrong.includes(n) || undefined} onClick={() => choose(n)} data-answer={n}
                 className={cn('relative flex h-14 items-center sm:h-16 short:h-12 justify-center rounded-2xl text-2xl font-extrabold tracking-tight tabular-nums transition-[background-color,scale] duration-150',
-                  wrong.includes(n) ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg shadow-[0_3px_0_var(--color-line)] ring-1 ring-line hover:bg-surface-2 active:scale-95')}>
+                  wrong.includes(n) ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg ring-1 ring-line hover:bg-surface-2')}>
                 {n}
               </button>
             ))}

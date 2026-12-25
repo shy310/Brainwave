@@ -7,7 +7,6 @@ import { cn } from '@/lib/cn';
 import { useFailed } from '@/lib/useFailed';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { askConfirm } from '@/ui/Confirm';
 import { NoConnection } from '@/ui/NoConnection';
 import { PageHeader } from '@/ui/PageHeader';
@@ -107,16 +106,16 @@ export default function WordListPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader back={{ to: '/words', label: tx.back }} title={list.title} subtitle={`${spelling ? tx.spelling : language} · ${known === pairs.length ? tx.allKnown : known ? tx.known(known, pairs.length) : tx.count(pairs.length)}`} />
-      <Card className="space-y-4 p-4 sm:p-6">
+      <section className="space-y-4 rounded-[var(--radius-card)] bg-surface-2 p-4 sm:p-6">
         {spelling ? <p>{voice ? tx.spellingNote : tx.noVoiceSpelling(language)}</p>
           : voice ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><span aria-hidden="true" className="font-semibold">{tx.how}</span><Segmented label={tx.how} value={ear ? 'ear' : 'meaning'} onChange={(v) => setEar(v === 'ear')} options={[{ value: 'meaning', label: tx.byMeaning }, { value: 'ear', label: tx.byEar }]} /></div>
             : <p className="text-muted">{tx.noVoice(language)}</p>}
         <Button size="lg" icon={<Play className="size-5" weight="fill" />} onClick={() => setParams({ go: '1' })}>{tx.practise}</Button>
-      </Card>
-      <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-4 sm:px-6">
+      </section>
+      <ul className="border-t-2 border-fg">
         {pairs.map((p, i) => (
-          <li key={p.word} className="flex min-h-14 items-center gap-3 py-2.5">
-            <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', canWrite(stateOf(i)) ? 'bg-emerald-600 text-white' : 'border-2 border-line')}>{canWrite(stateOf(i)) ? <Check className="size-3.5" weight="bold" aria-label={tx.canWrite} /> : <span className="sr-only">{tx.remember}</span>}</span>
+          <li key={p.word} className="flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-[17px]">
+            <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', canWrite(stateOf(i)) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{canWrite(stateOf(i)) ? <Check className="size-3.5" weight="bold" aria-label={tx.canWrite} /> : <span className="sr-only">{tx.remember}</span>}</span>
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere] sm:flex sm:gap-4"><bdi lang={info.lang} className="block font-semibold sm:flex-1">{p.word}</bdi>{p.meaning && <span className="block text-muted sm:flex-1"><bdi>{p.meaning}</bdi></span>}</span>
             {voice && <Button size="icon" variant="ghost" aria-label={tx.hearOf(p.word)} onClick={() => say(p.word)}><Volume2 className="size-5" aria-hidden="true" /></Button>}
           </li>

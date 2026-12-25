@@ -163,7 +163,7 @@ export default function MathPage() {
           <div className={cn('grid grid-cols-2 gap-2.5', kinds.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
             {kinds.map((k) => (
               <button key={k} type="button" onClick={() => give(k)}
-                className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3 text-center text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-surface-2 active:scale-[0.98]">
+                className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3 text-center text-sm font-semibold hover:bg-surface-2">
                 <span aria-hidden="true" className="whitespace-nowrap text-base text-link min-[24rem]:text-lg "><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
               </button>
             ))}

@@ -62,6 +62,7 @@ export { ClipboardText as ClipboardList } from '@phosphor-icons/react/dist/csr/C
 export { Clipboard as ClipboardPaste } from '@phosphor-icons/react/dist/csr/Clipboard';
 export { Coffee as Coffee } from '@phosphor-icons/react/dist/csr/Coffee';
 export { Copy as Copy } from '@phosphor-icons/react/dist/csr/Copy';
+export { Drop as Drop } from '@phosphor-icons/react/dist/csr/Drop';
 export { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 export { Ear as Ear } from '@phosphor-icons/react/dist/csr/Ear';
 export { FileAudio as FileAudio } from '@phosphor-icons/react/dist/csr/FileAudio';

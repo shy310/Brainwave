@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { useI18n } from '@/i18n';
-import { Card } from '@/ui/Card';
 import { Logo } from '@/ui/Logo';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { supportEmail } from './AccountSection';
@@ -19,13 +18,13 @@ export default function DeleteAccountInfoPage() {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-        <h1 className="text-3xl font-extrabold tracking-tight">{ta.publicTitle}</h1>
-        <Card className="space-y-4 p-6">
+        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{ta.publicTitle}</h1>
+        <div className="space-y-4 border-t-2 border-fg pt-5 text-[17px]">
           <ol className="list-decimal space-y-2 ps-6">{ta.publicSteps.map((s, i) => <li key={i}>{s}</li>)}</ol>
           <p className="text-muted">{ta.publicWhat}</p>
           <p className="text-muted">{email ? ta.publicHelp(email) : ta.publicNoEmail}</p>
-        </Card>
-        <Link to="/settings" className="inline-flex h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">{t.nav.settings}</Link>
+        </div>
+        <Link to="/settings" className="press inline-flex h-12 items-center rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">{t.nav.settings}</Link>
       </main>
     </div>
   );

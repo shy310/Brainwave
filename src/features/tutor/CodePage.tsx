@@ -91,9 +91,9 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
       <BackLink to="/tutor" label={back} />
       <header className="flex items-center gap-4">
         
-        <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
+        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>
       </header>
-      <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
+      <section className="space-y-4">
         <CodeInput tx={tx} boxRef={box} value={board.code} onChange={(code) => { setBoard((b) => ({ ...b, code })); setStop(undefined); }} bad={stop?.line} describedBy={stop ? 'code-stop' : undefined} />
         {stop && (
           <Alert tone="error">
@@ -104,12 +104,12 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
         <Button onClick={() => start(board.code)} disabled={!board.code.trim()}>{tx.run}</Button>
       </section>
       <section className="space-y-3">
-        <h2 className="text-lg font-extrabold tracking-tight">{tx.give}</h2>
+        <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tx.give}</h2>
         <ul className="grid grid-cols-1 gap-2.5 min-[30rem]:grid-cols-2">
           {(Object.keys(SAMPLES) as SampleId[]).map((id) => (
             <li key={id}>
               <button type="button" onClick={() => { setStop(undefined); start(SAMPLES[id]); }}
-                className="flex size-full flex-col gap-2 rounded-2xl border border-line bg-surface p-3.5 text-start transition-[background-color,transform] duration-150 hover:bg-surface-2 active:scale-[0.98]">
+                className="flex size-full flex-col press gap-2 rounded-xl bg-surface-2 p-4 text-start hover:bg-surface-2">
                 <span className="font-semibold">{tx.samples[id].title}</span>
                 <span dir="ltr" aria-hidden="true" className="block w-full truncate font-mono text-sm text-muted">{SAMPLE_LINE[id]}</span>
               </button>
@@ -180,7 +180,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
           <h1 className="min-w-0 text-xl font-extrabold tracking-tight">{sample ? tx.samples[sample].title : tx.title}</h1>
           {!done && <Button size="sm" variant="secondary" className="shrink-0" onClick={rewrite}>{tx.change}</Button>}
         </div>
-        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
+        <section className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
           <Listing tx={tx} lines={lines} steps={steps} at={at} next={next?.line ?? asksIn} asking={Boolean(open)} />
           <div ref={controls} tabIndex={-1} className="space-y-4 p-4 outline-none sm:p-6">
             {open ? (
@@ -200,7 +200,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
                   <div className="space-y-3">
                     {stop ? <Alert tone="info"><StepText text={whyNot(tx, stop)} /></Alert> : !step?.error && <p className="text-lg font-extrabold tracking-tight">{tx.end}</p>}
                     {tried > 0 && <p>{tx.score(right, tried)}</p>}
-                    {sample && <p className="rounded-2xl bg-accent-200 p-4 text-brand-950"><strong className="font-semibold">{tx.dare}: </strong><StepText text={tx.samples[sample].dare} /></p>}
+                    {sample && <p className="border-t-2 border-line pt-3"><strong className="font-semibold">{tx.dare}: </strong><StepText text={tx.samples[sample].dare} /></p>}
                     <div className="flex flex-wrap gap-2"><Button data-next onClick={rewrite}>{tx.change}</Button><Button variant="secondary" onClick={again}>{tx.again}</Button></div>
                   </div>
                 )}
@@ -230,7 +230,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
         </section>
       </div>
       {chat && (
-        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start border-line @5xl:border-s-[1.5px] @5xl:ps-6 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold tracking-tight">{tx.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={tx.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.codeChat.${code}`} context={context} emptyTitle={tx.chatEmpty} starters={tx.starters} />

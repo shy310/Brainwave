@@ -31,7 +31,7 @@ const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.podcastRate';
 const SLEEP = [5, 10, 20, 30];
 /** A control on the blue player: white icon, a soft white wash on hover. */
-const PLAYER_BTN = 'flex size-11 items-center justify-center rounded-full text-white transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-95 disabled:opacity-40';
+const PLAYER_BTN = 'flex size-11 items-center justify-center rounded-full text-white hover:bg-white/15 disabled:opacity-40';
 const PLAYER_SELECT = 'h-10 max-w-full rounded-xl bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 pointer-coarse:h-11 [&>option]:bg-surface [&>option]:text-fg';
 
 const HOST_STYLE = [
@@ -327,7 +327,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             <SkipBack className="size-5" aria-hidden="true" />
           </button>
           <button type="button" aria-label={ended ? tp.replay : speaking ? tp.pause : tp.play} onClick={press}
-            className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-brand-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
+            className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-brand-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out">
             {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ml-1 size-7" weight="fill" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.forward} title={tp.forward} onClick={() => jump(index + 1)}>
@@ -341,13 +341,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" onClick={mark} disabled={!started || ended}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold ring-1 ring-inset ring-white/35 disabled:opacity-50',
               justMarked ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button>
           <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
           {onAsk && <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white ring-1 ring-inset ring-white/35 hover:bg-white/25')}>
             <Hand className={cn('size-4', hand && 'animate-wave')} aria-hidden="true" />
             {hand ? tp.hand.lower : tp.hand.raise}
@@ -364,7 +364,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             </select>
           </span>
           <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 hover:bg-white/25 active:scale-[0.97]">
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/35 hover:bg-white/25">
             <Headphones className="size-4" aria-hidden="true" />{tx.go}
           </button>
         </div>

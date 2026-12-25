@@ -7,7 +7,6 @@ import { Bell, CalendarPlus, Pencil, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Input, Select } from '@/ui/Field';
 import { folderRepo, type Folder } from '@/features/lectures/folders';
 import { REMIND_OPTIONS, type ClassSlot } from '@shared/schedule';
@@ -82,33 +81,33 @@ export default function SchedulePage() {
       <ToolHero tool="schedule" back={{ to: '/lectures', label: t.lectures.title }} title={ts.title} subtitle={ts.subtitle} />
 
       {notificationsSupported() && (
-        <Card className="space-y-3 p-4">
+        <section className="space-y-2 border-y-[1.5px] border-line py-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-link"><Bell className="size-5" aria-hidden="true" /></span>
-            <p className="min-w-0 flex-1 basis-48 font-medium">{allowed ? ts.enabled : ts.enableWhy}</p>
+            <Bell className="size-6 text-link" aria-hidden="true" />
+            <p className="min-w-0 flex-1 basis-48 font-semibold">{allowed ? ts.enabled : ts.enableWhy}</p>
             {!allowed && <Button size="sm" onClick={() => void turnOn()}>{ts.enable}</Button>}
           </div>
           {/* The note gets the full width, not a squeezed column beside the button. */}
           <PushNote className="text-sm text-muted" />
           {blocked && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{ts.blocked}</p>}
-        </Card>
+        </section>
       )}
 
       {error && !draft && <Alert tone="error">{error}</Alert>}
       {slots.length === 0 && !draft && <EmptyState body={ts.empty} />}
 
       {slots.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="border-t-2 border-fg">
           {slots.map((s) => (
             <li key={s.id}>
-              <Card className="flex items-center gap-3 p-4">
-                <div className="w-20 shrink-0 text-sm">
+              <div className="flex min-h-16 items-center gap-4 border-b-[1.5px] border-line py-3">
+                <div className="w-28 shrink-0 max-sm:w-20">
                   <p className="font-semibold">{weekdayName(s.weekday, locale, 'short')}</p>
                   <p className="tabular-nums text-muted" dir="ltr">{s.starts}–{s.ends}</p>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium" dir="auto">{s.name}</p>
-                  <p className="truncate text-xs text-muted">
+                  <p className="truncate text-lg font-bold" dir="auto">{s.name}</p>
+                  <p className="truncate text-sm text-muted">
                     {ts.remindOption(s.remindMinutes)}{s.folderId && folders.find((f) => f.id === s.folderId) ? ` · ${folders.find((f) => f.id === s.folderId)!.name}` : ''}
                   </p>
                 </div>
@@ -118,14 +117,14 @@ export default function SchedulePage() {
                 <Button variant="ghost" size="icon" aria-label={`${ts.remove}: ${s.name}`} onClick={() => void remove(s)}>
                   <Trash2 className="size-4" aria-hidden="true" />
                 </Button>
-              </Card>
+              </div>
             </li>
           ))}
         </ul>
       )}
 
       {draft ? (
-        <Card className="p-6">
+        <section className="border-t-2 border-fg pt-5">
           <form onSubmit={save} className="space-y-4">
             <Field label={ts.name}>
               {(id) => <Input id={id} value={draft.name} maxLength={80} placeholder={ts.namePlaceholder} dir="auto" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
@@ -166,7 +165,7 @@ export default function SchedulePage() {
               <Button variant="secondary" onClick={() => { setDraft(null); setError(''); }}>{t.common.cancel}</Button>
             </div>
           </form>
-        </Card>
+        </section>
       ) : (
         <Button icon={<CalendarPlus className="size-4" />} onClick={() => { setDraft(blank()); setError(''); }}>{ts.add}</Button>
       )}

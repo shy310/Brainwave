@@ -158,7 +158,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
             const hit = won && x.n === puzzle.target;
             return (
               <button key={x.id} data-tile={x.id} type="button" aria-pressed={first === x.id} onClick={() => tap(x)}
-                className={cn('flex h-20 min-w-20 items-center justify-center rounded-3xl px-3 text-3xl font-extrabold tracking-tight tabular-nums transition-[transform,background-color] duration-150 active:scale-95',
+                className={cn('flex h-20 min-w-20 items-center justify-center rounded-3xl px-3 text-3xl font-extrabold tracking-tight tabular-nums',
                   x.id === made && 'animate-pop-in', hit ? 'bg-emerald-600 text-white' : first === x.id ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800', won && !hit && 'opacity-50')}>
                 {x.n}
               </button>
@@ -169,7 +169,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
           <div role="group" aria-label={tn.signs} dir="ltr" className="flex justify-center gap-3">
             {opsOf(level).map((o) => (
               <button key={o} type="button" aria-label={tn.sign[o]} aria-pressed={op === o} disabled={first === null} onClick={() => { setOp(op === o ? null : o); setNote(''); }}
-                className={cn('flex size-14 items-center justify-center rounded-full text-2xl font-bold transition-[transform,background-color] duration-150 active:scale-95 disabled:opacity-40', op === o ? 'bg-accent-400 text-brand-950' : 'bg-surface ring-1 ring-line hover:bg-surface-2')}>
+                className={cn('flex size-14 items-center justify-center rounded-full text-2xl font-bold disabled:opacity-40', op === o ? 'bg-accent-400 text-brand-950' : 'bg-surface ring-1 ring-line hover:bg-surface-2')}>
                 {o}
               </button>
             ))}

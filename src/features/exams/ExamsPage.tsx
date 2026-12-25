@@ -42,25 +42,25 @@ export default function ExamsPage() {
         action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
-        <ul key={i} className={cn('space-y-3', i === 1 && 'opacity-70')}>
+        <ul key={i} className={cn('border-t-2 border-fg', i === 1 && 'border-line')}>
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
-                className="press lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+                className="press flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2 sm:gap-5">
                 {/* A tear-off calendar leaf with the exam's day. */}
-                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl border border-accent-300 bg-surface text-center dark:border-accent-600/40" aria-hidden="true">
-                  <span className="bg-accent-400 py-0.5 text-[11px] font-bold text-brand-950">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
+                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border-2 border-navy bg-surface text-center dark:border-brand-800" aria-hidden="true">
+                  <span className="bg-navy py-0.5 text-[13px] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
                   <span className="py-1 text-2xl font-extrabold tracking-tight leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg font-extrabold tracking-tight" dir="auto">{e.title}</span>
+                  <span className="block truncate text-xl font-extrabold tracking-tight" dir="auto">{e.title}</span>
                   <span className="block text-sm text-muted">
                     {new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'short', day: 'numeric', month: 'short' })}
                     {' · '}{te.lectures(s.lectures.length)}
                     <span className="sm:hidden">{' · '}{s.days < 0 ? te.done : te.inDays(s.days)}</span>
                   </span>
                 </span>
-                <span className={cn('shrink-0 rounded-xl px-2.5 py-1 text-xs font-semibold max-sm:hidden',
+                <span className={cn('shrink-0 rounded-lg px-3 py-1 text-sm font-semibold max-sm:hidden',
                   s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-surface-2 text-link')}>
                   {s.days < 0 ? te.done : te.inDays(s.days)}
                 </span>

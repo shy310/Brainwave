@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Gamepad2, Trophy } from '@/ui/icons';
+import { Gamepad2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
 import { Rich, RichInline } from '@/ui/Rich';
 import { DrawCheck } from '@/ui/Feedback';
@@ -62,15 +61,15 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
   const ranked = board ? shortBoard(rankBoard(board[game], me.id)) : [];
 
   return (
-    <div className="space-y-4">
-      <Card className="space-y-3 p-5">
+    <div className="space-y-10">
+      <section className="space-y-4">
         <div>
-          <h2 className="flex items-center gap-2 font-semibold">{tc.daily}</h2>
+          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tc.daily}</h2>
           <p className="text-sm text-muted">{tc.dailyHint}</p>
         </div>
         {today.failed ? <PartFailed onRetry={today.retry} /> : !question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
           <>
-            <p className="font-semibold" dir="auto"><RichInline text={question.prompt} /></p>
+            <p className="text-xl font-extrabold leading-snug tracking-tight" dir="auto"><RichInline text={question.prompt} /></p>
             {unsent !== null && <PartFailed onRetry={() => void send(unsent)} />}
             <div className="grid gap-2" role="group" aria-label={tc.daily}>
               {question.options.map((o, i) => {
@@ -79,12 +78,12 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 const wrongPick = done && picked === i && i !== question.correct;
                 return (
                   <button key={i} type="button" disabled={done} onClick={() => void answer(i)}
-                    className={cn('press flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
+                    className={cn('press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start text-[17px]',
                       !done && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                       right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
                       wrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',
                       done && !right && !wrongPick && 'border-line opacity-50')}>
-                    <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold', right ? 'bg-emerald-500 text-white' : 'bg-surface-2')}>
+                    <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold', right ? 'bg-emerald-500 text-white' : 'bg-surface-2')}>
                       {right ? <DrawCheck className="size-3.5" /> : String.fromCharCode(65 + i)}
                     </span>
                     <span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>
@@ -94,13 +93,13 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
             </div>
             {shownPick !== null && question.quiz?.explanation && <Rich text={question.quiz.explanation} className="text-sm" />}
             {daily && daily.answered.length > 0 && (
-              <div className="space-y-1.5 border-t border-line pt-3" aria-live="polite">
+              <div className="space-y-1.5 border-t-[1.5px] border-line pt-3" aria-live="polite">
                 <p className="text-sm font-medium">{tc.answered(daily.answered.length, members.length)}</p>
                 {/* How many, never who: a wrong answer is nobody else's business. */}
                 {shownPick !== null && daily.right !== null && <p className="text-sm">{tc.right(daily.right, daily.answered.length)}{daily.right < daily.answered.length && ` ${tc.talk}`}</p>}
                 <ul className="flex flex-wrap gap-1.5">
                   {daily.answered.map((a) => (
-                    <li key={a.userId} className="inline-flex items-center rounded-xl bg-surface-2 px-2.5 py-1 text-xs font-medium">
+                    <li key={a.userId} className="inline-flex items-center rounded-lg bg-surface-2 px-2.5 py-1 text-sm font-semibold">
                       <span dir="auto">{a.name || '—'}{a.userId === me.id ? ` (${tc.you})` : ''}</span>
                     </li>
                   ))}
@@ -109,12 +108,12 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
             )}
           </>
         )}
-      </Card>
+      </section>
 
-      <Card className="space-y-3 p-5">
+      <section className="space-y-4">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="flex items-center gap-2 font-semibold"><Trophy className="size-4 text-accent-600 dark:text-accent-300" aria-hidden="true" />{tc.board}</h2>
+            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tc.board}</h2>
             <p className="text-sm text-muted">{tc.boardHint}</p>
           </div>
         </div>
@@ -123,9 +122,9 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         {scores.failed && <PartFailed onRetry={scores.retry} />}
         {!scores.failed && board && !ranked.length && <p className="text-sm text-muted">{tc.noScores}</p>}
         {ranked.length > 0 && (
-          <ol className="space-y-1" aria-label={`${tc.board}: ${t.game[game].name}`}>
+          <ol className="border-t-2 border-fg" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
-              <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2', r.you ? 'bg-surface-2 font-semibold' : 'bg-surface-2/60')}>
+              <li key={r.userId} className={cn('flex items-center gap-3 border-b-[1.5px] border-line px-2 py-2.5', r.you && 'bg-surface-2 font-bold')}>
                 <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold tracking-tight tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
                 <span className="min-w-0 flex-1 truncate" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
                 <span className="shrink-0 tabular-nums">{r.best}</span>
@@ -133,10 +132,10 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
             ))}
           </ol>
         )}
-        <Link to="/play?folder=all" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">
+        <Link to="/play?folder=all" className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">
           <Gamepad2 className="size-4" aria-hidden="true" />{tc.play}
         </Link>
-      </Card>
+      </section>
     </div>
   );
 };

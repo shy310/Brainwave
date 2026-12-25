@@ -77,7 +77,7 @@ export const CodeInput = ({ tx, value, onChange, bad, describedBy, boxRef }: {
         {([['⇥', () => shift(false), tx.more], ['⇤', () => shift(true), tx.less], ...KEYS.map((k) => [k.replace('|', ''), () => press(k)] as const)] as const).map(([k, act, name]) => (
           // Keeps the cursor (and the phone keyboard) in the box.
           <button key={k} type="button" aria-label={name} title={name} onPointerDown={(e) => e.preventDefault()} onClick={act}
-            className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 px-2 font-mono font-semibold transition-colors hover:bg-brand-100 active:scale-95 dark:hover:bg-brand-800">{k}</button>
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 px-2 font-mono font-semibold transition-colors hover:bg-brand-100 dark:hover:bg-brand-800">{k}</button>
         ))}
       </div>
     </div>

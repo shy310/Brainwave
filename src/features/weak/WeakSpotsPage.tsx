@@ -4,11 +4,9 @@ import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
 import { Link } from 'react-router';
-import { Target } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
@@ -70,28 +68,27 @@ export default function WeakSpotsPage() {
           }}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={() => { setRound(null); window.dispatchEvent(new Event('bw-mistakes')); }}>{tw.again}</Button>
-            <Link to="/lectures" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tw.done}</Link>
+            <Link to="/lectures" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>{tw.done}</Link>
           </>} />
       ) : total === 0 && resting > 0 ? (
-        <Card className="flex flex-col items-center gap-2 p-6 text-center">
+        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
           <p className="text-2xl font-extrabold tracking-tight">{tx.enough}</p>
-          <p className="max-w-md text-balance text-muted">{tx.why}</p>
-        </Card>
+          <p className="mt-1.5 text-[17px] text-muted">{tx.why}</p>
+        </div>
       ) : total === 0 ? (
         <EmptyState body={tw.empty} />
       ) : (
-        <Card className="flex flex-col items-center gap-4 p-6 text-center short:gap-2 short:p-4">
-          <span className="flex short:hidden size-14 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-300"><Target className="size-7" aria-hidden="true" /></span>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-fg py-5 short:py-3">
           <div className="space-y-1">
-            <p className="text-2xl font-semibold short:text-xl">{tw.count(total)}</p>
-            <ul className="text-sm text-muted">
+            <p className="text-2xl font-extrabold tracking-tight">{tw.count(total)}</p>
+            <ul className="text-muted">
               {data.mistakes.length > 0 && <li>{tw.missed(data.mistakes.length)}</li>}
               {data.cards.length > 0 && <li>{tw.cards(data.cards.length)}</li>}
             </ul>
           </div>
           <Button size="lg" onClick={start}>{tw.start}</Button>
-        </Card>
+        </div>
       )}
       {!round && <WhatGotAway data={data} />}
       {!round && <ThenAndNow fixed={data.fixed} />}

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { askConfirm } from '@/ui/Confirm';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { ToolHero } from '@/ui/PageHeader';
-import { History, PenLine, RotateCcw } from '@/ui/icons';
+import { PenLine } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { ltr } from '@/ui/ltr';
@@ -12,7 +12,6 @@ import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Select, Textarea } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { MAX_GRADED_ANSWER, type GradeAnswer } from '@shared/grading';
@@ -123,7 +122,7 @@ export default function GraderPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <ToolHero tool="grader" title={tg.title} subtitle={tg.subtitle} />
 
-      <Card className="p-6">
+      <section>
         <form onSubmit={grade} className="space-y-4">
           <Field label={tg.question}>
             {(id) => <Textarea id={id} rows={3} maxLength={4000} value={question} placeholder={tg.questionPlaceholder} dir="auto" onChange={(e) => setQuestion(e.target.value)} />}
@@ -155,31 +154,31 @@ export default function GraderPage() {
           <p className="text-xs text-muted">{tg.draftSaved}</p>
           {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-link underline-offset-4 hover:underline ">{ESSAY_TEXTS[locale].planFirst}</Link>}
         </form>
-      </Card>
+      </section>
 
       {result && (
-        <section id="grade-result" className="space-y-4 scroll-mt-20" aria-live="polite">
-          <Card className="flex items-center gap-5 p-6">
-            <p className={cn('text-5xl font-bold tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
-            <div className="min-w-0">
-              <p className={cn('text-lg font-semibold', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
-              <p className="text-sm text-muted" dir="auto">{ltr(result.feedback)}</p>
+        <section id="grade-result" className="space-y-8 scroll-mt-20" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-fg pt-5">
+            <p className={cn('text-[4rem] font-extrabold leading-none tracking-tight tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
+            <div className="min-w-0 flex-1 basis-64">
+              <p className={cn('text-xl font-extrabold tracking-tight', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
+              <p className="text-[17px]" dir="auto">{ltr(result.feedback)}</p>
             </div>
-          </Card>
+          </div>
 
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2" aria-label={t.grader.feedback}>
             {result.criteria.map((c, i) => (
               <li key={i}>
-                <Card className="h-full space-y-2 p-4">
+                <div className="h-full space-y-2 border-t-[1.5px] border-line pt-3">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-medium" dir="auto">{c.name}</p>
+                    <p className="text-lg font-bold" dir="auto">{c.name}</p>
                     <p className="tabular-nums font-semibold">{c.score}/10</p>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                    <div className={cn('h-full rounded-full', c.score >= 7 ? 'bg-emerald-500' : c.score >= 4 ? 'bg-amber-500' : 'bg-rose-500')} style={{ width: `${c.score * 10}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded bg-line" aria-hidden="true">
+                    <div className={cn('h-full', c.score >= 7 ? 'bg-emerald-600' : c.score >= 4 ? 'bg-brand-600' : 'bg-rose-600')} style={{ width: `${c.score * 10}%` }} />
                   </div>
-                  <p className="text-sm text-muted" dir="auto">{c.comment}</p>
-                </Card>
+                  <p className="text-muted" dir="auto">{c.comment}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -187,27 +186,27 @@ export default function GraderPage() {
           {(result.strengths.length > 0 || result.improvements.length > 0) && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {result.strengths.length > 0 && (
-                <Card className="p-4">
+                <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.strengths}</h2>
-                  <ul className="list-disc space-y-1 ps-5 text-sm">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
-                </Card>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                </section>
               )}
               {result.improvements.length > 0 && (
-                <Card className="p-4">
+                <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improvements}</h2>
-                  <ul className="list-disc space-y-1 ps-5 text-sm">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
-                </Card>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                </section>
               )}
             </div>
           )}
 
           {result.improved && (
-            <Card className="space-y-3 p-4">
+            <section className="space-y-3">
               <Button variant="secondary" size="sm" aria-expanded={showImproved} onClick={() => setShowImproved((v) => !v)}>
                 {showImproved ? tg.hideImproved : tg.showImproved}
               </Button>
               {showImproved && <div><h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improved}</h2><Rich text={result.improved} /></div>}
-            </Card>
+            </section>
           )}
 
           <Button icon={<PenLine className="size-4" />} onClick={() => { answerRef.current?.focus(); answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
@@ -217,9 +216,9 @@ export default function GraderPage() {
       )}
 
       {task && task.attempts.length > 1 && (
-        <Card className="p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><History className="size-4" aria-hidden="true" />{tg.attempts}</h2>
-          <ol className="space-y-1 text-sm">
+        <section>
+          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.attempts}</h2>
+          <ol className="space-y-1.5">
             {task.attempts.map((a, i) => {
               const delta = i > 0 ? a.grade.score - task.attempts[i - 1].grade.score : 0;
               return (
@@ -232,22 +231,22 @@ export default function GraderPage() {
               );
             })}
           </ol>
-        </Card>
+        </section>
       )}
 
       {tasks.filter((x) => x.id !== task?.id).length > 0 && (
-        <Card className="p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><RotateCcw className="size-4" aria-hidden="true" />{tg.pastTasks}</h2>
+        <section>
+          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.pastTasks}</h2>
           <ul className="divide-y divide-line">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
-              <li key={x.id} className="flex items-center gap-3 py-2 text-sm">
+              <li key={x.id} className="flex items-center gap-3 py-3">
                 <span className="min-w-0 flex-1 truncate" dir="auto">{ltr(x.question)}</span>
                 <span className="font-semibold tabular-nums">{x.attempts.at(-1)?.grade.score}</span>
                 <Button size="sm" variant="ghost" onClick={() => reopen(x)}>{tg.reopen}</Button>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
     </div>
   );

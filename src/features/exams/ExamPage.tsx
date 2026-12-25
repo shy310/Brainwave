@@ -120,8 +120,8 @@ export default function ExamPage() {
   const standing = rows.length > 1 && rows[0].asked > 0 && <StandingList rows={rows} title={(lid) => status.title(byId.get(lid)!)} />;
 
   const taskRow = (task: PlanTask) => {
-    const row = 'press flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface-2';
-    const icon = 'flex size-8 shrink-0 items-center justify-center rounded-[10px]';
+    const row = 'press flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-start hover:bg-surface-2';
+    const icon = 'flex w-10 shrink-0 text-link';
     if (task.kind === 'learn') {
       return (
         <>{task.lectureIds.map((lid) => byId.get(lid) && (
@@ -132,15 +132,15 @@ export default function ExamPage() {
     if (task.kind === 'review') {
       return (
         <Link to="/lectures/review" className={row}>
-          <span className={cn(icon, 'bg-sky-500/12 text-sky-700 dark:text-sky-300')}><Layers className="size-4" aria-hidden="true" /></span>
-          <span className="flex-1 text-sm font-medium">{te.review}</span>
+          <span className={icon}><Layers className="size-6" aria-hidden="true" /></span>
+          <span className="flex-1 font-semibold">{te.review}</span>
         </Link>
       );
     }
     return (
       <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(row, 'w-full disabled:opacity-50')}>
-        <span className={cn(icon, 'bg-accent-400/20 text-accent-600 dark:text-accent-300')}><ClipboardList className="size-4" aria-hidden="true" /></span>
-        <span className="flex-1 text-sm font-medium">{te.practice}</span>
+        <span className={icon}><ClipboardList className="size-6" aria-hidden="true" /></span>
+        <span className="flex-1 font-semibold">{te.practice}</span>
       </button>
     );
   };
@@ -182,18 +182,17 @@ export default function ExamPage() {
         </div>
       </header>
 
-      {/* The countdown on the exam's sunshine field: how long is left, how ready you are, and practice. */}
-      <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 short:p-4 sm:p-6">
-        <div className="pointer-events-none absolute -end-6 top-3 w-56 text-brand-600 opacity-25" aria-hidden="true"></div>
-        <div className="relative flex flex-col items-center gap-5 text-center short:grid short:grid-cols-[auto_1fr] short:gap-3 short:text-start sm:flex-row sm:text-start">
-          <span className="rounded-full bg-white p-1.5"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
+      {/* How long is left, how ready you are, and the one thing to do about it. */}
+      <section aria-label={te.readiness} className="rounded-[var(--radius-card)] bg-navy p-5 text-white short:p-4 sm:p-7">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 short:gap-3 sm:flex">
+          <span className="rounded-full bg-white p-1.5 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-4xl font-extrabold tracking-tight leading-none tracking-tight short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
-            <p className="text-sm"><span className="font-semibold">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
-            {exam.attempts > 0 && <p className="text-sm font-medium">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}
+            <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-accent-400 short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
+            <p className="text-on-navy"><span className="font-semibold text-white">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
+            {exam.attempts > 0 && <p className="font-semibold">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}
           </div>
           {status.days >= 0 && (
-            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'h-12 px-6 text-base disabled:opacity-50 short:col-span-2')}>{te.start}</button>
+            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'px-6 disabled:opacity-50 max-sm:col-span-2')}>{te.start}</button>
           )}
         </div>
       </section>
@@ -211,9 +210,9 @@ export default function ExamPage() {
 
       {plan.length > 0 && (
         <section aria-labelledby="exam-plan" className="space-y-3">
-          <div className="space-y-1 px-1">
+          <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
-              <h2 id="exam-plan" className="text-sm font-semibold text-muted">{te.plan}</h2>
+              <h2 id="exam-plan" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{te.plan}</h2>
               {before.length ? (
                 <button type="button" aria-expanded={showBefore} onClick={() => setShowBefore((x) => !x)}
                   className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline ">
@@ -221,23 +220,22 @@ export default function ExamPage() {
                 </button>
               ) : ids.length > 0 && <span className="text-sm text-muted">{te.progress(count, ids.length)}</span>}
             </div>
-            <p className="text-sm text-muted">{(share?.lectureIds.length ?? 0) >= FULL_DAY ? te.tight : te.moves}</p>
+            <p className="text-muted">{(share?.lectureIds.length ?? 0) >= FULL_DAY ? te.tight : te.moves}</p>
           </div>
           {showBefore && before.length > 0 && (
-            <div className="space-y-0.5 rounded-[var(--radius-card)] border border-line bg-surface p-2 animate-tab-in">
+            <div className="border-t-[1.5px] border-line animate-fade-in">
               {before.map((lid) => <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done onTick={() => tick(lid)} />)}
             </div>
           )}
-          <ol className="space-y-3">
+          <ol className="space-y-6">
             {shown.map((d, i) => (
-              <li key={d.date} className={cn('rounded-[var(--radius-card)] border bg-surface p-2',
-                i === 0 ? 'border-brand-300 ring-2 ring-brand-500/15 dark:border-brand-700' : 'border-line')}>
-                <p className={cn('px-3 pb-1 pt-2 text-sm font-semibold', i === 0 ? 'text-link' : 'text-muted')}>
+              <li key={d.date}>
+                <p className={cn('border-b-2 pb-1.5 text-lg font-extrabold', i === 0 ? 'border-fg' : 'border-line text-muted')}>
                   {i === 0 ? te.today : fmt(d.date)}
                 </p>
                 {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}
                 <div className="space-y-0.5">{d.tasks.map((task, k) => <Fragment key={`${task.kind}${k}`}>{taskRow(task)}</Fragment>)}</div>
-                {i === 0 && share?.done && share.done.length === share.lectureIds.length && <p role="status" className="px-3 pb-2 pt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{te.todayDone}</p>}
+                {i === 0 && share?.done && share.done.length === share.lectureIds.length && <p role="status" className="pt-2 font-semibold text-emerald-700 dark:text-emerald-300">{te.todayDone}</p>}
               </li>
             ))}
           </ol>
@@ -257,13 +255,13 @@ export default function ExamPage() {
 const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; done: boolean; onTick: () => void }) => {
   const te = useI18n().t.exams;
   return (
-    <div className="flex min-h-12 items-center rounded-xl hover:bg-surface-2">
-      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-14 shrink-0 items-center justify-center rounded-xl">
-        <span className={cn('flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150', done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-brand-400 dark:border-brand-300')} aria-hidden="true">
+    <div className="flex min-h-14 items-center border-b-[1.5px] border-line hover:bg-surface-2">
+      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-11 shrink-0 items-center justify-center rounded-xl">
+        <span className={cn('flex size-6 items-center justify-center rounded-lg border-2', done ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-muted')} aria-hidden="true">
           {done && <Check className="size-3.5" weight="bold" />}
         </span>
       </button>
-      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 pe-3 text-sm font-medium [overflow-wrap:anywhere]', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
+      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 ps-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
     </div>
   );
 };
@@ -279,12 +277,12 @@ const MockTimer = ({ minutes }: { minutes: number }) => {
   const total = minutes * 60;
   const low = left <= total * 0.2;
   return (
-    <div role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-16 z-10 space-y-1.5 rounded-xl border border-line bg-surface px-3 py-2">
+    <div role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-16 z-10 space-y-1.5 rounded-xl border-2 border-line bg-surface px-3.5 py-2.5">
       <p className={cn('flex items-center justify-between text-sm font-medium tabular-nums', low ? 'text-amber-700 dark:text-amber-300' : 'text-muted')}>
         <span>{left ? t.exams.predict.timeLeft : t.exams.predict.timeUp}</span>
         <span aria-live={low ? 'polite' : 'off'}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
       </p>
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+      <div className="h-2.5 overflow-hidden rounded bg-line" aria-hidden="true">
         <div className={cn('h-full rounded-full transition-[width] duration-1000 ease-linear', low ? 'bg-amber-500' : 'bg-brand-500')} style={{ width: `${(left / total) * 100}%` }} />
       </div>
     </div>

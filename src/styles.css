@@ -84,6 +84,12 @@
   --color-rose-900: #5b1a36;
   --color-rose-950: #431a3a;
 
+  /* Small text is still easy to read: 15 and 13.5 pixels. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-xs: 0.84375rem;
+  --text-xs--line-height: 1.4;
+
   /* Buttons 12px, things you can pick up 18px. */
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;

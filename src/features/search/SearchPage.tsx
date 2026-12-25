@@ -38,7 +38,7 @@ const Marked = ({ text, query }: { text: string; query: string }) => {
       {ranges.map(([a, b], i) => {
         const before = text.slice(last, a);
         last = b;
-        return <Fragment key={i}>{before}<mark className="rounded bg-accent-300/60 px-0.5 text-inherit dark:bg-accent-500/40">{text.slice(a, b)}</mark></Fragment>;
+        return <Fragment key={i}>{before}<mark className="rounded bg-surface-2 px-0.5 text-inherit">{text.slice(a, b)}</mark></Fragment>;
       })}
       {text.slice(last)}
     </>
@@ -221,7 +221,7 @@ export default function SearchPage() {
       {asked && lectures && !saved.failed && !others && !hits.length && (
         <div className="space-y-3 rounded-2xl bg-surface-2 p-4">
           <p className="font-semibold">{tf.nothing(asked)}</p>
-          <Link to="/tutor" className={`${linkButton} border border-line bg-surface hover:bg-surface-2`}>{tf.tryTutor}</Link>
+          <Link to="/tutor" className={`${linkButton} press bg-surface-2 hover:bg-line`}>{tf.tryTutor}</Link>
         </div>
       )}
 

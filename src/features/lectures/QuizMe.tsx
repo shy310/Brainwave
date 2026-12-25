@@ -8,7 +8,7 @@ import { Rich } from '@/ui/Rich';
 import { QUIZ_ME_TEXTS, startOf } from './quizMeTexts';
 import { useKeepAwake } from './useKeepAwake';
 
-const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97]';
+const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150';
 
 /**
  * Somebody else holds the screen and asks: they see the question and the answer, and judge what the student says out loud.

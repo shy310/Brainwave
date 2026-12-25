@@ -47,13 +47,13 @@ export const MathInput = ({ label, value, onChange, onEnter, onEscape, placehold
         {(more ? [...KEYS, ...MORE] : KEYS).map((k) => (
           // Keeps the cursor (and the phone keyboard) in the box.
           <button key={k} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => press(k)}
-            className={cn('flex h-10 min-w-9 items-center justify-center rounded-xl bg-surface-2 px-2 font-semibold transition-colors hover:bg-brand-100 active:scale-95 pointer-coarse:h-11 pointer-coarse:min-w-11 dark:hover:bg-brand-800', 'xye'.includes(k) && 'italic')}>
+            className={cn('flex h-10 min-w-9 items-center justify-center rounded-xl bg-surface-2 px-2 font-semibold transition-colors hover:bg-brand-100 pointer-coarse:h-11 pointer-coarse:min-w-11 dark:hover:bg-brand-800', 'xye'.includes(k) && 'italic')}>
             {k === '²' ? 'x²' : k === '^' ? 'xⁿ' : k === "'" ? '( )′' : k.replace('(', '') || k}
           </button>
         ))}
         {!more && (
           <button type="button" aria-label={t.tutor.board.moreKeys} title={t.tutor.board.moreKeys} onPointerDown={(e) => e.preventDefault()} onClick={() => { setMore(true); box.current?.focus(); }}
-            className="flex h-10 min-w-9 items-center justify-center rounded-xl border border-line px-2 text-fg transition-colors hover:bg-surface-2 active:scale-95 pointer-coarse:h-11 pointer-coarse:min-w-11">
+            className="flex h-10 min-w-9 items-center justify-center rounded-xl border border-line px-2 text-fg transition-colors hover:bg-surface-2 pointer-coarse:h-11 pointer-coarse:min-w-11">
             <Ellipsis className="size-5" aria-hidden="true" />
           </button>
         )}

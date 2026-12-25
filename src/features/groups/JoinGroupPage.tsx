@@ -1,11 +1,10 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Users } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { isConnectionError } from '@/lib/connection';
 import { useFailed } from '@/lib/useFailed';
@@ -38,12 +37,12 @@ export default function JoinGroupPage() {
   if (preview === undefined) return <Loading label={t.common.loading} />;
   if (!preview) return <div className="mx-auto max-w-md"><Alert tone="error">{tg.badInvite}</Alert></div>;
   return (
-    <Card className="mx-auto max-w-md space-y-4 p-8 text-center">
-      <Users className="mx-auto size-10 text-link" aria-hidden="true" />
-      <h1 className="text-2xl font-extrabold tracking-tight" dir="auto">{tg.joinTitle(preview.name)}</h1>
-      <p className="text-muted">{tg.joinBody(preview.members)}</p>
+    <div className="mx-auto max-w-xl space-y-5 pt-10">
+      <WaveHere at="ledge" tell="hello" />
+      <h1 className="border-t-2 border-fg pt-6 text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{tg.joinTitle(preview.name)}</h1>
+      <p className="text-lg text-muted">{tg.joinBody(preview.members)}</p>
       {offline && <Alert tone="error">{t.errors.noConnection}</Alert>}
       <Button size="lg" loading={busy} onClick={() => void join()}>{tg.joinButton}</Button>
-    </Card>
+    </div>
   );
 }

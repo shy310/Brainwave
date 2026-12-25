@@ -120,7 +120,7 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
       <p className="text-lg text-muted">{tx.doneBody}</p>
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onAgain} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>
-        <Link to="/videos/example-moon" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tx.lesson}</Link>
+        <Link to="/videos/example-moon" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>{tx.lesson}</Link>
         <Button variant="ghost" onClick={onLook}>{tx.back}</Button>
       </div>
     </section>
