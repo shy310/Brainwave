@@ -1,5 +1,6 @@
 import { FEELINGS, REST, SPARK, TALL, bend, body, curlTip, eye, hollow, lit, sparkHome, type Pose } from './shape';
 import type { Feeling, Point } from './bus';
+import { isFree } from './room';
 
 /** A place on the page: an element marked `data-wave="name"`, and the edge he uses. `at` runs along the edge in reading direction. */
 export interface Spot { name: string; edge?: 'top' | 'start' | 'end'; at?: number }
@@ -54,7 +55,7 @@ export class Actor {
   spot: Spot | null = null; here = false;
   feeling: Partial<Pose> = {}; act: Partial<Pose> = {};
   look: (() => Point | null) | null = null; /** Where his spark is, while it is away from him. */ touch: (() => Point | null) | null = null;
-  pointer: Point | null = null; level = 0; onSay: (text: string | null) => void = () => {}; bubble: HTMLElement | null = null;
+  pointer: Point | null = null; level = 0; onSay: (text: string | null) => void = () => {}; bubble: HTMLElement | null = null; private said: { text: string | null; spot: unknown; side: number; up: number } | null = null;
   item = { kind: 'page' as ItemKind, part: 0, on: false, s: 0, to: null as (() => { x: number; y: number; r?: number; s?: number } | null) | null, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, fly: null as null | { x0: number; y0: number; t: number; T: number; h: number; run: number; ok: () => void } };
   g: Point = { x: 0, y: 0 }; private v: Point = { x: 0, y: 0 };
   private sp = {} as Record<Key, Spring>; private nudges: { on: Partial<Pose>; until: number }[] = [];
@@ -262,7 +263,19 @@ export class Actor {
     const it = this.item, io = this.itemEl.style, seen = it.s > 0.02; if ((io.display === 'none') === seen) io.display = seen ? '' : 'none';
     if (seen) { const s = k * it.s; io.transform = `translate(${(it.x - 30).toFixed(1)}px,${(it.y - 38).toFixed(1)}px) rotate(${it.r.toFixed(1)}deg) scale(${s.toFixed(3)})`; if (this.itemEl.dataset.kind !== it.kind) this.itemEl.dataset.kind = it.kind; const part = it.part.toFixed(2); if (this.was.part !== part) { this.was.part = part; io.setProperty('--part', part); } }
     this.dropEls.forEach((c, i) => { const d = this.drops[i]; const r = d ? (d.r * Math.min(1, (0.75 - d.t) * 5)).toFixed(1) : '0'; if (this.was[`d${i}`] !== r || d) { this.was[`d${i}`] = r; c.setAttribute('r', r); if (d) { c.setAttribute('cx', d.x.toFixed(1)); c.setAttribute('cy', d.y.toFixed(1)); } } });
-    if (this.bubble) { const b = this.bubble, w = b.offsetWidth, hgt = b.offsetHeight, e = this.spot && this.where(this.spot), rtl = document.documentElement.dir === 'rtl', room = 62 * k, start = rtl && !this.item.on ? this.g.x + room : this.g.x - room - w, other = rtl ? this.g.x - room - w : this.g.x + room, right = this.box.left + start, ok = right > 8 && right + w < window.innerWidth - 8, x = ok ? start : other; b.style.transform = `translate(${clamp(x, 8 - this.box.left, window.innerWidth - w - 8 - this.box.left).toFixed(0)}px,${((e?.y ?? this.g.y) - hgt - 14 * k).toFixed(0)}px)`; b.dataset.from = x < this.g.x ? 'left' : 'right'; }
+    this.speech();
+  }
+  /** His bubble: beside him, a bit higher, or over his head, the first place that hides no words and no buttons. No such place: he keeps it to himself. */
+  private speech() {
+    const b = this.bubble; if (!b || b.hidden) { this.said = null; return; }
+    const w = b.offsetWidth, h = b.offsetHeight, k = this.k, e = this.spot && this.where(this.spot), rtl = document.documentElement.dir === 'rtl', room = 62 * k, base = (e?.y ?? this.g.y) - h - 14 * k;
+    const x = (side: number) => (side ? (side > 0 ? this.g.x + room : this.g.x - room - w) : clamp(this.g.x - w / 2, 12 - this.box.left, window.innerWidth - w - 12 - this.box.left));
+    if (!this.said || this.said.text !== b.textContent || this.said.spot !== this.spot) {
+      const first = rtl && !this.item.on ? 1 : -1, over = base - Math.min(this.curlAt().y, this.g.y - 100 * k) + h + 5 * k;
+      const place = [[first, 0], [-first, 0], [first, 40 * k], [-first, 40 * k], [0, over], [first, 80 * k], [-first, 80 * k]].find(([side, up]) => { const l = x(side) + this.box.left, t = base - up + this.box.top; return isFree({ l: l - 3, t: t - 4, r: l + w + 3, b: t + h + 4 }, this.root); });
+      this.said = { text: b.textContent, spot: this.spot, side: place?.[0] ?? 0, up: place?.[1] ?? 0 }; b.style.opacity = place ? '' : '0'; b.dataset.from = this.said.side < 0 ? 'left' : this.said.side ? 'right' : 'over';
+    }
+    b.style.transform = `translate(${x(this.said.side).toFixed(0)}px,${(base - this.said.up).toFixed(0)}px)`;
   }
   private props(q: Pose) {
     const on = q.phones, w = 49 * q.sq ** -0.55;

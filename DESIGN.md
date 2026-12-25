@@ -126,7 +126,7 @@ A page to read, a game, a list and a form don't look the same. The page title ma
 
 **Where he is in the app:** on the edge of Home's add band, a question or an end screen; beside the recording; on the tray while notes are being made; at an error or an empty page. In full-screen windows, and inside a game's drawing, he is a still picture (`WaveStill`), so the living one is away. Settings → Appearance has lively, calm and off, and shows every feeling.
 
-**In code:** `src/wave/`. A page says what happened with `tellWave({ is: 'right', inARow: 2 })` and marks the things he may stand on with `data-wave="card"`. `shape.ts` draws him, `actor.ts` moves him, `director.ts` decides, `lines.ts` has what he says. No page animates him itself. `<WaveHere />` as the first thing in a box makes room for him on its edge.
+**In code:** `src/wave/`. A page says what happened with `tellWave({ is: 'right', inARow: 2 })` and marks the things he may stand on with `data-wave="card"`. `shape.ts` draws him, `actor.ts` moves him, `director.ts` decides, `lines.ts` has what he says. No page animates him itself. `<WaveHere />` as the first thing in a box makes room for him on its edge. `room.ts` finds a place for his speech bubble that hides no words and no buttons; if there is none, he says nothing.
 
 ## Words and people
 - Kind and short. A mistake is part of learning. No streak pressure, countdowns or guilt.

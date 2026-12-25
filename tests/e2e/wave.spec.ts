@@ -14,15 +14,18 @@ const lecture = { id: 'w', title: 'Planets', source: 'record', language: 'auto',
   quiz: { questions: [q('Which planet is the largest?', ['Jupiter', 'Mars', 'Venus']), q('Which one has rings you can see?', ['Saturn', 'Earth', 'Mercury'])] } };
 const withLecture = async (page: Page) => { await onboard(page); await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture); };
 const openQuiz = async (page: Page) => { await page.goto('/lectures/w'); await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click(); await expect(page.getByRole('radiogroup', { name: en.quiz.yourAnswer })).toBeVisible(); };
-/** Which words of the page Wave's body lies on, right now. */
+/** Which words of the page Wave's body or his speech bubble lies on, right now; and which buttons the bubble covers. */
 const covered = (page: Page) => page.evaluate(() => {
+  const says = document.querySelector<HTMLElement>('.wave-says'), said = says?.getBoundingClientRect(), talks = !!says && !says.hidden && says.style.opacity !== '0' && !!said?.width;
   const self = document.querySelector<HTMLElement>('.wave-self'), body = self?.querySelector('[data-p=body]')?.getBoundingClientRect(); if (!self || !body?.width || self.style.display === 'none') return [];
   const cut = Number(self.querySelector('[data-p=edge]')?.getBoundingClientRect().bottom ?? body.bottom), box = { l: body.left + 8, r: body.right - 8, t: body.top + 14, b: Math.min(body.bottom, cut) - 4 }, hit: string[] = [];
+  const boxes = [box, ...(talks ? [{ l: said.left, r: said.right, t: said.top, b: said.bottom }] : [])], on = (r: DOMRect, x: typeof box) => r.width > 1 && r.height > 1 && r.left < x.r && r.right > x.l && r.top < x.b && r.bottom > x.t;
+  if (talks) for (const el of document.querySelectorAll('a,button,input')) if (el.checkVisibility() && on(el.getBoundingClientRect(), boxes[1])) hit.push(`presses ${el.textContent || el.getAttribute('aria-label')}`);
   const walk = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     if (!walk.currentNode.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || walk.currentNode.parentElement.closest('.sr-only')) continue;
     const range = document.createRange(); range.selectNodeContents(walk.currentNode);
-    for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1 && r.left < box.r && r.right > box.l && r.top < box.b && r.bottom > box.t) hit.push(walk.currentNode.textContent!.trim());
+    for (const r of range.getClientRects()) if (boxes.some((x) => on(r, x))) hit.push(walk.currentNode.textContent!.trim());
   }
   return hit;
 });

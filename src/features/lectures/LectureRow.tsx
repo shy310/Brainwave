@@ -43,7 +43,7 @@ export const LectureRow = ({ lecture: l, tone, known, folder, className }: { lec
         </span>
       </span>
       {l.status !== 'ready' ? <span className={cn('shrink-0 text-sm font-semibold', l.status === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')}>{t.lectures.status[l.status]}</span>
-        : !!known?.of && <span className="w-36 shrink-0 space-y-1.5 text-sm text-muted max-sm:w-12"><span className="block truncate max-sm:sr-only">{KNOWN[locale](known.n, known.of)}</span><Meter value={known.n / known.of} /></span>}
+        : !!known?.of && <span className="min-w-36 shrink-0 space-y-1.5 text-sm text-muted max-sm:w-12 max-sm:min-w-0"><span className="block whitespace-nowrap max-sm:sr-only">{KNOWN[locale](known.n, known.of)}</span><Meter value={known.n / known.of} /></span>}
     </Link>
   );
 };

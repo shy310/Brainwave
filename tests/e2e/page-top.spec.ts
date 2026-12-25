@@ -40,8 +40,8 @@ test('choosing something within a page does not move it', async ({ page }) => {
   await page.goto('/search');
   const box = page.getByRole('searchbox');
   await box.fill('a');
-  await page.evaluate(() => window.scrollTo(0, 60));
-  await expect.poll(() => y(page)).toBe(60);
+  // Until the results are there, the page may be too short to scroll this far.
+  await expect.poll(async () => { await page.evaluate(() => window.scrollTo(0, 60)); return y(page); }).toBe(60);
   await box.evaluate((el: HTMLInputElement) => el.focus({ preventScroll: true }));
   await page.keyboard.type('l');
   await expect(page).toHaveURL(/q=al/);
