@@ -10,6 +10,7 @@ The most important ones are in FOR-SHY.md, part 3. I could only use fake answers
 - Ask for a video about Newton's laws or a parachute. Are the forces the right ones, and does the voice say the same as the arrows?
 - Ask for a video about plant and animal cells. Does it show the two pictures side by side, and do the names light up at the right words?
 - Ask for a video about distance–time graphs. Does somebody walk while the graph grows, and does the voice stop where something changes? It must never call the line a hill or say that higher means faster.
+- Ask for a video about pitch and loudness. Does it say "listen" before a tone, and does it change only one thing at a time?
 - Ask for a video about the phases of the moon, about day and night, and about the seasons. Does it show the sky moving, and does the voice name the place where the Moon or the Earth is right then?
 - Ask for a video about dominant and recessive genes. Is there a square that fills in, and does the voice say the same as the numbers?
 - In an essay plan tap "Think it over with Wave" and ask twice: "Write my thesis". Wave should refuse kindly and still help. Then say "I have no opinion": does it offer real positions to choose from?

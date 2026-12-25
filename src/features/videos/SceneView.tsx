@@ -14,6 +14,7 @@ import { Genes } from './stage/Genes';
 import { Throws } from './stage/Throws';
 import { Parts } from './stage/Parts';
 import { Sky } from './stage/Sky';
+import { Sound } from './stage/Sound';
 import { Walk } from './stage/Walk';
 import { Figure } from './stage/Figure';
 import { WorldMap } from './stage/WorldMap';
@@ -268,7 +269,7 @@ const Words = ({ scene, stage }: ViewProps) => {
   );
 };
 
-const BODY = { board: Board, figure: Figure, map: WorldMap, atoms: Atoms, circuit: Circuit, forces: Forces, genes: Genes, chance: Throws, parts: Parts, sky: Sky, walk: Walk, graph: Plot, line: NumberLine } as const;
+const BODY = { board: Board, figure: Figure, map: WorldMap, atoms: Atoms, circuit: Circuit, forces: Forces, genes: Genes, chance: Throws, parts: Parts, sky: Sky, walk: Walk, sound: Sound, graph: Plot, line: NumberLine } as const;
 
 /** Only the drawing of a scene, to look at while answering a question about it. */
 export const ScenePicture = ({ scene, stage }: ViewProps) => {
@@ -286,7 +287,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
 }) => {
   const body = useMemo(() => {
     switch (scene.kind) {
-      case 'board': case 'figure': case 'map': case 'atoms': case 'circuit': case 'forces': case 'genes': case 'chance': case 'parts': case 'sky': case 'walk': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
+      case 'board': case 'figure': case 'map': case 'atoms': case 'circuit': case 'forces': case 'genes': case 'chance': case 'parts': case 'sky': case 'walk': case 'sound': case 'graph': case 'line': { const Picture = BODY[scene.kind]; return <Canvas><Picture scene={scene} stage={stage} /></Canvas>; }
       case 'math': return <Maths scene={scene} stage={stage} />;
       case 'compare': return <Compare scene={scene} stage={stage} />;
       case 'timeline': return <Timeline scene={scene} stage={stage} />;

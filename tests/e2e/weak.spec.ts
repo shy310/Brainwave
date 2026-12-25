@@ -89,10 +89,10 @@ for (const lang of ['en', 'he'] as const) {
 }
 
 /** Ten missed questions, two of them resting. */
-// Made when the test runs: a list made before midnight is from yesterday after it.
+// Right at noon today: the rest is shorter than two whole days, so an answer in the small hours comes back tomorrow already.
 const many = () => Array.from({ length: 10 }, (_, i) => {
   const question = { ...q(`Question number ${i + 1} about a rather long subject that needs more than one line?`, ['Right', 'Wrong', 'Other']) };
-  return { key: `k${i}`, lectureId: i ? null : 'calc', question, wrong: 1 + (i % 3), streak: i > 7 ? 1 : 0, lastWrong: 1000 - i, resolved: false, picked: 'Wrong', ...(i > 7 && { rightAt: Date.now() }) };
+  return { key: `k${i}`, lectureId: i ? null : 'calc', question, wrong: 1 + (i % 3), streak: i > 7 ? 1 : 0, lastWrong: 1000 - i, resolved: false, picked: 'Wrong', ...(i > 7 && { rightAt: new Date().setHours(12, 0, 0, 0) }) };
 });
 test('the list: the first eight, a question can be taken off and put back', async ({ page }) => {
   await onboard(page);

@@ -12,7 +12,9 @@ import { sceneBeats, stageAt, type LessonKind, type VideoLesson } from '@shared/
 import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { VOICE_PAIRS } from '@shared/tts';
-import { usePlayback } from '@/features/media/usePlayback';
+import { REST_MS, TONE_MS, hearTones, primeTones, stopTones } from '@/features/media/tones';
+import { parseTone } from '@shared/sound';
+import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { LiveWave, type Expression } from '@/ui/LiveWave';
 import { RichInline } from '@/ui/Rich';
 import { ScenePicture, SceneView } from './SceneView';
@@ -24,7 +26,7 @@ import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched, went } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', walk: 'thinking', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'starry', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', walk: 'thinking', sound: 'surprised', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'starry', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
@@ -49,6 +51,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const voices = useVoices(locale);
   const cloud = useCloudVoices();
   const [voiceOn, setVoiceOn] = useState(true);
+  const sounding = useRef(voiceOn);
+  sounding.current = voiceOn;
   const [captions, setCaptions] = useState(true);
   const [rate, setRate] = useState(() => { const r = Number(storage.get(RATE_KEY)); return RATES.includes(r) ? r : 1; });
   const [started, setStarted] = useState(false);
@@ -66,7 +70,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const units = useMemo(() => {
     let from = 0;
     const unit = (text: string, si: number, k: number, more: { cues: number[]; pauseAfter: number; hold: boolean }) => {
-      const ms = estimateMs(text), u = { text, scene: si, k, voice, from, ms, ...more };
+      const ms = estimateMs(text), u: Unit & { scene: number; k: number; from: number; ms: number } = { text, scene: si, k, voice, from, ms, ...more };
       from += ms + more.pauseAfter;
       return u;
     };
@@ -74,8 +78,12 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       ...(sayFirst && si === lesson.scenes.length - 1 ? [unit(SAY_FIRST_TEXTS[locale][calm ? 'young' : 'ask'], si, -1, { cues: [], pauseAfter: 0, hold: true })] : []),
       ...beats[si].map((b, k) => {
         const end = k === beats[si].length - 1;
+        const tones = scene.kind !== 'sound' ? [] : b.cues.flatMap((c) => scene.items.filter((it) => it.id === c.id && c.do === 'show').map((it) => parseTone(it.text)!));
         // Each scene stays up a moment after its last sentence, so its picture can sink in.
-        return unit(b.text, si, k, { cues: b.cues.map((c) => c.at), pauseAfter: end ? (calm ? 1700 : 1000) : calm ? 700 : 320, hold: end && Boolean(scene.question) });
+        const u = unit(b.text, si, k, { cues: b.cues.map((c) => c.at), pauseAfter: (end ? (calm ? 1700 : 1000) : calm ? 700 : 320) + tones.length * (TONE_MS + REST_MS), hold: end && Boolean(scene.question) });
+        // A tone is heard when the teacher has finished the sentence about it, never under the voice.
+        const pause = u.pauseAfter;
+        return tones.length ? { ...u, pauseAfter: () => { if (sounding.current) hearTones(tones); return pause as number; } } : u;
       }),
     ]);
   }, [lesson, beats, voice, calm, locale, sayFirst]);
@@ -87,6 +95,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
     return at > 1 && at < units.length - 1 ? at : 0;
   });
   const { index, cue, playing, held, ended, play, pause, seek, toggle } = usePlayback(units, rate, left);
+
+  useEffect(() => stopTones, [playing, index]);
 
   const current = units[index];
   const sceneIndex = current?.scene ?? 0;
@@ -130,10 +140,12 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const sceneStart = (si: number) => Math.max(0, units.findIndex((u) => u.scene === si));
   const jump = (i: number, opts?: { play?: boolean }) => { quiet(); setStarted(true); seek(i, opts); };
   const goScene = (si: number) => { if (si >= 0 && si < lesson.scenes.length) jump(sceneStart(si)); };
+  const hasTones = lesson.scenes.some((s) => s.kind === 'sound');
+  const prime = () => { primeAudio(); if (hasTones) primeTones(); };
   const saying = current?.k === -1 && started && !ended;
-  const goOn = () => { primeAudio(); jump(current?.k === -1 ? index + 1 : sceneStart(sceneIndex + 1), { play: true }); };
-  const start = () => { primeAudio(); quiet(); setStarted(true); play(); };
-  const press = () => { if (held) goOn(); else if (started) { primeAudio(); quiet(); toggle(); } else start(); };
+  const goOn = () => { prime(); jump(current?.k === -1 ? index + 1 : sceneStart(sceneIndex + 1), { play: true }); };
+  const start = () => { prime(); quiet(); setStarted(true); play(); };
+  const press = () => { if (held) goOn(); else if (started) { prime(); quiet(); toggle(); } else start(); };
 
   useEffect(() => {
     if (!started) return;
@@ -218,7 +230,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
                 <div className="flex w-full items-end justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <Button variant="sun" size="lg" icon={<Play className="size-5" />} onClick={start}>{left ? t.videos.carryOn(clock(units[left].from)) : t.videos.startLesson}</Button>
-                    {left > 0 && <button type="button" className="min-h-11 font-semibold underline-offset-4 hover:underline" onClick={() => { primeAudio(); jump(0, { play: true }); }}>{t.videos.startOver}</button>}
+                    {left > 0 && <button type="button" className="min-h-11 font-semibold underline-offset-4 hover:underline" onClick={() => { prime(); jump(0, { play: true }); }}>{t.videos.startOver}</button>}
                   </div>
                   <span className="w-[24cqw] shrink-0" aria-hidden="true"><LiveWave expression="happy" size="100%" /></span>
                 </div>
@@ -260,7 +272,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           <Button size="icon" aria-label={playing ? t.videos.pause : t.videos.play} onClick={press}>
             {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
           </Button>
-          <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.sayAgain} title={t.videos.sayAgain} disabled={!started} onClick={() => { primeAudio(); jump(cue === 0 && index > 0 && playing ? index - 1 : index, { play: true }); }}>
+          <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.sayAgain} title={t.videos.sayAgain} disabled={!started} onClick={() => { prime(); jump(cue === 0 && index > 0 && playing ? index - 1 : index, { play: true }); }}>
             <RotateCcw className="size-5" aria-hidden="true" />
           </Button>
           <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.prevScene} title={t.videos.prevScene} onClick={() => goScene(sceneIndex - 1)} disabled={sceneIndex === 0}>
@@ -281,7 +293,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
               <Captions className={cn('size-5', !captions && 'opacity-40')} aria-hidden="true" />
             </Button>
             <Button variant="ghost" size="icon" className={quietButton} aria-pressed={voiceOn} aria-label={voiceOn ? t.videos.voiceOn : t.videos.voiceOff} title={voiceOn ? t.videos.voiceOn : t.videos.voiceOff}
-              onClick={() => { quiet(); setVoiceOn((v) => !v); }}>
+              onClick={() => { quiet(); stopTones(); setVoiceOn((v) => !v); }}>
               {voiceOn ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
             </Button>
             <Button variant="ghost" size="icon" className={quietButton} aria-label={full ? t.videos.exitFullscreen : t.videos.fullscreen} title={full ? t.videos.exitFullscreen : t.videos.fullscreen} onClick={fullscreen}>

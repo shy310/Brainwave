@@ -6,7 +6,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 None of these needs AI or credits.
 
-- **Video lessons.** `/videos/example` (stop at "You drive" and drag the point). They can now also draw geometry, maps, molecules, circuits, forces, heredity, chance, a heart or a cell, the Moon, a walk with its graph, and running programs: `/videos/example-moon` (for young children too), `/videos/example-walk`, `/videos/example-seasons`, `/videos/example-heart`, `/videos/example-corner`, `-summer`, `-flame`, `-lights`, `-push`, `-peas`, `-loop`, `-six`.
+- **Video lessons.** `/videos/example` (stop at "You drive" and drag the point). They can now also draw geometry, maps, molecules, circuits, forces, heredity, chance, a heart or a cell, the Moon, a walk with its graph, running programs, and tones you really hear (`/videos/example-hum`, sound on): `/videos/example-moon` (for young children too), `/videos/example-walk`, `/videos/example-seasons`, `/videos/example-heart`, `/videos/example-corner`, `-summer`, `-flame`, `-lights`, `-push`, `-peas`, `-loop`, `-six`.
 - **Podcasts.** Podcasts → "Listen to an example". A second one, a true story, is under "More examples". The hosts wait for your answer and react to it. "On the go" is for the bus.
 - **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
 - **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
@@ -60,7 +60,8 @@ None of these needs AI or credits.
 - Be the guest once, by voice, about a real lecture. Say one wrong thing on purpose. Does Maya ask something that makes you notice, without saying "wrong"? Is it put right at the end? Does the microphone go on when you pause? One interview is about six small AI calls.
 - On a real phone: flight mode in the middle of Review, then internet again. Are the answers there on another device? I tested this with a stand-in for Supabase, not the real one.
 - On a real Android phone (build in README → Android app): Google sign-in, the back button, downloading a file, "Save as PDF", sharing a lecture link.
-- 22 smaller things, when you have time: TRY-WITH-REAL-AI.md.
+- Play `/videos/example-hum` on your phone, also with the iPhone's silent switch on. Do you hear the tones, and are they as loud as the voice?
+- 23 smaller things, when you have time: TRY-WITH-REAL-AI.md.
 
 ## 4. Ready to go live?
 

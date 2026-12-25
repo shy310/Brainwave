@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 84 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 85 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 85: lessons you can hear
+- Who it helps: a student in grades 6 to 9 who mixes up "high" and "loud". A silent picture of a wave can't show that difference; a tone can.
+- New scene kind `sound`: `shared/sound.ts` (reading tones, checking questions), `src/features/media/tones.ts` (the sound itself), `src/features/videos/stage/Sound.tsx` (air and line), example `shared/examples/hum.ts`.
+- Decisions: tones never sound under the voice, but in the pause after the sentence. Only 200 to 1000 Hz, because small phone speakers can't play lower ones. The numbers in Hz disappear beside a question.
+- The air is slowed down a lot and not to scale; the line is exact.
+- Not testable here: how the tones sound on a real phone, and whether an iPhone on silent plays them.
+- Found on the way: `weak.spec.ts` failed every night between 0:00 and 8:00, because the rest after a right answer is 40 hours and not two whole days. The app is right; the test now uses noon. (Cycle 84's note blamed midnight alone.)
 
 ### Cycle 84: "Let someone quiz you"
 

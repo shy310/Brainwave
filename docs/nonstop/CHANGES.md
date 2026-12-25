@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 85: video lessons you can hear
+
+- Lessons about sound now play real tones. The teacher says "listen", the tone comes when the sentence is over, and the picture shows the air between a loudspeaker and your ear and the wave that arrives there. The app makes the tones itself: no files, no AI, no cost.
+- Next to a question there is a "Listen" button for each tone, so students answer with their ears.
+- New example: "Why does a mosquito whine and a bee hum?" (`/videos/example-hum`), in four languages. Turn the sound on. The button that turns off the teacher's voice also turns off the tones.
+- AI lessons can use it too. A program checks questions like "which tone is higher?".
+
 ## Cycle 84: "Let someone quiz you"
 
 - Give the phone to a parent or a friend. They see the question and the answer, read the question aloud, and tap "That's right" or "Not yet". They can give a hint: how the answer begins. After "Not yet" they read the answer aloud, and the question comes round again.
