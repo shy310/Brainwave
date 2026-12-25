@@ -10,6 +10,7 @@ import { askConfirm } from '@/ui/Confirm';
 import { heroAction } from '@/ui/PageHeader';
 import { WaveLine, Loading } from '@/ui/Wave';
 import { BackLink } from '@/features/learn/CoursePage';
+import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
@@ -152,6 +153,7 @@ export default function ExamPage() {
         {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
+          source={(q) => { const from = lectureOf.get(practice.find((p) => p.prompt === q.prompt) ?? q); return from ? <InLectureById question={q} id={from} /> : null; }}
           onQuestion={answered} summary={mock ? undefined : standing}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={mock && exam.prediction ? () => startMock(exam.prediction!) : startPractice}>{te.again}</Button>

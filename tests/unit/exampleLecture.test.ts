@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_LECTURES } from '../../shared/examples/lecture';
 import { FlashcardsSchema, NotesSchema, QuizSchema, sanitizeNoteVisual } from '../../shared/lectures';
+import { findQuotes } from '../../shared/lectureQuotes';
 import { LOCALES } from '../../shared/locales';
 
 const SCRIPT = { en: /[a-z]/i, he: /[א-ת]/, ar: /[ء-ي]/, ru: /[а-я]/i };
@@ -23,6 +24,9 @@ describe.each(LOCALES)('the example lecture (%s)', (locale) => {
     }
     expect(new Set(l.quiz.questions.map((q) => q.correctIndex)).size).toBeGreaterThan(2);
     expect(new Set(l.flashcards.cards.map((c) => c.back)).size).toBe(l.flashcards.cards.length);
+  });
+  it('shows for each question the very words of the talk that hold the answer', () => {
+    for (const q of l.quiz.questions) expect(findQuotes([q.from!], { segments: l.segments })).toEqual({ found: [{ words: q.from!.replace(/\.$/, ''), start: 0 }], invented: false });
   });
   it('gives the study\'s numbers the same way in the talk, the notes and the quiz', () => {
     const talk = l.segments[0].text;

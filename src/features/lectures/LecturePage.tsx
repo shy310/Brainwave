@@ -33,6 +33,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
 import { CardList } from './CardList';
 import type { CardState as SrsState } from '@shared/srs';
+import { InLecture } from './InLecture';
 import { showPart } from './showPart';
 import { TranscriptPanel } from './TranscriptPanel';
 import { RecordingPlayer, recordingExtension, useRecordingUrl } from './RecordingPlayer';
@@ -509,6 +510,7 @@ export default function LecturePage() {
             busy === 'quiz' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingQuiz} /></Card>
             : lecture.quiz ? (
               <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
+                source={(q) => <InLecture question={q} lecture={lecture} onPlay={lecture.audio_path ? playFrom : openVideoAt} />}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
                 resultActions={(missed, left) => <>
                   <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{RETRY_TEXTS[locale].all}</Button>

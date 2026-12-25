@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { Mascot } from '@/ui/Mascot';
+import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { linkButton } from '@/ui/linkButton';
 import { rate } from '@/features/lectures/reviews';
@@ -62,6 +63,10 @@ export default function WeakSpotsPage() {
 
       {round ? (
         <QuizRunner key={n} questions={round.map((it) => it.q)} onQuestion={answered}
+          source={(q) => {
+            const from = round.find((it) => it.q.prompt === q.prompt);
+            return from?.kind === 'mistake' && from.m.lectureId ? <InLectureById question={q} id={from.m.lectureId} /> : null;
+          }}
           resultActions={(_, left) => <>
             <Button variant={left ? 'secondary' : 'primary'} onClick={() => { setRound(null); window.dispatchEvent(new Event('bw-mistakes')); }}>{tw.again}</Button>
             <Link to="/lectures" className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>{tw.done}</Link>

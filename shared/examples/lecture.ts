@@ -10,12 +10,14 @@ export interface ExampleLecture { title: string; segments: Segment[]; notes: Not
 
 type Choice = [prompt: string, options: string[], correct: number, hint: string, explanation: string];
 const make = (o: {
-  title: string; talk: string[]; summary: string; sections: Notes['sections']; terms: [string, string][]; quiz: Choice[]; cards: [string, string][];
+  title: string; talk: string[]; summary: string; sections: Notes['sections']; terms: [string, string][];
+  /** For each quiz question, the words of the talk that hold the answer. */
+  from: string[]; quiz: Choice[]; cards: [string, string][];
 }): ExampleLecture => ({
   title: o.title,
   segments: [{ start: 0, text: o.talk.join('\n\n') }],
   notes: { title: o.title, summary: o.summary, sections: o.sections, keyTerms: o.terms.map(([term, definition]) => ({ term, definition })), reminders: [] },
-  quiz: { questions: o.quiz.map(([prompt, options, correctIndex, hint, explanation]) => ({ kind: 'choice', prompt, options, correctIndex, answer: options[correctIndex], accepted: [], check: '', hint, explanation })) },
+  quiz: { questions: o.quiz.map(([prompt, options, correctIndex, hint, explanation], i) => ({ kind: 'choice', prompt, options, correctIndex, answer: options[correctIndex], accepted: [], check: '', hint, explanation, from: o.from[i] })) },
   flashcards: { cards: o.cards.map(([front, back]) => ({ front, back })) },
 });
 const flow = (title: string, items: string[]) => ({ kind: 'flow' as const, title, items, rows: [], fn: '', xMin: 0, xMax: 0 });
@@ -39,6 +41,12 @@ export const EXAMPLE_LECTURES: Record<Locale, ExampleLecture> = {
       { heading: 'What to do with this', points: ['Close the book and say what you remember. Then check.', 'Study a little on several days instead of a lot on one.', 'Sleep: the brain goes on storing what you learned.'] },
     ],
     terms: [['Forgetting curve', 'How memory fades with time: quickly at first, then more slowly.'], ['Working memory', 'What you can hold in mind at one moment, about four things.'], ['Retrieval practice', 'Learning by recalling something from memory instead of reading it again.'], ['Spacing', 'Spreading study over several days.']],
+    from: [
+      'Most of the loss came early, in the first hours.',
+      '40 percent for the readers, 61 for those who had tested themselves.',
+      'It is small: about four things at once.',
+      'it works better spread over several days than squeezed into one evening',
+    ],
     quiz: [
       ['When do we forget the most?', ['Soon after learning', 'After about a month', 'The same amount every day', 'Only when we sleep badly'], 0, 'Think of the shape of Ebbinghaus’s curve.', 'The curve drops steeply at first and then flattens, so most of the loss comes early.'],
       ['In the 2006 study, who remembered more after a week?', ['Those who read four times', 'Those who read once and recalled three times', 'Both the same', 'Nobody remembered anything'], 1, 'The result turned around between five minutes and a week.', 'They remembered 61%, and those who only reread 40%.'],
@@ -64,6 +72,12 @@ export const EXAMPLE_LECTURES: Record<Locale, ExampleLecture> = {
       { heading: 'מה עושים עם זה', points: ['סוגרים את הספר ואומרים מה זוכרים. אחר כך בודקים.', 'לומדים קצת בכמה ימים, ולא הרבה ביום אחד.', 'ישנים: המוח ממשיך לשמור את מה שלמדנו.'] },
     ],
     terms: [['עקומת השכחה', 'איך הזיכרון דועך עם הזמן: מהר בהתחלה, ואחר כך לאט יותר.'], ['זיכרון העבודה', 'מה שאפשר להחזיק בראש ברגע אחד, בערך ארבעה דברים.'], ['תרגול שליפה', 'למידה שבה נזכרים בחומר מהראש במקום לקרוא אותו שוב.'], ['ריווח', 'חלוקת הלמידה לכמה ימים.']],
+    from: [
+      'רוב השכחה הגיעה מוקדם, כבר בשעות הראשונות.',
+      '40 אחוז אצל הקוראים, ו־61 אצל מי שבחנו את עצמם.',
+      'הוא קטן: בערך ארבעה דברים בבת אחת.',
+      'וזה עובד טוב יותר כשמחלקים את זה לכמה ימים מאשר בערב אחד.',
+    ],
     quiz: [
       ['מתי שוכחים הכי הרבה?', ['זמן קצר אחרי הלמידה', 'אחרי חודש בערך', 'אותה כמות בכל יום', 'רק כשישנים רע'], 0, 'חשבו על הצורה של העקומה של אבינגהאוס.', 'העקומה יורדת תלול בהתחלה ואז מתיישרת, ולכן רוב השכחה מגיעה מוקדם.'],
       ['במחקר משנת 2006, מי זכר יותר אחרי שבוע?', ['מי שקראו ארבע פעמים', 'מי שקראו פעם אחת ונזכרו שלוש פעמים', 'שתי הקבוצות זכרו אותו דבר', 'אף אחד לא זכר כלום'], 1, 'התוצאה התהפכה בין חמש דקות לשבוע.', 'הם זכרו 61%, ומי שרק קראו שוב זכרו 40%.'],
@@ -89,6 +103,12 @@ export const EXAMPLE_LECTURES: Record<Locale, ExampleLecture> = {
       { heading: 'كيف نستفيد من هذا', points: ['أغلق الكتاب وقل ما تتذكره، ثم تحقق.', 'ادرس قليلًا في عدة أيام بدل الكثير في يوم واحد.', 'نم جيدًا: يواصل الدماغ حفظ ما تعلمته.'] },
     ],
     terms: [['منحنى النسيان', 'كيف تتلاشى الذاكرة مع الوقت: بسرعة في البداية ثم ببطء.'], ['الذاكرة العاملة', 'ما يمكن إبقاؤه في الذهن في لحظة واحدة، نحو أربعة أشياء.'], ['تدريب الاسترجاع', 'التعلم باستحضار المعلومة من الذاكرة بدل قراءتها من جديد.'], ['المباعدة', 'توزيع الدراسة على عدة أيام.']],
+    from: [
+      'جاء معظم النسيان مبكرًا، في الساعات الأولى',
+      '40 بالمئة للقرّاء، و61 لمن اختبروا أنفسهم.',
+      'وهي صغيرة: نحو أربعة أشياء في وقت واحد.',
+      'ينفع أكثر حين يتوزع على عدة أيام بدل أمسية واحدة.',
+    ],
     quiz: [
       ['متى ننسى أكثر؟', ['بعد التعلم بقليل', 'بعد شهر تقريبًا', 'القدر نفسه كل يوم', 'فقط حين ننام نومًا سيئًا'], 0, 'فكّر في شكل منحنى إبنغهاوس.', 'ينخفض المنحنى بشدة في البداية ثم يستوي، لذلك يأتي معظم النسيان مبكرًا.'],
       ['في دراسة عام 2006، من تذكّر أكثر بعد أسبوع؟', ['من قرؤوا أربع مرات', 'من قرؤوا مرة واسترجعوا ثلاث مرات', 'المجموعتان بالقدر نفسه', 'لم يتذكر أحد شيئًا'], 1, 'انقلبت النتيجة بين خمس دقائق وأسبوع.', 'تذكروا 61%، أما من أعادوا القراءة فقط فتذكروا 40%.'],
@@ -114,6 +134,12 @@ export const EXAMPLE_LECTURES: Record<Locale, ExampleLecture> = {
       { heading: 'Что с этим делать', points: ['Закройте книгу и скажите, что помните. Потом проверьте.', 'Занимайтесь понемногу в разные дни, а не много в один.', 'Спите: мозг продолжает сохранять выученное.'] },
     ],
     terms: [['Кривая забывания', 'Как память угасает со временем: сначала быстро, потом медленнее.'], ['Рабочая память', 'То, что можно удержать в уме в один момент, около четырёх вещей.'], ['Практика вспоминания', 'Учёба, при которой материал вспоминают, а не перечитывают.'], ['Распределение', 'Занятия, разнесённые на несколько дней.']],
+    from: [
+      'Больше всего он забывал в первые часы, а дальше всё медленнее.',
+      '40 процентов у читавших и 61 у тех, кто проверял себя.',
+      'Она маленькая: около четырёх вещей сразу.',
+      'лучше распределить это на несколько дней, чем уместить в один вечер.',
+    ],
     quiz: [
       ['Когда мы забываем больше всего?', ['Вскоре после учёбы', 'Примерно через месяц', 'Каждый день одинаково', 'Только если плохо спим'], 0, 'Вспомните форму кривой Эббингауза.', 'Кривая сначала круто падает, а потом выравнивается, поэтому больше всего теряется в начале.'],
       ['Кто в исследовании 2006 года помнил больше через неделю?', ['Те, кто прочитал четыре раза', 'Те, кто прочитал раз и трижды вспоминал', 'Обе группы одинаково', 'Никто ничего не помнил'], 1, 'Между пятью минутами и неделей результат перевернулся.', 'Они помнили 61%, а те, кто только перечитывал, 40%.'],

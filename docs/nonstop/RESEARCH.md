@@ -988,3 +988,14 @@ Read as search summaries, not whole papers.
 - **AI invents quotes, or changes a number or a "not" in a real one**; [code can look each one up](https://aijourn.com/a-citation-verification-framework-for-llms-in-sensitive-domains/). -> The app never shows the AI's copy, only the lecture's own text at that place.
 - **A real quote doesn't always support the sentence it stands under** ([a study of medical answers](https://arxiv.org/abs/2605.28565v1)). -> The app says where the words are, not that the answer is right.
 - **Speech and app stores:** sound that leaves the device [has to be declared in Google Play's data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), even when nobody keeps it. -> In FOR-SHY, and the privacy page now explains it.
+
+## Cycle 90: what to show after a wrong answer
+
+Read as search summaries, not whole papers.
+
+- **An explanation beats the bare answer** when the next question is a new one ([Butler, Godbole and Marsh](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/8/805/files/2026/06/Butler-et-al.-2013-Explanation-feedback-is-better-than-correct-answer-feedback-for-promoting-transfer-of-learning.pdf)).
+- **The source alone doesn't**: in one thesis, [showing only the passage was no better than the right answer](https://education.biu.ac.il/sites/education/files/shared/BornsteinArik%20.pdf); some students didn't find the answer in it. -> Explanation first, then a short passage, not the whole text.
+- **Students like to see the course material again** after a quiz question ([Waterloo, 2019](https://uwaterloo.ca/memory-attention-cognition-lab/sites/default/files/uploads/files/smith2019.pdf)); liking isn't learning.
+- **People go back to the lecture mostly while a question is open** ([Stanford, video quizzes](https://hci.stanford.edu/publications/paper.php?id=314)). -> We show the place only after the answer, so the student still has to remember first.
+- **edX has "Rewatch this part"** for [quizzes inside videos](https://edx.readthedocs.io/projects/edx-partner-course-staff/en/latest/exercises_tools/in_video_quiz.html), set by hand by the teacher. -> Here code finds the place.
+- **A review of Turbo AI** says a wrong answer there [shows only the right one until you ask in the chat](https://www.unite.ai/el/turbolearn-ai-review/).

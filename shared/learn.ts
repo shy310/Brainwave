@@ -28,10 +28,12 @@ export const QuestionSchema = z.object({
   /** Choice questions: for each option, the thinking that leads there and what is wrong with it ("" for the right one). */
   whyNot: z.array(z.string().max(400)).max(6).optional(),
 });
-export type Question = z.infer<typeof QuestionSchema>;
+export type Question = z.infer<typeof QuestionSchema> & { /** A question from a lecture: the lecture's own words that hold the answer. */ from?: string };
+/** Only the quiz of a lecture asks for its words. */
+export const LectureQuizSchema = z.object({ questions: z.array(QuestionSchema.extend({ from: z.string().max(400).optional().catch(undefined) })).min(1).max(12) });
 
 export const QuizSchema = z.object({ questions: z.array(QuestionSchema).min(1).max(12) });
-export type Quiz = z.infer<typeof QuizSchema>;
+export interface Quiz { questions: Question[] }
 
 // ── Lessons ────────────────────────────────────────────────────────────────
 

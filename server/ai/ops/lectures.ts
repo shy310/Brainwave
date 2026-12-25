@@ -5,7 +5,8 @@ import { env } from '../../env.js';
 import { audience, OPEN_QUESTION_RULES, QUESTION_RULES } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
-import { QuizSchema } from '../../../shared/learn.js';
+import { LectureQuizSchema, type Question } from '../../../shared/learn.js';
+import { canQuote, quoteReader } from '../../../shared/quotes.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
 import { cardProblems, tidyCards } from '../../../shared/fairCards.js';
 import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
@@ -199,7 +200,7 @@ Use only what is in the lecture (and slides). Fix obvious transcription errors s
 export const lectureQuizOp = defineOp({
   name: 'lectureQuiz',
   input: LectureQuizInputSchema,
-  output: QuizSchema,
+  output: LectureQuizSchema,
   cost: 2,
   maxTokens: 10000,
   temperature: 0.6,
@@ -209,14 +210,22 @@ export const lectureQuizOp = defineOp({
       role: 'user',
       content: `${lectureBlock(transcript, slides, title)}
 
-Write ${count + 2} questions that test the most important ideas of THIS lecture (not general trivia). Mix "choice" and "input" questions, and include 1–2 "open" questions near the end. Order them from easier to harder. In each explanation, say briefly where in the lecture the idea came from.
+Write ${count + 2} questions that test the most important ideas of THIS lecture (not general trivia). Mix "choice" and "input" questions, and include 1–2 "open" questions near the end. Order them from easier to harder.${canQuote([transcript, slides].filter(Boolean).join('\n\n')) ? `
+
+For each question put in "from" 5–25 words in a row copied exactly from the lecture or its slides, in the lecture's own language, that hold the answer. The student sees them after a mistake, with their place in the lecture. Leave it out where no such words exist; never invent or translate them. The explanation still explains by itself.` : ''}
 
 ${QUESTION_RULES}
 ${OPEN_QUESTION_RULES}`,
     },
   ],
-  post: (quiz, { count }) => {
-    const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q) => mixAnswers(q));
+  post: (quiz, { count, transcript, slides }) => {
+    // Words the lecture never said are left out; what stays is the lecture's own text, not the AI's copy.
+    const read = quoteReader([transcript, slides].filter(Boolean).join('\n\n'));
+    const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q): Question => {
+      const { from, ...rest } = mixAnswers(q);
+      const said = from ? read(from).replace(/\s*⭐\s*/g, ' ').trim() : '';
+      return said ? { ...rest, from: said } : rest;
+    });
     if (questions.length < 3) throw new AiError('Could not build a good quiz this time. Please try again.', 502);
     return { questions };
   },

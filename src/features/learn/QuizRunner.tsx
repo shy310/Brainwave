@@ -32,13 +32,15 @@ interface Props {
   context?: string;
   /** Each answer of the first try as it's checked (e.g. to remember the misses), with the very question that was given. */
   onQuestion?: (question: Question, correct: boolean, given: string) => void;
+  /** Where a question comes from (its lecture), shown when it went wrong. */
+  source?: (question: Question) => ReactNode;
 }
 
 /** One question's answer: what the student said and whether it was right. */
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, summary, context, onQuestion, alone }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, summary, context, onQuestion, alone, source }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -55,7 +57,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   if (playing) {
     return (
       <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} alone={alone && !finished} label={finished ? tr.secondTry : undefined}
-        topicId={topicId} context={context} onPractice={onPractice}
+        topicId={topicId} context={context} onPractice={onPractice} source={source}
         // Right a minute after reading the answer proves little, so only the first try counts for the score and the weak spots.
         onQuestion={finished ? undefined : (i, ok, given) => onQuestion?.(questions[i], ok, given)}
         onDone={(answers) => {
@@ -101,7 +103,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
         <section aria-label={tr.missed} className="space-y-2 text-start">
           <h3 className="font-semibold">{tr.missed}</h3>
           <ul className="space-y-2">
-            {missed.map((i) => <MissedQuestion key={i} question={questions[i]} given={(later[i] ?? first[i]).given} fixed={!!later[i]?.ok} />)}
+            {missed.map((i) => <MissedQuestion key={i} question={questions[i]} given={(later[i] ?? first[i]).given} fixed={!!later[i]?.ok} source={source?.(questions[i])} />)}
           </ul>
         </section>
       )}
@@ -113,7 +115,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
 const percent = (answers: Answer[]) => (answers.length ? Math.round((answers.filter((a) => a.ok).length / answers.length) * 100) : 0);
 
 /** A question that was wrong, closed: open it to see what was said, what is right, and why. */
-const MissedQuestion = ({ question: q, given, fixed }: { question: Question; given: string; fixed: boolean }) => {
+const MissedQuestion = ({ question: q, given, fixed, source }: { question: Question; given: string; fixed: boolean; source?: ReactNode }) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   const answer = q.kind === 'choice' ? q.options[q.correctIndex] ?? q.answer : q.answer;
@@ -134,13 +136,14 @@ const MissedQuestion = ({ question: q, given, fixed }: { question: Question; giv
           {given && !fixed && <p><span className="font-medium">{tr.yours}: </span><bdi><RichInline text={given} /></bdi></p>}
           <p><span className="font-medium">{t.quiz.answerWas}: </span><bdi><RichInline text={answer} /></bdi></p>
           <Rich text={q.explanation} className="text-muted" />
+          {source}
         </div>
       </details>
     </li>
   );
 };
 
-interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone'> {
+interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone' | 'source'> {
   /** Shown over the questions, e.g. "Second try". */
   label?: string;
   onQuestion?: (index: number, correct: boolean, given: string) => void;
@@ -148,7 +151,7 @@ interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | '
 }
 
 /** The questions, one after the other. */
-const Round = ({ questions: given, label, alone, topicId, context, onPractice, onQuestion, onDone }: RoundProps) => {
+const Round = ({ questions: given, label, alone, topicId, context, onPractice, source, onQuestion, onDone }: RoundProps) => {
   const t = useT();
   // The answers stand in another order each time, so a second round tests the idea and not the place. Same questions, same order while playing.
   const questions = useMemo(() => given.map((q) => mixAnswers(q)), [given.map((q) => q.prompt).join('\n')]);
@@ -187,6 +190,7 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, o
         question={question}
         topicId={topicId}
         context={context}
+        source={source?.(question)}
         alone={alone}
         seen={!!label}
         main

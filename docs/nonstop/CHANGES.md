@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 90: a wrong answer shows where the lecture says it
+
+- Answer wrongly in a lecture's quiz: under the explanation you now see the lecture's own words that hold the answer. Open "Read what comes around it", or play the recording from there. You stay in the quiz.
+- Try it without AI: "Try an example lecture" (add it again if you already have it), then its quiz.
+- The same in the list of missed questions, in Weak spots and in practice exams. Quizzes made before this don't have it; "New quiz" makes one that does.
+- Study groups don't get these words, because the transcript stays private.
+
 ## Cycle 89: the tutor shows where your lecture says it
 
 - Ask about a lecture (needs AI): under the answer stand the lecture's own words with their time. Tap them and the transcript opens there, with the words marked. On a computer the chat stays open beside it.

@@ -886,7 +886,7 @@ export const en = {
     quizTopic: 'Try the quiz', openLecture: 'Open the lecture', example: 'Listen to an example', exampleLabel: 'An example episode', makeOwn: 'Make your own episode',
   },
   mediaFocus: { title: 'What should it be about?', whole: 'The whole lecture', wrong: (n: number) => `What I got wrong (${n})`, wrongLabel: 'What I got wrong', more: (n: number) => `${n} more`, wish: 'Anything special? For example: the part about friction', hear: 'Hear what you missed' },
-  lectureWords: { notFound: 'The tutor quoted your lecture here, but we couldn’t find those words in it. Better check this part yourself.', title: 'In your lecture', at: (time: string) => `In your lecture at ${time}`, podcastHint: 'The quotes are your lecture’s own words. Tap one to go there. The rest is the hosts’ own way of saying it.' },
+  lectureWords: { around: 'Read what comes around it', notFound: 'The tutor quoted your lecture here, but we couldn’t find those words in it. Better check this part yourself.', title: 'In your lecture', at: (time: string) => `In your lecture at ${time}`, podcastHint: 'The quotes are your lecture’s own words. Tap one to go there. The rest is the hosts’ own way of saying it.' },
   notFound: { title: 'Page not found', body: "We couldn't find that page.", home: 'Go home' },
   errors: {
     noConnection: 'We can’t reach BrainWave right now.', noConnectionShared: 'Check your internet connection and try again. The link itself may be fine.', noConnectionHint: 'Your work is safe. Check your internet connection and try again.',

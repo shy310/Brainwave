@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 89 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 90 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 90: a wrong answer shows where the lecture says it
+
+- Helps a teenager before an exam: after a mistake they see at once what the teacher really said. Better than a new quiz mode: it makes every existing quiz more useful.
+- `from` on a question (only `LectureQuizSchema` asks for it), checked in `lectureQuizOp.post`; `src/features/lectures/InLecture.tsx`; prop `source` of `QuizRunner` and `QuestionCard`.
+- Decisions: the explanation stays first, because the source alone teaches no more than the right answer. Shown only after a wrong answer. It opens in place, because going to the transcript would end the quiz.
+- Not done: quizzes of a whole folder, predicted exams (their questions belong to no single lecture).
 
 ### Cycle 89: the tutor shows where the lecture says it
 

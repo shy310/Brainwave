@@ -44,9 +44,11 @@ interface Props {
   context?: string;
   /** The question is all there is on the page: it may read itself out for a student who wants that. */
   main?: boolean;
+  /** Shown under the explanation of a wrong answer, e.g. where the lecture says it. */
+  source?: ReactNode;
 }
 
-export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, seen, onPractice, context, main }: Props) => {
+export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, seen, onPractice, context, main, source }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   const inputId = useId();
@@ -310,6 +312,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               <Rich text={question.explanation} />
               <SumCheck text={question.explanation} student={[typed]} />
             </div>
+            {!verdict.correct && source && <div className="mt-3">{source}</div>}
             {others.length > 0 && (
               <details className="mt-3 text-sm">
                 <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold">{t.quiz.others}</summary>
