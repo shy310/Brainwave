@@ -29,7 +29,6 @@ Cycles 51 to 115 are built and pushed. Shy asked to stop after cycle 115, so don
 - Opening it costs nothing; the AI is called after the guess. It is `/tutor?own=1`, so "back" leads to the chat, which stays as it was. No hints while answering, but a question that goes to Weak spots keeps its hints.
 - Only the misses are remembered. The guess is not kept anywhere.
 - Not tested: which questions the real AI writes. Only sums and equations are compared with the chat, not questions in words.
-- The full browser run of cycle 112's build had four failures (`notify` twice, `report`, `talk-mode`) while the machine was overloaded. Each passes when run alone.
 
 ### Cycle 114: example lesson "How fast does a debt double?"
 
