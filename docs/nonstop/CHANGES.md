@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 101: a shop with real coins
+
+- New game "Wave's shop" (`/play/coins`, best for grades 1 to 3): which side has more money, paying exactly, and giving change by counting on from the price. A bigger coin isn't always worth more, so that comes first.
+- US cents in English, shekels in Hebrew, roubles in Russian, in their real sizes to each other. Arabic has made-up coins, because every country has its own.
+
 ## Cycle 100: try it without an account
 
 - Until now a visitor had to make an account, and confirm an email, before seeing anything. Now all 17 example lessons, the 4 example episodes and the 18 games that need no lectures open for everyone. Try: open the first page signed out and tap "Try something first".

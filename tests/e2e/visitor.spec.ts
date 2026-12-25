@@ -47,7 +47,7 @@ for (const locale of LOCALES) test(`a visitor tries a lesson, a podcast and a ga
   await expect(page.getByRole('heading', { name: tx.title })).toBeInViewport();
 
   await page.getByRole('link', { name: tx.all }).click();
-  await expect(page.locator('a[href^="/play/"]')).toHaveCount(18);
+  await expect(page.locator('a[href^="/play/"]')).toHaveCount(19);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.locator('a[href="/play/clock"]').click();
   await expect(page.getByTestId('clock')).toBeVisible();

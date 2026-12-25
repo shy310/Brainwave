@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' || game === 'coins' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -69,6 +69,16 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M118 22h84a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-30l-12 13l-12-13h-30a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z" fill="#80b8ff" />
         <g fill="#0b2559"><circle cx="142" cy="43" r="5" /><circle cx="160" cy="43" r="5" /><circle cx="178" cy="43" r="5" /></g>
         <g transform="translate(66 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-3" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g><g transform="translate(248 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-28" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g>
+      </>
+    ) : game === 'coins' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <path d="M84 20h152v16a12 12 0 0 1-25.3 0a12 12 0 0 1-25.3 0a12 12 0 0 1-25.4 0a12 12 0 0 1-25.3 0a12 12 0 0 1-25.3 0a12 12 0 0 1-25.4 0z" fill="#fff" />
+        <path d="M84 20h25.3v16a12 12 0 0 1-25.3 0zM134.7 20H160v16a12 12 0 0 1-25.3 0zM185.4 20h25.3v16a12 12 0 0 1-25.3 0z" fill="#0064e6" />
+        <path d="M92 50V104M228 50V104" stroke="#3d98ff" strokeWidth="5" strokeLinecap="round" /><rect x="80" y="88" width="160" height="18" rx="6" fill="#febf46" />
+        <circle cx="132" cy="71" r="15" fill="#ff9a3d" /><path d="M132 56q6-8 13-5q-4 8-13 5z" fill="#7fd1a8" />
+        <circle cx="180" cy="66" r="20" fill="#dfe6f0" stroke="#7d8ba3" strokeWidth="3" /><text x="180" y="74" textAnchor="middle" fontSize="22" fontWeight="800" fill="#0b2559">5</text>
+        <circle cx="210" cy="75" r="11.5" fill="#f6cf6b" stroke="#a87812" strokeWidth="2.5" /><text x="210" y="80" textAnchor="middle" fontSize="12" fontWeight="800" fill="#0b2559">10</text>
       </>
     ) : game === 'clock' ? (
       <>

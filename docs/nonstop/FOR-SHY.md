@@ -28,7 +28,7 @@ None of these needs AI or credits.
 - **"See your voice"**, new: hum and watch the waves of your own voice. Games → See your voice.
 - **Economics has its first lesson and game**, new: `/videos/example-tickets`, then Games → The right price.
 - **A lesson about evolution**, new: "Why did the medicine stop working?" at `/videos/example-pill`, then Games → Hidden moths.
-- **Nineteen new games.** Games → try "Wave's day" with a young child (setting a clock), "Hidden moths" (you're the bird), "Fingers up!" with a friend, "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
+- **Twenty new games.** Games → try "Wave's day" with a young child (setting a clock), "Hidden moths" (you're the bird), "Fingers up!" with a friend, "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
 - **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.
 - **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists". New: "From a photo" (needs AI).
 - **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.

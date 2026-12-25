@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 100 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 101 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 101: a shop with coins
+
+- Helps: children in grades 1 to 3, who had nothing about money. Better than polishing a game for older students: this was one of the first empty topics.
+- `shared/coins.ts` (coins, purse, tasks, why a side was picked), `src/features/game/{CoinsPage.tsx,coinTexts.ts}`, topic `econ-k-t2`. `tests/unit/coins.test.ts` checks that every price can be paid.
+- Decision: coins are drawn simply with a number, not copied from real ones. The game says so at the end.
+- Next: a video lesson for young children about why there is money at all (trade and barter), which leads to this game.
 
 ### Cycle 100: try it without an account
 

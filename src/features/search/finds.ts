@@ -9,7 +9,7 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'fingers' | 'moths' | 'clock' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets' | 'lessonPill'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
@@ -36,6 +36,7 @@ export const FINDS: Record<FindId, Find> = {
   luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
   ten: { to: '/play/ten', tool: 'games', topics: { ...at('math-k-t1', 'math-k-t3', 'math-e13-t1'), 'math-e13-t2': 'part=take' } },
   trip: { to: '/play/trip', tool: 'games', topics: at('sci-mid-t5', 'sci-h2-t1', 'math-h1-t4') },
+  coins: { to: '/play/coins', tool: 'games', topics: at('econ-k-t2') },
   clock: { to: '/play/clock', tool: 'games', topics: at('math-e13-t5') },
   moths: { to: '/play/moths', tool: 'games', topics: at('sci-mid-t3', 'sci-e13-t2', 'sci-col-t4') },
   fingers: { to: '/play/fingers', tool: 'games' },
