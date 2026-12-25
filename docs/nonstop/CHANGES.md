@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 109: code without typing
+
+- New game "Lines in order" (`/play/lines`): a small Python program has fallen apart into its lines. Tap them in the right order, move them in where they belong, and run it. Four parts: order, loops, if, functions, with new numbers every time.
+- The program really runs. Every order that prints the right thing is right, also one we didn't think of. If it's wrong you see what it prints instead, and can watch it run one line at a time.
+- Works with taps or with the arrow keys. From the second miss on, "Put one line right for me" helps. A missed program comes again at the end.
+- Eight coding topics in Learn lead there.
+
 ## Cycle 108: percentages you can see
 
 - New video lesson "Half off, and half off again. Is it free?" (`/videos/example-half`), for about grades 6 to 9 and anyone who shops: why 50% and 50% isn't 100%, why up by 50% and down by 50% isn't back to the start, and how to find the old price.

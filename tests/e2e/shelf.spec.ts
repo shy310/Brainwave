@@ -11,7 +11,7 @@ test('the game played last stands in front the next time, beside new ones', asyn
   await page.goto('/play');
   const front = page.getByRole('region', { name: en.game.quick });
   await expect(front.getByRole('link')).toHaveCount(4);
-  await expect(page.locator('main a[href^="/play/"]:not([href*="folder"])')).toHaveCount(21);
+  await expect(page.locator('main a[href^="/play/"]:not([href*="folder"])')).toHaveCount(22);
   // From a row further down.
   await page.getByRole('region', { name: SHELF_TEXTS.en.nature }).getByRole('link', { name: new RegExp(en.game.moon.name.replace('?', '\\?')) }).click();
   await expect(page.getByRole('heading', { level: 1, name: en.game.moon.name })).toBeVisible();

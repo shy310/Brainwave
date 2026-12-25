@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 108 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 109 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 109: lines in order
+
+- Helps: a beginner in coding on a phone, who can read a program but can't type one there and is thrown by a missing colon. Better than polishing "Code, step by step", which starts with typing.
+- `shared/lines.ts` (20 programs with changing numbers, `tryOut` runs what was put together, `slipOf` names the four ways lines can stand wrong), `LinesPage.tsx`, `linesTexts.ts`. It uses the app's own Python (`shared/python.ts`) and the step view of `/tutor/code`.
+- Decisions: judged by what it prints, not by comparing lines. How far in a line stands belongs to the puzzle; a line put under an opening one goes in by itself. Tapping instead of dragging. One line too many in four of the twenty programs, always announced.
+- Not tested: real beginners. A native speaker should read the texts once.
 
 ### Cycle 108: strips in video lessons
 

@@ -275,6 +275,7 @@ export const en = {
     moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
     clock: { name: 'Wave’s day', body: 'Set the clock and read it, from morning to night.' },
     columns: { name: 'Column by column', body: 'Add, take away, multiply and divide on squared paper.' },
+    lines: { name: 'Lines in order', body: 'A Python program in pieces: put the lines in order, run it and watch what it does.' },
     story: { name: 'Story in bars', body: 'Word problems: find the picture that tells the story, and only then the sum.' },
     coins: { name: 'Wave’s shop', body: 'Which coins are worth more? Pay, and give change.' },
     moths: { name: 'Hidden moths', body: 'You’re the bird. Who stays hidden, and what are the young ones like?' },

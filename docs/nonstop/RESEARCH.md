@@ -1197,3 +1197,16 @@ Search summaries, not full papers.
 - [Numberblocks](https://www.booktrust.org.uk/news-and-features/features/2021/september/numberblocks-and-alphablocks-creator-joe-elliott-on-how-to-make-early-learning-magical-and-joyful/): its characters don't do maths, they are the maths. -> The strip is the price.
 - Parents [recognise the bars but don't see](https://www.thethinkacademy.com/blog/edubriefs-math-what-is-a-tape-diagram-in-math/) how they lead to the sum. -> The sum comes right after the strips.
 - A list of good maths channels praises one because its teacher explains [clearly and slowly](https://imaginationsoup.net/steam-youtube-channels-for-elementary-kids/comment-page-1/). -> One cut per sentence.
+
+## Cycle 109: coding without typing
+
+Search summaries, not full papers.
+
+- Putting given lines in order teaches undergraduates about as much as writing the code, in less time, unless the solution is an unusual one ([thesis](https://deepblue.lib.umich.edu/handle/2027.42/174559), [Hou and others 2022](https://web.eecs.umich.edu/~xwanghci/papers/ICER22.pdf), [2023](https://par.nsf.gov/servlets/purl/10510497)). -> Only the most usual way to write each program.
+- It [suits phones](https://core.ac.uk/download/237503305.pdf). Students [found it useful](https://www.wikipedia.org/wiki/Parsons_problems), but few studies were repeated, and advanced students gain more from [finding wrong lines](https://core.ac.uk/download/212409703.pdf). -> Made for beginners; the others have "Find the mistake" in `/tutor/code`.
+- Being told by running the program leads to [more programs that run](https://aaltodoc.aalto.fi/items/98959372-1253-4416-955f-f6d0cb115ee2) than having wrong lines marked, but takes more steps, and some students go in circles ([Helminen and others 2013](https://dblp.uni-trier.de/rec/conf/latice/HelminenIKA13.html)). -> It runs, says what is different, and from the second miss offers to put one line right.
+- People say coding apps teach them ["to complete lessons, not to code"](https://dev.to/xmadmaxdx/why-i-stopped-using-mimo-and-built-my-own-python-app-5dld). Others complain about [things nobody explained](https://www.producthunt.com/posts/sololearn-2/reviews). -> Whole small programs that do something, not gaps in a line.
+- The usual trap: the start value stands [inside the loop](https://runestone.academy/ns/books/published/fopp/Iteration/TheAccumulatorPattern.html), so only the last round counts. -> That order runs here, and "Watch it run" shows it.
+- [Human Resource Machine](https://www.macworld.com/article/3098384/human-resource-machine-can-teach-you-coding-whether-you-realize-it-or-not.html): people love watching their own program at work; [sudden jumps](https://www.superjumpmagazine.com/integrating-learning-with-gameplay-human-resource-machine/) lose beginners. -> Four parts, each from three or so lines upwards.
+- From Scratch to Python, [typing and syntax errors](https://www.computingatschool.org.uk/news-blogs/2023/february/moving-pupils-from-scratch-to-python) frustrate pupils most. -> Nothing to type.
+- What can be dragged must also work with [single taps](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements). -> No dragging at all.
