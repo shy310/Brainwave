@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
+import { test, expect, onboard, hasHorizontalOverflow, openTool } from './fixtures';
+import { en } from '../../src/i18n/en';
 
 const line = (speaker: number, text: string, chapter = '') => ({ speaker, text, chapter });
 const SCRIPT = {
@@ -29,10 +30,11 @@ const mockAi = async (page: Page) => {
   return calls;
 };
 
-test('make an episode, follow the transcript, jump chapters and ask about a line', async ({ page }) => {
+test('make an episode, follow the transcript, jump chapters and ask about a line', async ({ page, isMobile }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  await page.getByRole('link', { name: 'Podcasts', exact: true }).first().click();
+  if (isMobile) await openTool(page, en, '/podcasts');
+  else await page.getByRole('link', { name: 'Podcasts', exact: true }).first().click();
   await page.getByRole('button', { name: 'How do black holes form?' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes, explained' })).toBeVisible();
@@ -55,7 +57,7 @@ test('make an episode, follow the transcript, jump chapters and ask about a line
   expect(material.kind).toBe('podcast');
   expect(material.focus).toContain('Sam: Not quite.');
 
-  await page.getByRole('link', { name: 'Podcasts' }).first().click();
+  await page.getByRole('link', { name: 'Podcasts' }).filter({ visible: true }).first().click();
   await expect(page.getByRole('link', { name: /Black holes, explained/ })).toBeVisible();
 });
 

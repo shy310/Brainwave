@@ -1,4 +1,5 @@
-import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
+import { en } from '../../src/i18n/en';
+import { test, expect, onboard, hasHorizontalOverflow, openTool } from './fixtures';
 
 test('signed-out visitors are sent to sign-in', async ({ page }) => {
   await page.goto('/');
@@ -8,12 +9,13 @@ test('signed-out visitors are sent to sign-in', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'From lecture to exam-ready.' })).toBeVisible();
 });
 
-test('onboarding → home with what to do next, and the four pillars one tap away', async ({ page }) => {
+test('onboarding → home with what to do next, and the four pillars in the menu', async ({ page, isMobile }) => {
   await onboard(page, { name: 'Maya' });
   await expect(page.getByRole('heading', { name: 'Hi, Maya' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Today’s plan' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true }).first();
-  for (const name of ['Learn', 'Lectures', 'Video lessons', 'Podcasts']) {
+  // A phone's bar has room for five: videos and podcasts are behind the last one there.
+  for (const name of ['Learn', 'Lectures', ...(isMobile ? [] : ['Video lessons', 'Podcasts'])]) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -30,9 +32,10 @@ test('Hebrew switches the whole app to right-to-left', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
-test('navigation, deep links and the back button work', async ({ page }) => {
+test('navigation, deep links and the back button work', async ({ page, isMobile }) => {
   await onboard(page);
-  await page.getByRole('link', { name: /Video lessons/ }).first().click();
+  if (isMobile) await openTool(page, en, '/videos');
+  else await page.getByRole('link', { name: /Video lessons/ }).first().click();
   await expect(page).toHaveURL(/\/videos/);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
@@ -68,8 +71,9 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
   test(`the tab bar gives every place the same room (${locale})`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the tab bar is a side menu on wide screens');
     await onboard(page, { locale });
-    await expect(page.locator('.tab-bar li a')).toHaveCount(5);
-    const widths = await page.locator('.tab-bar li a').evaluateAll((a) => a.map((x) => Math.round(x.getBoundingClientRect().width)));
+    const places = page.locator('.tab-bar li').filter({ visible: true });
+    await expect(places).toHaveCount(5);
+    const widths = await places.evaluateAll((a) => a.map((x) => Math.round(x.getBoundingClientRect().width)));
     expect(widths).toHaveLength(5);
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
     expect(Math.min(...widths)).toBeGreaterThanOrEqual(44);

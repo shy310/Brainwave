@@ -38,8 +38,8 @@ test('notes are read part by part, and the part that is read is lit', async ({ p
   const pause = page.getByRole('button', { name: T.en.pause, exact: true });
   await expect(pause).toBeFocused();
   await expect(pause).toBeInViewport();
-  // One bar at a time: on a phone the player lies over the tools.
-  const top = await page.evaluate(() => { const b = document.querySelector('[aria-label="Ask"]:not([type=submit])')?.getBoundingClientRect(); return b?.width ? !!document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('[data-ask-room]') : true; });
+  // On a phone the player is above the study tools and never over them.
+  const top = await page.evaluate(() => { const b = document.querySelector('[aria-label="Ask"]:not([type=submit])')?.getBoundingClientRect(); return b?.width ? !document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('[data-ask-room]') : true; });
   expect(top).toBe(true);
   await expect(lit(page)).toHaveAttribute('data-read', 'hs');
   await endSentence(page);
@@ -80,7 +80,7 @@ test('at the end it says so, and starts over from the top', async ({ page }) => 
   await expect(lit(page)).toHaveAttribute('data-read', 'hs');
 });
 
-test('leaving the notes stops the voice and brings the dock back', async ({ page }) => {
+test('the study tools stay in reach while it reads, and leaving the notes stops the voice', async ({ page }) => {
   await withVoices(page, ['en-US']);
   await open(page);
   await page.getByRole('button', { name: T.en.listen }).click();

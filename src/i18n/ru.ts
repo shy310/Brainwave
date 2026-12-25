@@ -15,7 +15,7 @@ export const ru: Dict = {
     skip: 'Перейти к содержанию', main: 'Главное меню',
   },
   shell: {
-    create: 'Новое', createTitle: 'Что хотите создать?', study: 'Занятия', studyTitle: 'Инструменты для занятий', findAnything: 'Найти инструмент, тему или лекцию',
+    create: 'Новое', createTitle: 'Что хотите создать?', study: 'Занятия', studyTitle: 'Всё для учёбы', findAnything: 'Найти инструмент, тему или лекцию',
     sections: { learn: 'Учиться и создавать', study: 'Занятия', help: 'Помощь' },
     make: {
       record: { title: 'Записать лекцию', body: 'Вживую, с микрофона' },

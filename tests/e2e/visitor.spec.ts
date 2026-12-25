@@ -67,9 +67,9 @@ test('after making an account, the student is back where they were', async ({ pa
   await page.getByRole('textbox').fill('Maya');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/play\/moths$/);
-  // In the app now, not in the visitors' frame. (Not the main menu: on a phone a game hides it.)
+  // In the app now, not in the visitors' frame. (Not the main menu with its study tools: on a phone a game hides it.)
   await expect(page.locator('[data-moth]').first()).toBeVisible();
-  await expect(page.getByRole('banner').getByRole('button', { name: en.shell.studyTitle })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: en.nav.account })).toBeVisible();
   await expect(page.getByRole('link', { name: en.auth.signUp })).toHaveCount(0);
 });
 

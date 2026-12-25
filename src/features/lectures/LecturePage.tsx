@@ -97,7 +97,7 @@ export default function LecturePage() {
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('notes');
   const audio = useRef<HTMLAudioElement>(null);
-  /** The notes are being read aloud: the reading player takes the dock's place. */
+  /** The notes are being read aloud. */
   const [reading, setReading] = useState(false);
   /** The recording was started: its player stays in sight. */
   const [heard, setHeard] = useState(false);
@@ -623,7 +623,7 @@ export default function LecturePage() {
       </Sheet>
 
       <LectureTools lecture={lecture} view={tab} onView={show} onAsk={openAsk} />
-      {!reading && <LectureDock lecture={lecture} view={tab} onView={show} onAsk={openAsk} />}
+      <LectureDock lecture={lecture} view={tab} onView={show} onAsk={openAsk} />
     </div>
   );
 }

@@ -379,6 +379,7 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
 .reading-look[data-joined] [data-read] { letter-spacing: normal; }
 .reading-look .katex, .reading-look code { letter-spacing: normal; word-spacing: normal; line-height: 1.2; }
 /* "Read to me": the part being read is lit and the rest steps back (still readable). */
+@media (width < 64rem) { .is-reading [data-read] { scroll-margin-block: 4.5rem 13rem; } }
 .is-reading [data-read] { transition: color 240ms var(--ease-out), background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out); cursor: pointer; }
 .is-reading [data-read]:not([data-lit]):not(figure), .is-reading [data-read]:not([data-lit]):not(figure) :not([aria-hidden]) { color: var(--color-muted); }
 .is-reading [data-lit] { --lit: #ffedc2; background-color: var(--lit); box-shadow: 0 0 0 0.4em var(--lit); border-radius: 0.375rem; }

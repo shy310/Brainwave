@@ -127,9 +127,9 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
       {!isYoung(profile?.grade) && <nav aria-label={t.tutor.title} className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
-          <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-center">
+          <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-center max-[359px]:px-1">
             <span dir="ltr" aria-hidden="true" className="shrink-0 text-2xl font-extrabold text-link">{sign}</span>
-            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-[13px]">{words.open}</span><span className="mt-0.5 block text-[14.5px] leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
+            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-[13px] max-[359px]:text-xs">{words.open}</span><span className="mt-0.5 block text-[14.5px] leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
           </Link>
         ))}
       </nav>}

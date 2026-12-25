@@ -43,7 +43,7 @@ export const StudyReminderControl = () => {
     <div className="space-y-3">
       <p className="text-sm text-muted">{tn.dailyHint}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="time" aria-label={tn.time} className="w-32" value={r.time} onChange={(e) => void save({ ...r, time: e.target.value || r.time })} />
+        <Input type="time" aria-label={tn.time} className="max-w-32" value={r.time} onChange={(e) => void save({ ...r, time: e.target.value || r.time })} />
         {r.enabled
           ? <Button variant="secondary" onClick={() => void save({ ...r, enabled: false })}>{tn.turnOff}</Button>
           : <Button onClick={() => void turnOn()}>{tn.turnOn}</Button>}

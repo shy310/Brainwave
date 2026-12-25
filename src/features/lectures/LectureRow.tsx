@@ -13,7 +13,7 @@ import { LectureThumb, type Tone } from './LectureThumb';
 
 export const KNOWN: Record<Locale, (n: number, of: number) => string> = {
   en: (n, of) => `${n} of ${of} cards known`, he: (n, of) => `${n} מתוך ${of} כרטיסיות בראש`,
-  ar: (n, of) => `${n} من ${of} بطاقة محفوظة`, ru: (n, of) => `Выучено карточек: ${n} из ${of}`,
+  ar: (n, of) => `${n} من ${of} بطاقة محفوظة`, ru: (n, of) => `${n} из ${of} ${of % 10 === 1 && of % 100 !== 11 ? 'карточки' : 'карточек'}`,
 };
 export interface Known { n: number; of: number }
 
@@ -36,7 +36,7 @@ export const LectureRow = ({ lecture: l, tone, known, folder, className }: { lec
     <Link to={`/lectures/${l.id}`} className={cn('group flex min-w-0 items-center gap-3.5 rounded-md py-2.5', className)}>
       <LectureThumb source={l.source} tone={tone} />
       <span className="min-w-0 flex-1 leading-snug">
-        <span className="flex min-w-0 items-center gap-1.5 font-semibold group-hover:text-link"><span className="truncate" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <StarBurst label={t.lectures.library.starred} />}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-semibold group-hover:text-link"><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <StarBurst label={t.lectures.library.starred} />}</span>
         <span className="block truncate text-[14.5px] text-muted">
           {t.lectures.sources[l.source]}{l.duration_sec > 0 && ` · ${t.lectures.minutes(Math.max(1, Math.round(l.duration_sec / 60)))}`}{' · '}
           {new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}{folder && <> · <span dir="auto">{folder}</span></>}

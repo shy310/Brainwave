@@ -184,9 +184,9 @@ export default function ExamPage() {
 
       {/* How long is left, how ready you are, and the one thing to do about it. */}
       <section aria-label={te.readiness} className="rounded-[var(--radius-card)] bg-navy p-5 text-white short:p-4 sm:p-7">
-        <div className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 short:gap-3 sm:flex">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 short:gap-3 sm:flex sm:flex-wrap">
           <span className="rounded-full bg-white p-1.5 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 sm:min-w-60 space-y-1">
             <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-accent-400 short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
             <p className="text-on-navy"><span className="font-semibold text-white">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
             {exam.attempts > 0 && <p className="font-semibold">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}

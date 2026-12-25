@@ -210,7 +210,7 @@ export default function LecturesPage() {
               <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
               <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11" dir="auto" />
             </div>
-            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="w-36 shrink-0 sm:w-48">
+            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[359px]:max-w-36 sm:max-w-48">
               {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
             </Select>
           </div>
@@ -246,11 +246,11 @@ export default function LecturesPage() {
 
           {activeFolder !== 'none' && activeFolder !== 'favorites' && (activeFolder === 'all' ? items!.length : count(activeFolder)) > 0 && (
             <div className="flex flex-wrap gap-2">
-              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-1 bg-surface-2 hover:bg-line sm:flex-none')}>
-                <BookOpenCheck className="size-5" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
+              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+                <BookOpenCheck className="size-5 shrink-0" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
               </Link>
-              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-1 bg-surface-2 hover:bg-line sm:flex-none')}>
-                <Gamepad2 className="size-5" aria-hidden="true" />{t.game.play}
+              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+                <Gamepad2 className="size-5 shrink-0" aria-hidden="true" />{t.game.play}
               </Link>
             </div>
           )}

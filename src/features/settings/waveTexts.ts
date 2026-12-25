@@ -18,7 +18,7 @@ export const WAVE_TEXTS: Record<Locale, { how: string; modes: Record<WaveMode, s
     feel: 'أرني Wave وهو…', feelings: { happy: 'سعيد', curious: 'فضولي', thinking: 'يفكر', surprised: 'متفاجئ', proud: 'فخور', worried: 'قلق', sleepy: 'نعسان', cheeky: 'مشاكس' },
   },
   ru: {
-    how: 'Насколько активен Wave', modes: { lively: 'Живой', calm: 'Спокойный', off: 'Выключен' },
+    how: 'Насколько активен Wave', modes: { lively: 'Живой', calm: 'Тихий', off: 'Выкл.' },
     hints: { lively: 'Он приходит, помогает и уходит.', calm: 'Он меняет выражение, но не двигается по экрану.', off: 'Он не появляется. Всё остальное работает как раньше.' },
     feel: 'Покажи, какой Wave, когда он…', feelings: { happy: 'радуется', curious: 'любопытствует', thinking: 'думает', surprised: 'удивляется', proud: 'гордится', worried: 'волнуется', sleepy: 'хочет спать', cheeky: 'шалит' },
   },

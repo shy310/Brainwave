@@ -3,11 +3,14 @@ import { en } from '../../src/i18n/en';
 import { ar } from '../../src/i18n/ar';
 import { ru } from '../../src/i18n/ru';
 
-test('switch the app to Arabic (right to left) and Russian from the header', async ({ page }) => {
+test('switch the app to Arabic (right to left) and Russian from the header', async ({ page, isMobile }) => {
+  // On a phone the picker is in the account menu.
+  const account = async (t: typeof en) => { if (isMobile) await page.getByRole('button', { name: t.nav.account }).click(); };
   await onboard(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
   const picker = page.getByRole('button', { name: en.onboarding.language });
+  await account(en);
   await picker.click();
   await page.getByRole('menuitem', { name: 'العربية' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -25,6 +28,7 @@ test('switch the app to Arabic (right to left) and Russian from the header', asy
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
+  await account(ar);
   await page.getByRole('button', { name: ar.onboarding.language }).click();
   await page.getByRole('menuitem', { name: 'Русский' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

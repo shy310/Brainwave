@@ -82,7 +82,7 @@ export default function TopicPage() {
       </header>
 
       <nav className="flex flex-wrap gap-2" aria-label={topic.title[locale]}>
-        <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'press bg-brand-600 text-white hover:bg-brand-700')}>
+        <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>
           <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
         </Link>
         <Link to={`/tutor?topic=${topicId}`} className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>

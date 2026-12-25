@@ -114,8 +114,6 @@ for (const locale of LOCALES) for (const width of [320, 390, 1280]) test(`fits a
     await shot('a');
     await page.locator('[data-tile]').first().click();
     await page.locator('[data-tile]').first().click();
-    // From the top, so that nothing is half under the bar there.
-    await page.evaluate(() => scrollTo(0, 0));
     if (part === 'make') expect(await violations(page)).toEqual([]);
     await page.locator('[data-run]').click();
     await expect(page.getByTestId('told-why')).toBeVisible();

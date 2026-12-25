@@ -45,7 +45,9 @@ export const withoutWave = (page: Page) => page.addInitScript(() => localStorage
 /** Any tool, from any page: it is in "Study tools". */
 export const openTool = async (page: Page, t: typeof en, path: string) => {
   await page.getByRole('button', { name: t.shell.studyTitle }).click();
-  await page.getByRole('dialog', { name: t.shell.studyTitle }).locator(`a[href="${path}"]`).click();
+  const tools = page.getByRole('dialog', { name: t.shell.studyTitle });
+  await tools.locator(`a[href="${path}"]`).click();
+  await expect(tools).toBeHidden(); // while it slides away the page under it can't be typed in
 };
 
 /** True when the page scrolls sideways (a layout bug on phones). */

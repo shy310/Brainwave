@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
+import { test, expect, onboard, hasHorizontalOverflow, openTool } from './fixtures';
+import { en } from '../../src/i18n/en';
 
 const sc = (over: Record<string, unknown>) => ({ kind: 'title', heading: 'H', items: [], latex: '', fn: '', xMin: -5, xMax: 5, narration: 'Hello.', ...over });
 const SCRIPT = {
@@ -24,10 +25,11 @@ const mockAi = async (page: Page) => {
   return calls;
 };
 
-test('make a video from a request, play it, jump scenes and ask about a moment', async ({ page }) => {
+test('make a video from a request, play it, jump scenes and ask about a moment', async ({ page, isMobile }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  await page.getByRole('link', { name: 'Video lessons', exact: true }).first().click();
+  if (isMobile) await openTool(page, en, '/videos');
+  else await page.getByRole('link', { name: 'Video lessons', exact: true }).first().click();
   await page.getByLabel('What do you want to learn?').fill('parabolas');
   await page.getByRole('radio', { name: /Longer/ }).click();
   await page.getByRole('button', { name: 'Make the video' }).click();
@@ -55,7 +57,7 @@ test('make a video from a request, play it, jump scenes and ask about a moment',
   expect(material.focus).toContain('Its graph');
 
   // Saved and listed.
-  await page.getByRole('link', { name: 'Video lessons' }).first().click();
+  await page.getByRole('link', { name: 'Video lessons' }).filter({ visible: true }).first().click();
   // Twice: it was stopped halfway, so it also stands on top to go on with.
   await expect(page.getByRole('link', { name: /Parabolas in two minutes/ })).toHaveCount(2);
 });

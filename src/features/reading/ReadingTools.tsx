@@ -32,7 +32,7 @@ const savedLook = (): Look => {
   } catch { return { size: 0, spacing: 0 }; }
 };
 
-const onScreen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 128 && r.top < window.innerHeight - 140; };
+const onScreen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 128 && r.top < window.innerHeight - (matchMedia('(min-width: 1024px)').matches ? 140 : 210); };
 
 /**
  * A text to read or to listen to: "Read to me" says it part by part with the
@@ -179,11 +179,12 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
       </div>
       {open && (
         <>
-          <div aria-hidden="true" className="h-44 print:hidden" />
+          <div aria-hidden="true" className="h-44 max-lg:h-52 print:hidden" />
           {/* On the body: inside a part of the page that moves, "fixed" would stay with that part. */}
-          {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
+          {/* On a phone it is above the bar at the bottom, so the study tools stay one tap away. */}
+          {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 max-lg:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-lg:pb-2 print:hidden">
             <section aria-label={tr.player} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
-              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
+              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3.5 max-lg:space-y-1.5 max-lg:pb-2.5 max-lg:pt-2.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
               <div className="flex items-baseline justify-between gap-3 px-1 text-sm">
                 <p className="min-w-0 truncate font-semibold" dir="auto">{ended ? tr.done : parts[at].under || tr.player}</p>
                 <p className="shrink-0 tabular-nums text-muted">{tr.part(ended ? parts.length : at + 1, parts.length)}</p>
