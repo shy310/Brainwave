@@ -94,7 +94,84 @@ components:
     height: "36px"
 ---
 
-# Design System: BrainWave
+# Wave's world (the new design, being tried at `/design/4`)
+
+Shy's choice in December 2026: the order, the calm menu and the book covers of design 3, with the colour, size and energy of design 2, all built from Wave himself. Until Shy says yes this is a proposal. The older rules below still describe the live app; step 2 of the redesign replaces them.
+
+**The test:** cover Wave with your hand. The page must still look like the place he lives in.
+
+## What Wave is made of
+Everything below comes from the drawing of Wave, not from taste.
+
+| In Wave | In the app |
+|---|---|
+| A round body that flows up into **a curl**, with a gap beside it | **The curl corner.** Things you can finish (a cover, a game, a day) have one corner that flows up to a tip with a gap beside it. The other corners are quiet. |
+| **The spark** floats in that gap | **The spark lands in the curl when it's finished.** Until then the gap is empty. That is the only thing yellow means. |
+| Light from the **top left**, one hard-edged **crescent** of deeper colour at the bottom right | **The crescent.** Everything solid (a button, a cover, a stone, a globe, a big number) has the same light and the same crescent. Text, lines and paper have none. |
+| His shade is not a darker blue but **a bluer blue** | Every colour has a shade that leans to its cooler or redder neighbour, never the same colour with black. |
+| Two white pill eyes, no mouth | All friends have the same eyes. Feeling is in the eyes, the lean and the movement. |
+| He is a drop: he **stretches, lands and settles** | One movement: go, stretch a little along the way, squash a little, settle. |
+
+## Shapes
+- Straight and in order: columns, rows, text, menus. Curved: the land, the covers, what you press.
+- Big curves run through a whole page: hills and waves with one crest that curls over, never a row of equal bumps.
+- Four kinds of surface, and they look different because they do different things:
+  1. **Land**: a field of colour from edge to edge, with a flowing edge. For a place (a subject, the top of a page).
+  2. **Curl corner**: something you can finish.
+  3. **Paper**: plain, square-edged and quiet. For reading and writing.
+  4. **Drop**: a button. Fully round, lit, with the crescent.
+- Never a box in a box. A list is lines on the land or on paper.
+
+## Colour
+Wave is a strong blue with a yellow spark. He stands out best against warm colours and against night, so that's what the world around him is made of. Blue is his, and the colour of the next thing to do.
+
+| | Light | Shade | For |
+|---|---|---|---|
+| Wave blue | `#1482ff` | `#0a48df` | Wave. Buttons use `#0b62ee` and `#0a3fc4`, so white letters pass 4.5:1 |
+| Spark | `#ffc02e` | `#f39a12` | Understood or finished. Nothing else |
+| Coral | `#ff5a47` | `#cf2f3a` | Maths, and Pi |
+| Green | `#1fb866` | `#0b7f5a` | Science, and Sprout |
+| Turquoise | `#12b5b0` | `#0a7d92` | Geography |
+| Clay | `#e07a3a` | `#ad4a22` | History |
+| Violet | `#7d5cf5` | `#5433cf` | Computers |
+| Pink | `#ff86b3` | `#dd3f83` | Languages (word lists) |
+| Plum | `#a1489c` | `#6d2478` | Economics |
+| Ground | `#fff1ea` | | The page by day: the colour of the light, not grey and not pale blue |
+| Paper | `#ffffff` | | Reading and writing |
+| Ink | `#1c1440` | | Text |
+| Night | `#17123f`, `#221b58` | | The same world after sunset, for dark mode |
+
+White letters on a field use the shade when the light tone is too light for them.
+
+## Letters
+**Rubik**, one family for all four languages, already in the app and free (OFL-1.1).
+- Titles: Rubik Black (900), tight, large: 44 to 120 px. Round and heavy like Wave. One very large word or number per page may carry the crescent too.
+- Text: Rubik 400 at 17 to 19 px and 1.6 line height, at most 66 letters a line. Labels: 600.
+
+## Movement
+- 180 to 420 ms. Leaves fast, arrives soft, one small settle. Stretch at most 8 %.
+- A press squashes the thing; letting go springs it back.
+- Going from a cover to its lecture, the cover itself grows into the page.
+- Scenes move only while you can see them, and stand still for people who prefer less movement.
+
+## When Wave appears
+At most once on a screen, never small, and always *on* something: he sits, leans, rides or looks. His eyes point at the next thing to do. He listens to a recording, thinks along in a quiz, comes close after a mistake, jumps when something is finished, sleeps when there is nothing to do. If a page has no moment for him, he isn't there.
+
+## His friends
+One for each subject. Same light, same eyes, no mouth, one shape you know from its shadow alone. They stand on their own subject's land, covers and games, and never speak for Wave.
+- **Pi**, maths: a living π. Neat and proud, stands very straight, counts with small nods.
+- **Sprout**, science: a bean that has just come up. Curious, leans in to look.
+- Later: geography, history, computers, languages, economics. (The app's six subjects are maths, science, geography, history, coding and economics; languages live in the word lists.)
+
+## Rich and calm
+Rich: home, subjects, games, the top of a lecture, finishing. Calm: notes, writing, questions: paper, ink, and at most one touch of the style per screen.
+
+## Not allowed
+Pale blobs, sparkles, blue gradients, tilted cards, boxes in boxes, the same header on two kinds of page, an icon in a pale circle, yellow that means nothing, a small Wave in a corner.
+
+---
+
+# The live app until then: Design System BrainWave 2.0
 
 ## Overview
 

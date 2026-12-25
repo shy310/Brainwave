@@ -1,0 +1,67 @@
+/* Every small scene. Things flow, stretch a little and settle; all of it waits while it can't be seen. */
+.scene { display: block; width: 100%; height: 100%; font-family: 'Rubik Variable', sans-serif; }
+.scene *, .who * { animation-play-state: paused; }
+.scene[data-live] *, .who[data-live] * { animation-play-state: running; }
+.scene .tc { transform-box: fill-box; transform-origin: center; }
+@keyframes spin4 { to { transform: translateX(-150px); } }
+.s-spin { animation: spin4 14s linear infinite; }
+@keyframes pin4 { 0%, 8% { transform: translateY(-70px); opacity: 0; } 20% { transform: translateY(4px) scaleY(.94); opacity: 1; } 26%, 90% { transform: none; opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+.s-pin { animation: pin4 5s ease-out infinite; transform-origin: 112px 76px; }
+@keyframes sumA { 0%, 30% { transform: none; opacity: 1; } 44% { transform: translateX(45px) scaleX(1.1); opacity: 1; } 46%, 92% { transform: translateX(45px); opacity: 0; } 93% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+@keyframes sumB { 0%, 30% { transform: none; opacity: 1; } 44% { transform: translateX(-45px); opacity: 1; } 46%, 92% { transform: translateX(-45px); opacity: 0; } 93% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+@keyframes sumX { 0%, 30% { opacity: 1; } 38%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sumC { 0%, 44% { transform: scale(.5); opacity: 0; } 46% { transform: scale(1.16, .88); opacity: 1; } 52% { transform: scale(.95, 1.06); } 58%, 86% { transform: none; opacity: 1; } 92%, 100% { transform: scale(.8); opacity: 0; } }
+.s-sum > * { transform-box: fill-box; transform-origin: center; }
+.s-sum-a { animation: sumA 5.5s ease-in infinite; } .s-sum-b { animation: sumB 5.5s ease-in infinite; } .s-sum-x { animation: sumX 5.5s infinite; } .s-sum-c { opacity: 0; animation: sumC 5.5s infinite; }
+@keyframes beam4 { 0%, 24% { transform: rotate(-7deg); } 40% { transform: rotate(3deg); } 50% { transform: rotate(-1.500deg); } 58%, 92% { transform: none; } 100% { transform: rotate(-7deg); } }
+@keyframes late4 { 0%, 10% { transform: translateY(-80px); opacity: 0; } 24% { transform: translateY(-8px); opacity: 1; } 34%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+.s-beam { transform-origin: 100px 78px; animation: beam4 6s ease-in-out infinite; } .s-late { animation: late4 6s ease-in infinite; }
+@keyframes turn4 { to { transform: rotate(1turn); } }
+.s-minute { animation: turn4 4s linear infinite; } .s-hour { animation: turn4 24s linear infinite; transform: rotate(120deg); } .s-day { animation: turn4 24s linear infinite; }
+@keyframes hop4 { 0%, 12% { transform: none; } 20% { transform: translate(35px, -30px) scaleY(1.05); } 28%, 45% { transform: translate(70px, 0); } 53% { transform: translate(105px, -30px); } 61%, 82% { transform: translate(140px, 0); } 100% { transform: none; } }
+.s-hop { animation: hop4 6s ease-in-out infinite; }
+@keyframes die4 { 0%, 60% { transform: none; } 68% { transform: translateY(8%) scale(1.08, .9); } 80% { transform: translateY(-55%) rotate(180deg); } 92% { transform: rotate(360deg) scale(1.08, .9); } 100% { transform: rotate(360deg); } }
+.s-die-a { animation: die4 4.6s ease-in-out infinite; } .s-die-b { animation: die4 4.6s ease-in-out -.3s infinite; }
+@keyframes inL { 0%, 6% { transform: translateX(-130px); } 20% { transform: translateX(4px); } 26%, 90% { transform: none; } 100% { transform: translateX(-130px); } }
+@keyframes inR { 0%, 26% { transform: translateX(110px); } 40% { transform: translateX(-4px); } 46%, 90% { transform: none; } 100% { transform: translateX(110px); } }
+.s-in-l { animation: inL 6s ease-out infinite; } .s-in-r { animation: inR 6s ease-out infinite; }
+@keyframes carry4 { 0%, 20% { transform: translate(36px, 112px) scale(.6); opacity: 0; } 28% { transform: translate(30px, 92px); opacity: 1; } 44% { transform: translate(0, -5px); } 52%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+.s-carry { animation: carry4 5s ease-in-out infinite; }
+@keyframes coin4 { 0%, 4% { transform: translateY(-120px); opacity: 0; } 14% { transform: none; opacity: 1; } 18% { transform: translateY(-4px); } 22%, 88% { transform: none; opacity: 1; } 96%, 100% { opacity: 0; } }
+.s-coin { animation: coin4 6s ease-in calc(var(--i) * .5s) infinite backwards; }
+@keyframes roll4 { 0%, 100% { transform: translateX(8px) rotate(14deg); } 50% { transform: translateX(-10px) rotate(-22deg); } }
+.s-roll { animation: roll4 4.5s ease-in-out infinite; }
+@keyframes drop4 { 0%, 8% { transform: translateY(-110px); } 18% { transform: translateY(2px); } 22% { transform: translateY(-5px); } 26%, 88% { transform: none; opacity: 1; } 96%, 100% { opacity: 0; } }
+.s-drop { animation: drop4 5s ease-in calc(var(--i) * .35s) infinite backwards; }
+@keyframes glow4 { 0%, 100% { transform: scale(.86); } 50% { transform: scale(1.12); } }
+.s-glow { animation: glow4 2.6s ease-in-out infinite; }
+@keyframes charge4 { to { offset-distance: 100%; } }
+.s-charge { offset-path: path('M84 104H36v32h128v-32h-48'); offset-rotate: 0deg; offset-distance: calc(var(--i) * 33%); animation: charge4 4s linear calc(var(--i) * -1.33s) infinite; }
+@keyframes wave4 { to { transform: translateX(50px); } }
+.s-wave { animation: wave4 1.1s linear infinite; }
+@keyframes phase4 { 0% { transform: translateX(-140px); } 100% { transform: translateX(60px); } }
+.s-phase { animation: phase4 7s ease-in-out infinite alternate; }
+@keyframes push4 { 0%, 15% { transform: translateX(-16px); } 70%, 85% { transform: translateX(26px); } 100% { transform: translateX(-16px); } }
+.s-push { animation: push4 5s ease-in-out infinite; }
+@keyframes flap4 { 50% { transform: scaleX(.55); } }
+.s-flap { animation: flap4 .5s ease-in-out infinite; } .s-flap.slow { animation-duration: 3.500s; }
+@keyframes fly4 { 0%, 100% { transform: none; } 25% { transform: translate(14px, -16px) rotate(8deg); } 50% { transform: translate(-6px, -26px) rotate(-6deg); } 75% { transform: translate(-14px, -6px); } }
+.s-fly { animation: fly4 5s ease-in-out infinite; }
+@keyframes ride4 { 0% { offset-distance: 6%; } 34%, 48% { offset-distance: 44%; } 90%, 100% { offset-distance: 88%; } }
+.s-ride { offset-path: path('M0 132C30 128 40 92 70 92s44 0 60-20 40-30 80-34'); offset-distance: 50%; animation: ride4 6s ease-in-out infinite alternate; }
+@keyframes pea4 { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-16px); } 86% { transform: translateY(2px); } }
+.s-pea { animation: pea4 3.6s ease-in-out calc(var(--i) * .14s) infinite; }
+@keyframes cell4 { 0%, 100% { transform: scale(1.03, .98); } 50% { transform: scale(.98, 1.03); } }
+@keyframes float4 { 0%, 100% { transform: translate(-3px, 2px); } 50% { transform: translate(4px, -4px); } }
+.s-cell { animation: cell4 3.4s ease-in-out infinite; } .s-float { animation: float4 5s ease-in-out calc(var(--i, 0) * -1.500s) infinite; }
+@keyframes swapA { 0%, 30% { transform: none; } 45%, 90% { transform: translateY(22px); } 100% { transform: none; } }
+@keyframes swapB { 0%, 30% { transform: none; } 38% { transform: translate(14px, -11px); } 45%, 90% { transform: translateY(-22px); } 100% { transform: none; } }
+.s-swap-a { animation: swapA 5s ease-in-out infinite; } .s-swap-b { animation: swapB 5s ease-in-out infinite; }
+@keyframes rocket4 { 0%, 20% { transform: none; } 26% { transform: translateY(3px) scaleY(.95); } 60%, 78% { transform: translateY(-150px); } 79% { transform: translateY(-150px); opacity: 0; } 80% { transform: none; opacity: 0; } 92%, 100% { opacity: 1; } }
+.s-rocket { transform-origin: 170px 114px; animation: rocket4 6s ease-in infinite; }
+@keyframes supply4 { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(34px); } }
+@keyframes meet4 { 0%, 100% { transform: translate(-2px, -2px); } 50% { transform: translate(17px, 12px); } }
+.s-supply { animation: supply4 5s ease-in-out infinite; } .s-meet { animation: meet4 5s ease-in-out infinite; }
+@keyframes key4 { 0%, 14%, 100% { transform: none; } 6% { transform: translateY(8px); } }
+.s-cap { animation: key4 2.8s ease-out calc(var(--i) * .32s) infinite; }
+@media (prefers-reduced-motion: reduce) { .scene *, .who * { animation: none !important; } .s-late, .s-sum-c { opacity: 0; } }

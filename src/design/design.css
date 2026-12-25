@@ -17,5 +17,7 @@
 .design-start li a:hover strong { text-decoration: underline; }
 .design-start .waves { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 48px; margin-block: 8px 20px; }
 .design-start figure > :is(img, svg) { height: 230px; width: auto; } .design-start figcaption { margin-top: 10px; font-weight: 600; }
+.design-start .cast { display: flex; justify-content: center; align-items: flex-end; gap: 6%; margin-block: 8px 20px; padding: 44px 6% 24px; background: #fff1ea; color: #1c1440; } .dark .design-start .cast { background: #221b58; color: #fff; }
+.design-start .cast figure { flex: 0 1 26%; text-align: center; } .design-start .cast figure > svg { width: 100%; height: auto; }
 .design-start .tiny span { display: flex; align-items: center; gap: 16px; } .design-start .tiny :is(img, svg) { height: 40px; width: auto; }
 @media (max-width: 600px) { .design-start figure > :is(img, svg) { height: 140px; } .design-start .waves { gap: 28px; } }

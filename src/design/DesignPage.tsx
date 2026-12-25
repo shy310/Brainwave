@@ -8,7 +8,7 @@ import './design.css';
 
 // Each design is its own download.
 const DESIGNS: Record<string, ReturnType<typeof lazy<React.ComponentType<DesignProps>>>> = {
-  1: lazy(() => import('./One')), 2: lazy(() => import('./Two')), 3: lazy(() => import('./Three')),
+  1: lazy(() => import('./One')), 2: lazy(() => import('./Two')), 3: lazy(() => import('./Three')), 4: lazy(() => import('./four/Four')),
 };
 const Start = lazy(() => import('./Start'));
 const PAGES = ['home', 'lecture', 'games'] as const;
@@ -31,7 +31,7 @@ const DesignPage = () => {
     <div className="design" lang={lang} dir={he ? 'rtl' : 'ltr'}>
       <nav className="design-switch" aria-label={he ? 'מעבר בין העיצובים' : 'Switch design'}>
         <Link to="/design" aria-current={Design ? undefined : 'page'}>{he ? 'עיצוב' : 'Design'}</Link>
-        <span className="set">{['1', '2', '3'].map((k) => <Link key={k} to={`/design/${k}/${page}`} aria-current={k === n ? 'page' : undefined}>{k}</Link>)}</span>
+        <span className="set">{['1', '2', '3', '4'].map((k) => <Link key={k} to={`/design/${k}/${page}`} aria-current={k === n ? 'page' : undefined}>{k}</Link>)}</span>
         {Design && <span className="set">{PAGES.map((p) => <Link key={p} to={`/design/${n}/${p}`} aria-current={p === page ? 'page' : undefined}>{pageNames[p]}</Link>)}</span>}
         <span className="end">
           <button type="button" onClick={() => setLocale(he ? 'en' : 'he')} lang={he ? 'en' : 'he'}>{he ? 'EN' : 'עב'}</button>
