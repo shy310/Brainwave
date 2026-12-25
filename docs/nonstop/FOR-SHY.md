@@ -18,6 +18,7 @@ None of these needs AI or credits.
 - **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
 - **Go on where you stopped**: play a video or podcast for a bit, leave, and open Videos, Podcasts or the home page.
 - **A wrong answer gets a second look**: a reason or a hint, and one more try before the answer. Answer something wrong in the example lecture's quiz.
+- **"Let someone quiz you"**: give the phone to somebody and let them ask. Lectures → Review.
 - **The app checks the AI's sums** and puts a wrong one right under the answer. It only shows when the AI slips.
 - **Before a video lesson sums up, it asks you first.** `/videos/example-six`, the last part.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.

@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
-import { Headphones, Undo2 } from '@/ui/icons';
+import { Headphones, Undo2, Users } from '@/ui/icons';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -29,6 +29,8 @@ import { useVoices } from '@/features/media/speech';
 import { voiceFor } from '@/features/media/sayAll';
 import { ByEar, cardLang } from './ByEar';
 import { EAR_TEXTS } from './earTexts';
+import { QuizMe } from './QuizMe';
+import { QUIZ_ME_TEXTS } from './quizMeTexts';
 
 const RATINGS: { rating: Rating; variant: 'secondary' | 'primary' }[] = [
   { rating: 'again', variant: 'secondary' }, { rating: 'good', variant: 'primary' }, { rating: 'easy', variant: 'secondary' },
@@ -83,6 +85,10 @@ export default function ReviewPage() {
     setEar((e) => e && { ...e, aside: [...e.aside, card] });
     setQueue((q) => (q ? q.slice(1) : q));
   };
+  /** Somebody else holds the screen and asks. */
+  const [asked, setAsked] = useState(false);
+  useEffect(() => { if (card && params.has('ask')) { setParams({}, { replace: true }); setAsked(true); } }, [card, params, setParams]);
+
   // The search opens it directly ("?ear").
   const wanted = params.has('ear') && !!card && canHear;
   useEffect(() => { if (wanted) { setParams({}, { replace: true }); openEar(); } }, [wanted]);
@@ -188,9 +194,13 @@ export default function ReviewPage() {
             </div>
           )}
           {flipped && <SwipeHint keys={3} />}
-          {!flipped && canHear && <div className="text-center"><Button variant="ghost" icon={<Headphones className="size-5" />} onClick={openEar}>{EAR_TEXTS[locale].title}</Button></div>}
+          {!flipped && <div className="flex flex-wrap items-center justify-center gap-x-2">
+            <Button variant="ghost" icon={<Users className="size-5" />} onClick={() => setAsked(true)}>{QUIZ_ME_TEXTS[locale].title}</Button>
+            {canHear && <Button variant="ghost" icon={<Headphones className="size-5" />} onClick={openEar}>{EAR_TEXTS[locale].title}</Button>}
+          </div>}
         </div>
       )}
+      {asked && <QuizMe card={card} turn={`${card?.key}-${reviewed}`} left={tr.left(queue?.length ?? 0)} onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onClose={() => setAsked(false)} />}
       {ear && (
         <ByEar card={card} turn={`${card?.key}-${reviewed}-${ear.aside.length}`} left={tr.left(queue!.length)} answered={reviewed - ear.from} aside={ear.aside.length}
           onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onSkip={skip} onClose={closeEar} />

@@ -928,3 +928,13 @@ Read as search summaries: most of these pages are blocked here. The posts are op
 - **Students want** [tools that follow their own course](https://stacker.com/stories/higher-ed/ai-hype-fades-students-still-want-smarter-study-tools), not more AI. -> Cards only from the lecture, and fewer good ones rather than 15.
 - With a partner, students [judge better what they know](https://sc-pan.github.io/pdf/IZWP_2024.pdf) (title and abstract). -> An idea for study groups.
 - Not found: a study that counts which mistakes AI cards have, and complaints about Turbo AI's cards.
+
+## Cycle 84: being asked by somebody
+
+Read as search summaries.
+
+- **In pairs, students know better what they know.** With flashcards and a partner they remembered [about as much as alone, and judged themselves clearly better](https://www.psychologicalscience.org/conventions/archive/2020annual/paper/28897/). The authors think it's because one [has to say the answer out loud](https://sc-pan.github.io/pdf/IZWP_2024.pdf); a [thesis with the same first author](https://escholarship.org/content/qt9zd141fk/qt9zd141fk.pdf) agrees. -> The student says it, somebody else judges.
+- **Parents don't need to know the subject**: read the questions, [give as few hints as possible](https://edutopia.org/article/how-parents-can-help-their-kids-studying), let the child explain. -> The three rules on the first screen; one hint only.
+- **How parents help matters more than how much.** Two meta-analyses: help that [leaves the child in charge goes with better results, control with worse](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1218534), and [the amount of help hardly matters](https://www.psicothema.com/pdf/4826.pdf). Small effects, and only a link, not a cause. -> No clock, no score to beat, "Silence is fine", and the student starts it.
+- **Sorting cards** into "know it" and "not yet" is [old advice to parents](https://outschool.com/study-tips/how-to-study-for-a-test). -> The same two keys.
+- **Other apps**: found none with a mode for a second person holding the phone; [Quizlar](https://apps.apple.com/app/id6774943639) asks aloud and lets AI judge.

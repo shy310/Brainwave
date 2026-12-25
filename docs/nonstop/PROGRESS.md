@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 83 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 84 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 84: "Let someone quiz you"
+
+- Helps the child whose parent wants to help and doesn't know the subject, and two friends before a test. Better than one more game: families do this anyway, with paper, and then the app doesn't know what was right.
+- `QuizMe.tsx`, in `FlashcardDeck` (lecture, folder, shared decks) and in Review; the search finds it (`/lectures/review?ask`). Half a second of rest after each question, so a double tap doesn't answer two.
+- A right answer after a hint counts as right. Decision: whoever asks may be strict or not; the card comes back later anyway.
+- Account run 83: 53 passed.
 
 ### Cycle 83: flashcards worth learning
 

@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 84: "Let someone quiz you"
+
+- Give the phone to a parent or a friend. They see the question and the answer, read the question aloud, and tap "That's right" or "Not yet". They can give a hint: how the answer begins. After "Not yet" they read the answer aloud, and the question comes round again.
+- The answers count in the normal review. How to try it: Lectures → Review, or the cards of any lecture → "Let someone quiz you". No AI needed.
+
 ## Cycle 83: flashcards worth learning
 
 - The AI now gets clear rules for flashcards: one question, a short answer, and it must still make sense a month later.

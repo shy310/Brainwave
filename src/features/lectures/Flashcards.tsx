@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, RotateCcw, Shuffle, Undo2 } from '@/ui/icons';
-import { useT } from '@/i18n';
+import { Check, RotateCcw, Shuffle, Undo2, Users } from '@/ui/icons';
+import { useI18n, useT } from '@/i18n';
+import { QuizMe } from './QuizMe';
+import { QUIZ_ME_TEXTS } from './quizMeTexts';
 import { cn } from '@/lib/cn';
 import { reducedMotion } from '@/ui/motion';
 import { play } from '@/lib/sound';
@@ -33,7 +35,7 @@ interface DeckProps {
 
 /** Flip-card revision: cards you miss come back at the end, and the end shows how it went. */
 export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: DeckProps) => {
-  const t = useT();
+  const { t, locale } = useI18n();
   const all = () => deck.cards.map((_, i) => i);
   const [round, setRound] = useState<number[]>(all);
   const [queue, setQueue] = useState(all);
@@ -41,6 +43,10 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   const [seen, setSeen] = useState(0);
   const [missed, setMissed] = useState<Set<number>>(() => new Set());
   const [before, setBefore] = useState<{ queue: number[]; seen: number; missed: Set<number> } | null>(null);
+
+  /** Somebody else holds the screen and asks (`turns` tells one question from the next). */
+  const [asked, setAsked] = useState(false);
+  const [turns, setTurns] = useState(0);
 
   const start = (cards: number[]) => { setRound(cards); setQueue(cards); setSeen(0); setFlipped(false); setMissed(new Set()); setBefore(null); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,6 +60,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
     const next = knew ? queue.slice(1) : [...queue.slice(1), queue[0]];
     setQueue(next);
     setFlipped(false);
+    setTurns((n) => n + 1);
     if (knew) setSeen((s) => s + 1);
     play(!next.length ? 'done' : knew ? 'right' : 'wrong');
     // A round can only end on a card you knew, so `missed` is final here.
@@ -72,7 +79,9 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
     <Button variant="ghost" size="sm" icon={<Undo2 className="size-4 rtl:-scale-x-100" />} onClick={undo}>{t.lectures.undoAnswer}</Button>
   );
 
-  if (current === undefined) {
+  const quizMe = asked && <QuizMe card={deck.cards[current]} turn={String(turns)} left={t.lectures.cardOf(Math.min(seen + 1, round.length), round.length)} onAnswer={answer} onClose={() => setAsked(false)} />;
+
+  const end = () => {
     const toReview = round.filter((i) => missed.has(i));
     return (
       <div className="space-y-4 py-6 text-center" aria-live="polite">
@@ -92,10 +101,12 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
         {undoButton}
       </div>
     );
-  }
+  };
   const card = deck.cards[current];
+  // The same place in the page for the talk while the deck behind it ends.
+  if (!card) return <>{end()}{quizMe}</>;
 
-  return (
+  return <>
     <div className="space-y-4">
       <div className="flex items-center justify-between text-sm text-muted">
         <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-600 px-3 py-1 font-bold tabular-nums text-white">{t.lectures.cardOf(seen + 1, round.length)}</span>
@@ -119,8 +130,10 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
         </div>
       )}
       {flipped && <SwipeHint keys={2} />}
+      {!flipped && <div className="text-center"><Button variant="ghost" icon={<Users className="size-5" />} onClick={() => setAsked(true)}>{QUIZ_ME_TEXTS[locale].title}</Button></div>}
     </div>
-  );
+    {quizMe}
+  </>;
 };
 
 /** The answer keys come into view when the card turns, above the bars at the bottom. */
