@@ -21,16 +21,9 @@ import { GAMES, bestKey, type GameId } from './PlayPage';
 import { GameArt } from './GameArt';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { YOUNG_TEXTS } from '@/features/home/youngTexts';
-import { gradeBand, isYoung } from '@shared/grades';
-
-/** The games that need nothing, the ones that suit the grade first. */
-const FREE = {
-  young: ['ten', 'clock', 'coins', 'columns', 'numbers', 'luck', 'push', 'moon', 'lights', 'fingers', 'where', 'voice', 'parts', 'when', 'line', 'trip', 'price', 'peas', 'moths', 'sides'],
-  elementary: ['columns', 'line', 'numbers', 'coins', 'fingers', 'clock', 'where', 'moon', 'lights', 'luck', 'push', 'voice', 'parts', 'trip', 'price', 'when', 'peas', 'moths', 'ten', 'sides'],
-  older: ['where', 'when', 'fingers', 'moths', 'trip', 'price', 'voice', 'lights', 'luck', 'parts', 'peas', 'push', 'sides', 'moon', 'line', 'numbers', 'columns', 'clock', 'coins', 'ten'],
-} as const;
-/** How many of them a young child meets first. */
-const EASY = 4;
+import { isYoung } from '@shared/grades';
+import { played, shelves } from './shelf';
+import { SHELF_TEXTS } from './shelfTexts';
 
 const LOOK: Record<GameId | 'dive', { icon: typeof Send; tile: string }> = {
   dive: { icon: Waves, tile: 'from-brand-600 to-brand-900' },
@@ -68,7 +61,10 @@ export default function GamesPage() {
   /** Without an account there are no lectures to play with. */
   const visitor = !user;
   const young = isYoung(profile?.grade);
-  const free = FREE[young ? 'young' : profile && gradeBand(profile.grade) === 'elementary' ? 'elementary' : 'older'];
+  // As it was when the page opened, so nothing changes places under a finger.
+  const [before] = useState(played.get);
+  const { front, rest } = shelves(profile?.grade, before);
+  const tx = SHELF_TEXTS[locale];
   const tg = t.game;
   const [params, setParams] = useSearchParams();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
@@ -115,28 +111,46 @@ export default function GamesPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="games" back={{ to: visitor ? '/signin' : '/', label: t.nav.home }} title={tg.title} subtitle={tg.subtitle} />
+      <ToolHero tool="games" back={{ to: visitor ? '/signin' : '/', label: t.nav.home }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
-      {(young ? [free.slice(0, EASY), free.slice(EASY)] : [free]).map((list, part) => (
-        <section key={part} className="space-y-3" aria-labelledby={`free${part}`}>
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id={`free${part}`} className="me-auto font-display text-xl font-bold">{young ? YOUNG_TEXTS[locale][part ? 'later' : 'startHere'] : tg.quick}</h2>
-            {part === 0 && (options && options.all > 0
-              ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-brand-700 hover:underline dark:text-brand-300">{tg.fromLectures}</button>
-              : <p className="text-sm text-muted">{tg.needNothing}</p>)}
-          </div>
-          <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:grid-cols-3">
-            {list.map((g) => (
-              <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow">
-                <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-24" />
-                <span className="flex-1 p-3 sm:p-4">
-                  <span className="block font-display text-lg font-bold leading-snug">{tg[g].name}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
-                </span>
-              </Link>
+      <section className="space-y-3" aria-labelledby="front">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h2 id="front" className="me-auto font-display text-xl font-bold">{before.length ? tx.again : young ? YOUNG_TEXTS[locale].startHere : tg.quick}</h2>
+          {options && options.all > 0
+            ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-brand-700 hover:underline dark:text-brand-300">{tg.fromLectures}</button>
+            : <p className="text-sm text-muted">{tg.needNothing}</p>}
+        </div>
+        <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4">
+          {front.map((g) => (
+            <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow">
+              <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-32" />
+              <span className="flex-1 p-3 sm:p-4">
+                {g === before[0] && <span className="mb-1 inline-block rounded-full bg-accent-200 px-2 py-0.5 text-xs font-semibold text-brand-950">{tx.last}</span>}
+                <span className="block font-display text-lg font-bold leading-snug sm:text-xl">{tg[g].name}</span>
+                <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {rest.map(({ shelf, games }) => (
+        <section key={shelf} className="space-y-3" aria-labelledby={`shelf-${shelf}`}>
+          <h2 id={`shelf-${shelf}`} className="font-display text-xl font-bold">{tx[shelf]}</h2>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+            {games.map((g) => (
+              <li key={g} className="grid">
+                <Link to={`/play/${g}`} className="pressable flex min-h-20 items-center gap-3 rounded-2xl bg-surface p-2.5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
+                  <GameArt game={g} className="h-[3.75rem] w-24 shrink-0 rounded-xl bg-[#0b2559]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display font-bold leading-snug">{tg[g].name}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted">{tg[g].body}</span>
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ))}
 

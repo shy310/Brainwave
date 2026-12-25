@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 104 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 105 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 105: the games page
+
+- Helps: every student who opens Games. Twenty equal cards were 2,800 px of scrolling with no order you could see. Better than a new game: the ones we have weren't being found.
+- `src/features/game/shelf.ts` (order per grade, subject, `bw.played`), `shelfTexts.ts`, `GamesPage.tsx`; `GameHead` writes down which game was opened, on this device only. A new free game goes into `ORDER` and `SHELF` there.
+- Decisions: nothing is counted or praised ("6 of 20 tried" would be a push to collect). The order doesn't change while the page is open.
+- Found by the full run on cycle 103's build: "Play" was one pixel out of sight on a 360 x 640 phone in Russian (fixed), and a test of mine that assumed three columns (fixed). `quiz-me.spec.ts:28` (ru) failed once on contrast and then passed 8 times in a row: not explained yet.
+- Kept on purpose: the emoji on the landing page's sample notes, because real lecture titles have one too.
 
 ### Cycle 104: take a side
 

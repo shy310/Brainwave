@@ -1,11 +1,15 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { BackLink } from '@/ui/PageHeader';
+import { played } from './shelf';
 
 /** The way back, the name of the game and what can be chosen beside it. On a low laptop screen it is all one row, so the board and the answers fit under it. */
 export const GameHead = ({ name, back, children, className }: { name: string; back?: { to: string; label: string }; children?: ReactNode; className?: string }) => {
   const t = useT();
+  const { pathname } = useLocation();
+  useEffect(() => played.add(pathname), [pathname]);
   return (
     <div className="space-y-4 short:space-y-2 low:flex low:items-center low:gap-4 low:space-y-0">
       <BackLink to={back?.to ?? '/play'} label={back?.label ?? t.game.title} className="low:shrink-0" />

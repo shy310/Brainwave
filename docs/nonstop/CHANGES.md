@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 105: twenty games without a wall
+
+- The games page (`/play`) now has four big cards in front: the game you played last, and new ones that suit your grade. The others are short rows under "Numbers", "Nature and technology" and "People and the world".
+- Without an account the page no longer talks about "your own lectures".
+- On small phones "Play" is again fully in sight when an example episode opens in Russian.
+
 ## Cycle 104: a debate where you take a side
 
 - New example episode "Can you study with music on?" (`/podcasts/example-songs`), in four languages. Ruth wants silence, Theo never studies without music, and both have to give something up.

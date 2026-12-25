@@ -48,6 +48,7 @@ for (const locale of LOCALES) test(`a visitor tries a lesson, a podcast and a ga
 
   await page.getByRole('link', { name: tx.all }).click();
   await expect(page.locator('a[href^="/play/"]')).toHaveCount(20);
+  await expect(page.getByText(t.game.subtitle)).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.locator('a[href="/play/clock"]').click();
   await expect(page.getByTestId('clock')).toBeVisible();

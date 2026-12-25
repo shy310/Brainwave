@@ -1152,3 +1152,14 @@ Search summaries, not full papers. The study on music itself was blocked here.
 - **Dialogue or monologue**: watching two people talk teaches more in some studies, mostly when students watch together and are active ([Chi and others](https://education.asu.edu/sites/default/files/lcl/why_students_learn_more_from_dialogue.pdf)). -> The listener gets something to do.
 - **Arguing to understand** works better than arguing to win ([Asterhan and Babichenko](https://scholars.huji.ac.il/sites/default/files/christaasterhan/files/asterhanbabichenko_jep_inpress_preproofed_0.pdf)). -> No winner; both hosts give something up, and you see the other side's best point.
 - **NotebookLM** has a debate format with two hosts who take opposite positions ([Google](https://support.google.com/notebooklm/answer/16212820)); a reviewer found it a little long ([CNET on AOL](https://www.aol.com/news/notebooklms-audio-overviews-ai-voices-214600725.html)). In what I read, the listener has no side of their own there.
+
+## Cycle 105: finding things in an app with many things
+
+Search summaries, not full papers.
+
+- People use [a small part](https://www.nngroup.com/articles/stagnating-expertise/) of what a program can do, even after years, and miss what lies just beside their task. Starting with [few functions](https://www.nngroup.com/articles/training-wheels-user-interface/) helped them later with the rest, but the way to the rest must be [visible](https://nngroup.com/articles/progressive-disclosure/). -> Four in front, all others on the same page.
+- Choice motivates ([Patall and others](https://pubmed.ncbi.nlm.nih.gov/18298272/), 41 studies); a second-hand summary says the effect levels off at about five. I couldn't check that number. -> Four.
+- What students complain about: [Quizlet](https://ca.trustpilot.com/review/www.quizlet.com?page=4) reviews name "too many options" beside ads and paywalls; an [Anki](https://forums.ankiweb.net/t/to-me-this-app-is-a-fail/17042) user searched up to 45 minutes for one function.
+- [Spotify](https://community.spotify.com/t5/Your-Library/Bring-back-quot-Recently-Played-quot-please/td-p/4923697) users ask for "Recently played" back whenever it moves, and others complain when it is all they see. -> The last one and new ones side by side, always in the same place.
+- Cards or lists: in a [test with shop pages](https://www.realeye.io/blog/post/list-vs-grid-which-product-layout-drives-more-sales-on-smartphones/) lists drew more attention to text and grids to pictures. -> Big cards in front, rows for the rest.
+- Children: names beside pictures help at [different ages](https://www.usertesting.com/blog/ux-for-kids), and children scroll when they can see that something follows ([Nielsen Norman](https://nngroup.com/articles/childrens-websites-usability-issues)).

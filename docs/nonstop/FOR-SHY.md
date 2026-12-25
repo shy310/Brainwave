@@ -4,40 +4,18 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 ## 1. The best changes
 
-None of these needs AI or credits.
+None of these needs AI or credits. Everything else, with how to try it, is in CHANGES.md.
 
-- **Try before signing up.** Open the first page signed out → "Try something first". The example lessons, episodes and games now open without an account, so you can send anyone a link like `/videos/example-pill`.
-- **Video lessons.** `/videos/example` (stop at "You drive" and drag the point). They can now also draw geometry, maps, molecules, circuits, forces, heredity, chance, a heart or a cell, the Moon, a walk with its graph, running programs, and tones you really hear (`/videos/example-hum`, sound on): `/videos/example-moon` (for young children too), `/videos/example-walk`, `/videos/example-seasons`, `/videos/example-heart`, `/videos/example-corner`, `-summer`, `-flame`, `-lights`, `-push`, `-peas`, `-loop`, `-six`.
-- **Podcasts.** Podcasts → "Listen to an example". A second one, a true story, is under "More examples". New, for older students: "The test says yes. So are you ill?". The hosts wait for your answer and react to it. "On the go" is for the bus.
-- **You're the guest.** Under any episode: a host who knows nothing asks *you* to explain it (the page opens without AI, the talk needs it).
-- **Review by ear.** Flashcards read to you on a walk: Lectures → Review → "Review by ear".
-- **It fits a first-grader now.** Settings → grade 1, then look at Home, play "Make ten" and watch "Where does the Sun go at night?" (Video lessons) and listen to "Who took my puddle?" (Podcasts).
-- **"Pea detective"**, a new game about heredity: Games → Pea detective. The games page itself is shorter too.
-- **"On the line"**, a new game about fractions, decimals and negative numbers: Games → On the line.
-- **"Where is the Moon?"**, a new game: Games → Where is the Moon?
-- **"Name the part"**, a new game: cell, flower, heart, eye. Games → Name the part.
-- **"Pure luck?"**, a new game: Games → Pure luck? Try to fake a coin.
-- **Go on where you stopped**: play a video or podcast for a bit, leave, and open Videos, Podcasts or the home page.
-- **A wrong answer gets a second look**: a reason or a hint, and one more try before the answer. New: then you see where the lecture says it. Answer something wrong in the example lecture's quiz.
-- **"Let someone quiz you"**: give the phone to somebody and let them ask. Lectures → Review.
-- **The app checks the AI's sums** and puts a wrong one right under the answer. It only shows when the AI slips.
-- **Before a video lesson sums up, it asks you first.** `/videos/example-six`, the last part.
-- **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
-- **Wave reads quiz questions aloud**, by itself up to grade 2.
-- **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
-- **"See your voice"**, new: hum and watch the waves of your own voice. Games → See your voice.
-- **Economics has its first lesson and game**, new: `/videos/example-tickets`, then Games → The right price.
-- **A podcast debate where you take a side**, new: Podcasts → open the example → "Can you study with music on?" in the list below it.
-- **Sums in columns, up to long division**, new: Games → Column by column. Make mistakes on purpose, for example always take the smaller digit from the larger one.
-- **A lesson about money for young children**, new: "What is money good for?" at `/videos/example-coin`, then Games → Wave's shop.
-- **A lesson about evolution**, new: "Why did the medicine stop working?" at `/videos/example-pill`, then Games → Hidden moths.
-- **Twenty new games.** Games → try "Wave's day" with a young child (setting a clock), "Hidden moths" (you're the bird), "Fingers up!" with a friend, "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
-- **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.
-- **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists". New: "From a photo" (needs AI).
-- **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.
-- **Mistakes can be reported**, and there is a privacy page (`/privacy`).
-- **"Download everything"**: all of a student's notes, cards and results in one file. Settings → Account.
-- Everything else, with how to try it: CHANGES.md.
+1. **Try before signing up.** Open the first page signed out → "Try something first". Example lessons, episodes and all 20 games open without an account, so you can send anyone a link.
+2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). For young children: `/videos/example-coin`.
+3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Can you study with music on?", a debate where you take a side.
+4. **Twenty new games**, sorted by subject. Games → try "Column by column" (new: make mistakes on purpose), "Hidden moths" and "Where is it?".
+5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept.
+6. **A wrong answer gets a second look** and comes back later: answer something wrong in the example lecture's quiz, then open Lectures → Weak spots.
+7. **Study without a screen or with a friend.** Lectures → Review → "Review by ear", or "Let someone quiz you".
+8. **It fits a first-grader.** Settings → grade 1, then look at Home and play "Make ten".
+9. **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.
+10. **Safer to launch.** The app checks the AI's sums, mistakes can be reported, there is a privacy page (`/privacy`), and students can download everything (Settings → Account).
 
 ## 2. What you must do yourself
 

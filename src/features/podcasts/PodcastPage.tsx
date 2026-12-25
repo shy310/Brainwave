@@ -135,7 +135,7 @@ export default function PodcastPage() {
       <header className="flex items-center gap-4 sm:gap-5">
         <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl shadow-[var(--shadow-lift)] sm:w-24 low:w-14" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
-          <h1 className="text-2xl font-bold leading-tight sm:text-3xl" dir="auto">{episode.title}</h1>
+          <h1 className="text-2xl font-bold leading-tight short:text-xl sm:text-3xl" dir="auto">{episode.title}</h1>
           <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>
         </div>
         {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}

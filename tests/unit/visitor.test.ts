@@ -18,7 +18,7 @@ describe('what somebody without an account can open', () => {
   });
 
   it('holds every game that the games page offers without lectures', () => {
-    const page = readFileSync('src/features/game/GamesPage.tsx', 'utf8');
+    const page = readFileSync('src/features/game/shelf.ts', 'utf8');
     for (const list of ['young', 'elementary', 'older']) {
       const ids = [...page.match(new RegExp(`${list}: \\[([^\\]]+)\\]`))![1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
       expect(ids.sort(), list).toEqual([...FREE_GAMES].sort());
