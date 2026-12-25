@@ -59,8 +59,8 @@
 .d2 .motif .inv { stroke: var(--b); } .d2 .motif .hot { stroke: var(--c); } .d2 .motif .inv2 { stroke: var(--b); }
 
 /* A lecture: the title is a poster, the notes below are quiet. */
-.d2 .doc > header { position: relative; overflow: clip; isolation: isolate; padding: 28px 20px 24px; min-height: 380px; display: flex; align-items: flex-end; }
-.d2 .doc h1 { font-size: clamp(104px, 31vw, 250px); line-height: .78; }
+.d2 .doc > header { position: relative; overflow: clip; isolation: isolate; padding: 26px 20px 20px; min-height: 300px; display: flex; align-items: flex-end; }
+.d2 .doc h1 { font-size: clamp(88px, 26vw, 250px); line-height: .8; }
 .d2 .track { position: sticky; top: 40px; z-index: 10; display: flex; gap: 3px; background: var(--paper); padding-bottom: 3px; }
 .d2 .track i { flex: 1; height: 12px; background: linear-gradient(var(--red), var(--red)) no-repeat 0 / calc(var(--p) * 100%) var(--grey); }
 .d2:lang(he) .track i { background-position-x: 100%; }
@@ -124,9 +124,9 @@
   .d2 .exam .what { inset: auto 24px 20px; font-size: 23px; }
   .d2 .game { grid-area: 2 / 3; } .d2 .game .motif { width: 25vh; top: 2vh; inset-inline-end: 16px; } .d2 .game h2 { font-size: 66px; bottom: 50px; } .d2 .game .what { font-size: 23px; bottom: 20px; }
   .d2 .rec { grid-area: 2 / 4; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 24px; } .d2 .rec h2 { font-size: 56px; } .d2 .rec i { width: 96px; }
-  .d2 .doc > header { min-height: 560px; padding: 40px 48px; } .d2 .doc h1 { font-size: clamp(170px, 19vw, 300px); }
+  .d2 .doc > header { min-height: 0; padding: 40px 48px 28px; } .d2 .doc h1 { font-size: clamp(130px, 13.6vw, 230px); }
   .d2 .tabs { grid-template-columns: repeat(4, max-content); gap: 40px; padding-inline: 48px; font-size: 40px; }
-  .d2 .doc .lead { padding: 48px 48px 0; font-size: 34px; max-width: 980px; }
+  .d2 .doc .lead { padding: 48px 48px 0; font-size: 32px; max-width: 980px; }
   .d2 .doc section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 56px; padding: 88px 0 0 0; padding-inline-start: 48px; align-items: start; }
   .d2 .doc section h2 { font-size: 104px; padding: 0; grid-row: span 3; } .d2 .doc .text { padding: 6px 48px 0 0; font-size: 22px; max-width: 640px; }
   .d2 .doc aside { padding: 26px 32px 28px; } .d2 .doc aside strong { font-size: 58px; } .d2 .doc aside span { font-size: 22px; max-width: 26em; }

@@ -4,7 +4,8 @@ Branch `redesign`, made from `nonstop-upgrade` (3564e8f). Never push or merge to
 A new session: read this file, then DESIGN.md, and go on from "Next".
 
 ## Now
-- **Step 1: three designs** at `/design/1`, `/design/2`, `/design/3` (code in `src/design/`, temporary). Then stop and wait for Shy's choice.
+- **Step 1 is done: three designs** at `/design/1`, `/design/2`, `/design/3` (code in `src/design/`, temporary; `/design` also shows the current and the improved Wave). Pictures side by side: `docs/redesign/designs/`. Draft pull request: https://github.com/shy310/Brainwave/pull/109
+- **Waiting for Shy's choice.** Don't start step 2 before it.
 
 ## Next
 1. Shy picks a design (or a mix) and says yes or no to the improved Wave.
@@ -13,11 +14,19 @@ A new session: read this file, then DESIGN.md, and go on from "Next".
 ## Decisions
 - `/design/...` needs no account, uses real content (the example lecture, the real games) and the app's own texts where there are any.
 - Each design is its own download, so the app's first download does not grow.
+- **1, clean and calm:** the app as a well-set book. No boxes and almost no icons; the home page is one sentence; one yellow marker shows what matters now; key terms stand in the margin. Fonts: Frank Ruhl Libre, Assistant.
+- **2, bold and playful:** a wall of posters. Every part of the app has its own colour, the menu is a row of coloured tabs, letters and numbers are the pictures, a big Wave on the home page. Fonts: Karantina, Anton (digits only: Karantina's 8 looks like a 0), Assistant.
+- **3, smooth like an Apple app:** a shelf of books and a pile of cards that turn and can be thrown off the pile. Book covers bring the colour. Font: Google Sans.
+- Fonts come from `@fontsource` and are all OFL-1.1 (free to use). Only Google Sans covers all four languages. Design 1 still needs Russian (Literata) and Arabic (Noto Naskh); design 2 needs Russian (Oswald) and Arabic (Lalezar).
+- `/design` is only in English and Hebrew, as asked. `tests/e2e/design.spec.ts` checks it and goes away with it.
+- The names, the exam and the number of cards on the home pages are examples, not a real student.
+- The improved Wave (`src/design/NewWave.tsx`): drawn as three clean shapes, traced from the second Higgsfield picture; shine and texture taken out, new eyes. References: the current Wave from the live site.
 - "Before" pictures: made with `npx tsx scripts/walk/walk.ts <folder> <student …>` on the last build of `nonstop-upgrade` (77 pages; phone and laptop, English and Hebrew, light and dark). A small set is in `docs/redesign/before/`.
 
 ## Higgsfield credits (limit 50 in total, never buy)
 | When | What | Credits | Total |
 |---|---|---|---|
+| 25 Dec 2026 | Improved Wave, two tries (2k, 1.5 credits each) | 3 | 3 |
 
 ## What makes the app look AI-made
 From Shy:
