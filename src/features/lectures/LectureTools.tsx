@@ -57,7 +57,7 @@ export const LectureTools = ({ lecture, view, onView, onAsk }: Props) => {
         <div data-wave="ask" className="flex items-center gap-1.5 rounded-xl bg-white p-1.5 text-brand-950 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white">
           <input value={q} onChange={(e) => { setQ(e.target.value); tellWave({ is: 'asking' }); }} onFocus={() => tellWave({ is: 'asking' })} aria-label={t.lectures.askPanel.title} placeholder={x.askField}
             maxLength={2000} autoComplete="off" dir="auto" className="min-h-10 min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-[#4a6190]" />
-          <button type="submit" aria-label={t.lectures.askPanel.open} className="press flex size-10 shrink-0 items-center justify-center rounded-[9px] bg-brand-950 text-white hover:bg-brand-800"><ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden="true" /></button>
+          <button type="submit" aria-label={t.lectures.askPanel.open} className="press flex size-10 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-800"><ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden="true" /></button>
         </div>
       </form>
       <div className="mx-auto max-w-[46rem] px-5 pb-32 sm:px-8 lg:px-5 lg:pb-8 lg:pt-6">

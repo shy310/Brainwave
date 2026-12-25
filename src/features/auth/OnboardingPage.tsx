@@ -1,10 +1,10 @@
+import { WaveHere } from '@/wave/Here';
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider';
 import { takeReturnTo } from './returnTo';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Input, Select } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import { Alert } from '@/ui/Alert';
@@ -45,15 +45,15 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
-      <Logo className="mb-4 self-center" />
-      {/* Wave waves hello from just above the card. */}
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
+      <Logo className="self-start" />
       
-      <Card className="p-6 pt-8 sm:p-8 sm:pt-10 animate-fade-up">
+      <div className="border-t-2 border-fg pt-6">
+        <WaveHere at="ledge" tell="hello" />
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{t.onboarding.title}</h1>
-            <p className="mt-1 text-muted">{t.onboarding.subtitle}</p>
+            <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.onboarding.title}</h1>
+            <p className="mt-2 text-[17px] text-muted">{t.onboarding.subtitle}</p>
           </div>
           {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
           <Field label={t.onboarding.name} error={noName && !name.trim() ? t.onboarding.nameMissing : undefined}>
@@ -81,13 +81,13 @@ export default function OnboardingPage() {
             )}
           </Field>
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium">{t.onboarding.language}</span>
+            <span className="block font-semibold">{t.onboarding.language}</span>
             <Segmented<Locale> label={t.onboarding.language} value={locale} onChange={setLocale}
               options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l] }))} />
           </div>
           <Button type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>
         </form>
-      </Card>
+      </div>
     </div>
   );
 }

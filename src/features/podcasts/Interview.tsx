@@ -11,7 +11,6 @@ import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { Textarea } from '@/ui/Field';
@@ -150,7 +149,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
 
   const given = talk.said.filter((s) => s.answer).length;
   const quotes = useLectureQuotes(from.origin, useMemo(() => talk.end?.missing.map((m) => m.from) ?? [], [talk.end]));
-  const heading = <h1 ref={top} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{talk.end ? tx.after : tx.title}</h1>;
+  const heading = <h1 ref={top} tabIndex={-1} className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem] outline-none">{talk.end ? tx.after : tx.title}</h1>;
 
   if (talk.end) {
     const { end } = talk;
@@ -159,31 +158,31 @@ export const Interview = ({ from }: { from: GuestSource }) => {
         {heading}
         <div className="flex items-end gap-3">
           <HostFace host={0} tone="excited" talks speaking={speaking} className="size-20 shrink-0" />
-          <p dir="auto" className="min-w-0 flex-1 rounded-3xl rounded-es-md bg-brand-600 px-4 py-3 text-lg font-semibold leading-snug text-white">{end.goodbye}</p>
+          <p dir="auto" className="min-w-0 flex-1 rounded-2xl rounded-es-sm bg-brand-600 px-4 py-3 text-lg font-semibold leading-snug text-white">{end.goodbye}</p>
         </div>
         {end.mend.length > 0 && (
-          <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="bg-accent-400 text-brand-950"><PenLine className="size-4" aria-hidden="true" /></Mark>{tx.mend}</h2>
+          <section className="space-y-4 border-t-2 border-fg pt-5">
+            <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="bg-accent-400 text-brand-950"><PenLine className="size-4" aria-hidden="true" /></Mark>{tx.mend}</h2>
             <ul className="space-y-4">{end.mend.map((m, i) => (
               <li key={i} className="space-y-1.5"><p className="text-muted">{tx.said}: <q dir="auto">{m.said}</q></p><p><strong>{tx.right}:</strong> <bdi>{m.right}</bdi></p></li>
             ))}</ul>
-          </Card>
+          </section>
         )}
         {end.clear.length > 0 && (
-          <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
+          <section className="space-y-4 border-t-2 border-fg pt-5">
+            <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
             <ul className="space-y-4">{end.clear.map((c, i) => (
               <li key={i} className="space-y-1"><p className="font-semibold"><q dir="auto">{ltr(c.said)}</q></p><p className="text-muted" dir="auto">{ltr(c.why)}</p></li>
             ))}</ul>
-          </Card>
+          </section>
         )}
         {end.missing.length > 0 && (
-          <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
+          <section className="space-y-4 border-t-2 border-fg pt-5">
+            <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
             <ul className="space-y-4">{end.missing.map((m, i) => (
               <li key={i} className="space-y-2"><p dir="auto">{ltr(m.point)}</p>{quotes[i] && <LectureWords quote={quotes[i]} />}</li>
             ))}</ul>
-          </Card>
+          </section>
         )}
         {saving === 'failed' && <Alert tone="error">{tx.keepFailed}</Alert>}
         <div className="space-y-2">
@@ -200,7 +199,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
   if (!on) return (
     <>
       {heading}
-      <Card className="space-y-5 p-5 sm:p-7">
+      <section className="space-y-5 border-t-2 border-fg pt-5">
         <div className="flex items-start gap-4">
           <HostFace host={0} talks speaking={false} className="size-20 shrink-0 sm:size-24" />
           <div className="min-w-0 space-y-1"><p className="text-sm text-muted">{tx.about}</p><h2 className="text-xl font-extrabold tracking-tight leading-tight [overflow-wrap:anywhere]" dir="auto">{from.title}</h2></div>
@@ -210,7 +209,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           <Button size="lg" onClick={begin}>{talk.now || talk.said.length ? tx.goOn : tx.begin}</Button>
           {(talk.now || talk.said.length > 0) && <Button size="lg" variant="ghost" onClick={() => void again(true)}>{tx.restart}</Button>}
         </div>
-      </Card>
+      </section>
     </>
   );
 
@@ -219,11 +218,11 @@ export const Interview = ({ from }: { from: GuestSource }) => {
   return (
     <>
       <h1 ref={top} tabIndex={-1} className="sr-only">{tx.title}</h1>
-      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white sm:p-6">
+      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-navy p-4 text-white sm:p-6">
         <div className="flex items-center gap-3">
           <p className="shrink-0 text-sm font-semibold">{tx.question(n, MOST_QUESTIONS)}</p>
-          <div className="flex flex-1 gap-1" aria-hidden="true">{Array.from({ length: MOST_QUESTIONS }, (_, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', i < talk.said.length ? 'bg-white' : i === talk.said.length ? 'bg-accent-400' : 'bg-white/25')} />)}</div>
-          <button type="button" aria-pressed={quiet} aria-label={quiet ? tx.voiceOn : tx.voiceOff} title={quiet ? tx.voiceOn : tx.voiceOff} onClick={toggleVoice} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25">
+          <div className="flex flex-1 gap-1" aria-hidden="true">{Array.from({ length: MOST_QUESTIONS }, (_, i) => <span key={i} className={cn('h-2.5 flex-1 rounded', i < talk.said.length ? 'bg-accent-400' : i === talk.said.length ? 'bg-brand-400' : 'bg-white/25')} />)}</div>
+          <button type="button" aria-pressed={quiet} aria-label={quiet ? tx.voiceOn : tx.voiceOff} title={quiet ? tx.voiceOn : tx.voiceOff} onClick={toggleVoice} className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25">
             {quiet ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
           </button>
         </div>
@@ -250,7 +249,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
       {error && <Alert tone="error"><span className="flex flex-wrap items-center gap-3"><span>{error}</span>{!talk.now && <Button size="sm" variant="secondary" onClick={() => void goOn(talk.said)}>{tx.retry}</Button>}</span></Alert>}
 
       {talk.now && (
-        <Card className="space-y-3 p-4 sm:p-5">
+        <div className="space-y-3">
           <label htmlFor="guest-answer" className="block font-semibold">{tx.answer}</label>
           <Textarea ref={field} id="guest-answer" rows={5} dir="auto" maxLength={MAX_ANSWER} readOnly={mic.listening} value={draft} placeholder={mic.listening ? tx.listening : undefined}
             onChange={(e) => keep({ ...talk, draft: e.target.value })} />
@@ -262,13 +261,13 @@ export const Interview = ({ from }: { from: GuestSource }) => {
             {!mic.listening && (draft.trim() || !mic.supported) && <Button size="lg" disabled={!draft.trim() || busy !== null} onClick={() => answer(draft)}>{tx.send}</Button>}
             {!mic.listening && !draft.trim() && <Button size="lg" variant="ghost" disabled={busy !== null} onClick={() => answer('')}>{tx.pass}</Button>}
           </div>
-        </Card>
+        </div>
       )}
 
       {talk.said.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-tight">{tx.so}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">{tx.so}</h2>
             {given >= LEAST_ANSWERS && talk.now && !busy && <Button size="sm" variant="ghost" onClick={() => { mic.stop(); stopVoice(); void finish(talk.draft.trim() ? [...talk.said, { ...talk.now!, answer: talk.draft.trim() }] : talk.said); }}>{tx.finish}</Button>}
           </div>
           <ol className="space-y-3">{talk.said.map((s, i) => (

@@ -132,9 +132,9 @@ export default function MathPage() {
         <BackLink to="/tutor" label={t.tutor.title} />
         <header className="flex items-center gap-4">
           
-          <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tb.title}</h1><p className="text-muted">{tb.subtitle}</p></div>
+          <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tb.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tb.subtitle}</p></div>
         </header>
-        <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
+        <section className="space-y-4">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
           {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{tb.bad}</p>}
           <div className="flex flex-wrap gap-2">
@@ -143,8 +143,8 @@ export default function MathPage() {
           </div>
         </section>
         {habits.length > 0 && (
-          <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
-            <h2 className="text-lg font-extrabold tracking-tight">{tb.watch}</h2>
+          <section className="space-y-3 border-t-2 border-fg pt-5">
+            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tb.watch}</h2>
             <ul className="space-y-3">
               {habits.map((h) => (
                 <li key={h} className="flex flex-wrap items-center gap-3">
@@ -156,14 +156,14 @@ export default function MathPage() {
           </section>
         )}
         <section className="space-y-3">
-          <h2 className="text-lg font-extrabold tracking-tight">{tb.give}</h2>
+          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tb.give}</h2>
           {GROUPS.map(({ name, kinds }) => (
           <div key={name} className="space-y-2">
-          <h3 className="text-sm font-semibold text-muted">{tb.groups[name]}</h3>
+          <h3 className="text-lg font-bold">{tb.groups[name]}</h3>
           <div className={cn('grid grid-cols-2 gap-2.5', kinds.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
             {kinds.map((k) => (
               <button key={k} type="button" onClick={() => give(k)}
-                className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3 text-center text-sm font-semibold hover:bg-surface-2">
+                className="flex min-h-20 flex-col items-center justify-center press gap-1.5 rounded-xl bg-surface-2 p-3 text-center text-sm font-semibold hover:bg-line">
                 <span aria-hidden="true" className="whitespace-nowrap text-base text-link min-[24rem]:text-lg "><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
               </button>
             ))}
@@ -180,8 +180,8 @@ export default function MathPage() {
       <div className="min-w-0 space-y-4">
         <BackLink to="/tutor" label={t.tutor.title} />
         {wanted && open && <Suspense fallback={null}><Unfinished kind="math" name={tb.kinds[wanted]} onTake={() => { give(wanted); leave(); }} onKeep={leave} /></Suspense>}
-        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
-          <header className="flex flex-wrap items-center gap-3 bg-brand-950 p-4 text-white sm:px-6">
+        <section className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
+          <header className="flex flex-wrap items-center gap-3 bg-navy p-4 text-white sm:px-6">
             <div className="min-w-0 flex-[1_1_14rem]">
               <h1 className="text-sm font-extrabold tracking-tight">{tb.exercise}</h1>
               <div dir="ltr" className="overflow-x-auto overflow-y-hidden whitespace-nowrap py-1 text-2xl rtl:text-end"><RichInline text={maths(problem)} /></div>
@@ -234,7 +234,7 @@ export default function MathPage() {
             <div className="space-y-4 border-t border-line p-4 sm:p-6">
               <MathInput wide={wide} label={tb.next} value={draft} onChange={setDraft} onEnter={add} />
               {hint > 0 && (
-                <div role="status" className="animate-fade-in space-y-2 rounded-2xl bg-accent-200 p-4 text-brand-950">
+                <div role="status" className="animate-fade-in space-y-2 border-s-4 border-accent-400 ps-4">
                   {!move ? <p>{tb.noHint}</p> : (
                     <>
                       <p className="font-semibold">{tb.ask1[move.move]}</p>
@@ -256,7 +256,7 @@ export default function MathPage() {
       </div>
 
       {chat && (
-        <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start border-line @3xl:border-s-[1.5px] @3xl:ps-6 @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold tracking-tight">{tb.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.boardChat.${problem}`} context={context} emptyTitle={tb.chatEmpty} starters={tb.chatStarters} />
@@ -282,7 +282,7 @@ const Solved = ({ board, comma, onAgain }: { board: Board; comma: boolean; onAga
   const tb = t.tutor.board;
   const proof = proofOf(board.problem, comma);
   return (
-    <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 border-t border-line bg-emerald-50 p-4 sm:p-6 dark:bg-emerald-950/30">
+    <div role="status" className="animate-fade-in relative flex flex-wrap items-center gap-4 border-t-2 border-line bg-emerald-50 p-4 sm:p-6 dark:bg-emerald-950/30">
       <WaveHere />
       <div className="min-w-0 flex-[1_1_14rem] space-y-2">
         <h2 className="text-xl font-extrabold tracking-tight">{tb.solved}</h2>

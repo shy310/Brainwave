@@ -165,7 +165,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
         </div>
       ) : (
         <div className={cn('grid grid-cols-1 items-start gap-3', !over && 'md:grid-cols-2')}>
-          <div className="rounded-[var(--radius-card)] bg-brand-950 p-3 text-white">
+          <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white">
             <h3 className="px-1 text-sm text-white/75">{tx.program}</h3>
             <ol ref={list} dir="ltr" onKeyDown={over ? undefined : keys} className="mt-1.5 space-y-1 font-mono text-[0.9375rem]" data-testid="program-lines">
               {placed.map((p, i) => {

@@ -8,7 +8,6 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Play, Trash2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
 import { mediaRepo, type Media } from '@/features/media/repo';
 import { sceneText, toVideoLesson } from '@shared/videoLesson';
@@ -110,11 +109,11 @@ export default function VideoPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-xl font-extrabold tracking-tight">{t.videos.otherExamples}</h2>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <section className="border-t-2 border-fg pt-5">
+          <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
+          <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {others.map((o) => (
-              <Link key={o.to} to={o.to} className="press flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+              <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">
                 <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
                 <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
               </Link>
@@ -124,7 +123,7 @@ export default function VideoPage() {
       )}
 
       {askScene !== null && (
-        <Card ref={askRef} className="space-y-3 p-4 sm:p-6">
+        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-2 border-fg pt-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold tracking-tight">
               {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{lesson.scenes[askScene]?.heading}</span>
@@ -134,7 +133,7 @@ export default function VideoPage() {
             </Button>
           </div>
           <ChatPanel quick={t.tutor.quick.explain} sessionKey={`bw.videoChat.${id}.${askScene}`} context={context} emptyTitle={t.videos.askEmpty} starters={t.videos.askStarters} />
-        </Card>
+        </section>
       )}
     </div>
   );

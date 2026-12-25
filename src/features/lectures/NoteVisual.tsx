@@ -14,7 +14,7 @@ export const NoteVisual = ({ visual, readAs }: { visual: Visual; /** Its part wh
           {visual.items.map((step, i) => (
             <li key={i} className="relative flex gap-4 pb-4 last:pb-0" dir="auto">
               {i < visual.items.length - 1 && <span aria-hidden="true" className="absolute bottom-0 start-[calc(1.05em-1.5px)] top-[2.1em] w-[3px] bg-line" />}
-              <span aria-hidden="true" className="flex size-[2.1em] shrink-0 items-center justify-center rounded-full bg-brand-950 font-extrabold text-white dark:bg-brand-600 print:border print:border-current print:bg-transparent print:text-current">{i + 1}</span>
+              <span aria-hidden="true" className="flex size-[2.1em] shrink-0 items-center justify-center rounded-full bg-navy font-extrabold text-white dark:bg-brand-600 print:border print:border-current print:bg-transparent print:text-current">{i + 1}</span>
               <span className="min-w-0 pt-[.25em]"><RichInline text={step} /></span>
             </li>
           ))}

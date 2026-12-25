@@ -20,7 +20,6 @@ import { callAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
 import { Shimmer } from '@/ui/Feedback';
 import { lectureRepo } from '@/features/lectures/repo';
@@ -184,12 +183,12 @@ export default function SearchPage() {
       </form>
 
       {error && <Alert tone="error">{error}</Alert>}
-      {asking && <Card className="p-5 text-muted"><Shimmer text={ts.asking} /></Card>}
+      {asking && <p className="border-t-2 border-fg pt-5 text-muted" data-wave="work"><Shimmer text={ts.asking} /></p>}
       {answer && !asking && (
-        <Card className="space-y-3 border-brand-200 p-5 animate-pop-in dark:border-brand-800" aria-live="polite">
-          <h2 className="flex items-center gap-2 font-semibold">{ts.answer}</h2>
+        <section className="animate-fade-in space-y-4 border-t-2 border-fg pt-5" aria-live="polite">
+          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.answer}</h2>
           {!answer.out.found && <p className="text-sm font-medium text-muted">{ts.notFound}</p>}
-          <p className="whitespace-pre-wrap leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
+          <p className="max-w-[65ch] whitespace-pre-wrap text-[17px] leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
           {answer.out.cited.length > 0 && (
             <div className="space-y-1.5 border-t border-line pt-3">
               <p className="text-sm font-semibold text-muted">{ts.sources}</p>
@@ -208,18 +207,18 @@ export default function SearchPage() {
               </ol>
             </div>
           )}
-        </Card>
+        </section>
       )}
 
       <p role="status" className="sr-only">{asked ? `${asked !== typed ? `${tf.keyboard(asked)} ` : ''}${ts.results(others + hits.length)}` : ''}</p>
-      {asked !== typed && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm font-medium">{tf.keyboard(asked)}</p>}
+      {asked !== typed && <p className="font-semibold">{tf.keyboard(asked)}</p>}
       {!query.trim() && <Rows title={tf.missed}>{easyToMiss(locale).map((x) => <Row key={x.id} {...x} />)}</Rows>}
       {mine.length > 0 && <Rows title={tf.mine}>{mine.map((x) => <Row key={x.to} {...x} />)}</Rows>}
       {tools.length > 0 && <Rows title={tf.tools}>{tools.map((x) => <Row key={x.id} {...x} />)}</Rows>}
       {topics.length > 0 && <Rows title={tf.topics}>{topics.map((x) => <Row key={x.id} to={`/learn/topic/${x.id}`} tool="learn" title={x.title} body={`${t.subjects[x.subject]} · ${t.bands[x.band]}`} />)}</Rows>}
       {asked && saved.failed && !failed && <PartFailed onRetry={saved.retry} />}
       {asked && lectures && !saved.failed && !others && !hits.length && (
-        <div className="space-y-3 rounded-2xl bg-surface-2 p-4">
+        <div className="space-y-3 border-t-2 border-fg pt-5">
           <p className="font-semibold">{tf.nothing(asked)}</p>
           <Link to="/tutor" className={`${linkButton} press bg-surface-2 hover:bg-line`}>{tf.tryTutor}</Link>
         </div>
@@ -236,20 +235,20 @@ export default function SearchPage() {
 
       {asked && lectures && lectures.length > 0 && (hits.length > 0 || others > 0) && (
         <section className="space-y-2">
-          <h2 className="px-1 text-lg font-extrabold tracking-tight">{tf.lectures}</h2>
-          <p className="px-1 text-sm text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
-          <ul className="space-y-2">
+          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tf.lectures}</h2>
+          <p className="text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
+          <ul className="border-t-2 border-fg">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
-                <Link to={hitLink(h)} className="press lift block rounded-[var(--radius-card)] border border-line bg-surface p-4">
-                  <span className="flex items-center gap-2 text-xs font-medium text-muted">
+                <Link to={hitLink(h)} className="press block rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
+                  <span className="flex items-center gap-2 text-sm text-muted">
                     <span className="truncate font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
                     <span aria-hidden="true">·</span>
                     {h.kind === 'transcript' && h.start !== undefined
                       ? <span className="shrink-0 tabular-nums text-link">{ts.at(formatTime(h.start))}</span>
                       : <span className="flex shrink-0 items-center gap-1"><FileText className="size-3" aria-hidden="true" />{ts.inNotes}</span>}
                   </span>
-                  <span className="mt-1 line-clamp-3 block text-sm leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>
+                  <span className="mt-1 line-clamp-3 block leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>
                 </Link>
               </li>
             ))}

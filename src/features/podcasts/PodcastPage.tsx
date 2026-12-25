@@ -9,7 +9,6 @@ import { saveFile } from '@/lib/share';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { BackLink } from '@/features/learn/CoursePage';
 import { useHideTabBar } from '@/app/chrome';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
@@ -122,7 +121,7 @@ export default function PodcastPage() {
 
   const cards = episode.script.cards ?? [];
   // One main thing to do at the end: remembering comes first, the rest is under the cards.
-  const link = cn(linkButton, cards.length ? 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2' : 'bg-brand-600 text-white hover:bg-brand-700');
+  const link = cn(linkButton, cards.length ? 'press bg-surface-2 text-fg hover:bg-line' : 'bg-brand-600 text-white hover:bg-brand-700');
   const { type, ref } = episode.origin;
   const next = visitor ? null : example ? <Link to="/podcasts" className={link}>{t.podcasts.makeOwn}</Link>
     : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.podcasts.quizTopic}</Link>
@@ -133,10 +132,10 @@ export default function PodcastPage() {
       <BackLink to="/podcasts" label={t.podcasts.title} />
       {/* The episode's cover beside its title, the way a podcast app opens one. */}
       <header className="flex items-center gap-4 sm:gap-5">
-        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl sm:w-24 low:w-14" />
+        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-xl sm:w-28 low:w-14" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
-          <h1 className="text-2xl font-extrabold tracking-tight leading-tight short:text-xl sm:text-3xl" dir="auto">{episode.title}</h1>
-          <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>
+          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-tight short:text-xl sm:text-[2.2rem]" dir="auto">{episode.title}</h1>
+          <p className="text-muted" dir="auto">{episode.origin.label}</p>
         </div>
         {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
       </header>
@@ -144,7 +143,7 @@ export default function PodcastPage() {
       {mp3Error && <Alert tone="error">{t.podcasts.mp3Failed}</Alert>}
 
       {askLine !== null && (
-        <Card ref={askRef} className="space-y-3 p-4 sm:p-6">
+        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-2 border-fg pt-5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-xl font-extrabold tracking-tight">{t.podcasts.askTitle}</h2>
@@ -155,7 +154,7 @@ export default function PodcastPage() {
             </Button>
           </div>
           <ChatPanel quick={t.tutor.quick.explain} sessionKey={`bw.podcastChat.${id}.${askLine}`} context={context} emptyTitle={t.podcasts.askEmpty} starters={t.podcasts.askStarters} />
-        </Card>
+        </section>
       )}
 
       <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `${id}.${episode.locale}` : id} after={cards.length && !visitor ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
@@ -164,10 +163,10 @@ export default function PodcastPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-xl font-extrabold tracking-tight">{t.videos.otherExamples}</h2>
+        <section className="border-t-2 border-fg pt-5">
+          <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
           {others.map((o) => (
-            <Link key={o.to} to={o.to} className="press flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+            <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">
               <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
               <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
             </Link>

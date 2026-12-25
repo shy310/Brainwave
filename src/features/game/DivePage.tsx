@@ -195,7 +195,7 @@ export default function DivePage() {
                   <p className="text-sm text-muted">{td.found(seenBefore().length, SIGHTS.length)}</p>
                   <ul className="flex flex-wrap gap-2">
                     {sights.map((id) => (
-                      <li key={id} className="flex items-center gap-2 rounded-xl bg-brand-950 px-3 py-1.5 text-sm font-semibold text-white">
+                      <li key={id} className="flex items-center gap-2 rounded-xl bg-navy px-3 py-1.5 text-sm font-semibold text-white">
                         <span aria-hidden="true" className="size-2 rounded-full bg-accent-400" />{td.sights[id][0]}
                       </li>
                     ))}
@@ -218,7 +218,7 @@ const Sight = ({ id }: { id: SightId }) => {
   const { t } = useI18n();
   const [name, fact] = t.game.dive.sights[id];
   return (
-    <div className="flex gap-3 rounded-2xl bg-brand-950 p-4 text-white">
+    <div className="flex gap-3 rounded-2xl bg-navy p-4 text-white">
       <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent-400" />
       <div className="min-w-0"><p className="font-bold">{name} · <span className="font-normal">{t.game.dive.m(SIGHTS.find((s) => s.id === id)!.at)}</span></p><p className="text-sm text-white/85">{fact}</p></div>
     </div>

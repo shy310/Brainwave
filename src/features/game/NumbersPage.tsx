@@ -148,7 +148,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
 
   return (
     <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
-      <div className="bg-brand-950 p-5 text-center text-white">
+      <div className="bg-navy p-5 text-center text-white">
         <p className="text-sm font-semibold">{tn.target}</p>
         <p className="text-6xl font-extrabold tracking-tight tabular-nums leading-tight">{puzzle.target}</p>
       </div>

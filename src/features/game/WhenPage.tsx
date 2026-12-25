@@ -99,7 +99,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
       </div>
 
       {/* The card to place stays in sight while the line scrolls under it. */}
-      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
+      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-navy p-4 text-white ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
         <h2 ref={asked} tabIndex={-1} className="outline-none">
           {!answer && <span className="block text-sm font-semibold text-accent-300">{tx.place}</span>}
           <span className="block text-balance text-lg font-extrabold tracking-tight leading-snug sm:text-xl">{name(card)}</span>

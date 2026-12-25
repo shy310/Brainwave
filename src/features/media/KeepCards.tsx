@@ -4,7 +4,6 @@ import { CircleCheck, ChevronDown, Layers } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { cn } from '@/lib/cn';
 import { lectureRepo } from '@/features/lectures/repo';
@@ -74,19 +73,19 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
   };
 
   return (
-    <Card id={SECTION} className="scroll-mt-20 space-y-4 p-4 sm:p-6">
+    <section id={SECTION} className="scroll-mt-20 space-y-4 border-t-2 border-fg pt-5">
       <div>
-        <h2 className="text-xl font-extrabold tracking-tight">{t.keep.title}</h2>
+        <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.keep.title}</h2>
         <p className="text-muted">{t.keep.body}</p>
       </div>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="divide-y-[1.5px] divide-line border-y-[1.5px] border-line">
         {cards.map((c, i) => {
           const shown = open.has(i);
           return (
             <li key={i}>
               <button type="button" aria-expanded={shown} aria-controls={`${base}${i}`}
                 onClick={() => setOpen((s) => { const next = new Set(s); if (!next.delete(i)) next.add(i); return next; })}
-                className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-start font-semibold">
+                className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start text-[17px] font-semibold">
                 <span className="min-w-0" dir="auto"><RichInline text={c.front} /></span>
                 <ChevronDown className={cn('size-5 shrink-0 text-muted transition-transform duration-200', shown && 'rotate-180')} aria-hidden="true" />
               </button>
@@ -107,6 +106,6 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
           {children}
         </div>
       )}
-    </Card>
+    </section>
   );
 };

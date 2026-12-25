@@ -124,7 +124,7 @@ const Timeline = ({ scene, stage }: ViewProps) => (
           <span className="min-w-[5em] text-end font-bold text-accent-400" dir="auto">{it.note}</span>
           <span className="relative flex size-[1em] items-center justify-center" aria-hidden="true">
             {i > 0 && <span className="absolute bottom-1/2 h-[calc(100%+1.6em)] w-[0.14em] bg-white/35" />}
-            <span className={cn('relative size-[0.8em] rounded-full border-[0.18em] border-accent-400 transition-colors duration-300', stage.focus === it.id ? 'bg-accent-400' : 'bg-brand-950')} />
+            <span className={cn('relative size-[0.8em] rounded-full border-[0.18em] border-accent-400 transition-colors duration-300', stage.focus === it.id ? 'bg-accent-400' : 'bg-navy')} />
           </span>
           <span className="font-semibold" dir="auto"><RichInline text={it.text} /></span>
         </li>

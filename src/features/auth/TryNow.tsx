@@ -9,7 +9,7 @@ import { TRY_TEXTS } from './tryTexts';
 const ART = {
   pill: <>
     <g fill="#80b8ff"><ellipse cx="48" cy="34" rx="20" ry="12" transform="rotate(-18 48 34)" /><ellipse cx="102" cy="26" rx="20" ry="12" transform="rotate(12 102 26)" /><ellipse cx="40" cy="84" rx="20" ry="12" transform="rotate(14 40 84)" /><ellipse cx="108" cy="92" rx="20" ry="12" transform="rotate(-10 108 92)" /></g>
-    <ellipse cx="80" cy="59" rx="22" ry="13.5" fill="#febf46" /><g fill="#0b2559"><circle cx="73" cy="57" r="2.6" /><circle cx="87" cy="57" r="2.6" /></g><path d="M75 64q5 4 10 0" fill="none" stroke="#0b2559" strokeWidth="2.4" strokeLinecap="round" />
+    <ellipse cx="80" cy="59" rx="22" ry="13.5" fill="#febf46" /><ellipse cx="80" cy="59" rx="13" ry="6" fill="none" stroke="#0b2559" strokeWidth="2.4" strokeDasharray="5 4" />
     <g transform="rotate(-32 218 60)"><path d="M218 36h32a24 24 0 0 1 0 48h-32z" fill="#fff" /><path d="M218 36h-32a24 24 0 0 0 0 48h32z" fill="#0064e6" /><path d="M184 46h28" stroke="#fff" strokeOpacity={0.55} strokeWidth="5" strokeLinecap="round" /></g>
   </>,
   night: <>
@@ -35,7 +35,7 @@ const GAMES = ['where', 'moths', 'clock'] as const;
 export default function TryNow() {
   const { t, locale } = useI18n();
   const tx = TRY_TEXTS[locale];
-  const card = 'press lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line/70';
+  const card = 'press group flex flex-col overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface hover:border-brand-300';
   const words = (kind: string, title: string, young?: boolean) => (
     <span className="flex-1 p-3 sm:p-4">
       <span className="block text-sm text-muted">{kind}{young && ` · ${tx.young}`}</span>

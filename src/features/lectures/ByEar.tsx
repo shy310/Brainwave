@@ -98,7 +98,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
   const hint = paused || shown ? '' : tx.say;
   return (
     <dialog ref={box} aria-label={tx.title} onCancel={(e) => { e.preventDefault(); onClose(); }} data-phase={card ? phase : 'end'}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-brand-950 p-0 text-white backdrop:bg-brand-950">
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight">{tx.title}</h2>{card && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>

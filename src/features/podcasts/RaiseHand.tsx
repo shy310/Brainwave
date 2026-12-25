@@ -75,14 +75,12 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(draft); setDraft(''); };
 
   return (
-    <section aria-label={th.title} className="relative space-y-4 overflow-hidden rounded-[var(--radius-card)] border border-amber-300 bg-amber-50/70 p-5 animate-pop-in dark:border-amber-700/60 dark:bg-amber-950/30">
+    <section aria-label={th.title} className="relative animate-fade-in space-y-4 rounded-[var(--radius-card)] border-2 border-accent-400 p-5">
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950">
-          <Hand className="size-6 animate-wave" aria-hidden="true" />
-        </span>
+        <Hand className="size-8 shrink-0 animate-wave text-link" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold tracking-tight">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
-          <p className="text-sm text-muted">{asked ? ltr(asked.question) : th.body}</p>
+          <p className="text-muted">{asked ? ltr(asked.question) : th.body}</p>
         </div>
         <Button variant="ghost" size="icon" aria-label={th.lower} title={th.lower} onClick={onClose}>
           <X className="size-4" aria-hidden="true" />
@@ -102,8 +100,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
               <button type="button" onClick={() => (mic.listening ? mic.stop() : mic.start((words) => void ask(words)))}
                 aria-pressed={mic.listening} aria-label={mic.listening ? th.stop : th.speak}
                 className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform',
-                  mic.listening ? 'bg-rose-500' : 'bg-brand-600 hover:bg-brand-700')}>
-                {mic.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50 motion-reduce:hidden" aria-hidden="true" />}
+                  mic.listening ? 'bg-rose-600' : 'bg-brand-600 hover:bg-brand-700')}>
                 {mic.listening ? <Square className="relative size-6" weight="fill" aria-hidden="true" /> : <Mic className="size-7" aria-hidden="true" />}
               </button>
               <p className="min-h-5 text-center text-sm text-muted" aria-live="polite" dir="auto">
@@ -141,12 +138,12 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
       <ol className="space-y-2" aria-live="polite">
         {lines.map((l, i) => (
           <li key={i} className={cn('flex gap-2.5 rounded-xl p-2 transition-[background-color,opacity] duration-300',
-            i === answer.index && answer.playing ? 'bg-white/80 dark:bg-white/10' : i > answer.index && !ended ? 'opacity-45' : '')}>
-            <span className={cn('mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-              l.speaker === 0 ? 'bg-brand-100 text-link dark:bg-brand-900/60 ' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200')} aria-hidden="true">
+            i === answer.index && answer.playing ? 'bg-surface-2' : i > answer.index && !ended ? 'opacity-45' : '')}>
+            <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+              l.speaker === 0 ? 'bg-brand-600 text-white' : 'bg-brand-200 text-brand-950')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>
-            <p className="min-w-0 flex-1 text-sm" dir="auto"><span className="font-medium">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
+            <p className="min-w-0 flex-1 text-[17px] leading-snug" dir="auto"><span className="font-bold">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
           </li>
         ))}
       </ol>

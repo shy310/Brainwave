@@ -51,7 +51,7 @@ export const AddBand = ({ name, young, first }: { name: string; young: boolean; 
         <form onSubmit={go} className="col-span-2 flex min-w-0 rounded-xl bg-white focus-within:ring-[3px] focus-within:ring-accent-400 lg:col-span-1">
           <input value={text} onChange={(e) => setText(e.target.value)} aria-label={tx.field} placeholder={tx.field} autoComplete="off" enterKeyHint="go" dir="auto"
             className="min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[17px] text-brand-950 outline-none placeholder:text-slate-600" />
-          <button type="submit" aria-label={tx.go} title={tx.go} className="m-1.5 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-brand-950 text-white hover:bg-brand-600"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>
+          <button type="submit" aria-label={tx.go} title={tx.go} className="m-1.5 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-600"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>
         </form>
       </nav>
     </section>

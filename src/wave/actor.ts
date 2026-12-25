@@ -22,10 +22,10 @@ const DROPS = 16;
 /** Where the loose end of the cable lies. */
 export const SOCKET = [104, -14] as const;
 const HTML = (id: string) => `
-<svg class="wave-item" viewBox="-30 -38 60 76" focusable="false"><path class="sheet" d="M-24-28a5 5 0 0 1 5-5H10L24-19V28a5 5 0 0 1-5 5H-19a5 5 0 0 1-5-5Z"/><path class="fold" d="M10-33V-23a4 4 0 0 0 4 4H24Z"/>
+<svg class="wave-item" style="display:none" viewBox="-30 -38 60 76" focusable="false"><path class="sheet" d="M-24-28a5 5 0 0 1 5-5H10L24-19V28a5 5 0 0 1-5 5H-19a5 5 0 0 1-5-5Z"/><path class="fold" d="M10-33V-23a4 4 0 0 0 4 4H24Z"/>
   <g class="raw"><path d="M-15-20H4M-15-11H14M-15-3H10M-15 5H14M-15 13H6M-15 21H12"/></g><g class="snd"><path d="M-15-2V6M-9-10V14M-3-4V8M3-14V18M9-6V10M15 0V4"/></g><g class="lnk"><path d="M-3 7a6 6 0 0 1 0-9l5-5a6.500 6.500 0 0 1 9 9l-3 3M3-1a6 6 0 0 1 0 9l-5 5a6.500 6.500 0 0 1-9-9l3-3"/></g>
   <g class="done"><path class="h" d="M-15-22H3"/><path class="b" d="M-15-12H14M-15-5H9"/><path class="c" d="M-15 4C-9 20 0 23 15 24"/><path class="ax" d="M-15 2V26H16"/></g></svg>
-<svg class="wave-self" viewBox="-160 -240 320 270" focusable="false">
+<svg class="wave-self" style="display:none" viewBox="-160 -240 320 270" focusable="false">
   <clipPath id="${id}e"><rect data-p="edge" x="-3000" y="-600" width="6000" height="1200"/></clipPath>
   <clipPath id="${id}b"><path data-p="bodyClip"/></clipPath>
   <ellipse data-p="shadow" class="wave-shadow" cy="1"/>

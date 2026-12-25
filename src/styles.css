@@ -595,17 +595,10 @@ html[data-swiping] #root { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .podcast-eq { animation: none; } }
 
 /* The two podcast hosts (src/features/podcasts/HostFace.tsx): the mouth moves with the voice, the one who listens looks across, both blink. */
-.host-gaze { transition: transform 300ms var(--ease-out); }
-.host-gaze.looks-on, [dir="rtl"] .host-gaze.looks-back { transform: translateX(3px); }
-.host-gaze.looks-back, [dir="rtl"] .host-gaze.looks-on { transform: translateX(-3px); }
-@keyframes host-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-.host-blink { transform-origin: 32px 32px; animation: host-blink 4.6s linear infinite; }
-@keyframes host-talk { 0%, 100% { transform: scaleY(0.25); } 30% { transform: scaleY(1); } 55% { transform: scaleY(0.45); } 75% { transform: scaleY(0.85); } }
-.host-talk { transform-origin: 32px 43.5px; animation: host-talk 620ms ease-in-out infinite; }
-.is-talking .host-mouth:not(:last-child) { opacity: 0; }
-@keyframes host-grin { 0%, 100% { transform: scaleY(0.6); } 50% { transform: scaleY(1); } }
-.is-talking .host-mouth:last-child { transform-origin: 32px 41px; animation: host-grin 380ms ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .host-gaze { transition: none; } .host-blink { animation: none; } .host-talk { display: none; } .is-talking .host-mouth:not(:last-child) { opacity: 1; } .is-talking .host-mouth:last-child { animation: none; } }
+@keyframes host-line { 0%, 100% { transform: scaleY(0.45); } 35% { transform: scaleY(1.1); } 65% { transform: scaleY(0.65); } }
+.host-line { transform-origin: 32px 31px; }
+.is-talking .host-line { animation: host-line 640ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .is-talking .host-line { animation: none; } }
 
 
 /* ── Playful Intelligence 2.0 primitives ──────────────────────────────────── */

@@ -7,7 +7,7 @@ import { useKeepAwake } from '@/features/lectures/useKeepAwake';
 import type { MomentTexts } from './momentTexts';
 
 /** A button that can be hit without looking. */
-const BIG = 'flex flex-col items-center justify-center rounded-3xl text-center font-bold leading-tight transition-transform duration-150';
+const BIG = 'flex flex-col items-center justify-center press rounded-2xl text-center font-bold leading-tight transition-transform duration-150';
 
 /** The player for walking, the bus and the gym: three big buttons, and the screen stays on. */
 export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, asking, marks, justMarked, onPress, onAgain, onMark, onClose, children }: {
@@ -25,13 +25,13 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
   const Main = ended ? RotateCcw : speaking ? Pause : Play;
   return (
     <dialog ref={ref} aria-label={tx.go} onCancel={(e) => { e.preventDefault(); onClose(); }} data-testid="go"
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-brand-950 p-0 text-white backdrop:bg-brand-950">
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy p-0 text-white backdrop:bg-navy">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
-          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
+          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
-        <div className="h-1.5 shrink-0 overflow-hidden rounded-full bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${done})` }} /></div>
+        <div className="h-2.5 shrink-0 overflow-hidden rounded bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${done})` }} /></div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto"><div className="my-auto py-2">
           {ended ? (
