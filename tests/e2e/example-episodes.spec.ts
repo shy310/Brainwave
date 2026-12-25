@@ -2,6 +2,7 @@ import { expect, hasHorizontalOverflow, onboard, test } from './fixtures';
 import { violations } from './axe';
 import { PUMP_EPISODE } from '../../shared/examples/pump';
 import { PUDDLE_EPISODE } from '../../shared/examples/puddle';
+import { POSITIVE_EPISODE } from '../../shared/examples/positive';
 import { PODCAST_EXAMPLES } from '../../shared/examples/podcasts';
 import { LOCALES } from '../../shared/locales';
 import { en } from '../../src/i18n/en';
@@ -54,4 +55,17 @@ test('a first grader is offered the episode for their age, and answers its quest
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.evaluate(() => scrollTo(0, 0));
   expect(await violations(page)).toEqual([]);
+});
+
+for (const locale of LOCALES) test(`a university student is offered the one for them, and its question can be answered (${locale})`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await onboard(page, { locale });
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) localStorage.setItem(k, localStorage.getItem(k)!.replace(/"grade":"\w+"/, '"grade":"college"')); });
+  await page.goto('/podcasts');
+  await page.locator('main a[href="/podcasts/example-positive"]').click();
+  const script = POSITIVE_EPISODE[locale];
+  await expect(page.getByRole('heading', { level: 1, name: script.title })).toBeVisible();
+  await expect(page.getByTestId('player').getByText(script.lines[0].text)).toBeVisible();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pos-${locale}.png`, fullPage: true });
 });

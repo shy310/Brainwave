@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 87 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 88 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 88: a podcast episode for older students
+
+- Helps a 12th grader or university student: the examples ended at grade 10, both for them and as the model the AI copies its craft from. Better than another podcast feature, because the talk itself is what they come for.
+- `shared/examples/positive.ts`, `isSenior` in `shared/grades.ts`, `server/ai/ops/podcast.ts`, `PodcastsPage.tsx`, a find for the topic with Bayes' theorem.
+- Decisions: the numbers of the two halls are made up and counted by a test; the study's numbers (11 of 60, 14 of 61) come from later accounts, because the papers are blocked here. The hosts say clearly: have a positive result checked.
+- Not testable here: whether real AI writes better episodes from it, and how the Hebrew, Arabic and Russian sound to people who speak them.
 
 ### Cycle 87: the Android app can speak and listen
 

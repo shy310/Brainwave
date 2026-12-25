@@ -968,3 +968,13 @@ Read as search summaries, not whole pages.
 - **Since Android 11** an app must [declare that it looks for voices and for speech recognition](https://developer.android.com/training/package-visibility/use-cases).
 - **Files and printing** don't work there either ([files made in the page](https://proandroiddev.com/blob-downloads-not-working-in-android-web-view-heres-the-real-fix-243144a2a426), [printing](https://capawesome.io/docs/sdks/capacitor/printer/)). -> Already solved in cycle 9.
 - **Ready-made plugins** exist ([voice](https://npmjs.com/package/@capacitor-community/text-to-speech), [listening](https://github.com/Cap-go/capacitor-speech-recognition)). -> Not used: two more packages, and the pages would need a second way of speaking.
+
+## Cycle 88: podcasts for older students, and a topic for one
+
+Read as search summaries, not whole papers.
+
+- **Listening alone isn't enough.** In a 2025 study with students, [some kinds of notes went with better exam results, doing something else meanwhile with worse](https://scholarworks.iu.edu/dspace/items/17edc5cb-cc04-4c90-a4c7-f54a03e283b0). A course that [made podcasts active](https://scholarlypublications.universiteitleiden.nl/access/item%3A4107945/view) reports good experiences (one course). -> A question in the middle, cards at the end, as in all our episodes.
+- **Starting with a person** makes dry material [feel closer](https://www.chronicle.com/article/what-podcasts-can-teach-us-about-teaching/). -> It opens with Felix's own result.
+- **The complaint about NotebookLM's episodes** is that they are [polished and thin](https://maxread.substack.com/p/five-qualities-of-ai-apps). It now offers [a debate and a critique](https://www.androidcentral.com/apps-software/notebooklm-now-lets-audio-overview-ai-analyze-your-work-and-stage-a-debate). -> One idea, all the way down, with a host who objects.
+- **The study in the episode:** 60 doctors and students at Harvard in 1978, [11 right, the most common answer 95 %](https://link.springer.com/article/10.3758/s13421-016-0658-z/fulltext.html); again in Boston, published in 2014: [14 of 61](https://www.sciencenews.org/blog/context/doctors-flunk-quiz-screening-test-math).
+- **Counting people helps:** in a meta-analysis (McDowell and Jacobs, 2017), as [others report it](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6194348/), 24 % solved such tasks with counted people and 4 % with percentages. Three of four still failed. -> The hosts count slowly, hall by hall, and say each number.

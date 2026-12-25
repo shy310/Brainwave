@@ -7,7 +7,8 @@ import { KEEP_CARDS_PROMPT } from '../../../shared/keep.js';
 import { PodcastInputSchema, PodcastScriptSchema, preparePodcast, wordRange, type PodcastStyle } from '../../../shared/podcast.js';
 import { canQuote, quotePrompt } from '../../../shared/quotes.js';
 import { describeSource, tooLongToHear } from './media.js';
-import { isYoung } from '../../../shared/grades.js';
+import { isSenior, isYoung } from '../../../shared/grades.js';
+import { POSITIVE_EPISODE } from '../../../shared/examples/positive.js';
 import { PUDDLE_EPISODE } from '../../../shared/examples/puddle.js';
 
 const STYLE: Record<PodcastStyle, string> = {
@@ -84,8 +85,8 @@ When a line contains a calculation or its result, put it in "check" as plain mat
 ${KEEP_CARDS_PROMPT} Unlike the lines, cards are read, not spoken: digits are fine.
 Write everything in ${language}, the way people really speak it.${isYoung(ctx.grade) ? YOUNGEST : ''}
 
-Here is a good short episode ${isYoung(ctx.grade) ? 'for a child in first grade' : `in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
-${JSON.stringify((isYoung(ctx.grade) ? PUDDLE_EPISODE : PODCAST_EXAMPLES)[ctx.locale])}`,
+Here is a good short episode ${isYoung(ctx.grade) ? 'for a child in first grade' : isSenior(ctx.grade) ? 'in the "debate" style, on another topic, for the last school years and university' : `in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
+${JSON.stringify((isYoung(ctx.grade) ? PUDDLE_EPISODE : isSenior(ctx.grade) ? POSITIVE_EPISODE : PODCAST_EXAMPLES)[ctx.locale])}`,
       },
     ];
   },

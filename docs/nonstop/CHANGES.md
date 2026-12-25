@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 88: a podcast episode for older students
+
+- New example episode: "The test says yes. So are you ill?" Why a positive result for a rare illness is usually a false alarm, and what changes when you already have symptoms. Two hosts who really disagree, and one question for you.
+- Students in grades 11, 12 and university get it first when they tap the example. Everybody finds it under "More examples" of any example episode (`/podcasts/example-positive`), and in the search.
+- For these students the AI now also learns from this script instead of one written for younger children. It should write episodes with more depth; only real AI can show that.
+
 ## Cycle 87: the Android app can speak and listen
 
 - In the Android app, video lessons, podcasts, word lists and "Read to me" were silent unless a paid cloud voice spoke, and you couldn't ask out loud. Android gives neither to an app's web page, only to Chrome. The app now uses the phone's own voice and the phone's own speech recognition: free, and the voice also works without internet if it is installed on the phone.
