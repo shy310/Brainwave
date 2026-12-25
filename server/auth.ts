@@ -20,6 +20,7 @@ export const verifyToken = async (token: string): Promise<string | null> => {
   if (hit && hit.exp > Date.now()) return hit.userId;
   const res = await fetch(`${env.supabaseUrl}/auth/v1/user`, {
     headers: { apikey: env.supabaseAnonKey, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) return null;
   const user = (await res.json()) as { id?: string };

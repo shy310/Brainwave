@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, Siren } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { play } from '@/lib/sound';
 import { RichInline } from '@/ui/Rich';
 import { DrawCheck } from '@/ui/Feedback';
 import { SECONDS, type Ask, type GameQuestion } from './game';
@@ -24,6 +25,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   const choose = (choice: number | null) => {
     if (answered) return;
     setPicked(choice);
+    play(choice === q.correct ? 'right' : 'wrong');
     setTimeout(() => done.current(choice === q.correct), FEEDBACK_MS);
   };
   const chooseRef = useRef(choose);
@@ -57,7 +59,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   return (
     // Focus the card, not answer 1: a Space held from flying would "click" it on keyup.
     <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-lift)] animate-pop-in">
-      <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-400' : 'text-brand-700 dark:text-brand-300')}>
+      <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-brand-700 dark:text-brand-300')}>
         {ask === 'rescue' ? <Siren className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
         {ask === 'rescue' ? tg.rescue : tg.checkpoint}
         <span className="font-normal text-muted">· {ask === 'rescue' ? tg.rescueHint : tg.checkpointHint}</span>
@@ -89,7 +91,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
       </div>
       <p className="mt-2 min-h-5 text-sm font-semibold" aria-live="assertive">
         {answered && (right ? <span className="text-emerald-600 dark:text-emerald-400">{tg.correct}</span>
-          : <span className="text-rose-600 dark:text-rose-400">{picked === null ? tg.timeUp : tg.wrong}</span>)}
+          : <span className="text-rose-600 dark:text-rose-300">{picked === null ? tg.timeUp : tg.wrong}</span>)}
       </p>
       <p className="hidden text-xs text-muted sm:block">{tg.keys}</p>
     </div>

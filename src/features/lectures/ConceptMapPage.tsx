@@ -1,8 +1,9 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { useParams } from 'react-router';
-import { Maximize, Minus, Network, Plus, RefreshCw } from '@/ui/icons';
+import { Maximize, Minus, Plus, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -15,8 +16,12 @@ import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { layoutMap, type ConceptMap } from '@shared/conceptMap';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
-import { lectureTitle } from './LecturesPage';
+import { saveChange, UnsavedNote, withUnsaved } from './unsaved';
+import { lectureTitle } from './title';
+import { MapSketch } from './Sketches';
 
 const PAD = 120;
 const MIN_SCALE = 0.35, MAX_SCALE = 2.5;
@@ -35,11 +40,12 @@ export default function ConceptMapPage() {
   const toMessage = useAiError();
   useHideTabBar();
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(() => setLecture(null)); }, [id]);
+  useEffect(() => { lectureRepo.get(id).then((l) => setLecture(withUnsaved(l))).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
 
   const make = async () => {
     if (!lecture) return;
@@ -49,14 +55,15 @@ export default function ConceptMapPage() {
       const map = await callAi<ConceptMap>('conceptMap', { title: lecture.title || undefined, text: sourceText(lecture).slice(0, 30_000) });
       setLecture({ ...lecture, concept_map: map });
       setSelected(null);
-      await lectureRepo.update(lecture.id, { concept_map: map }).catch((err) => console.error(err));
+      await saveChange(lecture.id, { concept_map: map });
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
     } finally { setBusy(false); }
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
   const map = lecture.concept_map;
   const canMake = sourceText(lecture).trim().length >= 20;
@@ -66,10 +73,11 @@ export default function ConceptMapPage() {
       <PageHeader tool="conceptMap" back={{ to: `/lectures/${id}`, label: title }} title={tm.title} subtitle={tm.body}
         actions={map && <Button variant="secondary" size="sm" icon={<RefreshCw className="size-4" />} loading={busy} onClick={() => void make()}>{tm.redo}</Button>} />
       {error && <Alert tone="error">{error}</Alert>}
+      <UnsavedNote id={id} />
 
       {!map && (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-brand-300"><Network className="size-7" aria-hidden="true" /></span>
+        <Card className="flex flex-col items-center gap-6 p-4 py-8 text-center sm:p-8">
+          <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
             : <p className="text-muted">{tm.needsText}</p>}

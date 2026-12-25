@@ -62,7 +62,7 @@ export const WaveBuddy = () => {
       {/* What's being made in the background, under Wave, so you can open it from anywhere. */}
       {jobs.length > 0 && <JobsCard jobs={jobs} />}
       <div className="rounded-[1.75rem] bg-brand-900 p-5 text-white shadow-[var(--shadow-soft)] dark:bg-brand-800">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-accent-300">{tb.tipTitle}</p>
+        <p className="text-sm font-bold text-accent-300">{tb.tipTitle}</p>
         <p key={tip} className="mt-1.5 animate-fade-in font-semibold leading-snug">{tb.tips[tip]}</p>
         <button type="button" onClick={() => setTip((i) => (i + 1) % tb.tips.length)}
           className="mt-3 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-white/20">

@@ -49,7 +49,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => () => { docs.current.forEach((f) => void f.doc.destroy()); }, []);
+  useEffect(() => () => { docs.current.forEach((f) => void f.doc.loadingTask.destroy()); }, []);
   useEffect(() => { if (initialFiles?.length) void open(initialFiles); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (id: number, chosen: number[], range = formatPageRange(chosen)) =>
@@ -75,7 +75,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
     setOpening(false);
   };
 
-  const remove = (f: Pdf) => { void f.doc.destroy(); setPdfs((list) => list.filter((x) => x.id !== f.id)); };
+  const remove = (f: Pdf) => { void f.doc.loadingTask.destroy(); setPdfs((list) => list.filter((x) => x.id !== f.id)); };
 
   const total = pdfs.reduce((n, f) => n + f.chosen.length, 0);
   const many = pdfs.length > 1;
@@ -179,7 +179,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
           {progress ? (
             <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{t.lectures.readingPage(progress.done, progress.total)}</p>
           ) : (
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} disabled={!total || total > MAX_PDF_PAGES} onClick={() => void make()}>{t.lectures.makeNotes}</Button>
               <Button size="lg" variant="secondary" loading={opening} icon={<Plus className="size-5" />} onClick={() => input.current?.click()}>{t.lectures.addPdf}</Button>
             </div>

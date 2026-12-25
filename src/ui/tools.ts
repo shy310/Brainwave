@@ -1,5 +1,5 @@
 import {
-  BookOpen, CalendarClock, House, CalendarDays, CalendarRange, Clapperboard, ClipboardCheck, Gamepad2, Headphones, Layers, MessageCircle,
+  BookOpen, CalendarClock, House, CalendarDays, CalendarRange, Clapperboard, ClipboardCheck, Gamepad2, Headphones, Languages, Layers, MessageCircle,
   Mic, Network, ScrollText, Search, Settings, Target, Users, type IconType,
 } from '@/ui/icons';
 
@@ -19,7 +19,7 @@ import {
  */
 export type Tool =
   | 'home' | 'learn' | 'lectures' | 'videos' | 'podcasts' | 'tutor' | 'review' | 'practice' | 'exams' | 'calendar'
-  | 'schedule' | 'games' | 'groups' | 'grader' | 'search' | 'settings' | 'conceptMap' | 'cheatSheet';
+  | 'schedule' | 'games' | 'groups' | 'grader' | 'search' | 'settings' | 'conceptMap' | 'cheatSheet' | 'words';
 
 export interface ToolMeta {
   icon: IconType;
@@ -62,6 +62,8 @@ export const TOOL_META: Record<Tool, ToolMeta> = {
   calendar: { icon: CalendarDays, hue: '#0057b0', field: 'bg-[linear-gradient(135deg,#006ad6,#003176)]', onField: white, spark: '#febf46',
     soft: 'bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-200', tile: 'from-teal-400 to-teal-700' },
   schedule: { icon: CalendarRange, hue: '#0057b0', field: 'bg-[linear-gradient(135deg,#006ad6,#003176)]', onField: white, spark: '#febf46',
+    soft: 'bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-200', tile: 'from-teal-400 to-teal-700' },
+  words: { icon: Languages, hue: '#0057b0', field: 'bg-[linear-gradient(135deg,#006ad6,#003176)]', onField: white, spark: '#febf46',
     soft: 'bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-200', tile: 'from-teal-400 to-teal-700' },
   games: { icon: Gamepad2, hue: '#8a5800', field: 'bg-[linear-gradient(135deg,#febf46,#f9aa1e)]', onField: navy, spark: '#0064e6',
     soft: 'bg-accent-200 text-accent-600 dark:bg-accent-600/20 dark:text-accent-300', tile: 'from-accent-400 to-accent-500' },

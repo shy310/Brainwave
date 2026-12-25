@@ -13,6 +13,11 @@ export const env = {
   /** How hard the model thinks before it answers: minimal, low, medium, high, or off (the model's default). */
   reasoning: (process.env.OPENROUTER_REASONING ?? 'low').trim().toLowerCase(),
   /**
+   * Use only AI services that keep nothing and train on nothing (OpenRouter's "zero data retention").
+   * Every default model above has one. Set to off when choosing a model that doesn't.
+   */
+  privateAi: (process.env.OPENROUTER_ZDR ?? 'on').trim().toLowerCase() !== 'off',
+  /**
    * How lecture audio is transcribed:
    *  - 'llm' (default): an audio-capable chat model, with a cleanup prompt.
    *  - 'stt': a dedicated speech-to-text model (OpenRouter /audio/transcriptions),
@@ -43,6 +48,8 @@ export const env = {
    */
   ttsProvider: (process.env.TTS_PROVIDER ?? 'auto').trim().toLowerCase(),
   ttsModel: process.env.TTS_MODEL ?? 'elevenlabs/eleven-v4-turbo',
+  /** `off`: podcast hosts say every line the same way (if a voice model reads "[laughing]" out loud). */
+  ttsTones: (process.env.TTS_TONES ?? '').trim().toLowerCase() !== 'off',
   ttsVoices: (process.env.TTS_VOICES ?? 'sarah,brian').split(',').map((v) => v.trim()).filter(Boolean),
   /** Who sends web pushes (a link to the site); push services may contact it. Vercel sets the production host. */
   pushSubject: process.env.PUSH_SUBJECT

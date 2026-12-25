@@ -55,3 +55,17 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText(ts.none('photosynthesis'))).toBeVisible();
   });
 }
+
+test('a result opens at its moment, also when the lecture page downloads slowly', async ({ page }) => {
+  await onboard(page, { hebrew: false });
+  await page.evaluate((ls) => localStorage.setItem('bw.lectures', JSON.stringify(ls)), lectures);
+  // Service-worker requests can't be slowed here, so only the page's own code is.
+  await page.route('**/assets/LecturePage-*.js', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.goto('/search');
+  await page.getByRole('searchbox', { name: en.search.title }).fill('tangent slope');
+  await page.getByRole('link', { name: /The derivative is the slope of the tangent line/ }).click();
+  await expect(page.locator('#seg-95')).toBeInViewport({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/lectures\/calc\?t=95/);
+  await page.goBack();
+  await expect(page.getByRole('searchbox', { name: en.search.title })).toHaveValue('tangent slope');
+});

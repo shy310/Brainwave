@@ -2,6 +2,7 @@ import { defineOp } from '../ops.js';
 import { audience, OPEN_QUESTION_RULES, QUESTION_RULES } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
+import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { ExamPredictInputSchema, ExamPredictOutputSchema } from '../../../shared/examPredict.js';
 
 /** Predict what an exam will ask, from what the lecturer stressed, and write a mock exam around it. */
@@ -10,7 +11,7 @@ export const examPredictOp = defineOp({
   input: ExamPredictInputSchema,
   output: ExamPredictOutputSchema,
   cost: 2,
-  maxTokens: 9000,
+  maxTokens: 11000,
   temperature: 0.4,
   build: ({ exam, lectures, count }, ctx) => [
     {
@@ -38,8 +39,9 @@ ${lectures.map((l) => `=== Lecture ${l.n}: ${l.title} ===\n${l.text}`).join('\n\
     },
   ],
   post: (out, { count }) => {
-    const questions = sanitizeQuestions(out.questions).slice(0, count);
+    const questions = pickQuestions(sanitizeQuestions(out.questions), count).map((q) => mixAnswers(q));
     if (questions.length < 3 || !out.topics.length) throw new AiError('Could not predict this exam. Please try again.', 502);
     return { topics: out.topics, questions };
   },
+  review: (out) => ({ output: out, problems: quizProblems(out.questions), usable: true }),
 });

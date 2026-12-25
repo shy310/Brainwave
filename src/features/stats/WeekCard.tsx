@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Flame } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -7,23 +7,29 @@ import { lastWeek, localDay, streaks, type DayActivity } from '@shared/activity'
 import { activityRepo } from './activity';
 import { dateLocale } from '@shared/locales';
 
+// Loaded apart: cards can hold formulas, and Home doesn't wait for the maths fonts.
+const StuckNote = lazy(() => import('./StuckNote'));
+
 /** Streak, minutes studied each day this week, and the week's totals. `bare` leaves out the streak (Home shows it in the Today card). */
 export const WeekCard = ({ bare }: { bare?: boolean } = {}) => {
   const { t, locale } = useI18n();
   const tw = t.week;
   const [days, setDays] = useState<DayActivity[] | null>(null);
 
-  useEffect(() => { activityRepo.list().then(setDays).catch(() => setDays([])); }, []);
+  useEffect(() => { activityRepo.list().then(setDays).catch(() => {}) /* without a connection there's no week to show */; }, []);
   if (!days) return null;
 
   const today = localDay();
   const { current, best, studiedToday } = streaks(days, today);
   const { week, total } = lastWeek(days, today);
   const max = Math.max(30, ...week.map((d) => d.minutes));
+  /** Arabic has no short names: whole words don't fit under a bar. */
   const weekday = (day: string) => {
     const [y, m, d] = day.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(dateLocale(locale), { weekday: 'short' });
+    return new Date(y, m - 1, d).toLocaleDateString(dateLocale(locale), { weekday: locale === 'ar' ? 'narrow' : 'short' });
   };
+
+  const fullWeekday = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'long' });
 
   // Nothing studied this week yet: a short nudge instead of an empty chart and four zeros.
   const empty = !current && !total.minutes && !total.cards && !total.quizzes && !total.lectures;
@@ -45,7 +51,8 @@ export const WeekCard = ({ bare }: { bare?: boolean } = {}) => {
 
   return (
     <Card className="space-y-5 p-5 sm:p-6">
-      {bare && <h2 className="text-lg font-semibold">{tw.title}</h2>}
+      {bare && <h2 className="font-display text-xl font-bold">{tw.title}</h2>}
+      <Suspense fallback={null}><StuckNote /></Suspense>
       {!bare && <div className="flex flex-wrap items-center gap-4">
         <span className={cn('flex size-12 items-center justify-center rounded-2xl', current ? 'bg-accent-400/15 text-accent-600' : 'bg-surface-2 text-muted')}>
           <Flame className="size-6" aria-hidden="true" />
@@ -79,15 +86,15 @@ export const WeekCard = ({ bare }: { bare?: boolean } = {}) => {
         <table className="sr-only">
           <caption>{tw.chart}</caption>
           <thead><tr><th scope="col">{tw.day}</th><th scope="col">{tw.minutes}</th></tr></thead>
-          <tbody>{week.map((d) => <tr key={d.day}><td>{weekday(d.day)}</td><td>{d.minutes}</td></tr>)}</tbody>
+          <tbody>{week.map((d) => <tr key={d.day}><td>{fullWeekday(d.day)}</td><td>{d.minutes}</td></tr>)}</tbody>
         </table>
       </figure>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {(['minutes', 'cards', 'quizzes', 'lectures'] as const).map((k) => (
-          <div key={k} className="flex flex-col-reverse rounded-xl bg-surface-2 px-3 py-2">
-            <dt className="text-xs text-muted">{tw.totals[k]}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{total[k]}</dd>
+      <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        {(['minutes', 'cards', 'quizzes', 'lectures'] as const).filter((k) => total[k]).map((k) => (
+          <div key={k} className="flex flex-row-reverse items-baseline gap-1">
+            <dt>{tw.totals[k]}</dt>
+            <dd className="font-semibold text-fg tabular-nums">{total[k]}</dd>
           </div>
         ))}
       </dl>

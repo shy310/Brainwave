@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
@@ -12,7 +13,8 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
-import { linkButton } from '@/features/learn/TopicPage';
+import { linkButton } from '@/ui/linkButton';
+import { lectureTitle } from './title';
 import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
@@ -29,9 +31,6 @@ import { ListSection } from '@/ui/List';
 import { askConfirm } from '@/ui/Confirm';
 
 const VIEW_KEY = 'bw.lectures.view';
-
-export const lectureTitle = (l: Pick<LectureSummary, 'title' | 'created_at'>, untitled: string, locale: string) =>
-  l.title || `${untitled} · ${new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}`;
 
 const chip = (active: boolean) => cn(
   'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors',
@@ -65,7 +64,7 @@ export default function LecturesPage() {
       .catch((err) => { console.error(err); setError(true); });
   }, []);
 
-  const due = useDueCount();
+  const due = useDueCount() ?? 0;
 
   useEffect(() => { storage.set(VIEW_KEY, JSON.stringify({ sort, folder })); }, [sort, folder]);
   // A remembered folder that no longer exists falls back to All.
@@ -159,9 +158,10 @@ export default function LecturesPage() {
     <div className="space-y-6">
       <ToolHero tool="lectures" title={t.lectures.title} subtitle={t.lectures.subtitle} actions={(
         <>
-          <Link to="/lectures/new" className={heroAction('lectures')}>
+          {/* Without lectures the same button is in the empty state below. */}
+          {items?.length !== 0 && <Link to="/lectures/new" className={heroAction('lectures')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
-          </Link>
+          </Link>}
           <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'secondary')}>
             <Search className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t.home.quick.search}</span>
           </Link>
@@ -183,6 +183,8 @@ export default function LecturesPage() {
           <Link to="/lectures/new" className={cn(linkButton, 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
           </Link>
+          <ExampleLectureButton />
+          <p className="max-w-sm text-sm text-muted">{t.lectures.example.body}</p>
         </Card>
       )}
 
@@ -279,7 +281,7 @@ export default function LecturesPage() {
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {shown.map((l) => {
               const inFolder = folders.find((f) => f.id === l.folder_id);
               return (

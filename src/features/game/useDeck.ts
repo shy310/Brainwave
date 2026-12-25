@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFailed } from '@/lib/useFailed';
 import { useI18n } from '@/i18n';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { buildGame, shuffle, type GameQuestion } from './game';
 
@@ -12,7 +13,8 @@ import { buildGame, shuffle, type GameQuestion } from './game';
 export const useDeck = (folder: string, lectures?: string[]) => {
   const { t, locale } = useI18n();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
-  useEffect(() => { lectureRepo.studyMaterial(folder).then(setPool).catch(() => setPool([])); }, [folder]);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.studyMaterial(folder).then(setPool).catch(fail); }, [folder, attempt, fail]);
   const title = useCallback((l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale), [t, locale]);
   const only = lectures?.join(',');
   const deck = useMemo<GameQuestion[]>(() => {
@@ -28,5 +30,5 @@ export const useDeck = (folder: string, lectures?: string[]) => {
   }, [deck]);
   const reset = useCallback(() => { order.current = []; }, []);
 
-  return { loading: !pool, deck, next, reset };
+  return { loading: !pool, failed, retry, deck, next, reset };
 };

@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { askConfirm } from '@/ui/Confirm';
+import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { ToolHero } from '@/ui/PageHeader';
 import { History, PenLine, RotateCcw, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
@@ -12,9 +16,11 @@ import { Card } from '@/ui/Card';
 import { Field, Select, Textarea } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { MAX_GRADED_ANSWER, type GradeAnswer } from '@shared/grading';
+import { useFailed } from '@/lib/useFailed';
+import { PartFailed } from '@/ui/NoConnection';
 import { MAX_SLIDES_CHARS } from '@shared/lectures';
 import { lectureRepo, transcriptOf, type LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { addAttempt, graderRepo, loadTasks, taskId, type Task } from './history';
 import { dateLocale } from '@shared/locales';
 
@@ -24,7 +30,7 @@ interface Draft { question: string; answer: string; rubric: string; lectureId: s
 const TONE = {
   correct: 'text-emerald-600 dark:text-emerald-400',
   partial: 'text-amber-600 dark:text-amber-400',
-  incorrect: 'text-rose-600 dark:text-rose-400',
+  incorrect: 'text-rose-600 dark:text-rose-300',
 } as const;
 
 /** Paste any answer or essay and get a score, criteria, feedback and an improved version. */
@@ -45,15 +51,32 @@ export default function GraderPage() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
   const answerRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(() => {}); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(fail); }, [attempt, fail]);
   // History from every device (this browser's copy shows first).
-  useEffect(() => { graderRepo.list().then(setTasks).catch(() => {}); }, []);
+  useEffect(() => { graderRepo.list().then(setTasks).catch((err) => console.warn('Only the attempts on this device are shown', err)); }, [attempt]);
 
   // Keep the draft on this device, so nothing is lost if the page closes.
   useEffect(() => {
     const id = setTimeout(() => storage.set(DRAFT_KEY, JSON.stringify({ question, answer, rubric, lectureId } satisfies Draft)), 400);
     return () => clearTimeout(id);
   }, [question, answer, rubric, lectureId]);
+
+  // An essay that was planned and written in BrainWave. A text that is still here is never thrown away without asking.
+  const sent = useLocation().state as { question?: string; answer?: string } | null, navigate = useNavigate();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!sent?.answer || asked.current) return;
+    asked.current = true;
+    const { question: q = '', answer: a } = sent;
+    const last = loadTasks().find((x) => x.id === taskId(question))?.attempts.at(-1)?.answer;
+    const own = answer.trim() && answer.trim() !== a && answer.trim() !== last;
+    void Promise.resolve(!own || askConfirm({ message: ESSAY_TEXTS[locale].replaceDraft, action: 'replace' })).then((yes) => {
+      if (yes) { if (q !== question) setRubric(''); setQuestion(q); setAnswer(a); setResult(null); }
+      void navigate('.', { replace: true, state: null });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it arrives
+  }, [sent]);
 
   const task = tasks.find((x) => x.id === taskId(question));
 
@@ -121,6 +144,7 @@ export default function GraderPage() {
               )}
             </Field>
           )}
+          {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" size="lg" loading={busy} icon={<Sparkles className="size-5" />} disabled={question.trim().length < 3 || !answer.trim()}>
@@ -129,6 +153,7 @@ export default function GraderPage() {
             {(question || answer) && <Button variant="ghost" onClick={fresh}>{tg.newTask}</Button>}
           </div>
           <p className="text-xs text-muted">{tg.draftSaved}</p>
+          {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{ESSAY_TEXTS[locale].planFirst}</Link>}
         </form>
       </Card>
 
@@ -138,11 +163,11 @@ export default function GraderPage() {
             <p className={cn('text-5xl font-bold tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
             <div className="min-w-0">
               <p className={cn('text-lg font-semibold', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
-              <p className="text-sm text-muted" dir="auto">{result.feedback}</p>
+              <p className="text-sm text-muted" dir="auto">{ltr(result.feedback)}</p>
             </div>
           </Card>
 
-          <ul className="grid gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
             {result.criteria.map((c, i) => (
               <li key={i}>
                 <Card className="h-full space-y-2 p-4">
@@ -160,7 +185,7 @@ export default function GraderPage() {
           </ul>
 
           {(result.strengths.length > 0 || result.improvements.length > 0) && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {result.strengths.length > 0 && (
                 <Card className="p-4">
                   <h2 className="mb-2 font-semibold">{tg.strengths}</h2>
@@ -216,7 +241,7 @@ export default function GraderPage() {
           <ul className="divide-y divide-line">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate" dir="auto">{x.question}</span>
+                <span className="min-w-0 flex-1 truncate" dir="auto">{ltr(x.question)}</span>
                 <span className="font-semibold tabular-nums">{x.attempts.at(-1)?.grade.score}</span>
                 <Button size="sm" variant="ghost" onClick={() => reopen(x)}>{tg.reopen}</Button>
               </li>

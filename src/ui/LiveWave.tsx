@@ -364,7 +364,7 @@ export const LiveWave = ({ expression = 'neutral', size = 96, animate = true, fo
             {held && <g key={held} ref={prop} className="wave-prop">{PROP_ART[held]()}</g>}
             {handing && <WavePage />}
             {face === 'sleepy' && (
-              <g className="wave-zzz" fill="#FEBF46" fontFamily="Varela Round, Rubik, sans-serif" fontWeight={800}>
+              <g className="wave-zzz" fill="#FEBF46" fontFamily="Varela Round, Rubik Variable, sans-serif" fontWeight={800}>
                 <text x={70} y={150} fontSize={96}>z</text><text x={20} y={80} fontSize={68}>z</text>
               </g>
             )}

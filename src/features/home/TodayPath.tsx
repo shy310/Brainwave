@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
+import { SET_SIZE, inSets } from '@shared/srs';
+import { isYoung } from '@shared/grades';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/cn';
 import { Mascot } from '@/ui/Mascot';
 import { useI18n } from '@/i18n';
 import type { PathStep } from '@/ui/StudyPath';
 import { TOOL_META } from '@/ui/tools';
 import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/activity';
-import { nextExam, type Exam } from '@shared/exam';
-import { findTopic } from '@shared/curriculum';
 import type { LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
-import { useWeakSpots } from '@/features/weak/WeakSpotsPage';
-import { examRepo } from '@/features/exams/examRepo';
-import { useExamStatus } from '@/features/exams/useExamData';
+import { lectureTitle } from '@/features/lectures/title';
+import { GO_ON_TEXTS, minutesLeft } from '@/features/media/goOnTexts';
+import { useWeakSpots } from '@/features/weak/useWeakSpots';
+import { planFor, useExamStatus } from '@/features/exams/useExamData';
+import { useNextExam, useOpenMedia } from './goOn';
 import { useProgress } from '@/features/learn/ProgressProvider';
 import { topicStatus } from '@/features/learn/progress';
+import type { Text } from '@shared/curriculum';
 
 /**
  * Today's path: the day's real study steps in order, from what you have.
@@ -24,52 +27,71 @@ import { topicStatus } from '@/features/learn/progress';
  * you've finished today come first (they're behind you); the first one left is
  * "now". Nothing here is invented: a step only appears when its data exists.
  */
-export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number; latest: LectureSummary | undefined; showWave?: boolean }) => {
+export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number | null; latest: LectureSummary | undefined; showWave?: boolean }) => {
   const { t, locale } = useI18n();
   const td = t.home.daily;
+  const { profile } = useAuth();
+  const young = isYoung(profile?.grade);
   const today = days.find((d) => d.day === localDay());
-  const { goals } = dailyGoals(today, due);
+  const { goals } = dailyGoals(today, due, !young);
   const done = (id: string) => goals.find((g) => g.id === id)?.done ?? false;
 
-  const weak = useWeakSpots();
+  const { data: weak } = useWeakSpots();
   const weakTotal = weak ? weak.mistakes.length + weak.cards.length : 0;
-  const [exam, setExam] = useState<Exam | null>(null);
-  useEffect(() => {
-    examRepo.list().then((all) => {
-      const e = nextExam(all, localDay());
-      setExam(e && Date.parse(e.date) - Date.parse(localDay()) <= 31 * 86_400_000 ? e : null);
-    }).catch(() => setExam(null));
-  }, []);
+  const exam = useNextExam(31) ?? null;
   const status = useExamStatus(exam);
+  // Today's first lecture in the exam's plan that isn't ticked off yet.
+  const goOver = useMemo(() => {
+    if (!exam || !status || status.days <= 0) return undefined;
+    const task = planFor(exam, status.lectures, status.states, status.title).days[0]?.tasks.find((x) => x.kind === 'learn');
+    const next = task?.lectureIds.find((id) => !task.done?.includes(id));
+    return status.lectures.find((l) => l.id === next);
+  }, [exam, status]);
   const { progress } = useProgress();
-  const learning = useMemo(() => Object.values(progress)
-    .filter((p) => topicStatus(p) === 'learning' && findTopic(p.topic_id))
-    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0], [progress]);
+  // The curriculum is heavy, so it's only fetched when there is a topic in progress to name.
+  const [topic, setTopic] = useState<{ id: string; title: Text } | null>(null);
+  useEffect(() => {
+    const learning = Object.values(progress).filter((p) => topicStatus(p) === 'learning')
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    if (!learning.length) { setTopic(null); return; }
+    let on = true;
+    import('@shared/curriculum').then(({ findTopic }) => {
+      if (on) setTopic(learning.map((p) => findTopic(p.topic_id)?.topic).find((x) => !!x) ?? null);
+    }).catch(() => { /* the step still works without the topic's name */ });
+    return () => { on = false; };
+  }, [progress]);
+
+  const open = useOpenMedia();
 
   type Draft = Omit<PathStep, 'state' | 'status'> & { done: boolean };
   const steps: Draft[] = [];
   const add = (s: Omit<Draft, 'done'>, isDone: boolean) => { steps.push({ ...s, done: isDone }); };
 
-  if (due > 0 || (today?.cards ?? 0) > 0) {
+  // Not known: say nothing, rather than "all caught up".
+  if (due !== null && (due > 0 || (today?.cards ?? 0) > 0)) {
     add({ key: 'review', to: '/lectures/review', icon: Layers, tint: TOOL_META.review.tile,
-      title: due > 0 ? t.home.hero.review(due) : td.review, sub: due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
+      title: due > 0 ? t.home.hero.review(due) : td.review, sub: inSets(due) ? t.home.hero.reviewSets(Math.ceil(SET_SIZE / 4)) : due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
   }
   if (latest) {
     add({ key: 'lecture-open', to: `/lectures/${latest.id}`, icon: NotebookText, tint: TOOL_META.lectures.tile,
       title: lectureTitle(latest, t.lectures.untitled, locale), sub: t.home.hero.continueTitle }, false);
+  }
+  if (open) {
+    const tool = open.kind === 'video' ? 'videos' : 'podcasts', tx = GO_ON_TEXTS[locale];
+    add({ key: 'go-on', to: `/${tool}/${open.id}`, icon: TOOL_META[tool].icon, tint: TOOL_META[tool].tile,
+      title: open.kind === 'video' ? tx.watch : tx.listen, sub: `${tx.left(minutesLeft(open.leftMs))} · ${open.title}` }, false);
   }
   if (weakTotal > 0) {
     add({ key: 'weak', to: '/practice', icon: Target, tint: TOOL_META.practice.tile, title: t.weak.home, sub: t.weak.count(weakTotal) }, false);
   }
   if (exam && status && status.days >= 0) {
     add({ key: 'exam', to: `/exams/${exam.id}`, icon: CalendarClock, tint: TOOL_META.exams.tile,
-      title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: t.exams.plan }, false);
+      title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: goOver ? t.exams.learn(status.title(goOver)) : t.exams.plan }, false);
   }
   const minutes = Math.min(DAILY_MINUTES, today?.minutes ?? 0);
-  const topic = learning ? findTopic(learning.topic_id) : null;
-  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
-    title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
-  add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
+  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
+    title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
+  if (!young) add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
 
   // Finished steps first, then the rest in order; the first one left is "now".
   const ordered = [...steps.filter((s) => s.done), ...steps.filter((s) => !s.done)];

@@ -9,6 +9,7 @@ import type { Request, Response } from 'express';
 import webpush from 'web-push';
 import { env } from './env.js';
 import type { AuthedRequest } from './auth.js';
+import { isPublicEndpoint, publicAgent } from './publicFetch.js';
 
 interface Config { vapid_public: string | null; vapid_private: string | null; cron_secret: string }
 interface Due { user_id: string; kind: 'study' | 'class'; locale: string; class_id: string | null; class_name: string | null; subscriptions: { endpoint: string; p256dh: string; auth: string }[] }
@@ -55,21 +56,22 @@ export const pushKeyHandler = async (req: AuthedRequest, res: Response) => {
   return res.json({ publicKey: config.vapid_public });
 };
 
+// No streaks here: a reminder says that a little is enough, never what is lost by not coming.
 const TEXT = {
   en: {
-    study: { title: 'Time to study', body: 'A few minutes today keeps your streak going. Your cards are waiting.' },
+    study: { title: 'Time to study', body: 'A few minutes are enough. Your cards are ready.' },
     class: (name: string) => ({ title: `${name} starts soon`, body: 'Tap to record it and get notes when it ends.' }),
   },
   he: {
-    study: { title: 'הגיע הזמן ללמוד', body: 'כמה דקות היום שומרות על הרצף. הכרטיסיות מחכות.' },
+    study: { title: 'הגיע הזמן ללמוד', body: 'כמה דקות מספיקות. הכרטיסיות מוכנות.' },
     class: (name: string) => ({ title: `${name} מתחיל בקרוב`, body: 'הקישו כדי להקליט ולקבל סיכום בסוף.' }),
   },
   ar: {
-    study: { title: 'حان وقت الدراسة', body: 'بضع دقائق اليوم تحافظ على سلسلتك. بطاقاتك بانتظارك.' },
+    study: { title: 'حان وقت الدراسة', body: 'تكفيك بضع دقائق. بطاقاتك جاهزة.' },
     class: (name: string) => ({ title: `${name} تبدأ قريبًا`, body: 'اضغط لتسجيلها والحصول على ملخص عند انتهائها.' }),
   },
   ru: {
-    study: { title: 'Пора учиться', body: 'Несколько минут сегодня сохранят вашу серию. Карточки ждут.' },
+    study: { title: 'Пора учиться', body: 'Хватит и нескольких минут. Карточки готовы.' },
     class: (name: string) => ({ title: `${name} скоро начнётся`, body: 'Нажмите, чтобы записать занятие и получить конспект.' }),
   },
 };
@@ -110,8 +112,10 @@ export const pushTickHandler = async (req: Request, res: Response, send: typeof 
   let sent = 0;
   const gone: string[] = [];
   await Promise.all(rows.flatMap((row) => row.subscriptions.map(async (s) => {
+    // The address comes from the student's browser, or from whoever writes to the database as that student.
+    if (!isPublicEndpoint(s.endpoint)) { gone.push(s.endpoint); return; }
     try {
-      await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(reminderMessage(row)), { vapidDetails, TTL: 60 * 60, urgency: 'normal' });
+      await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(reminderMessage(row)), { vapidDetails, TTL: 60 * 60, urgency: 'normal', agent: publicAgent, timeout: 10_000 });
       sent++;
     } catch (err) {
       const status = (err as { statusCode?: number }).statusCode;

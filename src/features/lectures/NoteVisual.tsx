@@ -1,13 +1,13 @@
 import { ArrowRight } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
-import { Graph } from '@/features/videos/SceneView';
+import { Graph } from '@/features/videos/Graph';
 import type { NoteVisual as Visual } from '@shared/lectures';
 
 /** The picture under a notes section: a flow of steps, a small table, or a graph. */
-export const NoteVisual = ({ visual }: { visual: Visual }) => {
+export const NoteVisual = ({ visual, readAs }: { visual: Visual; /** Its part when the notes are read aloud. */ readAs?: string }) => {
   const [head, ...body] = visual.rows;
   return (
-    <figure className="mt-4 break-inside-avoid rounded-2xl border border-line bg-surface-2/60 p-4 print:bg-transparent" data-visual={visual.kind}>
+    <figure className="mt-4 break-inside-avoid rounded-2xl border border-line bg-surface-2/60 p-4 print:bg-transparent" data-visual={visual.kind} data-read={visual.kind === 'graph' ? undefined : readAs}>
       {visual.title && <figcaption className="mb-3 text-sm font-semibold text-brand-700 dark:text-brand-200" dir="auto"><RichInline text={visual.title} /></figcaption>}
       {visual.kind === 'flow' && (
         <ol className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -30,7 +30,7 @@ export const NoteVisual = ({ visual }: { visual: Visual }) => {
           </table>
         </div>
       )}
-      {visual.kind === 'graph' && <div className="mx-auto aspect-[16/9] max-w-md" dir="ltr"><Graph fn={visual.fn} xMin={visual.xMin} xMax={visual.xMax} paper /></div>}
+      {visual.kind === 'graph' && <div className="mx-auto aspect-[16/9] max-w-md" dir="ltr"><Graph fn={visual.fn} xMin={visual.xMin} xMax={visual.xMax} /></div>}
     </figure>
   );
 };

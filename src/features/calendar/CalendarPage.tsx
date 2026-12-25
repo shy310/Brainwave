@@ -1,21 +1,24 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/Wave';
 import { Link } from 'react-router';
 import { BookOpen, CalendarClock, ChevronLeft, ChevronRight, ClipboardList, FileUp, GraduationCap, Layers, Plus, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
 import { Sheet } from '@/ui/Sheet';
 import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
-import { daysUntil, examPlan, type Exam, type PlanTask } from '@shared/exam';
+import { daysUntil, type Exam, type PlanTask } from '@shared/exam';
 import type { ClassSlot } from '@shared/schedule';
 import { DEADLINE_KINDS, itemsOn, monthGrid, shiftMonth, weekStart, type Deadline, type DeadlineKind } from '@shared/syllabus';
 import { examRepo, examLectures } from '@/features/exams/examRepo';
-import { useStudyPool } from '@/features/exams/useExamData';
+import { planFor, useStudyPool } from '@/features/exams/useExamData';
 import { scheduleRepo } from '@/features/schedule/scheduleRepo';
 import { deadlineRepo } from './deadlineRepo';
 import { SyllabusImport } from './SyllabusImport';
@@ -39,22 +42,27 @@ export default function CalendarPage() {
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [deadlines, setDeadlines] = useState<Deadline[] | null>(null);
   const [sheet, setSheet] = useState<'' | 'import' | 'deadline'>('');
-  const { pool, title } = useStudyPool();
+  const { pool, states, title } = useStudyPool();
 
-  const load = () => {
-    void scheduleRepo.list().then(setClasses).catch(() => setClasses([]));
-    void examRepo.list().then(setExams).catch(() => setExams([]));
-    void deadlineRepo.list().then(setDeadlines).catch(() => setDeadlines([]));
-  };
-  useEffect(load, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  const load = useCallback(() => {
+    void scheduleRepo.list().then(setClasses).catch(fail);
+    void examRepo.list().then(setExams).catch(fail);
+    void deadlineRepo.list().then(setDeadlines).catch(fail);
+  }, [fail]);
+  useEffect(load, [load, attempt]);
 
   // Every upcoming exam's day-by-day plan, so study tasks show on their days.
   // (Only exams that have lectures to study get a plan.)
   const plan = useMemo<PlanItem[]>(() => (exams && pool ? exams.filter((e) => daysUntil(e.date, today) > 0).flatMap((exam) => {
-    const ids = examLectures(exam, pool).map((l) => l.id);
-    return ids.length ? examPlan(ids, today, exam.date).flatMap((d) => d.tasks.map((task) => ({ date: d.date, exam, task }))) : [];
-  }) : []), [exams, pool, today]);
+    return planFor(exam, examLectures(exam, pool), states, title, today).days.flatMap((d) => d.tasks
+      // What's done today doesn't need to be on the list any more.
+      .map((task): PlanTask => (task.kind === 'learn' ? { kind: 'learn', lectureIds: task.lectureIds.filter((id) => !task.done?.includes(id)) } : task))
+      .filter((task) => task.kind !== 'learn' || task.lectureIds.length)
+      .map((task) => ({ date: d.date, exam, task })));
+  }) : []), [exams, pool, states, title, today]);
 
+  if (failed && !(classes && exams && deadlines)) return <NoConnection onRetry={retry} />;
   if (!classes || !exams || !deadlines) return <Loading label={t.common.loading} />;
 
   const all = { classes, exams, deadlines, plan };
@@ -67,13 +75,38 @@ export default function CalendarPage() {
   const lectureName = new Map((pool ?? []).map((l) => [l.id, title(l)]));
   const nothing = !selected.classes.length && !selected.exams.length && !selected.deadlines.length && !selected.plan.length;
 
+  /** The server said no (without a connection it waits on this device): show what's true. */
+  const refused = (err: unknown) => { console.warn('The server refused this change', err); load(); };
   const toggleDone = (d: Deadline) => {
     setDeadlines((all) => all?.map((x) => (x.id === d.id ? { ...x, done: !x.done } : x)) ?? null);
-    void deadlineRepo.update(d.id, { done: !d.done }).catch(() => {});
+    deadlineRepo.update(d.id, { done: !d.done }).catch(refused);
   };
   const removeDeadline = (d: Deadline) => {
     setDeadlines((all) => all?.filter((x) => x.id !== d.id) ?? null);
-    void deadlineRepo.remove(d.id).catch(() => {});
+    deadlineRepo.remove(d.id).catch(refused);
+  };
+
+  // One Tab stop for the month; the arrows move a day or a week, Page Up and Down a month.
+  const tabStop = grid.includes(day) ? day : `${month}-01`;
+  const onGridKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const forward = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
+    const days = { ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 7, ArrowUp: -7 }[e.key];
+    const months = { PageDown: 1, PageUp: -1 }[e.key];
+    if ((!days && !months) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const d = new Date(`${tabStop}T12:00:00`);
+    if (days) d.setDate(d.getDate() + days);
+    else {
+      const date = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months!);
+      d.setDate(Math.min(date, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // 31 January → 28 February
+    }
+    const to = localDay(d);
+    const el = e.currentTarget;
+    setDay(to);
+    setMonth(to.slice(0, 7));
+    requestAnimationFrame(() => el.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus());
   };
 
   const row = 'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2';
@@ -92,27 +125,29 @@ export default function CalendarPage() {
         </>
       )} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card className="p-3 sm:p-4">
-          <div className="mb-2 flex items-center gap-1">
-            <h2 className="flex-1 px-2 text-lg font-semibold capitalize" aria-live="polite">{monthName}</h2>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
+          <div className="mb-2 flex items-center gap-1 max-[359px]:flex-wrap max-[359px]:justify-between">
+            <h2 className="flex-1 px-2 text-lg font-semibold first-letter:uppercase max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
+            <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
-            <Button variant="ghost" size="sm" className="size-9 px-0" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
           </div>
-          <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center">
-            {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}
-            {grid.map((d) => {
+          <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center" onKeyDown={onGridKey}>
+            <div role="row" className="contents">
+              {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}
+            </div>
+            {Array.from({ length: grid.length / 7 }, (_, week) => <div key={week} role="row" className="contents">{grid.slice(week * 7, week * 7 + 7).map((d) => {
               const items = itemsOn(d, all);
               // Daily flashcard review isn't marked (it would be every day); learning and practice are.
               const dots = [items.classes.length && 'class', items.exams.length && 'exam', items.deadlines.some((x) => !x.done) && 'deadline', items.plan.some((p) => p.task.kind !== 'review') && 'plan'].filter(Boolean) as (keyof typeof DOT)[];
               const label = new Date(`${d}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
               return (
-                <button key={d} type="button" role="gridcell" aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
+                <button key={d} type="button" role="gridcell" data-day={d} tabIndex={d === tabStop ? 0 : -1} aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
                   aria-label={dots.length ? `${label}: ${dots.map((x) => tc.kinds[x]).join(', ')}` : label}
                   onClick={() => setDay(d)}
                   className={cn('pressable flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
-                    d.slice(0, 7) !== month && 'text-muted/60',
+                    d.slice(0, 7) !== month && 'text-muted',
                     d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-brand-700 ring-2 ring-brand-500/40 dark:text-brand-300' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5" aria-hidden="true">
@@ -120,7 +155,7 @@ export default function CalendarPage() {
                   </span>
                 </button>
               );
-            })}
+            })}</div>)}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted" aria-hidden="true">
             {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-1.5"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}
@@ -190,12 +225,14 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
   const [date, setDate] = useState(day);
   const [kind, setKind] = useState<DeadlineKind>('assignment');
   const [saving, setSaving] = useState(false);
+  const [refused, setRefused] = useState(false);
   useEffect(() => { if (open) { setTitle(''); setDate(day); setKind('assignment'); } }, [open, day]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
     setSaving(true);
-    try { await onSave({ title: title.trim().slice(0, 160), date, kind, course: null }); } finally { setSaving(false); }
+    setRefused(false);
+    try { await onSave({ title: title.trim().slice(0, 160), date, kind, course: null }); } catch (err) { console.warn('Could not save the deadline', err); setRefused(true); } finally { setSaving(false); }
   };
   return (
     <Sheet open={open} onClose={onClose} title={tc.addDeadline}>
@@ -210,6 +247,7 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
               {DEADLINE_KINDS.map((k) => <option key={k} value={k}>{tc.kindsOf[k]}</option>)}
             </Select></label>
         </div>
+        {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
         <Button type="submit" size="lg" block loading={saving} disabled={!title.trim()}>{tc.save}</Button>
       </form>
     </Sheet>

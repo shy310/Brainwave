@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { copyText } from '@/lib/copyText';
 import { BookMarked, Check, Copy, FileText, Layers } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { saveFile } from '@/lib/share';
 import { Sheet } from '@/ui/Sheet';
 import { ListRow, ListSection } from '@/ui/List';
 import { isRtl } from '@shared/locales';
@@ -8,11 +10,7 @@ import type { Lecture } from './repo';
 import { ankiTsv, docxBytes, fileName } from './exporters';
 import { notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 
-const save = (name: string, data: BlobPart, type: string) => {
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
+const save = (name: string, data: BlobPart, type: string) => void saveFile(name, new Blob([data], { type }));
 
 /** Take a lecture to other apps: flashcards to Anki, notes to Google Docs (.docx) or Notion (Markdown). */
 export const ExportSheet = ({ open, onClose, lecture, title }: { open: boolean; onClose: () => void; lecture: Lecture; title: string }) => {
@@ -38,7 +36,7 @@ export const ExportSheet = ({ open, onClose, lecture, title }: { open: boolean; 
           <ListRow icon={BookMarked} label={te.notion} hint={te.notionBody} chevron={false}
             onClick={() => { if (notes) save(fileName(title, 'md'), markdown(), 'text/markdown;charset=utf-8'); }} />
           <ListRow icon={copied ? Check : Copy} label={copied ? te.copied : te.copyNotion} chevron={false}
-            onClick={() => { if (!notes) return; void navigator.clipboard.writeText(markdown()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }} />
+            onClick={() => { if (!notes) return; void copyText(markdown()).then((ok) => { setCopied(ok); setTimeout(() => setCopied(false), 1500); }); }} />
         </ListSection>
       </div>
     </Sheet>

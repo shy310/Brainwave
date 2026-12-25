@@ -2,11 +2,11 @@ import type { IconType } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 
 const SIZES = {
-  sm: 'size-10 rounded-[12px] [&>svg]:size-5',
-  md: 'size-12 rounded-[14px] [&>svg]:size-6',
-  lg: 'size-14 rounded-2xl [&>svg]:size-7',
-  xl: 'size-[72px] rounded-[22px] [&>svg]:size-9',
-  '2xl': 'size-24 rounded-[28px] [&>svg]:size-12',
+  sm: 'size-10 rounded-[12px]',
+  md: 'size-12 rounded-[14px]',
+  lg: 'size-14 rounded-2xl',
+  xl: 'size-[72px] rounded-[22px]',
+  '2xl': 'size-24 rounded-[28px]',
 } as const;
 
 /**
@@ -18,7 +18,8 @@ const SIZES = {
 export const KeyTile = ({ icon: Icon, tint, size = 'md', className }: {
   icon: IconType; tint: string; size?: keyof typeof SIZES; className?: string;
 }) => (
-  <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-gradient-to-br text-white', SIZES[size], tint, className)}>
-    <Icon className="relative" weight="duotone" />
+  <span aria-hidden="true" className={cn('key-tile relative flex shrink-0 items-center justify-center bg-linear-to-br text-white', SIZES[size], tint, className)}>
+    {/* Half the tile, also when a page makes the tile bigger on wide screens. */}
+    <Icon className="relative size-1/2" weight="duotone" />
   </span>
 );

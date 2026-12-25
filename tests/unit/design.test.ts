@@ -31,5 +31,6 @@ describe('daily goals', () => {
   it('treats "nothing due" as reviewed, and 9 minutes as not yet', () => {
     expect(dailyGoals({ ...day, minutes: 9 }, 0).goals.map((g) => g.done)).toEqual([true, false, false]);
     expect(dailyGoals(undefined, 0).done).toBe(1);
+    expect(dailyGoals(undefined, null).done).toBe(0); // not known is not "nothing due"
   });
 });

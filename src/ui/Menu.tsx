@@ -63,7 +63,7 @@ export const Menu = ({ label, icon, items, align = 'start', above, trigger }: {
             <button key={it.label} type="button" role="menuitem" tabIndex={-1}
               onClick={() => { close(); it.onSelect(); }}
               className={cn('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
-                it.danger && 'text-rose-600 dark:text-rose-400')}>
+                it.danger && 'text-rose-600 dark:text-rose-300')}>
               <span className="text-muted [&>svg]:size-4" aria-hidden="true">{it.icon}</span>{it.label}
             </button>
           ))}

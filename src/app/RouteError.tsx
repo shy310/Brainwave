@@ -1,18 +1,24 @@
-import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
+import { Link, isRouteErrorResponse, useNavigate, useRouteError } from 'react-router';
 import { useT } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Mascot } from '@/ui/Mascot';
+import { isOffline } from '@/lib/connection';
+import { NoConnection } from '@/ui/NoConnection';
 import { isChunkError } from './chunks';
 
 /** Shown instead of a page that failed: friendly, in the app's language, with a way out. */
 export const RouteError = () => {
   const t = useT();
   const err = useRouteError();
+  const navigate = useNavigate();
+  // The page before this one is on the device (the router counts its pages in the history).
+  const cameFrom = Number((window.history.state as { idx?: number } | null)?.idx) > 0;
   const updated = isChunkError(err);
+  if (updated && isOffline()) return <NoConnection hint={t.errors.pageNotHere} onRetry={() => window.location.reload()} onBack={cameFrom ? () => void navigate(-1) : undefined} />;
   if (!updated) console.error(err);
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (
-    <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
+    <div role="alert" data-route-error className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       <Mascot mood={updated ? 'waving' : 'confused'} size={120} />
       <div className="space-y-1">
         <p className="font-display text-xl font-bold">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>

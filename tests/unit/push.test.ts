@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import webpush from 'web-push';
 import { pushTickHandler, reminderMessage } from '../../server/push';
+import { publicAgent } from '../../server/publicFetch';
 import { env } from '../../server/env';
 import { keyBytes } from '../../src/features/schedule/webPush';
 
@@ -66,6 +67,25 @@ describe('web push', () => {
     expect(options.TTL).toBe(3600);
     const del = calls.find((c) => c.method === 'DELETE')!;
     expect(decodeURIComponent(del.url)).toContain('push_subscriptions?endpoint=in.("https://push.example/gone")');
+  });
+
+  it('never sends to an address inside a network, and forgets it', async () => {
+    Object.assign(env, { supabaseUrl: 'https://proj.supabase.co', supabaseServiceKey: 'sb_secret_x' });
+    const before = due[0].subscriptions;
+    due[0].subscriptions = [{ endpoint: 'https://127.0.0.1/admin', p256dh: 'p', auth: 'a' }, before[0]];
+    fakeDb();
+    const send = vi.fn(async (_sub: { endpoint: string }, _payload: string, _options: unknown) => ({}) as never);
+    const r = res();
+    await pushTickHandler({ headers: { 'x-cron-secret': config.cron_secret } } as never, r as never, send as never);
+    due[0].subscriptions = before;
+    expect(r.body).toEqual({ sent: 2, gone: 1 });
+    expect(send.mock.calls.map((c) => c[0].endpoint)).not.toContain('https://127.0.0.1/admin');
+    // A name can lead there too: the connection itself checks, and gives up in the end.
+    expect(send.mock.calls[0][2]).toMatchObject({ agent: publicAgent, timeout: 10_000 });
+  });
+
+  it('a reminder doesn’t press with the streak', () => {
+    for (const locale of ['en', 'he', 'ar', 'ru']) expect(reminderMessage({ kind: 'study', locale, class_id: null, class_name: null }).body).not.toMatch(/streak|רצף|سلسل|сери/i);
   });
 
   it('reads the server key the browser subscribes with', () => {

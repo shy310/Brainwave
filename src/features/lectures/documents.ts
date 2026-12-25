@@ -3,13 +3,17 @@
 // photos are turned into images and read by a vision model.
 
 import { MAX_IMAGE_DATA_URL } from '@shared/lectures';
+import { fillIn } from '@shared/oldEngine';
+import { drawPicture } from '@/lib/picture';
 
 type PdfDoc = import('pdfjs-dist').PDFDocumentProxy;
 
 /** Load a PDF. pdf.js is only downloaded when someone opens a PDF. */
 export const loadPdf = async (file: Blob): Promise<PdfDoc> => {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+  // The "legacy" build also runs on older phones and browsers (it brings most of what they lack; oldEngine.ts brings the rest).
+  fillIn();
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const worker = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
 };
@@ -74,16 +78,7 @@ export const pageImage = async (doc: PdfDoc, n: number, maxSide = 1800, maxChars
 export const looksScanned = (text: string) => text.replace(/\s/g, '').length < SCANNED_BELOW;
 
 /** Shrink a photo to at most `maxSide` pixels and encode it as JPEG under the size limit. */
-export const photoToDataUrl = async (file: Blob, maxSide = 1800): Promise<string> => {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvasToJpeg(canvas);
-};
+export const photoToDataUrl = async (file: Blob, maxSide = 1800): Promise<string> => canvasToJpeg((await drawPicture(file, maxSide)).canvas);
 
 /** "1-3, 7, 10-8" → [1, 2, 3, 7, 8, 9, 10], limited to 1..max. Pure, for tests. */
 export const parsePageRange = (text: string, max: number): number[] => {

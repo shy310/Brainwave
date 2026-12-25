@@ -7,6 +7,9 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: number) { super(message); }
 }
 
+/** An answer that broke off after some of it was there. */
+export const CUT = 'cut';
+
 // Locale and grade are attached to every AI call so the server can tailor prompts.
 let aiContext: { locale: Locale; grade: Grade } = { locale: 'en', grade: '9' };
 export const setAiContext = (ctx: { locale: Locale; grade: Grade }) => { aiContext = ctx; };
@@ -63,8 +66,12 @@ export const streamAi = async (
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '', full = '';
+  // A reply without a word in it is a failure; otherwise the page would wait for it forever.
+  const cut = () => new ApiError(CUT, 502);
+  const finish = () => { if (!full && !signal?.aborted) throw new ApiError('empty_reply', 502); return full; };
   for (;;) {
-    const { done, value } = await reader.read();
+    // The connection broke off: with half an answer on the screen, "you seem to be offline" would explain the wrong thing.
+    const { done, value } = await reader.read().catch((err: unknown) => { throw full && !signal?.aborted ? cut() : err; });
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const events = buffer.split('\n\n');
@@ -73,18 +80,20 @@ export const streamAi = async (
       const line = ev.trim();
       if (!line.startsWith('data: ')) continue;
       const payload = line.slice(6);
-      if (payload === '[DONE]') return full;
+      if (payload === '[DONE]') return finish();
       const msg = JSON.parse(payload) as { text?: string; error?: string };
-      if (msg.error) throw new ApiError(msg.error, 502);
+      if (msg.error) throw full ? cut() : new ApiError(msg.error, 502);
       if (msg.text) { full += msg.text; onText(msg.text); }
     }
   }
-  return full;
+  // The server always says when it is done, so this is an answer without its end.
+  if (full && !signal?.aborted) throw cut();
+  return finish();
 };
 
 /** Natural-voice narration for one sentence, as MP3. */
-export const fetchSpeech = async (text: string, voice: string, signal?: AbortSignal): Promise<Blob> => {
-  const res = await post('/api/tts', { text, voice }, signal);
+export const fetchSpeech = async (text: string, voice: string, tone = ''): Promise<Blob> => {
+  const res = await post('/api/tts', { text, voice, ...(tone && { tone }) });
   if (!res.ok) throw await failure(res);
   return res.blob();
 };

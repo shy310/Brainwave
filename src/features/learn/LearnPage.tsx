@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -16,7 +16,6 @@ import { SubjectArt } from './SubjectArt';
 
 const BAND_KEY = 'bw.learnBand';
 
-
 export default function LearnPage() {
   const { t, locale } = useI18n();
   const { profile } = useAuth();
@@ -26,6 +25,14 @@ export default function LearnPage() {
     return isBand(saved) ? saved : bandForGrade(profile?.grade ?? '9');
   });
   const setBand = (b: Band) => { setBandState(b); storage.set(BAND_KEY, b); };
+
+  // On a phone the levels scroll sideways: start with the student's own one in view.
+  const levels = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = levels.current;
+    const on = row?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (row && on) row.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - (row.getBoundingClientRect().left + row.clientWidth / 2);
+  }, [band]);
 
   const recent = useMemo(() => Object.values(progress)
     .filter((p) => topicStatus(p) === 'learning' && findTopic(p.topic_id))
@@ -39,7 +46,7 @@ export default function LearnPage() {
       {recent.length > 0 && (
         <section aria-labelledby="continue" className="space-y-3">
           <h2 id="continue" className="text-lg font-semibold">{t.learn.continueTitle}</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {recent.map((p) => {
               const ref = findTopic(p.topic_id)!;
               return (
@@ -61,7 +68,7 @@ export default function LearnPage() {
       <section aria-labelledby="subjects" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 id="subjects" className="shrink-0 text-lg font-semibold">{t.bands[band]}</h2>
-          <div role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
+          <div ref={levels} role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:rounded-full sm:bg-surface-2 sm:p-1">
             {BANDS.map((b) => (
               <button key={b} type="button" role="radio" aria-checked={band === b} onClick={() => setBand(b)}
                 className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200',
@@ -74,7 +81,7 @@ export default function LearnPage() {
 
         {/* Each subject is a sticker in its own blue field with its scene popping out of the top; they sit a little
             tilted, like cards on a table, and straighten up when you point at one. */}
-        <div className="grid gap-5 pt-2 sm:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 pt-2 sm:grid-cols-2 2xl:grid-cols-3">
           {coursesForBand(band).map((course, i) => {
             const topics = courseTopics(course);
             const done = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;
@@ -84,11 +91,12 @@ export default function LearnPage() {
                 className={cn('subject-card group relative flex min-h-[17rem] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white shadow-[var(--shadow-lift)] active:scale-[0.97]',
                   SUBJECT_META[course.subject].field, i % 2 ? 'sm:rotate-[1.5deg]' : 'sm:-rotate-[1.5deg]')}>
                 <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 size-44 rounded-full bg-white/12" />
-                <SubjectArt subject={course.subject} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
+                <SubjectArt subject={course.subject} band={course.band} className="pointer-events-none absolute inset-x-0 top-2 mx-auto h-32 w-full max-w-[230px] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105" />
                 <div className="relative flex flex-col gap-2">
                   <div className="flex items-end justify-between gap-3">
-                    <h3 className="font-display text-3xl font-extrabold leading-none">{t.subjects[course.subject]}</h3>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-950 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true">
+                    {/* "Программирование" is one long word: a size smaller, so it isn't cut in two. */}
+                    <h3 className={cn('font-display text-xl font-extrabold leading-none', /\S{14}/.test(t.subjects[course.subject]) ? 'min-[420px]:text-2xl' : 'min-[360px]:text-3xl')}>{t.subjects[course.subject]}</h3>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-950 transition-transform duration-200 max-[359px]:hidden group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true">
                       <ArrowRight className="size-5 rtl:rotate-180" weight="bold" />
                     </span>
                   </div>

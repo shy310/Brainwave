@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { NotThere } from '@/ui/NotThere';
+import { useEffect, useMemo, useState } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
+import { Link, useParams } from 'react-router';
+import { cn } from '@/lib/cn';
+import { Users } from '@/ui/icons';
+import { linkButton } from '@/ui/linkButton';
+import { FINGER_TEXTS } from '@/features/game/fingerTexts';
+import { canPlay } from '@/features/game/fingers';
 import { useI18n } from '@/i18n';
-import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/Wave';
 import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
@@ -9,6 +15,10 @@ import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { FlashcardDeck } from '@/features/lectures/Flashcards';
 import { NotesView } from '@/features/lectures/NotesView';
+import { ReadingTools } from '@/features/reading/ReadingTools';
+import { notesParts } from '@/features/reading/parts';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { groupsRepo, type Group, type Share } from './groupsRepo';
 
 type Tab = 'notes' | 'cards' | 'quiz';
@@ -16,21 +26,26 @@ type Tab = 'notes' | 'cards' | 'quiz';
 /** Notes, flashcards and a quiz a group member shared. */
 export default function SharedItemPage() {
   const { id = '', shareId = '' } = useParams();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tg = t.groups;
   const [item, setItem] = useState<{ group: Group; share: Share } | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [tab, setTab] = useState<Tab>('notes');
+
+  const notes = item?.share.notes;
+  const parts = useMemo(() => (notes ? notesParts(notes, locale) : []), [notes, locale]);
 
   useEffect(() => {
     groupsRepo.get(id).then((d) => {
       const share = d?.shares.find((s) => s.id === shareId);
       setItem(d && share ? { group: d.group, share } : null);
       if (share && !share.notes) setTab(share.flashcards ? 'cards' : 'quiz');
-    }).catch(() => setItem(null));
-  }, [id, shareId]);
+    }).catch(failOr(() => setItem(null)));
+  }, [id, shareId, attempt, failOr]);
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (item === undefined) return <Loading label={t.common.loading} />;
-  if (!item) return <div className="mx-auto max-w-2xl space-y-4"><BackLink to={`/groups/${id}`} label={tg.title} /><Alert tone="error">{tg.notFound}</Alert></div>;
+  if (!item) return <NotThere message={tg.notFound} to={`/groups/${id}`} label={tg.title} />;
 
   const { share, group } = item;
   const tabs = (['notes', 'cards', 'quiz'] as const).filter((x) => (x === 'notes' ? share.notes : x === 'cards' ? share.flashcards?.cards.length : share.quiz?.questions.length));
@@ -42,9 +57,11 @@ export default function SharedItemPage() {
         <p className="text-sm text-muted" dir="auto">{share.sharer_name}</p>
       </header>
       {tabs.length > 1 && <Segmented<Tab> label={share.title} value={tab} onChange={setTab} options={tabs.map((x) => ({ value: x, label: tg.tabs[x] }))} />}
-      {tab === 'notes' && share.notes && <div className="space-y-4"><NotesView notes={share.notes} /></div>}
+      {tab === 'notes' && share.notes && <div className="space-y-4"><ReadingTools key={shareId} id={`group.${shareId}`} parts={parts}><NotesView notes={share.notes} /></ReadingTools></div>}
       {tab === 'cards' && share.flashcards && <Card className="p-6"><FlashcardDeck deck={share.flashcards} /></Card>}
       {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} />}
+      {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
+      <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>
   );
 }

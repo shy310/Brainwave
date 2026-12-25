@@ -1,6 +1,6 @@
 // Exam mode: a day-by-day plan up to an exam, and how ready the student is.
 // Pure and tested; the pages only show it. Dates are local days "YYYY-MM-DD".
-import type { Prediction } from './examPredict.js';
+import type { Likelihood, PredictedTopic, Prediction } from './examPredict.js';
 
 export interface Exam {
   id: string;
@@ -16,7 +16,12 @@ export interface Exam {
   attempts: number;
   /** The AI's guess at what the exam will ask, with a mock exam (needs migration 0028). */
   prediction?: Prediction | null;
+  /** What the student ticked in the plan (needs migration 0033). */
+  learned?: Learned | null;
 }
+
+/** Lecture id → the day it was gone over, or '' for "not yet" (the student took the tick away). */
+export type Learned = Record<string, string>;
 
 const DAY = 86_400_000;
 const toUtc = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -25,34 +30,62 @@ export const addDays = (d: string, n: number) => new Date(toUtc(d) + n * DAY).to
 /** Whole days from `today` to the exam (0 on the day itself, negative after). */
 export const daysUntil = (date: string, today: string) => Math.round((toUtc(date) - toUtc(today)) / DAY);
 
-export type PlanTask = { kind: 'learn'; lectureIds: string[] } | { kind: 'review' } | { kind: 'practice' };
+/** `done`: which of the lectures were gone over today. */
+export type PlanTask = { kind: 'learn'; lectureIds: string[]; done?: string[] } | { kind: 'review' } | { kind: 'practice' };
 export interface PlanDay { date: string; tasks: PlanTask[] }
 
 /**
+ * What was gone over so far. A lecture counts by itself on the day the student had seen half of its flashcards;
+ * their own tick (or the tick they took away) always wins.
+ */
+export const learnedSoFar = (lectures: { id: string; firstSeen: (number | undefined)[] }[], ticks: Learned | null | undefined, dayOf: (ms: number) => string): Learned => {
+  const out: Learned = {};
+  for (const { id, firstSeen } of lectures) {
+    const tick = ticks?.[id];
+    if (tick !== undefined) { if (tick) out[id] = tick; continue; }
+    const seen = firstSeen.filter((x) => x !== undefined).sort((a, b) => a - b);
+    const half = Math.ceil(firstSeen.length / 2);
+    if (half && seen.length >= half) out[id] = dayOf(seen[half - 1]);
+  }
+  return out;
+};
+
+/**
  * Study days from today up to the day before the exam:
- *  - the lectures are spread evenly over the first days (go through the notes and flashcards);
+ *  - the lectures not gone over yet are spread evenly over the first days. The plan is made again every day,
+ *    so a missed day moves to the days left. What was done today still counts as today's share;
  *  - from the second day on, review the flashcards that are due;
- *  - the last day (last two days when there are four or more) is for practice exams.
+ *  - the last day (last two days when there are four or more) is for practice exams, and so is today once
+ *    every lecture is done.
  * Nothing on the exam day itself or after it.
  */
-export const examPlan = (lectureIds: string[], today: string, examDate: string): PlanDay[] => {
+export const examPlan = (lectureIds: string[], today: string, examDate: string, learned: Learned = {}): PlanDay[] => {
   const n = daysUntil(examDate, today);
   if (n <= 0) return [];
   const practiceDays = n >= 4 ? 2 : 1;
   const learnDays = Math.max(1, n - practiceDays);
-  const L = lectureIds.length;
+  const done = lectureIds.filter((id) => learned[id] === today);
+  const open = lectureIds.filter((id) => !learned[id]);
+  // Today's share is fixed in the morning: ticking a lecture doesn't pull in the next one.
+  const share = Math.max(0, Math.ceil((done.length + open.length) / learnDays) - done.length);
+  const now = open.slice(0, share), later = open.slice(share);
+  const chunk = (d: number) => {
+    // Rounded up so, with more days than lectures, the lectures come first.
+    const at = (k: number) => Math.ceil((k * later.length) / Math.max(1, learnDays - 1));
+    return d === 0 ? lectureIds.filter((id) => done.includes(id) || now.includes(id)) : later.slice(at(d - 1), at(d));
+  };
   return Array.from({ length: n }, (_, d) => {
     const tasks: PlanTask[] = [];
-    if (d < learnDays) {
-      // Rounded up so, with more days than lectures, the lectures come first.
-      const chunk = lectureIds.slice(Math.ceil((d * L) / learnDays), Math.ceil(((d + 1) * L) / learnDays));
-      if (chunk.length) tasks.push({ kind: 'learn', lectureIds: chunk });
-    }
-    if (d >= n - practiceDays) tasks.push({ kind: 'practice' });
-    if (d > 0 || !tasks.length) tasks.splice(tasks[0]?.kind === 'learn' ? 1 : 0, 0, { kind: 'review' });
+    const ids = d < learnDays ? chunk(d) : [];
+    if (ids.length) tasks.push({ kind: 'learn', lectureIds: ids, ...(d === 0 && done.length && { done }) });
+    if (d >= n - practiceDays || (d === 0 && lectureIds.length > 0 && !open.length)) tasks.push({ kind: 'practice' });
+    if (d > 0 || tasks[0]?.kind !== 'learn') tasks.splice(tasks[0]?.kind === 'learn' ? 1 : 0, 0, { kind: 'review' });
     return { date: addDays(today, d), tasks };
   });
 };
+
+/** From this many lectures a day on, the plan says that it's a lot. */
+export const FULL_DAY = 4;
 
 /**
  * How ready, 0–100: mostly how many of the exam's flashcards are well known
@@ -69,3 +102,12 @@ export const readiness = (cardsTotal: number, cardsKnown: number, bestScore: num
 /** The nearest exam that hasn't happened yet (today counts). */
 export const nextExam = <E extends Pick<Exam, 'date'>>(exams: E[], today: string): E | undefined =>
   exams.filter((e) => daysUntil(e.date, today) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0];
+
+// Here and not in examPredict.ts, which brings the validation library along: Home needs this too.
+const WEIGHT: Record<Likelihood, number> = { high: 3, medium: 2, low: 1 };
+/** The exam's lectures, the ones the likely topics come from first (for the study plan). */
+export const rankLectures = (ids: string[], topics: PredictedTopic[]): string[] => {
+  const weight = new Map<string, number>();
+  for (const t of topics) for (const e of t.evidence) weight.set(e.lectureId, (weight.get(e.lectureId) ?? 0) + WEIGHT[t.likelihood]);
+  return ids.map((id, i) => ({ id, i, w: weight.get(id) ?? 0 })).sort((a, b) => b.w - a.w || a.i - b.i).map((x) => x.id);
+};

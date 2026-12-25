@@ -1,3 +1,4 @@
+import { WaveLoader } from '@/ui/Wave';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AlertTriangle, CheckCircle2, Clapperboard, Headphones, Layers, ListChecks, MonitorPlay, NotebookText, X } from '@/ui/icons';
@@ -18,13 +19,13 @@ export const JobList = ({ jobs, onOpen }: { jobs: Job[]; onOpen?: () => void }) 
         return (
           <li key={j.key} className="flex items-center gap-3 rounded-2xl bg-surface-2/70 p-2.5">
             <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl',
-              j.state === 'error' ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
-              {j.state === 'running' ? <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              j.state === 'error' ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
+              {j.state === 'running' ? <WaveLoader className="w-7" />
                 : j.state === 'error' ? <AlertTriangle className="size-5" aria-hidden="true" /> : <Icon className="size-5" weight="duotone" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold" dir="auto">{j.title}</p>
-              <p className={cn('truncate text-xs', j.state === 'error' ? 'text-rose-600 dark:text-rose-400' : 'text-muted')} title={j.error}>
+              <p className={cn('truncate text-xs', j.state === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')} title={j.error}>
                 {j.state === 'running' ? tj.doing[j.kind] : j.state === 'done' ? tj.ready : j.error || tj.failed}
               </p>
             </div>
@@ -50,7 +51,7 @@ export const JobsCard = ({ jobs }: { jobs: Job[] }) => {
   const t = useT();
   return (
     <section aria-label={t.jobs.title} className="mb-4 rounded-[2rem] bg-surface p-4 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
-      <h2 className="mb-2.5 px-1 text-xs font-extrabold uppercase tracking-wider text-muted">{t.jobs.title}</h2>
+      <h2 className="mb-2.5 px-1 text-sm font-bold text-muted">{t.jobs.title}</h2>
       <JobList jobs={jobs} />
     </section>
   );
@@ -78,7 +79,7 @@ export const JobsChip = ({ className }: { className?: string }) => {
       )}
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="pressable flex items-center gap-2 rounded-full bg-fg px-4 py-2.5 text-sm font-bold text-bg shadow-[var(--shadow-float)]">
-        {working ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        {working ? <WaveLoader className="w-7 text-current dark:text-current" />
           : <CheckCircle2 className="size-4" weight="fill" aria-hidden="true" />}
         <span aria-live="polite">{working ? t.jobs.count(working) : t.jobs.ready}</span>
       </button>

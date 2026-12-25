@@ -4,6 +4,7 @@ import { LectureThumb } from './LectureThumb';
 import { useBlocker, useNavigate, useSearchParams } from 'react-router';
 import { Check, Ear, Mic, Pause, Play, RefreshCw, Square, Star, Trash2, Upload } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { holdTitle } from '@/app/tabTitle';
 import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
@@ -16,7 +17,10 @@ import { Spinner } from '@/ui/Spinner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
   BYTES_PER_MINUTE, LECTURE_LANGUAGES, type LectureLanguage, type Segment,
+  type Jot,
 } from '@shared/lectures';
+import { useHideTabBar } from '@/app/chrome';
+import { JotBox, type JotBoxHandle } from './JotBox';
 import { DEFAULT_LIMITS, LiveRecorder, SAMPLE_RATE, decodeFile, formatTime, splitAtQuietPoints, type PieceLimits } from './audio';
 import { audioStore, checkStorage } from './audioStore';
 import { LectureSession } from './session';
@@ -115,6 +119,9 @@ export default function NewLecturePage() {
   // A YouTube lecture is a job that goes on without this page, so leaving then is fine.
   const guarded = busy && phase !== 'checking' && phase !== 'preflight' && !(mode === 'youtube' && phase === 'setup');
   const recordingActive = phase === 'recording' || phase === 'paused';
+  useHideTabBar(recordingActive);
+  // The page gets shorter when recording begins: show it from the top.
+  useEffect(() => { if (recordingActive) window.scrollTo(0, 0); }, [recordingActive]);
   const leaving = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     guarded && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
@@ -310,9 +317,7 @@ export default function NewLecturePage() {
   // Show the recording time in the tab title, so it's visible from other tabs.
   useEffect(() => {
     if (!recordingActive) return;
-    const original = document.title;
-    document.title = `${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`;
-    return () => { document.title = original; };
+    return holdTitle(`${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`);
   }, [recordingActive, phase, elapsed, t]);
 
   // Keep the screen on, and notice when a phone stopped the microphone in the background.
@@ -328,6 +333,8 @@ export default function NewLecturePage() {
   // "Important": mark this moment of the lecture (button, or the M key).
   const [marks, setMarks] = useState<number[]>([]);
   const [markNote, setMarkNote] = useState('');
+  const [jots, setJots] = useState<Jot[]>([]);
+  const jotBox = useRef<JotBoxHandle>(null);
   const markNow = useCallback(() => {
     const s = session.current, rec = recorder.current;
     if (!s || !rec || !recordingActive) return;
@@ -354,6 +361,7 @@ export default function NewLecturePage() {
     const rec = recorder.current;
     const s = session.current;
     if (!rec || !s) return;
+    await jotBox.current?.flush().catch(() => {});
     recorder.current = null;
     const k = keeper.current;
     keeper.current = null;
@@ -454,18 +462,20 @@ export default function NewLecturePage() {
   const retryInSec = status.retryAt ? Math.max(0, Math.ceil((status.retryAt - now) / 1000)) : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={t.lectures.newTitle} />
+    <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
+      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={(recordingActive && title.trim()) || t.lectures.newTitle} />
 
-      <Card className="space-y-5 p-6">
+      <Card className="space-y-5 p-6 short:space-y-3.5 short:p-4 low:space-y-4 low:p-5">
         {/* Where the lecture comes from: three big choices, each with its source's tile. */}
+        {/* While recording none of this can be changed, and on a phone it would push the clock and the student's notes off the screen. */}
+        {!recordingActive && <>
         <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 sm:gap-3">
           {MODES.map((v) => {
             const on = mode === v;
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('group relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3.5 text-sm font-semibold transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-3 sm:px-4 sm:text-base',
+                className={cn('group relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3.5 short:gap-1 short:py-2 text-sm font-semibold transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-3 sm:px-4 sm:text-base',
                   on ? 'border-brand-500 bg-brand-50 shadow-[var(--shadow-soft)] dark:bg-brand-900/30' : 'border-line bg-surface hover:border-brand-200 dark:hover:border-brand-800')}>
                 <LectureThumb source={MODE_SOURCE[v]} className="tool-tile-hover" />
                 <span className="min-w-0 truncate">{t.lectures.modes[v]}</span>
@@ -475,6 +485,7 @@ export default function NewLecturePage() {
           })}
         </div>
 
+        <div className={cn('grid grid-cols-1 gap-5 short:gap-3.5', mode !== 'document' && 'sm:grid-cols-2 sm:gap-4')}>
         <Field label={t.lectures.titleLabel}>
           {(id) => <Input id={id} maxLength={200} value={title} placeholder={t.lectures.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} disabled={busy} dir="auto" />}
         </Field>
@@ -488,8 +499,8 @@ export default function NewLecturePage() {
             )}
           </Field>
         )}
-
-        {phase !== 'recovering' && mode === 'audio' && <SlidesPicker value={slides} onChange={setSlides} />}
+        </div>
+        </>}
 
         {error && <Alert tone="error">{error}</Alert>}
         {notice && <Alert tone="info">{notice}</Alert>}
@@ -497,11 +508,11 @@ export default function NewLecturePage() {
         {phase === 'recovering' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.recovering}</p>}
 
         {mode === 'audio' && tab === 'record' && (
-          <div className="space-y-4 border-t border-line pt-5">
+          <div className={cn('space-y-4', !recordingActive && 'border-t border-line pt-5')}>
             {phase === 'setup' && (
               <>
-                <p className="text-sm text-muted">{t.lectures.recordHint}</p>
                 <Button size="lg" block icon={<Mic className="size-5" />} onClick={startRecording}>{t.lectures.start}</Button>
+                <p className="text-sm text-muted">{t.lectures.recordHint}</p>
                 {/* Or a recording made earlier: an audio or video file. */}
                 <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />{t.common.or}<span className="h-px flex-1 bg-line" /></div>
                 <Button size="lg" block variant="secondary" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
@@ -529,7 +540,7 @@ export default function NewLecturePage() {
                 <p className="text-6xl font-semibold tracking-tight tabular-nums" aria-live="off">{formatTime(elapsed)}</p>
                 <div className="flex items-center justify-center gap-6">
                   <button type="button" onClick={() => void discardRecording()} aria-label={t.lectures.discard} title={t.lectures.discard}
-                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-rose-600 transition-transform duration-150 hover:bg-line active:scale-95 dark:text-rose-400">
+                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-rose-600 transition-transform duration-150 hover:bg-line active:scale-95 dark:text-rose-300">
                     <Trash2 className="size-6" aria-hidden="true" />
                   </button>
                   <button type="button" onClick={stopRecording} aria-label={t.lectures.stop} title={t.lectures.stop}
@@ -552,6 +563,8 @@ export default function NewLecturePage() {
                   <p id="mark-hint" className="mx-auto max-w-xs text-xs text-muted">{t.lectures.marks.markHint}</p>
                   <p className="min-h-4 text-xs font-medium text-accent-600 dark:text-accent-300" role="status">{markNote}</p>
                 </div>
+                <JotBox ref={jotBox} jots={jots} now={() => recorder.current?.elapsed ?? null}
+                  onAdd={async (at, text) => { const s = session.current; const ok = Boolean(s && await s.addJot(at, text)); if (ok) setJots(s!.draft.jots ?? []); return ok; }} />
                 <div className="space-y-1 text-xs text-muted">
                   <p>{t.lectures.keepOpen}{wakeLockHeld ? ` ${t.lectures.screenOn}` : ''}</p>
                   {native ? <p>{t.lectures.screenOffOk}</p> : coarsePointer() && <p>{t.lectures.backgroundWarning}</p>}
@@ -575,7 +588,7 @@ export default function NewLecturePage() {
                 {upload.plan.long && <p className="text-sm text-muted">{t.lectures.longFileWarning}</p>}
               </>
             ) : <p className="text-sm text-muted">{t.lectures.unknownLength}</p>}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" icon={<Upload className="size-5" />} onClick={() => void transcribeFile()}>{t.lectures.transcribeFile}</Button>
               <Button size="lg" variant="secondary" onClick={() => { setUpload(null); setPhase('setup'); fileInput.current?.click(); }}>{t.lectures.chooseAnother}</Button>
             </div>
@@ -602,6 +615,9 @@ export default function NewLecturePage() {
           <DocumentSource title={title} language={language} onBusy={setSourceBusy} slides={slides} onSlides={setSlides}
             onDone={(id) => { leaving.current = true; navigate(`/lectures/${id}`, { replace: true }); }} />
         )}
+
+        {/* Slides can be added at any time, also while the lecture is being recorded, so they wait below the record button. */}
+        {phase !== 'recovering' && mode === 'audio' && <div className="border-t border-line pt-5"><SlidesPicker value={slides} onChange={setSlides} /></div>}
 
         {phase === 'decoding' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.decoding}</p>}
 

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { LikesSchema } from './profile.js';
+import { EssayPlanSchema, ProgramSchema, WorkspaceSchema } from './workspace.js';
+import { TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS } from './limits.js';
+export { DIFFICULTIES, TUTOR_MODES, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENT_TEXT, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_PAGE_CHARS, type Difficulty, type TutorMode } from './limits.js';
 
 // ── Questions ──────────────────────────────────────────────────────────────
 // One flat shape for every question so the AI's structured output stays simple:
@@ -21,14 +25,15 @@ export const QuestionSchema = z.object({
   /** Further hints, each giving a little more away (shown one at a time after `hint`). */
   moreHints: z.array(z.string().max(600)).max(2).optional(),
   explanation: z.string().min(1).max(2000),
+  /** Choice questions: for each option, the thinking that leads there and what is wrong with it ("" for the right one). */
+  whyNot: z.array(z.string().max(400)).max(6).optional(),
 });
-export type Question = z.infer<typeof QuestionSchema>;
+export type Question = z.infer<typeof QuestionSchema> & { /** A question from a lecture: the lecture's own words that hold the answer. */ from?: string };
+/** Only the quiz of a lecture asks for its words. */
+export const LectureQuizSchema = z.object({ questions: z.array(QuestionSchema.extend({ from: z.string().max(400).optional().catch(undefined) })).min(1).max(12) });
 
 export const QuizSchema = z.object({ questions: z.array(QuestionSchema).min(1).max(12) });
-export type Quiz = z.infer<typeof QuizSchema>;
-
-export const DIFFICULTIES = ['easier', 'normal', 'harder'] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
+export interface Quiz { questions: Question[] }
 
 // ── Lessons ────────────────────────────────────────────────────────────────
 
@@ -58,18 +63,6 @@ export const GradeSchema = z.object({ correct: z.boolean(), feedback: z.string()
 export type GradeResult = z.infer<typeof GradeSchema>;
 
 // ── Tutor ──────────────────────────────────────────────────────────────────
-
-export const TUTOR_MODES = ['tutor', 'explain', 'custom'] as const;
-export type TutorMode = (typeof TUTOR_MODES)[number];
-
-/** ~3 MB of base64 — keeps requests under the server's 4 MB body limit. */
-export const MAX_ATTACHMENT_CHARS = 3_000_000;
-
-/** Text read from a big PDF in the browser, sent instead of the file. */
-export const MAX_ATTACHMENT_TEXT = 150_000;
-/** Pictures of the first pages of a big scanned PDF. */
-export const MAX_ATTACHMENT_PAGES = 3;
-export const MAX_ATTACHMENT_PAGE_CHARS = 900_000;
 
 export const AttachmentSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -103,10 +96,26 @@ export const TutorInputSchema = z.object({
   /** Talk mode: the answer is read aloud, so short, spoken sentences only. */
   spoken: z.boolean().optional(),
   custom: z.string().max(500).optional(),
+  likes: LikesSchema,
   topicId: z.string().max(60).optional(),
   /** Topics the student is struggling with (from their progress). */
   weakTopicIds: z.array(z.string().max(60)).max(5).optional(),
+  /** Questions they answered wrong lately, so the tutor knows what is still shaky. */
+  misses: z.array(z.string().max(300)).max(5).optional(),
+  /** Their working in the maths workspace, already checked by code. */
+  workspace: WorkspaceSchema.optional(),
+  /** A Python program they step through, with the values it really has. */
+  program: ProgramSchema.optional(),
+  /** The plan of an essay they are working on. */
+  essay: EssayPlanSchema.optional(),
+  /** The question on screen that they haven't answered yet. */
+  exercise: z.object({
+    question: z.string().max(1200), options: z.array(z.string().max(300)).max(6).optional(), answer: z.string().max(300),
+    explanation: z.string().max(2000), hints: z.array(z.string().max(600)).max(3),
+  }).optional(),
   attachment: AttachmentSchema.optional(),
+  /** How many turns ago the file was sent (0: with the newest message). */
+  attachmentBack: z.number().int().min(0).max(19).optional(),
   /** Ground the tutor in a lecture the student recorded or uploaded. */
   lecture: z.object({ title: z.string().max(200), text: z.string().max(200_000) }).optional(),
   /** A video lesson or podcast the student paused, and the moment they paused at. */

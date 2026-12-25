@@ -8,7 +8,7 @@ export const whyWrongOp = defineOp({
   name: 'whyWrong',
   input: WhyWrongInputSchema,
   cost: 1,
-  maxTokens: 1200,
+  maxTokens: 3000,
   temperature: 0.4,
   stream: true,
   build: (input, ctx) => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NoConnection } from '@/ui/NoConnection';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck, Trophy } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -11,7 +12,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/features/learn/CoursePage';
-import { rate, reviewRepo } from '@/features/lectures/reviews';
+import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
 import { track } from '@/features/stats/activity';
 import { LIVES, answer, crash, newRun, score, type Ask, type Run } from './game';
 import { flap, recoverGlide, startGlide, stepGlide, PLANE_R, PLANE_X, W, H, type Glide } from './glide';
@@ -20,6 +21,9 @@ import { drawGlide, drawRush, drawShield, type Look } from './draw';
 import { QuestionCard } from './QuestionCard';
 import { useDeck } from './useDeck';
 import { submitGameScore } from '@/features/groups/challenges';
+
+/** The screen's height without the phone's own bars, where the browser knows it (Chrome 108, Safari 15.4). */
+const UNIT = CSS.supports('height: 1dvh') ? 'dvh' : 'vh';
 
 export type GameId = 'glide' | 'rush';
 export const GAMES: GameId[] = ['glide', 'rush'];
@@ -46,7 +50,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
   const { t } = useI18n();
   const tg = t.game;
   const name = tg[id].name;
-  const { loading, deck, next, reset } = useDeck(folder, lectures);
+  const { loading, failed, retry, deck, next, reset } = useDeck(folder, lectures);
   // The game needs the whole screen on a phone.
   useHideTabBar();
   const [phase, setPhase] = useState<Phase>('ready');
@@ -160,10 +164,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     if (!ask) return;
     const q = deck[ask.index];
     // A missed flashcard comes back soon in Review.
-    if (!right && q?.card) {
-      reviews.current ??= reviewRepo.list();
-      void reviews.current.then((st) => rate(st, q.card!, 'again'));
-    }
+    if (!right && q?.card) void rateFrom(reviews, q.card, 'again');
     const r = answer(runRef.current, ask.kind, right, ask.index);
     setRunBoth(r);
     setAsk(null);
@@ -203,6 +204,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     act(id === 'glide' ? 0 : e.clientX - r.left < r.width / 2 ? -1 : 1);
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (loading) return <Loading label={t.common.loading} />;
   if (!deck.length) {
     return (
@@ -241,7 +243,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
 
           {/* As big as fits: full width, but never taller than the screen leaves room for (with the lane buttons under Lane Rush). */}
           <div className="relative mx-auto overflow-hidden rounded-[1.75rem] border border-line shadow-[var(--shadow-soft)]" dir="ltr"
-            style={{ width: `min(100%, calc((100dvh - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
+            style={{ width: `min(100%, calc((100${UNIT} - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
             <canvas ref={canvas} onPointerDown={tap} role="img" aria-label={`${tg.area(name)}. ${tg[id].controls}`}
               className="block aspect-[2/3] w-full touch-none select-none" />
 

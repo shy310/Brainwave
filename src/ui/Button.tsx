@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn';
 import { Spinner } from './Spinner';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'sun' | 'onColor';
-type Size = 'sm' | 'md' | 'lg' | 'xl';
+type Size = 'sm' | 'md' | 'lg' | 'xl' | 'icon';
 
 // Primary and danger buttons are tactile: a darker lip underneath that the press squashes (see .btn-lip).
 const VARIANTS: Record<Variant, string> = {
@@ -20,6 +20,8 @@ const SIZES: Record<Size, string> = {
   md: 'h-11 px-5 text-sm gap-2',
   lg: 'h-12 px-6 text-base gap-2',
   xl: 'h-14 px-7 text-lg gap-2.5',
+  // Only an icon (needs an aria-label): a round button, a full 44 px target for fingers.
+  icon: 'size-10 shrink-0 pointer-coarse:size-11',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

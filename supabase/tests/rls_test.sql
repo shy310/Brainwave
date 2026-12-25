@@ -88,6 +88,9 @@ select pg_temp.refused($$update public.profiles set study_goal = 'party'$$, 'unk
 insert into public.grader_tasks (task_id, question, attempts) values ('abc', 'Why is the sky blue?', '[{"at": 1, "answer": "Rayleigh"}]');
 select pg_temp.refused($$insert into public.grader_tasks (task_id, question, attempts) values ('x', 'q', '{"not": "a list"}')$$, 'grader attempts must be a list');
 
+insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000001', '{"question": "Was it fair?"}');
+select pg_temp.refused($$insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000002', '["not an essay"]')$$, 'an essay must be an object');
+
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.ok((select count(*) from public.card_reviews) = 0, 'B cannot see A''s card reviews');
 select pg_temp.ok((select count(*) from public.study_days) = 0, 'B cannot see A''s study days');
@@ -95,6 +98,10 @@ select pg_temp.ok((select count(*) from public.class_slots) = 0, 'B cannot see A
 select pg_temp.ok((select count(*) from public.deadlines) = 0, 'B cannot see A''s deadlines');
 select pg_temp.refused($$insert into public.deadlines (title, due_date, user_id) values ('x', '2026-12-01', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s deadlines');
 select pg_temp.ok((select count(*) from public.grader_tasks) = 0, 'B cannot see A''s graded answers');
+select pg_temp.ok((select count(*) from public.essays) = 0, 'B cannot see A''s essays');
+select pg_temp.refused($$insert into public.essays (id, data, user_id) values ('e5500000-0000-0000-0000-000000000003', '{}', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s essays');
+insert into public.essays (id, data) values ('e5500000-0000-0000-0000-000000000001', '{"question": "The same id, another student"}');
+delete from public.essays;
 select pg_temp.refused($$insert into public.grader_tasks (task_id, question, user_id) values ('y', 'q', 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s graded answers');
 select pg_temp.refused($$insert into public.card_reviews (card_key, lecture_id, due_at, last_at, first_at, user_id) values ('x', '10000000-0000-0000-0000-00000000000a', now(), now(), now(), 'aaaaaaaa-0000-0000-0000-000000000001')$$, 'writing A''s reviews');
 
@@ -155,9 +162,22 @@ select pg_temp.refused($$insert into public.group_scores (group_id, user_id, wee
 select pg_temp.refused($$select public.submit_game_score('glide', -5)$$, 'a negative score');
 select pg_temp.refused($$select public.submit_game_score('chess', 5)$$, 'an unknown game');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
-select pg_temp.ok((select count(*) from public.group_scores) = 1 and (select count(*) from public.group_daily) = 1, 'members see the group board');
+select pg_temp.ok((select count(*) from public.group_scores) = 1, 'members see the group board');
+select pg_temp.ok((select count(*) from public.group_daily) = 0, 'members cannot read whether another one was right');
+select pg_temp.ok((select public.group_daily_today(gid) -> 'answered' -> 0 ->> 'display_name' from ids) = 'Ben', 'members see who answered today');
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'right' from ids) is null and (select public.group_daily_today(gid) ->> 'mine' from ids) is null, 'nothing about right or wrong before the own answer');
+select pg_temp.ok((select public.group_daily_today(gid)::text not like '%correct%' from ids), 'the list of names says nothing about right or wrong');
+select public.answer_group_daily((select gid from ids), false);
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'mine' from ids) = 'false', 'the own result comes back');
+select pg_temp.ok((select public.group_daily_today(gid) ->> 'right' from ids) is null, 'with two answers the number would name the other one');
+reset role;
+insert into public.group_daily (group_id, user_id, day, correct, display_name) select gid, 'cccccccc-0000-0000-0000-000000000003', (now() at time zone 'utc')::date, true, 'Cy' from ids;
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.ok((select (public.group_daily_today(gid) ->> 'right')::int from ids) = 2, 'from three answers on the number is told');
 select pg_temp.as_user('cccccccc-0000-0000-0000-000000000003');
 select pg_temp.ok((select count(*) from public.group_scores) = 0 and (select count(*) from public.group_daily) = 0, 'outsiders cannot see the board');
+select pg_temp.refused($$select public.group_daily_today((select gid from ids))$$, 'outsiders asking who answered');
 select pg_temp.refused($$select public.answer_group_daily((select gid from ids), true)$$, 'outsiders answering the question of the day');
 
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
@@ -282,6 +302,16 @@ select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.ok((select count(*) from public.mistakes) = 0, 'B cannot see A''s mistakes');
 reset role;
 
+-- ── Reports about AI answers ──────────────────────────────────────────────
+reset role;
+insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'wrong', '2 + 2 = 5');
+select pg_temp.refused($$insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'boring', 'x')$$, 'an unknown reason');
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.ok((select count(*) from public.ai_reports) = 0, 'students cannot read reports');
+select pg_temp.refused($$insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'wrong', 'x')$$, 'writing a report past the server');
+reset role;
+
 -- ── Deleting an account removes everything ────────────────────────────────
 reset role;
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
@@ -292,10 +322,12 @@ select pg_temp.ok((select count(*) from public.deadlines) = 0, 'deleted account:
 select pg_temp.ok((select count(*) from public.study_days) = 0, 'deleted account: study days gone');
 select pg_temp.ok((select count(*) from public.class_slots) = 0, 'deleted account: schedule gone');
 select pg_temp.ok((select count(*) from public.grader_tasks) = 0, 'deleted account: graded answers gone');
+select pg_temp.ok((select count(*) from public.essays) = 0, 'deleted account: essays gone');
 select pg_temp.ok((select count(*) from public.push_subscriptions where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 0, 'deleted account: push devices gone');
 select pg_temp.ok((select count(*) from public.reminder_settings) = 0, 'deleted account: reminder settings gone');
 select pg_temp.ok((select count(*) from public.mistakes) = 0, 'deleted account: mistakes gone');
 select pg_temp.ok((select count(*) from public.exams) = 0, 'deleted account: exams gone');
+select pg_temp.ok((select count(*) from public.ai_reports) = 0, 'deleted account: reports gone');
 select pg_temp.ok((select count(*) from public.study_groups) = 0, 'deleted account: owned groups gone');
 select pg_temp.ok((select count(*) from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 0, 'deleted account: profile gone');
 select pg_temp.ok((select count(*) from public.lectures) = 1, 'other students keep their lectures');

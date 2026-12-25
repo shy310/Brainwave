@@ -1,16 +1,20 @@
 import { Flame } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { isYoung } from '@shared/grades';
 import { cn } from '@/lib/cn';
-import { dailyGoals, lastWeek, localDay, type DayActivity } from '@shared/activity';
+import { dailyGoals, lastWeek, localDay, streaks, type DayActivity } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
 
 /** Today at a glance: the week so far, the streak, and how many of the three daily goals are done. */
-export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number }) => {
+export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number | null }) => {
   const { t, locale } = useI18n();
+  const { profile } = useAuth();
   const today = localDay();
   const { week } = lastWeek(days, today);
+  const { current: streak } = streaks(days, today);
   const todays = days.find((d) => d.day === today);
-  const { goals, done } = dailyGoals(todays, due);
+  const { goals, done } = dailyGoals(todays, due, !isYoung(profile?.grade));
   const letter = (day: string) => {
     const [y, m, d] = day.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString(dateLocale(locale), { weekday: 'narrow' });
@@ -21,12 +25,14 @@ export const TodayCard = ({ days, due }: { days: DayActivity[]; due: number }) =
   };
   const studied = (d: DayActivity) => d.minutes >= 5 || d.cards > 0 || d.quizzes > 0 || d.lectures > 0;
 
-
   return (
     <section aria-labelledby="today-title" className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
       <div className="space-y-4 p-4 sm:p-5">
-        <div className="flex items-center gap-3">
-          <h2 id="today-title" className="flex-1 font-display text-xl font-bold">{t.home.today}</h2>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 id="today-title" className="me-auto font-display text-xl font-bold">{t.home.today}</h2>
+          <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold', streak ? 'bg-accent-400 text-brand-950' : 'bg-surface-2')}>
+            <Flame className="size-[18px]" aria-hidden="true" />{streak ? t.week.streak(streak) : t.week.noStreak}
+          </span>
         </div>
         {/* The last seven days: a filled circle for each day you studied. */}
         <ol className="grid grid-cols-7 gap-1.5" aria-label={t.week.title}>

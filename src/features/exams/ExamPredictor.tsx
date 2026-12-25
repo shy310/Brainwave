@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ChevronDown, RefreshCw, Sparkles, Timer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -107,7 +108,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
                   <ul className="mb-2 ms-2 space-y-2 border-s-2 border-line ps-3 animate-fade-up">
                     {topic.evidence.map((e, k) => (
                       <li key={k} className="text-sm">
-                        <q className="italic" dir="auto">{e.quote}</q>
+                        <q className="italic" dir="auto">{ltr(e.quote)}</q>
                         <Link to={`/lectures/${e.lectureId}${e.at !== undefined ? `?t=${e.at}` : ''}`}
                           className="ms-1 whitespace-nowrap font-medium text-brand-700 hover:underline dark:text-brand-300">
                           {names.get(e.lectureId) ?? ''}{e.at !== undefined ? ` · ${formatTime(e.at)}` : ''}

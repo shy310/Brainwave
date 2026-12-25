@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { NotThere } from '@/ui/NotThere';
+import { useEffect, useMemo } from 'react';
+import { ReportButton } from '@/ui/ReportButton';
 import { Link, useParams } from 'react-router';
 import { CheckCircle2, Clapperboard, Headphones, MessageCircle, RefreshCw, Sparkles, Target } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -11,6 +13,7 @@ import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { linkButton } from '@/ui/linkButton';
 import { Rich, RichInline } from '@/ui/Rich';
 import { Mascot } from '@/ui/Mascot';
 import { WaveLoader } from '@/ui/Wave';
@@ -20,11 +23,12 @@ import { BackLink } from './CoursePage';
 import { QuestionCard } from './QuestionCard';
 import { SUBJECT_META } from './subjects';
 import { useProgress } from './ProgressProvider';
+import { TryNow } from '@/features/search/TryNow';
 import { topicStatus } from './progress';
 import { StatusText } from './StatusBadge';
+import { ReadingTools } from '@/features/reading/ReadingTools';
+import { lessonParts } from '@/features/reading/parts';
 import { useAiTask } from './useAiTask';
-
-export const linkButton = 'relative inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors';
 
 export default function TopicPage() {
   const { topicId = '' } = useParams();
@@ -41,14 +45,9 @@ export default function TopicPage() {
     const cached = readLesson(key);
     if (cached) lesson.setData(cached);
   }, [key]);
+  const parts = useMemo(() => (lesson.data ? lessonParts(lesson.data, locale, t.learn) : []), [lesson.data, locale, t]);
 
-  if (!ref) return (
-    <div className="space-y-4">
-      <BackLink to="/learn" label={t.learn.backToLearn} />
-      <h1 className="sr-only">{t.learn.topicNotFound}</h1>
-      <Alert tone="error">{t.learn.topicNotFound}</Alert>
-    </div>
-  );
+  if (!ref) return <NotThere message={t.learn.topicNotFound} to="/learn" label={t.learn.backToLearn} />;
   const { topic, unit, course } = ref;
   const meta = SUBJECT_META[course.subject];
   const p = progress[topicId];
@@ -124,45 +123,49 @@ export default function TopicPage() {
 
       {lesson.data && !lesson.loading && (
         <article className="space-y-6 animate-fade-up">
-          <Card className="space-y-6 p-6 sm:p-8">
-            <p className="rounded-2xl bg-brand-50 px-5 py-4 text-xl font-medium leading-relaxed text-brand-800 dark:bg-brand-900/40 dark:text-brand-100"><RichInline text={lesson.data.hook} /></p>
-            {lesson.data.sections.map((s, i) => (
-              <section key={i} className="space-y-2">
-                {s.heading && <h2 className="text-xl font-semibold"><RichInline text={s.heading} /></h2>}
-                <Rich text={s.body} />
-              </section>
-            ))}
-          </Card>
-
-          {lesson.data.example.problem && (
-            <Card className="space-y-3 border-brand-200 p-6 dark:border-brand-800">
-              <h2 className="text-lg font-semibold">{t.learn.example}</h2>
-              <Rich text={lesson.data.example.problem} />
-              <ol className="space-y-2">
-                {lesson.data.example.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-xs font-bold text-white">{i + 1}</span>
-                    <Rich text={s} className="min-w-0 flex-1" />
-                  </li>
+          <ReadingTools key={key} id={key} parts={parts}>
+            <div className="space-y-6">
+              <Card className="space-y-6 p-6 sm:p-8">
+                <p data-read="hook" className="rounded-2xl bg-brand-50 px-5 py-4 text-[1.25em] font-medium leading-relaxed text-brand-800 dark:bg-brand-900/40 dark:text-brand-100"><RichInline text={lesson.data.hook} /></p>
+                {lesson.data.sections.map((s, i) => (
+                  <section key={i} className="space-y-2">
+                    {s.heading && <h2 data-read={`h${i}`} className="text-[1.25em] font-semibold leading-[1.4]"><RichInline text={s.heading} /></h2>}
+                    <Rich text={s.body} readAs={`b${i}`} />
+                  </section>
                 ))}
-              </ol>
-              {lesson.data.example.answer && (
-                <p className="rounded-xl bg-emerald-50 px-4 py-2 font-medium text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100">{t.learn.answer}: <RichInline text={lesson.data.example.answer} /></p>
-              )}
-            </Card>
-          )}
+              </Card>
 
-          <Card className="border-emerald-200 bg-emerald-50/60 p-6 dark:border-emerald-900 dark:bg-emerald-950/30">
-            <h2 className="mb-3 text-lg font-semibold">{t.learn.keyPoints}</h2>
-            <ul className="space-y-2">
-              {lesson.data.keyPoints.map((k, i) => (
-                <li key={i} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                  <span><RichInline text={k} /></span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+              {lesson.data.example.problem && (
+                <Card className="space-y-3 border-brand-200 p-6 dark:border-brand-800">
+                  <h2 data-read="hx" className="text-[1.125em] font-semibold">{t.learn.example}</h2>
+                  <Rich text={lesson.data.example.problem} readAs="x" />
+                  <ol className="space-y-2">
+                    {lesson.data.example.steps.map((s, i) => (
+                      <li key={i} className="flex gap-3">
+                        <span className="read-mark mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-xs font-bold text-white">{i + 1}</span>
+                        <Rich text={s} readAs={`x${i}`} className="min-w-0 flex-1" />
+                      </li>
+                    ))}
+                  </ol>
+                  {lesson.data.example.answer && (
+                    <p data-read="xa" className="rounded-xl bg-emerald-50 px-4 py-2 font-medium text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100">{t.learn.answer}: <RichInline text={lesson.data.example.answer} /></p>
+                  )}
+                </Card>
+              )}
+
+              <Card className="border-emerald-200 bg-emerald-50/60 p-6 dark:border-emerald-900 dark:bg-emerald-950/30">
+                <h2 data-read="hk" className="mb-3 text-[1.125em] font-semibold">{t.learn.keyPoints}</h2>
+                <ul className="space-y-2">
+                  {lesson.data.keyPoints.map((k, i) => (
+                    <li key={i} className="flex gap-2">
+                      <CheckCircle2 className="read-mark mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      <span data-read={`k${i}`}><RichInline text={k} /></span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </div>
+          </ReadingTools>
 
           <Card className="p-6">
             <h2 className="mb-4 text-lg font-semibold">{t.learn.checkpoint}</h2>
@@ -182,9 +185,12 @@ export default function TopicPage() {
               <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
             </Link>
             <Button variant="ghost" icon={<RefreshCw className="size-4" />} onClick={generate}>{t.learn.rewrite}</Button>
+            <ReportButton kind="lesson" text={() => [lesson.data!.title, lesson.data!.hook, ...lesson.data!.sections.flatMap((x) => [x.heading, x.body])].join('\n')} />
           </div>
         </article>
       )}
+
+      <TryNow topicId={topicId} />
     </div>
   );
 }

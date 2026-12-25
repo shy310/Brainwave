@@ -115,7 +115,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
           {/* Slides from the class can go with pasted notes too. */}
           <SlidesPicker value={slides} onChange={onSlides} />
           <Textarea aria-label={t.lectures.textPlaceholder} placeholder={t.lectures.textPlaceholder} rows={10} dir="auto"
-            value={text} onChange={(e) => { setText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus />
+            value={text} onChange={(e) => { setText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus data-first-field />
           <Button size="lg" block loading={busy} onClick={() => void fromText()}>{t.lectures.create}</Button>
           <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{td.file}</button>
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyIndex, medal, rankBoard, utcDay, weekStart } from '../../shared/challenge';
+import { dailyIndex, rankBoard, shortBoard, utcDay, weekStart } from '../../shared/challenge';
 
 describe('group challenges', () => {
   it('weeks start on Monday (UTC)', () => {
@@ -26,6 +26,12 @@ describe('group challenges', () => {
       { userId: 'c', name: 'Cy', best: 300 }, { userId: 'd', name: 'Dee', best: 100 },
     ], 'c');
     expect(board.map((r) => [r.name, r.rank, r.you])).toEqual([['Ben', 1, false], ['Ann', 2, false], ['Cy', 2, true], ['Dee', 4, false]]);
-    expect([medal(1), medal(2), medal(3), medal(4)]).toEqual(['🥇', '🥈', '🥉', '']);
+  });
+
+  it('shows the first three and your own score, never who came last', () => {
+    const rows = [500, 400, 400, 300, 200, 100].map((best, i) => ({ userId: `u${i}`, name: `N${i}`, best }));
+    const seen = (me: string) => shortBoard(rankBoard(rows, me)).map((r) => [r.userId, r.place]);
+    expect(seen('u0')).toEqual([['u0', 1], ['u1', 2], ['u2', 2]]);
+    expect(seen('u5')).toEqual([['u0', 1], ['u1', 2], ['u2', 2], ['u5', null]]);
   });
 });

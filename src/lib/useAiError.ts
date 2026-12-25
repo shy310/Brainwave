@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useT } from '@/i18n';
-import { ApiError } from './api';
+import { ApiError, CUT } from './api';
 
 /** Turn an AI call failure into a friendly message in the student's language. */
 export const useAiError = () => {
@@ -9,6 +9,7 @@ export const useAiError = () => {
     if (err instanceof DOMException && err.name === 'AbortError') return '';
     if (err instanceof TypeError) return t.errors.offline;
     if (err instanceof ApiError) {
+      if (err.message === CUT) return t.errors.cut;
       if (err.status === 429) return t.errors.rateLimit;
       if (err.status === 401) return t.errors.signedOut;
       if (err.status === 503) return t.errors.unavailable;

@@ -33,6 +33,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText('Shared question?')).toBeVisible();
     await page.getByRole('group', { name: tc.daily }).getByRole('button', { name: /Yes/ }).click();
     await expect(page.getByText(tc.answered(1, 1))).toBeVisible();
+    await expect(page.getByText('Because.')).toBeVisible();
     await expect(page.getByText(`Maya (${tc.you})`).first()).toBeVisible();
     await page.reload();
     await expect(page.getByRole('group', { name: tc.daily }).getByRole('button', { name: /Yes/ })).toBeDisabled();
@@ -53,7 +54,7 @@ for (const lang of ['en', 'he'] as const) {
     const board = page.getByRole('list', { name: `${tc.board}: ${t.game.glide.name}` });
     await expect(board.getByRole('listitem')).toHaveCount(1);
     await expect(board.getByRole('listitem')).toContainText(`Maya (${tc.you})`);
-    await expect(board.getByRole('listitem')).toContainText('🥇');
+    await expect(board.locator('[data-place="1"]')).toHaveText('1');
     await page.getByRole('radio', { name: t.game.rush.name }).click();
     await expect(page.getByText(tc.noScores)).toBeVisible();
   });

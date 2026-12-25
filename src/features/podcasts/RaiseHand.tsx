@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUp, Hand, Mic, Square, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -9,10 +10,11 @@ import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Field';
 import { Shimmer } from '@/ui/Feedback';
 import type { Locale } from '@shared/locales';
-import type { PodcastAnswer, PodcastScript } from '@shared/media';
+import type { PodcastAnswer } from '@shared/media';
+import type { PodcastScript } from '@shared/podcast';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { primeAudio } from '@/features/media/cloudVoice';
-import { useDictation } from '@/features/media/useDictation';
+import { THINKING, useDictation } from '@/features/media/useDictation';
 
 export interface AskedQuestion { question: string; lines: PodcastAnswer['lines'] }
 
@@ -42,7 +44,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const [asked, setAsked] = useState<AskedQuestion | null>(null);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState('');
-  const mic = useDictation(locale);
+  const mic = useDictation(locale, { pause: THINKING });
   const [round, setRound] = useState(0);
   const hosts = script.hosts.map((h) => h.name);
 
@@ -80,9 +82,9 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
-          <p className="text-sm text-muted">{asked ? asked.question : th.body}</p>
+          <p className="text-sm text-muted">{asked ? ltr(asked.question) : th.body}</p>
         </div>
-        <Button variant="ghost" size="sm" className="size-9 shrink-0 px-0" aria-label={th.lower} title={th.lower} onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={th.lower} title={th.lower} onClick={onClose}>
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
@@ -112,7 +114,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
           <form onSubmit={submit} className="flex gap-2">
             <Input aria-label={th.type} placeholder={th.type} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} dir="auto"
               autoFocus={!mic.supported} className="h-11 bg-surface" />
-            <Button type="submit" className="size-11 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim()}>
+            <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
               <ArrowUp className="size-5" aria-hidden="true" />
             </Button>
           </form>
@@ -144,7 +146,7 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
               l.speaker === 0 ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>
-            <p className="min-w-0 flex-1 text-sm" dir="auto"><span className="font-medium">{hosts[l.speaker]}: </span>{l.text}</p>
+            <p className="min-w-0 flex-1 text-sm" dir="auto"><span className="font-medium">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
           </li>
         ))}
       </ol>

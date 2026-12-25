@@ -17,7 +17,7 @@ const FIELDS: Record<MediaKind, string[]> = {
  * or a podcast episode (square, sound bars on a purple field). The pattern is
  * chosen from the id, so covers differ but never change. Decorative.
  */
-export const Cover = ({ kind, seed, className }: { kind: MediaKind; seed: string; className?: string }) => {
+export const Cover = ({ kind, seed, plain, className }: { kind: MediaKind; seed: string; /** Without the play mark: there is a button beside it. */ plain?: boolean; className?: string }) => {
   const h = hash(seed);
   const field = FIELDS[kind][h % 3];
   const flip = (h >>> 3) % 2 === 1;
@@ -38,7 +38,7 @@ export const Cover = ({ kind, seed, className }: { kind: MediaKind; seed: string
           <path d={sinePath(160, 2, 5, 74)} fill="none" stroke="#febf46" strokeWidth={3.5} strokeLinecap="round" />
         </svg>
       )}
-      {kind === 'video' && (
+      {kind === 'video' && !plain && (
         <span className="absolute start-1/2 top-[42%] flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-coral-600 shadow-[0_8px_20px_-8px_rgb(23_35_68/0.6)] transition-transform duration-200 ease-[var(--ease-out)] group-hover:scale-110 rtl:translate-x-1/2">
           <Play className="ms-0.5 size-5" weight="fill" />
         </span>

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp, Sparkles } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { streamAi } from '@/lib/api';
+import { ApiError, CUT, streamAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { Shimmer } from '@/ui/Feedback';
+import { SumCheck } from './SumCheck';
 import type { ChatTurn } from '@shared/learn';
 import type { WhyWrongInput } from '@shared/whyWrong';
 
@@ -28,11 +29,14 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
   const [streaming, setStreaming] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
+  /** The last answer broke off: it stays, with a way to get all of it. */
+  const [broken, setBroken] = useState(false);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
   const ask = async (history: ChatTurn[]) => {
     setError('');
+    setBroken(false);
     setTurns([...history, { role: 'assistant', content: '' }]);
     setStreaming(true);
     const ctrl = new AbortController();
@@ -45,6 +49,7 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
       }), ctrl.signal);
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
+      if (err instanceof ApiError && err.message === CUT) { setBroken(true); return; }
       setTurns(history.length ? history.slice(0, -1) : []); // let them try again
       if (history.length) setDraft(history[history.length - 1].content);
     } finally { setStreaming(false); }
@@ -78,16 +83,24 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
         {turns.map((turn, i) => turn.role === 'user' ? (
           <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl bg-brand-600 px-3 py-1.5 text-sm text-white" dir="auto">{turn.content}</p>
         ) : turn.content ? (
-          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-sm leading-relaxed" /></div>
+          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-sm leading-relaxed" />
+            {!(streaming && i === turns.length - 1) && <SumCheck text={turn.content} student={[facts.given, ...(facts.options ?? []), ...turns.flatMap((x) => (x.role === 'user' ? [x.content] : []))]} />}</div>
         ) : (
           <p key={i} className="text-sm text-muted"><Shimmer text={tw.thinking} /></p>
         ))}
       </div>
-      {error && <Alert tone="error">{error}</Alert>}
+      {error && (
+        <Alert tone="error">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="min-w-0 flex-[1_1_12rem]">{error}</span>
+            {broken && <Button size="sm" variant="secondary" onClick={() => void ask(turns.slice(0, -1))}>{t.common.tryAgain}</Button>}
+          </span>
+        </Alert>
+      )}
       {!streaming && asked < MAX_FOLLOW_UPS && (
         <form onSubmit={followUp} className="flex gap-2">
           <Input aria-label={tw.followUp} placeholder={tw.followUp} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} dir="auto" className="h-10" />
-          <Button type="submit" size="sm" className="size-10 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim()}>
+          <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
             <ArrowUp className="size-5" aria-hidden="true" />
           </Button>
         </form>

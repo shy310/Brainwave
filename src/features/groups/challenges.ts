@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingFunction, isMissingTable } from '@/lib/connection';
 import { storage } from '@/lib/storage';
 import { utcDay, weekStart, type BoardRow } from '@shared/challenge';
 import { groupsRepo } from './groupsRepo';
@@ -39,22 +40,39 @@ export const loadBoard = async (groupId: string, me: { id: string; name: string 
     return empty;
   }
   const { data, error } = await supabase.from('group_scores').select('user_id, display_name, game, best').eq('group_id', groupId).eq('week', weekStart());
-  if (error) return empty;
+  // Before migration 0024 there are no scores; anything else is a failed request, not an empty board.
+  if (error) { if (isMissingTable(error)) return empty; throw error; }
   for (const r of data as { user_id: string; display_name: string; game: Game; best: number }[]) empty[r.game]?.push({ userId: r.user_id, name: r.display_name, best: r.best });
   return empty;
 };
 
-export interface DailyAnswer { userId: string; name: string; correct: boolean }
+/** Today's question in one group: who answered, how I did, and how many were right. Never who was wrong. */
+export interface Daily {
+  answered: { userId: string; name: string }[];
+  mine: boolean | null;
+  /** Only after my own answer and from three answers on: with two it would name the other one. */
+  right: number | null;
+}
+const summed = (rows: { userId: string; name: string; correct: boolean }[], me: string): Daily => {
+  const mine = rows.find((r) => r.userId === me)?.correct ?? null;
+  return { answered: rows.map(({ userId, name }) => ({ userId, name })), mine, right: mine !== null && rows.length > 2 ? rows.filter((r) => r.correct).length : null };
+};
 
-/** Who answered the group's question today. */
-export const loadDaily = async (groupId: string, me: { id: string; name: string }): Promise<DailyAnswer[]> => {
+export const loadDaily = async (groupId: string, me: { id: string; name: string }): Promise<Daily> => {
   if (!supabase) {
     const v = read<DemoDaily>(DAILY)[`${groupId}|${utcDay()}`];
-    return v === undefined ? [] : [{ userId: me.id, name: me.name, correct: v }];
+    return summed(v === undefined ? [] : [{ userId: me.id, name: me.name, correct: v }], me.id);
   }
-  const { data, error } = await supabase.from('group_daily').select('user_id, display_name, correct').eq('group_id', groupId).eq('day', utcDay());
-  if (error) return [];
-  return (data as { user_id: string; display_name: string; correct: boolean }[]).map((r) => ({ userId: r.user_id, name: r.display_name, correct: r.correct }));
+  const { data, error } = await supabase.rpc('group_daily_today', { p_group: groupId });
+  if (!error) {
+    const d = data as { answered: { user_id: string; display_name: string }[]; mine: boolean | null; right: number | null };
+    return { answered: d.answered.map((r) => ({ userId: r.user_id, name: r.display_name })), mine: d.mine, right: d.right };
+  }
+  if (!isMissingFunction(error)) throw error;
+  // Before migration 0035 the answers are read one by one.
+  const old = await supabase.from('group_daily').select('user_id, display_name, correct').eq('group_id', groupId).eq('day', utcDay());
+  if (old.error) { if (isMissingTable(old.error)) return summed([], me.id); throw old.error; }
+  return summed((old.data as { user_id: string; display_name: string; correct: boolean }[]).map((r) => ({ userId: r.user_id, name: r.display_name, correct: r.correct })), me.id);
 };
 
 export const answerDaily = async (groupId: string, correct: boolean): Promise<void> => {

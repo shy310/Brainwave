@@ -106,7 +106,7 @@ export const PhotoSource = ({ title, language, onBusy, onDone, initialFiles }: S
         <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{t.lectures.readingPhoto(progress.done, progress.total)}</p>
       ) : (
         <>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button size="lg" variant={photos.length ? 'secondary' : 'primary'} icon={<Camera className="size-5" />} disabled={photos.length >= MAX_PHOTOS} onClick={() => camera.current?.click()}>{t.lectures.takePhoto}</Button>
             <Button size="lg" variant="secondary" icon={<ImagePlus className="size-5" />} disabled={photos.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>{t.lectures.choosePhotos}</Button>
           </div>

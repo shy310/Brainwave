@@ -1,4 +1,5 @@
 import { test, expect, onboard } from './fixtures';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -36,10 +37,13 @@ for (const lang of ['en', 'he'] as const) {
     // A wrong one does: it explains from the lecture, then takes a follow-up.
     await page.getByRole('radio', { name: /An area/ }).click();
     await page.getByRole('button', { name: t.quiz.check }).click();
+    await page.getByRole('button', { name: RETRY_TEXTS[lang].show }).click();
     await page.getByRole('button', { name: tw.ask }).click();
     const box = page.getByRole('region', { name: tw.title });
     await expect(box.getByText('A derivative is a rate of change.', { exact: false })).toBeVisible();
-    expect(sent[0]).toMatchObject({ given: 'An area', correct: 'A rate of change', options: ['A rate of change', 'An area', 'A total'], followUps: [] });
+    expect(sent[0]).toMatchObject({ given: 'An area', correct: 'A rate of change', followUps: [] });
+    // The answers stand in another order every time.
+    expect([...sent[0].options!].sort()).toEqual(['A rate of change', 'A total', 'An area']);
     expect(sent[0].context).toContain('how fast something changes');
     await box.getByRole('textbox', { name: tw.followUp }).fill('So what is speed?');
     await box.getByRole('textbox', { name: tw.followUp }).press('Enter');
@@ -50,3 +54,31 @@ for (const lang of ['en', 'he'] as const) {
     ]);
   });
 }
+
+test('a wrong answer is explained at once, without asking the AI, and nothing is cut off on a small phone', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route('**/api/ai/**', (route) => { asked.push(new URL(route.request().url()).pathname); return route.abort(); });
+  const options = ['Photosynthesis', 'Respiration', 'Fermentation', 'Transpiration'];
+  const whyNot = ['', 'That burns sugar, so it gives carbon dioxide off.', 'That happens without air, in yeast for example.', 'That is water leaving the leaf.'];
+  const quiz = { questions: [{ ...question, prompt: 'How do plants build sugar?', options, whyNot, answer: options[0], explanation: 'Light gives the energy.' }] };
+  await page.setViewportSize({ width: 320, height: 720 });
+  await onboard(page);
+  await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), { ...lecture, quiz });
+  await page.goto('/lectures/calc');
+  await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click();
+  for (const o of options) {
+    const tile = page.getByRole('radio', { name: o });
+    expect(await tile.evaluate((e) => e.scrollWidth - e.clientWidth), o).toBeLessThanOrEqual(1);
+  }
+  await page.getByRole('radio', { name: 'Respiration' }).click();
+  await page.getByRole('button', { name: en.quiz.check }).click();
+  await expect(page.getByText(whyNot[1])).toBeVisible();
+  await page.getByRole('button', { name: RETRY_TEXTS.en.show }).click();
+  await expect(page.getByText(whyNot[1])).toBeVisible();
+  await expect(page.getByText(whyNot[2])).toBeHidden();
+  await page.getByText(en.quiz.others).click();
+  await expect(page.getByText(whyNot[2])).toBeVisible();
+  await expect(page.getByText(whyNot[3])).toBeVisible();
+  // The page writes missing notes by itself; nothing was asked about the answer.
+  expect(asked.filter((path) => !path.endsWith('/lectureNotes'))).toEqual([]);
+});

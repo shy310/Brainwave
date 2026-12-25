@@ -111,7 +111,7 @@ describe('local audio queue', () => {
       ai.setFail(new ApiError('x', status));
       await s.addPiece(tone(1), 0);
       await flush();
-      expect(s.status.blocked).toBe(reason);
+      await vi.waitFor(() => expect(s.status.blocked).toBe(reason));
       expect(await audioStore.listPieces(s.draft.id)).toHaveLength(1);
       ai.setFail(null);
       s.queue.retryNow();
@@ -182,6 +182,43 @@ describe('recovery after the tab was closed', () => {
     repo.setDown(false);
     const id = await s.finalize();
     expect(repo.rows.get(id)!.segments).toHaveLength(1);
+  });
+
+  it('a crash just after a piece is saved leaves no second copy of the same audio', async () => {
+    const repo = fakeRepo();
+    const ai = fakeAi();
+    ai.setFail(new TypeError('Failed to fetch'));
+    const first = await LectureSession.start(NEW, {}, { repo, transcribe: ai.fn, retryDelays: [1] });
+    await first.addPiece(tone(2), 0);
+    await first.checkpoint(tone(1.5), 2); // the safety copy of the piece being recorded…
+    await first.addPiece(tone(2), 2); // …which is then saved whole, and the tab dies before the next safety copy
+    first.close();
+    ai.setFail(null);
+    const again = (await LectureSession.resume(first.draft.id, {}, { repo, transcribe: ai.fn }))!;
+    await again.queue.idle();
+    expect(again.transcript().map((s) => s.start)).toEqual([0, 2]);
+  });
+
+  it('a safety copy left by an older version is dropped when its audio is already in a piece', async () => {
+    const repo = fakeRepo();
+    const ai = fakeAi();
+    const first = await LectureSession.start(NEW, {}, { repo, transcribe: ai.fn });
+    await first.addPiece(tone(2), 0);
+    await first.queue.idle();
+    await first.checkpoint(tone(1.5), 0);
+    first.close();
+    const again = (await LectureSession.resume(first.draft.id, {}, { repo, transcribe: ai.fn }))!;
+    await again.queue.idle();
+    expect(again.transcript().map((s) => s.start)).toEqual([0]);
+  });
+
+  it('a piece and its number are saved together, so a safety copy never overwrites it', async () => {
+    const repo = fakeRepo();
+    const s = await LectureSession.start(NEW, {}, { repo, transcribe: fakeAi().fn });
+    await audioStore.putPiece({ draftId: s.draft.id, index: 0, start: 0, duration: 2 }, new Int16Array(RATE * 2).fill(5000));
+    // Closed here: the session never got to update its own copy of the draft.
+    expect((await audioStore.getDraft(s.draft.id))!.nextIndex).toBe(1);
+    s.close();
   });
 
   it('a stopped recording leaves no checkpoint behind', async () => {

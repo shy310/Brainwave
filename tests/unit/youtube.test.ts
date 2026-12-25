@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { youtubeId, youtubeUrl } from '../../shared/youtube';
+import { partOf, readWhole, videoClock, youtubeId, youtubeUrl } from '../../shared/youtube';
 
 describe('YouTube links', () => {
   it('finds the video in every kind of link', () => {
@@ -54,4 +54,35 @@ describe('tidying the transcript', () => {
     expect(out.segments.at(-1)!.start).toBeLessThan(1024);
     expect(out.segments.map((s) => s.start)).toEqual([...out.segments.map((s) => s.start)].sort((x, y) => x - y));
   });
+});
+
+describe('a video too long for one answer', () => {
+  const seg = (...starts: number[]) => starts.map((start) => ({ start, text: `At ${start}.` }));
+  it('is read to its end, each paragraph once', async () => {
+    const parts = [{ speech: true, segments: seg(0, 60, 120), next: 120 }, { speech: true, segments: seg(120, 180, 240), next: 240 }, { speech: true, segments: seg(240, 300) }];
+    const from: (number | undefined)[] = [];
+    const out = await readWhole((x) => { from.push(x); return Promise.resolve(parts.shift()!); });
+    expect(from).toEqual([undefined, 120, 240]);
+    expect(out).toEqual({ speech: true, segments: seg(0, 60, 120, 180, 240, 300) });
+  });
+  it('keeps what is there when the rest fails, and says where it stops', async () => {
+    let n = 0;
+    expect(await readWhole(() => (n++ ? Promise.reject(new Error('busy')) : Promise.resolve({ speech: true, segments: seg(0, 60), next: 60 })))).toEqual({ speech: true, segments: seg(0, 60), stopsAt: 60 });
+    await expect(readWhole(() => Promise.reject(new Error('busy')))).rejects.toThrow('busy');
+  });
+  it('never goes round in circles', async () => {
+    let n = 0;
+    const out = await readWhole(() => { n++; return Promise.resolve({ speech: true, segments: seg(0, 60), next: 60 }); });
+    expect(n).toBe(2);
+    expect(out.stopsAt).toBe(60);
+  });
+  it('a silent video stays silent; a silent end is an end', async () => {
+    expect(await readWhole(() => Promise.resolve({ speech: false, segments: [] }))).toEqual({ speech: false, segments: [] });
+    let n = 0;
+    expect((await readWhole(() => Promise.resolve(n++ ? { speech: false, segments: [] } : { speech: true, segments: seg(0, 60), next: 60 }))).speech).toBe(true);
+  });
+  it('puts times that count from the new start back in their place', () => {
+    expect(partOf({ speech: true, segments: seg(0, 30) }, 600, false).segments.map((s) => s.start)).toEqual([600, 630]);
+  });
+  it('writes a time the way YouTube does', () => expect([videoClock(65), videoClock(3725)]).toEqual(['1:05', '1:02:05']));
 });

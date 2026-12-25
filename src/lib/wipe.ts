@@ -8,6 +8,8 @@ export const clearLocalData = async () => {
     for (const key of Object.keys(localStorage)) if (key.startsWith('bw.') && !KEEP.has(key)) localStorage.removeItem(key);
   } catch { /* ignore */ }
   try { sessionStorage.clear(); } catch { /* ignore */ }
+  const { clearCopies } = await import('./copies');
+  await clearCopies();
   // Unsent lecture audio and drafts.
   if (typeof indexedDB !== 'undefined') {
     const { audioStore } = await import('@/features/lectures/audioStore');

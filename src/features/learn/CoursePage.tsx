@@ -1,6 +1,6 @@
+import { NotThere } from '@/ui/NotThere';
 import { useParams } from 'react-router';
 import { useI18n } from '@/i18n';
-import { Alert } from '@/ui/Alert';
 import { findCourse } from '@shared/curriculum';
 import { SUBJECT_META } from './subjects';
 import { useProgress } from './ProgressProvider';
@@ -19,13 +19,7 @@ export default function CoursePage() {
   const { t, locale } = useI18n();
   const { progress } = useProgress();
   const course = findCourse(courseId);
-  if (!course) return (
-    <div className="space-y-4">
-      <BackLink to="/learn" label={t.learn.backToLearn} />
-      <h1 className="sr-only">{t.learn.courseNotFound}</h1>
-      <Alert tone="error">{t.learn.courseNotFound}</Alert>
-    </div>
-  );
+  if (!course) return <NotThere message={t.learn.courseNotFound} to="/learn" label={t.learn.backToLearn} />;
   const meta = SUBJECT_META[course.subject];
   // The one topic to do next: the first in the course that isn't mastered yet.
   const nowId = course.units.flatMap((u) => u.topics).find((tp) => topicStatus(progress[tp.id]) !== 'mastered')?.id;
@@ -33,13 +27,13 @@ export default function CoursePage() {
   return (
     <div className="space-y-6">
       <BackLink to="/learn" label={t.learn.backToLearn} />
-      {/* The subject's field: the same colour and scene as its card on Learn. */}
-      <header className={cn('group relative flex items-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-44 sm:p-7', meta.field)}>
-        <div className="relative z-10 min-w-0 flex-1">
-          <h1 className="text-3xl font-bold sm:text-4xl">{t.subjects[course.subject]}</h1>
+      {/* The subject's field: the same colour and scene as its card on Learn. The picture goes above a word too long to stand beside it. */}
+      <header className={cn('group relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-44 sm:p-7', meta.field)}>
+        <div className="relative z-10 min-w-min flex-1">
+          <h1 className="text-3xl font-bold [overflow-wrap:break-word] sm:text-4xl">{t.subjects[course.subject]}</h1>
           <p className="mt-1 font-medium text-white">{t.bands[course.band]}</p>
         </div>
-        <SubjectArt subject={course.subject} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
+        <SubjectArt subject={course.subject} band={course.band} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
       </header>
 
       {course.units.map((unit, ui) => (

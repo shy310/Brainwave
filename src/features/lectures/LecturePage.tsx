@@ -1,6 +1,9 @@
+import { NotThere } from '@/ui/NotThere';
+import { copyText } from '@/lib/copyText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReportSheet } from '@/ui/ReportButton';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, AudioLines, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, ScrollText } from '@/ui/icons';
+import { AlertTriangle, AudioLines, Mic, Layers, ListChecks, NotebookText, Check, Clapperboard, Copy, Download, FileDown, Flag, Folder as FolderIcon, FolderInput, Headphones, Link2, MessageCircleQuestion, Pencil, RefreshCw, Share2, SlidersHorizontal, Sparkles, Trash2, Users, MoreHorizontal, Network, PenLine, ScrollText } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { Loading } from '@/ui/Wave';
 import { LiveWave } from '@/ui/LiveWave';
@@ -8,11 +11,15 @@ import { ToolArt } from '@/ui/ToolArt';
 import { ListRow, ListSection } from '@/ui/List';
 import { publicUrl } from '@/lib/platform';
 import { useI18n, useT } from '@/i18n';
+import { canShare, saveFrom, share } from '@/lib/share';
 import { cn } from '@/lib/cn';
+import { linkButton } from '@/ui/linkButton';
 import { useAiError } from '@/lib/useAiError';
 import { dismissJob, useJobs } from '@/lib/jobs';
 import { lectureTranscript, startLectureJob } from './lectureJobs';
 import { Alert } from '@/ui/Alert';
+import { NoConnection } from '@/ui/NoConnection';
+import { isConnectionError } from '@/lib/connection';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
@@ -20,32 +27,43 @@ import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
+import { FINGER_TEXTS } from '@/features/game/fingerTexts';
+import { canPlay } from '@/features/game/fingers';
+import { RETRY_TEXTS } from '@/features/learn/retryTexts';
 import { SUMMARY_MODES, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { FlashcardDeck, MasteryBar } from './Flashcards';
 import { CardList } from './CardList';
 import type { CardState as SrsState } from '@shared/srs';
+import { InLecture } from './InLecture';
+import { showPart } from './showPart';
 import { TranscriptPanel } from './TranscriptPanel';
 import { RecordingPlayer, recordingExtension, useRecordingUrl } from './RecordingPlayer';
 import { LectureDock, type DockAction } from './LectureDock';
 import { recordingRepo } from './recording';
 import { useHideTabBar } from '@/app/chrome';
 import { NotesView } from './NotesView';
+import { ReadingTools } from '@/features/reading/ReadingTools';
+import { notesParts } from '@/features/reading/parts';
 import { notifyIfAway } from '@/features/schedule/notify';
+import { lectureChat } from '@/features/tutor/chats';
 import { AskPanel, type AskPanelHandle } from './AskPanel';
 import { ShareToGroupPanel } from './ShareToGroupPanel';
-import { rate, reviewRepo } from './reviews';
+import { rateFrom, unrateFrom, reviewRepo } from './reviews';
 import { cardKey, masteryCounts, type CardState } from '@shared/srs';
 import { folderRepo, type Folder } from './folders';
-import { lectureTitle } from './LecturesPage';
+import { lastOpened } from './lastOpened';
+import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
-import { lectureRepo, type Lecture, type LecturePatch } from './repo';
+import { isTimed, lectureRepo, type Lecture, type LecturePatch } from './repo';
 import { dateLocale } from '@shared/locales';
-import { copyNotes as copyNotesToClipboard } from './notesExport';
+import { GUEST_TEXTS } from '@/features/podcasts/guestTexts';
+import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
-import { markedSegments } from '@shared/marks';
+import { jotsOf, markedSegments, withJots } from '@shared/marks';
+import { placeInLecture } from '@shared/quotes';
 import { ImportantMoments } from './ImportantMoments';
 import { youtubeId, youtubeUrl } from '@shared/youtube';
 import { Highlighter } from './Highlighter';
@@ -55,6 +73,13 @@ import { EditWithAi, type NoteSelection, type NotesEdited } from './EditWithAi';
 import { shiftBlocks } from '@shared/notesEdit';
 import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
+import { forgetUnsaved, saveChange, UnsavedNote, withUnsaved } from './unsaved';
+
+/** Long words get smaller letters on a phone, so "Фотосинтез" stays in one piece. */
+const titleSize = (title: string) => {
+  const longest = Math.max(0, ...title.split(/[\s-]+/).map((w) => w.length));
+  return longest > 13 ? 'text-xl min-[400px]:text-2xl' : longest > 9 ? 'text-2xl min-[400px]:text-3xl' : 'text-3xl';
+};
 
 const TABS = ['notes', 'transcript', 'quiz', 'cards'] as const;
 const TAB_ICON = { notes: NotebookText, transcript: AudioLines, quiz: ListChecks, cards: Layers } as const;
@@ -71,12 +96,22 @@ export default function LecturePage() {
   const [groupSharing, setGroupSharing] = useState(false);
   const [shareNote, setShareNote] = useState('');
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  /** No connection, and no copy of this lecture on this device. */
+  const [unreachable, setUnreachable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('notes');
   const audio = useRef<HTMLAudioElement>(null);
+  /** The notes are being read aloud: the reading player takes the dock's place. */
+  const [reading, setReading] = useState(false);
+  const parts = useMemo(() => (lecture?.notes ? notesParts(lecture.notes, locale) : []), [lecture?.notes, locale]);
   // Opened from search at a moment (?t=seconds): show it in the transcript, and cue the recording there.
   const [params] = useSearchParams();
   const jumpTo = params.get('t');
-  const [jumped, setJumped] = useState(false);
+  const quoted = params.get('say') ?? '';
+  const said = useMemo(() => (lecture && quoted ? placeInLecture(lecture.segments, quoted) : null), [lecture, quoted]);
+  /** The visit (a link or a quote that was tapped) whose moment is already shown. */
+  const visit = useLocation().key;
+  const [jumped, setJumped] = useState('');
   const ask = useRef<AskPanelHandle>(null);
   // The lecture has its own bar at the bottom (actions and player) instead of the app's tabs.
   useHideTabBar();
@@ -87,7 +122,7 @@ export default function LecturePage() {
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
   /** Which sheet is open: lecture options, customize the notes, or move to a folder. */
-  const [sheet, setSheet] = useState<'' | 'options' | 'customize' | 'move' | 'export'>('');
+  const [sheet, setSheet] = useState<'' | 'options' | 'customize' | 'move' | 'export' | 'report'>('');
   /** The style picked in Customize, applied only on Apply (a new style costs an AI rewrite). */
   const [choice, setChoice] = useState<SummaryMode>('detailed');
   const [name, setName] = useState('');
@@ -111,11 +146,11 @@ export default function LecturePage() {
   /** Practising here also updates the spaced-repetition schedule. */
   // Review state of this lecture's cards, for the progress bar (new / learning / almost / mastered).
   const [cardStates, setCardStates] = useState<Map<string, CardState> | null>(null);
-  const hasCards = Boolean(lecture?.flashcards);
+  const hasCards = Boolean(lecture?.flashcards?.cards.length);
   useEffect(() => {
     if (tab !== 'cards' || !hasCards) return;
     reviewStates.current ??= reviewRepo.list();
-    void reviewStates.current.then((st) => setCardStates(new Map(st))).catch(() => {});
+    void reviewStates.current.then((st) => setCardStates(new Map(st))).catch(() => { reviewStates.current = null; });
   }, [tab, hasCards]);
   const mastery = useMemo(() => lecture?.flashcards && cardStates
     ? masteryCounts(lecture.flashcards.cards.map((c) => cardStates.get(cardKey(id, c.front)))) : null, [lecture?.flashcards, cardStates, id]);
@@ -135,21 +170,23 @@ export default function LecturePage() {
   const onCardAnswer = (i: number, knew: boolean) => {
     const card = lecture?.flashcards?.cards[i];
     if (!card) return;
-    reviewStates.current ??= reviewRepo.list();
-    void reviewStates.current.then(async (st) => {
-      await rate(st, { key: cardKey(id, card.front), lectureId: id }, knew ? 'good' : 'again');
-      setCardStates(new Map(st));
-    });
+    void rateFrom(reviewStates, { key: cardKey(id, card.front), lectureId: id }, knew ? 'good' : 'again')
+      .then((st) => { if (st) setCardStates(new Map(st)); });
+  };
+  const onCardUndo = (i: number) => {
+    const card = lecture?.flashcards?.cards[i];
+    if (card) void unrateFrom(reviewStates, { key: cardKey(id, card.front), lectureId: id }).then((st) => { if (st) setCardStates(new Map(st)); });
   };
 
   useEffect(() => {
-    lectureRepo.get(id).then(setLecture).catch(() => setLecture(null));
+    setUnreachable(false);
+    lectureRepo.get(id).then((l) => { setLecture(withUnsaved(l)); if (l) lastOpened.set(id); }).catch((err) => { if (isConnectionError(err)) setUnreachable(true); else setLecture(null); });
     folderRepo.list().then(setFolders).catch(() => setFolders([]));
-  }, [id]);
+  }, [id, attempt]);
 
   const patch = useCallback(async (p: LecturePatch) => {
     setLecture((l) => (l ? { ...l, ...p } : l));
-    await lectureRepo.update(id, p).catch((err) => console.error('Could not save lecture', err));
+    await saveChange(id, p);
   }, [id]);
 
   const onEdited = (sel: NoteSelection, edit: NotesEdited) => {
@@ -221,7 +258,7 @@ export default function LecturePage() {
   const finished = lectureJobs.filter((j) => j.state !== 'running').map((j) => `${j.key}@${j.startedAt}`).join();
   useEffect(() => {
     if (!finished) return;
-    lectureRepo.get(id).then((l) => { if (l) setLecture(l); }).catch(() => {});
+    lectureRepo.get(id).then((l) => { if (l) setLecture(withUnsaved(l)); }).catch(() => {});
     // Seen here, so the side panel can let them go.
     finished.split(',').forEach((k) => dismissJob(k.slice(0, k.lastIndexOf('@'))));
   }, [finished, id]);
@@ -229,7 +266,7 @@ export default function LecturePage() {
   /** Make again whatever was made from the old transcript. */
   const updateFromEdits = async () => {
     if (!lecture) return;
-    const had = { notes: Boolean(lecture.notes), quiz: Boolean(lecture.quiz), cards: Boolean(lecture.flashcards) };
+    const had = { notes: Boolean(lecture.notes), quiz: Boolean(lecture.quiz), cards: Boolean(lecture.flashcards?.cards.length && !lecture.flashcards.words) };
     setUpdating(true);
     if (had.notes) await generate('notes', undefined, true);
     if (had.quiz) await generate('quiz');
@@ -252,32 +289,31 @@ export default function LecturePage() {
   }), [lecture, transcript, t]);
 
   useEffect(() => {
-    if (!lecture || jumped || jumpTo === null) return;
+    if (!lecture || jumped === visit || jumpTo === null) return;
     const at = Number(jumpTo);
     if (!Number.isFinite(at)) return;
-    setJumped(true);
+    setJumped(visit);
     setTab('transcript');
-    const seg = [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = seg && document.getElementById(`seg-${seg.start}`);
-      el?.scrollIntoView({ block: 'center' });
-      el?.classList.add('animate-flash');
-      if (audio.current) audio.current.currentTime = seg?.start ?? at;
-    }));
-  }, [lecture, jumpTo, jumped]);
+    // Quoted words are looked up again: the transcript may have been edited since.
+    const seg = said ? lecture.segments.find((s) => s.start === said.start) : [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
+    if (seg) showPart(seg.start, Boolean(said));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (audio.current) audio.current.currentTime = seg?.start ?? at; }));
+  }, [lecture, jumpTo, jumped, said, visit]);
 
   // A lecture made from a YouTube video: times open the video there.
   const videoId = lecture?.source === 'youtube' && lecture.source_url ? youtubeId(lecture.source_url) : null;
   const openVideoAt = videoId ? (start: number) => { window.open(youtubeUrl(videoId, start), '_blank', 'noopener'); } : undefined;
 
+  if (unreachable) return <NoConnection hint={t.errors.lectureNotHere} onRetry={() => setAttempt((n) => n + 1)} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (lecture === null) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (lecture === null) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
 
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
 
   const remove = async () => {
     if (!(await askConfirm({ message: t.lectures.confirmDelete, action: 'delete' }))) return;
     await lectureRepo.remove(id);
+    forgetUnsaved(id);
     navigate('/lectures', { replace: true });
   };
 
@@ -320,13 +356,13 @@ export default function LecturePage() {
     ] },
     { key: 'ask', label: t.lectures.askPanel.open, icon: <MessageCircleQuestion weight="duotone" />, tone: 'bg-brand-600 text-white', onSelect: (el) => ask.current?.open(el) },
     { key: 'customize', label: to.customize, icon: <SlidersHorizontal weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => openCustomize() },
-    { key: 'copy', label: copied ? t.lectures.copied : t.lectures.copy, icon: <Copy weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
+    { key: 'copy', label: copied ? t.lectures.actions.copied : t.lectures.actions.copy, icon: <Copy weight="duotone" />, tone: 'bg-brand-500/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300', disabled: !lecture.notes, onSelect: () => void copyNotes() },
     { key: 'more', label: t.lectures.actions.more, name: to.title, icon: <MoreHorizontal weight="duotone" />, tone: 'bg-surface-2 text-fg ring-1 ring-line', onSelect: () => setSheet('options') },
   ];
 
   const copyNotes = async () => {
     if (!lecture.notes) return;
-    await copyNotesToClipboard(title, lecture.notes, locale).catch(() => {});
+    if (!await copyNotesToClipboard(title, lecture.notes, locale)) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -343,12 +379,12 @@ export default function LecturePage() {
           className="mascot-live absolute bottom-2 end-3 sm:end-6 sm:size-24" />
         {renaming ? (
           <form className="relative flex gap-2 pe-20 sm:pe-28" onSubmit={(e) => { e.preventDefault(); void patch({ title: name.trim().slice(0, 200) }); setRenaming(false); }}>
-            <Input aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
+            <Input data-after-sheet aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
             <Button type="submit" variant="sun">{t.lectures.save}</Button>
           </form>
         ) : (
           <div className="relative min-w-0 space-y-3 pe-20 sm:pe-32">
-            <h1 className="text-3xl font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-4xl" dir="auto">{title}</h1>
+            <h1 className={cn('font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-4xl', titleSize(title))} dir="auto">{title}</h1>
             {/* Where it came from, how long, when, and its folder: small chips under the title. */}
             <p className="flex flex-wrap items-center gap-1.5 text-sm">
               {videoId ? (
@@ -381,10 +417,11 @@ export default function LecturePage() {
           <div className="sticky top-16 z-20 -mx-4 bg-bg/95 px-4 py-2 sm:-mx-6 sm:px-6 print:hidden">
             <Segmented fill label={title} value={tab} onChange={setTab}
               options={TABS.map((v) => ({ value: v, label: t.lectures.tabsView[v], icon: TAB_ICON[v] }))} />
+            <UnsavedNote id={id} className="mt-2" />
           </div>
 
           {error && <Alert tone="error">{error}</Alert>}
-          <AskPanel sessionKey={`bw.lectureChat.${id}`} context={chatContext} within={content} handle={ask} />
+          <AskPanel lecture={lecture} sessionKey={lectureChat(id)} context={chatContext} within={content} handle={ask} />
 
           {stale && (
             <Alert>
@@ -402,19 +439,27 @@ export default function LecturePage() {
             : lecture.notes ? (
               <article className="space-y-4">
                 {/* The notes' style is a setting of the notes: a chip that opens Customize, not a second row of tabs. */}
-                <div className="flex justify-end">
-                  <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
-                    <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
-                    {t.lectures.summaryModes[notesMode(lecture.notes)]}
-                  </button>
-                </div>
-                <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
-                  onShow={(start) => { setTab('transcript'); requestAnimationFrame(() => document.getElementById(`seg-${start}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })); }} />
-                <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
-                  onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
-                  <NotesView notes={lecture.notes} />
-                </Highlighter>
+                <ReadingTools key={id} id={id} parts={parts} onReading={(on) => { setReading(on); if (on) audio.current?.pause(); }}
+                  before={(
+                    <Link to={lecture.flashcards?.words ? `/words/${id}` : `/lectures/${id}/recall`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-400 px-3.5 text-sm font-bold text-brand-950 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                      <PenLine className="size-4" aria-hidden="true" />{lecture.flashcards?.words ? t.lectures.tools.practiseWords : t.lectures.recall.open}
+                    </Link>
+                  )}
+                  after={(
+                    <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
+                      <SlidersHorizontal className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                      {t.lectures.summaryModes[notesMode(lecture.notes)]}
+                    </button>
+                  )}>
+                  <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
+                    onShow={(start) => { setTab('transcript'); showPart(start); }}
+                    onJots={(jots) => void patch({ segments: withJots(lecture.segments, jots) })} />
+                  <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
+                    onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
+                    <NotesView notes={lecture.notes} />
+                  </Highlighter>
+                </ReadingTools>
                 <HighlightsList highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })} />
                 <EditWithAi selection={editing} notes={lecture.notes} title={lecture.title} onClose={() => setEditing(null)}
                   onDone={(edit) => editing && onEdited(editing, edit)} />
@@ -423,7 +468,7 @@ export default function LecturePage() {
                     <div className="flex items-center gap-3 rounded-full bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg shadow-[var(--shadow-lift)] animate-pop-in">
                       <span>{t.lectures.edit.done}</span>
                       <button type="button" onClick={() => { void patch(written.undo); setWritten(null); }}
-                        className="rounded-full bg-bg/15 px-3 py-1 font-medium hover:bg-bg/25">{t.lectures.edit.undo}</button>
+                        className="rounded-full bg-white/15 px-3 py-1 font-medium hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
                     </div>
                   </div>
                 )}
@@ -438,6 +483,9 @@ export default function LecturePage() {
                   <Link to={`/podcasts?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
                     <Headphones className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.podcast}
                   </Link>
+                  <Link to={`/podcasts/guest?lecture=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
+                    <Mic className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{GUEST_TEXTS[locale].open}
+                  </Link>
                   <Link to={`/lectures/${id}/cheatsheet`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 font-bold text-fg shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-95">
                     <ScrollText className="size-4 text-brand-600 dark:text-brand-300" weight="duotone" aria-hidden="true" />{t.lectures.cheat.short}
                   </Link>
@@ -451,11 +499,11 @@ export default function LecturePage() {
           )}
 
           {tab === 'transcript' && (
-            <TranscriptPanel segments={lecture.segments} timed={lecture.source === 'record' || lecture.source === 'upload' || lecture.source === 'youtube'} fileName={title}
-              marked={lecture.marks?.length ? markedSegments(lecture.segments, lecture.marks) : undefined}
+            <TranscriptPanel segments={lecture.segments} timed={isTimed(lecture)} fileName={title} said={said}
+              marked={markedSegments(lecture.segments, [...(lecture.marks ?? []), ...jotsOf(lecture.segments).map((j) => j.at)])}
               onPlay={lecture.audio_path ? playFrom : openVideoAt}
               onSave={async (segments: Segment[]) => {
-                await patch({ segments });
+                await patch({ segments: withJots(segments, jotsOf(lecture.segments)) });
                 if (lecture.notes || lecture.quiz || lecture.flashcards) setStale(true);
               }} />
           )}
@@ -466,10 +514,12 @@ export default function LecturePage() {
             busy === 'quiz' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingQuiz} /></Card>
             : lecture.quiz ? (
               <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
-                onQuestion={(q, ok) => void recordQuizAnswer(q, id, ok)}
-                resultActions={<>
-                  <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{t.quiz.retry}</Button>
-                  <Button icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
+                source={(q) => <InLecture question={q} lecture={lecture} onPlay={lecture.audio_path ? playFrom : openVideoAt} />}
+                onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
+                resultActions={(missed, left) => <>
+                  <Button variant="secondary" onClick={() => setQuizRound((r) => r + 1)}>{RETRY_TEXTS[locale].all}</Button>
+                  <Button variant={left ? 'secondary' : 'primary'} icon={<Sparkles className="size-4" />} onClick={() => generate('quiz')}>{t.lectures.newQuiz}</Button>
+                  {missed > 0 && <Link to={`/podcasts?lecture=${id}&focus=wrong`} className={cn(linkButton, 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Headphones className="size-4" aria-hidden="true" />{t.mediaFocus.hear}</Link>}
                 </>} />
             ) : (
               <Card className="flex flex-col items-center gap-4 p-8">
@@ -478,6 +528,8 @@ export default function LecturePage() {
               </Card>
             )
           )}
+
+          {tab === 'quiz' && busy !== 'quiz' && canPlay(lecture.quiz?.questions) && <Link to={`/play/fingers?lecture=${id}`} className={cn(linkButton, 'mx-auto flex w-fit bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
 
           {tab === 'cards' && (
             busy === 'cards' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingCards} /></Card>
@@ -490,15 +542,15 @@ export default function LecturePage() {
                   <CardList deck={lecture.flashcards ?? null} states={cardStates} keyOf={(front) => cardKey(id, front)}
                     onChange={(flashcards) => void patch({ flashcards })} onRenamed={(from, to) => void moveProgress(from, to)} />
                 ) : lecture.flashcards?.cards.length ? (
-                  <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} />
+                  <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} onUndo={onCardUndo} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
-                <div className="flex justify-center pt-1">
+                {!lecture.flashcards?.words && <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {
                     // A new set replaces this one and its progress, so ask first.
                     const n = lecture.flashcards?.cards.length ?? 0;
                     if (!n || await askConfirm({ message: t.lectures.confirmNewCards(n), action: 'replace' })) void generate('cards');
                   }}>{t.lectures.newCards}</Button>
-                </div>
+                </div>}
               </Card>
             ) : (
               <Card className="flex flex-col items-center gap-4 p-8">
@@ -533,9 +585,10 @@ export default function LecturePage() {
             {lecture.notes && <ListRow icon={FileDown} label={t.lectures.share.savePdf} onClick={then(() => navigate(`/lectures/${id}/print`))} chevron={false} />}
             {(lecture.notes || lecture.flashcards) && <ListRow icon={Download} label={t.lectures.export.open} onClick={() => setSheet('export')} />}
             {lecture.notes && <ListRow icon={RefreshCw} label={t.lectures.regenerate} onClick={then(() => void generate('notes'))} chevron={false} />}
+            {lecture.notes && <ListRow icon={Flag} label={t.report.open} onClick={() => setSheet('report')} chevron={false} />}
             {lecture.audio_path && recordingUrl && (
               <ListRow icon={Download} label={tk.download} chevron={false} onClick={then(() => {
-                Object.assign(document.createElement('a'), { href: recordingUrl, download: `${title}.${recordingExtension(lecture.audio_type)}` }).click();
+                void saveFrom(`${title}.${recordingExtension(lecture.audio_type)}`, recordingUrl).catch(() => setError(t.auth.errors.generic));
               })} />
             )}
           </ListSection>
@@ -567,6 +620,8 @@ export default function LecturePage() {
         </div>
       </Sheet>
 
+      <ReportSheet kind="notes" open={sheet === 'report'} onClose={close} text={() => (lecture.notes ? notesToMarkdown(title, lecture.notes, notesLabels(notesLocale(lecture.notes, locale))) : title)} />
+
       <ExportSheet open={sheet === 'export'} onClose={close} lecture={lecture} title={title} />
 
       <Sheet open={sheet === 'move'} onClose={close} title={to.move}>
@@ -585,8 +640,10 @@ export default function LecturePage() {
         </div>
       </Sheet>
 
-      <LectureDock actions={dockActions}
-        player={lecture.audio_path ? <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} /> : undefined} />
+      <div hidden={reading}>
+        <LectureDock actions={dockActions}
+          player={lecture.audio_path ? <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} /> : undefined} />
+      </div>
     </div>
   );
 }
@@ -616,9 +673,9 @@ const SharePanel = ({ lectureId, token, demo, note, onChange }: {
             <>
               <Input readOnly aria-label={ts.link} value={url} dir="ltr" onFocus={(e) => e.target.select()} />
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void navigator.clipboard.writeText(url).then(() => onChange(token, ts.copied), () => {})}>{ts.copyLink}</Button>
-                {typeof navigator.share === 'function' && (
-                  <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void navigator.share({ url }).catch(() => {})}>{ts.send}</Button>
+                <Button size="sm" icon={<Link2 className="size-4" />} onClick={() => void copyText(url).then((ok) => { if (ok) onChange(token, ts.copied); })}>{ts.copyLink}</Button>
+                {canShare() && (
+                  <Button size="sm" variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void share({ url })}>{ts.send}</Button>
                 )}
                 <Button size="sm" variant="ghost" loading={busy} onClick={() => void run(async () => { await lectureRepo.unshare(lectureId); onChange(null, ts.stopped); })}>{ts.stop}</Button>
               </div>

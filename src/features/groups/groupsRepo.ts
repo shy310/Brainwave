@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
+import { soundShare } from './sound';
 import type { Flashcards, Notes } from '@shared/lectures';
 import type { Quiz } from '@shared/learn';
 
@@ -26,9 +29,13 @@ export const groupsRepo = {
       const d = read();
       return d.groups.map((g) => ({ ...g, members: d.members.filter((m) => m.group_id === g.id).length }));
     }
-    const { data, error } = await supabase.from('study_groups').select('id, name, owner_id, invite_code, created_at, group_members(count)').order('created_at', { ascending: false });
-    if (error) { console.warn('Study groups unavailable (migration 0014 not run?)', error.message); return []; }
-    return (data as (Group & { group_members: { count: number }[] })[]).map(({ group_members, ...g }) => ({ ...g, members: group_members[0]?.count ?? 0 }));
+    const db = supabase;
+    return withCopy('groups', async () => {
+      const { data, error } = await db.from('study_groups').select('id, name, owner_id, invite_code, created_at, group_members(count)').order('created_at', { ascending: false });
+      if (error && isMissingTable(error)) { console.warn('Study groups unavailable (migration 0014 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as (Group & { group_members: { count: number }[] })[]).map(({ group_members, ...g }) => ({ ...g, members: group_members[0]?.count ?? 0 }));
+    });
   },
 
   async create(name: string, displayName: string, userId: string): Promise<string> {
@@ -86,9 +93,10 @@ export const groupsRepo = {
       supabase.from('group_members').select('user_id, role, display_name, joined_at').eq('group_id', id).order('joined_at'),
       supabase.from('group_shares').select('*').eq('group_id', id).order('created_at', { ascending: false }),
     ]);
-    if (g.error) throw g.error;
+    const error = g.error ?? m.error ?? s.error;
+    if (error) throw error;
     if (!g.data) return null;
-    return { group: g.data as Group, members: (m.data ?? []) as Member[], shares: (s.data ?? []) as Share[] };
+    return { group: g.data as Group, members: (m.data ?? []) as Member[], shares: ((s.data ?? []) as Share[]).map(soundShare) };
   },
 
   async share(groupId: string, item: NewShare, sharerName: string, userId: string) {

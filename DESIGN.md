@@ -23,28 +23,28 @@ colors:
   night-surface: "#1d3570"
 typography:
   display:
-    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Varela Round, Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Varela Round, Rubik, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
   title:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Rubik, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.3
@@ -168,8 +168,8 @@ Every field passes 4.5:1 with white (sunshine fields carry navy, 9.8:1). Lecture
 
 ## Typography
 
-**Display Font:** Varela Round (with Rubik, IBM Plex Sans Arabic)
-**Body Font:** Rubik (with IBM Plex Sans Arabic for Arabic)
+**Display Font:** Varela Round (with Rubik for Arabic and Russian)
+**Body Font:** Rubik (all four languages). Both are served by the app (`@fontsource`, SIL OFL 1.1), never from Google
 
 **Character:** Varela Round's soft, round letters make headings playful and friendly (one weight: titles never fake bold). Rubik keeps body text friendly and highly legible in Latin, Hebrew and Cyrillic.
 
@@ -252,6 +252,7 @@ Rounded badges with a white keyline and a little lift for real numbers only: str
 ### Home (Wave's stage)
 Home opens for fun, not for study numbers.
 - **The stage:** a big white card with soft blue circles, holding your greeting in the display face, a big live Wave (follows the pointer, tap to react) and a pale speech bubble with a **Did you know?** fact. **Tell me another** rolls a new one and surprises Wave. A row of mood faces lets you make Wave happy, laughing, in love, starry, surprised or sleepy.
+- **The way on (`GoOn`):** for a student who comes back, at most two flat rows above the stage, their place kept while they load: what was left open (a video or podcast stopped halfway, else the lecture opened last) and what can't wait (an exam within a week, else cards that are due). New students don't see it.
 - **Quick start, a bento playground:** a big blue **Play a game** tile, then tiles of different sizes in white and blues (record, podcasts, video, review, upload), with Ask AI the one Sunshine tile and chips for the rest.
 - **Study side, after the fun:** today's numbers as small pills, the Today's plan path on navy, and on wide screens a side column with your week, Continue and Your week.
 
@@ -267,7 +268,7 @@ Item pages (a lecture, an episode, an exam, a group) use a back pill, the tool's
 ### Covers, thumbnails and cartridges
 - **Media covers** (`Cover`): generated from the item's id. Videos are 16:9 coral with a white play disc and a sunshine brainwave; podcasts are square purple with sound bars, one of them sunshine. Three shades per kind, so a library never looks like one card repeated.
 - **Lecture thumbnails** (`LectureThumb`): the source's icon tile; in lists it leans in (−6°, 1.06) when its row is hovered.
-- **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins. On hover the plane bobs and the road rolls.
+- **Game cartridges** (`GameArt`): Glide is a paper plane on a blue sky with a dashed sunshine flight path; Lane Rush is a three-lane road with a white car and coins; Dive is the sea getting darker with a dotted path down; Make the number is blue tiles that make a sunshine one. On hover the plane bobs and the road rolls.
 
 ### Learn subjects
 Each subject is a big tilted sticker card (alternately ±1.5°) in its subject blue: the subject art on top, a topics chip, the name in the display face, a Sunshine mastery ring and a white round arrow. On hover the card straightens and lifts.

@@ -77,3 +77,26 @@ test('add a deadline by hand', async ({ page }) => {
   await page.getByRole('button', { name: en.calendar.remove('Essay draft') }).click();
   await expect(page.getByText('Essay draft')).toBeHidden();
 });
+
+for (const [locale, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']] as const) {
+  test(`the month from the keyboard: arrows move a day or a week, Page Down a month (${locale})`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-01-30T12:00:00'));
+    await onboard(page, { locale });
+    await page.goto('/calendar');
+    const at = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.day);
+    await expect(page.getByRole('gridcell').first()).toBeVisible();
+    await expect(page.getByRole('row')).toHaveCount(1 + await page.getByRole('gridcell').count() / 7);
+    await expect(page.locator('[role="gridcell"][tabindex="0"]')).toHaveCount(1);
+    await page.locator('[role="gridcell"][tabindex="0"]').focus();
+    expect(await at()).toBe('2026-01-30');
+    await page.keyboard.press(forward);
+    await expect.poll(at).toBe('2026-01-31');
+    await page.keyboard.press('PageDown'); // February is shorter
+    await expect.poll(at).toBe('2026-02-28');
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(at).toBe('2026-02-21');
+    await page.keyboard.press(forward === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight');
+    await expect.poll(at).toBe('2026-02-20');
+    await expect(page.getByRole('gridcell', { selected: true })).toHaveAttribute('data-day', '2026-02-20');
+  });
+}

@@ -31,7 +31,7 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 
 ## 3. Design System & Product Identity
 * **Mascot & Tone**: "Playful Intelligence" featuring **Wave** the mascot, a blue drop (poses in `public/brand/mascot/`, used through `src/ui/Mascot.tsx`).
-* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #0064e6`, `navy-ink: #0b2559`, etc.; the blues, navy and yellow come from the logo in `public/brand/`) and typography (`Varela Round` for display, `Rubik` for text).
+* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #0064e6`, `navy-ink: #0b2559`, etc.; the blues, navy and yellow come from the logo in `public/brand/`) and typography (`Varela Round` for display, `Rubik` for text; both served by the app via `@fontsource`, never from Google Fonts).
 * **Languages**: Full multilingual and RTL support (English, Hebrew, Arabic, Russian). Maintain right-to-left layout integrity for HE and AR.
 
 ---
@@ -45,5 +45,7 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 ---
 
 ## 5. Development Guidelines
-* Run `npm run build` or `npm run check` before committing to ensure TypeScript builds cleanly.
+* Run `npm run check` (types, unit tests, build) before committing. `npm run build` alone does not check types.
+* `npm run test:account` tests real accounts on bad connections with a stand-in for Supabase. A failed request must never look like "no data" (see `src/lib/connection.ts`), and answers go through `src/lib/outbox.ts`.
+* The first download must stay small (`tests/e2e/first-load.spec.ts` fails above its limit). A page file (`*Page.tsx`) should export only the page: helpers other pages need go in their own file.
 * Keep commit messages descriptive and include co-author trailers if applicable.

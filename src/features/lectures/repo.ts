@@ -1,6 +1,11 @@
+import { lectureChat, removeChat } from '@/features/tutor/chats';
 import { supabase } from '@/lib/supabase';
 import { audioStore } from './audioStore';
 import { storage } from '@/lib/storage';
+import { knownAccount } from '@/lib/account';
+import { withCopy } from '@/lib/copies';
+import { isConnectionError } from '@/lib/connection';
+import { lectureSaved, saveLectureLater, waiting } from '@/lib/outbox';
 import { track } from '@/features/stats/activity';
 import type { SavedNotes } from './notesVersions';
 import type { SearchableLecture } from '@shared/search';
@@ -47,7 +52,7 @@ export interface Lecture {
 }
 
 export type LectureSummary = Pick<Lecture, 'id' | 'title' | 'source' | 'status' | 'duration_sec' | 'created_at' | 'folder_id' | 'favorite'>;
-export type NewLecture = Pick<Lecture, 'title' | 'source' | 'language'> & Partial<Pick<Lecture, 'segments' | 'slides_text' | 'status' | 'duration_sec' | 'folder_id' | 'source_url'>>;
+export type NewLecture = Pick<Lecture, 'title' | 'source' | 'language'> & Partial<Pick<Lecture, 'segments' | 'slides_text' | 'status' | 'duration_sec' | 'folder_id' | 'source_url' | 'notes' | 'quiz' | 'flashcards'>>;
 /** What a share link shows: the notes and flashcards, nothing else. */
 export interface SharedLecture { title: string; source: LectureSource; notes: Notes; flashcards: Flashcards | null; created_at: string }
 
@@ -59,6 +64,9 @@ export const newShareToken = (): string => {
 
 export type StudyLecture = Pick<Lecture, 'id' | 'title' | 'created_at' | 'status' | 'folder_id' | 'flashcards' | 'quiz'>;
 export type LecturePatch = Partial<Omit<Lecture, 'id' | 'created_at' | 'updated_at'>>;
+
+/** Its parts carry real times (a recording), not just an order (text, photos). */
+export const isTimed = (l: Pick<Lecture, 'source'>) => l.source === 'record' || l.source === 'upload' || l.source === 'youtube';
 
 export const transcriptOf = (l: Pick<Lecture, 'segments'>) => l.segments.map((s) => s.text.trim()).filter(Boolean).join('\n\n');
 
@@ -79,18 +87,29 @@ const LIST_COLUMNS = 'id, title, source, status, duration_sec, created_at';
 /** True when a query failed because a column (from a migration not run yet) doesn't exist. */
 const missingColumn = (error: { code?: string } | null) => error?.code === '42703' || error?.code === 'PGRST204';
 
-/** Lectures live in Supabase; in demo mode they live in this browser. */
+/** Changes made without internet that the server doesn't have yet are shown as done. */
+const withWaiting = <T extends { id: string }>(l: T): T => ({ ...l, ...(waiting().lectures[l.id] as Partial<T> | undefined) });
+
+/**
+ * Lectures live in Supabase; in demo mode they live in this browser. What a student with an account
+ * opened stays readable without internet (src/lib/copies.ts).
+ */
+const studying = new Map<string, Promise<StudyLecture[]>>();
+
 export const lectureRepo = {
   async list(): Promise<LectureSummary[]> {
     if (!supabase) return readDemo().sort((a, b) => b.created_at.localeCompare(a.created_at));
-    // Newest columns first; fall back when a migration hasn't been run yet.
-    for (const cols of [`${LIST_COLUMNS}, folder_id, favorite`, `${LIST_COLUMNS}, folder_id`, LIST_COLUMNS]) {
-      const { data, error } = await supabase.from('lectures').select(cols).order('created_at', { ascending: false });
-      if (missingColumn(error)) continue;
-      if (error) throw error;
-      return data as unknown as LectureSummary[];
-    }
-    return [];
+    const db = supabase;
+    return (await withCopy('lectures', async () => {
+      // Newest columns first; fall back when a migration hasn't been run yet.
+      for (const cols of [`${LIST_COLUMNS}, folder_id, favorite`, `${LIST_COLUMNS}, folder_id`, LIST_COLUMNS]) {
+        const { data, error } = await db.from('lectures').select(cols).order('created_at', { ascending: false });
+        if (missingColumn(error)) continue;
+        if (error) throw error;
+        return data as unknown as LectureSummary[];
+      }
+      return [];
+    })).map(withWaiting);
   },
 
   /** Every lecture's transcript and notes, for searching across all of them. */
@@ -108,28 +127,43 @@ export const lectureRepo = {
         .filter((l) => folder === 'all' || (folder === 'none' ? !l.folder_id : l.folder_id === folder))
         .filter((l) => l.status === 'ready');
     }
-    let q = supabase.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
-    if (folder === 'none') q = q.is('folder_id', null);
-    else if (folder !== 'all') q = q.eq('folder_id', folder);
-    const { data, error } = await q.order('created_at');
-    if (error) throw error;
-    return data as StudyLecture[];
+    const db = supabase;
+    // Several parts of Home ask for this at the same moment: they share one download.
+    const key = `${knownAccount()?.id ?? ''}|${folder}`;
+    let loading = studying.get(key);
+    if (!loading) {
+      loading = withCopy(`study:${folder}`, async () => {
+        let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
+        if (folder === 'none') q = q.is('folder_id', null);
+        else if (folder !== 'all') q = q.eq('folder_id', folder);
+        const { data, error } = await q.order('created_at');
+        if (error) throw error;
+        return data as StudyLecture[];
+      }).finally(() => studying.delete(key));
+      studying.set(key, loading);
+    }
+    return (await loading).map(withWaiting);
   },
 
   async get(id: string): Promise<Lecture | null> {
     if (!supabase) return readDemo().find((l) => l.id === id) ?? null;
-    const { data, error } = await supabase.from('lectures').select('*').eq('id', id).maybeSingle();
-    if (error) throw error;
-    return data as Lecture | null;
+    const db = supabase;
+    const lecture = await withCopy(`lecture:${id}`, async () => {
+      const { data, error } = await db.from('lectures').select('*').eq('id', id).maybeSingle();
+      if (error) throw error;
+      return data as Lecture | null;
+    });
+    return lecture && withWaiting(lecture);
   },
 
-  async create(input: NewLecture): Promise<Lecture> {
+  /** `counts: false` for the example lecture, which the student didn't study. */
+  async create(input: NewLecture, { counts = true } = {}): Promise<Lecture> {
     const now = new Date().toISOString();
     const base = { segments: [], slides_text: null, status: 'transcribing' as const, duration_sec: 0, ...input };
     if (!supabase) {
       const lecture: Lecture = { id: crypto.randomUUID(), notes: null, quiz: null, flashcards: null, created_at: now, updated_at: now, ...base };
       writeDemo([lecture, ...readDemo()]);
-      track({ lectures: 1 });
+      if (counts) track({ lectures: 1 });
       return lecture;
     }
     let { data, error } = await supabase.from('lectures').insert(base).select('*').single();
@@ -143,18 +177,22 @@ export const lectureRepo = {
       ({ data, error } = await supabase.from('lectures').insert(rest).select('*').single());
     }
     if (error) throw error;
-    track({ lectures: 1 });
+    if (counts) track({ lectures: 1 });
     return data as Lecture;
   },
 
+  /** Save a change. Without internet it's kept on this device and sent when the connection is back. */
   async update(id: string, patch: LecturePatch): Promise<void> {
     const updated_at = new Date().toISOString();
     if (!supabase) {
       writeDemo(readDemo().map((l) => (l.id === id ? { ...l, ...patch, updated_at } : l)));
       return;
     }
-    const { error } = await supabase.from('lectures').update({ ...patch, updated_at }).eq('id', id);
-    if (error) throw error;
+    // An earlier change still waiting goes along, so it can't arrive later and undo this one.
+    const { error } = await supabase.from('lectures').update({ ...waiting().lectures[id], ...patch, updated_at }).eq('id', id);
+    if (!error) { lectureSaved(id); return; }
+    if (!isConnectionError(error)) throw error;
+    saveLectureLater(id, { ...patch, updated_at });
   },
 
   /** Turn on a share link. Needs an account (demo lectures live only in this browser). */
@@ -186,6 +224,7 @@ export const lectureRepo = {
     if (!supabase) {
       writeDemo(readDemo().filter((l) => l.id !== id));
       if (audioStore.available()) await audioStore.deleteKept(id).catch(() => {});
+      removeChat(lectureChat(id));
       return;
     }
     // Storage files don't go with the row, so delete the recording first.
@@ -197,5 +236,6 @@ export const lectureRepo = {
     }
     const { error } = await supabase.from('lectures').delete().eq('id', id);
     if (error) throw error;
+    removeChat(lectureChat(id));
   },
 };

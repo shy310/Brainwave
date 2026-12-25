@@ -5,8 +5,12 @@ import { env } from '../../env.js';
 import { audience, OPEN_QUESTION_RULES, QUESTION_RULES } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
-import { QuizSchema } from '../../../shared/learn.js';
+import { LectureQuizSchema, type Question } from '../../../shared/learn.js';
+import { OWN_NOTE, withoutOwnNotes } from '../../../shared/marks.js';
+import { canQuote, quoteReader } from '../../../shared/quotes.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
+import { cardProblems, tidyCards } from '../../../shared/fairCards.js';
+import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { candidateTopics, cleanTopicIds } from '../../../shared/topicMatch.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import { z } from 'zod';
@@ -114,6 +118,9 @@ const lectureBlock = (transcript: string, slides?: string, title?: string) => [
   transcript.includes('⭐')
     ? 'Paragraphs starting with ⭐ are moments the student marked as important during the lecture. Cover every one of them clearly and give them extra weight: in notes, include them prominently; in quizzes and flashcards, make sure each one is asked about. Do not copy the ⭐ symbol into your answer.'
     : '',
+  transcript.includes(OWN_NOTE)
+    ? `Lines starting with "${OWN_NOTE}" were typed by the student during the lecture. They show what they noticed or didn't understand, right after what was being said. In notes, work each one in where it belongs; if it is a question, answer it from the lecture, or say that the lecture doesn't answer it. If one contradicts the lecture, the lecture counts. Never present them as the teacher's words, and don't copy the ✎ symbol.`
+    : '',
   slides ? `Text from the lecture slides:\n"""\n${slides}\n"""` : '',
 ].filter(Boolean).join('\n\n');
 
@@ -197,9 +204,9 @@ Use only what is in the lecture (and slides). Fix obvious transcription errors s
 export const lectureQuizOp = defineOp({
   name: 'lectureQuiz',
   input: LectureQuizInputSchema,
-  output: QuizSchema,
+  output: LectureQuizSchema,
   cost: 2,
-  maxTokens: 8000,
+  maxTokens: 10000,
   temperature: 0.6,
   build: ({ transcript, slides, title, count }, ctx) => [
     { role: 'system', content: `You write fair, accurate quiz questions that check understanding of a specific lecture.\n\n${audience(ctx)}` },
@@ -207,17 +214,26 @@ export const lectureQuizOp = defineOp({
       role: 'user',
       content: `${lectureBlock(transcript, slides, title)}
 
-Write ${count + 2} questions that test the most important ideas of THIS lecture (not general trivia). Mix "choice" and "input" questions, and include 1–2 "open" questions near the end. Order them from easier to harder. In each explanation, say briefly where in the lecture the idea came from.
+Write ${count + 2} questions that test the most important ideas of THIS lecture (not general trivia). Mix "choice" and "input" questions, and include 1–2 "open" questions near the end. Order them from easier to harder.${canQuote([transcript, slides].filter(Boolean).join('\n\n')) ? `
+
+For each question put in "from" 5–25 words in a row copied exactly from the lecture or its slides, in the lecture's own language, that hold the answer. The student sees them after a mistake, with their place in the lecture. Leave it out where no such words exist; never invent or translate them. The explanation still explains by itself.` : ''}
 
 ${QUESTION_RULES}
 ${OPEN_QUESTION_RULES}`,
     },
   ],
-  post: (quiz, { count }) => {
-    const questions = sanitizeQuestions(quiz.questions).slice(0, count);
+  post: (quiz, { count, transcript, slides }) => {
+    // Words the lecture never said are left out; what stays is the lecture's own text, not the AI's copy.
+    const read = quoteReader([withoutOwnNotes(transcript), slides].filter(Boolean).join('\n\n'));
+    const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q): Question => {
+      const { from, ...rest } = mixAnswers(q);
+      const said = from ? read(from).replace(/\s*⭐\s*/g, ' ').trim() : '';
+      return said ? { ...rest, from: said } : rest;
+    });
     if (questions.length < 3) throw new AiError('Could not build a good quiz this time. Please try again.', 502);
     return { questions };
   },
+  review: (out) => ({ output: out, problems: quizProblems(out.questions), usable: true }),
 });
 
 export const flashcardsOp = defineOp({
@@ -234,11 +250,19 @@ export const flashcardsOp = defineOp({
       content: `${lectureBlock(transcript, slides, title)}
 
 Make up to ${count} flashcards covering the key facts, definitions, formulas and ideas of this lecture.
-- "front": a short question or prompt (one idea per card).
-- "back": the answer in 1–3 sentences; math in LaTeX.
-Skip trivia and anything not in the lecture.`,
+- "front": one short question with one clear answer. It must make sense a month from now to someone who no longer remembers the lecture: name the thing, the person or the event. Never write "in the lecture", "the example" or "this method".
+- "back": the answer first, in a few words, then at most one short sentence with the reason or an example. Math in LaTeX.
+- The question must not hold its own answer, and no two cards may ask the same thing.
+- A list of more than three things is too much for one card: ask about each, or about what they have in common.
+- Ask "why", "how" and "what happens if" as well as "what is". For a formula, one card for the formula and one for when to use it.
+- Fewer good cards are better than ${count}. Skip trivia, course dates and rules, and anything not in the lecture.
+Bad: "What did the lecturer say about it?" · "What year did it happen?" · "What are the seven stages, and what happens in each?"
+Good: "Why do cells divide instead of only growing bigger?" → "Their surface grows more slowly than their inside, so a big cell can't take in enough food."
+The good example only shows the form. Take your cards from this lecture.`,
     },
   ],
+  post: ({ cards }) => ({ cards: tidyCards(cards) }),
+  review: (out) => ({ output: out, problems: cardProblems(out.cards), usable: true }),
 });
 
 export const slidesTextOp = defineOp({

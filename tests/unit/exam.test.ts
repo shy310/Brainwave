@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysUntil, examPlan, nextExam, readiness } from '../../shared/exam';
+import { addDays, daysUntil, examPlan, learnedSoFar, nextExam, readiness, type PlanDay } from '../../shared/exam';
 
 describe('exam plan', () => {
   it('counts whole days to the exam', () => {
@@ -35,6 +35,46 @@ describe('exam plan', () => {
     const plan = examPlan(['a'], '2026-11-21', '2026-12-01');
     expect(plan.filter((d) => d.tasks.some((t) => t.kind === 'learn'))).toHaveLength(1);
     expect(plan.every((d) => d.tasks.length > 0)).toBe(true);
+  });
+});
+
+describe('a plan that knows what is done', () => {
+  const learn = (d: PlanDay) => d.tasks.flatMap((t) => (t.kind === 'learn' ? t.lectureIds : []));
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+
+  it('goes on from day to day: following it reaches every lecture', () => {
+    const learned: Record<string, string> = {}, seen: string[] = [];
+    for (let day = '2026-11-21'; day < '2026-11-28'; day = addDays(day, 1)) {
+      const today = learn(examPlan(ids, day, '2026-11-28', learned)[0]);
+      expect(today.length).toBeLessThanOrEqual(1);
+      for (const id of today) { learned[id] = day; seen.push(id); }
+    }
+    expect(seen).toEqual(ids);
+  });
+
+  it('a tick doesn’t pull in more work today, and stays on the list', () => {
+    const before = examPlan(ids, '2026-11-21', '2026-11-24'), after = examPlan(ids, '2026-11-21', '2026-11-24', { a: '2026-11-21' });
+    expect(learn(before[0])).toEqual(['a', 'b', 'c']);
+    expect(learn(after[0])).toEqual(['a', 'b', 'c']);
+    expect(after[0].tasks[0]).toMatchObject({ done: ['a'] });
+    expect(learn(after[1])).toEqual(['d', 'e']);
+  });
+
+  it('missed days move to the days left', () => {
+    const plan = examPlan(ids, '2026-11-24', '2026-11-28', { a: '2026-11-21' });
+    expect(plan.map(learn)).toEqual([['b', 'c'], ['d', 'e'], [], []]);
+  });
+
+  it('something done early leaves less for later, and once all is done it is time to practise', () => {
+    expect(examPlan(ids, '2026-11-21', '2026-11-28', { d: '2026-11-21', a: '2026-11-21' }).map(learn)).toEqual([['a', 'd'], ['b'], ['c'], ['e'], [], [], []]);
+    const all = Object.fromEntries(ids.map((id) => [id, '2026-11-20']));
+    expect(examPlan(ids, '2026-11-21', '2026-11-28', all)[0].tasks).toEqual([{ kind: 'review' }, { kind: 'practice' }]);
+  });
+
+  it('a lecture counts once half of its cards were seen; a tick, or taking it away, wins', () => {
+    const day = (ms: number) => `day ${ms}`;
+    const lectures = [{ id: 'half', firstSeen: [5, 2, undefined, undefined] }, { id: 'few', firstSeen: [5, undefined, undefined] }, { id: 'none', firstSeen: [] }, { id: 'no', firstSeen: [1] }];
+    expect(learnedSoFar(lectures, { no: '', none: 'day 9' }, day)).toEqual({ half: 'day 5', none: 'day 9' });
   });
 });
 

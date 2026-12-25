@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Lightbulb, Maximize2, Minimize2, Sparkles } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -89,7 +90,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
     <Sheet open={!!selection} onClose={() => { if (!busy) onClose(); }} title={te.title}>
       {selection && (
         <form onSubmit={(e) => void run(e)} className="space-y-4">
-          <blockquote className="line-clamp-3 rounded-xl bg-brand-50 px-3.5 py-2 text-sm text-fg dark:bg-brand-900/30" dir="auto">{selection.quote}</blockquote>
+          <blockquote className="line-clamp-3 rounded-xl bg-brand-50 px-3.5 py-2 text-sm text-fg dark:bg-brand-900/30" dir="auto">{ltr(selection.quote)}</blockquote>
           {error && <Alert tone="error">{error}</Alert>}
           {busy ? (
             <p className="py-6 text-center text-muted" aria-live="polite"><Shimmer text={te.writing} /></p>
