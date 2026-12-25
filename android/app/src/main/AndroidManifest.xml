@@ -49,6 +49,12 @@
         </provider>
     </application>
 
+    <!-- Since Android 11 an app must say which others it looks for: the phone's voices and its speech recognition. -->
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

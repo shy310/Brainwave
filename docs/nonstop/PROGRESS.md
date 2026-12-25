@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 86 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 87 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 87: the Android app can speak and listen
+
+- Helps every student who uses the Android app without cloud voices. Found by asking which browser features an Android web view doesn't have.
+- `PhoneVoicePlugin.java` (the phone's side), `src/app/phoneVoice.ts` (puts it in place of `speechSynthesis` and `SpeechRecognition`, before the first page; loaded only in the app), two `<queries>` in the manifest: since Android 11 an app can't find voices without them.
+- Decisions: our own small plugin and no new package, like the recorder and the printer. Voices that need the internet are used only for a language that has no other on the phone.
+- Checked: 6 unit tests, and a browser test with a stand-in for the phone. GitHub compiles the Java. **Never heard on a real phone.** Speech recognition on most phones goes to Google, as it does in Chrome.
+- Full browser run on 63542c3 (cycle 83): 1,377 passed, 2 failed, both the time-of-day test that cycle 85 has fixed; 53 account tests passed.
 
 ### Cycle 86: "See your voice"
 

@@ -22,6 +22,9 @@ if (isNativeApp()) void import('./app/androidApp').then((m) => m.startAndroidApp
 // iOS Safari only shows :active (the pressed look) on touch when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 
+// In place before the first page, because pages look for the voice once, when they open.
+const phoneVoice = () => (isNativeApp() ? import('./app/phoneVoice').then((m) => { void m.givePhoneVoice(); }).catch((err) => console.error('The phone’s voice is not there', err)) : null);
+
 const start = (locale: Locale) => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <IconProvider>
@@ -42,7 +45,7 @@ const start = (locale: Locale) => createRoot(document.getElementById('root')!).r
 // The student's language is fetched before the first render (index.html starts the download early).
 // `tooOld`: index.html has already said that this browser can't show the app.
 const locale = initialLocale();
-if (!(window as unknown as { tooOld?: boolean }).tooOld) Promise.all([loadDict(locale), teachContainers()]).then(() => start(locale), (err) => {
+if (!(window as unknown as { tooOld?: boolean }).tooOld) Promise.all([loadDict(locale), teachContainers(), phoneVoice()]).then(() => start(locale), (err) => {
   // The file is gone because the app was just updated: load the new version once.
   if (isChunkError(err) && reloadOnce()) return;
   console.error(err);

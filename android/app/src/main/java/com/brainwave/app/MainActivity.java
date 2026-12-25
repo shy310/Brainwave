@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(LectureRecorderPlugin.class);
         registerPlugin(PagePrinterPlugin.class);
+        registerPlugin(PhoneVoicePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

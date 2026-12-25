@@ -21,12 +21,14 @@ const inTheApp = (page: Page, launchUrl = '') => page.addInitScript((launch) => 
         { name: 'Filesystem', methods: [promise('writeFile'), promise('appendFile')] },
         { name: 'Share', methods: [promise('share')] },
         { name: 'PagePrinter', methods: [promise('print')] },
+        { name: 'PhoneVoice', methods: [{ name: 'addListener', rtype: 'callback' }, promise('voices'), promise('speak'), promise('hush'), promise('listen'), promise('enough'), promise('ignore')] },
         { name: 'LocalNotifications', methods: [{ name: 'addListener', rtype: 'callback' }, promise('getPending'), promise('checkPermissions')] },
         { name: 'LectureRecorder', methods: [{ name: 'addListener', rtype: 'callback' }, promise('status'), promise('list')] },
       ],
       nativePromise: async (plugin: string, method: string, options: Record<string, unknown>) => {
         asked.push({ plugin, method, options });
         if (method === 'getLaunchUrl') return launch ? { url: launch } : undefined;
+        if (method === 'voices') return { voices: [{ name: 'en-local', lang: 'en-US', local: true, quality: 400 }], canListen: true };
         if (method === 'writeFile') return { uri: `file:///cache/${String(options.path)}` };
         return { notifications: [], display: 'denied', recording: false, items: [] };
       },
@@ -118,4 +120,28 @@ test('files, sharing and printing go through the phone: a web view can’t do th
 
   await page.goto(`/lectures/${cellLecture.id}/print`);
   await expect.poll(async () => (await asked(page, 'print')).length).toBe(1);
+});
+
+test('lessons speak with the phone’s own voice, and it can listen: a web view has neither', async ({ page, student }) => {
+  await inTheApp(page);
+  await student.signIn(page);
+  await page.goto('/videos/example-six');
+  await page.getByRole('button', { name: en.videos.play }).first().click();
+  await expect.poll(async () => (await asked(page, 'speak')).length).toBe(1);
+  const [first] = await asked(page, 'speak');
+  expect(first.voice).toBe('en-local');
+  // The next sentence waits until the phone has said this one.
+  await tell(page, 'PhoneVoice', 'said', { id: first.id, what: 'start', at: 0 });
+  await page.waitForTimeout(600);
+  expect(await asked(page, 'speak')).toHaveLength(1);
+  await tell(page, 'PhoneVoice', 'said', { id: first.id, what: 'end', at: 0 });
+  await expect.poll(async () => (await asked(page, 'speak')).length).toBe(2);
+
+  await page.goto('/tutor');
+  await page.getByRole('button', { name: en.tutor.talk.open }).click();
+  await expect.poll(async () => (await asked(page, 'listen')).length).toBe(1);
+  const [ear] = await asked(page, 'listen');
+  expect(ear.lang).toBe('en-US');
+  await tell(page, 'PhoneVoice', 'heard', { id: ear.id, what: 'partial', text: 'What is a cell' });
+  await expect(page.getByText('What is a cell')).toBeVisible();
 });

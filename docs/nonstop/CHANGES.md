@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 87: the Android app can speak and listen
+
+- In the Android app, video lessons, podcasts, word lists and "Read to me" were silent unless a paid cloud voice spoke, and you couldn't ask out loud. Android gives neither to an app's web page, only to Chrome. The app now uses the phone's own voice and the phone's own speech recognition: free, and the voice also works without internet if it is installed on the phone.
+- Nothing changes on the website. How to try it: install the app, open Video lessons and play any example; then AI tutor → Talk mode.
+
 ## Cycle 86: "See your voice"
 
 - A new thing to do under Games: hum, sing or whistle, and see the waves of your own voice. Four small tasks show the two things everybody mixes up: higher means more waves, louder means taller waves.

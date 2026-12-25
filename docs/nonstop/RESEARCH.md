@@ -958,3 +958,13 @@ Read as search summaries, not whole papers.
 - **Chrome Music Lab:** teachers use it [in lessons and for free play](https://midnightmusic.com.au/2018/09/50-lesson-ideas-for-the-chrome-music-lab/). It shows sound but sets no task. -> Four tasks, and an answer to what the student just did.
 - **How the pitch is found:** after McLeod and Wyvill, "A smarter way to find pitch" (2005), described in [McLeod's thesis](https://www.cs.otago.ac.nz/graphics/Geoff/tartini/papers/Philip_McLeod_PhD.pdf). Written here from the idea, no code copied.
 - **Coming back after days away** (looked at first, not built): [Todait](https://mwm.ai/apps/todait-adaptive-study-planner/6764323822) spreads what is left over the days left, as our plan does; [Shovel](https://apps.apple.com/us/app/id1467742357) says whether it still fits. Practising similar problems right after a mistake [helped on the next problem, but fewer finished](https://educationaldatamining.org/edm2026/proceedings/2026.EDM.poster-demo-papers.432/index.html).
+
+## Cycle 87: what an Android web view can't do
+
+Read as search summaries, not whole pages.
+
+- **No voice:** `speechSynthesis` is [missing in the web view while the same page speaks in Chrome](https://community.xibo.org.uk/t/android-player-speechsynthesis-web-speech-api-unavailable-in-webview-chromium-138/38219); [Obsidian's users report the same](https://forum.obsidian.md/t/text-to-speech-broken-on-android-mobiles-tablets/113984). -> The phone's own voice through a plugin.
+- **No listening:** Chromium [hides speech recognition there on purpose](https://issues.chromium.org/41172064), and the name [can exist without ever answering](https://groups.google.com/a/chromium.org/g/chromium-dev/c/PJaR6Iqd74o). -> The app replaces both names and doesn't trust that they exist.
+- **Since Android 11** an app must [declare that it looks for voices and for speech recognition](https://developer.android.com/training/package-visibility/use-cases).
+- **Files and printing** don't work there either ([files made in the page](https://proandroiddev.com/blob-downloads-not-working-in-android-web-view-heres-the-real-fix-243144a2a426), [printing](https://capawesome.io/docs/sdks/capacitor/printer/)). -> Already solved in cycle 9.
+- **Ready-made plugins** exist ([voice](https://npmjs.com/package/@capacitor-community/text-to-speech), [listening](https://github.com/Cap-go/capacitor-speech-recognition)). -> Not used: two more packages, and the pages would need a second way of speaking.
