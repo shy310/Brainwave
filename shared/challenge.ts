@@ -30,5 +30,6 @@ export const rankBoard = (rows: BoardRow[], me: string): RankedRow[] => {
     .map((r, i, all) => ({ ...r, rank: r.rank || all.slice(0, i).reverse().find((x) => x.rank)!.rank }));
 };
 
-/** A medal for the top three. */
-export const medal = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '');
+/** What the group sees: the first three places, and your own score below them without a place. Nobody is shown as last. */
+export const shortBoard = (ranked: RankedRow[]): (RankedRow & { place: 1 | 2 | 3 | null })[] =>
+  ranked.filter((r) => r.rank <= 3 || r.you).map((r) => ({ ...r, place: r.rank <= 3 ? r.rank as 1 | 2 | 3 : null }));

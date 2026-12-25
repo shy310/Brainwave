@@ -13,3 +13,8 @@ export const gradeBand = (g: Grade): 'early' | 'elementary' | 'middle' | 'high' 
   if (n <= 8) return 'middle';
   return 'high';
 };
+
+/** Kindergarten to grade 3: no lectures, exams or essays yet, and reading is still new. */
+/** The last school years and later: long lines of thought, real studies, real numbers. */
+export const isSenior = (g: Grade | undefined) => g === '11' || g === '12' || g === 'college';
+export const isYoung = (g: Grade | undefined) => g === 'k' || g === '1' || g === '2' || g === '3';

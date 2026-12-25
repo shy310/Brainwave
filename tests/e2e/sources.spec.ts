@@ -97,6 +97,8 @@ for (const lang of ['en', 'he'] as const) {
     await page.getByRole('button', { name: t.lectures.makeNotes }).click();
 
     await expect(page).toHaveURL(/\/lectures\/(?!new)[\w-]+$/, { timeout: 20_000 });
+    // The notes request goes out as the lecture page opens, so it can arrive a moment after the address changes.
+    await expect.poll(() => calls.some((c) => c.op === 'lectureNotes')).toBe(true);
     const transcript = String(calls.find((c) => c.op === 'lectureNotes')!.input.transcript);
     expect(transcript).not.toContain('Lesson two');
     expect(transcript).not.toContain('Epsilon');

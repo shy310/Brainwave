@@ -1,8 +1,9 @@
+import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { useParams } from 'react-router';
-import { Maximize, Minus, Network, Plus, RefreshCw } from '@/ui/icons';
+import { Maximize, Minus, Plus, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -10,13 +11,16 @@ import { useAiError } from '@/lib/useAiError';
 import { useHideTabBar } from '@/app/chrome';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
 import { layoutMap, type ConceptMap } from '@shared/conceptMap';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { lectureRepo, studyText, type Lecture } from './repo';
-import { lectureTitle } from './LecturesPage';
+import { saveChange, UnsavedNote, withUnsaved } from './unsaved';
+import { lectureTitle } from './title';
+import { MapSketch } from './Sketches';
 
 const PAD = 120;
 const MIN_SCALE = 0.35, MAX_SCALE = 2.5;
@@ -35,11 +39,12 @@ export default function ConceptMapPage() {
   const toMessage = useAiError();
   useHideTabBar();
   const [lecture, setLecture] = useState<Lecture | null | undefined>(undefined);
+  const { failed, failOr, attempt, retry } = useFailed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { lectureRepo.get(id).then(setLecture).catch(() => setLecture(null)); }, [id]);
+  useEffect(() => { lectureRepo.get(id).then((l) => setLecture(withUnsaved(l))).catch(failOr(() => setLecture(null))); }, [id, attempt, failOr]);
 
   const make = async () => {
     if (!lecture) return;
@@ -49,14 +54,15 @@ export default function ConceptMapPage() {
       const map = await callAi<ConceptMap>('conceptMap', { title: lecture.title || undefined, text: sourceText(lecture).slice(0, 30_000) });
       setLecture({ ...lecture, concept_map: map });
       setSelected(null);
-      await lectureRepo.update(lecture.id, { concept_map: map }).catch((err) => console.error(err));
+      await saveChange(lecture.id, { concept_map: map });
     } catch (err) {
       setError(toMessage(err) || t.auth.errors.generic);
     } finally { setBusy(false); }
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (lecture === undefined) return <Loading label={t.common.loading} />;
-  if (!lecture) return <Alert tone="error">{t.lectures.notFound}</Alert>;
+  if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const title = lectureTitle(lecture, t.lectures.untitled, locale);
   const map = lecture.concept_map;
   const canMake = sourceText(lecture).trim().length >= 20;
@@ -66,14 +72,15 @@ export default function ConceptMapPage() {
       <PageHeader tool="conceptMap" back={{ to: `/lectures/${id}`, label: title }} title={tm.title} subtitle={tm.body}
         actions={map && <Button variant="secondary" size="sm" icon={<RefreshCw className="size-4" />} loading={busy} onClick={() => void make()}>{tm.redo}</Button>} />
       {error && <Alert tone="error">{error}</Alert>}
+      <UnsavedNote id={id} />
 
       {!map && (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-brand-300"><Network className="size-7" aria-hidden="true" /></span>
+        <div className="flex flex-col items-start gap-6 border-t-2 border-fg pt-6">
+          <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
             : <p className="text-muted">{tm.needsText}</p>}
-        </Card>
+        </div>
       )}
 
       {map && (
@@ -157,7 +164,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
 
   return (
     <div className="space-y-3">
-      <div className={cn('relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]', busy && 'opacity-60')}>
+      <div className={cn('relative overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface', busy && 'opacity-60')}>
         <svg ref={svg} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} className="block h-[min(70dvh,640px)] w-full cursor-grab touch-none select-none active:cursor-grabbing"
           role="img" aria-label={tm.diagram(title)} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
           onClick={(e) => { if (!moved.current && e.target === e.currentTarget) onSelect(null); }}>
@@ -171,7 +178,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-brand-300)" strokeWidth={2} />
                   {e.label && (
                     <foreignObject x={(a.x + b.x) / 2 - 60} y={(a.y + b.y) / 2 - 11} width={120} height={22} className="pointer-events-none overflow-visible">
-                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-full bg-bg px-1.5 text-center text-[11px] leading-[22px] text-muted" dir="auto">{e.label}</div>
+                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-1.5 text-center text-[11px] leading-[22px] text-muted" dir="auto">{e.label}</div>
                     </foreignObject>
                   )}
                 </g>
@@ -185,11 +192,11 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
               return (
                 <foreignObject key={n.id} x={p.x - w / 2} y={p.y - h / 2} width={w} height={h} className={cn('overflow-visible transition-opacity duration-200', !on && 'opacity-25')}>
                   <button type="button" onClick={() => { if (!moved.current) onSelect(selected === n.id ? null : n.id); }} aria-pressed={selected === n.id}
-                    className={cn('flex size-full items-center justify-center rounded-2xl border-2 px-2 text-center leading-tight shadow-sm transition-transform active:scale-95',
+                    className={cn('press flex size-full items-center justify-center rounded-xl border-2 px-2 text-center leading-tight',
                       n.kind === 'main' ? 'border-brand-700 bg-brand-600 text-base font-bold text-white'
                         : n.kind === 'detail' ? 'border-line bg-surface-2 text-xs font-medium'
                           : 'border-brand-300 bg-surface text-sm font-semibold dark:border-brand-700',
-                      selected === n.id && 'ring-4 ring-accent-400')}>
+                      selected === n.id && 'ring-4 ring-brand-300')}>
                     <span className="line-clamp-2" dir="auto"><RichInline text={n.label} /></span>
                   </button>
                 </foreignObject>
@@ -200,18 +207,18 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
         <div className="absolute bottom-3 end-3 flex flex-col gap-1.5">
           {[{ icon: Plus, label: tm.zoomIn, act: () => zoom(1.25) }, { icon: Minus, label: tm.zoomOut, act: () => zoom(0.8) }, { icon: Maximize, label: tm.reset, act: () => setView({ scale: 1, x: 0, y: 0 }) }].map((b) => (
             <button key={b.label} type="button" onClick={b.act} aria-label={b.label} title={b.label}
-              className="flex size-10 items-center justify-center rounded-full border border-line bg-surface/95 shadow-sm hover:bg-surface-2">
+              className="press flex size-11 items-center justify-center rounded-xl bg-navy text-white hover:bg-brand-800">
               <b.icon className="size-4" aria-hidden="true" />
             </button>
           ))}
         </div>
       </div>
       {node && (
-        <Card className="space-y-2 p-4 animate-pop-in" aria-live="polite">
-          <h2 className="font-semibold" dir="auto"><RichInline text={node.label} /></h2>
-          {node.note && <p className="text-sm text-muted" dir="auto"><RichInline text={node.note} /></p>}
+        <section className="space-y-2 border-t-2 border-fg pt-4 animate-fade-in" aria-live="polite">
+          <h2 className="text-xl font-extrabold tracking-tight" dir="auto"><RichInline text={node.label} /></h2>
+          {node.note && <p className="text-[17px]" dir="auto"><RichInline text={node.note} /></p>}
           <LinkChips map={map} id={node.id} onSelect={onSelect} />
-        </Card>
+        </section>
       )}
     </div>
   );
@@ -230,8 +237,8 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
         if (!other) return null;
         const body = <><span dir="auto"><RichInline text={other.label} /></span>{e.label && <span className="text-muted" dir="auto"> · {e.label}</span>}</>;
         return onSelect
-          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-full bg-surface-2 px-2.5 py-0.5 hover:bg-line">{body}</button>
-          : <span key={i} className="rounded-full bg-surface-2 px-2.5 py-0.5">{body}</span>;
+          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-xl bg-surface-2 px-2.5 py-0.5 hover:bg-line">{body}</button>
+          : <span key={i} className="rounded-xl bg-surface-2 px-2.5 py-0.5">{body}</span>;
       })}
     </div>
   );
@@ -241,7 +248,7 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
 const MapList = ({ map }: { map: ConceptMap }) => {
   const order = { main: 0, concept: 1, detail: 2 } as const;
   return (
-    <Card className="p-4">
+    <div className="border-t-2 border-fg pt-4">
       <ul className="space-y-3">
         {[...map.nodes].sort((a, b) => order[a.kind] - order[b.kind]).map((n) => (
           <li key={n.id} className="space-y-1">
@@ -251,6 +258,6 @@ const MapList = ({ map }: { map: ConceptMap }) => {
           </li>
         ))}
       </ul>
-    </Card>
+    </div>
   );
 };

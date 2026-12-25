@@ -17,7 +17,10 @@ interface Props {
 /**
  * A sheet: slides up from the bottom on phones (with a grabber), a centred
  * card on bigger screens. Escape, the close button or a tap outside closes it;
- * focus stays inside while it's open and returns to where it was.
+ * focus stays inside while it's open and returns to where it was. If a link in it
+ * opened another page, focus goes to that page's first field (`data-first-field`) instead:
+ * the page asked for it while the sheet was still leaving, when nothing behind it can have it.
+ * On the same page a field that a button in the sheet brought up (`data-after-sheet`) gets it.
  */
 export const Sheet = ({ open, onClose, title, children, footer, className }: Props) => {
   const t = useT();
@@ -28,6 +31,7 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
   isOpen.current = open;
 
   const fling = useRef(0);
+  const openedAt = useRef('');
   // Keep the content on screen while the sheet animates out.
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
@@ -36,12 +40,17 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
     const d = ref.current;
     if (!d) return;
     if (open && d.open) resetAnimations(d); // reopened while leaving
-    if (open && !d.open) { resetAnimations(d); d.showModal?.(); }
+    if (open && !d.open) { resetAnimations(d); openedAt.current = window.location.href; d.showModal?.(); }
     if (!open && d.open) {
       // Leave the way it came in, then close.
       const v = fling.current;
       fling.current = 0;
-      void animateOut(d, isPhone() ? 'sheet' : 'pop', v).then(() => { if (!isOpen.current) { d.close(); resetAnimations(d); setShown(false); } });
+      void animateOut(d, isPhone() ? 'sheet' : 'pop', v).then(() => {
+        if (isOpen.current) return;
+        d.close(); resetAnimations(d); setShown(false);
+        if (window.location.href !== openedAt.current) document.querySelector<HTMLElement>('main [data-first-field]')?.focus();
+        else document.querySelector<HTMLElement>('main [data-after-sheet]')?.focus();
+      });
     }
   }, [open]);
 
@@ -82,18 +91,18 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
     <dialog ref={ref} aria-labelledby={titleId} onClose={() => { if (isOpen.current) onClose(); }}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className={cn('m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)]',
-        'animate-pop-in backdrop:animate-fade-in backdrop:bg-black/40',
+      className={cn('m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-[var(--radius-card)] bg-surface p-0 text-fg shadow-[var(--shadow-float)]',
+        'animate-pop-in backdrop:animate-fade-in backdrop:bg-[#06193f]/60',
         'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up', className)}>
       {(open || shown) && (
         <div className="flex max-h-[85dvh] flex-col">
           <div className="shrink-0 touch-none max-sm:cursor-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-          <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
+          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
           <div className="flex shrink-0 items-center gap-2 px-5 pb-2 pt-3">
-            <h2 id={titleId} className="min-w-0 flex-1 text-lg font-semibold">{title}</h2>
+            <h2 id={titleId} className="min-w-0 flex-1 text-xl font-extrabold leading-tight">{title}</h2>
             <button type="button" onClick={onClose} aria-label={t.common.close}
-              className="flex size-9 items-center justify-center rounded-full bg-surface-2 text-muted hover:text-fg">
-              <X className="size-4" aria-hidden="true" />
+              className="-me-2 flex size-11 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
+              <X className="size-5" aria-hidden="true" />
             </button>
           </div>
           </div>

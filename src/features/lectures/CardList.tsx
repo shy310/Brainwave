@@ -20,7 +20,7 @@ const CardForm = ({ initial, onSave, onCancel }: { initial: Card; onSave: (c: Ca
   const card = cleanCard({ front, back });
   const submit = (e: FormEvent) => { e.preventDefault(); if (card) onSave(card); };
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-2xl border border-brand-300 bg-brand-500/5 p-3 animate-pop-in dark:border-brand-700">
+    <form onSubmit={submit} className="space-y-2 border-y-2 border-fg py-4 animate-fade-in">
       <Textarea aria-label={tc.front} placeholder={tc.front} value={front} onChange={(e) => setFront(e.target.value)} rows={2} maxLength={MAX_FRONT} dir="auto" autoFocus />
       <Textarea aria-label={tc.back} placeholder={tc.back} value={back} onChange={(e) => setBack(e.target.value)} rows={3} maxLength={MAX_BACK} dir="auto" />
       <div className="flex justify-end gap-2">
@@ -64,29 +64,29 @@ export const CardList = ({ deck, states, keyOf, onChange, onRenamed }: {
       ) : (
         <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} disabled={cards.length >= MAX_CARDS} onClick={() => setEditing('new')}>{tc.add}</Button>
       )}
-      <ul className="divide-y divide-line">
+      <ul className="border-t-[1.5px] border-line">
         {cards.map((c, i) => editing === i ? (
           <li key={`edit-${i}`} className="py-2">
             <CardForm initial={c} onCancel={() => setEditing(null)}
               onSave={(next) => { if (next.front !== c.front) onRenamed(c.front, next.front); onChange(editCard(deck!, i, next)); setEditing(null); }} />
           </li>
         ) : (
-          <li key={`${i}-${c.front}`} className="group flex items-start gap-3 py-3">
+          <li key={`${i}-${c.front}`} className="group flex items-start gap-3 border-b-[1.5px] border-line py-3.5">
             {(() => {
               const level = masteryLevel(states?.get(keyOf(c.front)));
               return <span className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', states ? DOT[level] : 'bg-surface-2')} title={tm[level]} aria-label={tm[level]} role="img" />;
             })()}
             <div className="min-w-0 flex-1 space-y-0.5 [overflow-wrap:anywhere]">
-              <Rich text={c.front} className="font-medium" />
-              <Rich text={c.back} className="text-sm text-muted" />
+              <Rich text={c.front} className="font-semibold" />
+              <Rich text={c.back} className="text-muted" />
             </div>
             <div className="flex shrink-0 gap-0.5">
               <button type="button" onClick={() => setEditing(i)} aria-label={tc.edit} title={tc.edit}
-                className="flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">
+                className="flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg">
                 <Pencil className="size-4" aria-hidden="true" />
               </button>
               <button type="button" onClick={() => void remove(i)} aria-label={tc.delete} title={tc.delete}
-                className="flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-600">
+                className="flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-600">
                 <Trash2 className="size-4" aria-hidden="true" />
               </button>
             </div>

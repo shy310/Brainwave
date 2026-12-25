@@ -1,11 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase, isDemo } from '@/lib/supabase';
 import { unsubscribePush } from '@/features/schedule/webPush';
 import { storage } from '@/lib/storage';
+import { isNativeApp, publicUrl } from '@/lib/platform';
 import { setAiContext } from '@/lib/api';
+import { isConnectionError, isOffline } from '@/lib/connection';
 import { useI18n } from '@/i18n';
+import { forgetAccount, knownAccount, rememberAccount } from '@/lib/account';
+import { clearCopies } from '@/lib/copies';
+import { forgetChats } from '@/features/tutor/chats';
+import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
+import { setVisitor } from './visitor';
 import type { Profile, ProfileUpdate } from '@shared/profile';
+import type { Locale } from '@shared/locales';
 
 interface AuthUser { id: string; email: string | null }
 
@@ -13,6 +21,9 @@ interface AuthState {
   user: AuthUser | null;
   profile: Profile | null;
   loading: boolean;
+  /** The server couldn't be reached, and this device doesn't know the student yet: ask to try again. */
+  unreachable: boolean;
+  retry: () => void;
   demo: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<{ needsConfirmation: boolean }>;
@@ -34,23 +45,45 @@ const Ctx = createContext<AuthState | null>(null);
 export const alreadyRegistered = (user: { identities?: unknown[] | null } | null | undefined) =>
   !!user && Array.isArray(user.identities) && user.identities.length === 0;
 const DEMO_USER_KEY = 'bw.demoUser';
+/** How long the start of the app waits for the server: short for a student this device knows. */
+const KNOWN_WAIT_MS = 1_500, UNKNOWN_WAIT_MS = 10_000;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { setLocale } = useI18n();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unreachable, setUnreachable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
+  /** Whose profile is wanted now, so a slow answer for someone who signed out isn't used. */
+  const current = useRef<string | null>(null);
   const loadProfile = useCallback(async (u: AuthUser | null) => {
+    current.current = u?.id ?? null;
     if (!u) { setProfile(null); return; }
-    try {
-      const p = await profileRepo.get(u.id);
-      setProfile(p);
-      if (p?.onboarded) setLocale(p.locale);
-    } catch (err) {
-      console.error('Could not load profile', err);
-      setProfile(null);
-    }
+    const fetchProfile = async () => {
+      try {
+        const p = await profileRepo.get(u.id);
+        if (current.current !== u.id) return;
+        setProfile(p);
+        setUnreachable(false);
+        if (p?.onboarded) setLocale(p.locale);
+        if (supabase && p?.onboarded) { rememberAccount({ ...u, profile: p }); void flush(); }
+      } catch (err) {
+        // Not knowing the profile is not the same as having none: a student must never be sent
+        // back to the first-time questions (which would overwrite their settings).
+        console.error('Could not load profile', err);
+        if (current.current === u.id && knownAccount()?.id !== u.id) setUnreachable(true);
+      }
+    };
+    // A student this device knows gets in at once; what changed elsewhere follows when it arrives.
+    const known = supabase ? knownAccount() : null;
+    if (known?.id === u.id) {
+      setProfile((p) => (p?.id === u.id ? p : known.profile));
+      setLocale(known.profile.locale); // it may have been picked without a connection
+      setUnreachable(false);
+      void fetchProfile();
+    } else await fetchProfile();
   }, [setLocale]);
 
   useEffect(() => {
@@ -62,28 +95,52 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       loadProfile(u).finally(() => active && setLoading(false));
       return () => { active = false; };
     }
-    supabase.auth.getSession().then(async ({ data }) => {
+    setUnreachable(false);
+    const known = knownAccount();
+    // No answer about the sign-in (it ran out, and renewing it needs a connection). It's still a sign-in.
+    const withoutAnswer = () => {
+      if (!active) return;
+      if (known) { setUser({ id: known.id, email: known.email }); setProfile(known.profile); setLocale(known.profile.locale); } else setUnreachable(true);
+      setLoading(false);
+    };
+    const waited = setTimeout(withoutAnswer, known ? (isOffline() ? 0 : KNOWN_WAIT_MS) : UNKNOWN_WAIT_MS);
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      clearTimeout(waited);
       const u = data.session ? { id: data.session.user.id, email: data.session.user.email ?? null } : null;
       if (!active) return;
-      setUser(u);
+      if (!u && error && isConnectionError(error)) { withoutAnswer(); return; }
+      if (u) setUnreachable(false);
+      setUser((prev) => (prev?.id === u?.id ? prev : u));
       await loadProfile(u);
       if (active) setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session ? { id: session.user.id, email: session.user.email ?? null } : null;
+      if (!u && _event !== 'SIGNED_OUT') return; // no answer yet, or no connection (handled above)
       setUser(prev => (prev?.id === u?.id ? prev : u));
-      if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT') loadProfile(u);
+      if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') loadProfile(u);
     });
-    return () => { active = false; sub.subscription.unsubscribe(); };
-  }, [loadProfile]);
+    return () => { active = false; clearTimeout(waited); sub.subscription.unsubscribe(); };
+  }, [loadProfile, attempt, setLocale]);
+
+  const retry = useCallback(() => { setLoading(true); setAttempt((n) => n + 1); }, []);
+  // The connection came back: try again without being asked.
+  useEffect(() => {
+    if (!unreachable) return;
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [unreachable, retry]);
 
   // Keep the AI context (language + level) in sync with the profile.
   useEffect(() => {
     if (profile) setAiContext({ locale: profile.notes_language ?? profile.locale, grade: profile.grade });
   }, [profile]);
 
+  // Said while rendering: the pages below ask for it in their first effects.
+  setVisitor(!loading && !user);
+
   const value = useMemo<AuthState>(() => ({
-    user, profile, loading, demo: isDemo,
+    user, profile, loading, unreachable, retry, demo: isDemo,
     async signIn(email, password) {
       if (!supabase) return;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -92,7 +149,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signUp(email, password) {
       if (!supabase) return { needsConfirmation: false };
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: `${window.location.origin}/` },
+        email, password, options: { emailRedirectTo: publicUrl('/') },
       });
       if (error) throw error;
       if (alreadyRegistered(data.user)) throw new Error('User already registered');
@@ -100,6 +157,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async signInWithGoogle() {
       if (!supabase) return;
+      if (isNativeApp()) { await (await import('@/app/androidApp')).googleSignIn(); return; }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google', options: { redirectTo: `${window.location.origin}/` },
       });
@@ -107,7 +165,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async resetPassword(email) {
       if (!supabase) return;
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/settings` });
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: publicUrl('/settings') });
       if (error) throw error;
     },
     startDemo() {
@@ -120,6 +178,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signOut() {
       // This device shouldn't keep getting this student's reminders.
       if (supabase) await unsubscribePush().catch(() => {});
+      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); forgetAccount(); }
+      forgetChats();
+      storage.remove('bw.examTicks');
+      storage.remove('bw.likes');
       if (supabase) await supabase.auth.signOut();
       else storage.remove(DEMO_USER_KEY);
       setUser(null);
@@ -127,11 +189,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     async updateProfile(patch) {
       if (!user) return;
-      const next = await profileRepo.update(user.id, patch);
-      setProfile(next);
-      if (patch.locale) setLocale(patch.locale);
+      const known = supabase && profile?.onboarded && knownAccount()?.id === user.id;
+      const use = (p: Profile, locale?: Locale) => {
+        setProfile(p);
+        if (supabase && p.onboarded) rememberAccount({ ...user, profile: p });
+        if (locale) setLocale(locale);
+      };
+      if (!known) { use(await profileRepo.update(user.id, patch), patch.locale); return; }
+      // Shown right away, also on a slow connection; taken back when the server says no.
+      use({ ...profile, ...patch }, patch.locale);
+      try { await profileRepo.change(user.id, patch); } catch (err) { use(profile, patch.locale && profile.locale); throw err; }
     },
-  }), [user, profile, loading, loadProfile, setLocale]);
+  }), [user, profile, loading, unreachable, retry, loadProfile, setLocale]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Sparkles, X } from '@/ui/icons';
+import { Camera, ImagePlus, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { useAiError } from '@/lib/useAiError';
@@ -80,7 +80,7 @@ export const PhotoSource = ({ title, language, onBusy, onDone, initialFiles }: S
   };
 
   return (
-    <div className="space-y-3 border-t border-line pt-5">
+    <div className="space-y-3">
       <p className="text-sm text-muted">{t.lectures.photoHint}</p>
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
       <input ref={gallery} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
@@ -106,11 +106,11 @@ export const PhotoSource = ({ title, language, onBusy, onDone, initialFiles }: S
         <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{t.lectures.readingPhoto(progress.done, progress.total)}</p>
       ) : (
         <>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button size="lg" variant={photos.length ? 'secondary' : 'primary'} icon={<Camera className="size-5" />} disabled={photos.length >= MAX_PHOTOS} onClick={() => camera.current?.click()}>{t.lectures.takePhoto}</Button>
             <Button size="lg" variant="secondary" icon={<ImagePlus className="size-5" />} disabled={photos.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>{t.lectures.choosePhotos}</Button>
           </div>
-          {photos.length > 0 && <Button size="lg" block icon={<Sparkles className="size-5" />} onClick={() => void make()}>{t.lectures.makeNotes}</Button>}
+          {photos.length > 0 && <Button size="lg" block onClick={() => void make()}>{t.lectures.makeNotes}</Button>}
         </>
       )}
     </div>

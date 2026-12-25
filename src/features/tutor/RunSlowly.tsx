@@ -1,0 +1,8 @@
+import { Link } from 'react-router';
+import { useT } from '@/i18n';
+
+/** From a piece of Python to the page that runs it one line at a time. */
+export const RunSlowly = ({ code }: { code: string }) => {
+  const t = useT();
+  return <Link to="/tutor/code" state={{ code }} className="inline-flex min-h-10 items-center rounded-xl border border-line px-4 text-sm font-semibold text-link hover:bg-surface-2 ">{t.tutor.code.runSlowly}</Link>;
+};

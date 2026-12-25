@@ -1,14 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
-import { IconTile } from '@/ui/IconTile';
-import { TOOL_META } from '@/ui/tools';
+import { Loading } from '@/ui/WaveLoader';
 import { Link, useNavigate } from 'react-router';
-import { Plus, Users } from '@/ui/icons';
+import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { groupsRepo, type Group } from './groupsRepo';
@@ -31,7 +30,8 @@ export default function GroupsPage() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => { groupsRepo.list().then(setGroups).catch(() => setGroups([])); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { groupsRepo.list().then(setGroups).catch(fail); }, [attempt, fail]);
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
@@ -46,24 +46,21 @@ export default function GroupsPage() {
     if (c) navigate(`/join/${c}`); else setError(tg.badInvite);
   };
 
+  const newGroup = <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-8">
       <ToolHero tool="groups" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
-      {!groups && <Loading label={t.common.loading} />}
-      {groups?.length === 0 && <EmptyState icon={Users} body={tg.empty} />}
+      {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
+      {groups?.length === 0 && <EmptyState body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="border-t-[1.5px] border-line">
           {groups.map((g) => (
-            <li key={g.id} className="min-w-0">
-              <Link to={`/groups/${g.id}`} className="group block rounded-[var(--radius-card)]">
-                <Card className="lift flex items-center gap-3.5 p-4">
-                  <IconTile icon={Users} tint={TOOL_META.groups.tile} className="tool-tile-hover" />
-                  <div className="min-w-0">
-                    <p className="truncate font-medium" dir="auto">{g.name}</p>
-                    <p className="text-sm text-muted">{tg.members(g.members)}{g.owner_id === user?.id ? ` · ${tg.owner}` : ''}</p>
-                  </div>
-                </Card>
+            <li key={g.id} className="border-b-[1.5px] border-line">
+              <Link to={`/groups/${g.id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-3">
+                <span className="min-w-0 flex-1"><span className="block truncate text-lg font-bold group-hover:text-link" dir="auto">{g.name}</span><span className="block text-muted">{tg.members(g.members)}{g.owner_id === user?.id ? ` · ${tg.owner}` : ''}</span></span>
+                <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -71,24 +68,22 @@ export default function GroupsPage() {
       )}
 
       {creating ? (
-        <Card className="p-4">
-          <form onSubmit={create} className="flex flex-col gap-2 sm:flex-row">
-            <Input aria-label={tg.name} placeholder={tg.namePlaceholder} value={name} maxLength={80} autoFocus dir="auto" onChange={(e) => setName(e.target.value)} />
-            <Button type="submit" disabled={!name.trim()}>{tg.make}</Button>
-            <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>
-          </form>
-        </Card>
+        <form onSubmit={create} className="flex flex-col gap-2 sm:flex-row">
+          <Input aria-label={tg.name} placeholder={tg.namePlaceholder} value={name} maxLength={80} autoFocus dir="auto" onChange={(e) => setName(e.target.value)} />
+          <Button type="submit" disabled={!name.trim()}>{tg.make}</Button>
+          <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>
+        </form>
       ) : (
-        <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>
+        !!groups?.length && newGroup
       )}
 
-      <Card className="space-y-2 p-4">
-        <h2 className="font-semibold">{tg.join}</h2>
+      <section aria-labelledby="join-group" className="space-y-3 border-t-[1.5px] border-line pt-6">
+        <h2 id="join-group" className="text-xl font-extrabold">{tg.join}</h2>
         <form onSubmit={join} className="flex flex-col gap-2 sm:flex-row">
           <Input aria-label={tg.join} placeholder={tg.joinPlaceholder} value={invite} dir="ltr" onChange={(e) => { setInvite(e.target.value); setError(''); }} />
           <Button type="submit" variant="secondary" disabled={!invite.trim()}>{tg.joinGo}</Button>
         </form>
-      </Card>
+      </section>
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Highlighter as HighlightIcon, Trash2 } from '@/ui/icons';
+import { Trash2 } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Textarea } from '@/ui/Field';
 import { MAX_COMMENT, sortHighlights, type NoteHighlight } from '@shared/highlights';
 import { SWATCH, rangeFor } from './Highlighter';
@@ -26,20 +25,19 @@ export const HighlightsList = ({ highlights, onChange }: { highlights: NoteHighl
   };
 
   return (
-    <Card className="space-y-3 p-4 print:hidden">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <HighlightIcon className="size-4 text-accent-600 dark:text-accent-300" aria-hidden="true" />{th.title}
-        {list.length > 0 && <span className="text-sm font-normal text-muted">· {th.count(list.length)}</span>}
+    <section className="print:hidden">
+      <h2 className="text-xl font-extrabold tracking-tight">{th.title}
+        {list.length > 0 && <span className="text-base font-normal text-muted">· {th.count(list.length)}</span>}
       </h2>
-      {!list.length && <p className="text-sm text-muted">{th.hint}</p>}
-      <ul className="space-y-2">
+      {!list.length && <p className="text-muted">{th.hint}</p>}
+      {list.length > 0 && <ul className="mt-2 border-t-[1.5px] border-line">
         {list.map((h) => {
           const here = found(h);
           return (
-            <li key={h.id} className="flex gap-3 rounded-xl bg-surface-2/60 p-3">
+            <li key={h.id} className="flex gap-3 border-b-[1.5px] border-line py-3">
               <span className={cn('mt-1 size-3 shrink-0 rounded-full', SWATCH[h.color])} aria-label={th.colors[h.color]} role="img" />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="line-clamp-3 text-sm italic" dir="auto">“{h.quote}”</p>
+                <p className="line-clamp-3" dir="auto">“{h.quote}”</p>
                 {!here && <p className="text-xs text-muted">{th.missing}</p>}
                 {writing === h.id ? (
                   <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); onChange(highlights.map((x) => (x.id === h.id ? { ...x, comment: draft.trim() || undefined } : x))); setWriting(null); }}>
@@ -47,11 +45,11 @@ export const HighlightsList = ({ highlights, onChange }: { highlights: NoteHighl
                       placeholder={th.placeholder} onChange={(e) => setDraft(e.target.value)} dir="auto" />
                     <Button type="submit" size="sm">{th.save}</Button>
                   </form>
-                ) : h.comment && <p className="whitespace-pre-wrap text-sm" dir="auto">{h.comment}</p>}
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium">
-                  {here && <button type="button" onClick={() => show(h)} className="text-brand-700 hover:underline dark:text-brand-300">{th.show}</button>}
+                ) : h.comment && <p className="whitespace-pre-wrap text-muted" dir="auto">{h.comment}</p>}
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14.5px] font-semibold">
+                  {here && <button type="button" onClick={() => show(h)} className="text-link hover:underline">{th.show}</button>}
                   {writing !== h.id && (
-                    <button type="button" onClick={() => { setDraft(h.comment ?? ''); setWriting(h.id); }} className="text-brand-700 hover:underline dark:text-brand-300">
+                    <button type="button" onClick={() => { setDraft(h.comment ?? ''); setWriting(h.id); }} className="text-link hover:underline">
                       {h.comment ? th.editComment : th.addComment}
                     </button>
                   )}
@@ -64,7 +62,7 @@ export const HighlightsList = ({ highlights, onChange }: { highlights: NoteHighl
             </li>
           );
         })}
-      </ul>
-    </Card>
+      </ul>}
+    </section>
   );
 };

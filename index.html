@@ -10,23 +10,66 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="BrainWave" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Rubik:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- The start screen is what a visitor sees first: before the code. -->
+    <link rel="preload" as="image" href="/brand/mascot/front.svg" fetchpriority="high" />
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
-      try {
-        var t = localStorage.getItem('bw.theme') || 'system';
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.classList.add('dark');
-        var l = localStorage.getItem('bw.locale');
-        if (l === 'he' || l === 'ar' || l === 'ru') document.documentElement.lang = l;
-        if (l === 'he' || l === 'ar') document.documentElement.dir = 'rtl';
-      } catch (e) {}
+      // Before the first paint: the saved theme (no flash), and the language and reading direction.
+      (function () {
+        var root = document.documentElement, saved = {};
+        try { saved = { theme: localStorage.getItem('bw.theme'), locale: localStorage.getItem('bw.locale') }; } catch (e) {}
+        var t = saved.theme || 'system';
+        if (t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+        // The same choice as src/i18n: the saved language, else the browser's, else English.
+        var known = ['en', 'he', 'ar', 'ru'], l = saved.locale;
+        if (known.indexOf(l) < 0) { l = (navigator.language || '').toLowerCase().slice(0, 2); if (l === 'iw') l = 'he'; if (known.indexOf(l) < 0) l = 'en'; }
+        root.lang = l;
+        if (l === 'he' || l === 'ar') root.dir = 'rtl';
+      })();
     </script>
+    <style>
+      /* Shown only while the app's code downloads (slow phones, slow internet). React replaces it. */
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; font: 600 16px/1.5 "Rubik Variable", system-ui, sans-serif; color: #0b2559; background: #f4f8fe; }
+      .dark #boot { color: #fff; background: #15295a; }
+      #boot img { opacity: 0; animation: boot-in .3s .35s ease-out forwards; }
+      #boot[data-on] img { opacity: 1; animation: none; }
+      #boot p, #boot button { display: none; margin: 0; }
+      #boot button { font: inherit; color: #fff; background: #0064e6; border: 0; border-radius: 999px; min-height: 44px; padding: 0 24px; cursor: pointer; }
+      #boot[data-failed] p { display: block; }
+      #boot[data-failed] button { display: inline-block; }
+      @keyframes boot-in { to { opacity: 1; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot">
+        <img src="/brand/mascot/front.svg" fetchpriority="high" width="84" height="90" alt="BrainWave" />
+        <p role="alert"></p>
+        <button type="button"></button>
+      </div>
+    </div>
+    <script>
+      // If the app's code can't be downloaded, say so in the student's language instead of leaving a blank page.
+      // The same in a browser from before 2022: without cascade layers it would show the app without any design.
+      (function () {
+        var words = {
+          en: ['BrainWave could not load. Check your internet connection.', 'Try again', 'This browser is too old for BrainWave. Update it, or open BrainWave in another browser or on another device.'],
+          he: ['לא הצלחנו לטעון את BrainWave. בדקו את החיבור לאינטרנט.', 'ניסיון נוסף', 'הדפדפן הזה ישן מדי בשביל BrainWave. אפשר לעדכן אותו, או לפתוח את BrainWave בדפדפן אחר או במכשיר אחר.'],
+          ar: ['تعذّر تحميل BrainWave. تحقّق من اتصالك بالإنترنت.', 'إعادة المحاولة', 'هذا المتصفح قديم جدًا على BrainWave. حدّثه، أو افتح BrainWave في متصفح آخر أو على جهاز آخر.'],
+          ru: ['Не удалось загрузить BrainWave. Проверьте подключение к интернету.', 'Повторить', 'Этот браузер слишком старый для BrainWave. Обновите его или откройте BrainWave в другом браузере или на другом устройстве.'],
+        }[document.documentElement.lang];
+        var boot = document.getElementById('boot');
+        boot.querySelector('button').textContent = words[1];
+        boot.querySelector('button').addEventListener('click', function () { location.reload(); });
+        window.bootFailed = function () { boot.querySelector('p').textContent = words[window.tooOld ? 2 : 0]; boot.setAttribute('data-failed', ''); };
+        // No onerror="…" in the page: the content policy (vite.config.ts) lets no code run that is written into a tag.
+        window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module') window.bootFailed(); }, true);
+        // zod would try to write code of its own, which the policy refuses. This way it doesn't try.
+        window.__zod_globalConfig = { jitless: true };
+        window.tooOld = !window.CSSLayerBlockRule;
+        if (window.tooOld) { boot.querySelector('button').remove(); window.bootFailed(); }
+      })();
+    </script>
+    <noscript>BrainWave needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

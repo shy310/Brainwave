@@ -1,0 +1,37 @@
+import { Link } from 'react-router';
+import { useI18n } from '@/i18n';
+import { Logo } from '@/ui/Logo';
+import { LanguageToggle } from '@/app/LanguageToggle';
+import { supportEmail } from './AccountSection';
+import { PRIVACY } from './privacyText';
+
+/** Public: how BrainWave handles a student's data (linked from Settings, sign-in and the Google Play listing). */
+export default function PrivacyPage() {
+  const { locale } = useI18n();
+  const p = PRIVACY[locale];
+  const email = supportEmail();
+  return (
+    <div className="min-h-dvh">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-2xl items-center px-4">
+          <Link to="/" aria-label="BrainWave"><Logo /></Link>
+          <div className="ms-auto"><LanguageToggle /></div>
+        </div>
+      </header>
+      <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{p.title}</h1>
+        <p className="mt-2 text-lg text-muted">{p.intro}</p>
+        <div className="mt-8 divide-y-[1.5px] divide-line border-t-2 border-fg">
+          {p.sections.map((s) => (
+            <section key={s.q} className="space-y-2 py-6">
+              <h2 className="text-xl font-extrabold tracking-tight">{s.q}</h2>
+              {s.a.map((line) => <p key={line} className="leading-relaxed">{line}</p>)}
+            </section>
+          ))}
+        </div>
+        <p className="mt-6">{email ? p.contact(email) : p.noContact}</p>
+        <p className="mt-2"><Link to="/delete-account" className="font-medium text-link underline underline-offset-4 ">{p.howToDelete}</Link></p>
+      </main>
+    </div>
+  );
+}

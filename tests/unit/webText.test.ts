@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeEntities, htmlToText, isPrivateAddress, readablePage } from '../../shared/webText';
+import { decodeEntities, htmlToText, readablePage } from '../../shared/webText';
 
 const long = (s: string) => Array.from({ length: 12 }, () => s).join(' ');
 
@@ -26,10 +26,5 @@ describe('reading a web page', () => {
   it('decodes entities and tidies spaces', () => {
     expect(decodeEntities('a &lt;b&gt; &#1513; &#x5d0; &unknown;')).toBe('a <b> ש א &unknown;');
     expect(htmlToText('<p>One</p>\n\n\n<p>  Two   words </p><br>Three')).toBe('One\n\nTwo words\n\nThree');
-  });
-
-  it('never fetches private or internal addresses', () => {
-    for (const ip of ['127.0.0.1', '10.1.2.3', '192.168.0.10', '172.20.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1']) expect(isPrivateAddress(ip)).toBe(true);
-    for (const ip of ['8.8.8.8', '151.101.1.69', '172.32.0.1', '2606:4700::1111']) expect(isPrivateAddress(ip)).toBe(false);
   });
 });

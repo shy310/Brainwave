@@ -1,6 +1,7 @@
 // Search across every lecture: transcripts (with times) and notes. Pure and
 // tested; works the same for English, Hebrew, Arabic and Russian.
 import { z } from 'zod';
+import { plain } from './plain.js';
 import type { Notes, Segment } from './lectures.js';
 
 export interface SearchableLecture { id: string; title: string; segments: Segment[]; notes: Notes | null; created_at: string }
@@ -31,12 +32,15 @@ export const passages = (l: SearchableLecture): Passage[] => {
   const base = { lectureId: l.id, lectureTitle: l.title };
   const out: Passage[] = l.segments.filter((s) => s.text.trim()).map((s) => ({ ...base, kind: 'transcript' as const, start: s.start, text: s.text.trim() }));
   if (l.notes) {
-    if (l.notes.summary) out.push({ ...base, kind: 'notes', text: l.notes.summary });
-    for (const sec of l.notes.sections) for (const p of sec.points) out.push({ ...base, kind: 'notes', text: `${sec.heading}: ${p}` });
-    for (const k of l.notes.keyTerms) out.push({ ...base, kind: 'notes', text: `${k.term} — ${k.definition}` });
+    if (l.notes.summary) out.push({ ...base, kind: 'notes', text: plain(l.notes.summary) });
+    for (const sec of l.notes.sections) for (const p of sec.points) out.push({ ...base, kind: 'notes', text: plain(`${sec.heading}: ${p}`) });
+    for (const k of l.notes.keyTerms) out.push({ ...base, kind: 'notes', text: plain(`${k.term} — ${k.definition}`) });
   }
   return out;
 };
+
+/** "בכיתה" and "والدرس" hold "כיתה" and "الدرس": up to three letters stand in front of a word. Not in other alphabets, where "circuits" would find "its". */
+const behindPrefix = (q: string, w: string) => w.length >= 3 && q.length > w.length && q.length - w.length <= 3 && q.endsWith(w) && /^[\u0590-\u06FF]/.test(q);
 
 /**
  * How well a passage matches: each query word found counts (a word that
@@ -49,7 +53,7 @@ export const scorePassage = (text: string, qTerms: string[], phrase: string): nu
   let found = 0, score = 0;
   for (const q of qTerms) {
     if (words.includes(q)) { found++; score += 3; }
-    else if (words.some((w) => w.startsWith(q) || (q.length >= 4 && w.includes(q)) || (w.length >= 3 && q.length > w.length && q.endsWith(w)))) { found++; score += 2; }
+    else if (words.some((w) => w.startsWith(q) || (q.length >= 4 && w.includes(q)) || behindPrefix(q, w))) { found++; score += 2; }
   }
   if (!found) return 0;
   if (found === qTerms.length) score += 4;

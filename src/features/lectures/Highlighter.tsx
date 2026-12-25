@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageSquarePlus, PenLine, Sparkles, Trash2 } from '@/ui/icons';
+import { MessageSquarePlus, PenLine, Trash2 } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
@@ -37,6 +37,31 @@ export const rangeFor = (root: ParentNode, h: NoteHighlight): Range | null => {
   return r;
 };
 
+type Box = { color: HighlightColor; comment: boolean; x: number; y: number; w: number; h: number };
+
+/** Where a range's words stand inside `root`, one box for each line. */
+const boxesOf = (root: Element, range: Range): Omit<Box, 'color' | 'comment'>[] => {
+  const from = root.getBoundingClientRect();
+  const lines: { l: number; r: number; t: number; b: number }[] = [];
+  const top = range.commonAncestorContainer;
+  const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  // A walker never gives the node it starts from.
+  for (let n: Node | null = top.nodeType === Node.TEXT_NODE ? top : walker.nextNode(); n; n = walker.nextNode()) {
+    if (!range.intersectsNode(n)) continue;
+    const part = document.createRange();
+    part.setStart(n, n === range.startContainer ? range.startOffset : 0);
+    part.setEnd(n, n === range.endContainer ? range.endOffset : n.textContent?.length ?? 0);
+    for (const q of part.getClientRects()) {
+      if (q.width < 1) continue;
+      const line = lines.find((o) => Math.min(o.b, q.bottom) - Math.max(o.t, q.top) > Math.min(o.b - o.t, q.height) / 2);
+      if (line) Object.assign(line, { l: Math.min(line.l, q.left), r: Math.max(line.r, q.right), t: Math.min(line.t, q.top), b: Math.max(line.b, q.bottom) });
+      else lines.push({ l: q.left, r: q.right, t: q.top, b: q.bottom });
+    }
+  }
+  return lines.map((o) => ({ x: Math.round(o.l - from.left), y: Math.round(o.t - from.top), w: Math.round(o.r - o.l), h: Math.round(o.b - o.t) }));
+};
+
+/** Safari has painted highlights since 17.2 and Chrome since 105. Before that, coloured boxes lie over the words. */
 const supported = () => typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight !== 'undefined';
 
 /** Characters from the start of `block` to (node, offset). */
@@ -70,10 +95,26 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const [pending, setPending] = useState<Pending | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [draft, setDraft] = useState('');
+  const [boxes, setBoxes] = useState<Box[]>([]);
 
   // Paint every highlight, grouped by colour (and commented ones get a dotted underline).
   useLayoutEffect(() => {
-    if (!supported() || !root.current) return;
+    if (!root.current) return;
+    if (!supported()) {
+      const el = root.current;
+      const paint = () => {
+        const next = highlights.flatMap((h) => {
+          const range = rangeFor(el, h);
+          return range ? boxesOf(el, range).map((b) => ({ ...b, color: h.color, comment: !!h.comment })) : [];
+        });
+        setBoxes((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+      };
+      paint();
+      const resized = new ResizeObserver(paint);
+      resized.observe(el);
+      el.addEventListener('animationend', paint); // the notes rise into place, and measured on the way the boxes stand too low
+      return () => { resized.disconnect(); el.removeEventListener('animationend', paint); };
+    }
     const groups = new Map<string, Range[]>();
     for (const h of highlights) {
       const r = rangeFor(root.current, h);
@@ -167,19 +208,23 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const floating = (x: number, y: number, below: boolean, body: ReactNode, label: string) => createPortal(
     <div role="toolbar" aria-label={label} onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }}
       style={{ left: x, top: y }}
-      className={cn('fixed z-[60] -translate-x-1/2 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lift)] animate-pop-in',
+      className={cn('fixed z-[60] -translate-x-1/2 rounded-xl border border-line bg-surface p-1.5 animate-pop-in',
         below ? 'origin-top' : '-translate-y-full origin-bottom')}>
       {body}
     </div>, document.body);
 
   const swatches = (onPick: (c: HighlightColor) => void, active?: HighlightColor) => HIGHLIGHT_COLORS.map((c) => (
     <button key={c} type="button" onClick={() => onPick(c)} aria-label={th.color(th.colors[c])} aria-pressed={active === c}
-      className={cn('size-8 rounded-full border-2 transition-transform active:scale-90', SWATCH[c], active === c ? 'border-fg' : 'border-transparent hover:scale-110')} />
+      className={cn('size-8 rounded-full border-2 transition-transform', SWATCH[c], active === c ? 'border-fg' : 'border-transparent')} />
   ));
 
   return (
-    <div ref={root} onClick={onClick} className="bw-highlighter">
+    <div ref={root} onClick={onClick} className="bw-highlighter relative">
       {children}
+      {boxes.map((b, i) => (
+        <span key={i} aria-hidden="true" data-painted={b.comment ? 'comment' : b.color} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+          className={cn('pointer-events-none absolute rounded-sm mix-blend-multiply dark:opacity-30 dark:mix-blend-normal', SWATCH[b.color], b.comment && 'border-b-2 border-dotted border-black')} />
+      ))}
       {pending && floating(pending.x, pending.y, pending.below, (
         // Phones: the AI actions on top, colours below. Wider screens: one row.
         <div className="flex flex-col items-center gap-1 sm:flex-row">
@@ -188,13 +233,13 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
               <div className="flex items-center gap-1">
               {onAsk && (
                 <button type="button" onClick={() => { const q = pending.quote; window.getSelection()?.removeAllRanges(); setPending(null); onAsk(q); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700 active:scale-95">
-                  <Sparkles className="size-4" aria-hidden="true" />{th.ask}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700">
+                  {th.ask}
                 </button>
               )}
               {onEdit && (
                 <button type="button" onClick={() => { const { block, quote, offset } = pending; window.getSelection()?.removeAllRanges(); setPending(null); onEdit({ block, quote, offset }); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-brand-700 transition-transform hover:bg-brand-500/10 active:scale-95 dark:text-brand-300">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-link transition-transform hover:bg-surface-2 ">
                   <PenLine className="size-4" aria-hidden="true" />{th.edit}
                 </button>
               )}
@@ -205,7 +250,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
           <div className="flex items-center gap-1">
             {swatches((c) => add(c))}
             <span className="mx-1 h-6 w-px bg-line" aria-hidden="true" />
-            <button type="button" onClick={() => add('yellow', true)} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2">
+            <button type="button" onClick={() => add('yellow', true)} className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-surface-2">
               <MessageSquarePlus className="size-4" aria-hidden="true" />{th.comment}
             </button>
           </div>
@@ -217,7 +262,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
             {swatches((c) => update({ color: c }), current.color)}
             <span className="flex-1" />
             <button type="button" onClick={() => { onChange(highlights.filter((h) => h.id !== current.id)); setEditing(null); }}
-              aria-label={th.remove} title={th.remove} className="flex size-8 items-center justify-center rounded-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-400">
+              aria-label={th.remove} title={th.remove} className="flex size-8 items-center justify-center rounded-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-300">
               <Trash2 className="size-4" aria-hidden="true" />
             </button>
           </div>
@@ -231,7 +276,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
             <>
               {current.comment && <p className="whitespace-pre-wrap rounded-xl bg-surface-2 px-3 py-2 text-sm" dir="auto">{current.comment}</p>}
               <button type="button" onClick={() => setEditing({ ...editing, writing: true })}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2">
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-surface-2">
                 <MessageSquarePlus className="size-4" aria-hidden="true" />{current.comment ? th.editComment : th.addComment}
               </button>
             </>

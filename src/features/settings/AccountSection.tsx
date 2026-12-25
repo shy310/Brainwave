@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '@/i18n';
 import { postApi } from '@/lib/api';
+import { publicUrl } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
 import { clearLocalData } from '@/lib/wipe';
 import { useAiError } from '@/lib/useAiError';
@@ -21,7 +22,7 @@ export const ChangeEmail = () => {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!supabase || !email.trim()) return;
-    const { error } = await supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: `${window.location.origin}/settings` });
+    const { error } = await supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: publicUrl('/settings') });
     setNote(error ? t.auth.errors.generic : ta.emailSent);
     if (!error) setEmail('');
   };

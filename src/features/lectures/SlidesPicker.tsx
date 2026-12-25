@@ -51,7 +51,7 @@ export const SlidesPicker = ({ value, onChange }: { value: Slides | null; onChan
       console.error(err);
       setError(err instanceof ApiError || err instanceof TypeError ? toMessage(err) : t.lectures.slidesFailed);
     } finally {
-      void pdf?.destroy();
+      void pdf?.loadingTask.destroy();
       setReading(null);
     }
   };
@@ -62,7 +62,7 @@ export const SlidesPicker = ({ value, onChange }: { value: Slides | null; onChan
       <input ref={input} type="file" accept="application/pdf" className="hidden" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
       {value ? (
         <p className="flex items-center gap-2 text-sm">
-          <FileText className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+          <FileText className="size-4 text-link" aria-hidden="true" />
           <span className="truncate">{t.lectures.slidesReady(value.name)}</span>
           <button type="button" aria-label={t.tutor.remove} onClick={() => onChange(null)} className="rounded p-0.5 hover:bg-surface-2"><X className="size-4" aria-hidden="true" /></button>
         </p>
@@ -72,7 +72,7 @@ export const SlidesPicker = ({ value, onChange }: { value: Slides | null; onChan
       ) : (
         <Button variant="secondary" size="sm" icon={<FileText className="size-4" />} onClick={() => input.current?.click()}>{t.lectures.addSlides}</Button>
       )}
-      {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
     </div>
   );
 };

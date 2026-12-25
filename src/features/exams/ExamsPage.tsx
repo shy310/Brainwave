@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link } from 'react-router';
-import { CalendarClock, ChevronRight, Plus } from '@/ui/icons';
+import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { Button } from '@/ui/Button';
 import { cn } from '@/lib/cn';
 import { EmptyState } from '@/ui/EmptyState';
 import { dateLocale } from '@shared/locales';
@@ -19,8 +22,9 @@ export default function ExamsPage() {
   const te = t.exams;
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [adding, setAdding] = useState(false);
-  const { pool, states, title } = useStudyPool();
-  useEffect(() => { examRepo.list().then(setExams).catch(() => setExams([])); }, []);
+  const { pool, states, title, failed: noPool, retry: loadPool } = useStudyPool();
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { examRepo.list().then(setExams).catch(fail); }, [attempt, fail]);
 
   const rows = exams && pool ? exams.map((e) => ({ e, s: examStatus(e, pool, states, title) })) : null;
   const upcoming = rows?.filter((r) => r.s.days >= 0) ?? [];
@@ -29,32 +33,35 @@ export default function ExamsPage() {
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
       <ToolHero tool="exams" back={{ to: '/lectures', label: t.lectures.title }} title={te.title} subtitle={te.subtitle}
-        actions={<button type="button" className={heroAction('exams')} onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden="true" />{te.add}</button>} />
+        actions={rows?.length !== 0 && <button type="button" className={heroAction('exams')} onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden="true" />{te.add}</button>} />
 
-      {!rows && <Loading label={t.common.loading} />}
-      {rows && rows.length === 0 && <EmptyState icon={CalendarClock} body={te.empty} />}
+      {!rows && (failed || noPool
+        ? <NoConnection onRetry={() => { if (failed) retry(); if (noPool) loadPool(); }} />
+        : <Loading label={t.common.loading} />)}
+      {rows && rows.length === 0 && <EmptyState body={te.empty}
+        action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
-        <ul key={i} className={cn('space-y-3', i === 1 && 'opacity-70')}>
+        <ul key={i} className={cn('border-t-2 border-fg', i === 1 && 'border-line')}>
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
-                className="pressable lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
+                className="press flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2 sm:gap-5">
                 {/* A tear-off calendar leaf with the exam's day. */}
-                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl border border-accent-300 bg-surface text-center shadow-[var(--shadow-soft)] dark:border-accent-600/40" aria-hidden="true">
-                  <span className="bg-accent-400 py-0.5 text-[11px] font-bold text-brand-950">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
-                  <span className="py-1 font-display text-2xl font-bold leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
+                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border-2 border-navy bg-surface text-center dark:border-brand-800" aria-hidden="true">
+                  <span className="bg-navy py-0.5 text-[13px] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
+                  <span className="py-1 text-2xl font-extrabold tracking-tight leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-lg font-bold" dir="auto">{e.title}</span>
+                  <span className="block truncate text-xl font-extrabold tracking-tight" dir="auto">{e.title}</span>
                   <span className="block text-sm text-muted">
                     {new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'short', day: 'numeric', month: 'short' })}
                     {' · '}{te.lectures(s.lectures.length)}
                     <span className="sm:hidden">{' · '}{s.days < 0 ? te.done : te.inDays(s.days)}</span>
                   </span>
                 </span>
-                <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold max-sm:hidden',
-                  s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
+                <span className={cn('shrink-0 rounded-lg px-3 py-1 text-sm font-semibold max-sm:hidden',
+                  s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-surface-2 text-link')}>
                   {s.days < 0 ? te.done : te.inDays(s.days)}
                 </span>
                 <ReadinessRing value={s.ready} label={te.ready(s.ready)} />

@@ -1,0 +1,16 @@
+/* Wave's layer covers nothing and catches nothing. */
+.wave-layer { position: absolute; inset: 0 auto auto 0; width: 100%; height: 0; z-index: 30; pointer-events: none; direction: ltr; }
+.wave-parts svg { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform; }
+.wave-self { aspect-ratio: 320 / 270; }
+.wave-drops { width: 1px; height: 1px; will-change: auto !important; }
+.wave-shadow { fill: #06193f; opacity: 0; fill-opacity: .2; }
+.wave-item { width: 60px; height: 76px; --part: 0; }
+.wave-item .sheet { fill: #fff; stroke: #b7d0f3; stroke-width: 1.500; } .wave-item .fold { fill: #cfe1fb; }
+.wave-item g { display: none; fill: none; stroke-width: 3.200; stroke-linecap: round; }
+.wave-item[data-kind=page] .raw, .wave-item[data-kind=sound] .snd, .wave-item[data-kind=link] .lnk, .wave-item[data-kind=notes] .done { display: inline; }
+.wave-item .raw path { stroke: #0064e6; stroke-dasharray: 160; stroke-dashoffset: calc(160 - 160 * max(.12, var(--part))); }
+.wave-item .snd { stroke: #0064e6; } .wave-item .lnk { stroke: #0064e6; }
+.wave-item .done .h { stroke: #0b2559; stroke-width: 5; } .wave-item .done .b { stroke: #9db9e2; } .wave-item .done .c { stroke: #0064e6; } .wave-item .done .ax { stroke: #9db9e2; stroke-width: 1.600; }
+.wave-layer .wave-says { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(220px, 52vw); padding: 8px 13px; border-radius: 14px; background: #fff; color: #0b2559; box-shadow: 0 0 0 1.500px #b7d0f3; font: 600 15px/1.300 'Rubik Variable', sans-serif; unicode-bidi: plaintext; text-align: start; }
+.wave-says[data-from=left] { border-end-end-radius: 3px; } .wave-says[data-from=right] { border-end-start-radius: 3px; }
+.wave-says[hidden] { display: none; }

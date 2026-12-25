@@ -20,4 +20,10 @@ describe('drag to reorder', () => {
     expect(dropIndex(150, rtl)).toBe(1);
     expect(dropIndex(-10, rtl)).toBe(2);
   });
+  it('finds the drop place in a list, where everything has the same left and right', () => {
+    const list = [0, 60, 120].map((top) => ({ left: 0, right: 200, top, bottom: top + 50 }));
+    expect(dropIndex(40, list, 20)).toBe(0);
+    expect(dropIndex(40, list, 150)).toBe(2);
+    expect(dropIndex(400, list, 70)).toBe(1);
+  });
 });

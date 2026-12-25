@@ -1,7 +1,7 @@
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, openTool } from './fixtures';
 import { en } from '../../src/i18n/en';
 
-test('a page whose code is gone after an update reloads once, then shows a friendly screen (not a crash)', async ({ page }) => {
+test('a page whose code is gone after an update reloads once, then shows a friendly screen (not a crash)', async ({ page, isMobile }) => {
   let blocked = 0;
   // Pretend the app was redeployed: the Podcasts page's old code file no longer exists.
   // Blocked from the start, so the idle tab prefetch can't have loaded it either.
@@ -9,7 +9,8 @@ test('a page whose code is gone after an update reloads once, then shows a frien
   await onboard(page);
   const loads: string[] = [];
   page.on('load', () => loads.push(page.url()));
-  await page.getByRole('link', { name: en.nav.podcasts, exact: true }).first().click();
+  if (isMobile) await openTool(page, en, '/podcasts');
+  else await page.getByRole('link', { name: en.nav.podcasts, exact: true }).first().click();
 
   await expect(page.getByRole('alert')).toContainText(en.errors.updated);
   await expect(page.getByText(en.errors.updatedHint)).toBeVisible();

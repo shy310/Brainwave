@@ -1,17 +1,18 @@
+import { WaveHere } from '@/wave/Here';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NoConnection } from '@/ui/NoConnection';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck, Trophy } from '@/ui/icons';
+import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/features/learn/CoursePage';
-import { rate, reviewRepo } from '@/features/lectures/reviews';
+import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
 import { track } from '@/features/stats/activity';
 import { LIVES, answer, crash, newRun, score, type Ask, type Run } from './game';
 import { flap, recoverGlide, startGlide, stepGlide, PLANE_R, PLANE_X, W, H, type Glide } from './glide';
@@ -20,6 +21,9 @@ import { drawGlide, drawRush, drawShield, type Look } from './draw';
 import { QuestionCard } from './QuestionCard';
 import { useDeck } from './useDeck';
 import { submitGameScore } from '@/features/groups/challenges';
+
+/** The screen's height without the phone's own bars, where the browser knows it (Chrome 108, Safari 15.4). */
+const UNIT = CSS.supports('height: 1dvh') ? 'dvh' : 'vh';
 
 export type GameId = 'glide' | 'rush';
 export const GAMES: GameId[] = ['glide', 'rush'];
@@ -46,7 +50,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
   const { t } = useI18n();
   const tg = t.game;
   const name = tg[id].name;
-  const { loading, deck, next, reset } = useDeck(folder, lectures);
+  const { loading, failed, retry, deck, next, reset } = useDeck(folder, lectures);
   // The game needs the whole screen on a phone.
   useHideTabBar();
   const [phase, setPhase] = useState<Phase>('ready');
@@ -160,10 +164,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     if (!ask) return;
     const q = deck[ask.index];
     // A missed flashcard comes back soon in Review.
-    if (!right && q?.card) {
-      reviews.current ??= reviewRepo.list();
-      void reviews.current.then((st) => rate(st, q.card!, 'again'));
-    }
+    if (!right && q?.card) void rateFrom(reviews, q.card, 'again');
     const r = answer(runRef.current, ask.kind, right, ask.index);
     setRunBoth(r);
     setAsk(null);
@@ -203,6 +204,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
     act(id === 'glide' ? 0 : e.clientX - r.left < r.width / 2 ? -1 : 1);
   };
 
+  if (failed) return <NoConnection onRetry={retry} />;
   if (loading) return <Loading label={t.common.loading} />;
   if (!deck.length) {
     return (
@@ -224,9 +226,9 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       {/* Kept mounted after the game ends so the canvas and its loop carry on into the next game. */}
       <div className={cn('space-y-3', phase === 'over' && 'hidden')}>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold">{name}</h1>
+            <h1 className="text-xl font-extrabold tracking-tight">{name}</h1>
             <span className="ms-auto text-sm font-semibold tabular-nums" aria-live="off">{tg.score}: <span key={total} className={total ? 'animate-digit' : undefined}>{total}</span></span>
-            {run.shield && <ShieldCheck className="size-5 text-accent-600 dark:text-accent-300" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
+            {run.shield && <ShieldCheck className="size-5 text-link" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
             <span className="flex items-center gap-0.5" role="img" aria-label={tg.lives(run.lives)}>
               {Array.from({ length: LIVES }, (_, i) => (
                 <Heart key={i} className={cn('size-4', i < run.lives ? 'text-rose-500' : 'text-muted')} weight={i < run.lives ? 'fill' : 'bold'} />
@@ -234,20 +236,20 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
             </span>
             <button type="button" disabled={phase !== 'playing' && phase !== 'paused'} onClick={() => setPhase(phase === 'paused' ? 'playing' : 'paused')}
               aria-label={phase === 'paused' ? tg.resume : tg.pause}
-              className="flex size-9 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2 disabled:opacity-40">
+              className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 hover:bg-line disabled:opacity-40">
               {phase === 'paused' ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
             </button>
           </div>
 
           {/* As big as fits: full width, but never taller than the screen leaves room for (with the lane buttons under Lane Rush). */}
-          <div className="relative mx-auto overflow-hidden rounded-[1.75rem] border border-line shadow-[var(--shadow-soft)]" dir="ltr"
-            style={{ width: `min(100%, calc((100dvh - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
+          <div className="relative mx-auto overflow-hidden rounded-[var(--radius-card)] border border-line" dir="ltr"
+            style={{ width: `min(100%, calc((100${UNIT} - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
             <canvas ref={canvas} onPointerDown={tap} role="img" aria-label={`${tg.area(name)}. ${tg[id].controls}`}
               className="block aspect-[2/3] w-full touch-none select-none" />
 
             {phase === 'ready' && (
               <div className="absolute inset-0 flex items-end justify-center bg-slate-950/10 p-3" dir="auto">
-                <div className="w-full space-y-2.5 rounded-3xl bg-surface/95 p-4 text-center shadow-[var(--shadow-lift)] animate-pop-in">
+                <div className="w-full space-y-2.5 rounded-[var(--radius-card)] bg-surface p-5 animate-fade-in">
                   <p className="font-semibold">{tg[id].body}</p>
                   <p className="text-sm text-muted">{tg[id].controls}</p>
                   {best > 0 && <p className="text-sm text-muted">{tg.best(best)}</p>}
@@ -280,20 +282,20 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       </div>
 
       {phase === 'over' && (
-        <Card className="space-y-5 p-6 text-center animate-pop-in" aria-live="polite">
-          <Trophy className="mx-auto size-12 text-accent-500" aria-hidden="true" />
+        <section className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+          <WaveHere />
           <div>
-            <h1 className="text-2xl font-bold">{tg.over}</h1>
-            <p className="mt-1 text-4xl font-bold tabular-nums">{total}</p>
-            <p className="text-muted">{newBest ? <strong className="text-accent-600 dark:text-accent-300">{tg.newBest}</strong> : tg.best(best)}</p>
+            <h1 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.over}</h1>
+            <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{total}</p>
+            <p className="text-muted">{newBest ? <strong className="text-fg">{tg.newBest}</strong> : tg.best(best)}</p>
             {run.asked > 0 && <p className="mt-1 text-sm text-muted">{tg.answered(run.right, run.asked)}</p>}
           </div>
           {missed.length > 0 && (
-            <div className="text-start">
-              <h2 className="mb-2 font-semibold">{tg.missed}</h2>
-              <ul className="space-y-2 text-sm">
+            <div>
+              <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.missed}</h2>
+              <ul className="border-t-2 border-fg">
                 {missed.map((m, i) => (
-                  <li key={i} className="rounded-xl border border-line p-3" dir="auto">
+                  <li key={i} className="border-b-[1.5px] border-line py-3" dir="auto">
                     <RichInline text={m.prompt} /><br />
                     <span className="text-muted">{tg.answerWas} </span><RichInline text={m.options[m.correct]} />
                   </li>
@@ -301,12 +303,12 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
               </ul>
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button icon={<RotateCcw className="size-4" />} onClick={() => { world.current = fresh(id); setPhase('ready'); }}>{tg.again}</Button>
-            <Link to={back} className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2">{tg.all}</Link>
-            <Link to="/lectures/review" className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2">{tg.reviewCards}</Link>
+            <Link to={back} className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tg.all}</Link>
+            <Link to="/lectures/review" className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tg.reviewCards}</Link>
           </div>
-        </Card>
+        </section>
       )}
     </div>
   );

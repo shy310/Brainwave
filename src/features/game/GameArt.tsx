@@ -2,17 +2,23 @@ import type { GameId } from './PlayPage';
 import { cn } from '@/lib/cn';
 
 /**
- * Each game's cartridge art: Glide is a paper plane on a blue sky with its
- * dashed flight path; Lane Rush is a three-lane road with a car and coins.
- * They come alive when the card is hovered (fine pointers, motion allowed).
- * Decorative.
+ * The pictures of the three games with questions from your own lectures: Dive is the sea, Glide a paper
+ * plane, Lane Rush a road. They move while the pointer is over them (motion allowed). Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" className={cn('game-art block', className)} aria-hidden="true">
-    {game === 'glide' ? (
+export const GameArt = ({ game, className }: { game: GameId | 'dive'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" className={cn('game-art', className)} aria-hidden="true">
+    {game === 'dive' ? (
       <>
-        <defs><linearGradient id="g-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset="1" stopColor="#003ef0" /></linearGradient></defs>
-        <rect width="320" height="120" fill="url(#g-sky)" />
+        <rect width="320" height="120" fill="#0a48df" />
+        <path d="M0 14 Q20 4 40 14 T80 14 T120 14 T160 14 T200 14 T240 14 T280 14 T320 14 V0 H0Z" fill="#dbeaff" />
+        <path d="M70 24 C 84 56, 150 46, 176 74" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 10" />
+        <g fill="#fff"><circle cx="198" cy="56" r="5" fillOpacity={0.8} /><circle cx="206" cy="46" r="3.5" fillOpacity={0.7} /><circle cx="200" cy="34" r="2.5" fillOpacity={0.6} /></g>
+        <circle cx="184" cy="76" r="11" fill="#fff" /><circle cx="184" cy="76" r="5" fill="#febf46" />
+        <g fill="#febf46"><circle cx="34" cy="98" r="3" /><circle cx="262" cy="84" r="3.5" /><circle cx="292" cy="106" r="2.5" /><circle cx="238" cy="108" r="2" /></g>
+      </>
+    ) : game === 'glide' ? (
+      <>
+        <rect width="320" height="120" fill="#1482ff" />
         <g fill="#fff" fillOpacity={0.3}>
           <rect x="22" y="22" width="58" height="16" rx="8" /><rect x="36" y="14" width="30" height="16" rx="8" />
           <rect x="226" y="70" width="70" height="18" rx="9" /><rect x="244" y="60" width="34" height="18" rx="9" />
@@ -25,8 +31,7 @@ export const GameArt = ({ game, className }: { game: GameId; className?: string 
       </>
     ) : (
       <>
-        <defs><linearGradient id="g-road" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset="1" stopColor="#006ad6" /></linearGradient></defs>
-        <rect width="320" height="120" fill="url(#g-road)" />
+        <rect width="320" height="120" fill="#1482ff" />
         <path d="M110 120 L140 0 H180 L210 120 Z" fill="#0b2559" fillOpacity={0.35} />
         <g className="game-lanes" stroke="#fff" strokeOpacity={0.8} strokeWidth="3" strokeDasharray="10 12">
           <path d="M150 120 L157 0" /><path d="M170 120 L163 0" />

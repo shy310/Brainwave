@@ -1,4 +1,4 @@
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, withoutWave } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -11,6 +11,7 @@ for (const lang of ['en', 'he'] as const) {
   const tw = t.week;
 
   test(`streak, minutes and weekly totals on Home (${lang})`, async ({ page }) => {
+    await withoutWave(page);
     await page.clock.install();
     await onboard(page, { hebrew: lang === 'he' });
     // Studied the two previous days.

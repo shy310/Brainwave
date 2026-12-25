@@ -2,27 +2,25 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
-import { LectureThumb } from './LectureThumb';
+import { Loading } from '@/ui/WaveLoader';
+import { folderTone } from './LectureThumb';
+import { LectureRow, useKnown } from './LectureRow';
 import { TOOL_META, type Tool } from '@/ui/tools';
-import { KeyTile } from '@/ui/KeyTile';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input, Select } from '@/ui/Field';
-import { linkButton } from '@/features/learn/TopicPage';
+import { linkButton } from '@/ui/linkButton';
+import { lectureTitle } from './title';
 import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
 import { useDragReorder } from './useDragReorder';
 import { useDueCount } from './reviews';
 import { UpNextBanner } from '@/features/schedule/UpNext';
-import { WaveScene } from '@/ui/Mascot';
-import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
-import { StarBurst } from '@/ui/Feedback';
 import { ContextMenu, useContextTriggers, type ContextMenuState } from '@/ui/ContextMenu';
 import { Sheet } from '@/ui/Sheet';
 import { ListSection } from '@/ui/List';
@@ -30,13 +28,12 @@ import { askConfirm } from '@/ui/Confirm';
 
 const VIEW_KEY = 'bw.lectures.view';
 
-export const lectureTitle = (l: Pick<LectureSummary, 'title' | 'created_at'>, untitled: string, locale: string) =>
-  l.title || `${untitled} · ${new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}`;
-
+/** A folder in the list beside the lectures; on a phone a row of them above. */
 const chip = (active: boolean) => cn(
-  'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors',
-  active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface hover:bg-surface-2',
+  'inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 font-semibold lg:w-full',
+  active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line lg:bg-transparent lg:hover:bg-surface-2',
 );
+const Count = ({ n }: { n: number }) => <span className="ms-auto text-sm font-medium tabular-nums opacity-75">{n}</span>;
 
 export default function LecturesPage() {
   const { t, locale } = useI18n();
@@ -65,7 +62,7 @@ export default function LecturesPage() {
       .catch((err) => { console.error(err); setError(true); });
   }, []);
 
-  const due = useDueCount();
+  const due = useDueCount() ?? 0, known = useKnown();
 
   useEffect(() => { storage.set(VIEW_KEY, JSON.stringify({ sort, folder })); }, [sort, folder]);
   // A remembered folder that no longer exists falls back to All.
@@ -156,12 +153,13 @@ export default function LecturesPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ToolHero tool="lectures" title={t.lectures.title} subtitle={t.lectures.subtitle} actions={(
         <>
-          <Link to="/lectures/new" className={heroAction('lectures')}>
+          {/* Without lectures the same button is in the empty state below. */}
+          {items?.length !== 0 && <Link to="/lectures/new" className={heroAction('lectures')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
-          </Link>
+          </Link>}
           <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'secondary')}>
             <Search className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t.home.quick.search}</span>
           </Link>
@@ -174,59 +172,48 @@ export default function LecturesPage() {
       {!items && !error && <Loading label={t.common.loading} />}
 
       {items?.length === 0 && (
-        <Card className="flex flex-col items-center gap-4 p-10 text-center">
-          <WaveScene scene="record" size={168} />
-          <div>
-            <h2 className="text-lg font-semibold">{t.lectures.empty}</h2>
-            <p className="mt-1 max-w-md text-muted">{t.lectures.emptyBody}</p>
+        <EmptyState title={t.lectures.empty} body={<>{t.lectures.emptyBody} {t.lectures.example.body}</>} action={(
+          <div className="flex flex-wrap gap-3">
+            <Link to="/lectures/new" className={cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700')}><Plus className="size-5" aria-hidden="true" />{t.lectures.newLecture}</Link>
+            <ExampleLectureButton />
           </div>
-          <Link to="/lectures/new" className={cn(linkButton, 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700')}>
-            <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
-          </Link>
-        </Card>
+        )} />
       )}
 
-      <StudyTools due={due} />
-
       {hasAny && (
-        <>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-9" dir="auto" />
-            </div>
-            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="sm:w-48">
-              {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
-            </Select>
-          </div>
-
-          <nav aria-label={tl.folders} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            <button type="button" className={chip(activeFolder === 'all')} aria-pressed={activeFolder === 'all'} onClick={() => setFolder('all')}>
-              {tl.all} <span className="opacity-70">{items!.length}</span>
-            </button>
+        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
+          <nav aria-label={tl.folders} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0">
+            <button type="button" className={chip(activeFolder === 'all')} aria-pressed={activeFolder === 'all'} onClick={() => setFolder('all')}>{tl.all}<Count n={items!.length} /></button>
             {hasFavorites && (
               <button type="button" className={chip(activeFolder === 'favorites')} aria-pressed={activeFolder === 'favorites'} onClick={() => setFolder('favorites')}>
-                <Star className="size-4 shrink-0" aria-hidden="true" />{tl.favorites} <span className="opacity-70">{items!.filter((l) => l.favorite).length}</span>
+                <Star className="size-4 shrink-0" aria-hidden="true" />{tl.favorites}<Count n={items!.filter((l) => l.favorite).length} />
               </button>
             )}
             {shownFolders.map((f) => (
               <button key={f.id} type="button" {...drag.itemProps(f.id)}
-                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none', drag.dragging === f.id && 'cursor-grabbing opacity-80 shadow-[var(--shadow-lift)] ring-2 ring-brand-400')}
+                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none lg:touch-pan-y', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
                 aria-pressed={activeFolder === f.id} onClick={() => { setFolder(f.id); setRenaming(false); }}>
-                <FolderIcon className="size-4 shrink-0" aria-hidden="true" /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span> <span className="opacity-70">{count(f.id)}</span>
+                <i aria-hidden="true" className="h-4 w-[5px] shrink-0 rounded-[3px]" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
               </button>
             ))}
             {folders.length > 0 && count('none') > 0 && (
-              <button type="button" className={chip(activeFolder === 'none')} aria-pressed={activeFolder === 'none'} onClick={() => setFolder('none')}>
-                {tl.unfiled} <span className="opacity-70">{count('none')}</span>
-              </button>
+              <button type="button" className={chip(activeFolder === 'none')} aria-pressed={activeFolder === 'none'} onClick={() => setFolder('none')}>{tl.unfiled}<Count n={count('none')} /></button>
             )}
             {!creating && (
-              <button type="button" className={cn(chip(false), 'border-dashed')} onClick={() => { setCreating(true); setName(''); }}>
-                <FolderPlus className="size-4" aria-hidden="true" />{tl.newFolder}
-              </button>
+              <button type="button" className={cn(chip(false), 'text-link')} onClick={() => { setCreating(true); setName(''); }}><FolderPlus className="size-5" aria-hidden="true" />{tl.newFolder}</button>
             )}
           </nav>
+
+          <div className="min-w-0 space-y-5">
+          <div className="flex gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11" dir="auto" />
+            </div>
+            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[359px]:max-w-36 sm:max-w-48">
+              {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
+            </Select>
+          </div>
 
           {creating && (
             <form onSubmit={createFolder} className="flex gap-2">
@@ -259,63 +246,35 @@ export default function LecturesPage() {
 
           {activeFolder !== 'none' && activeFolder !== 'favorites' && (activeFolder === 'all' ? items!.length : count(activeFolder)) > 0 && (
             <div className="flex flex-wrap gap-2">
-              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-1 border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 sm:flex-none dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-100')}>
-                <BookOpenCheck className="size-4" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
+              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+                <BookOpenCheck className="size-5 shrink-0" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
               </Link>
-              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-1 border border-line bg-surface hover:bg-surface-2 sm:flex-none')}>
-                <Gamepad2 className="size-4" aria-hidden="true" />{t.game.play}
+              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+                <Gamepad2 className="size-5 shrink-0" aria-hidden="true" />{t.game.play}
               </Link>
             </div>
           )}
 
           {shown.length === 0 && (
-            <div className="space-y-2 text-center">
-              <EmptyState icon={query.trim() ? Search : FolderIcon} scene={query.trim() ? 'search' : undefined} body={query.trim() ? tl.noResults(query.trim()) : tl.emptyFolder} className="border-0 bg-transparent" />
-              {query.trim() && (
-                <Link to={`/search?q=${encodeURIComponent(query.trim())}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
-                  <Search className="size-4" aria-hidden="true" />{t.search.open}
-                </Link>
-              )}
-            </div>
+            <EmptyState body={query.trim() ? tl.noResults(query.trim()) : tl.emptyFolder}
+              action={query.trim() ? <Link to={`/search?q=${encodeURIComponent(query.trim())}`} className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-link hover:underline"><Search className="size-5" aria-hidden="true" />{t.search.open}</Link> : undefined} />
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {shown.map((l) => {
-              const inFolder = folders.find((f) => f.id === l.folder_id);
-              return (
+          {shown.length > 0 && (
+            <ul className="border-t-[1.5px] border-line">
+              {shown.map((l) => (
                 // Right-click, long-press or the ⋯ button for Rename, Favorite, Move and Delete.
-                <div key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
-                <Link to={`/lectures/${l.id}`} className="group block min-w-0 rounded-[var(--radius-card)]">
-                  <Card className="lift flex items-center gap-4 p-4 pe-12">
-                    <LectureThumb source={l.source} size="md" className="tool-tile-hover" />
-                    <div className="min-w-0 flex-1">
-                      <p className="flex min-w-0 items-center gap-1.5 font-display text-[17px] font-bold">
-                        <span className="truncate" dir="auto">{untitled(l)}</span>
-                        {l.favorite && <StarBurst label={tl.starred} />}
-                      </p>
-                      <p className="mt-0.5 text-sm text-muted">
-                        {t.lectures.sources[l.source]}
-                        {l.duration_sec > 0 && ` · ${t.lectures.minutes(Math.max(1, Math.round(l.duration_sec / 60)))}`}
-                        {' · '}{new Date(l.created_at).toLocaleDateString(dateLocale(locale))}
-                        {inFolder && activeFolder === 'all' && <> · <span dir="auto">{inFolder.name}</span></>}
-                      </p>
-                    </div>
-                    {l.status !== 'ready' && (
-                      <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-                        l.status === 'error' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200')}>
-                        {t.lectures.status[l.status]}
-                      </span>
-                    )}
-                  </Card>
-                </Link>
-                <button type="button" aria-label={tl.options(untitled(l))} aria-haspopup="menu"
-                  onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(l)(r.left, r.bottom + 4); }}
-                  className="absolute end-2 top-3 flex size-9 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
-                  <MoreHorizontal className="size-5" aria-hidden="true" />
-                </button>
-                </div>
-              );
-            })}
+                <li key={l.id} className="flex min-w-0 select-none items-center gap-1 border-b-[1.5px] border-line [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
+                  <LectureRow lecture={l} tone={folderTone(folders, l.folder_id)} known={known.get(l.id)} folder={activeFolder === 'all' ? folders.find((f) => f.id === l.folder_id)?.name : undefined} className="flex-1" />
+                  <button type="button" aria-label={tl.options(untitled(l))} aria-haspopup="menu"
+                    onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(l)(r.left, r.bottom + 4); }}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
+                    <MoreHorizontal className="size-6" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           </div>
 
           <ContextMenu menu={menu} onClose={closeMenu} />
@@ -335,18 +294,19 @@ export default function LecturesPage() {
                   return (
                     <button key={f.id || 'none'} type="button" role="radio" aria-checked={on}
                       onClick={() => { if (editing) void patchLecture(editing.lecture.id, { folder_id: f.id || null }); setEditing(null); }}
-                      className="flex min-h-14 w-full items-center gap-3 px-4 text-start hover:bg-surface-2">
+                      className="flex min-h-14 w-full items-center gap-3 text-start hover:text-link">
                       <FolderIcon className="size-[18px] shrink-0 text-muted" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{f.name}</span>
-                      {on && <Check className="size-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />}
+                      {on && <Check className="size-5 shrink-0 text-link" aria-hidden="true" />}
                     </button>
                   );
                 })}
               </ListSection>
             </div>
           </Sheet>
-        </>
+        </div>
       )}
+      <StudyTools due={due} />
     </div>
   );
 }
@@ -364,21 +324,20 @@ const StudyTools = ({ due }: { due: number }) => {
     { to: '/calendar', tool: 'calendar', title: tt.calendar, body: tt.calendarBody },
   ];
   return (
-    // The study tools for these lectures as a launcher row of keycaps; the review key carries how many cards are due.
-    <section aria-label={tt.title}>
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
-        {tools.map((x) => (
-          <li key={x.to} className="w-[5.5rem] shrink-0 sm:w-auto">
-            <Link to={x.to} className="group relative flex h-full flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center text-[13px] font-semibold leading-tight transition-colors hover:bg-surface">
-              <span className="relative">
-                <KeyTile icon={TOOL_META[x.tool].icon} tint={TOOL_META[x.tool].tile} size="lg" />
-                {x.highlight && <span className="absolute -end-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-400 px-1.5 text-xs font-bold tabular-nums text-brand-950 ring-2 ring-bg" aria-hidden="true">{due}</span>}
-              </span>
-              <span className="line-clamp-2">{x.title}</span>
-              <span className="sr-only">{x.body}</span>
-            </Link>
-          </li>
-        ))}
+    <section aria-labelledby="study-tools" className="pt-4">
+      <h2 id="study-tools" className="text-xl font-extrabold">{tt.title}</h2>
+      <ul className="mt-3 grid gap-x-10 border-t-[1.5px] border-line sm:grid-cols-2">
+        {tools.map((x) => {
+          const Icon = TOOL_META[x.tool].icon;
+          return (
+            <li key={x.to} className="border-b-[1.5px] border-line">
+              <Link to={x.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
+                <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
+                <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link">{x.title}</span><span className={cn('block text-[14.5px]', x.highlight ? 'font-semibold' : 'text-muted')}>{x.body}</span></span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

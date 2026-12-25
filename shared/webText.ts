@@ -50,14 +50,3 @@ export const readablePage = (html: string): { title: string; text: string } => {
   }
   return { title, text: htmlToText(body) };
 };
-
-/** Addresses a server must never fetch for a user: this machine, private networks, cloud metadata. */
-export const isPrivateAddress = (ip: string): boolean => {
-  const v = ip.toLowerCase().replace(/^::ffff:/, '');
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(v)) {
-    const [a, b] = v.split('.').map(Number);
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
-      || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-  }
-  return v === '::' || v === '::1' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe8') || v.startsWith('fe9') || v.startsWith('fea') || v.startsWith('feb');
-};

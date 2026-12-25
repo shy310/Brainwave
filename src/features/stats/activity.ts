@@ -1,8 +1,13 @@
 import { useEffect } from 'react';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { isConnectionError } from '@/lib/connection';
+import { countLater } from '@/lib/outbox';
 import { bumpDay, localDay, type ActivityDelta, type DayActivity } from '@shared/activity';
 import { isFocusing } from '@/features/focus/focus';
+import { isVisitor } from '@/features/auth/visitor';
 
 const DEMO_KEY = 'bw.studyDays';
 const readDemo = (): DayActivity[] => {
@@ -12,20 +17,26 @@ const readDemo = (): DayActivity[] => {
 /** Study activity per day, in Supabase or (demo mode) this browser. Failures never interrupt studying. */
 export const activityRepo = {
   async bump(delta: ActivityDelta) {
+    if (isVisitor()) return; // nobody to count for
     const day = localDay();
     if (!supabase) { storage.set(DEMO_KEY, JSON.stringify(bumpDay(readDemo(), day, delta))); return; }
     const { error } = await supabase.rpc('bump_study_day', {
       p_day: day, p_minutes: delta.minutes ?? 0, p_cards: delta.cards ?? 0, p_quizzes: delta.quizzes ?? 0, p_lectures: delta.lectures ?? 0,
     });
-    if (error) console.warn('Study activity not saved (migration 0011 not run?)', error.message);
+    if (error && isConnectionError(error)) countLater(day, { ...delta });
+    else if (error) console.warn('Study activity not saved (migration 0011 not run?)', error.message);
   },
 
   async list(sinceDays = 400): Promise<DayActivity[]> {
     if (!supabase) return readDemo();
     const since = new Date(); since.setDate(since.getDate() - sinceDays);
-    const { data, error } = await supabase.from('study_days').select('day, minutes, cards, quizzes, lectures').gte('day', localDay(since)).order('day');
-    if (error) { console.warn('Study activity unavailable', error.message); return []; }
-    return data as DayActivity[];
+    const db = supabase;
+    return withCopy(`activity:${sinceDays}`, async () => {
+      const { data, error } = await db.from('study_days').select('day, minutes, cards, quizzes, lectures').gte('day', localDay(since)).order('day');
+      if (error && isMissingTable(error)) { console.warn('Study activity unavailable', error.message); return []; }
+      if (error) throw error;
+      return data as DayActivity[];
+    });
   },
 };
 

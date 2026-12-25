@@ -30,20 +30,22 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 ---
 
 ## 3. Design System & Product Identity
-* **Mascot & Tone**: "Playful Intelligence" featuring **Wave** the mascot, a blue drop (poses in `public/brand/mascot/`, used through `src/ui/Mascot.tsx`).
-* **Design Spec**: Follow `DESIGN.md` for color tokens (`primary: #0064e6`, `navy-ink: #0b2559`, etc.; the blues, navy and yellow come from the logo in `public/brand/`) and typography (`Varela Round` for display, `Rubik` for text).
+* **What it is**: a real study app. My material goes in; notes, quizzes, flashcards and podcasts come out. Tidy and quick, warmer because of Wave. Games are a break and never lead.
+* **Design Spec**: follow `DESIGN.md`. Colours come from Wave (blue `#0064e6`, navy `#0b2559`, white, pale blue `#edf5ff`; yellow `#febf46` only for finished or important). One font, `Rubik`, served by the app via `@fontsource`, never from Google Fonts. Lists are lines on the page; a box is only for something you pick up, press or answer.
+* **Wave** is the only character: water, a blue drop with a curl, two white eyes and a yellow spark. No mouth, pupils, arms or hands, never human. He lives in `src/wave/`: pages tell him what happened with `tellWave(...)`, he decides. One on a screen, never over words, never takes a click. No other mascots or faces.
 * **Languages**: Full multilingual and RTL support (English, Hebrew, Arabic, Russian). Maintain right-to-left layout integrity for HE and AR.
 
 ---
 
 ## 4. Current Roadmap & Active Focus
-* **Design & Engagement Upgrade**: Moving beyond flat AI notes to addictive, gamified microlearning:
-  * **Turbo Learn AI patterns**: Bite-sized swipeable flashcards, micro-quizzes, XP feedback, and celebratory progress loops.
-  * **ThetaWise patterns**: Socratic hint-based learning (progressive hints instead of dumping full solutions) and dual-pane workspace for STEM/Math tutoring.
+* **Studying first**: home shows adding, today and my material; the lecture page is notes first with the tools one tap away.
+* **Kind, active learning**: one question at a time, hints before answers, wrong ones come back. No streak pressure, no guilt.
 * **Component Modularity**: Refactoring large views into scoped, testable feature directories in `src/`.
 
 ---
 
 ## 5. Development Guidelines
-* Run `npm run build` or `npm run check` before committing to ensure TypeScript builds cleanly.
+* Run `npm run check` (types, unit tests, build) before committing. `npm run build` alone does not check types.
+* `npm run test:account` tests real accounts on bad connections with a stand-in for Supabase. A failed request must never look like "no data" (see `src/lib/connection.ts`), and answers go through `src/lib/outbox.ts`.
+* The first download must stay small (`tests/e2e/first-load.spec.ts` fails above its limit). A page file (`*Page.tsx`) should export only the page: helpers other pages need go in their own file.
 * Keep commit messages descriptive and include co-author trailers if applicable.

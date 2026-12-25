@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUp, Hand, Mic, Square, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -9,10 +10,11 @@ import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Field';
 import { Shimmer } from '@/ui/Feedback';
 import type { Locale } from '@shared/locales';
-import type { PodcastAnswer, PodcastScript } from '@shared/media';
+import type { PodcastAnswer } from '@shared/media';
+import type { PodcastScript } from '@shared/podcast';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
 import { primeAudio } from '@/features/media/cloudVoice';
-import { useDictation } from '@/features/media/useDictation';
+import { THINKING, useDictation } from '@/features/media/useDictation';
 
 export interface AskedQuestion { question: string; lines: PodcastAnswer['lines'] }
 
@@ -42,7 +44,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const [asked, setAsked] = useState<AskedQuestion | null>(null);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState('');
-  const mic = useDictation(locale);
+  const mic = useDictation(locale, { pause: THINKING });
   const [round, setRound] = useState(0);
   const hosts = script.hosts.map((h) => h.name);
 
@@ -73,16 +75,14 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(draft); setDraft(''); };
 
   return (
-    <section aria-label={th.title} className="relative space-y-4 overflow-hidden rounded-[var(--radius-card)] border border-amber-300 bg-amber-50/70 p-5 animate-pop-in dark:border-amber-700/60 dark:bg-amber-950/30">
+    <section aria-label={th.title} className="relative animate-fade-in space-y-4 rounded-[var(--radius-card)] border-2 border-accent-400 p-5">
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow-sm">
-          <Hand className="size-6 animate-wave" aria-hidden="true" />
-        </span>
+        <Hand className="size-8 shrink-0 animate-wave text-link" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
-          <p className="text-sm text-muted">{asked ? asked.question : th.body}</p>
+          <h2 className="text-xl font-extrabold tracking-tight">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
+          <p className="text-muted">{asked ? ltr(asked.question) : th.body}</p>
         </div>
-        <Button variant="ghost" size="sm" className="size-9 shrink-0 px-0" aria-label={th.lower} title={th.lower} onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={th.lower} title={th.lower} onClick={onClose}>
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
@@ -99,9 +99,8 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
             <div className="flex flex-col items-center gap-2 py-1">
               <button type="button" onClick={() => (mic.listening ? mic.stop() : mic.start((words) => void ask(words)))}
                 aria-pressed={mic.listening} aria-label={mic.listening ? th.stop : th.speak}
-                className={cn('relative flex size-16 items-center justify-center rounded-full text-white shadow-[var(--shadow-lift)] transition-transform active:scale-95',
-                  mic.listening ? 'bg-rose-500' : 'bg-brand-600 hover:bg-brand-700')}>
-                {mic.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50 motion-reduce:hidden" aria-hidden="true" />}
+                className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform',
+                  mic.listening ? 'bg-rose-600' : 'bg-brand-600 hover:bg-brand-700')}>
                 {mic.listening ? <Square className="relative size-6" weight="fill" aria-hidden="true" /> : <Mic className="size-7" aria-hidden="true" />}
               </button>
               <p className="min-h-5 text-center text-sm text-muted" aria-live="polite" dir="auto">
@@ -112,7 +111,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
           <form onSubmit={submit} className="flex gap-2">
             <Input aria-label={th.type} placeholder={th.type} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} dir="auto"
               autoFocus={!mic.supported} className="h-11 bg-surface" />
-            <Button type="submit" className="size-11 shrink-0 px-0" aria-label={t.tutor.send} disabled={!draft.trim()}>
+            <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
               <ArrowUp className="size-5" aria-hidden="true" />
             </Button>
           </form>
@@ -139,12 +138,12 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
       <ol className="space-y-2" aria-live="polite">
         {lines.map((l, i) => (
           <li key={i} className={cn('flex gap-2.5 rounded-xl p-2 transition-[background-color,opacity] duration-300',
-            i === answer.index && answer.playing ? 'bg-white/80 shadow-sm dark:bg-white/10' : i > answer.index && !ended ? 'opacity-45' : '')}>
-            <span className={cn('mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-              l.speaker === 0 ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200')} aria-hidden="true">
+            i === answer.index && answer.playing ? 'bg-surface-2' : i > answer.index && !ended ? 'opacity-45' : '')}>
+            <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+              l.speaker === 0 ? 'bg-brand-600 text-white' : 'bg-brand-200 text-brand-950')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>
-            <p className="min-w-0 flex-1 text-sm" dir="auto"><span className="font-medium">{hosts[l.speaker]}: </span>{l.text}</p>
+            <p className="min-w-0 flex-1 text-[17px] leading-snug" dir="auto"><span className="font-bold">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
           </li>
         ))}
       </ol>

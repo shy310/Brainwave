@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { askConfirm } from '@/ui/Confirm';
+import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { ToolHero } from '@/ui/PageHeader';
-import { History, PenLine, RotateCcw, Sparkles } from '@/ui/icons';
+import { PenLine } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Select, Textarea } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { MAX_GRADED_ANSWER, type GradeAnswer } from '@shared/grading';
+import { useFailed } from '@/lib/useFailed';
+import { PartFailed } from '@/ui/NoConnection';
 import { MAX_SLIDES_CHARS } from '@shared/lectures';
 import { lectureRepo, transcriptOf, type LectureSummary } from '@/features/lectures/repo';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
+import { lectureTitle } from '@/features/lectures/title';
 import { addAttempt, graderRepo, loadTasks, taskId, type Task } from './history';
 import { dateLocale } from '@shared/locales';
 
@@ -24,7 +29,7 @@ interface Draft { question: string; answer: string; rubric: string; lectureId: s
 const TONE = {
   correct: 'text-emerald-600 dark:text-emerald-400',
   partial: 'text-amber-600 dark:text-amber-400',
-  incorrect: 'text-rose-600 dark:text-rose-400',
+  incorrect: 'text-rose-600 dark:text-rose-300',
 } as const;
 
 /** Paste any answer or essay and get a score, criteria, feedback and an improved version. */
@@ -45,15 +50,32 @@ export default function GraderPage() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
   const answerRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(() => {}); }, []);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.list().then((l) => setLectures(l.filter((x) => x.status === 'ready'))).catch(fail); }, [attempt, fail]);
   // History from every device (this browser's copy shows first).
-  useEffect(() => { graderRepo.list().then(setTasks).catch(() => {}); }, []);
+  useEffect(() => { graderRepo.list().then(setTasks).catch((err) => console.warn('Only the attempts on this device are shown', err)); }, [attempt]);
 
   // Keep the draft on this device, so nothing is lost if the page closes.
   useEffect(() => {
     const id = setTimeout(() => storage.set(DRAFT_KEY, JSON.stringify({ question, answer, rubric, lectureId } satisfies Draft)), 400);
     return () => clearTimeout(id);
   }, [question, answer, rubric, lectureId]);
+
+  // An essay that was planned and written in BrainWave. A text that is still here is never thrown away without asking.
+  const sent = useLocation().state as { question?: string; answer?: string } | null, navigate = useNavigate();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!sent?.answer || asked.current) return;
+    asked.current = true;
+    const { question: q = '', answer: a } = sent;
+    const last = loadTasks().find((x) => x.id === taskId(question))?.attempts.at(-1)?.answer;
+    const own = answer.trim() && answer.trim() !== a && answer.trim() !== last;
+    void Promise.resolve(!own || askConfirm({ message: ESSAY_TEXTS[locale].replaceDraft, action: 'replace' })).then((yes) => {
+      if (yes) { if (q !== question) setRubric(''); setQuestion(q); setAnswer(a); setResult(null); }
+      void navigate('.', { replace: true, state: null });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it arrives
+  }, [sent]);
 
   const task = tasks.find((x) => x.id === taskId(question));
 
@@ -100,7 +122,7 @@ export default function GraderPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <ToolHero tool="grader" title={tg.title} subtitle={tg.subtitle} />
 
-      <Card className="p-6">
+      <section>
         <form onSubmit={grade} className="space-y-4">
           <Field label={tg.question}>
             {(id) => <Textarea id={id} rows={3} maxLength={4000} value={question} placeholder={tg.questionPlaceholder} dir="auto" onChange={(e) => setQuestion(e.target.value)} />}
@@ -121,68 +143,70 @@ export default function GraderPage() {
               )}
             </Field>
           )}
+          {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" size="lg" loading={busy} icon={<Sparkles className="size-5" />} disabled={question.trim().length < 3 || !answer.trim()}>
+            <Button type="submit" size="lg" loading={busy} disabled={question.trim().length < 3 || !answer.trim()}>
               {busy ? tg.grading : tg.grade}
             </Button>
             {(question || answer) && <Button variant="ghost" onClick={fresh}>{tg.newTask}</Button>}
           </div>
           <p className="text-xs text-muted">{tg.draftSaved}</p>
+          {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-link underline-offset-4 hover:underline ">{ESSAY_TEXTS[locale].planFirst}</Link>}
         </form>
-      </Card>
+      </section>
 
       {result && (
-        <section id="grade-result" className="space-y-4 scroll-mt-20" aria-live="polite">
-          <Card className="flex items-center gap-5 p-6">
-            <p className={cn('text-5xl font-bold tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
-            <div className="min-w-0">
-              <p className={cn('text-lg font-semibold', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
-              <p className="text-sm text-muted" dir="auto">{result.feedback}</p>
+        <section id="grade-result" className="space-y-8 scroll-mt-20" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-fg pt-5">
+            <p className={cn('text-[4rem] font-extrabold leading-none tracking-tight tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
+            <div className="min-w-0 flex-1 basis-64">
+              <p className={cn('text-xl font-extrabold tracking-tight', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
+              <p className="text-[17px]" dir="auto">{ltr(result.feedback)}</p>
             </div>
-          </Card>
+          </div>
 
-          <ul className="grid gap-3 sm:grid-cols-2" aria-label={t.grader.feedback}>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2" aria-label={t.grader.feedback}>
             {result.criteria.map((c, i) => (
               <li key={i}>
-                <Card className="h-full space-y-2 p-4">
+                <div className="h-full space-y-2 border-t-[1.5px] border-line pt-3">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-medium" dir="auto">{c.name}</p>
+                    <p className="text-lg font-bold" dir="auto">{c.name}</p>
                     <p className="tabular-nums font-semibold">{c.score}/10</p>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                    <div className={cn('h-full rounded-full', c.score >= 7 ? 'bg-emerald-500' : c.score >= 4 ? 'bg-amber-500' : 'bg-rose-500')} style={{ width: `${c.score * 10}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded bg-line" aria-hidden="true">
+                    <div className={cn('h-full', c.score >= 7 ? 'bg-emerald-600' : c.score >= 4 ? 'bg-brand-600' : 'bg-rose-600')} style={{ width: `${c.score * 10}%` }} />
                   </div>
-                  <p className="text-sm text-muted" dir="auto">{c.comment}</p>
-                </Card>
+                  <p className="text-muted" dir="auto">{c.comment}</p>
+                </div>
               </li>
             ))}
           </ul>
 
           {(result.strengths.length > 0 || result.improvements.length > 0) && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {result.strengths.length > 0 && (
-                <Card className="p-4">
-                  <h2 className="mb-2 font-semibold">{tg.strengths}</h2>
-                  <ul className="list-disc space-y-1 ps-5 text-sm">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
-                </Card>
+                <section>
+                  <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.strengths}</h2>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                </section>
               )}
               {result.improvements.length > 0 && (
-                <Card className="p-4">
-                  <h2 className="mb-2 font-semibold">{tg.improvements}</h2>
-                  <ul className="list-disc space-y-1 ps-5 text-sm">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
-                </Card>
+                <section>
+                  <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improvements}</h2>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                </section>
               )}
             </div>
           )}
 
           {result.improved && (
-            <Card className="space-y-3 p-4">
+            <section className="space-y-3">
               <Button variant="secondary" size="sm" aria-expanded={showImproved} onClick={() => setShowImproved((v) => !v)}>
                 {showImproved ? tg.hideImproved : tg.showImproved}
               </Button>
-              {showImproved && <div><h2 className="mb-2 font-semibold">{tg.improved}</h2><Rich text={result.improved} /></div>}
-            </Card>
+              {showImproved && <div><h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improved}</h2><Rich text={result.improved} /></div>}
+            </section>
           )}
 
           <Button icon={<PenLine className="size-4" />} onClick={() => { answerRef.current?.focus(); answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
@@ -192,9 +216,9 @@ export default function GraderPage() {
       )}
 
       {task && task.attempts.length > 1 && (
-        <Card className="p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><History className="size-4" aria-hidden="true" />{tg.attempts}</h2>
-          <ol className="space-y-1 text-sm">
+        <section>
+          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.attempts}</h2>
+          <ol className="space-y-1.5">
             {task.attempts.map((a, i) => {
               const delta = i > 0 ? a.grade.score - task.attempts[i - 1].grade.score : 0;
               return (
@@ -207,22 +231,22 @@ export default function GraderPage() {
               );
             })}
           </ol>
-        </Card>
+        </section>
       )}
 
       {tasks.filter((x) => x.id !== task?.id).length > 0 && (
-        <Card className="p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><RotateCcw className="size-4" aria-hidden="true" />{tg.pastTasks}</h2>
+        <section>
+          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.pastTasks}</h2>
           <ul className="divide-y divide-line">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
-              <li key={x.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate" dir="auto">{x.question}</span>
+              <li key={x.id} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1 truncate" dir="auto">{ltr(x.question)}</span>
                 <span className="font-semibold tabular-nums">{x.attempts.at(-1)?.grade.score}</span>
                 <Button size="sm" variant="ghost" onClick={() => reopen(x)}>{tg.reopen}</Button>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
     </div>
   );

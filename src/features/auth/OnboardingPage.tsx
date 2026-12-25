@@ -1,15 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { WaveHere } from '@/wave/Here';
+import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider';
-import { takeReturnTo } from './guards';
+import { takeReturnTo } from './returnTo';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Input, Select } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import { Alert } from '@/ui/Alert';
 import { Logo } from '@/ui/Logo';
-import { Mascot } from '@/ui/Mascot';
 import { GRADES, type Grade } from '@shared/grades';
 import { NATIVE_NAME, LOCALES, type Locale } from '@shared/locales';
 import { STUDY_GOALS, summaryModeForGoal, type StudyGoal } from '@shared/profile';
@@ -25,12 +24,15 @@ export default function OnboardingPage() {
   const [lectureLanguage, setLectureLanguage] = useState<LectureLanguage>(profile?.lecture_language ?? 'auto');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [noName, setNoName] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
 
   if (profile?.onboarded) return <Navigate to="/" replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    // Say what's missing instead of a button that does nothing.
+    if (!name.trim()) { setNoName(true); nameInput.current?.focus(); return; }
     setBusy(true); setError(false);
     try {
       await updateProfile({
@@ -43,19 +45,19 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
-      <Logo className="mb-4 self-center" />
-      {/* Wave waves hello from just above the card. */}
-      <Mascot mood="waving" size={120} className="relative z-10 -mb-5 self-center" />
-      <Card className="p-6 pt-8 shadow-[var(--shadow-lift)] sm:p-8 sm:pt-10 animate-fade-up">
-        <form onSubmit={submit} className="space-y-5">
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
+      <Logo className="self-start" />
+      
+      <div className="border-t-2 border-fg pt-6">
+        <WaveHere at="ledge" tell="hello" />
+        <form onSubmit={submit} noValidate className="space-y-5">
           <div>
-            <h1 className="text-3xl font-bold">{t.onboarding.title}</h1>
-            <p className="mt-1 text-muted">{t.onboarding.subtitle}</p>
+            <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.onboarding.title}</h1>
+            <p className="mt-2 text-[17px] text-muted">{t.onboarding.subtitle}</p>
           </div>
           {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
-          <Field label={t.onboarding.name}>
-            {id => <Input id={id} required maxLength={60} autoComplete="given-name" placeholder={t.onboarding.namePlaceholder} value={name} onChange={e => setName(e.target.value)} />}
+          <Field label={t.onboarding.name} error={noName && !name.trim() ? t.onboarding.nameMissing : undefined}>
+            {(id, describedBy) => <Input ref={nameInput} id={id} required aria-invalid={noName && !name.trim()} aria-describedby={describedBy} maxLength={60} autoComplete="given-name" placeholder={t.onboarding.namePlaceholder} value={name} onChange={e => setName(e.target.value)} />}
           </Field>
           <Field label={t.onboarding.grade}>
             {id => (
@@ -79,13 +81,13 @@ export default function OnboardingPage() {
             )}
           </Field>
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium">{t.onboarding.language}</span>
+            <span className="block font-semibold">{t.onboarding.language}</span>
             <Segmented<Locale> label={t.onboarding.language} value={locale} onChange={setLocale}
               options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l] }))} />
           </div>
-          <Button type="submit" block size="lg" loading={busy} disabled={!name.trim()}>{t.onboarding.finish}</Button>
+          <Button type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>
         </form>
-      </Card>
+      </div>
     </div>
   );
 }

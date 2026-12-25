@@ -1,0 +1,172 @@
+# The redesign, for Shy
+
+Try it: https://brainwave-git-redesign-shys-projects-ab3f1500.vercel.app (the test link, not the live website)
+
+BrainWave is now one tidy study app in Wave's colours. My material goes in; notes, quizzes, flashcards and podcasts come out. Wave comes when there is a reason, does something, and leaves again.
+
+## Before and after
+
+Left is before, right is after. More pictures (four of every page: light, dark, English, Hebrew) are in `before/` and `after/`.
+
+### Home
+| Before | After |
+|---|---|
+| ![Before](before/home-en-light-laptop.webp) | ![After](after/home-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/home-he-light-phone.webp) | ![After](after/home-he-light-phone.webp) |
+
+
+### A lecture
+| Before | After |
+|---|---|
+| ![Before](before/lecture-en-light-laptop.webp) | ![After](after/lecture-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/lecture-he-dark-phone.webp) | ![After](after/lecture-he-dark-phone.webp) |
+
+
+### My lectures
+| Before | After |
+|---|---|
+| ![Before](before/lectures-en-light-laptop.webp) | ![After](after/lectures-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/lectures-en-dark-phone.webp) | ![After](after/lectures-en-dark-phone.webp) |
+
+
+### Learn
+| Before | After |
+|---|---|
+| ![Before](before/learn-he-light-laptop.webp) | ![After](after/learn-he-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/learn-en-light-phone.webp) | ![After](after/learn-en-light-phone.webp) |
+
+
+### Add something, or record
+| Before | After |
+|---|---|
+| ![Before](before/record-en-light-laptop.webp) | ![After](after/record-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/record-he-light-phone.webp) | ![After](after/record-he-light-phone.webp) |
+
+
+### Exams
+| Before | After |
+|---|---|
+| ![Before](before/exams-en-dark-laptop.webp) | ![After](after/exams-en-dark-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/exams-he-light-phone.webp) | ![After](after/exams-he-light-phone.webp) |
+
+
+### Tutor
+| Before | After |
+|---|---|
+| ![Before](before/tutor-en-light-laptop.webp) | ![After](after/tutor-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/tutor-he-dark-phone.webp) | ![After](after/tutor-he-dark-phone.webp) |
+
+
+### Games
+| Before | After |
+|---|---|
+| ![Before](before/games-en-light-laptop.webp) | ![After](after/games-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/games-he-light-phone.webp) | ![After](after/games-he-light-phone.webp) |
+
+
+### Calendar, videos and settings
+| Before | After |
+|---|---|
+| ![Before](before/calendar-en-light-laptop.webp) | ![After](after/calendar-en-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/videos-he-light-laptop.webp) | ![After](after/videos-he-light-laptop.webp) |
+
+| Before | After |
+|---|---|
+| ![Before](before/settings-en-dark-laptop.webp) | ![After](after/settings-en-dark-laptop.webp) |
+
+
+Short films of Wave are in `design5/`: upload, recording, right, wrong, stuck, finished and falling asleep.
+
+## What changed
+
+- **Home** has three parts, in this order: add something, today, my material. On a laptop you see all three without scrolling.
+- **A lecture** starts with the notes. On a computer the contents are on one side and the tools on the other: ask Wave, quiz, cards, podcast and video. On a phone the tools are always at the bottom.
+- **A quiz** shows one question at a time, a clear answer with a symbol and a colour, a kind explanation, and progress.
+- **Every other page** has its own layout. Lists are lines, not floating boxes. The same white card with a pale circle no longer starts every page.
+- **Colours** come from Wave: his blues, navy, white and very light blue. Yellow is only for finished or important things. Dark mode is navy.
+- **One font**, Rubik, and one icon style, in all four languages.
+- **The menu** is navy: at the side on a computer, at the bottom on a phone. "Study tools" opens the list of all the tools. On a phone, videos, podcasts and games are in that list, so they are two taps away. The study tip from the old side panel is at the end of that list.
+- **Games** kept their drawings, in the new colours, and don't lead the app.
+
+## Wave
+
+- He is a drop of water. No mouth, no pupils, no arms, no hands, nothing human. He shows what he feels with his shape, his eyes, his curl and his spark.
+- He catches your file and works on the notes, listens while you record, peeks over the quiz card, jumps when you're right, thinks with you when you're wrong, brings a hint when you're stuck, celebrates in different ways, gets bored and falls asleep, and tries to fix it when there's no internet.
+- He's gone while you read. He never covers words and never blocks a click. There is only one of him.
+- Settings has lively, calm or off. With "less movement" on, he changes his pose and stays in his place.
+
+## Mistakes I found and fixed on the way
+
+- Dragging folders into another order didn't work on a computer.
+- The box for notes was cut off while recording on some phones.
+- A screen reader read out parts of Wave as nameless pictures.
+- Wave's speech bubble covered a few words on Home on a phone. Now he looks for a free place, and says nothing when there is none.
+
+## What I tested
+
+- The complete set of browser tests on the final version, on a computer and on a phone: 1,883 passed, none failed, 9 skipped (tests about phones, on a computer screen). After that I only put the study tip back, with its own test, and ran the tests around it.
+- 2,281 small tests, the type check and the build: all pass.
+- Real accounts on bad connections, with a stand-in for the database: 60 of 60 pass.
+- The first download is still under its limit of 290 kB. Wave is a separate small download that comes after the page.
+- I looked at the pages myself: phone and computer, English and Hebrew, light and dark, and the most important ones in Arabic and Russian.
+
+Some tests changed because the look changed (for example: on a phone you open videos through "Study tools"). I removed no check to hide a mistake.
+
+## What I couldn't test
+
+- A real phone. Everything ran in a browser set to a phone's size. Wave was light to draw there, but try him on an old phone.
+- Real AI answers, because I didn't use your OpenRouter credits. The tests use made-up answers.
+- The real database, real sign-in with Google, and the Android app on a phone.
+- Real students. Nobody has studied with the new design yet.
+
+## What isn't good yet
+
+- Videos, podcasts and games are two taps away on a phone.
+- On very narrow phones (320 px) long titles and hints are still shortened with "…", and Wave says nothing on Home because there is no free place for his bubble.
+- Wave has a limited number of lines and celebrations. After some weeks a student will know them.
+
+## Higgsfield
+
+9 of the 120 credits, none bought. 4.5 of them went to Pi and Sprout, who are gone. In the app Wave is drawn in code, not with pictures from Higgsfield.
+
+## Ready to go live?
+
+Yes, after you have clicked through the test link yourself, best on your own phone. Good to know first:
+
+- This branch also holds everything from `nonstop-upgrade` ([shy310/Brainwave#108](https://github.com/shy310/Brainwave/pull/108)). Going live brings both together.
+- Only you decide. I changed nothing on the live website or in the database.
+
+For you to do:
+
+1. Run `supabase/migrations/0029_deadlines.sql` in Supabase. Until then deadlines in the calendar can't be saved to an account.
+2. After going live: run `supabase/migrations/0035_daily_privacy.sql`.
+3. In Vercel: set `VITE_SUPPORT_EMAIL`, the address students can write to.
+4. In Supabase: add `com.brainwave.app://signin` as a redirect address, for signing in in the Android app.
+5. Decide what the privacy page says about children under 13.

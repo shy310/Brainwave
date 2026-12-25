@@ -25,6 +25,8 @@ export default defineConfig({
       args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${lectureWav}`],
     },
     permissions: ['microphone'],
+    // These tests answer the app's requests themselves; the service worker has its own (tests/account).
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

@@ -49,7 +49,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText(ts.from('Week 1'))).toBeVisible();
     for (let i = 0; i < 7; i++) {
       await page.getByRole('button', { pressed: false }).filter({ hasText: /Card|Made card/ }).click();
-      await page.getByRole('button', { name: i === 0 ? t.lectures.again : t.lectures.knewIt }).click();
+      await page.getByRole('button', { name: new RegExp(`^${i === 0 ? t.lectures.again : t.lectures.knewIt}`) }).click();
     }
     await expect(page.getByText(t.lectures.cardsResult(5, 6))).toBeVisible();
     await expect(page.getByText(t.lectures.cardsToReview)).toBeVisible();

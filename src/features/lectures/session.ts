@@ -4,7 +4,7 @@ import { audioStore as defaultStore, type AudioStore, type Draft, type DraftSour
 import { lectureRepo as defaultRepo } from './repo';
 import { TranscriptionQueue, type QueueStatus, type TranscribeFn } from './transcriber';
 import { RecordingError, recordingRepo } from './recording';
-import { addMark } from '@shared/marks';
+import { MAX_JOTS, addMark, withJots } from '@shared/marks';
 
 type Repo = Pick<typeof defaultRepo, 'create' | 'update'>;
 
@@ -138,9 +138,11 @@ export class LectureSession {
     const index = this.draft.nextIndex;
     const duration = samples.length / SAMPLE_RATE;
     const meta = { draftId: this.draft.id, index, start, duration };
-    if (!isSilent(samples)) await this.store.putPiece(meta, toPcm16(samples));
-    await this.patchDraft({ nextIndex: index + 1, duration: Math.max(this.draft.duration, start + duration) });
-    if (!isSilent(samples)) this.queue.add(meta);
+    const silent = isSilent(samples);
+    // The stored draft is updated together with the piece; this is the copy in memory.
+    await this.store.putPiece(meta, silent ? null : toPcm16(samples));
+    this.draft = { ...this.draft, nextIndex: index + 1, duration: Math.max(this.draft.duration, start + duration) };
+    if (!silent) this.queue.add(meta);
   }
 
   /** The audio recorded since the last piece, saved every few seconds. */
@@ -173,6 +175,14 @@ export class LectureSession {
     await this.patchDraft({ marks });
   }
 
+  /** Something the student typed at `seconds` (saved with the draft too). False when there are too many already. */
+  async addJot(seconds: number, text: string): Promise<boolean> {
+    const jots = this.draft.jots ?? [];
+    if (jots.length >= MAX_JOTS) return false;
+    await this.patchDraft({ jots: [...jots, { at: seconds, text }].sort((a, b) => a.at - b.at) });
+    return true;
+  }
+
   setSlides(text: string | null) {
     void this.patchDraft({ slidesText: text });
     if (this.draft.lectureId) void this.repo.update(this.draft.lectureId, { slides_text: text }).catch(() => {});
@@ -198,7 +208,7 @@ export class LectureSession {
       await this.patchDraft({ lectureId: lecture.id });
     }
     await this.repo.update(this.draft.lectureId!, {
-      segments: this.transcript(), duration_sec: Math.round(this.draft.duration), ...(status ? { status } : {}),
+      segments: withJots(this.transcript(), this.draft.jots ?? []), duration_sec: Math.round(this.draft.duration), ...(status ? { status } : {}),
       ...(this.draft.marks?.length ? { marks: this.draft.marks } : {}),
     });
   }

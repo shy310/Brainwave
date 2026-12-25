@@ -7,11 +7,20 @@ import { ru } from '../../src/i18n/ru';
 
 const FINISH = { en: en.onboarding.finish, he: he.onboarding.finish, ar: ar.onboarding.finish, ru: ru.onboarding.finish };
 
+/** Everything the browser refuses because of the content policy, as it happens. */
+export const refusals = (page: Page) => {
+  const found: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && /content security policy/i.test(m.text())) found.push(m.text().slice(0, 400)); });
+  return found;
+};
+
 /** Block third-party requests (fonts) so tests are fast and offline-safe. */
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    const refused = refusals(page);
     await use(page);
+    expect(refused, 'the content policy (vite.config.ts) refused something the app needs').toEqual([]);
   },
 });
 export { expect };
@@ -28,6 +37,17 @@ export const onboard = async (page: Page, opts: { name?: string; hebrew?: boolea
   await page.getByRole('textbox').fill(opts.name ?? 'Maya');
   await page.getByRole('button', { name: FINISH[locale] }).click();
   await expect(page).toHaveURL(/\/$/);
+};
+
+/** For tests that play many minutes with a fake clock: it would draw Wave sixty times for each of those seconds. */
+export const withoutWave = (page: Page) => page.addInitScript(() => localStorage.setItem('bw.wave', 'off'));
+
+/** Any tool, from any page: it is in "Study tools". */
+export const openTool = async (page: Page, t: typeof en, path: string) => {
+  await page.getByRole('button', { name: t.shell.studyTitle }).click();
+  const tools = page.getByRole('dialog', { name: t.shell.studyTitle });
+  await tools.locator(`a[href="${path}"]`).click();
+  await expect(tools).toBeHidden(); // while it slides away the page under it can't be typed in
 };
 
 /** True when the page scrolls sideways (a layout bug on phones). */

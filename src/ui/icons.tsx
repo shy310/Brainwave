@@ -1,6 +1,6 @@
 /**
- * BrainWave's only icon source: Phosphor Icons, one family in bold, fill and
- * duotone weights. Each icon keeps the name the app used before (Mic, Layers,
+ * BrainWave's only icon source: Phosphor Icons, one family in two weights:
+ * bold, and fill for what is chosen or playing. Each icon keeps the name the app used before (Mic, Layers,
  * ChevronRight…) so call sites read the same; the Phosphor glyph behind it is
  * chosen for meaning (Layers → Cards for flashcards, ClipboardCheck → Exam…).
  *
@@ -21,8 +21,7 @@ export type { IconWeight };
 // Icons are decoration: the button or link around them carries the name. Phosphor spreads
 // extra context values onto every <svg>, so this hides them all from screen readers (as
 // Lucide did); a call site can still pass aria-hidden={false} with its own label.
-// `data-icon` lets the stylesheet paint every duotone icon's soft layer Sunshine yellow (see styles.css).
-const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const, 'data-icon': '' };
+const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const };
 /** Bold, 24px, decorative icons everywhere unless a call site says otherwise. */
 export const IconProvider = ({ children }: { children: ReactNode }) => <IconContext.Provider value={DEFAULTS}>{children}</IconContext.Provider>;
 
@@ -54,6 +53,7 @@ export { CaretDoubleLeft as ChevronsLeft } from '@phosphor-icons/react/dist/csr/
 export { CaretDoubleRight as ChevronsRight } from '@phosphor-icons/react/dist/csr/CaretDoubleRight';
 export { Circle as Circle } from '@phosphor-icons/react/dist/csr/Circle';
 export { WarningCircle as CircleAlert } from '@phosphor-icons/react/dist/csr/WarningCircle';
+export { NotEquals as NotEqual } from '@phosphor-icons/react/dist/csr/NotEquals';
 export { CheckCircle as CircleCheck } from '@phosphor-icons/react/dist/csr/CheckCircle';
 export { CircleDashed as CircleDashed } from '@phosphor-icons/react/dist/csr/CircleDashed';
 export { FilmSlate as Clapperboard } from '@phosphor-icons/react/dist/csr/FilmSlate';
@@ -62,10 +62,13 @@ export { ClipboardText as ClipboardList } from '@phosphor-icons/react/dist/csr/C
 export { Clipboard as ClipboardPaste } from '@phosphor-icons/react/dist/csr/Clipboard';
 export { Coffee as Coffee } from '@phosphor-icons/react/dist/csr/Coffee';
 export { Copy as Copy } from '@phosphor-icons/react/dist/csr/Copy';
+export { Drop as Drop } from '@phosphor-icons/react/dist/csr/Drop';
 export { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 export { Ear as Ear } from '@phosphor-icons/react/dist/csr/Ear';
 export { FileAudio as FileAudio } from '@phosphor-icons/react/dist/csr/FileAudio';
+export { ArrowDown } from '@phosphor-icons/react/dist/csr/ArrowDown';
 export { FileArrowDown as FileDown } from '@phosphor-icons/react/dist/csr/FileArrowDown';
+export { Flag as Flag } from '@phosphor-icons/react/dist/csr/Flag';
 export { FileText as FileText } from '@phosphor-icons/react/dist/csr/FileText';
 export { FileDoc as FileType } from '@phosphor-icons/react/dist/csr/FileDoc';
 export { FileArrowUp as FileUp } from '@phosphor-icons/react/dist/csr/FileArrowUp';
@@ -101,6 +104,8 @@ export { SignOut as LogOut } from '@phosphor-icons/react/dist/csr/SignOut';
 export { Envelope as Mail } from '@phosphor-icons/react/dist/csr/Envelope';
 export { CornersOut as Maximize } from '@phosphor-icons/react/dist/csr/CornersOut';
 export { ArrowsOut as Maximize2 } from '@phosphor-icons/react/dist/csr/ArrowsOut';
+export { DotsNine as Dots } from '@phosphor-icons/react/dist/csr/DotsNine';
+export { DotsThree as Ellipsis } from '@phosphor-icons/react/dist/csr/DotsThree';
 export { ChatCircleDots as MessageCircle } from '@phosphor-icons/react/dist/csr/ChatCircleDots';
 export { ChatTeardropText as MessageCircleQuestion } from '@phosphor-icons/react/dist/csr/ChatTeardropText';
 export { ChatCenteredDots as MessageSquarePlus } from '@phosphor-icons/react/dist/csr/ChatCenteredDots';
@@ -127,6 +132,9 @@ export { Scroll as ScrollText } from '@phosphor-icons/react/dist/csr/Scroll';
 export { MagnifyingGlass as Search } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 export { PaperPlaneTilt as Send } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
 export { GearSix as Settings } from '@phosphor-icons/react/dist/csr/GearSix';
+export { CloudSlash as CloudOff } from '@phosphor-icons/react/dist/csr/CloudSlash';
+export { ArrowUUpLeft as Undo2 } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
+export { Waves } from '@phosphor-icons/react/dist/csr/Waves';
 export { ShareNetwork as Share2 } from '@phosphor-icons/react/dist/csr/ShareNetwork';
 export { ShieldCheck as ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 export { Shuffle as Shuffle } from '@phosphor-icons/react/dist/csr/Shuffle';
@@ -151,6 +159,7 @@ export { Trophy as Trophy } from '@phosphor-icons/react/dist/csr/Trophy';
 export { UploadSimple as Upload } from '@phosphor-icons/react/dist/csr/UploadSimple';
 export { UserMinus as UserMinus } from '@phosphor-icons/react/dist/csr/UserMinus';
 export { UsersThree as Users } from '@phosphor-icons/react/dist/csr/UsersThree';
+export { TextAa as TextAa } from '@phosphor-icons/react/dist/csr/TextAa';
 export { SpeakerHigh as Volume2 } from '@phosphor-icons/react/dist/csr/SpeakerHigh';
 export { SpeakerX as VolumeX } from '@phosphor-icons/react/dist/csr/SpeakerX';
 export { X as X } from '@phosphor-icons/react/dist/csr/X';

@@ -26,7 +26,23 @@ test('long names without spaces never make a 320px screen scroll sideways', asyn
 
   for (const path of ['/lectures', '/lectures/lec1', '/lectures/review', '/lectures/study?folder=f1', '/groups', '/videos']) {
     await page.goto(path);
-    await expect(page.getByText(/Thermodynamics_and/).first()).toBeVisible();
+    await expect(page.getByText(/Thermodynamics_and/).filter({ visible: true }).first()).toBeVisible();
     expect(await hasHorizontalOverflow(page), path).toBe(false);
   }
 });
+
+for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
+  test(`on a 320px phone every lecture tab and action says its whole name (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await onboard(page, { locale });
+    await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), { ...lecture, title: 'A' });
+    await page.goto('/lectures/lec1');
+    for (const bar of [page.locator('main').getByRole('radiogroup').first(), page.getByRole('toolbar')]) {
+      await expect(bar).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const cut = await bar.evaluate((el) => [...el.querySelectorAll('span.truncate')].filter((s) => s.clientWidth < 8 || s.scrollWidth > s.clientWidth).map((s) => s.textContent));
+      expect(cut).toEqual([]);
+      expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  });
+}

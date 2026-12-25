@@ -15,6 +15,8 @@ const rpc = (fn: 'consume_quota' | 'refund_quota', body: Record<string, unknown>
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    // A database that hangs must not keep a student waiting for the AI.
+    signal: AbortSignal.timeout(6_000),
   });
 
 /**
@@ -23,15 +25,18 @@ const rpc = (fn: 'consume_quota' | 'refund_quota', body: Record<string, unknown>
  */
 export const consumeQuota = async (userId: string, op: string, cost: number): Promise<boolean> => {
   if (!env.supabaseServiceKey) return true; // quota disabled until the key is set
-  const res = await rpc('consume_quota', {
-    p_user: userId, p_op: op, p_cost: cost,
-    p_daily_limit: env.dailyLimit, p_rpm: env.perMinuteLimit,
-  });
-  if (!res.ok) {
+  // Fail open on infra errors, a lost connection too, so students aren't blocked by an outage.
+  try {
+    const res = await rpc('consume_quota', {
+      p_user: userId, p_op: op, p_cost: cost,
+      p_daily_limit: env.dailyLimit, p_rpm: env.perMinuteLimit,
+    });
+    if (res.ok) return (await res.json()) === true;
     console.error('quota check failed', res.status, await res.text().catch(() => ''));
-    return true; // fail open on infra errors so students aren't blocked by an outage
+  } catch (err) {
+    console.error('quota check failed', err);
   }
-  return (await res.json()) === true;
+  return true;
 };
 
 /**

@@ -1,9 +1,9 @@
 import type { Locale } from './locales.js';
 import { CURRICULUM_AR } from './curriculumAr.js';
 import { CURRICULUM_RU } from './curriculumRu.js';
+import type { Subject } from './subjects.js';
 
-export const SUBJECTS = ['math', 'science', 'geography', 'history', 'coding', 'economics'] as const;
-export type Subject = (typeof SUBJECTS)[number];
+export { SUBJECTS, type Subject } from './subjects.js';
 
 /** Grade bands that courses are written for. */
 export const BANDS = ['k', '1-3', '4-6', '7-8', '9-10', '11-12', 'college'] as const;
@@ -40,9 +40,12 @@ const parse = (text: string) => new Map(text.trim().split('\n').map((line) => {
 const AR = parse(CURRICULUM_AR);
 const RU = parse(CURRICULUM_RU);
 
+/** "DNA, גנים…" is a Hebrew title: a direction mark at its start keeps the page from laying it out left to right. */
+const rtl = (s: string) => (/^[A-Za-z]/.test(s) && /[\u0590-\u06ff]/.test(s) ? `\u200f${s}` : s);
+
 /** A title or description in every language; English stands in if a translation is missing. */
 const text = (id: string, i: 0 | 1, en: string, he: string): Text => ({
-  en, he, ar: AR.get(id)?.[i] || en, ru: RU.get(id)?.[i] || en,
+  en, he: rtl(he), ar: rtl(AR.get(id)?.[i] || en), ru: RU.get(id)?.[i] || en,
 });
 
 export const t = (id: string, title: [string, string], description: [string, string], prerequisites: string[]): Topic => ({

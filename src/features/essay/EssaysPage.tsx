@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { ChevronRight, Plus } from '@/ui/icons';
+import { useI18n } from '@/i18n';
+import { useFailed } from '@/lib/useFailed';
+import { Button } from '@/ui/Button';
+import { Field, Textarea } from '@/ui/Field';
+import { NoConnection } from '@/ui/NoConnection';
+import { BackLink } from '@/ui/PageHeader';
+import { Loading } from '@/ui/WaveLoader';
+import { countWords, MOST_FIELD, newEssay, newPoint, textOf, type Essay } from '@shared/essay';
+import { ESSAY_TEXTS } from './essayTexts';
+import { essays } from './plans';
+
+/** The student's essays, and starting one. */
+export default function EssaysPage() {
+  const { t, locale } = useI18n();
+  const tx = ESSAY_TEXTS[locale];
+  const navigate = useNavigate();
+  const { failed, fail, attempt, retry } = useFailed();
+  const [list, setList] = useState<Essay[] | null>(null);
+  useEffect(() => { essays.list().then(setList).catch(fail); }, [attempt, fail]);
+
+  const [question, setQuestion] = useState('');
+  /** The next page is on its way: what is typed into this one now would be lost. */
+  const [leaving, setLeaving] = useState(false);
+  const open = (e: Essay) => { setLeaving(true); essays.save(e); void navigate(`/essays/${e.id}`); };
+  const sample = list?.find((e) => e.example);
+  const look = () => {
+    if (sample) { void navigate(`/essays/${sample.id}`); return; }
+    const { points, ...rest } = tx.sample;
+    open(newEssay(crypto.randomUUID(), { ...rest, points: points.map(newPoint), example: true }));
+  };
+
+  if (failed) return <NoConnection onRetry={retry} />;
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <BackLink to="/tutor" label={t.tutor.title} />
+      <header className="flex items-center gap-4">
+        
+        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>
+      </header>
+      {!list ? <Loading label={t.common.loading} /> : (
+        <>
+          {list.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button size="lg" icon={<Plus className="size-5" />} onClick={() => open(newEssay(crypto.randomUUID()))}>{tx.make}</Button>
+              {!sample && <Button size="lg" variant="ghost" onClick={look}>{tx.example}</Button>}
+            </div>
+          )}
+          {list.length === 0 ? (
+            <>
+              {/* The first one starts right here, with the question. */}
+              <form className="space-y-4 border-t-2 border-fg pt-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
+                <Field label={tx.question} hint={tx.empty}>
+                  {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
+                </Field>
+                <Button type="submit" size="lg" icon={<Plus className="size-5" />}>{tx.make}</Button>
+              </form>
+              {/* What comes out of it: a plan as short as it really is. */}
+              <section aria-label={tx.exampleTag} className="space-y-3 rounded-[var(--radius-card)] bg-surface-2 p-5 sm:p-6">
+                <p className="text-sm font-semibold text-muted">{tx.exampleTag}</p>
+                <p className="text-lg font-extrabold tracking-tight">{tx.sample.question}</p>
+                <p>{tx.sample.answer}</p>
+                <ol className="space-y-2">
+                  {tx.sample.points.map((p, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span aria-hidden="true" className="w-5 shrink-0 text-xl font-extrabold leading-tight text-link">{i + 1}</span>
+                      <span className="min-w-0">{p.text}</span>
+                    </li>
+                  ))}
+                </ol>
+                <Button variant="secondary" onClick={look}>{tx.example}</Button>
+              </section>
+            </>
+          ) : (
+            <ul className="border-t-2 border-fg">
+              {list.map((e) => {
+                const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
+                return (
+                  <li key={e.id}>
+                    <Link to={`/essays/${e.id}`} className="press group flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
+                      <span className="min-w-0 flex-1 space-y-1">
+                        <bdi className="block text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
+                        <span className="block text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {list.length > 0 && essays.onDevice() && <p className="text-sm text-muted">{tx.onDevice}</p>}
+        </>
+      )}
+    </div>
+  );
+}

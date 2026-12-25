@@ -1,4 +1,4 @@
-import express, { type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { env, supabaseConfigured, demoModeActive, ttsConfigured } from './env.js';
 import { ttsHandler } from './tts.js';
 import { deleteAccountHandler } from './account.js';
@@ -6,10 +6,11 @@ import { pushKeyHandler, pushTickHandler } from './push.js';
 import { requireUser, type AuthedRequest } from './auth.js';
 import { youtubeInfoHandler } from './youtube.js';
 import { webpageHandler } from './webpage.js';
+import { reportHandler } from './report.js';
 import { quota, refundIfCharged } from './usage.js';
 import { getOp, type OpContext } from './ai/ops.js';
 import { runStructured } from './ai/run.js';
-import { AiError, callModel } from './ai/openrouter.js';
+import { AiError, streamText } from './ai/openrouter.js';
 import { isGrade } from '../shared/grades.js';
 import { isLocale } from '../shared/locales.js';
 import './ai/registry.js';
@@ -64,16 +65,23 @@ const sendError = (res: Response, err: unknown) => {
 /** Delete the signed-in student's account and all their data. */
 app.post('/api/account/delete', requireUser, (req: AuthedRequest, res) => { void deleteAccountHandler(req, res).catch((err) => sendError(res, err)); });
 
+/** A student reports something the AI made. */
+app.post('/api/report', requireUser, (req: AuthedRequest, res) => { void reportHandler(req, res).catch((err) => sendError(res, err)); });
+
 /** Web Push: the key browsers subscribe with, and the minute job that sends due reminders. */
 app.get('/api/push/key', requireUser, (req: AuthedRequest, res) => { void pushKeyHandler(req, res).catch((err) => sendError(res, err)); });
 app.post('/api/push/tick', (req, res) => { void pushTickHandler(req, res).catch((err) => sendError(res, err)); });
 
 /** Natural-voice narration (Azure). */
-app.post('/api/tts', requireUser, ttsHandler);
+app.post('/api/tts', requireUser, (req: AuthedRequest, res) => { void ttsHandler(req, res).catch((err) => sendError(res, err)); });
 
+// Both cost no units, but they count towards the requests a minute.
 // Which YouTube video a pasted link is (title and channel), before reading it.
-app.get('/api/youtube/info', requireUser, (req: AuthedRequest, res) => { void youtubeInfoHandler(req, res).catch((err) => sendError(res, err)); });
-app.get('/api/webpage', requireUser, (req: AuthedRequest, res) => { void webpageHandler(req, res).catch((err) => sendError(res, err)); });
+app.get('/api/youtube/info', requireUser, quota('youtubeInfo', 0), (req: AuthedRequest, res) => { void youtubeInfoHandler(req, res).catch((err) => sendError(res, err)); });
+app.get('/api/webpage', requireUser, quota('webpage', 0), (req: AuthedRequest, res) => { void webpageHandler(req, res).catch((err) => sendError(res, err)); });
+
+/** Vercel cuts a request off after 300 seconds, without a word. Before that we say so ourselves, and give the unit back. */
+const MOST_TIME = 285_000;
 
 /** One endpoint per named AI operation. */
 app.post('/api/ai/:op', requireUser, (req: AuthedRequest, res, next) => {
@@ -90,42 +98,35 @@ app.post('/api/ai/:op', requireUser, (req: AuthedRequest, res, next) => {
     locale: isLocale(body.locale) ? body.locale : 'en',
     grade: isGrade(body.grade) ? body.grade : '9',
   };
+  // Nobody is waiting any more (Stop, or the page was closed): the AI stops writing too, which costs less.
+  const stop = new AbortController();
+  let gone = false;
+  const late = setTimeout(() => stop.abort(), MOST_TIME);
+  res.on('close', () => { clearTimeout(late); if (!res.writableFinished) { gone = true; stop.abort(); } });
+  ctx.signal = stop.signal;
 
   try {
     if (op.stream) {
       const messages = op.build(parsed.data, ctx);
       const hasPdf = messages.some(m => Array.isArray(m.content) && m.content.some(p => p.type === 'file'));
-      const upstream = await callModel({ messages, maxTokens: op.maxTokens, temperature: op.temperature, stream: true, hasPdf });
-      res.setHeader('Content-Type', 'text/event-stream');
-      res.setHeader('Cache-Control', 'no-cache, no-transform');
-      res.setHeader('Connection', 'keep-alive');
-      res.flushHeaders();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      const reader = upstream.body!.getReader();
-      req.on('close', () => { reader.cancel().catch(() => {}); });
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const payload = line.slice(6).trim();
-          if (!payload || payload === '[DONE]') continue;
-          try {
-            const text = JSON.parse(payload).choices?.[0]?.delta?.content;
-            if (text) res.write(`data: ${JSON.stringify({ text })}\n\n`);
-          } catch { /* keep-alive comments */ }
+      // The answer's headers go out with its first words, so a failure before that is an ordinary error.
+      await streamText({ messages, maxTokens: op.maxTokens, temperature: op.temperature, hasPdf, signal: stop.signal }, (text) => {
+        if (gone) return;
+        if (!res.headersSent) {
+          res.setHeader('Content-Type', 'text/event-stream');
+          res.setHeader('Cache-Control', 'no-cache, no-transform');
+          res.setHeader('Connection', 'keep-alive');
+          res.flushHeaders();
         }
-      }
+        res.write(`data: ${JSON.stringify({ text })}\n\n`);
+      });
       res.write('data: [DONE]\n\n');
       return res.end();
     }
     const data = op.run ? await op.run(parsed.data, ctx) : await runStructured(op, parsed.data, ctx);
     return res.json({ data });
   } catch (err) {
+    if (gone) return;
     // An upstream or server-side failure gives the daily unit back, so retries
     // during an outage don't drain the student's budget.
     await refundIfCharged(req, err);
@@ -138,3 +139,10 @@ app.post('/api/ai/:op', requireUser, (req: AuthedRequest, res, next) => {
 });
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
+
+/** A body that is too big or isn't JSON, and anything nobody caught: always an answer the app can read. */
+app.use((err: { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
+  if (err?.status === 413) { if (!res.headersSent) res.status(413).json({ error: 'That is too big to send.' }); return; }
+  if (err?.status && err.status < 500) { if (!res.headersSent) res.status(err.status).json({ error: 'Invalid request.' }); return; }
+  sendError(res, err);
+});

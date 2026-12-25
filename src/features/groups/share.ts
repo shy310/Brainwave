@@ -12,6 +12,7 @@ export const lectureShare = (lecture: Lecture, title: string): NewShare => {
     title: title.slice(0, 200),
     notes: lecture.notes ? (notes as NewShare['notes']) : null,
     flashcards: lecture.flashcards,
-    quiz: lecture.quiz,
+    // Without the lecture's own words under a question: they are transcript.
+    quiz: lecture.quiz && { ...lecture.quiz, questions: lecture.quiz.questions.map(({ from: _from, ...q }) => q) },
   };
 };

@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
-import { LectureThumb } from './LectureThumb';
+import { tellWave } from '@/wave/bus';
 import { useBlocker, useNavigate, useSearchParams } from 'react-router';
-import { Check, Ear, Mic, Pause, Play, RefreshCw, Square, Star, Trash2, Upload } from '@/ui/icons';
+import { Ear, Mic, Pause, Play, RefreshCw, Square, Star, Trash2, Upload, MonitorPlay, FileText } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { holdTitle } from '@/app/tabTitle';
 import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Field, Input, Select } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
   BYTES_PER_MINUTE, LECTURE_LANGUAGES, type LectureLanguage, type Segment,
+  type Jot,
 } from '@shared/lectures';
+import { useHideTabBar } from '@/app/chrome';
+import { JotBox, type JotBoxHandle } from './JotBox';
 import { DEFAULT_LIMITS, LiveRecorder, SAMPLE_RATE, decodeFile, formatTime, splitAtQuietPoints, type PieceLimits } from './audio';
 import { audioStore, checkStorage } from './audioStore';
 import { LectureSession } from './session';
@@ -38,7 +41,7 @@ import { askConfirm } from '@/ui/Confirm';
 const MODES = ['audio', 'youtube', 'document'] as const;
 type Mode = (typeof MODES)[number];
 /** The source each choice stands for, for its tile. */
-const MODE_SOURCE = { audio: 'record', youtube: 'youtube', document: 'document' } as const;
+const MODE_ICON = { audio: Mic, youtube: MonitorPlay, document: FileText } as const;
 const modeFor = (tab: string | null): Mode => (tab === 'youtube' ? 'youtube' : tab && ['pdf', 'image', 'text', 'document'].includes(tab) ? 'document' : 'audio');
 
 type Phase = 'setup' | 'checking' | 'preflight' | 'recording' | 'paused' | 'decoding' | 'transcribing' | 'finishing' | 'recovering';
@@ -115,6 +118,9 @@ export default function NewLecturePage() {
   // A YouTube lecture is a job that goes on without this page, so leaving then is fine.
   const guarded = busy && phase !== 'checking' && phase !== 'preflight' && !(mode === 'youtube' && phase === 'setup');
   const recordingActive = phase === 'recording' || phase === 'paused';
+  useHideTabBar(recordingActive);
+  // The page gets shorter when recording begins: show it from the top.
+  useEffect(() => { if (recordingActive) window.scrollTo(0, 0); }, [recordingActive]);
   const leaving = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     guarded && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
@@ -300,6 +306,9 @@ export default function NewLecturePage() {
   };
 
   const history = useLevelHistory(level, phase === 'recording');
+  // Wave listens along: he writes while someone speaks and waits when it is quiet.
+  useEffect(() => { if (phase === 'recording') tellWave({ is: 'recording' }); }, [phase]);
+  useEffect(() => { if (phase === 'recording' || phase === 'paused') tellWave({ is: 'voice', level: phase === 'paused' ? 0 : Math.min(1, Math.sqrt(level) * 1.4) }); }, [phase, level]);
 
   useEffect(() => {
     if (!recordingActive) return;
@@ -310,9 +319,7 @@ export default function NewLecturePage() {
   // Show the recording time in the tab title, so it's visible from other tabs.
   useEffect(() => {
     if (!recordingActive) return;
-    const original = document.title;
-    document.title = `${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`;
-    return () => { document.title = original; };
+    return holdTitle(`${phase === 'recording' ? '● ' : '❚❚ '}${formatTime(elapsed)} · ${phase === 'recording' ? t.lectures.recording : t.lectures.paused}`);
   }, [recordingActive, phase, elapsed, t]);
 
   // Keep the screen on, and notice when a phone stopped the microphone in the background.
@@ -328,6 +335,8 @@ export default function NewLecturePage() {
   // "Important": mark this moment of the lecture (button, or the M key).
   const [marks, setMarks] = useState<number[]>([]);
   const [markNote, setMarkNote] = useState('');
+  const [jots, setJots] = useState<Jot[]>([]);
+  const jotBox = useRef<JotBoxHandle>(null);
   const markNow = useCallback(() => {
     const s = session.current, rec = recorder.current;
     if (!s || !rec || !recordingActive) return;
@@ -354,6 +363,7 @@ export default function NewLecturePage() {
     const rec = recorder.current;
     const s = session.current;
     if (!rec || !s) return;
+    await jotBox.current?.flush().catch(() => {});
     recorder.current = null;
     const k = keeper.current;
     keeper.current = null;
@@ -361,6 +371,7 @@ export default function NewLecturePage() {
     await rec.stop(); // emits the last piece
     await write(() => s.stopRecording()).catch(() => {});
     setLevel(0);
+    tellWave({ is: 'recorded' });
     await askAboutRecording(s);
     await finish();
   };
@@ -454,27 +465,28 @@ export default function NewLecturePage() {
   const retryInSec = status.retryAt ? Math.max(0, Math.ceil((status.retryAt - now) / 1000)) : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={t.lectures.newTitle} />
+    <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
+      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={(recordingActive && title.trim()) || t.lectures.newTitle} />
 
-      <Card className="space-y-5 p-6">
-        {/* Where the lecture comes from: three big choices, each with its source's tile. */}
-        <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="space-y-6 short:space-y-3.5 low:space-y-4">
+        {/* Where the lecture comes from. While recording none of this can be changed, and on a phone it would push the clock and the student's notes off the screen. */}
+        {!recordingActive && <>
+        <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2">
           {MODES.map((v) => {
-            const on = mode === v;
+            const on = mode === v, Icon = MODE_ICON[v];
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('group relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3.5 text-sm font-semibold transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-3 sm:px-4 sm:text-base',
-                  on ? 'border-brand-500 bg-brand-50 shadow-[var(--shadow-soft)] dark:bg-brand-900/30' : 'border-line bg-surface hover:border-brand-200 dark:hover:border-brand-800')}>
-                <LectureThumb source={MODE_SOURCE[v]} className="tool-tile-hover" />
-                <span className="min-w-0 truncate">{t.lectures.modes[v]}</span>
-                {on && <Check className="absolute end-2 top-2 size-4 text-brand-700 animate-tick dark:text-brand-300" aria-hidden="true" />}
+                className={cn('press flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[15px] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
+                  on ? 'border-brand-600 bg-surface-2 text-fg dark:border-brand-400' : 'border-line text-muted hover:border-brand-300 hover:text-fg')}>
+                <Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" />
+                <span className="max-w-full truncate">{t.lectures.modes[v]}</span>
               </button>
             );
           })}
         </div>
 
+        <div className={cn('grid grid-cols-1 gap-5 short:gap-3.5', mode !== 'document' && 'sm:grid-cols-2 sm:gap-4')}>
         <Field label={t.lectures.titleLabel}>
           {(id) => <Input id={id} maxLength={200} value={title} placeholder={t.lectures.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} disabled={busy} dir="auto" />}
         </Field>
@@ -488,8 +500,8 @@ export default function NewLecturePage() {
             )}
           </Field>
         )}
-
-        {phase !== 'recovering' && mode === 'audio' && <SlidesPicker value={slides} onChange={setSlides} />}
+        </div>
+        </>}
 
         {error && <Alert tone="error">{error}</Alert>}
         {notice && <Alert tone="info">{notice}</Alert>}
@@ -497,62 +509,63 @@ export default function NewLecturePage() {
         {phase === 'recovering' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.recovering}</p>}
 
         {mode === 'audio' && tab === 'record' && (
-          <div className="space-y-4 border-t border-line pt-5">
+          // The stage: the same dark place before and while recording, so pressing "record" changes what is on it and not the page.
+          <div className={cn('rounded-[var(--radius-card)] bg-navy px-5 pb-6 text-white short:pb-4', recordingActive ? 'pt-20 sm:pt-24 short:pt-16' : 'pt-6')}>
             {phase === 'setup' && (
               <>
-                <p className="text-sm text-muted">{t.lectures.recordHint}</p>
-                <Button size="lg" block icon={<Mic className="size-5" />} onClick={startRecording}>{t.lectures.start}</Button>
+                <Button size="xl" block icon={<Mic className="size-6" weight="fill" />} onClick={startRecording}>{t.lectures.start}</Button>
+                <p className="mt-3 text-on-navy">{t.lectures.recordHint}</p>
                 {/* Or a recording made earlier: an audio or video file. */}
-                <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />{t.common.or}<span className="h-px flex-1 bg-line" /></div>
-                <Button size="lg" block variant="secondary" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
-                <p className="text-center text-xs text-muted">{t.lectures.uploadHint}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-[1.5px] border-white/20 pt-5">
+                  <Button variant="onColor" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
+                  <p className="min-w-0 flex-1 basis-52 text-[14.5px] text-on-navy">{t.lectures.uploadHint}</p>
+                </div>
               </>
             )}
             {recordingActive && (
-              <div className="space-y-5 text-center">
-                <div className="relative overflow-hidden rounded-3xl bg-surface-2 px-4 py-6">
-                  <p className="mb-2 flex items-center justify-center gap-2 text-sm font-medium">
-                    <span className={cn('size-2.5 rounded-full', phase === 'recording' ? 'animate-pulse bg-rose-500' : 'bg-muted')} aria-hidden="true" />
+              <div className="text-center">
+                {/* Wave sits on this line with his headphones and listens too. */}
+                <div data-wave="rec" className="border-t-[1.5px] border-white/25 pt-4">
+                  <p className="flex items-center justify-center gap-2 font-semibold">
+                    <span className={cn('size-3 rounded-full', phase === 'recording' ? 'animate-pulse bg-[#ff6b86]' : 'bg-on-navy')} aria-hidden="true" />
                     {phase === 'recording' ? t.lectures.recording : t.lectures.paused}
                   </p>
+                  <p className="mt-1 text-[4.2rem] font-extrabold leading-none tracking-tight tabular-nums short:text-5xl" aria-live="off">{formatTime(elapsed)}</p>
                   <Waveform history={history} paused={phase === 'paused'} />
                 </div>
-                {phase === 'recording' && hearing(history) !== 'starting' && (
-                  <p role="status" className={cn('mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-medium animate-fade-in',
-                    hearing(history) === 'good'
-                      ? 'bg-brand-500/12 text-brand-800 dark:text-brand-200'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-200')}>
-                    <Ear className="size-4" aria-hidden="true" />
-                    {hearing(history) === 'good' ? t.lectures.micGood : t.lectures.micQuiet}
-                  </p>
-                )}
-                <p className="text-6xl font-semibold tracking-tight tabular-nums" aria-live="off">{formatTime(elapsed)}</p>
-                <div className="flex items-center justify-center gap-6">
+                <p role="status" className="flex min-h-7 items-center justify-center gap-2 font-semibold">
+                  {phase === 'recording' && hearing(history) !== 'starting' && <>
+                    <Ear className="size-5" aria-hidden="true" />{hearing(history) === 'good' ? t.lectures.micGood : <span className="text-accent-300">{t.lectures.micQuiet}</span>}
+                  </>}
+                </p>
+                <div className="mt-4 flex items-center justify-center gap-5">
                   <button type="button" onClick={() => void discardRecording()} aria-label={t.lectures.discard} title={t.lectures.discard}
-                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-rose-600 transition-transform duration-150 hover:bg-line active:scale-95 dark:text-rose-400">
+                    className="press flex size-14 items-center justify-center rounded-full bg-white/14 hover:bg-white/22">
                     <Trash2 className="size-6" aria-hidden="true" />
                   </button>
                   <button type="button" onClick={stopRecording} aria-label={t.lectures.stop} title={t.lectures.stop}
-                    className="flex size-20 items-center justify-center rounded-full bg-rose-500 text-white shadow-[0_10px_30px_-8px_rgb(244_63_94/0.6)] ring-4 ring-rose-500/15 transition-transform duration-150 hover:bg-rose-600 active:scale-95">
-                    <Square className="size-7" weight="fill" />
+                    className="press flex size-20 items-center justify-center rounded-full bg-white text-[#c12a4a] hover:bg-brand-100">
+                    <Square className="size-8" weight="fill" />
                   </button>
                   <button type="button" onClick={togglePause} aria-label={phase === 'recording' ? t.lectures.pause : t.lectures.resume}
                     title={phase === 'recording' ? t.lectures.pause : t.lectures.resume}
-                    className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-fg transition-transform duration-150 hover:bg-line active:scale-95">
+                    className="press flex size-14 items-center justify-center rounded-full bg-white/14 hover:bg-white/22">
                     {phase === 'recording' ? <Pause className="size-6" weight="fill" /> : <Play className="size-6" weight="fill" />}
                   </button>
                 </div>
                 {/* Mark what matters: it gets extra weight in the notes, quiz and flashcards. */}
-                <div className="space-y-1.5">
+                <div className="mt-4 space-y-1.5 sm:mt-6 short:mt-4">
                   <button type="button" onClick={markNow} aria-describedby="mark-hint"
-                    className="pressable mx-auto inline-flex h-11 items-center gap-2 rounded-full bg-accent-400 px-5 font-semibold text-slate-950 shadow-sm hover:bg-accent-300">
+                    className="press mx-auto inline-flex h-12 items-center gap-2 rounded-xl bg-accent-400 px-5 font-semibold text-brand-950 hover:bg-accent-300">
                     <Star className="size-5" weight="fill" />{t.lectures.marks.mark}
-                    {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-full bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
+                    {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-xl bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
                   </button>
-                  <p id="mark-hint" className="mx-auto max-w-xs text-xs text-muted">{t.lectures.marks.markHint}</p>
-                  <p className="min-h-4 text-xs font-medium text-accent-600 dark:text-accent-300" role="status">{markNote}</p>
+                  <p id="mark-hint" className="mx-auto max-w-sm text-[14.5px] text-on-navy">{t.lectures.marks.markHint}</p>
+                  <p className="min-h-5 text-[14.5px] font-semibold text-accent-300" role="status">{markNote}</p>
                 </div>
-                <div className="space-y-1 text-xs text-muted">
+                <JotBox ref={jotBox} jots={jots} now={() => recorder.current?.elapsed ?? null}
+                  onAdd={async (at, text) => { const s = session.current; const ok = Boolean(s && await s.addJot(at, text)); if (ok) setJots(s!.draft.jots ?? []); return ok; }} />
+                <div className="mt-5 space-y-1 text-[14.5px] text-on-navy">
                   <p>{t.lectures.keepOpen}{wakeLockHeld ? ` ${t.lectures.screenOn}` : ''}</p>
                   {native ? <p>{t.lectures.screenOffOk}</p> : coarsePointer() && <p>{t.lectures.backgroundWarning}</p>}
                 </div>
@@ -562,11 +575,11 @@ export default function NewLecturePage() {
         )}
 
         {mode === 'audio' && tab === 'upload' && phase === 'checking' && (
-          <p className="flex items-center gap-2 border-t border-line pt-5 text-muted"><Spinner className="size-5" />{t.lectures.checkingFile}</p>
+          <p className="flex items-center gap-2  text-muted"><Spinner className="size-5" />{t.lectures.checkingFile}</p>
         )}
 
         {mode === 'audio' && tab === 'upload' && phase === 'preflight' && upload && (
-          <div className="space-y-3 border-t border-line pt-5" aria-live="polite">
+          <div className="space-y-3" aria-live="polite">
             <p className="truncate font-medium" dir="auto">{upload.file.name}</p>
             {upload.plan.minutes != null ? (
               <>
@@ -575,7 +588,7 @@ export default function NewLecturePage() {
                 {upload.plan.long && <p className="text-sm text-muted">{t.lectures.longFileWarning}</p>}
               </>
             ) : <p className="text-sm text-muted">{t.lectures.unknownLength}</p>}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" icon={<Upload className="size-5" />} onClick={() => void transcribeFile()}>{t.lectures.transcribeFile}</Button>
               <Button size="lg" variant="secondary" onClick={() => { setUpload(null); setPhase('setup'); fileInput.current?.click(); }}>{t.lectures.chooseAnother}</Button>
             </div>
@@ -586,7 +599,7 @@ export default function NewLecturePage() {
           <input ref={fileInput} type="file" accept="audio/*,video/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setTab('upload'); void onFile(f); e.target.value = ''; }} />
         )}
         {mode === 'audio' && tab === 'upload' && phase === 'setup' && (
-          <div className="space-y-3 border-t border-line pt-5">
+          <div className="space-y-3">
             <p className="text-sm text-muted">{t.lectures.uploadHint}</p>
             <Button size="lg" block icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.chooseFile}</Button>
             <Button block variant="ghost" icon={<Mic className="size-4" />} onClick={() => setTab('record')}>{t.lectures.start}</Button>
@@ -602,6 +615,9 @@ export default function NewLecturePage() {
           <DocumentSource title={title} language={language} onBusy={setSourceBusy} slides={slides} onSlides={setSlides}
             onDone={(id) => { leaving.current = true; navigate(`/lectures/${id}`, { replace: true }); }} />
         )}
+
+        {/* Slides can be added at any time, also while the lecture is being recorded, so they wait below the record button. */}
+        {phase !== 'recovering' && mode === 'audio' && <div><SlidesPicker value={slides} onChange={setSlides} /></div>}
 
         {phase === 'decoding' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.decoding}</p>}
 
@@ -638,20 +654,20 @@ export default function NewLecturePage() {
             <Button size="sm" variant="secondary" onClick={finishLater}>{t.lectures.finishLater}</Button>
           </div>
         )}
-      </Card>
+      </div>
 
       {mode === 'audio' && (recordingActive || phase === 'transcribing' || live.length > 0) && (
-        <Card className="space-y-3 p-6">
-          <h2 className="font-semibold">{t.lectures.liveTranscript}</h2>
+        <section className="border-t-2 border-fg pt-4">
+          <h2 className="mb-2 text-xl font-extrabold tracking-tight">{t.lectures.liveTranscript}</h2>
           {live.length === 0
-            ? <p className="text-sm text-muted">{t.lectures.waitingFirst}</p>
+            ? <p className="text-muted">{t.lectures.waitingFirst}</p>
             : live.map((s) => (
-              <div key={s.start} className="flex gap-3">
-                <span className="w-12 shrink-0 pt-0.5 text-xs tabular-nums text-muted">{formatTime(s.start)}</span>
-                <Rich text={s.text} className="min-w-0 flex-1 text-sm" />
+              <div key={s.start} className="flex gap-3 py-1.5">
+                <span className="w-12 shrink-0 pt-0.5 text-[14.5px] font-semibold tabular-nums text-link">{formatTime(s.start)}</span>
+                <Rich text={s.text} className="min-w-0 flex-1" />
               </div>
             ))}
-        </Card>
+        </section>
       )}
 
       {askKeep && <KeepRecordingDialog seconds={askKeep.seconds} bytes={askKeep.bytes} onChoose={(keep) => void chooseKeep(keep)} />}

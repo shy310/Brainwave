@@ -1,26 +1,9 @@
+import type { WordInfo } from './words.js';
 import { z } from 'zod';
 import { QuizSchema } from './learn.js';
 import { compilePlot } from './math/plot.js';
-
-export const LECTURE_LANGUAGES = ['auto', 'en', 'he', 'ar', 'ru'] as const;
-export type LectureLanguage = (typeof LECTURE_LANGUAGES)[number];
-
-export const LECTURE_SOURCES = ['record', 'upload', 'text', 'pdf', 'image', 'youtube', 'document'] as const;
-export type LectureSource = (typeof LECTURE_SOURCES)[number];
-
-/**
- * Audio is sent in pieces of about a minute. Each piece ends at the quietest
- * moment between 50 and 70 seconds so words are not cut in half.
- * 16 kHz mono 16-bit WAV ≈ 1.9 MB per minute; 70 s ≈ 3.0 MB as base64.
- */
-export const CHUNK_SECONDS = 60;
-export const MIN_CHUNK_SECONDS = 50;
-export const MAX_CHUNK_SECONDS = 70;
-/** Bytes of 16 kHz mono 16-bit audio per minute, used for storage checks. */
-export const BYTES_PER_MINUTE = 16_000 * 2 * 60;
-export const MAX_AUDIO_BASE64 = 3_400_000;
-export const MAX_TRANSCRIPT_CHARS = 300_000;
-export const MAX_SLIDES_CHARS = 60_000;
+import { LECTURE_LANGUAGES, MAX_AUDIO_BASE64, MAX_TRANSCRIPT_CHARS, MAX_SLIDES_CHARS, SUMMARY_MODES, MAX_IMAGE_DATA_URL } from './limits.js';
+export { LECTURE_LANGUAGES, LECTURE_SOURCES, CHUNK_SECONDS, MIN_CHUNK_SECONDS, MAX_CHUNK_SECONDS, BYTES_PER_MINUTE, MAX_AUDIO_BASE64, MAX_TRANSCRIPT_CHARS, MAX_SLIDES_CHARS, SUMMARY_MODES, MAX_IMAGE_DATA_URL, MAX_PDF_PAGES, MAX_PHOTOS, leadingEmoji, withEmoji, type LectureLanguage, type LectureSource, type SummaryMode } from './limits.js';
 
 export const TranscribeInputSchema = z.object({
   audio: z.string().min(100).max(MAX_AUDIO_BASE64).regex(/^[A-Za-z0-9+/]+=*$/, 'Expected base64 WAV audio'),
@@ -59,10 +42,6 @@ export const LectureTextInputSchema = z.object({
   slides: z.string().max(MAX_SLIDES_CHARS).optional(),
   title: z.string().max(200).optional(),
 });
-
-/** How notes are written: a quick overview, full notes, or focused on the exam. */
-export const SUMMARY_MODES = ['short', 'detailed', 'exam'] as const;
-export type SummaryMode = (typeof SUMMARY_MODES)[number];
 
 export const NotesInputSchema = LectureTextInputSchema.extend({
   mode: z.enum(SUMMARY_MODES).default('detailed'),
@@ -125,7 +104,8 @@ export type Notes = z.infer<typeof NotesSchema>;
 export const FlashcardsSchema = z.object({
   cards: z.array(z.object({ front: z.string().min(1).max(500), back: z.string().min(1).max(1500) })).min(1).max(40),
 });
-export type Flashcards = z.infer<typeof FlashcardsSchema>;
+/** `words`: this set is a word list (shared/words.ts), written by the student and not by the AI. */
+export type Flashcards = z.infer<typeof FlashcardsSchema> & { words?: WordInfo };
 
 export const LectureQuizInputSchema = LectureTextInputSchema.extend({
   count: z.number().int().min(3).max(10).default(6),
@@ -140,34 +120,18 @@ export const SlidesInputSchema = z.object({
 });
 export const SlidesTextSchema = z.object({ text: z.string().max(MAX_SLIDES_CHARS) });
 
-/** A photo (whiteboard, handwriting, textbook) or a scanned PDF page, read by a vision model. */
-export const MAX_IMAGE_DATA_URL = 2_800_000;
 export const ImageTextInputSchema = z.object({
   image: z.string().max(MAX_IMAGE_DATA_URL).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Expected a JPEG, PNG or WebP image'),
   kind: z.enum(['photo', 'page']).default('photo'),
   language: z.enum(LECTURE_LANGUAGES).default('auto'),
 });
-/** Most pages a PDF note can use, and most photos. */
-export const MAX_PDF_PAGES = 150;
-export const MAX_PHOTOS = 10;
 
 /** A transcript piece with its start time in seconds. */
 export const SegmentSchema = z.object({ start: z.number().min(0), text: z.string() });
-export type Segment = z.infer<typeof SegmentSchema>;
+/** Something the student typed while recording, and when (seconds). */
+export interface Jot { at: number; text: string }
+/** `jots`: kept inside the part that was being said, so they need no column of their own and go wherever the transcript goes. Nobody but the student can read a transcript. */
+export type Segment = z.infer<typeof SegmentSchema> & { jots?: Jot[] };
 
 export { QuizSchema };
 
-/** The emoji at the start of a title, if any ("🧬 Cell division" → "🧬"). */
-export const leadingEmoji = (title: string): string | null => {
-  const m = title.trim().match(/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/u);
-  return m ? m[1] : null;
-};
-
-/**
- * A lecture title with the notes' emoji in front, when the title has none yet
- * (e.g. "Calculus — 20 Nov" from the class schedule + "🧮" → "🧮 Calculus — 20 Nov").
- */
-export const withEmoji = (title: string, notesTitle: string): string => {
-  const emoji = leadingEmoji(notesTitle);
-  return !title.trim() || !emoji || leadingEmoji(title) ? title : `${emoji} ${title.trim()}`.slice(0, 200);
-};

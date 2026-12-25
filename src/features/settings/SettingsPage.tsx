@@ -1,6 +1,10 @@
+import { createPortal } from 'react-dom';
+import { LikesPicker } from '@/features/media/LikesPicker';
+import { useLikes } from '@/features/media/likes';
+import { LIKES_TEXTS } from '@/features/media/likesTexts';
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, Mail, Mic, Palette, Trash2 } from '@/ui/icons';
+import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
@@ -14,7 +18,11 @@ import { GRADES, type Grade } from '@shared/grades';
 import { NATIVE_NAME, LOCALES, type Locale } from '@shared/locales';
 import { LECTURE_LANGUAGES, SUMMARY_MODES, type LectureLanguage, type SummaryMode } from '@shared/lectures';
 import { supabase } from '@/lib/supabase';
+import { setSounds, useSounds } from '@/lib/sound';
 import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
+import { MyData } from './MyData';
+import { MY_DATA_TEXTS } from './myDataTexts';
+import { WaveRow } from './WaveRow';
 import { StudyReminderControl, useStudyReminder } from './StudyReminderControl';
 
 /** A list of choices that applies on tap (radio semantics), used inside rows that open in place. */
@@ -23,8 +31,8 @@ const Choices = <T extends string>({ label, value, options, onChange }: { label:
     {options.map((o) => (
       <button key={o.value} type="button" role="radio" aria-checked={value === o.value} lang={o.lang} onClick={() => onChange(o.value)}
         className={value === o.value
-          ? 'h-10 rounded-full bg-brand-600 px-4 text-sm font-medium text-white'
-          : 'h-10 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2'}>
+          ? 'press min-h-11 rounded-xl bg-fg px-4 font-semibold text-bg'
+          : 'press min-h-11 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line'}>
         {o.label}
       </button>
     ))}
@@ -79,7 +87,12 @@ export default function SettingsPage() {
   const { profile, user, demo, updateProfile, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
   const reminder = useStudyReminder();
+  const sounds = useSounds();
+  const likes = useLikes();
   const [editing, setEditing] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  /** A choice that couldn't be kept jumps back by itself; the student should know why. */
+  const save = (patch: Parameters<typeof updateProfile>[0]) => { setUnsaved(false); updateProfile(patch).catch(() => setUnsaved(true)); };
   const name = profile?.display_name ?? '';
   const mode = profile?.summary_mode ?? 'detailed';
   const lectureLanguage = profile?.lecture_language ?? 'auto';
@@ -94,12 +107,12 @@ export default function SettingsPage() {
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-semibold text-white" aria-hidden="true">
+      <div className="flex items-center gap-4 border-y-2 border-fg py-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-semibold" dir="auto">{name || t.home.greeting('')}</p>
+          <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
           <p className="truncate text-sm text-muted">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-label={ts.editProfile}>{ts.edit}</Button>
@@ -109,14 +122,14 @@ export default function SettingsPage() {
       <ListSection title={ts.study}>
         <ExpandRow icon={BookOpenText} label={t.lectures.notesStyle} value={t.lectures.summaryModes[mode]}>
           <div className="space-y-2">
-            <Choices<SummaryMode> label={t.lectures.notesStyle} value={mode} onChange={(m) => void updateProfile({ summary_mode: m }).catch(() => {})}
+            <Choices<SummaryMode> label={t.lectures.notesStyle} value={mode} onChange={(m) => save({ summary_mode: m })}
               options={SUMMARY_MODES.map((m) => ({ value: m, label: t.lectures.summaryModes[m] }))} />
             <p className="text-sm text-muted">{t.lectures.notesStyleHint}</p>
           </div>
         </ExpandRow>
         <ExpandRow icon={Mic} label={ts.lectureLanguage} value={t.lectures.languages[lectureLanguage]}>
           <div className="space-y-2">
-            <Choices<LectureLanguage> label={ts.lectureLanguage} value={lectureLanguage} onChange={(l) => void updateProfile({ lecture_language: l }).catch(() => {})}
+            <Choices<LectureLanguage> label={ts.lectureLanguage} value={lectureLanguage} onChange={(l) => save({ lecture_language: l })}
               options={LECTURE_LANGUAGES.map((l) => ({ value: l, label: t.lectures.languages[l] }))} />
             <p className="text-sm text-muted">{t.home.lectureLanguageHint}</p>
           </div>
@@ -124,10 +137,13 @@ export default function SettingsPage() {
         <ExpandRow icon={Languages} label={ts.notesLanguage} value={notesLanguage === 'app' ? ts.sameAsApp : <span lang={notesLanguage}>{NATIVE_NAME[notesLanguage]}</span>}>
           <div className="space-y-2">
             <Choices<Locale | 'app'> label={ts.notesLanguage} value={notesLanguage}
-              onChange={(l) => void updateProfile({ notes_language: l === 'app' ? null : l }).catch(() => {})}
+              onChange={(l) => save({ notes_language: l === 'app' ? null : l })}
               options={[{ value: 'app', label: ts.sameAsApp }, ...LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))]} />
             <p className="text-sm text-muted">{ts.notesLanguageHint}</p>
           </div>
+        </ExpandRow>
+        <ExpandRow icon={Heart} label={LIKES_TEXTS[locale].short} value={likes.length ? <span dir="auto" className="block truncate">{likes.join(', ')}</span> : LIKES_TEXTS[locale].none}>
+          <LikesPicker />
         </ExpandRow>
         <ExpandRow icon={Bell} label={t.notify.daily} value={reminder.enabled ? ts.reminderValue(reminder.time) : ts.off}>
           <StudyReminderControl />
@@ -136,11 +152,19 @@ export default function SettingsPage() {
 
       <ListSection title={ts.appearance}>
         <ExpandRow icon={Languages} label={t.onboarding.language} value={<span lang={locale}>{NATIVE_NAME[locale]}</span>}>
-          <Choices<Locale> label={t.onboarding.language} value={locale} onChange={(l) => void updateProfile({ locale: l }).catch(() => {})}
+          <Choices<Locale> label={t.onboarding.language} value={locale} onChange={(l) => save({ locale: l })}
             options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l], lang: l }))} />
         </ExpandRow>
         <ExpandRow icon={Palette} label={ts.theme} value={themes.find((x) => x.value === theme)?.label}>
           <Segmented<Theme> label={ts.theme} value={theme} onChange={setTheme} options={themes} />
+        </ExpandRow>
+        <WaveRow />
+        <ExpandRow icon={Volume2} label={ts.sounds} value={sounds ? ts.on : ts.off}>
+          <div className="space-y-2">
+            <Segmented<'on' | 'off'> label={ts.sounds} value={sounds ? 'on' : 'off'} onChange={(v) => setSounds(v === 'on')}
+              options={[{ value: 'on', label: ts.on }, { value: 'off', label: ts.off }]} />
+            <p className="text-sm text-muted">{ts.soundsHint}</p>
+          </div>
         </ExpandRow>
       </ListSection>
 
@@ -152,10 +176,12 @@ export default function SettingsPage() {
         )}
         {support && (
           <ListItem icon={LifeBuoy} label={ts.support} hint={t.account.supportHint}>
-            <a className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line px-3 text-sm font-medium hover:bg-surface-2"
+            <a className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line shrink-0"
               href={`mailto:${support}?subject=${encodeURIComponent('BrainWave')}`}>{t.account.support}</a>
           </ListItem>
         )}
+        <ExpandRow icon={Download} label={MY_DATA_TEXTS[locale].row}><MyData /></ExpandRow>
+        <ListRow icon={ShieldCheck} label={t.landing.privacy} to="/privacy" />
         <ListRow icon={LogOut} label={t.nav.signOut} onClick={() => void signOut()} chevron={false} />
       </ListSection>
 
@@ -165,6 +191,8 @@ export default function SettingsPage() {
           <DeleteAccount />
         </ExpandRow>
       </ListSection>
+      {/* Out of the page: its parts come in one after another, and this would wait its turn. */}
+      {unsaved && createPortal(<div className="animate-fade-in fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-surface shadow-[var(--shadow-float)] lg:bottom-6"><Alert tone="error">{t.auth.errors.generic}</Alert></div>, document.body)}
     </div>
   );
 }

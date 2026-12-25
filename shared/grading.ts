@@ -1,9 +1,9 @@
 import { z } from 'zod';
+import { MAX_GRADED_ANSWER } from './limits.js';
+export { MAX_GRADED_ANSWER } from './limits.js';
 
 // "Grade my answer": an answer (a quiz question, homework or an essay) is
 // scored against a model answer and/or the marking criteria, with feedback.
-
-export const MAX_GRADED_ANSWER = 8000;
 
 export const GradeAnswerInputSchema = z.object({
   question: z.string().trim().min(3).max(4000),

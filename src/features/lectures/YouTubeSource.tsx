@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { MonitorPlay } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi, getApi } from '@/lib/api';
@@ -9,7 +10,7 @@ import { Field, Input } from '@/ui/Field';
 import { Shimmer } from '@/ui/Feedback';
 import { Spinner } from '@/ui/Spinner';
 import { MAX_TRANSCRIPT_CHARS } from '@shared/lectures';
-import { youtubeId, youtubeUrl, type YoutubeTranscript } from '@shared/youtube';
+import { youtubeId, readWhole, videoClock, youtubeUrl, type YoutubeTranscript } from '@shared/youtube';
 import { runJob } from '@/lib/jobs';
 import { lectureRepo } from './repo';
 import { startLectureJob } from './lectureJobs';
@@ -24,7 +25,8 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
   const t = useT();
   const ty = t.lectures.yt;
   const toMessage = useAiError();
-  const [link, setLink] = useState('');
+  const { state } = useLocation() as { state: { link?: string } | null };
+  const [link, setLink] = useState(state?.link ?? '');
   const [info, setInfo] = useState<Info | null>(null);
   const [finding, setFinding] = useState(false);
   const [reading, setReading] = useState(false);
@@ -50,7 +52,7 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
   // Still on this page when the video is read? Then open the lecture; else the side panel shows it ready.
   const here = useRef(true);
-  useEffect(() => () => { here.current = false; }, []);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
 
   const make = async () => {
     if (!id || !info || 'error' in info) return;
@@ -61,10 +63,13 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
     try {
       // A job: it goes on if the student leaves, and writes the notes too, so the lecture is ready to read.
       const lecture = await runJob(`yt:${id}`, { kind: 'youtube', title: name || youtubeUrl(id), href: '/lectures/new' }, async () => {
-        const out = await callAi<YoutubeTranscript>('youtubeTranscript', { videoId: id, language });
+        const out = await readWhole((from) => callAi<YoutubeTranscript>('youtubeTranscript', { videoId: id, language, ...(from && { from }) }));
         if (!out.speech || !out.segments.length) throw new NoSpeech();
         let used = 0;
         const segments = out.segments.filter((s) => (used += s.text.length) <= MAX_TRANSCRIPT_CHARS);
+        // Said in the text itself, so nobody studies half a lecture without knowing.
+        const stopsAt = segments.length < out.segments.length ? out.segments[segments.length].start : out.stopsAt;
+        if (stopsAt !== undefined) segments.push({ start: stopsAt + 1, text: ty.stops(videoClock(stopsAt)) });
         const made = await lectureRepo.create({
           title: name, source: 'youtube', language, status: 'ready', segments,
           duration_sec: Math.round((segments.at(-1)?.start ?? 0) + 30), source_url: youtubeUrl(id),
@@ -85,8 +90,8 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
   const bad = link.trim().length > 6 && !id;
   return (
-    <div className="space-y-4 border-t border-line pt-5">
-      <p className="text-sm text-muted">{ty.hint}</p>
+    <div className="space-y-4">
+      <p className="text-muted">{ty.hint}</p>
       <Field label={ty.label} error={bad ? ty.bad : undefined}>
         {(fid, describedBy) => <Input id={fid} aria-describedby={describedBy} type="url" inputMode="url" dir="ltr" placeholder={ty.placeholder} value={link} disabled={reading}
           onChange={(e) => setLink(e.target.value)} autoComplete="off" />}
@@ -94,9 +99,9 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
       {finding && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{ty.finding}</p>}
       {info && !finding && ('error' in info ? <Alert tone="error">{ty.unavailable}</Alert> : (
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2/50 p-2 animate-pop-in">
+        <div className="flex items-center gap-4 border-y-[1.5px] border-line py-3 animate-fade-in">
           <img src={`https://i.ytimg.com/vi/${info.id}/mqdefault.jpg`} alt="" width={128} height={72}
-            className="aspect-video w-32 shrink-0 rounded-xl bg-surface-2 object-cover" />
+            className="aspect-video w-36 shrink-0 rounded-lg bg-surface-2 object-cover" />
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 font-semibold leading-snug" dir="auto">{info.title || youtubeUrl(info.id)}</p>
             {info.channel && <p className="truncate text-sm text-muted" dir="auto">{ty.by(info.channel)}</p>}

@@ -3,6 +3,9 @@ import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Field, Input, Select } from '@/ui/Field';
 import { Sheet } from '@/ui/Sheet';
+import { Alert } from '@/ui/Alert';
+import { PartFailed } from '@/ui/NoConnection';
+import { useFailed } from '@/lib/useFailed';
 import { DrawCheck } from '@/ui/Feedback';
 import { cn } from '@/lib/cn';
 import { localDay } from '@shared/activity';
@@ -26,17 +29,20 @@ export const ExamSheet = ({ open, onClose, onSave, exam, pool, title }: {
   const [picked, setPicked] = useState<Set<string>>(new Set(exam?.lectureIds ?? []));
   const [folders, setFolders] = useState<Folder[]>([]);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { folderRepo.list().then(setFolders).catch(() => setFolders([])); }, []);
+  const [refused, setRefused] = useState(false);
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { folderRepo.list().then(setFolders).catch(fail); }, [attempt, fail]);
 
   const valid = name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(date) && (source !== PICK || picked.size > 0);
   const save = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!valid) return;
     setBusy(true);
+    setRefused(false);
     try {
       await onSave({ title: name.trim(), date, folderId: source && source !== PICK ? source : null, lectureIds: source === PICK ? [...picked] : [] });
       onClose();
-    } finally { setBusy(false); }
+    } catch (err) { console.warn('Could not save the exam', err); setRefused(true); } finally { setBusy(false); }
   };
   const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -59,8 +65,10 @@ export const ExamSheet = ({ open, onClose, onSave, exam, pool, title }: {
             </Select>
           )}
         </Field>
+        {failed && <PartFailed onRetry={retry} />}
+        {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
         {source === PICK && (
-          <div role="group" aria-label={te.pickLectures} className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+          <div role="group" aria-label={te.pickLectures} className="divide-y divide-line overflow-hidden rounded-xl border border-line">
             {pool.map((l) => {
               const on = picked.has(l.id);
               return (

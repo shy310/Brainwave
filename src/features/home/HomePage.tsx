@@ -1,152 +1,102 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Dice, Flame, Layers, Timer, type IconType } from '@/ui/icons';
-import { cn } from '@/lib/cn';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
+import { RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { useFullPage } from '@/app/chrome';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { WaveScene } from '@/ui/Mascot';
-import { LiveWave, type Expression } from '@/ui/LiveWave';
-import { useWaveWork } from '@/lib/jobs';
-import { TodayCard } from './TodayCard';
-import { TodayPath } from './TodayPath';
-import { ToolGrid } from './ToolGrid';
 import { WeekCard } from '@/features/stats/WeekCard';
 import { UpNextBanner } from '@/features/schedule/UpNext';
 import { activityRepo } from '@/features/stats/activity';
+import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { lectureRepo, type LectureSummary } from '@/features/lectures/repo';
 import { useDueCount } from '@/features/lectures/reviews';
-import { lectureTitle } from '@/features/lectures/LecturesPage';
-import { LectureThumb } from '@/features/lectures/LectureThumb';
-import { dateLocale } from '@shared/locales';
-import { DAILY_MINUTES, localDay, streaks, type DayActivity } from '@shared/activity';
-import type { ReactNode } from 'react';
+import { lastOpened } from '@/features/lectures/lastOpened';
+import { isYoung } from '@shared/grades';
+import { localDay, type DayActivity } from '@shared/activity';
+import { WARM_UP, warmUpToday } from './warmUp';
+import { AddBand } from './AddBand';
+import { Break } from './Break';
+import { GoOn } from './GoOn';
+import { MyMaterial } from './MyMaterial';
+import { TodayPath } from './TodayPath';
 
-/** One of today's numbers: a coloured bubble with a two-tone icon and a short phrase. */
-const Stat = ({ icon: Icon, tone, children }: { icon: IconType; tone: string; children: ReactNode }) => (
-  <li className={`flex items-center gap-2 rounded-full py-2 ps-2.5 pe-4 ${tone}`}>
-    <Icon className="size-5 shrink-0" weight="duotone" aria-hidden="true" />
-    <span className="text-sm font-bold">{children}</span>
-  </li>
-);
-
-/** The moods you can give Wave on Home. */
-const MOOD_FACES = ['happy', 'laughing', 'love', 'starry', 'surprised', 'sleepy'] as const satisfies readonly Expression[];
+// Loaded apart: it needs the maths fonts, which the rest of Home doesn't.
+const WarmUp = lazy(() => import('./WarmUp'));
 
 /**
- * Home is for fun first: Wave's stage (hello, a fun fact, Wave in whatever mood
- * you pick), then the playground of things to make and play, and below it the
- * study side (today's numbers, today's plan, your week, your latest lectures).
+ * Home, in the order a student needs it: put something in, what matters today, and everything they have.
+ * Below that the whole plan of the day, the week, and games as a break.
  */
 export default function HomePage() {
-  const { t, locale } = useI18n();
-  const { profile } = useAuth();
+  const { t } = useI18n(), { profile } = useAuth(), fun = t.home.fun;
+  useFullPage();
   const due = useDueCount();
-  const lateNight = new Date().getHours() < 5;
-  const [recent, setRecent] = useState<LectureSummary[] | null>(null);
+  const [all, setAll] = useState<LectureSummary[] | null>(null);
+  /** The lecture opened last; null when there is none. */
+  const [last, setLast] = useState<LectureSummary | null>();
   const [days, setDays] = useState<DayActivity[] | null>(null);
-  useEffect(() => { lectureRepo.list().then((l) => setRecent(l.slice(0, 6))).catch(() => setRecent([])); }, []);
-  useEffect(() => { activityRepo.list().then(setDays).catch(() => setDays([])); }, []);
-  const minutes = Math.min(DAILY_MINUTES, days?.find((d) => d.day === localDay())?.minutes ?? 0);
-  const streak = days ? streaks(days, localDay()).current : 0;
+  const { failed, fail, attempt, retry } = useFailed();
+  useEffect(() => { lectureRepo.list().then((l) => { setAll(l); setLast(lastOpened.of(l) ?? null); }).catch(fail); }, [attempt, fail]);
+  useEffect(() => { activityRepo.list().then(setDays).catch(fail); }, [attempt, fail]);
 
-  const fun = t.home.fun;
-  // A fact to start the day (the same one all day), then a new one on each tap.
+  // A fact for the day (the same one all day), then a new one on each tap.
   const [fact, setFact] = useState(() => new Date().getDate() % fun.facts.length);
-  const [face, setFace] = useState<Expression>(lateNight ? 'sleepy' : 'happy');
-  const work = useWaveWork();
+  /** Three questions first, once a day; then come the facts. */
+  const [warm, setWarm] = useState(() => warmUpToday(localDay()).answered < WARM_UP);
+  /** How many were right, just after the warm-up. */
+  const [score, setScore] = useState<number | null>(null);
+  const first = all?.length === 0, young = isYoung(profile?.grade);
 
   return (
-    <div className="stagger space-y-10">
-      {/* Wave's stage: hello, a fun fact in a speech bubble, and Wave, whose mood you can pick. */}
-      <section aria-labelledby="hello" className="relative overflow-hidden rounded-[2.5rem] bg-surface p-5 text-fg shadow-[var(--shadow-lift)] sm:p-8">
-        <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-20 size-64 rounded-full bg-brand-500/8" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 end-10 size-72 rounded-full bg-brand-500/12" />
-        <span aria-hidden="true" className="pointer-events-none absolute end-[42%] top-8 size-4 rounded-full bg-accent-400 max-sm:hidden" />
-        <span aria-hidden="true" className="pointer-events-none absolute end-8 top-10 size-2.5 rounded-full bg-brand-600" />
-        <div className="relative grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0 space-y-4">
-            <h1 id="hello" className="text-4xl font-extrabold leading-[1.02] sm:text-6xl" dir="auto">{t.home.greeting(profile?.display_name ?? '')}</h1>
-            <div className="relative max-w-md rounded-[1.75rem] rounded-ee-md bg-surface-2 p-4 text-fg sm:p-5 rtl:rounded-ee-[1.75rem] rtl:rounded-es-md">
-              <p className="text-xs font-extrabold uppercase tracking-wide text-brand-600 dark:text-brand-300">{fun.title}</p>
-              <p key={fact} aria-live="polite" className="mt-1 font-display text-lg font-bold leading-snug animate-fade-up sm:text-xl" dir="auto">{fun.facts[fact]}</p>
-              <button type="button" onClick={() => { setFact((f) => (f + 1) % fun.facts.length); setFace('surprised'); }}
-                className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_3px_0_var(--color-brand-800)] transition-transform duration-150 active:translate-y-0.5 active:shadow-none">
-                <Dice className="size-5" weight="fill" aria-hidden="true" />{fun.another}
-              </button>
-            </div>
-          </div>
-          <div className="relative mx-auto flex flex-col items-center max-sm:-order-1 max-sm:-mb-2">
-            <LiveWave expression={face} doing={work} follow interactive size={132} className="mascot-live relative z-10 sm:size-56" />
-            {/* The spot Wave stands on. */}
-            <span aria-hidden="true" className="-mt-4 h-5 w-24 rounded-[50%] bg-brand-500/15 sm:-mt-6 sm:h-7 sm:w-40" />
-          </div>
-        </div>
-        <div role="group" aria-label={fun.mood} className="relative mt-5 flex flex-wrap items-center gap-2">
-          <span className="me-1 text-sm font-bold">{fun.mood}</span>
-          {MOOD_FACES.map((m) => (
-            <button key={m} type="button" aria-pressed={face === m} aria-label={fun.moods[m]} title={fun.moods[m]} onClick={() => setFace(m)}
-              className={cn('flex size-11 items-center justify-center rounded-full transition-[transform,background-color] duration-200 ease-[var(--ease-spring)] active:scale-90',
-                face === m ? 'scale-110 bg-surface ring-4 ring-brand-600' : 'bg-surface-2 hover:bg-brand-500/15')}>
-              <LiveWave expression={m} size={30} animate={false} />
-            </button>
-          ))}
-        </div>
-      </section>
-      <UpNextBanner />
-
-      <ToolGrid />
-
-      {/* The study side, for when you want it: today's numbers, the plan, your week and your latest lectures. */}
-      <div className="space-y-5">
-        <ul className="flex flex-wrap gap-2">
-          <Stat icon={Flame} tone="bg-accent-400 text-brand-950">{streak ? t.week.streak(streak) : t.week.noStreak}</Stat>
-          <Stat icon={Timer} tone="bg-brand-600 text-white">{t.home.daily.minutesSoFar(minutes, DAILY_MINUTES)}</Stat>
-          <Stat icon={Layers} tone="bg-surface text-fg ring-1 ring-line shadow-[var(--shadow-soft)]">{due > 0 ? t.home.daily.reviewDue(due) : t.home.daily.caughtUp}</Stat>
-        </ul>
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
-          <div className="min-w-0">
-            {days && recent && <TodayPath days={days} due={due} latest={recent[0]} showWave={false} />}
-          </div>
-        {/* The side column: your streak and goals, your week, your latest lectures. */}
-        <aside className="min-w-0 space-y-6">
-          {days && <TodayCard days={days} due={due} />}
-          <section aria-labelledby="recent-title" className="space-y-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="recent-title" className="font-display text-xl font-bold">{t.home.recent}</h2>
-              {!!recent?.length && <Link to="/lectures" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t.home.seeAll}</Link>}
-            </div>
-            {recent && !recent.length && (
-              <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line/70">
-                <WaveScene scene="read" size={84} className="-my-2" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{t.home.noRecent}</p>
-                  <p className="text-sm text-muted">{t.home.noRecentBody}</p>
-                </div>
+    <>
+      <AddBand name={profile?.display_name ?? ''} young={young} first={!!first} />
+      <div className="mx-auto max-w-[78rem] space-y-12 px-4 pt-6 sm:px-8 lg:px-11 lg:pt-8">
+        <UpNextBanner />
+        {failed && !(days && all) && <NoConnection onRetry={retry} />}
+        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
+          <section aria-labelledby="today-title" className="min-w-0 space-y-4">
+            <h2 id="today-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.home.today}</h2>
+            {last !== null && <GoOn last={last} due={due} />}
+            {first && !young && (
+              // Nothing to study yet: a ready-made lecture shows what comes out.
+              <section aria-labelledby="first-title" className="border-t-[1.5px] border-line pt-4">
+                <h3 id="first-title" className="text-xl font-extrabold leading-tight">{t.lectures.example.title}</h3>
+                <p className="mb-4 mt-1 text-muted">{t.lectures.example.body}</p>
+                <ExampleLectureButton />
+              </section>
+            )}
+            {!first && warm && !failed && (
+              <Suspense fallback={<div className="h-56" />}>
+                {all ? <WarmUp onDone={(right) => { setWarm(false); setScore(right); }} /> : <div className="h-56" />}
+              </Suspense>
+            )}
+            {!(warm && !first) && !(first && !young) && (
+              <div>
+                {score !== null && (
+                  <div role="status" className="mb-4">
+                    <p className="text-xl font-extrabold leading-tight">{t.home.warm.score(score, WARM_UP)}</p>
+                    {(due ?? 0) > 0 && <Link to="/lectures/review" className="inline-flex min-h-10 items-center font-semibold text-link hover:underline">{t.home.warm.more}</Link>}
+                  </div>
+                )}
+                <p className="text-[15px] text-muted">{score !== null ? t.home.warm.fact : fun.title}</p>
+                <p key={fact} aria-live="polite" className="text-[17px] font-semibold leading-snug animate-fade-in" dir="auto">{fun.facts[fact]}</p>
+                <button type="button" onClick={() => setFact((f) => (f + 1) % fun.facts.length)} className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-link hover:underline"><RefreshCw className="size-4" aria-hidden="true" />{fun.another}</button>
               </div>
             )}
-            {!!recent?.length && (
-              <ul className="space-y-2">
-                {recent.slice(0, 5).map((l) => (
-                  <li key={l.id}>
-                    <Link to={`/lectures/${l.id}`} className="group flex items-center gap-3 rounded-[1.25rem] bg-surface px-3 py-2.5 ring-1 ring-line/70 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] hover:shadow-[var(--shadow-soft)] active:scale-[0.98]">
-                      <LectureThumb source={l.source} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>
-                        <span className="block text-xs text-muted">
-                          {new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}
-                          {l.duration_sec > 0 && ` · ${t.lectures.minutes(Math.max(1, Math.round(l.duration_sec / 60)))}`}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
-          <WeekCard bare />
-        </aside>
+          {/* A young child without lectures isn't told that they are missing. */}
+          {all && !(young && first) && <MyMaterial lectures={all} />}
         </div>
+        {days && all && (
+          <div className="grid gap-x-14 gap-y-10 border-t-[1.5px] border-line pt-8 lg:grid-cols-2">
+            <TodayPath days={days} due={due} latest={last ?? undefined} />
+            <WeekCard days={days} due={due} />
+          </div>
+        )}
+        <Break />
       </div>
-    </div>
+    </>
   );
 }

@@ -61,14 +61,13 @@ export const ConfirmHost = () => {
     <dialog ref={ref} role="alertdialog" aria-labelledby={id} aria-modal="true"
       onCancel={(e) => { e.preventDefault(); settle(false); }}
       onClick={(e) => { if (e.target === e.currentTarget) settle(false); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)] backdrop:bg-slate-950/45 open:animate-pop-in">
+      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-[var(--radius-card)] bg-surface p-0 text-fg shadow-[var(--shadow-float)] backdrop:bg-[#06193f]/60 open:animate-pop-in">
       {p && (
-        <div className="space-y-5 p-6 text-center">
-          <span className={cn('mx-auto flex size-12 items-center justify-center rounded-2xl',
-            p.action === 'leave' ? 'bg-brand-500/12 text-brand-700 dark:text-brand-300' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400')}>
-            <Icon className={cn('size-6', p.action === 'leave' && 'rtl:rotate-180')} aria-hidden="true" />
-          </span>
-          <p id={id} className="text-lg font-semibold leading-snug" dir="auto">{p.message}</p>
+        <div className="space-y-6 p-6">
+          <p id={id} className="flex gap-3 text-xl font-bold leading-snug" dir="auto">
+            <Icon className={cn('mt-0.5 size-6 shrink-0', p.action === 'leave' ? 'text-link rtl:rotate-180' : 'text-rose-600 dark:text-rose-300')} weight="bold" aria-hidden="true" />
+            <span className="min-w-0">{p.message}</span>
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <Button ref={cancelRef} variant="secondary" size="lg" onClick={() => settle(false)}>{t.common.cancel}</Button>
             <Button variant={p.action === 'leave' ? 'primary' : 'danger'} size="lg" onClick={() => settle(true)}>{t.common[p.action]}</Button>

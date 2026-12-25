@@ -1,3 +1,4 @@
+import { drawPicture } from '@/lib/picture';
 import { MAX_ATTACHMENT_PAGE_CHARS, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_TEXT, type Attachment } from '@shared/learn';
 import { MAX_PDF_PAGES } from '@shared/lectures';
 
@@ -15,13 +16,8 @@ const readAsDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
 
 /** Shrink big photos (phone cameras) so they fit the request limit and upload fast. */
 const downscale = async (file: File, maxSide = 1600): Promise<Blob> => {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const { canvas, scale } = await drawPicture(file, maxSide);
   if (scale === 1 && file.size <= MAX_FILE_BYTES) return file;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.85));
 };
 
@@ -46,7 +42,7 @@ const bigPdf = async (file: File): Promise<Attachment> => {
     }
     return { kind: 'pdfText', name: file.name, text, pages };
   } finally {
-    void pdf.destroy();
+    void pdf.loadingTask.destroy();
   }
 };
 

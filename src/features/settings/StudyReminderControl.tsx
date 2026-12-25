@@ -23,10 +23,14 @@ export const StudyReminderControl = () => {
   const tn = t.notify;
   const r = useStudyReminder();
   const [blocked, setBlocked] = useState(false);
+  const [failed, setFailed] = useState(false);
   if (!notificationsSupported()) return <p className="text-sm text-muted">{tn.blocked}</p>;
 
   const save = async (next: StudyReminder) => {
-    await saveStudyReminder(next, { title: tn.studyTitle, body: tn.studyBody }).catch(() => {});
+    const text = { title: tn.studyTitle, body: tn.studyBody };
+    setFailed(false);
+    // The server (or the phone) does the reminding. If it wasn't told, nothing changed, and that's what is shown.
+    await saveStudyReminder(next, text).catch(async () => { setFailed(true); await saveStudyReminder(r, text).catch(() => {}); });
     window.dispatchEvent(new Event('bw-study-reminder'));
   };
   const turnOn = async () => {
@@ -39,13 +43,14 @@ export const StudyReminderControl = () => {
     <div className="space-y-3">
       <p className="text-sm text-muted">{tn.dailyHint}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="time" aria-label={tn.time} className="w-32" value={r.time} onChange={(e) => void save({ ...r, time: e.target.value || r.time })} />
+        <Input type="time" aria-label={tn.time} className="max-w-32" value={r.time} onChange={(e) => void save({ ...r, time: e.target.value || r.time })} />
         {r.enabled
           ? <Button variant="secondary" onClick={() => void save({ ...r, enabled: false })}>{tn.turnOff}</Button>
           : <Button onClick={() => void turnOn()}>{tn.turnOn}</Button>}
       </div>
       {r.enabled && <p className="text-sm text-muted">{tn.on(r.time)}</p>}
-      {blocked && <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{tn.blocked}</p>}
+      {failed && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{t.auth.errors.generic}</p>}
+      {blocked && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{tn.blocked}</p>}
       {r.enabled && <PushNote className="text-sm text-muted" />}
     </div>
   );

@@ -1,4 +1,4 @@
-import { test, expect, onboard, answerKeepRecording } from './fixtures';
+import { test, expect, onboard, answerKeepRecording, openTool, withoutWave } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -18,13 +18,14 @@ for (const lang of ['en', 'he'] as const) {
       (window as unknown as { Notification: unknown }).Notification = FakeNotification;
     });
     const now = new Date(2026, 10, 20, 9, 40); // Friday 09:40
+    await withoutWave(page);
     await page.clock.install({ time: now });
     await onboard(page, { hebrew: lang === 'he' });
     await page.evaluate(() => localStorage.setItem('bw.lectureFolders', JSON.stringify([{ id: 'calc', name: 'Calculus', position: 0, created_at: '1' }])));
 
     // The timetable lives under the calendar (Calendar → Class times).
     await page.goto('/lectures');
-    await page.getByRole('region', { name: t.lectures.tools.title }).getByRole('link', { name: new RegExp(`^${t.lectures.tools.calendar}`) }).click();
+    await openTool(page, t, '/calendar');
     await page.getByRole('link', { name: t.calendar.classTimes }).click();
     await expect(page.getByText(ts.empty)).toBeVisible();
     await page.getByRole('button', { name: ts.add }).click();

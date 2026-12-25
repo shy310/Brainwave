@@ -1,4 +1,4 @@
-import type { Subject } from '@shared/curriculum';
+import type { Band, Subject } from '@shared/curriculum';
 import { cn } from '@/lib/cn';
 
 /**
@@ -22,6 +22,21 @@ const Math_ = () => (
       <text x={150} y={52} fontSize={22} className="art-bob">x²</text>
     </g>
     <circle cx={76} cy={30} r={6} fill="#bd9cf6" />
+  </>
+);
+
+/** Counting blocks, for children who have not met π yet: one, two, three. */
+const Counting = () => (
+  <>
+    <path d="M14 108 H186" stroke={W} strokeOpacity={0.4} strokeWidth={3} strokeLinecap="round" />
+    {[1, 2, 3].map((n) => (
+      <g key={n} className={n === 3 ? 'art-bob' : undefined}>
+        {Array.from({ length: n }, (_, i) => (
+          <rect key={i} x={n * 52 - 26} y={80 - i * 29} width={40} height={26} rx={7} fill={n === 3 ? '#febf46' : W} fillOpacity={n === 1 ? 0.75 : 0.95} />
+        ))}
+        <text x={n * 52 - 6} y={100} textAnchor="middle" fontSize={20} fontFamily="var(--font-display)" fontWeight={800} fill="#0b2559">{n}</text>
+      </g>
+    ))}
   </>
 );
 
@@ -89,8 +104,8 @@ const Economics = () => (
 
 const ART: Record<Subject, () => React.ReactNode> = { math: Math_, science: Science, geography: Geography, history: History, coding: Coding, economics: Economics };
 
-export const SubjectArt = ({ subject, className }: { subject: Subject; className?: string }) => {
-  const Art = ART[subject];
+export const SubjectArt = ({ subject, band, className }: { subject: Subject; band?: Band; className?: string }) => {
+  const Art = subject === 'math' && (band === 'k' || band === '1-3') ? Counting : ART[subject];
   return (
     <svg viewBox="0 0 200 120" className={cn('subject-art', className)} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <Art />

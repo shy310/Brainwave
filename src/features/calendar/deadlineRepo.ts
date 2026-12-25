@@ -1,4 +1,7 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
+import { withCopy } from '@/lib/copies';
+import { saveChange, withChanges } from '@/lib/outbox';
 import { storage } from '@/lib/storage';
 import type { Deadline } from '@shared/syllabus';
 
@@ -17,22 +20,21 @@ export type NewDeadline = Omit<Deadline, 'id' | 'done'>;
 export const deadlineRepo = {
   async list(): Promise<Deadline[]> {
     if (!supabase) return readDemo().sort(byDate);
-    const { data, error } = await supabase.from('deadlines').select(COLUMNS);
-    if (error) { console.warn('Deadlines unavailable (migration 0029 not run?)', error.message); return []; }
-    return (data as Row[]).map(fromRow).sort(byDate);
+    const db = supabase;
+    const list = await withCopy('deadlines', async () => {
+      const { data, error } = await db.from('deadlines').select(COLUMNS);
+      if (error && isMissingTable(error)) { console.warn('Deadlines unavailable (migration 0029 not run?)', error.message); return []; }
+      if (error) throw error;
+      return (data as Row[]).map(fromRow);
+    });
+    return withChanges('deadlines', list).sort(byDate);
   },
   async create(items: NewDeadline[]): Promise<Deadline[]> {
     if (!items.length) return [];
-    if (!supabase) {
-      const saved = items.map((d) => ({ ...d, id: crypto.randomUUID(), done: false }));
-      writeDemo([...readDemo(), ...saved]);
-      return saved;
-    }
-    const { data, error } = await supabase.from('deadlines')
-      .insert(items.map((d) => ({ title: d.title.slice(0, 160), due_date: d.date, kind: d.kind, course: d.course?.slice(0, 120) || null })))
-      .select(COLUMNS);
-    if (error) throw error;
-    return (data as Row[]).map(fromRow);
+    const saved = items.map((d): Deadline => ({ ...d, title: d.title.slice(0, 160), course: d.course?.slice(0, 120) || null, id: crypto.randomUUID(), done: false }));
+    if (!supabase) { writeDemo([...readDemo(), ...saved]); return saved; }
+    await Promise.all(saved.map(({ id, ...d }) => saveChange('deadlines', id, { title: d.title, due_date: d.date, kind: d.kind, course: d.course, done: false }, d, true)));
+    return saved;
   },
   async update(id: string, patch: Partial<Pick<Deadline, 'done' | 'title' | 'date'>>): Promise<void> {
     if (!supabase) { writeDemo(readDemo().map((d) => (d.id === id ? { ...d, ...patch } : d))); return; }
@@ -40,12 +42,10 @@ export const deadlineRepo = {
     if (patch.done !== undefined) row.done = patch.done;
     if (patch.title !== undefined) row.title = patch.title;
     if (patch.date !== undefined) row.due_date = patch.date;
-    const { error } = await supabase.from('deadlines').update(row).eq('id', id);
-    if (error) throw error;
+    await saveChange('deadlines', id, row, patch);
   },
   async remove(id: string): Promise<void> {
     if (!supabase) { writeDemo(readDemo().filter((d) => d.id !== id)); return; }
-    const { error } = await supabase.from('deadlines').delete().eq('id', id);
-    if (error) throw error;
+    await saveChange('deadlines', id, null);
   },
 };

@@ -7,6 +7,9 @@ import { storage } from '@/lib/storage';
 
 export const FOCUS_CHOICES = [25, 50] as const;
 export const BREAK_MINUTES = 5;
+/** „As long as it goes” ends by itself after this long, so a forgotten timer doesn't count a whole night. */
+export const OPEN_MINUTES = 90;
+export const MORE_MINUTES = 5;
 
 export type FocusPhase = 'focus' | 'break' | 'focusDone' | 'breakDone';
 export interface FocusState {
@@ -19,13 +22,25 @@ export interface FocusState {
   focusMs: number;
   /** Focus time already counted as study minutes (ms). */
   credited: number;
+  /** What the student sat down to do, in their words. After a round: what they want to begin with next. */
+  task?: string;
+  /** Counts up and rings only at the very end: the student decides when to stop. */
+  open?: boolean;
+  /** The length that was chosen (minutes): „five more” and stopping early change `focusMs`, not this. */
+  chosen?: number;
 }
 
 const MIN = 60_000;
 
 /** Pure state changes, for tests. */
 export const focusLogic = {
-  start: (minutes: number, now: number): FocusState => ({ phase: 'focus', endsAt: now + minutes * MIN, pausedLeft: null, focusMs: minutes * MIN, credited: 0 }),
+  start: (minutes: number, now: number, more: Pick<FocusState, 'task' | 'open'> = {}): FocusState => ({ phase: 'focus', endsAt: now + minutes * MIN, pausedLeft: null, focusMs: minutes * MIN, credited: 0, chosen: minutes, ...more }),
+  /** The same kind of round again. */
+  again: (s: FocusState, now: number): FocusState => focusLogic.start(s.chosen ?? s.focusMs / MIN, now, { task: s.task, open: s.open }),
+  /** Not now, I'm in the middle of something: the round goes on for a few minutes. */
+  more: (s: FocusState, now: number): FocusState => ({ ...s, phase: 'focus', focusMs: s.focusMs + MORE_MINUTES * MIN, endsAt: now + MORE_MINUTES * MIN, pausedLeft: null }),
+  /** Enough for now: the round ends here, with the time that was really spent. */
+  stop: (s: FocusState, now: number): FocusState => ({ ...s, phase: 'focusDone', focusMs: focusLogic.focused(s, now), endsAt: now, pausedLeft: null }),
   left: (s: FocusState, now: number) => (s.pausedLeft ?? Math.max(0, s.endsAt - now)),
   pause: (s: FocusState, now: number): FocusState => (s.pausedLeft !== null ? s : { ...s, pausedLeft: Math.max(0, s.endsAt - now) }),
   resume: (s: FocusState, now: number): FocusState => (s.pausedLeft === null ? s : { ...s, endsAt: now + s.pausedLeft, pausedLeft: null }),

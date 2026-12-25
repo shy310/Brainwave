@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Lightbulb, Maximize2, Minimize2, Sparkles } from '@/ui/icons';
+import { Lightbulb, Maximize2, Minimize2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -89,7 +90,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
     <Sheet open={!!selection} onClose={() => { if (!busy) onClose(); }} title={te.title}>
       {selection && (
         <form onSubmit={(e) => void run(e)} className="space-y-4">
-          <blockquote className="line-clamp-3 rounded-xl bg-brand-50 px-3.5 py-2 text-sm text-fg dark:bg-brand-900/30" dir="auto">{selection.quote}</blockquote>
+          <blockquote className="line-clamp-3 rounded-xl bg-surface-2 px-3.5 py-2 text-sm text-fg" dir="auto">{ltr(selection.quote)}</blockquote>
           {error && <Alert tone="error">{error}</Alert>}
           {busy ? (
             <p className="py-6 text-center text-muted" aria-live="polite"><Shimmer text={te.writing} /></p>
@@ -99,8 +100,8 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
                 {ACTIONS.map(({ value, icon: Icon }) => (
                   <button key={value} type="button" role="radio" aria-checked={action === value && !instruction.trim()}
                     onClick={() => { setAction(value); setInstruction(''); }}
-                    className={cn('pressable flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-sm font-medium transition-colors',
-                      action === value && !instruction.trim() ? 'border-brand-500 bg-brand-500/10 text-brand-700 dark:text-brand-300' : 'border-line hover:bg-surface-2')}>
+                    className={cn('press flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-sm font-medium transition-colors',
+                      action === value && !instruction.trim() ? 'border-brand-500 bg-surface-2 text-link' : 'border-line hover:bg-surface-2')}>
                     <Icon className="size-5" aria-hidden="true" />{te.actions[value]}
                   </button>
                 ))}
@@ -117,7 +118,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
                 <Segmented fill label={te.howMuch} value={prefs.depth} onChange={(v) => setPref({ depth: v })}
                   options={(['brief', 'detailed', 'deep'] as const).map((d) => ({ value: d, label: te.depths[d] }))} />
               </div>
-              <Button type="submit" size="lg" block icon={<Sparkles className="size-5" />}>{te.write}</Button>
+              <Button type="submit" size="lg" block>{te.write}</Button>
             </>
           )}
         </form>
