@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REST_MS, cardRests, isFixed, isResting, isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
+import { REST_MS, cardRests, fixedMistakes, isFixed, isResting, isWeakCard, mistakeKey, openMistakes, recordAnswer, weakSession, type Mistake } from '../../shared/mistakes';
 
 const q = (prompt: string) => ({ kind: 'choice', prompt, options: ['a', 'b'], correctIndex: 0, answer: 'a', accepted: [], check: '', hint: '', explanation: 'x' }) as never;
 
@@ -74,5 +74,9 @@ describe('weak spots', () => {
     expect(openMistakes([mk('a', 1, 9), mk('b', 3, 1), mk('c', 1, 20), mk('d', 5, 5, true)]).map((m) => m.key)).toEqual(['b', 'c', 'a']);
     expect(weakSession(['m1', 'm2', 'm3'], ['c1'], 10)).toEqual(['m1', 'c1', 'm2', 'm3']);
     expect(weakSession(['m1', 'm2'], ['c1', 'c2', 'c3'], 4)).toEqual(['m1', 'c1', 'm2', 'c2']);
+  });
+  it('what was sorted out: the newest first, without what was only put aside', () => {
+    const mk = (key: string, streak: number, resolved: boolean, rightAt?: number, lastWrong = 0) => ({ key, streak, resolved, rightAt, lastWrong }) as Mistake;
+    expect(fixedMistakes([mk('old', 2, true, 5), mk('aside', 0, true), mk('open', 1, false, 9), mk('new', 2, true, 8), mk('no time', 2, true, undefined, 6)]).map((m) => m.key)).toEqual(['new', 'no time', 'old']);
   });
 });

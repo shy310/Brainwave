@@ -6,6 +6,7 @@ import { WEAK_TEXTS } from '../../src/features/weak/weakTexts';
 import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 import { he } from '../../src/i18n/he';
 import { cardKey } from '../../shared/srs';
+import { LOCALES } from '../../shared/locales';
 
 const q = (prompt: string, options: string[]) => ({ kind: 'choice', prompt, options, correctIndex: 0, answer: options[0], accepted: [], check: '', hint: '', explanation: 'Because.' });
 const ANSWERS: Record<string, string> = { 'What is a derivative?': 'A rate of change', 'What is an integral?': 'An area', 'Capital of France?': 'Paris' };
@@ -129,4 +130,29 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`the list fits a sm
   await page.evaluate(() => scrollTo(0, 0));
   expect(await violations(page)).toEqual([]);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/wk-${locale}.png`, fullPage: true });
+});
+
+const solved = (n: number) => Array.from({ length: n }, (_, i) => ({
+  key: `s${i}`, lectureId: 'calc', question: q(`Solved question ${i + 1}: what is the derivative of $x^2$?`, ['$2x$', '$x$', '$x^3$']), wrong: 2, streak: 2, resolved: true,
+  lastWrong: new Date(new Date().getFullYear() - 1, 9, 3 + i, 12).getTime(), rightAt: Date.now() - i * 864e5, ...(i !== 1 && { picked: '$x^3$' }),
+}));
+for (const locale of LOCALES) for (const width of [320, 1280]) test(`then and now: what was said once, and what is known today (${locale}, ${width}px)`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: width === 320 ? 'light' : 'dark' });
+  if (width > 320) await page.addInitScript(() => localStorage.setItem('bw.theme', 'dark'));
+  await onboard(page, { locale } as never);
+  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, solved(5)] as const);
+  await page.goto('/practice');
+  const tx = WEAK_TEXTS[locale], rows = page.getByTestId('then-now');
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByText(tx.fixed(5))).toBeVisible();
+  await expect(rows.first()).toContainText('Solved question 1');
+  await expect(rows.first()).toContainText(String(new Date().getFullYear() - 1));
+  await expect(rows.first()).toContainText(tx.now);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/t-${locale}-${width}.png`, fullPage: true });
+  expect(await violations(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await page.getByRole('button', { name: tx.all(5) }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(page.getByRole('heading', { name: tx.then })).toBeFocused();
 });

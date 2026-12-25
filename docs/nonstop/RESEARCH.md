@@ -1210,3 +1210,16 @@ Search summaries, not full papers.
 - [Human Resource Machine](https://www.macworld.com/article/3098384/human-resource-machine-can-teach-you-coding-whether-you-realize-it-or-not.html): people love watching their own program at work; [sudden jumps](https://www.superjumpmagazine.com/integrating-learning-with-gameplay-human-resource-machine/) lose beginners. -> Four parts, each from three or so lines upwards.
 - From Scratch to Python, [typing and syntax errors](https://www.computingatschool.org.uk/news-blogs/2023/february/moving-pupils-from-scratch-to-python) frustrate pupils most. -> Nothing to type.
 - What can be dragged must also work with [single taps](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements). -> No dragging at all.
+
+## Cycle 110: seeing your own progress
+
+Search summaries, not full papers.
+
+- Students at a distance university liked [comparison with others least](https://educationaltechnologyjournal.springeropen.com/track/pdf/10.1186/s41239-021-00284-9) of everything on a progress page, and advice on what to study most. One [2023 study](https://doaj.org/article/0f3abfa887ee483eabb898a1c6670035) made comparison work with carefully chosen peers. -> Only the student's own past.
+- Comparing with others [moves people's opinion of themselves far more](https://www.rug.nl/staff/n.van.yperen/van-yperen-leander-2014.pdf) than comparing with their own past. Teachers who prefer the second have students who [think better of themselves](https://link.springer.com/content/pdf/10.1007/s11218-023-09808-9.pdf). -> The own past has to be shown clearly, or nobody notices it.
+- 138 experiments: people who [check their progress](https://eprints.whiterose.ac.uk/id/eprint/87431/) reach their goals more often, more so when it is written down. -> The old answer, with its day.
+- Students take [effort for a sign of learning badly](https://www.msrlab.pitt.edu/wp-content/uploads/2021/08/Kirk-Johnson-et-al-2019_Perceiving-effort-as-poor-learning.pdf) and expect to [remember later what they remember now](https://web.williams.edu/Psychology/Faculty/Kornell/Publications/Kornell.Bjork.2009.pdf). -> Proof instead of a feeling: wrong then, right on two different days since.
+- Anki users like the [calendar of coloured days](https://community.wanikani.com/t/review-heatmap-script/). -> Not built: a calendar shows the empty days too, and we don't want pressure.
+- Khan Academy: parents and teachers complain that [minutes don't add up](https://support.khanacademy.org/hc/es/community/posts/4403493639821/comments/4405030569997), and minutes [say nothing about mastery](https://support.khanacademy.org/hc/bg/community/posts/360074738332/comments/360013848271). -> No new minutes anywhere.
+- Spotify Wrapped works because people [enjoy recognising themselves](https://www.wlrn.org/2023-12-08/why-your-brain-finds-spotify-wrapped-so-irresistible) and being surprised. -> Your own words from back then are both.
+- Gentler Streak is praised for [rest days without guilt](https://www.techradar.com/au/computing/websites-apps/this-fitness-app-shows-apple-a-better-way-to-track-my-workouts). -> Fits what we have: questions rest here too.

@@ -60,6 +60,11 @@ export const isResting = (m: Mistake, now: number) => !m.resolved && m.streak > 
 /** Answered right often enough since. One that was put aside by hand is off the list too, but proves nothing. */
 export const isFixed = (m: Mistake) => m.resolved && m.streak >= RESOLVE_STREAK;
 
+/** What was sorted out, the newest first. */
+export const fixedMistakes = (all: Mistake[]): Mistake[] => all.filter(isFixed).sort((a, b) => (b.rightAt ?? b.lastWrong) - (a.rightAt ?? a.lastWrong));
+
+export const rightAnswer = (q: Question): string => (q.kind === 'choice' ? q.options[q.correctIndex] ?? q.answer : q.answer);
+
 /** Flashcards the student keeps forgetting: forgotten at least once and not yet well known. */
 export const isWeakCard = (s: CardState | undefined) => !!s && s.lapses > 0 && s.box <= 1;
 

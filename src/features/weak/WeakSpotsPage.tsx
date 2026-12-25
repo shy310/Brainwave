@@ -19,6 +19,7 @@ import { weakSession, type Mistake } from '@shared/mistakes';
 import type { Question } from '@shared/learn';
 import { recordQuizAnswer } from './mistakeRepo';
 import { useWeakSpots } from './useWeakSpots';
+import { ThenAndNow } from './ThenAndNow';
 import { WhatGotAway } from './WhatGotAway';
 import { WEAK_TEXTS } from './weakTexts';
 
@@ -93,6 +94,7 @@ export default function WeakSpotsPage() {
         </Card>
       )}
       {!round && <WhatGotAway data={data} />}
+      {!round && <ThenAndNow fixed={data.fixed} />}
     </div>
   );
 }

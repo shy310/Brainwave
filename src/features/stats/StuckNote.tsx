@@ -34,7 +34,7 @@ export default function StuckNote() {
       <h3 id="stuck-title" className="text-lg font-semibold">{ts.title}</h3>
       <ul className="space-y-2">
         {kept > 0 && <li className={line}><Check className={mark} weight="bold" aria-hidden="true" />{ts.kept(kept)}</li>}
-        {fixed > 0 && <li className={line}><Check className={mark} weight="bold" aria-hidden="true" />{ts.fixed(fixed)}</li>}
+        {fixed > 0 && <li className={line}><Check className={mark} weight="bold" aria-hidden="true" /><Link to="/practice" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">{ts.fixed(fixed)}</Link></li>}
         {!kept && fresh > 0 && <li className={line}><Layers className="mt-0.5 size-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />{ts.fresh(fresh)}</li>}
       </ul>
       {oldest && (

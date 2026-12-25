@@ -5,7 +5,7 @@ import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { reviewRepo } from '@/features/lectures/reviews';
 import { buildGame, type GameQuestion } from '@/features/game/game';
-import { cardRests, isFixed, isResting, isWeakCard, openMistakes, type Mistake } from '@shared/mistakes';
+import { cardRests, fixedMistakes, isResting, isWeakCard, openMistakes, type Mistake } from '@shared/mistakes';
 import type { CardState } from '@shared/srs';
 import { loadMistakes } from './mistakeRepo';
 
@@ -14,8 +14,8 @@ export interface WeakSpots {
   mistakes: Mistake[]; cards: GameQuestion[];
   /** Right the last time: they come back after a rest. */
   resting: { mistakes: Mistake[]; cards: GameQuestion[] };
-  /** How many missed questions are sorted out by now. */
-  fixed: number;
+  /** Missed questions that are sorted out by now, the newest first. */
+  fixed: Mistake[];
   states: Map<string, CardState>;
   /** Names of the lectures that are still there. */
   titles: Map<string, string>;
@@ -34,7 +34,7 @@ export const useWeakSpots = () => {
       setData({
         mistakes: open.filter((m) => !isResting(m, now)), cards: cards.filter((g) => !rests(g)),
         resting: { mistakes: open.filter((m) => isResting(m, now)), cards: cards.filter(rests) },
-        fixed: ms.filter(isFixed).length, states, titles: new Map(pool.map((l) => [l.id, title(l)])),
+        fixed: fixedMistakes(ms), states, titles: new Map(pool.map((l) => [l.id, title(l)])),
       });
     }).catch(fail);
   }, [t, locale, fail]);

@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 110: then and now
+
+- Lectures → Weak spots now also shows what you've sorted out: the question, what you answered back then and on which day, and what you know now. Until now that was only a number at the bottom.
+- "What stuck" on Home leads there.
+
 ## Cycle 109: code without typing
 
 - New game "Lines in order" (`/play/lines`): a small Python program has fallen apart into its lines. Tap them in the right order, move them in where they belong, and run it. Four parts: order, loops, if, functions, with new numbers every time.

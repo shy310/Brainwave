@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { Check, ChevronDown, Timer, X } from '@/ui/icons';
+import { ChevronDown, Timer, X } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 import { Rich, RichInline } from '@/ui/Rich';
-import { REST_MS, type Mistake } from '@shared/mistakes';
+import { REST_MS, rightAnswer, type Mistake } from '@shared/mistakes';
 import type { GameQuestion } from '@/features/game/game';
 import { setAside } from './mistakeRepo';
 import type { WeakSpots } from './useWeakSpots';
@@ -15,7 +15,7 @@ const FIRST = 8;
 const days = (at: number) => { const day = (t: number) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }; return Math.max(0, Math.round((day(at) - day(Date.now())) / 86_400_000)); };
 
 type Row = { key: string; prompt: string; answer: string; lectureId: string | null; back?: number; m?: Mistake };
-const ofMistake = (rests: boolean) => (m: Mistake): Row => ({ key: m.key, prompt: m.question.prompt, answer: m.question.kind === 'choice' ? m.question.options[m.question.correctIndex] ?? m.question.answer : m.question.answer, lectureId: m.lectureId, back: rests ? m.rightAt! + REST_MS : undefined, m });
+const ofMistake = (rests: boolean) => (m: Mistake): Row => ({ key: m.key, prompt: m.question.prompt, answer: rightAnswer(m.question), lectureId: m.lectureId, back: rests ? m.rightAt! + REST_MS : undefined, m });
 
 /** Every question and card on the list, closed: open one to see what was said, what is right and why. */
 export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
@@ -29,7 +29,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
   const ofCard = (rests: boolean) => (g: GameQuestion): Row => ({ key: g.card!.key, prompt: g.prompt, answer: g.options[g.correct] ?? '', lectureId: g.card!.lectureId, back: rests ? data.states.get(g.card!.key)!.due : undefined });
   const rows = [...data.mistakes.map(ofMistake(false)), ...data.cards.map(ofCard(false)), ...data.resting.mistakes.map(ofMistake(true)), ...data.resting.cards.map(ofCard(true))];
   const day = (at: number) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days(at), 'day');
-  if (!rows.length && !data.fixed && !off) return null;
+  if (!rows.length && !off) return null;
   return (
     <section aria-labelledby="got-away" className="space-y-3">
       {rows.length > 0 && <h2 id="got-away" ref={title} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.list}</h2>}
@@ -69,7 +69,6 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
         </ul>
       )}
       {!all && rows.length > FIRST && <Button variant="secondary" block onClick={() => setAll(true)}>{tx.all(rows.length)}</Button>}
-      {data.fixed > 0 && <p className="flex items-center justify-center gap-2 text-sm text-muted"><Check className="size-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />{tx.fixed(data.fixed)}</p>}
     </section>
   );
 };

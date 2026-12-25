@@ -18,9 +18,15 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 109 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 110 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 110: then and now
+
+- Helps: a student who practises for weeks and only ever sees what is still wrong. Better than a page of statistics: Home already has the week and "What stuck", and more numbers would prove nothing.
+- `src/features/weak/ThenAndNow.tsx`, `fixedMistakes` and `rightAnswer` in `shared/mistakes.ts`. Everything was stored already, so no database change. A question put aside by hand isn't shown, because that proves nothing.
+- Decision: no comparison with other students anywhere.
 
 ### Cycle 109: lines in order
 
