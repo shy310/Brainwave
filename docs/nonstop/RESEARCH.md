@@ -1223,3 +1223,15 @@ Search summaries, not full papers.
 - Khan Academy: parents and teachers complain that [minutes don't add up](https://support.khanacademy.org/hc/es/community/posts/4403493639821/comments/4405030569997), and minutes [say nothing about mastery](https://support.khanacademy.org/hc/bg/community/posts/360074738332/comments/360013848271). -> No new minutes anywhere.
 - Spotify Wrapped works because people [enjoy recognising themselves](https://www.wlrn.org/2023-12-08/why-your-brain-finds-spotify-wrapped-so-irresistible) and being surprised. -> Your own words from back then are both.
 - Gentler Streak is praised for [rest days without guilt](https://www.techradar.com/au/computing/websites-apps/this-fitness-app-shows-apple-a-better-way-to-track-my-workouts). -> Fits what we have: questions rest here too.
+
+## Cycle 111: paying later
+
+Search summaries, not full papers.
+
+- A large American shop: customers who began [paying in parts](https://www.eurekalert.org/news-releases/1072617) bought more often and spent more each time, for all 26 weeks of the study. "Four times 15" is felt as less than "60" ([paper](https://eprints.whiterose.ac.uk/216782/13/maesen-ang-2024-express-buy-now-pay-later-impact-of-installment-payments-on-customer-purchases.pdf)). -> The turning point of the episode, as a question to the listener.
+- Only [38% of Gen Z](https://lendingtree.com/personal/buy-now-pay-later-survey) in one survey called it debt. In Britain [34% of the 18 to 24-year-olds](https://www.pymnts.com/buy-now-pay-later/2024/report-25-of-uk-bnpl-users-hit-with-late-fees/) had paid a late fee; other surveys give very different numbers. -> Only the first is said, as "one American survey".
+- New Zealand: young people [with financial lessons](https://openrepository.aut.ac.nz/bitstreams/4990e90b-51f3-4538-9486-ea1f11f109c6/download) recognised it as debt less often than others. -> The word "debt" gets its own chapter.
+- Lessons about money [work a little](https://papers.ssrn.com/abstract%3D3584941), least of all for [borrowing](https://documents1.worldbank.org/curated/en/144551502300810101/pdf/WPS8161.pdf), and better when somebody is about to decide. -> One habit to take away (write down every plan, with the sum), not a course.
+- People [underestimate how debts grow](https://personal.lse.ac.uk/levymr/papers/LevyTasoff.pdf) and how long paying back takes. -> A subject for a later lesson with a graph.
+- Planet Money reaches people who don't like economics with [humour and everyday things](https://www.stlouisfed.org/education/teach-economics-podcast-series/how-storytelling-can-demystify-economics-vanek-smith). -> Headphones, a sofa and a sandwich.
+- Interest is [forbidden in Islam](https://www.wikipedia.com/wiki/Riba), and [some Muslim students struggle](https://www.cmi.no/publications/9574-between-morality-and-reality-muslim-students-dilemma-regarding-interest-based-loans-in-norway) with loans. -> The episode explains interest and recommends none.

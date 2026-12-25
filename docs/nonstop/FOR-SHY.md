@@ -8,7 +8,7 @@ None of these needs AI or credits. Everything else, with how to try it, is in CH
 
 1. **Try before signing up.** Open the first page signed out → "Try something first". Example lessons, episodes and all 22 games open without an account, so you can send anyone a link.
 2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). New: `/videos/example-half` (percentages). For young children: `/videos/example-coin`.
-3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Can you study with music on?", a debate where you take a side.
+3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Fifteen now, the rest later" (paying in parts) and "Can you study with music on?" (you take a side).
 4. **22 new games**, sorted by subject. Games → try "Lines in order" (new, coding without typing), "Story in bars" (word problems), "Column by column" (make mistakes on purpose) and "Hidden moths".
 5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept.
 6. **A wrong answer gets a second look** and comes back later: answer something wrong in the example lecture's quiz, then open Lectures → Weak spots.

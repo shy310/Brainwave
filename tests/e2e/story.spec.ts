@@ -40,9 +40,9 @@ test('a wrong picture says what it would tell, a wrong sum why it can’t be, an
   // The numbers stay hidden until the story is understood.
   await expect(page.getByTestId('story')).not.toHaveText(/\d/);
   await page.locator('[data-pic="longer"]').click();
-  await expect(page.getByRole('status').filter({ hasText: /has more\. Read again/ })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /has more\. Read again/ })).toHaveCount(1); // on a phone it is seen in the picture itself
   await page.locator('[data-pic="onlyGap"]').click();
-  await expect(page.getByRole('status').filter({ hasText: 'only the difference' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'only the difference' })).toHaveCount(1);
   await page.locator('[data-pic="right"]').click();
   await expect(page.getByTestId('story')).toHaveText(/\d+.*\d+/);
   await page.locator('[data-op="−"]').click();

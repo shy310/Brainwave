@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 111: a podcast about paying later
+
+- New example episode "Fifteen now, the rest later. What's the catch?" (`/podcasts/example-fifteen`), in four languages, for about grades 7 to 12. Max bought sixty-dollar headphones for "fifteen". Nina adds up everything he is still paying for.
+- What stays: small payments add up, "no interest" isn't free, and the difference between credit, debt and interest. The topics "Credit & Debt" and "Personal Finance & Budgeting" in Learn lead there.
+
 ## Cycle 110: then and now
 
 - Lectures → Weak spots now also shows what you've sorted out: the question, what you answered back then and on which day, and what you know now. Until now that was only a number at the bottom.
