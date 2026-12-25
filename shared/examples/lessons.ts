@@ -34,8 +34,8 @@ const en: LessonDraft = {
   scenes: [
     { kind: 'hook', chapter: 'The puzzle', heading: 'How fast, right now?', items: [{ id: 'car', icon: 'car', text: 'Speed = distance ÷ time' }],
       say: 'You glance at the dashboard and it says sixty. {car} But speed is distance divided by time, and at this exact instant no time is passing. So what is the needle measuring?' },
-    { kind: 'graph', heading: 'A car pulling away', xMin: 0, xMax: 4, shapes: [
-      { id: 'c', shape: 'curve', fn: 'x^2', label: 'distance (m)', color: 'yellow' }, { id: 'p', shape: 'point', x: 1, color: 'blue' }, { id: 'q', shape: 'point', x: 3, color: 'blue' }],
+    { kind: 'graph', heading: 'A car pulling away', columns: ['time (s)', 'distance (m)'], xMin: 0, xMax: 4, shapes: [
+      { id: 'c', shape: 'curve', fn: 'x^2', color: 'yellow' }, { id: 'p', shape: 'point', x: 1, color: 'blue' }, { id: 'q', shape: 'point', x: 3, color: 'blue' }],
       say: 'Take a car that is just pulling away. {c} This curve is how far it has gone. After one second, {p} one metre. After three seconds, {q} nine. The curve bends up because every second covers more road than the last.' },
     { kind: 'math', chapter: 'Squeeze the gap', heading: 'Average speed', items: [
       { id: 'a', text: '$\\frac{9-1}{3-1} = 4$', note: 'from 1 s to 3 s', check: '(9-1)/(3-1) = 4' },
@@ -48,7 +48,7 @@ const en: LessonDraft = {
         'Four point one was for a gap of a tenth. With a smaller gap it already fell to four point zero one, so it is still on its way to four.',
         'It is tempting, because the gap goes to zero. But the distance shrinks along with the time, and dividing one by the other stays close to four.'] },
       say: 'Look at the pattern: four point one, then four point zero one. If the gap keeps shrinking, which number are we closing in on?' },
-    { kind: 'graph', chapter: 'See it', heading: 'Speed is steepness', xMin: 0, xMax: 4, shapes: [
+    { kind: 'graph', chapter: 'See it', heading: 'Speed is steepness', columns: ['time (s)', 'distance (m)'], xMin: 0, xMax: 4, shapes: [
       { id: 'c', shape: 'curve', fn: 'x^2', color: 'yellow' }, { id: 'p', shape: 'point', x: 1, color: 'blue' }, { id: 't', shape: 'tangent', x: 1, color: 'green' }],
       say: '{c} Back to the curve. Pick one moment {p} and lay a ruler along the curve, {t} so it just touches. How steep the ruler is: that is the speed at that moment. Now slide forward. {p>2} {t>2} The ruler tips up. {p>3} {t>3} Further on it is steeper still, because the car is speeding up.' },
     { kind: 'place', heading: 'You drive', question: {

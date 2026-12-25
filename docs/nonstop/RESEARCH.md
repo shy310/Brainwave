@@ -1262,3 +1262,16 @@ Search summaries, not full papers.
 - By hand or typed: [two](https://link.springer.com/content/pdf/10.1007%2Fs10648-019-09468-2.pdf) [repeats](https://www.psychologicalscience.org/news/releases/no-benefit-handwriting-notes.html) of the famous study found no clear winner. -> We don't tell students to write by hand.
 - [Granola](https://www.granola.ai/blog/what-is-an-ai-notepad): rough notes tell the AI what matters, and own words look different from the AI's. -> Own notes are bold, the teacher's words grey.
 - Sound tied to notes is [asked for again and again](https://feedback.goodnotes.com/forums/191274-customer-suggestions-for-goodnotes/suggestions/6481557-audio-recording-that-syncs-with-handwritten-notes?page=17) at Goodnotes, and a reason to pick Notability. -> A note plays its moment.
+
+## Cycle 114: why debts surprise people
+
+Search summaries, not full papers.
+
+- Growth told as [a doubling time is misjudged much less](https://link.springer.com/article/10.1007/s00591-021-00306-7) than growth told in percent (students in Switzerland). -> The lesson asks "when has it doubled?", and shows three doublings, equally far apart.
+- [A short lesson helps](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1125810) against misjudging such curves; people with more maths gained more. -> Two years are added up by hand before the curve appears.
+- Two typical mistakes of learners in [a South African study](https://pythagoras.org.za/index.php/pythagoras/article/view/238/355): going on in a straight line, and undoing a percentage by the same percentage. -> The straight line is drawn next to the curve. The second one is in the lesson about percentages.
+- [86 undergraduates](https://web.education.wisc.edu/pmatthews/wp-content/uploads/sites/35/2012/11/Using-Online-Compound.pdf) learned less from an ordinary graph of compound interest than from a text. -> The graph doesn't come alone: strips and sums first.
+- [15-year-olds](https://www.oecd.org/en/publications/2024/06/pisa-2022-results-volume-iv_125a58b3/full-report/component-9.html): one in four says they learned what compound interest is and still know it. -> Worth a lesson.
+- Warnings on card bills about paying the minimum [hardly change what people do](https://phys.org/news/2014-06-minimum-payment-nudge-credit-card.pdf). -> We show why instead: twenty comes, twenty goes.
+- The tablet AO 6770 ([Louvre](https://collections.louvre.fr/en/ark:/53355/cl010167452), [Lewin's paper](https://www.cambridge.org/core/product/799CB1D40CDD46F3010767BFC60F24DB/core-reader)): about 2000 to 1700 BC, asks when a loan has doubled; the rate isn't written, 20% was usual.
+- [A lesson from Nottingham](https://map.mathshell.org/lessons.php?taskid=683) lets pupils match simple and compound interest to lines and curves. -> Same idea, but the student finds the moment.

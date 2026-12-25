@@ -510,6 +510,8 @@ const checkAtoms = (scenes: LessonScene[], problems: string[]) => {
   });
 };
 
+/** Letters in the name of an axis. */
+const AXIS_MOST = 20;
 const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: string, problems: string[], figures?: Map<LessonScene, Solved>, inCountry?: InCountry): LessonScene => {
   const kept = s.keep && before && before.kind === s.kind ? finalShapes(before).map((x) => ({ ...x, kept: true })) : [];
   const range = kept.length && before && (s.kind === 'graph' || s.kind === 'line') ? { xMin: before.xMin, xMax: before.xMax } : { xMin: s.xMin, xMax: s.xMax };
@@ -588,7 +590,9 @@ const prepareShapes = (s: LessonScene, before: LessonScene | undefined, where: s
     shapes = shapes.filter((sh) => ['point', 'jump', 'area'].includes(sh.shape) && inRange(sh.x) && (sh.shape === 'point' || (inRange(sh.x2) && sh.x2 !== sh.x)));
   }
   const all = [...kept, ...shapes].slice(0, 24);
-  return { ...s, ...range, keep: kept.length > 0, shapes: s.kind === 'board' ? layoutBoard(all) : all };
+  // The names of a graph's axes: the same picture keeps them, and a long one would lie on the curves.
+  const columns = s.kind !== 'graph' ? s.columns : (s.columns.length || !kept.length ? s.columns : before!.columns).map((x) => (x.length > AXIS_MOST ? '' : x));
+  return { ...s, ...range, columns, keep: kept.length > 0, shapes: s.kind === 'board' ? layoutBoard(all) : all };
 };
 
 /** A scene's shapes as they are left at its end: moved ones where they went, hidden ones gone. */
@@ -616,7 +620,7 @@ const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: st
   const picture = prepareShapes({ ...s, kind: on, keep: !s.shapes.length }, before, where, problems);
   // On a graph the student brings the point; the teacher's own would only be in the way.
   const shapes = on === 'graph' ? picture.shapes.filter((x) => x.shape === 'curve') : picture.shapes;
-  const out: LessonScene = { ...picture, kind: 'place', shapes };
+  const out: LessonScene = { ...picture, kind: 'place', shapes, columns: on === 'graph' && !picture.columns.length && before?.kind === 'graph' ? before.columns : picture.columns };
   const answers = placeAnswers(placeOf(out)), q = s.question;
   if (!answers.some((a) => Math.abs(a - q.x) <= (out.xMax - out.xMin) * 0.02)) {
     problems.push(`${where}: "x": ${q.x} does not solve the check "${q.check}" between ${out.xMin} and ${out.xMax}. Write the check in x, like "slope(x) = 4", "f(x) = 9" or "x = 3/4", and give the x that solves it.`);

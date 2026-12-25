@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 114: a lesson about a debt that doubles by itself
+
+- `/videos/example-debt`, in four languages: "How fast does a debt double?", a question from a 4,000-year-old clay tablet. You guess first, then see interest on the interest, then slide a point along the curve to the moment it happens. At the end: pay 20 a year on 100 at 20%, and after ten years you still owe 100.
+- Graphs in video lessons can now say what their axes stand for ("time (s)", "distance (m)"), and more heights are marked, so a value can really be read off. The AI is told to name the axes too.
+
 ## Cycle 113: your own words in a recorded lecture
 
 - While recording, type a few words ("why minus?") and press Enter. The note keeps the moment you began to type.

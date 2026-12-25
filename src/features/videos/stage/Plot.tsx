@@ -4,7 +4,7 @@ import { formatNumber } from '@shared/math/check';
 import type { LessonScene, Shape, Stage } from '@shared/videoLesson';
 import { overlap, type Box } from '@shared/board';
 import { plain } from '@shared/plain';
-import { INK, useGlide, useStill } from './ink';
+import { HALO, INK, useGlide, useStill } from './ink';
 import { Label } from './Label';
 import { Stroke } from './Board';
 
@@ -65,12 +65,17 @@ export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage;
     visible.push({ ...BLANK, fn, x: live.x, color: live.color, label: live.label });
   }
   const yAxis = clamp(sx(0), L, R), xAxis = clamp(sy(0), T, B);
-  const ticksX = niceTicks(xMin, xMax, 6), ticksY = niceTicks(yMin, yMax, 4);
+  const ticksX = niceTicks(xMin, xMax, 6), ticksY = niceTicks(yMin, yMax, 5.5);
   const at = (s: Shape, x: number) => compilePlot(s.fn)!.evaluate({ x });
 
   // Every name finds its own free spot: off the curves, the axes' numbers and the other names.
   const ink = [...curves].filter(([id]) => stage.shown.has(id)).flatMap(([, d]) => d.flatMap((p) => p.slice(1).split('L').map((q) => q.split(',').map(Number) as [number, number])));
   const names: (Box & { id: string; text: string; color: Shape['color'] })[] = [];
+  // What the axes stand for: up on top of its axis, along at the end of its own, where the curves leave room.
+  const [along = '', up = ''] = scene.columns, wide = (t: string) => t.length * 1.9 + 1;
+  const alongAt = [{ x: R - wide(along) / 2, y: xAxis - 2.9 }, { x: R - wide(along) / 2, y: xAxis + 7 }, { x: L + wide(along) / 2 + 1, y: xAxis - 2.9 }].filter((p) => p.y < B + 1)
+    .map((p) => ({ ...p, w: wide(along), h: 4 })).map((b, i) => ({ b, n: i * 0.5 + ink.filter(([qx, qy]) => Math.abs(qx - b.x) < b.w / 2 && Math.abs(qy - b.y) < b.h / 2).length })).sort((a, b) => a.n - b.n)[0].b;
+  const axes = [...(along ? [{ ...alongAt, text: along }] : []), ...(up ? [{ x: clamp(yAxis, wide(up) / 2 + 1, 99 - wide(up) / 2), y: T - 2.6, w: wide(up), h: 4, text: up }] : [])];
   for (const s of visible) {
     if ((s.shape !== 'point' && !(s.shape === 'curve' && s.label)) || (s.id === LIVE && !s.label)) continue;
     const point = s.shape === 'point', px = spots[s.id]?.x ?? s.x;
@@ -83,7 +88,7 @@ export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage;
       if (!Number.isFinite(cy)) return;
       const box = { x: clamp(sx(x) + dx * (w / 2 + (s.id === LIVE ? 3 : 1.8)), w / 2, 100 - w / 2), y: cy + dy * (s.id === LIVE ? 5.4 : 3.6), w, h };
       const cost = i * 0.2 + k + ink.filter(([qx, qy]) => Math.abs(qx - box.x) < w / 2 && Math.abs(qy - box.y) < h / 2).length * 2
-        + names.reduce((n, o) => n + overlap(o, box, 0.3), 0) * 3 + (box.y < 3 || box.y > B - 1 ? 30 : 0) + (box.x - w / 2 < yAxis && box.x + w / 2 > yAxis - 6 ? 6 : 0);
+        + [...names, ...axes].reduce((n, o) => n + overlap(o, box, 0.3), 0) * 3 + (box.y < 3 || box.y > B - 1 ? 30 : 0) + (box.x - w / 2 < yAxis && box.x + w / 2 > yAxis - 6 ? 6 : 0);
       if (cost < least) { least = cost; best = box; }
     }));
     names.push({ ...best, id: s.id, text, color: s.color });
@@ -102,6 +107,7 @@ export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage;
           {ticksX.map((x) => <text key={x} x={sx(x)} y={Math.min(xAxis + 4, 49)} textAnchor="middle">{formatNumber(x)}</text>)}
           {ticksY.filter((y) => y !== 0).map((y) => <text key={y} x={Math.max(yAxis - 1, 6.4)} y={sy(y) + 1} textAnchor="end">{formatNumber(y)}</text>)}
         </g>
+        <g fill="#fff" fillOpacity={0.9} fontSize={3.4} data-testid="axes">{axes.map((a) => <text key={a.text} x={a.x} y={a.y + 1.2} textAnchor="middle" stroke="#0b2559" strokeWidth={1} paintOrder="stroke">{a.text}</text>)}</g>
         <g clipPath={`url(#${clip})`}>
           {visible.filter((s) => s.shape === 'area').map((s) => {
             const a = Math.min(s.x, s.x2), b = Math.max(s.x, s.x2);
@@ -129,7 +135,7 @@ export const Plot = ({ scene, stage, live }: { scene: LessonScene; stage: Stage;
           );
         })}
       </svg>
-      {names.map((n) => <span key={n.id} className="stage-fade absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[4cqw] font-bold leading-none" style={{ color: INK[n.color], left: `${n.x}%`, top: `${n.y * 2}%` }} dir="auto">{n.text}</span>)}
+      {names.map((n) => <span key={n.id} className={`stage-fade absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[4cqw] font-bold leading-none ${HALO}`} style={{ color: INK[n.color], left: `${n.x}%`, top: `${n.y * 2}%` }} dir="auto">{n.text}</span>)}
     </>
   );
 };

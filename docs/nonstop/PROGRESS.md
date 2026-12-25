@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 113 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 114 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 114: example lesson "How fast does a debt double?"
+
+- Helps: a teenager who will soon get a first card or loan, and anyone who meets exponential growth. Better than another tool: Banking, Credit and Exponential functions had no lesson to watch.
+- `shared/examples/debt.ts` (13 scenes: strips, sums, two graphs, a "place" question, three other questions). Everything the voice says about the curve is worked out again in `tests/unit/debt.test.ts`.
+- `columns` of a "graph" scene names its axes (at most 20 letters; kept with the picture, also in the "place" question after it). `Plot.tsx` finds the emptiest spot for the name along.
+- About the tablet the lesson says only what a source confirms: its question, its age, the usual rate of 20%, and that the answer lies between three and four years. The museum's own page is blocked here.
 
 ### Cycle 113: own notes while recording
 
