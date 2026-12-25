@@ -30,6 +30,7 @@ Cycles 51 to 94 are built and pushed. Ideas: the Android app, first visit, the s
 - Groups: `shortBoard` in `shared/challenge.ts`; `loadDaily` and `loadBoard` now report a failed request. `tests/account/groups.spec.ts` is the first test of a group with several members.
 - Still open: a member who reads the database directly can see who was right in the question of the day (the app no longer shows it). Closing that needs a migration.
 - Not testable here: real friends around a real phone.
+- Full run over cycles 88 to 92 (30cc4b3): accounts 56 passed; demo suite 1,467 passed, 9 skipped, none failed.
 
 ### Cycle 93: economics gets a lesson and a game
 
