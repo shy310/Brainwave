@@ -143,7 +143,7 @@ Some tests changed because the look changed (for example: on a phone you open vi
 
 - A real phone. Everything ran in a browser set to a phone's size. Wave was light to draw there, but try him on an old phone.
 - Real AI answers, because I didn't use your OpenRouter credits. The tests use made-up answers.
-- The real database, real sign-in with Google, and the Android app on a phone.
+- The real database, and real sign-in with Google.
 - Real students. Nobody has studied with the new design yet.
 
 ## What isn't good yet
@@ -156,17 +156,16 @@ Some tests changed because the look changed (for example: on a phone you open vi
 
 9 of the 120 credits, none bought. 4.5 of them went to Pi and Sprout, who are gone. In the app Wave is drawn in code, not with pictures from Higgsfield.
 
-## Ready to go live?
+## It is live
 
-Yes, after you have clicked through the test link yourself, best on your own phone. Good to know first:
+Since 25 December 2026, with everything from the nonstop upgrade ([shy310/Brainwave#108](https://github.com/shy310/Brainwave/pull/108)). Done:
 
-- This branch also holds everything from `nonstop-upgrade` ([shy310/Brainwave#108](https://github.com/shy310/Brainwave/pull/108)). Going live brings both together.
-- Only you decide. I changed nothing on the live website or in the database.
+- `0029_deadlines.sql` and `0035_daily_privacy.sql` ran on the real database.
+- The support address is set in Vercel (`VITE_SUPPORT_EMAIL`).
 
-For you to do:
+Still for you:
 
-1. Run `supabase/migrations/0029_deadlines.sql` in Supabase. Until then deadlines in the calendar can't be saved to an account.
-2. After going live: run `supabase/migrations/0035_daily_privacy.sql`.
-3. In Vercel: set `VITE_SUPPORT_EMAIL`, the address students can write to.
-4. In Supabase: add `com.brainwave.app://signin` as a redirect address, for signing in in the Android app.
-5. Decide what the privacy page says about children under 13.
+1. Sign in on your phone, open a lecture and save a deadline.
+2. Decide what the privacy page says about children under 13.
+
+Later, when the web version is as good as you want it: the Android and iPhone apps. Signing in from the Android app then needs `com.brainwave.app://signin` as a redirect address in Supabase.

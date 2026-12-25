@@ -5,7 +5,7 @@ A new session: read this file, then DESIGN.md, and go on from "Next".
 
 ## Now
 - **The whole app has the new design.** Shy said "Do the whole app" on 25 December 2026. Every page is done, the old styles, unused pictures, old fonts and all `/design` pages are deleted. Rules: DESIGN.md. For Shy: FOR-SHY.md.
-- Draft pull request: https://github.com/shy310/Brainwave/pull/109. It is not merged; only Shy decides when it goes live.
+- https://github.com/shy310/Brainwave/pull/109 is merged and live since 25 December 2026. Later work goes on this branch again; only Shy decides when it goes live.
 - Shy's corrections of Wave always win: "dont make him human!", "he doesnt need to have pupils!", "no mouth!", "he doesnt have hands!".
 
 ## How it is made

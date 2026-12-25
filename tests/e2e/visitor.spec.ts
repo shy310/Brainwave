@@ -92,3 +92,18 @@ test('a page that needs an account still asks for one', async ({ page }) => {
   await page.goto('/play/fingers?lecture=abc');
   await expect(page).toHaveURL(/\/signin$/);
 });
+
+for (const locale of LOCALES) test(`the way to an account stays on one line on every phone (${locale})`, async ({ page }) => {
+  await page.addInitScript((l) => localStorage.setItem('bw.locale', l), locale);
+  await page.goto('/play/ten');
+  const join = page.locator('header').getByRole('link', { name: DICT[locale].auth.signUp });
+  await expect(join).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 375, 390, 412, 440, 768]) {
+    await page.setViewportSize({ width, height: 740 });
+    const lines = () => join.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size; });
+    await expect.poll(lines, `${width} px`).toBe(1);
+    expect(await hasHorizontalOverflow(page), `${width} px`).toBe(false);
+    await expect(page.locator('header').getByRole('link', { name: 'BrainWave' })).toBeVisible();
+  }
+});
