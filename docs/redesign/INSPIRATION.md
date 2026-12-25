@@ -67,5 +67,39 @@ From Mobbin (25 December 2026): 64 screens from 53 apps. What to learn from each
 6. **The menu is attached to the screen**, not hovering over the text.
 7. **A habit nobody else has**: striped bars, book indents, owls, square corners.
 
+# Second round: characters, scenes and depth (for design 4)
+56 screens from about 45 apps, plus children's books and games. Looked at for one question: how does a character live in an app without being stuck on top of it?
+
+## A character that belongs
+- [Tolan](https://mobbin.com/screens/1bb6ecf2-5595-4150-b964-f0004a6fae69) ([another](https://mobbin.com/screens/f849a6e8-93da-4af7-9e28-09ac5dad5f8c)): it lives in a room. Things stand in front of it and behind it, and the same light falls on all of them. **For us:** one light for Wave, buttons, covers and land.
+- [Abode](https://mobbin.com/screens/cea916eb-f596-4175-ba51-7d60fc0a012e): one blue character in a paper landscape, at three sizes. He stands out because the land is warm. **For us:** a warm world for a blue Wave.
+- [ClassDojo](https://mobbin.com/screens/68a26cd5-ce6c-4faa-b6a8-426b586fc197), [hilos](https://mobbin.com/screens/43095437-a79a-4912-93a0-6c86686c66c8): characters lean over the cards, so the card is a thing with an edge. [Zoho](https://mobbin.com/screens/4907f544-9a33-4ed9-9b00-19e19a9b4795) is the opposite: a figure floating beside a box.
+- [Amazon](https://mobbin.com/screens/18eb1051-2bd2-4237-af13-4095da6a04d5), [Paramount+](https://mobbin.com/screens/c75d8aa6-2f54-4797-a7c2-b270feae27dd): animals sit on the books, characters step out of their frame.
+- [Kit](https://mobbin.com/screens/56ed62e1-6aa1-433d-a880-ad4f006fab1c), [Spotify Kids](https://mobbin.com/screens/1dccf322-c7b2-421e-8607-fec57f3eebcd) ([more](https://mobbin.com/screens/46db3950-bfe9-4314-a22b-c26284992018)): one simple shape with eyes is enough for a whole personality, and each friend is a different shape. **For us:** a drop, a π and a bean.
+- [Duolingo](https://mobbin.com/screens/c9474d08-3ce5-4dad-b3b1-76bc6649c518) ([path](https://mobbin.com/screens/673d73bb-bb22-4481-8f14-7cf966c9e7bd)): the character stands beside the next step, never at random.
+- [Flo](https://mobbin.com/screens/a1592b93-23d5-4a5f-baf2-3066dea8775d), [Speak](https://mobbin.com/screens/49d467f5-28f5-48fb-ac77-ec42caedd0e2) ([also](https://mobbin.com/screens/82570644-b969-45de-a3bc-6d51ec9880a3)), [Duolingo](https://mobbin.com/screens/6be60a24-80c6-4411-9918-9a1768aa0275): when something is finished, the character is suddenly large.
+
+## Places instead of boxes
+- [CVS Health](https://mobbin.com/screens/b1b9424e-b0c0-422a-a509-69e0cfc1e34e), [GoPay](https://mobbin.com/screens/71f842e5-86e6-4ab3-82ed-69779fbf9651): a scene runs along the edge of the page and the list starts under it. Few colours, one accent.
+- [Duolingo ABC](https://mobbin.com/screens/e3d85581-f34b-4e41-9915-e288a211dcef) ([platform](https://mobbin.com/screens/6368e06d-5524-4353-b2f7-07d7e0e38fb1)): three flat layers make depth; no blur, no shadow.
+- [Finch](https://mobbin.com/screens/79a1402a-8f73-498b-95a5-1340d0dde8b7), [Jomo](https://mobbin.com/screens/864c37e0-bfb5-41a8-b6f1-ce21ceb3fdbf), [Relevance AI](https://mobbin.com/screens/6ed58c89-8090-4108-8b85-55fcef7ab27d), [Ahead](https://mobbin.com/screens/2faa72da-54be-468e-9362-a5657ed6c0d4) ([map](https://mobbin.com/screens/1ae37391-2ea3-4ad8-89dc-e146f731fce7)): sky, land and a way through them tell you where you are.
+- [Aboard](https://mobbin.com/screens/d327ca81-7621-42a4-9ca7-c653dcaae0e4), [Gusto](https://mobbin.com/screens/c2717367-0b35-4b9f-afb3-4c41db4b134a), [SchoolAI](https://mobbin.com/screens/8dc2ee59-a44a-47d0-a26a-6e00c3df8ed7), [Homerun](https://mobbin.com/screens/ba1712b7-bb7b-4cce-b0b4-d99c44ca3df9): grown-up products with drawings still read as serious, because the type and the grid are strict. **For us:** loose land, strict columns.
+
+## Covers and games
+- [ElevenReader](https://mobbin.com/screens/32ddbc6f-6b2a-42cf-bf52-274f59bb9886), [Headway](https://mobbin.com/screens/36f4ae71-9a93-4edf-8b36-824b55240908), [Prime Video](https://mobbin.com/screens/6a092748-91e3-4e37-9e54-6c81e0af437a), [HBO Max](https://mobbin.com/screens/7c01d385-b520-4616-8fbb-37b7256e2abd), [Cash App](https://mobbin.com/screens/5cd1c6cd-af12-4c43-a2f9-f2d588f3896c), [Duolingo ABC library](https://mobbin.com/screens/de3f7d7f-5d0c-4603-b313-84bcbe110833): one idea, one field of colour, a title you can read from far. Finished books wear a mark.
+- [LinkedIn games](https://mobbin.com/screens/a2bc6c7e-3472-4f24-b14e-89d1907cdccb), [NYT Games](https://mobbin.com/screens/a7a21e95-2819-4042-853d-9c119a142700), [Apple News](https://mobbin.com/screens/a2319e2f-b25d-41ff-8b15-b0f9d35dc619), [The Atlantic](https://mobbin.com/screens/d9761106-a2f4-46d9-bea3-7b9a3a6ce1ea), [The New Yorker](https://mobbin.com/screens/d233b67d-5b1f-41c0-92e9-7ebdffa5f76a): the picture of a game is the game itself, a few seconds in. **For us:** every one of the 22 scenes shows its own rule moving.
+- [Microsoft Copilot](https://mobbin.com/screens/ba2a27d9-5ad7-4397-8f41-c1092c4a237f), [CapWords](https://mobbin.com/screens/5efed624-4c01-41d7-9906-5d12208a48c9), [Pi](https://mobbin.com/screens/36fcfab3-65c9-49e6-8678-40c3c42180ba): each tool gets its own drawing, all by one hand.
+
+## Progress you can see grow
+- [QUITTR](https://mobbin.com/screens/7326d18e-44ca-43f8-94d5-e392ebe44d95) ([later](https://mobbin.com/screens/3edc2d8e-fe8d-4d2e-8c13-62a867485d37)), [Finch](https://mobbin.com/screens/84e8f220-03a6-432a-8e95-9da55e87d860): a tree or a bird grows with the days. Lovely, but it can wither. **For us:** waves. A quiet day is calm water; nothing dies.
+- [Lifesum](https://mobbin.com/screens/b8edfe1c-6909-44aa-b34b-19d97b0a3509), [Liven](https://mobbin.com/screens/f167dd12-0872-4f50-82cd-b2f3a2d38a72), [Hevy](https://mobbin.com/screens/2abaf92e-a19f-428b-b344-b3d7550a36b8), [Insight Timer](https://mobbin.com/screens/65cd66f7-36be-4515-a4f2-944f487e3346), [Bloom](https://mobbin.com/screens/1aa2e324-6cef-4be6-8032-e211fbee17da), [Bevel](https://mobbin.com/screens/9d4d8735-053b-4e9c-a425-67bc0289f889): a week is seven shapes and one sentence.
+- [Canva](https://mobbin.com/screens/1a030e78-1d61-4a92-9e88-a9c7a6582c80), [Brilliant](https://mobbin.com/screens/2bbf8c31-e0df-43e1-bdcc-75eebdf97197), [Babbel](https://mobbin.com/screens/09df75cc-c1ec-4f42-bf9e-a92fd07bb49b): an ending says what you did, not how many points it was worth.
+
+## Children's books and games
+- Leo Lionni ([Swimmy](https://en.wikipedia.org/wiki/Swimmy_(book)), [on his work](https://madegooddesigns.com/leo-lionni/), [the exhibition](https://www.printmag.com/design-news/exhibition-pieces-together-the-art-design-illustrations-of-leo-lionni/)): the simplest shapes carry a feeling, and the one in a different colour is the one you follow.
+- Monument Valley ([art](https://gamedeveloper.com/production/video-crafting-the-striking-art-style-of-i-monument-valley-i-), [making of](https://creativebloq.com/computer-arts/making-monument-valley-71412213)): the shape works first, colour comes after. Every screen could be a poster.
+- Alto's Odyssey ([team](https://www.gamedeveloper.com/business/road-to-the-igf-team-alto-s-i-alto-s-odyssey-i-)): a few hues set the hour of the day. **For us:** dark mode is the same place at night, not the same page in grey.
+- GameGene: [bring players back without pressure](https://gamegene.app/en/joseki/bring-players-back-without-pressure) and [build in game feel](https://gamegene.app/en/joseki/build-in-game-feel): answer at once, forgive, exaggerate a little.
+
 ## Skills used
 `mengto/no-ai-design-slop`, `emilkowalski/apple-design` and `jakubkrehel/better-ui` (UI Skills).

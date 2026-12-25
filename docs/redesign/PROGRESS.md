@@ -4,12 +4,19 @@ Branch `redesign`, made from `nonstop-upgrade` (3564e8f). Never push or merge to
 A new session: read this file, then DESIGN.md, and go on from "Next".
 
 ## Now
-- **Step 1 is done: three designs** at `/design/1`, `/design/2`, `/design/3` (code in `src/design/`, temporary; `/design` also shows the current and the improved Wave). Pictures side by side: `docs/redesign/designs/`. Draft pull request: https://github.com/shy310/Brainwave/pull/109
-- **Waiting for Shy's choice.** Don't start step 2 before it.
+- Designs 1 to 3 were shown on 25 December 2026. Shy: "much less AI-made, but too minimalistic", and Wave looked like a sticker added later.
+- **Design 4, Wave's world, is built** at `/design/4` (code in `src/design/four/`, rules in DESIGN.md, research in INSPIRATION.md, pictures and film in `docs/redesign/design4/`). Home, a lecture and games; phone, tablet and computer; English and Hebrew; light and dark. Draft pull request: https://github.com/shy310/Brainwave/pull/109
+- **Waiting for Shy's answer.** Don't start step 2 before it.
 
 ## Next
-1. Shy picks a design (or a mix) and says yes or no to the improved Wave.
-2. Step 2 of the request: rules in DESIGN.md, shared parts, every page, delete `/design` and the old styles.
+1. Shy says yes, or what to change.
+2. Then alone, without questions: the shared parts, every page (list in Shy's request: quizzes, recording, tutor, videos, podcasts, exams, calendar, groups, settings, sign-in, first visit, all empty and error pages), the other friends, then delete the old styles and `/design`, and write FOR-SHY.md.
+
+## How design 4 is made
+- `Cast.tsx`: Wave, Pi and Sprout as parts that move (body, eyes, spark, leaf, head), six moods. The shapes are in `castPaths.ts`, traced from the Higgsfield pictures.
+- `Scenes.tsx`: a moving scene for each of the 22 games. `Covers.tsx`: the three lecture covers and the landscape. `Four.tsx`: the pages. Nothing moves off screen or when a student prefers less movement.
+- The app's real subjects are maths, science, geography, history, coding and economics. Languages exist only as word lists. So there will be seven friends.
+- "Your week" uses example numbers; the real app already stores minutes, cards and lectures for each day (`shared/activity.ts`).
 
 ## Decisions
 - `/design/...` needs no account, uses real content (the example lecture, the real games) and the app's own texts where there are any.
@@ -23,10 +30,13 @@ A new session: read this file, then DESIGN.md, and go on from "Next".
 - The improved Wave (`src/design/NewWave.tsx`): drawn as three clean shapes, traced from the second Higgsfield picture; shine and texture taken out, new eyes. References: the current Wave from the live site.
 - "Before" pictures: made with `npx tsx scripts/walk/walk.ts <folder> <student …>` on the last build of `nonstop-upgrade` (77 pages; phone and laptop, English and Hebrew, light and dark). A small set is in `docs/redesign/before/`.
 
-## Higgsfield credits (limit 50 in total, never buy)
+## Higgsfield credits (limit 120 in total, never buy)
 | When | What | Credits | Total |
 |---|---|---|---|
 | 25 Dec 2026 | Improved Wave, two tries (2k, 1.5 credits each) | 3 | 3 |
+| 25 Dec 2026 | Pi, first try: looked like an elephant, thrown away (job 5e014887) | 1.5 | 4.5 |
+| 25 Dec 2026 | Sprout, accepted (job dbcb47a5) | 1.5 | 6 |
+| 25 Dec 2026 | Pi, second try, accepted (job c0e5dae3) | 1.5 | 7.5 |
 
 ## What makes the app look AI-made
 From Shy:

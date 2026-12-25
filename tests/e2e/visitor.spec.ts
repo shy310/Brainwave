@@ -67,7 +67,10 @@ test('after making an account, the student is back where they were', async ({ pa
   await page.getByRole('textbox').fill('Maya');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/play\/moths$/);
-  await expect(page.getByRole('navigation', { name: en.nav.main })).toHaveCount(1);
+  // In the app now, not in the visitors' frame. (Not the main menu: on a phone a game hides it.)
+  await expect(page.locator('[data-moth]').first()).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: en.shell.studyTitle })).toBeVisible();
+  await expect(page.getByRole('link', { name: en.auth.signUp })).toHaveCount(0);
 });
 
 test('an example is sent to a friend: the link is copied where nothing can share', async ({ page, context, browserName }) => {

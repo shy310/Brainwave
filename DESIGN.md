@@ -106,7 +106,7 @@ Everything below comes from the drawing of Wave, not from taste.
 | In Wave | In the app |
 |---|---|
 | A round body that flows up into **a curl**, with a gap beside it | **The curl corner.** Things you can finish (a cover, a game, a day) have one corner that flows up to a tip with a gap beside it. The other corners are quiet. |
-| **The spark** floats in that gap | **The spark lands in the curl when it's finished.** Until then the gap is empty. That is the only thing yellow means. |
+| **The spark** floats in that gap | **The spark lands in the curl when it's finished.** Until then the gap is empty. The one other spark is Wave's own, which always floats in his curl. |
 | Light from the **top left**, one hard-edged **crescent** of deeper colour at the bottom right | **The crescent.** Everything solid (a button, a cover, a stone, a globe, a big number) has the same light and the same crescent. Text, lines and paper have none. |
 | His shade is not a darker blue but **a bluer blue** | Every colour has a shade that leans to its cooler or redder neighbour, never the same colour with black. |
 | Two white pill eyes, no mouth | All friends have the same eyes. Feeling is in the eyes, the lean and the movement. |
