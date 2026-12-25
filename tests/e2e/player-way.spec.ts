@@ -33,11 +33,13 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
     await onboard(page, { locale });
     for (const path of ['/', '/learn', '/lectures', '/videos', '/podcasts']) {
       await page.goto(path);
-      await expect(page.locator('.tab-bar a[aria-current] span')).toBeVisible();
+      // Videos and podcasts are behind "Study tools" on a phone, so that one is lit there.
+      await expect(page.locator('.tab-bar :is(a[aria-current], [data-here]) span').filter({ visible: true })).toHaveCount(1);
       const out = await page.evaluate(() => {
+        const pill = [...document.querySelectorAll<HTMLElement>('.tab-bar :is(a[aria-current], [data-here])')].find((e) => e.offsetParent && e.getBoundingClientRect().width)!;
         const range = document.createRange();
-        range.selectNodeContents(document.querySelector('.tab-bar a[aria-current] span')!);
-        const pill = document.querySelector('.tab-bar a[aria-current]')!, b = pill.getBoundingClientRect(), r = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
+        range.selectNodeContents(pill.querySelector('span')!);
+        const b = pill.getBoundingClientRect(), r = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
         return [...range.getClientRects()].map((t) => {
           // Where the lowest letters end: how far the corner comes in at that height.
           const low = Math.max(0, r - (b.bottom - (t.bottom - t.height * 0.25))), corner = r - Math.sqrt(r * r - Math.min(r, low) ** 2);

@@ -1,4 +1,4 @@
-import { test, expect, onboard, answerKeepRecording, openTool } from './fixtures';
+import { test, expect, onboard, answerKeepRecording, openTool, withoutWave } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -18,6 +18,7 @@ for (const lang of ['en', 'he'] as const) {
       (window as unknown as { Notification: unknown }).Notification = FakeNotification;
     });
     const now = new Date(2026, 10, 20, 9, 40); // Friday 09:40
+    await withoutWave(page);
     await page.clock.install({ time: now });
     await onboard(page, { hebrew: lang === 'he' });
     await page.evaluate(() => localStorage.setItem('bw.lectureFolders', JSON.stringify([{ id: 'calc', name: 'Calculus', position: 0, created_at: '1' }])));

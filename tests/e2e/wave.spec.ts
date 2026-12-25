@@ -83,8 +83,12 @@ test('with less movement he changes his pose and stays where he is', async ({ pa
 
 test('home shows adding, today and the material: all on a laptop, the first two on a phone', async ({ page }) => {
   await page.setViewportSize(LAPTOP); await withLecture(page); await page.goto('/');
-  const add = page.getByRole('navigation', { name: en.home.quick.title }), today = page.getByRole('heading', { name: en.home.today, level: 2, exact: true }), mine = page.getByRole('link', { name: /Planets/ }).last();
+  const add = page.getByRole('navigation', { name: en.home.quick.title }), today = page.getByRole('heading', { name: en.home.today, level: 2, exact: true }), mine = page.getByRole('region', { name: en.home.recent }).getByRole('link', { name: /Planets/ }).first();
   await expect(mine).toBeVisible();
   for (const x of [add, today, mine]) { const b = (await x.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(900); }
   await page.setViewportSize(PHONE); for (const x of [add, today]) { const b = (await x.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(844); }
+});
+
+test('on a page that is not there he looks around, also when it is the first page opened', async ({ page }) => {
+  await onboard(page); await page.goto('/no-such-page'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await expect(wave(page)).toBeVisible();
 });

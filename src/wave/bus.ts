@@ -8,7 +8,7 @@ export type WaveNews =
   /** A file, link or recording came in. `from` is where it was let go. `placed` is always called once: when
    *  Wave has put it down, or at once when something else comes in between. */
   | { is: 'upload'; from?: Point; kind?: 'page' | 'sound' | 'link'; placed?: () => void }
-  /** How far the notes are, 0 to 1. */ | { is: 'working'; part: number }
+  /** How far the notes are, 0 to 1. `on`: another page was opened meanwhile, and he may go on with it there. */ | { is: 'working'; part: number; on?: boolean }
   /** The notes are ready. `put` is always called once: when he has put them with the other material, or earlier. */ | { is: 'ready'; put?: () => void }
   | { is: 'recording' } | { is: 'voice'; level: number } | { is: 'recorded' }
   | { is: 'question' } | { is: 'right'; inARow: number } | { is: 'wrong' }
@@ -25,7 +25,7 @@ let listener: Listener | null = null, missed: WaveNews | null = null;
 export const tellWave = (news: WaveNews): boolean => {
   if (listener) return listener(news);
   // On a slow phone the page is ready before he is. What brings him in waits for him, unless something else happened since.
-  missed = news.is === 'hello' || news.is === 'back' || news.is === 'question' ? news : null;
+  missed = ['hello', 'back', 'question', 'feel', 'trouble'].includes(news.is) ? news : null;
   return false;
 };
 export const listenForWave = (fn: Listener) => { listener = fn; const late = missed; missed = null; if (late) fn(late); return () => { if (listener === fn) listener = null; }; };

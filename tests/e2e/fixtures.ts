@@ -39,6 +39,9 @@ export const onboard = async (page: Page, opts: { name?: string; hebrew?: boolea
   await expect(page).toHaveURL(/\/$/);
 };
 
+/** For tests that play many minutes with a fake clock: it would draw Wave sixty times for each of those seconds. */
+export const withoutWave = (page: Page) => page.addInitScript(() => localStorage.setItem('bw.wave', 'off'));
+
 /** Any tool, from any page: it is in "Study tools". */
 export const openTool = async (page: Page, t: typeof en, path: string) => {
   await page.getByRole('button', { name: t.shell.studyTitle }).click();

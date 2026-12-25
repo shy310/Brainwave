@@ -1,4 +1,4 @@
-import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
+import { test, expect, hasHorizontalOverflow, onboard, withoutWave } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { ar } from '../../src/i18n/ar';
 import { he } from '../../src/i18n/he';
@@ -11,6 +11,7 @@ for (const lang of ['en', 'he'] as const) {
 
   test(`focus mode: hides navigation, counts down, chimes into a break, and counts the minutes (${lang})`, async ({ page }) => {
     test.slow(); // half an hour, played second by second
+    await withoutWave(page);
     await page.clock.install();
     await onboard(page, { hebrew: lang === 'he' });
     const nav = page.getByRole('navigation', { name: t.nav.main });

@@ -40,7 +40,9 @@ export const Wave = () => {
     }
   }, [jobs]);
   const since = jobs.find((j) => j.state === 'running')?.startedAt;
-  useEffect(() => { if (!since) return; const t = setInterval(() => tellWave({ is: 'working', part: 1 - Math.exp(-(Date.now() - since) / 30_000) }), 1000); return () => clearInterval(t); }, [since]);
+  // On another page he goes on with it, unless that is a page to read.
+  const reads = /^\/(lectures|learn\/topic)\/(?!new|review|study)[^/]+$/.test(pathname);
+  useEffect(() => { if (!since) return; const t = setInterval(() => tellWave({ is: 'working', part: 1 - Math.exp(-(Date.now() - since) / 30_000), on: !reads && !quiet() }), 1000); return () => clearInterval(t); }, [since, reads]);
   const cut = useRef(false);
   useEffect(() => { if (offline) { cut.current = true; if (!quiet()) tellWave({ is: 'trouble' }); } else if (cut.current) { cut.current = false; tellWave({ is: 'solved' }); } }, [offline]);
   if (!here || mode === 'off') return null;

@@ -60,7 +60,7 @@ export class Actor {
   private sp = {} as Record<Key, Spring>; private nudges: { on: Partial<Pose>; until: number }[] = [];
   private timers: { at: number; ok: () => void; no: (r: unknown) => void; run: number }[] = [];
   private flight: Flight | null = null; private drops: Drop[] = []; private blink = 0; private nextBlink = 1.5; private blinkAt = -1;
-  private p: Record<string, SVGElement> = {}; private was: Record<string, string> = {}; private root: HTMLElement; private self: SVGSVGElement; private itemEl: SVGSVGElement; private dropEls: SVGCircleElement[]; private raf = 0; private nap = 0; private last = 0; private slow = 0; private frame = 0; private fade = 1; private els = new Map<string, Element>();
+  private p: Record<string, SVGElement> = {}; private was: Record<string, string> = {}; private root: HTMLElement; private self: SVGSVGElement; private itemEl: SVGSVGElement; private dropEls: SVGCircleElement[]; private raf = 0; private nap = 0; private slept = 0; private last = 0; private slow = 0; private frame = 0; private fade = 1; private els = new Map<string, Element>();
   private box: DOMRect;
 
   constructor(root: HTMLElement) {
@@ -184,7 +184,9 @@ export class Actor {
   private next(ms = 0) { cancelAnimationFrame(this.raf); clearTimeout(this.nap); this.nap = 0; if (ms) this.nap = window.setTimeout(() => this.tick(performance.now()), ms); else this.raf = requestAnimationFrame(this.tick); }
   private get gone() { return !this.here && !this.flight && !this.timers.length && !this.drops.length && !this.item.on && this.item.s < 0.02; }
   private tick = (now: number) => {
-    this.next(this.gone ? 250 : this.feeling === FEELINGS.sleepy && !this.flight && this.fade === 1 && this.sp.openA.v < 0.05 ? 66 : 0);
+    // Nobody has touched anything for a good while: he sleeps so deep that he hardly moves.
+    const asleep = this.feeling === FEELINGS.sleepy && !this.flight && this.fade === 1 && this.sp.openA.v < 0.05; this.slept = asleep ? this.slept + 1 : 0;
+    this.next(this.gone ? 250 : asleep ? (this.slept > 600 ? 1000 : 66) : 0);
     const real = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
     // A weak phone: draw every second frame, keep the timing.
     this.slow = this.slow * 0.96 + (real > 0.026 ? 0.04 : 0); this.frame++;

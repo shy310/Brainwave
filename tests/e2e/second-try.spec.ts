@@ -124,6 +124,8 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
     await expect(box.getByText('Think about gas giants.')).toBeVisible();
     expect(sent[0]).toMatchObject({ mode: 'tutor', exercise: { question: 'Which planet is the largest?', hints: ['It is not made of rock.'], answer: 'Jupiter' } });
     expect(await hasHorizontalOverflow(page)).toBe(false);
+    // Not half under the bar at the top, where the scrolling chat may have left it.
+    await box.getByRole('button', { name: t.common.close }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
     expect(await violations(page)).toEqual([]);
 
     // The question is still there to answer, and the chat makes room for the explanation.

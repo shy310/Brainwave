@@ -64,7 +64,7 @@ export class Director {
     if (!['voice', 'working', 'upload', 'ready', 'recording', 'recorded', 'poke'].includes(news.is)) w.dropItem();
     switch (news.is) {
       case 'voice': w.level = news.level; return true;
-      case 'working': this.part = news.part; return true;
+      case 'working': this.part = news.part; if (news.on && this.scene === 'none' && w.el('work')) this.go(async () => {}, 'works'); return true;
       case 'upload': this.part = 0; this.go(() => this.upload(news), 'works'); this.owe(news.placed, 4); return true;
       case 'ready': this.part = 1; this.go(this.ready, 'sits'); this.owe(news.put, 9); return true;
       case 'recording': this.go(this.startsRecording, 'records'); return true;

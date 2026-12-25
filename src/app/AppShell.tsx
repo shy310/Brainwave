@@ -51,6 +51,8 @@ export const AppShell = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
   const here = activeItem(ALL, pathname);
+  // On a phone the other places are behind "Study tools", so that is the one that is lit.
+  const inTools = !!here && !IN_BAR.has(here);
   const [sheet, setSheet] = useState<'create' | 'study' | null>(null);
 
   return (
@@ -88,8 +90,9 @@ export const AppShell = () => {
                 );
               }))}
               <li className="order-5 flex lg:order-none lg:h-10 low:h-9">
-                <button type="button" onClick={() => setSheet('study')} title={t.shell.studyTitle} className={cn(cell, 'text-on-navy hover:text-white lg:hover:bg-navy-2', small && 'lg:justify-center')}>
-                  <LayoutGrid className="size-[1.4rem] shrink-0" weight="bold" aria-hidden="true" />
+                <button type="button" onClick={() => setSheet('study')} title={t.shell.studyTitle} data-here={inTools || undefined} className={cn(cell, 'text-on-navy hover:text-white lg:hover:bg-navy-2', inTools && 'max-lg:text-white', small && 'lg:justify-center')}>
+                  {inTools && <LayoutGrid className="size-[1.4rem] shrink-0 lg:hidden" weight="fill" aria-hidden="true" />}
+                  <LayoutGrid className={cn('size-[1.4rem] shrink-0', inTools && 'max-lg:hidden')} weight="bold" aria-hidden="true" />
                   <span className={cn('line-clamp-2 lg:line-clamp-1', small && 'lg:sr-only')}>{t.shell.studyTitle}</span>
                 </button>
               </li>
