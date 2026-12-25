@@ -4,7 +4,8 @@ import { defineOp } from '../ops.js';
 import { audience, likesPrompt } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
 import { essayFacts, programFacts, workspaceFacts } from '../../../shared/workspace.js';
-import { claimLine, claimsOf, wrongClaims } from '../../../shared/math/claims.js';
+import { waysTo } from '../../../shared/columns.js';
+import { claimLine, claimsOf, wrongClaims, type Claim } from '../../../shared/math/claims.js';
 import { findTopic } from '../../../shared/curriculum.js';
 import type { z } from 'zod';
 import { TutorInputSchema, type TutorMode } from '../../../shared/learn.js';
@@ -60,13 +61,29 @@ const slipFacts = (messages: TutorCall['messages']) => {
   return wrong.length ? `A calculator checked your earlier replies, and the student has seen this:\n${wrong.map((c) => `- ${claimLine(c)}.`).join('\n')}\nUse the right numbers from now on. If the slip changes something you told them, say so in one plain sentence and put it right.` : '';
 };
 
+/** What somebody did who gets exactly this result, for the model. */
+const WAY = {
+  forgotOver: 'they didn\'t count what goes over (is carried) to the next column',
+  upside: 'in every column they took the smaller digit from the larger one, also where the upper digit is too small',
+  stillOld: 'they borrowed a ten, but forgot that the column that gave it now has one less',
+  lostZero: 'they left out the zero in the result, where the number didn\'t fit even once',
+} as const;
+const PARTS = { add: 'add', sub: 'take', mul: 'times', div: 'divide' } as const;
+/** "53 - 27 = 34" isn't bad luck: a usual way of working leads exactly there. The tutor can ask about that step. */
+const wayLine = (c: Claim): string => {
+  const e = c.sum;
+  if (!(e.t === 'add' || e.t === 'sub' || e.t === 'mul' || e.t === 'div') || e.a.t !== 'num' || e.b.t !== 'num') return '';
+  const turned = e.t === 'mul' && e.a.v < 10, ways = waysTo({ part: PARTS[e.t], a: turned ? e.b.v : e.a.v, b: turned ? e.a.v : e.b.v }, c.said);
+  return ways.length ? ` Working in columns, exactly this comes out when ${ways.map((w) => WAY[w]).join(', or when ')}. That is likely, not certain: ask how they did that column before you explain it.` : '';
+};
+
 /** The sums in the student's newest message, worked out by code: chatbots like to agree, also with a wrong one. */
 const theirSums = (messages: TutorCall['messages']) => {
   const claims = claimsOf(messages.findLast((m) => m.role === 'user')?.content ?? '', true).slice(0, 8);
   const right = claims.filter((c) => c.right), wrong = claims.filter((c) => !c.right);
   return claims.length ? [
     'A calculator checked the sums in the student\'s newest message. Trust it over your own arithmetic.',
-    ...right.map((c) => `- Right: ${claimLine(c)}`), ...wrong.map((c) => `- Wrong: ${claimLine(c)}. Don't agree with it, and don't open with "yes" or "right". Say which sum to look at again; the right value is theirs to find unless they ask for it.`),
+    ...right.map((c) => `- Right: ${claimLine(c)}`), ...wrong.map((c) => `- Wrong: ${claimLine(c)}. Don't agree with it, and don't open with "yes" or "right". Say which sum to look at again; the right value is theirs to find unless they ask for it.${wayLine(c)}`),
   ].join('\n') : '';
 };
 

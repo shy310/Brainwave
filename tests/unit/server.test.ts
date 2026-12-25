@@ -145,6 +145,15 @@ describe('learn operations', () => {
     expect(system('What is a noun?')).not.toContain('A calculator');
   });
 
+  it('tells the tutor how a wrong result of a written sum comes about', async () => {
+    const { tutorOp } = await import('../../server/ai/ops/tutor');
+    const system = (said: string) => String(tutorOp.build(tutorOp.input.parse({ messages: [{ role: 'user', content: said }], mode: 'tutor' }), { userId: 'u', demo: true, locale: 'en', grade: '3' })[0].content);
+    expect(system('53 - 27 = 34')).toContain('smaller digit from the larger one');
+    expect(system('I got 412 ÷ 4 = 13')).toContain('left out the zero');
+    expect(system('6 × 47 = 242')).toContain("didn't count what goes over");
+    expect(system('352 - 127 = 235')).toContain(', or when they borrowed');
+    for (const other of ['53 - 27 = 33', '53 - 27 = 26', '5 + 3 = 9', '2.5 + 13 = 14']) expect(system(other), other).not.toContain('Working in columns');
+  });
   it('builds tutor prompts with mode, topic and attachments', async () => {
     const { tutorOp } = await import('../../server/ai/ops/tutor');
     const input = tutorOp.input.parse({

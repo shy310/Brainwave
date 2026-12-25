@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 102 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 103 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 103: sums in columns
+
+- Helps: grades 2 to 5, whose topic "long division" had nothing to do, and everybody whose written sums go wrong in the same way each time. Better than more drill: the reason for a wrong digit is known, because children's slips are systematic.
+- `shared/columns.ts` (the order of the places, what each usual slip would write, `waysTo` for a wrong result), `src/features/game/{ColumnsPage,ColumnBoard}.tsx`, `columnTexts.ts`. Topics `math-e13-t1`, `-t2`, `math-elem-t1`, `-t2`. `server/ai/ops/tutor.ts` `wayLine`.
+- Decisions: one digit at a time and with small numbers for what goes over, as on paper. Multiplying and dividing only by one digit. Hebrew and Arabic get the same layout for division as English; I found no reliable source for how schools there write it, so a teacher should look at it.
+- Found on the way: 352 − 127 = 235 fits two different mistakes, so the tutor is told both.
+- Full run on the build of cycle 100: 59 account tests passed; in the demo suite 5 failures of 1,596, all looked into. Two tests measured the page while it slid in (now `tests/e2e/still.ts`), and one was a real mistake: "Link copied" off the screen on an example episode. Both fixed in cycle 102.
+- Not tested: whether real AI uses the hint about the way well.
 
 ### Cycle 102: a lesson about why there is money
 

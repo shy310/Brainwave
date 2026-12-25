@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' || game === 'coins' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'columns'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' || game === 'coins' || game === 'columns' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -69,6 +69,17 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M118 22h84a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-30l-12 13l-12-13h-30a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z" fill="#80b8ff" />
         <g fill="#0b2559"><circle cx="142" cy="43" r="5" /><circle cx="160" cy="43" r="5" /><circle cx="178" cy="43" r="5" /></g>
         <g transform="translate(66 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-3" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g><g transform="translate(248 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-28" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g>
+      </>
+    ) : game === 'columns' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" /><rect x="106" y="8" width="108" height="104" rx="8" fill="#fff" />
+        <path d="M106 34H214M106 60H214M106 86H214M133 8V112M160 8V112M187 8V112" stroke="#0064e6" strokeOpacity="0.2" />
+        <g textAnchor="middle" fontWeight="800" className="font-display" fill="#0b2559">
+          <text x="173" y="27" fontSize="15" fill="#0064e6">1</text><text x="173" y="55" fontSize="22">4</text><text x="200" y="55" fontSize="22">7</text>
+          <text x="119" y="81" fontSize="22">+</text><text x="173" y="81" fontSize="22">3</text><text x="200" y="81" fontSize="22">6</text><text x="200" y="107" fontSize="22" fill="#0064e6">3</text>
+        </g>
+        <path d="M108 86H212" stroke="#0b2559" strokeWidth="2.5" strokeLinecap="round" /><rect x="162" y="89" width="23" height="20" rx="4" fill="#febf46" />
+        <path d="M200 16q-8-10-19 2M181 18l1-8M181 18l8-1" fill="none" stroke="#febf46" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ) : game === 'coins' ? (
       <>

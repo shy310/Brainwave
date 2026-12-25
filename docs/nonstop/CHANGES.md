@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 103: sums in columns, and why they go wrong
+
+- New game "Column by column" (`/play/columns`, best for grades 2 to 5): adding, taking away, multiplying and long division on squared paper, digit by digit. A wrong digit gets its own reason ("That would be 7 − 3. But you have 3 and want to take away 7. Open a ten!"). In the third round Wave made a mistake and you find it.
+- In Russian, long division is written with the divisor on the right, the way Russian schools do it.
+- The tutor now knows how a wrong result comes about. Write "53 - 27 = 34" and it is told that this comes out when somebody always takes the smaller digit from the larger one.
+
 ## Cycle 102: why is there money?
 
 - New video lesson for young children, "What is money good for?" (`/videos/example-coin`): three people each have what another one wants, and no two of them can swap. One coin goes around, everybody gets what they wanted, and the coin is back where it started. It leads to "Wave's shop".
