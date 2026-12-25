@@ -38,3 +38,21 @@ export const hearTones = (tones: readonly Tone[]) => {
     };
   } catch { /* no sound here */ }
 };
+
+/** One tone that goes on until it is stopped, and can be changed while it sounds. `loud`: 0 to 1. */
+export const holdTone = (hz: number, loud: number): { set: (hz: number, loud: number) => void; stop: () => void } => {
+  stopTones();
+  primeTones();
+  if (!ctx) return { set: () => {}, stop: () => {} };
+  const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx;
+  o.frequency.value = hz;
+  g.gain.value = 0;
+  o.connect(g).connect(at.destination);
+  o.start();
+  const set = (h: number, l: number) => { o.frequency.setTargetAtTime(h, at.currentTime, 0.02); g.gain.setTargetAtTime(l * 0.3, at.currentTime, 0.03); };
+  set(hz, loud);
+  let over = false;
+  const end = () => { if (over) return; over = true; g.gain.setTargetAtTime(0, at.currentTime, 0.02); o.stop(at.currentTime + 0.12); };
+  stop = end;
+  return { set, stop: end };
+};

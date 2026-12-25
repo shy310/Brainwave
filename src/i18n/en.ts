@@ -273,6 +273,7 @@ export const en = {
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
     ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add and take away. It can be read aloud.' },
     moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
+    voice: { name: 'See your voice', body: 'Hum or whistle, and see what high and loud look like.' },
     trip: { name: 'Draw the walk', body: 'Watch a walk, then draw its graph. Or read one.' },
     peas: { name: 'Pea detective', body: 'Fill the square of two parents, and find a letter that hides.' },
     line: { name: 'On the line', body: 'Put fractions, decimals and negative numbers where they belong.' },

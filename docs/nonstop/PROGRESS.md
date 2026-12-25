@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 85 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 86 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 86: "See your voice"
+
+- Helps: a student who has heard that pitch is frequency and loudness is amplitude and still mixes them up. Better than more example lessons, because the sound is their own and the app can see the usual mistake while it happens.
+- `shared/voice.ts` (pitch by laying the sound over itself, the four tasks, what is missing), `src/features/game/VoicePage.tsx`, `voiceTexts.ts`, `holdTone` in `src/features/media/tones.ts`. Lessons with tones now lead to it.
+- Decisions: the browser's noise filter and automatic volume are off for this page, because they would make loud and quiet look the same. The first task can't be skipped: the others are measured against it. Skipping through everything doesn't count as practice.
+- Found on the way: Capacitor asks for `MODIFY_AUDIO_SETTINGS` together with `RECORD_AUDIO` and denies the page the microphone if one isn't in the manifest. It wasn't. Added, with a test that reads what Capacitor asks for. Found by reading the code, not seen on a phone.
+- Dropped for now: a plan after missed days. The exam plan already moves missed days to the days left, and reviews come in sets of ten.
+- Not tested: a real voice, a real microphone, an iPhone. The tests use made tones with overtones, noise and silence. The limits (how clear, how steady, how much louder) may need changing after a real try.
 
 ### Cycle 85: lessons you can hear
 - Who it helps: a student in grades 6 to 9 who mixes up "high" and "loud". A silent picture of a wave can't show that difference; a tone can.

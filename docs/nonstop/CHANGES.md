@@ -1,5 +1,14 @@
 # What's new
 
+## Cycle 86: "See your voice"
+
+- A new thing to do under Games: hum, sing or whistle, and see the waves of your own voice. Four small tasks show the two things everybody mixes up: higher means more waves, louder means taller waves.
+- If you get higher while you try to get louder, the app sees it and says so. The last task is an octave: exactly twice as many waves.
+- The sound stays on the device. Nothing is recorded or sent, and the microphone goes off when you leave the page or the tab.
+- No microphone, or not in class? "Two dials" does the same with a tone the app makes.
+- Fixed: in the Android app, pages could never use the microphone (talking to the tutor, dictation), because one permission was missing. Recording a lecture has its own way and wasn't affected.
+- Try it: Games → See your voice (`/play/voice`), or the button after the lesson "Why does a mosquito whine and a bee hum?".
+
 ## Cycle 85: video lessons you can hear
 
 - Lessons about sound now play real tones. The teacher says "listen", the tone comes when the sentence is over, and the picture shows the air between a loudspeaker and your ear and the wave that arrives there. The app makes the tones itself: no files, no AI, no cost.

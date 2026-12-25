@@ -24,7 +24,8 @@ None of these needs AI or credits.
 - **Weak spots show what went wrong**, and ask again two days later before they let a question go. Miss something in the example lecture's quiz, then open Lectures → Weak spots.
 - **Wave reads quiz questions aloud**, by itself up to grade 2.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
-- **Fourteen new games.** Games → try "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
+- **"See your voice"**, new: hum and watch the waves of your own voice. Games → See your voice.
+- **Fifteen new games.** Games → try "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
 - **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.
 - **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists". New: "From a photo" (needs AI).
 - **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.
@@ -48,6 +49,7 @@ None of these needs AI or credits.
 - **First: ask the tutor one question, upload one recording, paste one YouTube link and play one voice.** AI requests now go only to services that don't keep students' work. OpenRouter lists such a service for each of our models, but I couldn't try a real call. If something says the AI has a problem, set `OPENROUTER_ZDR=off` in Vercel and tell me.
 - **Paste a YouTube lecture longer than an hour.** Before, its end was lost without a word. Is the last minute there now? Then ask the tutor something long and press Stop.
 - On the test link, look once at everything that comes from outside: sign in (also with Google), a YouTube lecture, a voice, a photo. The browser now refuses everything it doesn't know, and I could only test that with stand-ins. If something stays empty, tell me which page.
+- Without AI: hum into "See your voice" (Games) on your phone, and an iPhone if you can. Does the line stand still while you hold a tone, and are the four tasks easy enough? In the Android app, also ask the tutor something out loud: the microphone couldn't work there before.
 - Once it's live, send the link to yourself on WhatsApp: is there a blue picture with the logo?
 - Make 3–4 video lessons: one maths, one history, one for a young child (set the grade to 1: is it simple enough?), one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
