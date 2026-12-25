@@ -1,3 +1,4 @@
+import { spokenNumbers, spokenSums } from './spoken.js';
 import { parseExpr, evalExpr, show, tidyMath, varsOf, type Expr } from './expr.js';
 
 /**
@@ -37,17 +38,29 @@ const claimsIn = (chain: string, comma: boolean): Claim[] => {
     const a = sides[i];
     if (!a || !b || (isNumber(a.e) && isNumber(b.e))) return [];
     const [sum, other] = isNumber(a.e) ? [b, a] : [a, b];
-    const value = evalExpr(sum.e), said = evalExpr(other.e), off = Math.abs(value - said);
-    if (!Number.isFinite(value) || !Number.isFinite(said)) return [];
-    if (off <= 1e-9 * Math.max(1, Math.abs(value))) return [{ sum: sum.e, value, said, right: true }];
-    // 17 ÷ 5 = 3 (and 2 left over), √2 = 1: cut off or rounded to a whole number.
-    if (off < 1 && isNumber(other.e) && Number.isInteger(said) && divides(sum.e)) return [];
-    // 2 ÷ 3 = 0.67, and 3.14 · 25 = 78.54 (worked out with the whole of π).
-    const decimals = Math.max(a.decimals, b.decimals);
-    if (decimals && off <= Math.max(1.01 * 10 ** -decimals, 0.002 * Math.abs(value))) return [];
-    return [{ sum: sum.e, value, said, right: false }];
+    return judge(sum.e, evalExpr(other.e), isNumber(other.e), Math.max(a.decimals, b.decimals));
   });
 };
+/** `decimals`: how exactly it is said. */
+const judge = (sum: Expr, said: number, plain: boolean, decimals: number): Claim[] => {
+  const value = evalExpr(sum), off = Math.abs(value - said);
+  if (!Number.isFinite(value) || !Number.isFinite(said)) return [];
+  if (off <= 1e-9 * Math.max(1, Math.abs(value))) return [{ sum, value, said, right: true }];
+  // 17 ÷ 5 = 3 (and 2 left over), √2 = 1: cut off or rounded to a whole number.
+  if (off < 1 && plain && Number.isInteger(said) && divides(sum)) return [];
+  // 2 ÷ 3 = 0.67, and 3.14 · 25 = 78.54 (worked out with the whole of π).
+  if (decimals && off <= Math.max(1.01 * 10 ** -decimals, 0.002 * Math.abs(value))) return [];
+  return [{ sum, value, said, right: false }];
+};
+/** The ones said in words: "three times fourteen is 44". */
+const spokenClaims = (text: string, asking: boolean): Claim[] => spokenSums(text, asking).flatMap(({ sum, inOrder, said }) => {
+  const e = parseExpr(sum), other = inOrder ? parseExpr(inOrder) : null;
+  if (!e) return [];
+  const places = Math.max(...`${sum} ${said}`.split(/[^\d.]+/).map((n) => n.split('.')[1]?.length ?? 0));
+  const plain = judge(e, said, true, places), left = other ? judge(other, said, true, places) : plain;
+  // "Two plus three times four is twenty": said from left to right it is right.
+  return !plain.length || !left.length ? [] : plain[0].right ? plain : left[0].right ? left : plain;
+});
 
 /** Digits, signs and brackets with at least one "=" between them, in ordinary text. */
 const PLAIN = /[-−]?[\d(√][\d\s.,+\-−–×·*÷/^()²³√]*(?:=\s*[-−]?[\d(√][\d\s.,+\-−–×·*÷/^()²³√]*)+/g;
@@ -74,7 +87,7 @@ export const claimsOf = (text: string, asking = false): Claim[] => {
       out.push(...claimsIn(chain, comma));
     }
   }
-  return out;
+  return out.concat(spokenClaims(plain, asking));
 };
 
 const shown = (v: number, comma: boolean) => {
@@ -92,13 +105,24 @@ export const claimTex = (c: Claim, comma = false): { right: string; said: string
  * the tutor is talking about it, and the right result would be the answer.
  */
 export const wrongClaims = (reply: string, student: string[] = []): Claim[] => {
-  const theirs = new Set(student.flatMap((s) => (tidyMath(s, /[а-яё]/i.test(s)).match(/\d+(?:\.\d+)?/g) ?? []).map(Number)));
+  const theirs = new Set(student.flatMap((s) => (tidyMath(s, /[а-яё]/i.test(s)).match(/\d+(?:\.\d+)?/g) ?? []).map(Number).concat(spokenNumbers(s))));
   return claimsOf(reply).filter((c) => !c.right && !theirs.has(Math.abs(c.said)));
 };
 
 const plainNumber = (v: number) => String(Number(v.toFixed(6)));
 /** "3 * 14 is 42, not 44", for the model. */
 export const claimLine = (c: Claim): string => `${show(c.sum)} is ${plainNumber(c.value)}${c.right ? '' : `, not ${plainNumber(c.said)}`}`;
+
+/**
+ * For the model: the sums in what is said one after another, by hosts or by a teacher. One that is put right in the same
+ * line or one of the next two is part of the talk: somebody guesses wrong, and somebody notices.
+ */
+export const spokenProblems = (lines: string[], name: (i: number) => string): string[] => lines.flatMap((line, i) => {
+  const wrong = wrongClaims(line);
+  if (!wrong.length) return [];
+  const near = spokenNumbers(lines.slice(i, i + 3).join('. '));
+  return wrong.filter((c) => !near.some((n) => Math.abs(n - c.value) < 1e-6)).map((c) => `${name(i)}: a calculator says that ${claimLine(c)}. Correct it and everything that follows from it. If it is meant to be wrong, the right number has to be said right after it.`);
+});
 
 /** For the model: the sums in its own texts that are wrong. */
 export const sumProblems = (texts: (string | undefined)[]): string[] => texts.flatMap((s) => (s ? wrongClaims(s) : [])).map((c) =>

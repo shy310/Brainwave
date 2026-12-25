@@ -16,7 +16,12 @@ import { THINKING, useDictation } from '@/features/media/useDictation';
 import { speak, splitSentences, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { VOICE_PAIRS } from '@shared/tts';
+import { SumCheck } from '@/features/learn/SumCheck';
+import { CHECK_TEXTS } from '@/features/learn/checkTexts';
+import { claimTex, wrongClaims } from '@shared/math/claims';
 import type { ChatTurn, TutorInput } from '@shared/learn';
+
+const saidBy = (turns: ChatTurn[]) => turns.filter((x) => x.role === 'user').map((x) => x.content);
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 const MOOD: Record<Phase, Mood> = { idle: 'waving', listening: 'curious', thinking: 'thinking', speaking: 'excited' };
@@ -43,6 +48,8 @@ export const TalkMode = ({ open, onClose, context, title }: {
 
   const [phase, setPhase] = useState<Phase>('idle');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
+  /** The last answer is there in full: only then its sums can be judged. */
+  const [whole, setWhole] = useState(true);
   const [error, setError] = useState('');
   /** What was asked when no answer came: saying it all again would be tiring. */
   const [unanswered, setUnanswered] = useState('');
@@ -84,6 +91,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
     const asked: ChatTurn[] = [...history.current, { role: 'user', content: question }];
     history.current = [...asked, { role: 'assistant', content: '' }];
     setTurns(history.current);
+    setWhole(false);
     setPhase('thinking');
     streamDone.current = false;
     let queued = 0; // sentences already sent to the voice
@@ -104,7 +112,15 @@ export const TalkMode = ({ open, onClose, context, title }: {
         queueComplete(false);
       }, ctrl.signal);
       streamDone.current = true;
+      setWhole(true);
       queueComplete(true);
+      // Whoever only listens has to hear it too when a sum in the answer was wrong.
+      const wrong = wrongClaims(text, saidBy(asked)).slice(0, 2), tx = CHECK_TEXTS[locale];
+      if (wrong.length) {
+        const lines = wrong.map((c) => { const { right, said } = claimTex(c, locale === 'ru'); return tx.line(`$${right}$`, `$${said}$`); });
+        queue.current.push(...sentencesOf(parseInline(`${tx.title} ${lines.join(' ')}`), locale));
+        if (!stopVoice.current) sayNext();
+      }
       if (!stopVoice.current && !queue.current.length) listenRef.current();
     } catch (err) {
       if (ctrl.signal.aborted) return;
@@ -120,7 +136,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
       setUnanswered(question);
       setPhase('idle');
     }
-  }, [context, sayNext, toMessage, t]);
+  }, [context, sayNext, toMessage, t, locale]);
 
   const listen = useCallback(() => {
     if (!alive.current) return;
@@ -166,7 +182,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
   const status = phase === 'listening' ? (mic.text || tt.listening) : phase === 'thinking' ? tt.thinking : phase === 'speaking' ? tt.speaking : mic.supported ? tt.tap : tt.noMic;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tt.title} className="fixed inset-0 z-[70] flex flex-col bg-bg/95 animate-pop-in print:hidden">
+    <div role="dialog" aria-modal="true" aria-label={tt.title} className="fixed inset-0 z-[70] flex flex-col bg-bg animate-pop-in print:hidden">
       <div className="flex items-center gap-2 px-4 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{tt.title}</h2>
@@ -199,6 +215,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
           {turns.map((x, i) => x.content && (
             <li key={i} className={cn('rounded-2xl px-3 py-2', x.role === 'user' ? 'ms-auto w-fit max-w-[85%] bg-brand-600 text-white' : 'bg-surface-2')} dir="auto">
               <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{x.role === 'user' ? ltr(x.content) : <RichInline text={x.content} />}
+              {x.role === 'assistant' && (whole || i < turns.length - 1) && <SumCheck text={x.content} student={saidBy(turns)} />}
             </li>
           ))}
           {!turns.length && <li className="text-center text-muted">{tt.hint}</li>}

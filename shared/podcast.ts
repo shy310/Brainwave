@@ -9,6 +9,7 @@ import { PODCAST_LENGTHS, PODCAST_STYLES, type PodcastLength, type PodcastStyle 
 import { KeepCardsSchema, prepareCards, type KeepCard } from './keep.js';
 import { MediaSourceSchema, cleanSpoken } from './media.js';
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
+import { spokenProblems } from './math/claims.js';
 import { splitSentences } from './speech.js';
 import { TONES, type Tone } from './tone.js';
 import { checkEquation, inLanguage } from './videoLesson.js';
@@ -207,6 +208,8 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   turns.forEach((l, i) => {
     if (l.check && checkEquation(l.check) === false) { wrong = true; serious.push(`Line ${i + 1}: "${l.check}" is false. Compute it again and correct what the hosts say.`); }
   });
+  // Also the sums nobody wrote into "check".
+  serious.push(...spokenProblems(turns.map((l) => l.text), (i) => `Line ${i + 1}`));
   const all = turns.map((l) => l.text).join(' ');
   const aside = lines.flatMap((l) => (l.guess ? [...l.guess.options, ...l.guess.replies] : [])).join(' ');
   const rightLanguage = inLanguage(all, locale) && (!aside || inLanguage(aside, locale));

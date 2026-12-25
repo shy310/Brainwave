@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, onboard } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
+import { ar } from '../../src/i18n/ar';
 
 const NOTES = { title: 'x', summary: 'The derivative is the slope of the tangent line.', mode: 'detailed', sections: [{ heading: 'A', points: ['b'] }], keyTerms: [], reminders: [] };
 const lecture = { id: 'lec1', title: 'Derivatives', source: 'text', language: 'auto', status: 'ready', duration_sec: 0,
@@ -177,3 +178,29 @@ for (const [lang, reply, shown, said] of [
     await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said)).toEqual(said);
   });
 }
+
+for (const [lang, reply, right] of [
+  ['en', 'Nearly. Three times fourteen is forty-four. Shall we go on?', '42, not 44'],
+  ['ar', 'تقريبًا. ثلاثة ضرب أربعة عشر يساوي أربعة وأربعين. هل نكمل؟', 'وليس'],
+] as const) test(`talk mode: a wrong sum in the answer is put right, on the screen and aloud (${lang})`, async ({ page }) => {
+  await fakeMic(page);
+  await page.addInitScript((code) => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    const voice = { lang: code, name: code, voiceURI: code, localService: true, default: true };
+    speechSynthesis.getVoices = () => [voice as SpeechSynthesisVoice];
+    // The real one only takes real voices.
+    window.SpeechSynthesisUtterance = class { onend = null; constructor(public text: string) {} } as unknown as typeof SpeechSynthesisUtterance;
+    speechSynthesis.speak = (u) => { w.__said.push(u.text); setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 20); };
+  }, lang);
+  const body = reply.split(' ').map((w) => `data: ${JSON.stringify({ text: `${w} ` })}\n\n`).join('') + 'data: [DONE]\n\n';
+  await page.route('**/api/ai/tutor', (route) => route.fulfill({ headers: { 'Content-Type': 'text/event-stream' }, body }));
+  await onboard(page, { locale: lang });
+  await page.goto('/tutor');
+  const tt = (lang === 'ar' ? ar : en).tutor.talk;
+  await page.evaluate(() => { (window as unknown as { __say: string[] }).__say.push('?'); });
+  await page.getByRole('button', { name: tt.open }).first().click();
+  const talk = page.getByRole('dialog', { name: tt.title });
+  await expect(talk.getByTestId('sum-check')).toContainText(right);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' '))).toContain(lang === 'ar' ? 'يساوي 42' : 'equals 42, not 44');
+});

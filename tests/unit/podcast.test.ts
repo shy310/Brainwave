@@ -72,6 +72,14 @@ describe('podcast checks', () => {
     // Something the checker can't compute is not called false.
     expect(check(change('en', (ls) => ls.map((l, i) => (i ? l : { ...l, check: 'four readings = one night' }))), 'en').usable).toBe(true);
   });
+  it('hears a false sum in what a host says, unless somebody puts it right', () => {
+    const say = (...texts: string[]) => check(change('ru', (ls) => ls.map((l, i) => (texts[i - 3] ? { ...l, text: texts[i - 3], check: '' } : l))), 'ru');
+    const { problems, usable } = say('Семью восемь — пятьдесят четыре, это я помню.', 'Ну ладно.');
+    expect(problems[0]).toContain('Line 4: a calculator says that');
+    expect(problems[0]).toContain('is 56, not 54');
+    expect(usable).toBe(true);
+    expect(say('Семью восемь — пятьдесят четыре, это я помню.', 'Пятьдесят шесть!').problems.join()).not.toContain('calculator');
+  });
   it('a lecture with a listener is not a conversation', () => {
     const lecture = change('en', (ls) => ls.map((l, i) => (l.speaker ? { ...l, text: `Point ${i}: ${'The brain stores what it uses and lets go of the rest over time. '.repeat(7)}` } : { ...l, text: 'Go on.' })));
     const { problems, script } = check(lecture, 'en');

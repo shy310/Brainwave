@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 98: sums that are only said
+
+- The app now also checks sums said in words: "three times fourteen is forty-four", in all four languages. Until now it only saw sums written with signs.
+- Talk mode: when a sum in Wave's answer is wrong, the right one stands under it, and Wave says it aloud. When you say a wrong sum, Wave gets the right result from a calculator before answering, so it can't just agree.
+- Podcasts and video lessons made by AI: a wrong sum in what the voices say sends the script back once. A host may still guess wrong, if somebody puts it right straight away.
+- Talk mode covers the page behind it completely. Its text used to shine through.
+
 ## Cycle 97: why did the medicine stop working?
 
 - New video lesson: "Why did the medicine stop working?" Twelve bacteria, one of them different by chance. The medicine comes twice, and the app draws and counts who is left. Try: `/videos/example-pill`, and answer the question before the bacteria multiply.

@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 97 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 98 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 98: sums that are only said
+
+- Student of this cycle: one who revises by talking to Wave on the way to school and sees nothing. Better than a new feature: correct answers come first, and this was the last place where the AI's sums went unchecked.
+- `shared/math/spoken.ts` (numbers and sums in words, digits too), used by `claimsOf` in `shared/math/claims.ts`, so chats, quizzes, solutions and the tutor's own hints got it as well. `spokenProblems` for podcasts and video scripts. Talk mode: `src/features/tutor/TalkMode.tsx`.
+- Decisions: it stays quiet whenever a sentence could mean something else (a piece of a longer sum, a clock, "some people think", a result taken back, "forty-something"). "Two plus three times four is twenty" counts as right, because a voice has no brackets. A script that is still wrong after the second try is used all the same: one odd sentence shouldn't cost a student the whole episode.
+- Checked against all texts in the app: 13 sums in words, no false alarm. Not checked: what real speech recognition writes down, and real AI answers.
+- Full run 94 is finished: 1,503 passed, 9 skipped, the one known failure (fixed).
 
 ### Cycle 97: a video lesson about natural selection
 
@@ -163,7 +171,7 @@ Cycles 51 to 97 are built and pushed. Ideas: the Android app, first visit, the s
 - Helps every student who asks about maths or science. Better than another tutor feature: hardly anyone notices a chatbot's mistake (RESEARCH, cycle 79), and correct answers come first.
 - `shared/math/claims.ts` finds sums in text and works them out (no library, 2 kB). It is careful on purpose: unknowns, units, percent, remainders, rounding, mixed numbers and questions are left alone. Run over all texts in the repository it raised no false alarm in anything a student reads.
 - `SumCheck.tsx` shows the correction. `sumProblems` sends lessons, quizzes and steps back once. `slipFacts` in the tutor op tells the model.
-- Not covered: Talk mode (sums are spoken in words), equations with an unknown (the maths workspace checks those), sums written in words.
+- Not covered then: Talk mode and sums in words (cycle 98), equations with an unknown (the maths workspace checks those).
 - Accounts on cycle 78's code: 51 passed.
 
 ### Cycle 78: how fast was that walk?

@@ -14,6 +14,7 @@ import { LOCALES, isLocale } from './locales.js';
 import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSubstances, substanceId } from './chem.js';
 import { TOO_FAR, forcesText, isNewtons, netOf, parseForces, readForcesCheck, scaleFor, shortN, wrongForces, type Pushed } from './forces.js';
 import { PARTS, PICTURE_NAMES, ROUTES, partAfter, partNamed, partOf, pictureOf, readPartsCheck, type PictureId } from './parts.js';
+import { spokenProblems } from './math/claims.js';
 import { countAt, herdOf, herdText, isHerdCount, parseHerd, readHerdCheck, wrongHerd, type Herd } from './herd.js';
 import { crossText, isShare, pairText, parseCross, readGenesCheck, shareOf, wrongCross, type Cross } from './genes.js';
 import { answerTo, chanceText, parseChance, readChanceCheck, thingText, wrongChance, type Chance } from './chance.js';
@@ -940,6 +941,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   }
 
   const say = scenes.map((s) => spoken(s.say));
+  serious.push(...spokenProblems(say, (i) => `Scene ${i + 1}`));
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
