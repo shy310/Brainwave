@@ -92,3 +92,12 @@ test('account menu works with the keyboard and signs out', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/signin/);
 });
+
+test('the study tools end with a study tip, and another one', async ({ page }) => {
+  await onboard(page); await page.goto('/');
+  await page.getByRole('button', { name: en.shell.studyTitle }).click();
+  const tip = page.getByRole('dialog', { name: en.shell.studyTitle }).locator('section', { hasText: en.buddy.tipTitle }).locator('p');
+  const first = await tip.textContent(); expect(en.buddy.tips).toContain(first);
+  await page.getByRole('button', { name: en.buddy.nextTip }).click();
+  await expect(tip).not.toHaveText(first!); expect(en.buddy.tips).toContain(await tip.textContent());
+});
