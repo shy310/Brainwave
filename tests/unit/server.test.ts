@@ -274,6 +274,15 @@ describe('lecture operations', () => {
     expect((await res.json()).data).toEqual({ answer: 'It is the slope [1].', cited: [1], found: true });
   });
 
+  it('gives the AI one more chance at a deck of weak cards, and drops second copies', async () => {
+    const weak = { cards: [{ front: 'What did the lecturer say about it?', back: 'x' }, { front: 'What was shown in the lecture?', back: 'y' }] };
+    const good = { cards: [{ front: 'Why do cells divide?', back: 'To stay small.' }, { front: 'why do cells divide', back: 'Again.' }] };
+    const model = mockModel([JSON.stringify(weak), JSON.stringify(good)]);
+    const res = await post('/api/ai/flashcards', { input: { transcript: 'Cells divide to stay small enough to feed themselves.', count: 5 } });
+    expect((await res.json()).data.cards).toEqual([good.cards[0]]);
+    expect(model).toHaveBeenCalledTimes(2);
+  });
+
   it('tells the AI to give extra weight to the parts marked important while recording', async () => {
     const { lectureNotesOp, lectureQuizOp, flashcardsOp } = await import('../../server/ai/ops/lectures');
     const ctx = { userId: 'u', demo: true, locale: 'en' as const, grade: 'college' as const };

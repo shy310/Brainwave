@@ -18,9 +18,15 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 81 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 83 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 83: flashcards worth learning
+
+- Helps everyone who studies from their own lectures. Flashcards were the only important AI text without a check: three lines of instructions, and what came back was shown as it was.
+- `shared/fairCards.ts`: `tidyCards` leaves out second copies (progress is kept by the question, so two copies shared it) and questions that hold their answer; `cardProblems` asks the AI once more for a deck where more than a fifth is weak, or with a wrong sum. Decks that students already have are not touched.
+- Only fake AI answers here: whether real decks get better must be looked at with real AI (FOR-SHY, part 3).
 
 ### Cycle 82, second part: the exam page says when something isn't saved
 

@@ -53,6 +53,7 @@ None of these needs AI or credits.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
 - **Write a wrong sum to the tutor** ("I got 3 x 14 = 44, right?"). It must not agree. Then send a photo of an exercise: does it first write down what it read, and is that right?
+- **Make flashcards from a real lecture.** Would you understand each question a month from now? Are the answers short?
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.
 - **Talk to the tutor** (AI tutor → Talk) and stop for a second in the middle of a sentence. Does it wait? Is the wait after each question too long? On Android, does the phone beep twice? Then ask how to add ½ and ¼: is the maths said clearly?
 - Be the guest once, by voice, about a real lecture. Say one wrong thing on purpose. Does Maya ask something that makes you notice, without saying "wrong"? Is it put right at the end? Does the microphone go on when you pause? One interview is about six small AI calls.

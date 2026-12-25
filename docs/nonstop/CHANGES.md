@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 83: flashcards worth learning
+
+- The AI now gets clear rules for flashcards: one question, a short answer, and it must still make sense a month later.
+- The app checks the deck: no card twice, no question that already holds its answer, no "What did the lecturer say about it?", no page-long answers, no wrong sums. A weak deck goes back to the AI once. (Needs real AI to try: make flashcards from a lecture.)
+
 ## Cycle 82, second part: the exam page says when something isn't saved
 
 - If the server refuses a tick, a score or a predicted exam, the page keeps it, says "not saved" and offers one button to try again. Before, it looked saved and was gone the next day.

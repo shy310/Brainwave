@@ -7,6 +7,7 @@ import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
 import { QuizSchema } from '../../../shared/learn.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
+import { cardProblems, tidyCards } from '../../../shared/fairCards.js';
 import { mixAnswers, pickQuestions, quizProblems } from '../../../shared/fairQuiz.js';
 import { candidateTopics, cleanTopicIds } from '../../../shared/topicMatch.js';
 import { findTopic } from '../../../shared/curriculum.js';
@@ -236,11 +237,19 @@ export const flashcardsOp = defineOp({
       content: `${lectureBlock(transcript, slides, title)}
 
 Make up to ${count} flashcards covering the key facts, definitions, formulas and ideas of this lecture.
-- "front": a short question or prompt (one idea per card).
-- "back": the answer in 1–3 sentences; math in LaTeX.
-Skip trivia and anything not in the lecture.`,
+- "front": one short question with one clear answer. It must make sense a month from now to someone who no longer remembers the lecture: name the thing, the person or the event. Never write "in the lecture", "the example" or "this method".
+- "back": the answer first, in a few words, then at most one short sentence with the reason or an example. Math in LaTeX.
+- The question must not hold its own answer, and no two cards may ask the same thing.
+- A list of more than three things is too much for one card: ask about each, or about what they have in common.
+- Ask "why", "how" and "what happens if" as well as "what is". For a formula, one card for the formula and one for when to use it.
+- Fewer good cards are better than ${count}. Skip trivia, course dates and rules, and anything not in the lecture.
+Bad: "What did the lecturer say about it?" · "What year did it happen?" · "What are the seven stages, and what happens in each?"
+Good: "Why do cells divide instead of only growing bigger?" → "Their surface grows more slowly than their inside, so a big cell can't take in enough food."
+The good example only shows the form. Take your cards from this lecture.`,
     },
   ],
+  post: ({ cards }) => ({ cards: tidyCards(cards) }),
+  review: (out) => ({ output: out, problems: cardProblems(out.cards), usable: true }),
 });
 
 export const slidesTextOp = defineOp({

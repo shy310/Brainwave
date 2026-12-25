@@ -917,3 +917,14 @@ Read as search summaries, not in full.
 - **NotebookLM's videos** became [animated films in March 2026](https://blog.google/innovation-and-ai/products/notebooklm/generate-your-own-cinematic-video-overviews-in-notebooklm/), for the most expensive plan and in English first. None of the pages found says that the viewer has to do anything. -> Our difference stays: the student thinks along, in four languages, free.
 - **Podcasts while moving**: [61 medical trainees](https://pubmed.ncbi.nlm.nih.gov/36514626/) paid as much attention on a treadmill as sitting. -> Review by ear is a fair way to study.
 - Not found: what students complain about in NotebookLM's episodes in 2026, and a study of exactly this order (own summary first, then the ready one).
+
+## Cycle 83: what is wrong with AI-made flashcards
+
+Read as search summaries: most of these pages are blocked here. The posts are opinions of people who make such tools, not studies.
+
+- **Wrong cards** are the growing complaint in [one- to three-star reviews](https://unstar.app/blog/quizlet-anki-brainscape-knowt-studysmarter-flashcard-study-apps-ranked-2026) of five flashcard apps, in AI-made and in shared decks alike. [Another roundup](https://www.jotform.com/ai/best-ai-flashcard-maker/) calls Knowt's AI cards uneven. -> Sums are checked by code; cards can be edited and reported (they already could).
+- **How cards fail**: [questions without their context ("What year did it happen?") and answers that stand in the question](https://dev.to/alexrchen/why-llm-generated-flashcards-are-usually-bad-and-how-to-screen-them-20mi). A [team that measured its own cards](https://psi-wp-ejhvacf9byacgzhu.eastasia-01.azurewebsites.net/?p=3296) looks at one idea per card, true to the source, and a clear question. -> These are the rules and checks now.
+- **"I know it" comes too soon**: students stop with a card once it [comes easily](https://www.purdue.edu/uns/x/2009b/091210KarpickeLearning.html), and that isn't the same as knowing it. Brainscape says its users [finish AI-made decks faster and stop earlier](https://www.brainscape.com/academy/flashcard-copilot-ai-generator/) (they sell another way). -> Our review brings a known card back later anyway.
+- **Students want** [tools that follow their own course](https://stacker.com/stories/higher-ed/ai-hype-fades-students-still-want-smarter-study-tools), not more AI. -> Cards only from the lecture, and fewer good ones rather than 15.
+- With a partner, students [judge better what they know](https://sc-pan.github.io/pdf/IZWP_2024.pdf) (title and abstract). -> An idea for study groups.
+- Not found: a study that counts which mistakes AI cards have, and complaints about Turbo AI's cards.
