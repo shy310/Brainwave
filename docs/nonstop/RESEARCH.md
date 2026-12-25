@@ -1184,3 +1184,16 @@ Search summaries, not full papers.
 - "Compare" is probably [the trickiest](https://teachers.yale.edu/curriculum/units/2017/5/3/6) kind of plus and minus story. -> It has its own part.
 - Children stop making sense of school stories because those are [all alike](https://link.springer.com/10.1007/s11858-020-01215-0). -> Two different stories for each kind; more would be better.
 - [Thinking Blocks](https://www.commonsensemedia.org/website-reviews/thinking-blocks) lets children build and label the bars; a teacher likes the clear steps. Photomath [solves some](https://support.google.com/photomath/answer/14334648?hl=en) word problems, but only gives the way, not the understanding.
+
+## Cycle 108: showing how much of what
+
+Search summaries, not full papers.
+
+- Bar models for ratios and percentages: teachers [recommend them](https://www.ncetm.org.uk/classroom-resources/ca-the-bar-model) because they show what belongs to what. The studies are thin: [one small set of interviews](https://scholarworks.boisestate.edu/td/1584) with middle schoolers found that bars help to see "times as many". No big trial about percentages found. -> Worth having, no promises.
+- Sixth graders who drew [how things relate](https://www.frontiersin.org/articles/10.3389/feduc.2022.962067/full) did better than those who drew what things look like. -> No jacket in the picture, only its price.
+- Students learned more when they [saw a drawing being made](https://alexandria.ucsb.edu/lib/ark:/48907/f37d2sbv) while it was explained than from the finished one (college students, not children). -> The strip is cut while the voice says so.
+- Wrong solutions to look at: [helped in one study](https://www.cs.cmu.edu/~bmclaren/projects/AdaptErrEx/teachers/index.html), [not in another](https://cognitivesciencesociety.org/cogsci20/papers/0553/index.html). -> The usual mistake is an answer the student can choose, with its reason, not a scene of its own.
+- Second graders got better at ["more" and "less" stories](https://pmc.ncbi.nlm.nih.gov/articles/PMC3288282) through understanding those words. -> "Percent of what?" is the one sentence of this lesson.
+- [Numberblocks](https://www.booktrust.org.uk/news-and-features/features/2021/september/numberblocks-and-alphablocks-creator-joe-elliott-on-how-to-make-early-learning-magical-and-joyful/): its characters don't do maths, they are the maths. -> The strip is the price.
+- Parents [recognise the bars but don't see](https://www.thethinkacademy.com/blog/edubriefs-math-what-is-a-tape-diagram-in-math/) how they lead to the sum. -> The sum comes right after the strips.
+- A list of good maths channels praises one because its teacher explains [clearly and slowly](https://imaginationsoup.net/steam-youtube-channels-for-elementary-kids/comment-page-1/). -> One cut per sentence.

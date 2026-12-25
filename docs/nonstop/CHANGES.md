@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 108: percentages you can see
+
+- New video lesson "Half off, and half off again. Is it free?" (`/videos/example-half`), for about grades 6 to 9 and anyone who shops: why 50% and 50% isn't 100%, why up by 50% and down by 50% isn't back to the start, and how to find the old price.
+- Video lessons have a new kind of picture, strips: amounts drawn as long as they are, with what is gone crossed out, and percentages next to them. The AI can use it for word problems, fractions, ratios and percentages. The app adds everything up and checks the questions.
+
 ## Cycle 107: word problems
 
 - New game "Story in bars" (`/play/story`), for grades 1 to 6: a story whose numbers are still hidden, and three pictures. Which one tells the story? Only then come the numbers and the sum.

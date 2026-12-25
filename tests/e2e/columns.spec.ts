@@ -74,14 +74,17 @@ test('a second miss says the digit, and it still has to be written', async ({ pa
 
 test('somebody else’s sum: a right column is called right, and the second miss shows the place', async ({ page }) => {
   await onboard(page);
+  // Always the same six sums: a second miss needs a sum with three columns, and most rounds are random.
+  await page.addInitScript(`{ const random = Math.random; Math.random = () => (8 + random()) / 1e6; }`);
   await page.goto('/play/columns?part=add');
   await page.getByTestId('columns').waitFor();
   for (let i = 0; i < 2; i++) { await finish(page, 'add'); await page.getByRole('button', { name: en.next, exact: true }).click(); }
   await expect(page.getByRole('heading', { name: en.look })).toBeFocused();
   await page.locator('[data-col="0"]').click();
   await expect(page.getByText(en.colFine)).toBeVisible();
-  // The sum has two columns or three, so the miss is on the ones again.
-  await page.locator('[data-col="0"]').click();
+  // That column is done with; the second miss is on another one.
+  await expect(page.locator('[data-col="0"]')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('[data-col="2"]').click();
   await expect(page.getByText(en.shown)).toBeVisible();
   await expect(page.getByText(en.bugs.forgotOver)).toBeVisible();
 });

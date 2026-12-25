@@ -7,7 +7,7 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 None of these needs AI or credits. Everything else, with how to try it, is in CHANGES.md.
 
 1. **Try before signing up.** Open the first page signed out → "Try something first". Example lessons, episodes and all 21 games open without an account, so you can send anyone a link.
-2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). For young children: `/videos/example-coin`.
+2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). New: `/videos/example-half` (percentages). For young children: `/videos/example-coin`.
 3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Can you study with music on?", a debate where you take a side.
 4. **21 new games**, sorted by subject. Games → try "Story in bars" (new, for word problems), "Column by column" (make mistakes on purpose) and "Hidden moths".
 5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept.
@@ -37,7 +37,7 @@ None of these needs AI or credits. Everything else, with how to try it, is in CH
 - On the test link, look once at everything that comes from outside: sign in (also with Google), a YouTube lecture, a voice, a photo. The browser now refuses everything it doesn't know, and I could only test that with stand-ins. If something stays empty, tell me which page.
 - Without AI: hum into "See your voice" (Games) on your phone, and an iPhone if you can. Does the line stand still while you hold a tone, and are the four tasks easy enough? In the Android app, also play a video lesson (it should speak now) and ask the tutor something in Talk mode: neither could work there before.
 - Once it's live, send the link to yourself on WhatsApp: is there a blue picture with the logo?
-- Make 3–4 video lessons: one maths, one history, one for a young child (set the grade to 1: is it simple enough?), one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) and one about English grammar (does it take a sentence apart?).
+- Make 3–4 video lessons: one maths, one history, one for a young child (set the grade to 1: is it simple enough?), one from a lecture; in Hebrew and English. Check: is the opening interesting, do pictures come at the right word, is everything true? Ask for one about graphs or fractions (does it ask you to place a point?) one about discounts (does it cut strips?) and one about English grammar (does it take a sentence apart?).
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.

@@ -10,7 +10,7 @@ import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'columns' | 'story' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets' | 'lessonPill' | 'lessonCoin'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets' | 'lessonPill' | 'lessonHalf' | 'lessonCoin'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'episodeSongs' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -57,6 +57,7 @@ export const FINDS: Record<FindId, Find> = {
   glide: { to: '/play', tool: 'games' },
   lessonExample: { to: '/videos/example', tool: 'videos', topicsIn: { en: ['math-h2-t3', 'math-col-t2'], he: ['sci-h-t3'], ar: ['math-elem-t4'], ru: ['hist-h-t3'] } },
   lessonCorner: { to: '/videos/example-corner', tool: 'videos', topics: at('math-mid-t5', 'math-h1-t5') },
+  lessonHalf: { to: '/videos/example-half', tool: 'videos', topics: at('math-elem-t6', 'math-mid-t4') },
   lessonSummer: { to: '/videos/example-summer', tool: 'videos', topics: at('sci-elem-t3', 'geo-mid-t2') },
   lessonFlame: { to: '/videos/example-flame', tool: 'videos', topics: at('sci-h-t5', 'sci-h-t6') },
   lessonLoop: { to: '/videos/example-loop', tool: 'videos', topics: at('code-e46-t3', 'code-mid-t2') },

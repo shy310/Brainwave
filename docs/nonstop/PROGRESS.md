@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 107 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 108 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 108: strips in video lessons
+
+- Helps: a teenager who adds percentages together, and everyone who asks for a lesson about word problems, ratios or percentages: until now the AI had only "bars" (for measured things) for them. Better than another small lesson, because every lesson made from now on can use it.
+- `shared/strips.ts` (one line of text per moment, always with the true numbers, "?" hides one), `stage/Strips.tsx`, `shared/examples/half.ts`. Questions about strips are answered by the program (`strips "Price"`, `next strips "Price"`, `strips ?`), and one whose answer is already in the picture is sent back.
+- Strips grow the way the student reads, so from the right in Hebrew and Arabic, as in "Story in bars".
+- Full run on cycle 103's build: 1,652 passed, 5 failed from three causes. The play button and the accessibility check are fixed. `columns.spec.ts:75` was still wrong after its first fix (it passed or failed with the random sum); it now always gets the same sums. Accounts on cycle 107's build: 60 of 60.
+- Not tested: a real AI writing strips, and a native speaker reading the lesson.
 
 ### Cycle 107: story in bars
 

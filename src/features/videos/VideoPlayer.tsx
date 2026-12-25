@@ -26,7 +26,7 @@ import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
 import { clock, watched, went } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', walk: 'thinking', market: 'thinking', trade: 'neutral', sound: 'surprised', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', herd: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'starry', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', walk: 'thinking', market: 'thinking', trade: 'neutral', strips: 'thinking', sound: 'surprised', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', herd: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'starry', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
