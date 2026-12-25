@@ -1,7 +1,8 @@
 // Children under 13: their parent says yes by email first (migration 0036 keeps who waits, and locks the account).
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
-import { AgeSchema, isUnder13, OWN_TABLES, turns13, hideEmail, isEmail, type ParentView } from '../shared/age.js';
+import { isUnder13, OWN_TABLES, turns13, hideEmail, isEmail, type ParentView } from '../shared/age.js';
+import { AgeSchema } from '../shared/ageSchema.js';
 import { isLocale, type Locale } from '../shared/locales.js';
 import { DELETE_CONFIRMATION, removeAccount } from './account.js';
 import { ageOf, tokenOf, type AuthedRequest } from './auth.js';

@@ -27,6 +27,7 @@ create index if not exists account_ages_parent on public.account_ages (parent_em
 -- Only the server (service role) and the functions below read or write it.
 alter table public.account_ages enable row level security;
 revoke all on public.account_ages from anon, authenticated;
+grant select, insert, update, delete on public.account_ages to service_role;
 
 -- ── Who is what ───────────────────────────────────────────────────────────
 create or replace function public.is_child_account(p_user uuid) returns boolean
@@ -193,8 +194,12 @@ begin
     elsif v_day is null and (m ->> 'grown') = 'true' then
       insert into public.account_ages (user_id, child) values (new.id, false) on conflict do nothing;
     end if;
-    update auth.users set raw_user_meta_data = raw_user_meta_data - 'grown' - 'turns_13_on' - 'parent_email' where id = new.id;
   exception when others then raise warning 'age_from_signup: %', sqlerrm;
+  end;
+  -- Kept in one place only. On its own: if this isn't allowed, the answer above still counts.
+  begin
+    update auth.users set raw_user_meta_data = raw_user_meta_data - 'grown' - 'turns_13_on' - 'parent_email' where id = new.id;
+  exception when others then raise warning 'age_from_signup, clearing: %', sqlerrm;
   end;
   return new;
 end $$;

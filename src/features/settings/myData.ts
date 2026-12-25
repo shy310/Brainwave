@@ -1,6 +1,7 @@
 // Everything a student has in BrainWave, as one file they can keep: pages to read, cards for Anki, and all of it as data.
+import { OWN_TABLES } from '@shared/age';
 import type { Locale } from '@shared/locales';
-import { textOf, type Essay } from '@shared/essay';
+import { readEssay, textOf, type Essay } from '@shared/essay';
 import { flush } from '@/lib/outbox';
 import { isMissingTable } from '@/lib/connection';
 import { knownAccount } from '@/lib/account';
@@ -13,18 +14,11 @@ import { isTimed, type Lecture } from '@/features/lectures/repo';
 import { allChats } from '@/features/tutor/chats';
 import type { MyDataTexts } from './myDataTexts';
 
-/** Each table with the student's own rows: whose row it is, what to sort by, and how many rows to ask for at once (a lecture is big). */
-const TABLES: Record<string, [owner: string, key: string, page: number]> = {
-  profiles: ['id', 'id', 10], topic_progress: ['user_id', 'topic_id', 1000], study_days: ['user_id', 'day', 1000],
-  class_slots: ['user_id', 'id', 1000], deadlines: ['user_id', 'id', 1000], exams: ['user_id', 'id', 1000], reminder_settings: ['user_id', 'user_id', 10],
-  lectures: ['user_id', 'id', 20], lecture_folders: ['user_id', 'id', 1000], card_reviews: ['user_id', 'card_key', 1000], mistakes: ['user_id', 'key', 500],
-  media: ['user_id', 'id', 50], essays: ['user_id', 'id', 100], grader_tasks: ['user_id', 'id', 100],
-};
 type Row = Record<string, unknown>;
 
 /** All rows, or an error: a file with a part missing would look complete. */
 const rowsOf = async (table: string, user: string): Promise<Row[]> => {
-  const [owner, key, page] = TABLES[table], out: Row[] = [];
+  const [owner, key, page] = OWN_TABLES[table], out: Row[] = [];
   for (;;) {
     const { data, error } = await supabase!.from(table).select('*').eq(owner, user).order(key).range(out.length, out.length + page - 1);
     if (isMissingTable(error)) return []; // its migration hasn't been run: nobody has any
@@ -55,9 +49,20 @@ export const collect = async (): Promise<MyData> => {
   if (!user) throw new Error('Not signed in');
   await flush();
   const data: Row = { email: user.email };
-  for (const table of Object.keys(TABLES)) data[table] = await rowsOf(table, user.id);
+  for (const table of Object.keys(OWN_TABLES)) data[table] = await rowsOf(table, user.id);
   data.chats_on_this_device = allChats();
   return { lectures: data.lectures as Lecture[], essays: await essays.list(), data };
+};
+
+/** The same for a parent, who has no account but a link: the rows come from our server. */
+export const collectFor = async (rows: (table: string, from: number) => Promise<{ rows: Row[]; more: boolean }>): Promise<MyData> => {
+  const data: Row = {};
+  for (const table of [...Object.keys(OWN_TABLES), 'ai_reports']) {
+    const all: Row[] = [];
+    for (;;) { const part = await rows(table, all.length); all.push(...part.rows); if (!part.more || !part.rows.length) break; }
+    data[table] = all;
+  }
+  return { lectures: data.lectures as unknown as Lecture[], essays: (data.essays as Row[]).flatMap((r) => readEssay({ ...(r.data as object), id: r.id }) ?? []), data };
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

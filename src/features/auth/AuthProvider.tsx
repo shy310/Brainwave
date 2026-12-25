@@ -12,6 +12,9 @@ import { forgetChats } from '@/features/tutor/chats';
 import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
 import { setVisitor } from './visitor';
+import { ageRepo } from './ageRepo';
+import { AGE_NEWS } from '@/lib/api';
+import { ageForSignUp, GROWN, type MyAge } from '@shared/age';
 import type { Profile, ProfileUpdate } from '@shared/profile';
 import type { Locale } from '@shared/locales';
 
@@ -25,8 +28,15 @@ interface AuthState {
   unreachable: boolean;
   retry: () => void;
   demo: boolean;
+  /** What we know about the student's age. null: not known yet, on a bad connection. */
+  age: MyAge | null;
+  /** A child under 13: no sharing, no groups, and the name stays. */
+  child: boolean;
+  /** Ask again, for example whether a parent has said yes. Throws without an answer. */
+  refreshAge: () => Promise<void>;
+  setAge: (age: MyAge) => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<{ needsConfirmation: boolean }>;
+  signUp: (email: string, password: string, birth: string, parent: string) => Promise<{ needsConfirmation: boolean }>;
   signInWithGoogle: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   startDemo: () => void;
@@ -52,6 +62,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { setLocale } = useI18n();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [age, setAgeState] = useState<MyAge | null>(null);
   const [loading, setLoading] = useState(true);
   const [unreachable, setUnreachable] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -59,11 +70,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   /** Whose profile is wanted now, so a slow answer for someone who signed out isn't used. */
   const current = useRef<string | null>(null);
   const loadProfile = useCallback(async (u: AuthUser | null) => {
+    const same = current.current !== null && current.current === u?.id;
     current.current = u?.id ?? null;
-    if (!u) { setProfile(null); return; }
+    if (!u) { setProfile(null); setAgeState(null); return; }
+    const known = supabase ? knownAccount() : null;
+    /** Kept on this device, so it's also known without a connection. */
+    const fetchAge = async () => {
+      const a = supabase ? await ageRepo.get() : GROWN;
+      if (current.current !== u.id) return;
+      setAgeState(a);
+      if (supabase) ageRepo.remember(u.id, a);
+    };
+    setAgeState((a) => (!supabase ? GROWN : same && a ? a : ageRepo.known(u.id)));
     const fetchProfile = async () => {
       try {
-        const p = await profileRepo.get(u.id);
+        // For a new student both are needed: without the age the app doesn't know what to show.
+        const [p] = await Promise.all([profileRepo.get(u.id), known?.id === u.id ? null : fetchAge()]);
         if (current.current !== u.id) return;
         setProfile(p);
         setUnreachable(false);
@@ -77,12 +99,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     };
     // A student this device knows gets in at once; what changed elsewhere follows when it arrives.
-    const known = supabase ? knownAccount() : null;
     if (known?.id === u.id) {
       setProfile((p) => (p?.id === u.id ? p : known.profile));
       setLocale(known.profile.locale); // it may have been picked without a connection
       setUnreachable(false);
       void fetchProfile();
+      void fetchAge().catch((err) => console.error('Could not load the age', err));
     } else await fetchProfile();
   }, [setLocale]);
 
@@ -123,6 +145,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => { active = false; clearTimeout(waited); sub.subscription.unsubscribe(); };
   }, [loadProfile, attempt, setLocale]);
 
+  const refreshAge = useCallback(async () => {
+    const id = current.current;
+    if (!supabase || !id) return;
+    const a = await ageRepo.get();
+    if (current.current !== id) return;
+    setAgeState(a);
+    ageRepo.remember(id, a);
+  }, []);
+  const setAge = useCallback((a: MyAge) => { setAgeState(a); if (supabase && current.current) ageRepo.remember(current.current, a); }, []);
+  // The server said no because of the age: this page was open since before a parent's yes was needed.
+  useEffect(() => {
+    const ask = () => void refreshAge().catch(() => {});
+    window.addEventListener(AGE_NEWS, ask);
+    return () => window.removeEventListener(AGE_NEWS, ask);
+  }, [refreshAge]);
+
   const retry = useCallback(() => { setLoading(true); setAttempt((n) => n + 1); }, []);
   // The connection came back: try again without being asked.
   useEffect(() => {
@@ -140,16 +178,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   setVisitor(!loading && !user);
 
   const value = useMemo<AuthState>(() => ({
-    user, profile, loading, unreachable, retry, demo: isDemo,
+    user, profile, loading, unreachable, retry, demo: isDemo, age, child: Boolean(age?.child), refreshAge, setAge,
     async signIn(email, password) {
       if (!supabase) return;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
     },
-    async signUp(email, password) {
+    async signUp(email, password, birth, parent) {
       if (!supabase) return { needsConfirmation: false };
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: publicUrl('/') },
+        email, password, options: { emailRedirectTo: publicUrl('/'), data: ageForSignUp(birth, parent) },
       });
       if (error) throw error;
       if (alreadyRegistered(data.user)) throw new Error('User already registered');
@@ -178,7 +216,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signOut() {
       // This device shouldn't keep getting this student's reminders.
       if (supabase) await unsubscribePush().catch(() => {});
-      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); forgetAccount(); }
+      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); forgetAccount(); ageRepo.forget(); }
       forgetChats();
       storage.remove('bw.examTicks');
       storage.remove('bw.likes');
@@ -200,7 +238,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       use({ ...profile, ...patch }, patch.locale);
       try { await profileRepo.change(user.id, patch); } catch (err) { use(profile, patch.locale && profile.locale); throw err; }
     },
-  }), [user, profile, loading, unreachable, retry, loadProfile, setLocale]);
+  }), [user, profile, age, loading, unreachable, retry, refreshAge, setAge, loadProfile, setLocale]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };

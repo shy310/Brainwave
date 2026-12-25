@@ -166,6 +166,29 @@ Since 25 December 2026, with everything from the nonstop upgrade ([shy310/Brainw
 Still for you:
 
 1. Sign in on your phone, open a lecture and save a deadline.
-2. Decide what the privacy page says about children under 13.
+
+## Children under 13 (built, not live yet)
+
+What happens now:
+
+- Everybody gives their date of birth before making an account. Accounts from before are asked once.
+- Under 13 we ask for a parent's email. The account stays closed until the parent opens the link in our email and presses "I'm the parent, and I say yes". Opening the link alone is not a yes. After 7 days without a yes the account is deleted.
+- A child's account has no sharing, no study groups, no results that others see, and a name that can't be changed. The database refuses these things too, not only the buttons. There are no profile pictures anywhere in BrainWave.
+- With the link from the email a parent can see everything, download it, and delete the account. If the link is lost, brainwave-kappa-livid.vercel.app/parent sends a new one.
+- From 13 on we keep only "13 or older", not the date. On the 13th birthday a child's account becomes a normal one, and the date and the parent's address are deleted.
+
+Before it can go live:
+
+1. Make a key in AgentMail that may only send, and put it in Vercel as `AGENTMAIL_API_KEY`. Never paste it into a chat.
+2. Run `0036_children.sql` on the real database, before the new version goes live.
+3. Run `select public.schedule_children_tidy('https://brainwave-kappa-livid.vercel.app/api/children/tidy');` once. Without it nothing is deleted after 7 days.
+4. Try it once with your own address as the parent.
+
+Good to know:
+
+- If a student who already has an account says they are under 13, that account is closed too, and deleted after 7 days if no parent says yes.
+- If a parent writes to you: `select public.delete_account_soon('child@example.com');` in Supabase deletes that account within the hour.
+- An email link is the simplest kind of parent's approval. Laws differ (in some countries the age is higher than 13), so please have someone who knows them look at this and at the privacy page.
+- Not tested: a real email, and the real database.
 
 Later, when the web version is as good as you want it: the Android and iPhone apps. Signing in from the Android app then needs `com.brainwave.app://signin` as a redirect address in Supabase.

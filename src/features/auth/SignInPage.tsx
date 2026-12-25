@@ -13,6 +13,10 @@ import { SUBJECTS } from '@shared/subjects';
 import { SubjectArt } from '@/features/learn/SubjectArt';
 import { SUBJECT_META } from '@/features/learn/subjects';
 import { HostFace } from '@/features/podcasts/HostFace';
+import { BirthDate, birthOf, NO_BIRTH, ParentEmail } from './BirthDate';
+import { AGE_TEXTS } from './ageTexts';
+import { saidBirth } from './saidBirth';
+import { isEmail, isUnder13 } from '@shared/age';
 import { LandingHero } from './LandingHero';
 import { TRY_TEXTS } from './tryTexts';
 
@@ -50,6 +54,13 @@ export default function SignInPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // A new account starts with the date of birth; what comes next depends on it, and it isn't asked twice.
+  const ax = AGE_TEXTS[locale];
+  const [birth, setBirth] = useState(NO_BIRTH);
+  const [born, setBorn] = useState(saidBirth.get);
+  const [parent, setParent] = useState('');
+  const [wrong, setWrong] = useState(false);
+  const asking = mode === 'signup' && !born, child = mode === 'signup' && born !== null && isUnder13(born);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // After deleting an account, say it worked.
@@ -72,12 +83,22 @@ export default function SignInPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null); setNotice(null);
+    if (asking) {
+      const day = birthOf(birth);
+      setWrong(!day);
+      if (day) { saidBirth.set(day); setBorn(day); }
+      return;
+    }
+    if (child && !isEmail(parent)) { setWrong(true); return; }
+    if (child && parent.trim().toLowerCase() === email.trim().toLowerCase()) { setError(ax.own); return; }
+    setWrong(false);
     if (mode === 'signup' && password.length < 8) { setError(t.auth.errors.weakPassword); return; }
     setBusy(true);
     try {
       if (mode === 'signin') await auth.signIn(email.trim(), password);
       else {
-        const { needsConfirmation } = await auth.signUp(email.trim(), password);
+        const { needsConfirmation } = await auth.signUp(email.trim(), password, born!, parent.trim());
+        saidBirth.clear(); setBorn(null); setBirth(NO_BIRTH); setParent('');
         if (needsConfirmation) { setNotice(t.auth.checkEmail); setMode('signin'); }
       }
     } catch (err) {
@@ -179,7 +200,7 @@ export default function SignInPage() {
                 ) : (
                   <form onSubmit={submit} className="space-y-4" noValidate>
                     <h2 className="text-xl font-extrabold tracking-tight">{mode === 'signin' ? t.auth.signInTitle : t.auth.signUpTitle}</h2>
-                    {googleEnabled && (
+                    {googleEnabled && !asking && (
                       <>
                         <Button variant="secondary" block icon={<GoogleIcon />} onClick={() => auth.signInWithGoogle().catch(err => setError(friendly(err)))}>
                           {t.auth.google}
@@ -191,6 +212,8 @@ export default function SignInPage() {
                     )}
                     {error && <Alert tone="error">{error}</Alert>}
                     {notice && <Alert tone="success">{notice}</Alert>}
+                    {asking && <BirthDate value={birth} onChange={setBirth} wrong={wrong} />}
+                    {!asking && <>
                     <Field label={t.auth.email}>
                       {id => <Input id={id} type="email" autoComplete="email" required dir="ltr" value={email} onChange={e => setEmail(e.target.value)} />}
                     </Field>
@@ -198,14 +221,16 @@ export default function SignInPage() {
                       {(id, d) => <Input id={id} aria-describedby={d} type="password" required dir="ltr" minLength={mode === 'signup' ? 8 : undefined}
                         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} />}
                     </Field>
+                    {child && <div className="space-y-2 border-t-[1.5px] border-line pt-4"><p className="text-[15px] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
+                    </>}
                     {mode === 'signin' && (
                       <button type="button" onClick={forgot} className="text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
                     )}
-                    <Button type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : t.auth.signUp}</Button>
+                    <Button type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : asking ? t.common.continue : t.auth.signUp}</Button>
                     <p className="text-center text-sm text-muted">
                       {mode === 'signin' ? t.auth.noAccount : t.auth.haveAccount}{' '}
                       <button type="button" className="font-medium text-link hover:underline "
-                        onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); }}>
+                        onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setWrong(false); }}>
                         {mode === 'signin' ? t.auth.switchToSignUp : t.auth.switchToSignIn}
                       </button>
                     </p>

@@ -10,7 +10,7 @@ import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 
 type Row = Record<string, unknown>;
-interface Student { tables: Record<string, Row[]>; down: boolean; refuse?: boolean; writes: { method: string; path: string; body: unknown }[] }
+interface Student { tables: Record<string, Row[]>; down: boolean; refuse?: boolean; age?: Row | null; /** What our own server answers about the age and to a parent, by path. */ api?: Record<string, { status?: number; body: unknown }>; writes: { method: string; path: string; body: unknown }[] }
 const students = new Map<string, Student>();
 const student = (id: string) => {
   let s = students.get(id);
@@ -46,6 +46,11 @@ app.post('/auth/v1/token', (req, res) => {
 });
 app.get('/auth/v1/settings', (_req, res) => { res.json({ external: { google: true } }); });
 app.get('/auth/v1/user', (req, res) => { res.json(session(who(req)).user); });
+app.post('/auth/v1/signup', (req, res) => {
+  const { email, data } = req.body as { email: string; data: unknown };
+  student(email).writes.push({ method: 'POST', path: 'signup', body: data });
+  res.json({ ...session(crypto.randomUUID()).user, email, identities: [{ provider: 'email' }], confirmation_sent_at: '2026-01-01T00:00:00Z' });
+});
 app.post('/auth/v1/logout', (_req, res) => { res.status(204).end(); });
 export const session = (id: string, expiresIn = 3600) => ({
   access_token: id, refresh_token: id, token_type: 'bearer', expires_in: expiresIn,
@@ -69,6 +74,11 @@ app.all('/rest/v1/*', (req, res) => {
     const b = req.body as { p_group: string; p_correct: boolean };
     (s.tables.group_daily ??= []).push({ group_id: b.p_group, user_id: who(req), day: new Date().toISOString().slice(0, 10), correct: b.p_correct, display_name: 'Maya' });
     return res.json(null);
+  }
+  if (name === 'rpc/my_age') {
+    // null: the database doesn't have migration 0036 yet.
+    if (s.age === null) return res.status(404).json({ code: 'PGRST202', message: 'no such function' });
+    return res.json(s.age ?? { asked: true, child: false, open: true });
   }
   if (name.startsWith('rpc/')) return res.json(null);
   const rows = (s.tables[name] ??= []);
@@ -98,6 +108,15 @@ app.all('/rest/v1/*', (req, res) => {
     return res.json(found[0]);
   }
   res.json(found);
+});
+app.post(['/api/account/age', '/api/parent/*'], (req, res) => {
+  // A parent has no account: the test's student stands in the link.
+  const { token } = req.body as { token?: string }, s = student(token ?? who(req)), path = req.path.replace('/api/', '');
+  s.writes.push({ method: 'POST', path, body: req.body });
+  const answer = s.api?.[path];
+  if (!answer) return res.status(503).json({ error: 'unavailable' });
+  if (path === 'account/age') s.age = (answer.body as { age?: Row }).age ?? s.age;
+  res.status(answer.status ?? 200).json(answer.body);
 });
 app.all('/api/*', (_req, res) => { res.status(503).json({ error: 'unavailable' }); });
 

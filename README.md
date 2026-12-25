@@ -40,7 +40,7 @@ An AI study partner for students from kindergarten to college, in **English, Heb
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run each file in `supabase/migrations/` in order
-   (`0001_foundation.sql` … `0031_notes_language.sql`). Files that say "Safe to re-run" are.
+   (`0001_foundation.sql` … `0036_children.sql`). Files that say "Safe to re-run" are.
 3. **Authentication → URL Configuration**: set the Site URL to your Vercel URL and add
    `http://localhost:5173` to the redirect URLs.
 4. Optional — **Authentication → Providers → Google**: enable it and add your Google OAuth client.
@@ -62,6 +62,8 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `OPENROUTER_MEDIA_FALLBACK_MODEL` | server | Optional, defaults to `google/gemini-3.5-flash-lite`. Used for audio and PDFs when the main model fails or is retired. |
 | `VITE_PUBLIC_URL` | browser | Optional public web address (e.g. `https://brainwave.app`), used for share links and emails made in the Android app (default there: `VITE_API_URL`). The web app uses its own address. |
 | `VITE_SUPPORT_EMAIL` | browser | Optional support address shown in Settings and on the public `/delete-account` and `/privacy` pages. |
+| `AGENTMAIL_API_KEY` | server | Sends the email that asks a parent of a child under 13 ([AgentMail](https://agentmail.to), a key that may only send). Without it children can't start, and the app says that the email couldn't be sent. |
+| `AGENTMAIL_INBOX` | server | Optional. The address these emails come from (default: `VITE_SUPPORT_EMAIL`). |
 | `TRANSCRIBE_MODE` | server | Optional. `llm` (default) transcribes lectures with the chat model. `stt` uses a dedicated speech-to-text model and falls back to `llm` if it fails. |
 | `TRANSCRIBE_MODEL` | server | Optional speech-to-text model for `stt` mode (default `openai/gpt-4o-mini-transcribe`). Choose it with `scripts/eval-transcription.ts` (see `eval/transcription/README.md`). |
 | `TRANSCRIBE_CLEANUP` | server | Optional. `true` runs the LLM cleanup (fillers, math as LaTeX) on the speech-to-text **text** afterwards. |
@@ -76,6 +78,16 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | server | Optional: natural voices from Azure AI Speech instead (free F0 tier works). |
 | `TTS_TONES` | server | Optional. `off`: podcast hosts say every line the same way. Use it if a voice model reads a direction such as "[laughing]" out loud. |
 | `TTS_DAILY_CHARS` | server | Optional per-student daily narration limit in characters (default 60000) |
+
+Children under 13 (`0036_children.sql`) wait for a parent, and accounts nobody approved are deleted after 7 days.
+For the deleting, run this once in the SQL Editor after the migration, with your own address:
+
+```sql
+select public.schedule_children_tidy('https://YOUR-SITE/api/children/tidy');
+```
+
+If a parent writes to you instead of using their link: `select public.delete_account_soon('child@example.com');` deletes
+that account, its recordings included, within the hour. The same goes for a child who signed up without approval.
 
 Deleting an account (Settings → Account, required by Google Play) needs `SUPABASE_SERVICE_ROLE_KEY` on the server.
 The public page `/delete-account` explains the steps; use its URL in the Play Console's data-deletion field.

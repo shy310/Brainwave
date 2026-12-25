@@ -8,7 +8,7 @@ interface Facts { /** Partly hidden. */ account: string; link: string; privacy: 
 interface Texts { subject: string; lines: string[]; button: string; end: string[] }
 
 const day = (iso: string | null, locale: Locale) =>
-  (iso ? new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)) : '');
+  (iso ? new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)).replace(/\sг\.$/, '') : '');
 
 const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) => Texts>> = {
   en: {
@@ -18,7 +18,7 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         'Hello,',
         `a child under 13 wants to use BrainWave and gave us your address as their parent. The account is ${f.account}.`,
         'BrainWave is a study app. It turns lessons, texts and recordings into notes, quizzes and flashcards, with the help of AI. There are no ads, and we never sell data.',
-        'We keep the child’s email address, first name or nickname, school year, languages, the date they turn 13, what they study and their results, and your address. A child’s account can’t share anything or join groups.',
+        'We keep the child’s email address, first name or nickname, school year, languages, the date they turn 13, what they study (with recordings they choose to keep) and their results, and your address. A child’s account can’t share anything or join groups.',
         `The account stays locked until you say yes. Without a yes by ${f.day} (${WAIT_DAYS} days after the account was set up), we delete it.`,
       ],
       button: 'Look at it and decide',
@@ -44,7 +44,7 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         'שלום,',
         `ילד או ילדה מתחת לגיל 13 רוצים להשתמש ב־BrainWave, ומסרו לנו את הכתובת שלך ככתובת של הורה. החשבון הוא ${f.account}.`,
         'BrainWave היא אפליקציית לימודים. בעזרת AI היא הופכת שיעורים, טקסטים והקלטות לסיכומים, לחידונים ולכרטיסיות. אין בה פרסומות, ואנחנו אף פעם לא מוכרים מידע.',
-        'אנחנו שומרים את כתובת המייל של הילד או הילדה, שם פרטי או כינוי, כיתה, שפות, התאריך שבו ימלאו להם 13, מה הם לומדים והתוצאות שלהם, וגם את הכתובת שלך. מחשבון של ילד אי אפשר לשתף או להצטרף לקבוצות.',
+        'אנחנו שומרים את כתובת המייל של הילד או הילדה, שם פרטי או כינוי, כיתה, שפות, התאריך שבו ימלאו להם 13, מה הם לומדים (כולל הקלטות שבחרו לשמור) והתוצאות שלהם, וגם את הכתובת שלך. מחשבון של ילד אי אפשר לשתף או להצטרף לקבוצות.',
         `החשבון נעול עד שיגיע אישור ממך. אם לא יגיע אישור עד ${f.day} (${WAIT_DAYS} ימים מפתיחת החשבון), נמחק אותו.`,
       ],
       button: 'לראות ולהחליט',
@@ -70,7 +70,7 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         'مرحبًا،',
         `طفل دون 13 عامًا يريد استخدام BrainWave، وأعطانا عنوانك بصفتك أحد والديه. الحساب هو ${f.account}.`,
         'BrainWave تطبيق للدراسة. يحوّل الدروس والنصوص والتسجيلات إلى ملخصات واختبارات وبطاقات بمساعدة الذكاء الاصطناعي. لا إعلانات فيه، ولا نبيع البيانات أبدًا.',
-        'نحفظ بريد الطفل الإلكتروني، واسمه الأول أو لقبه، وصفه، ولغاته، وتاريخ بلوغه 13 عامًا، وما يدرسه ونتائجه، وعنوانك أنت. حساب الطفل لا يستطيع مشاركة أي شيء ولا الانضمام إلى مجموعات.',
+        'نحفظ بريد الطفل الإلكتروني، واسمه الأول أو لقبه، وصفه، ولغاته، وتاريخ بلوغه 13 عامًا، وما يدرسه (مع التسجيلات التي يختار الاحتفاظ بها) ونتائجه، وعنوانك أنت. حساب الطفل لا يستطيع مشاركة أي شيء ولا الانضمام إلى مجموعات.',
         `يبقى الحساب مقفلًا حتى توافق. إن لم تصلنا موافقتك حتى ${f.day} (${WAIT_DAYS} أيام من فتح الحساب)، نحذفه.`,
       ],
       button: 'اطّلع ثم قرّر',
@@ -96,7 +96,7 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         'Здравствуйте!',
         `Ребёнок младше 13 лет хочет пользоваться BrainWave и указал ваш адрес как адрес родителя. Аккаунт: ${f.account}.`,
         'BrainWave — приложение для учёбы. С помощью ИИ оно превращает уроки, тексты и записи в конспекты, тесты и карточки. В нём нет рекламы, и мы никогда не продаём данные.',
-        'Мы храним почту ребёнка, имя или прозвище, класс, языки, дату, когда ему исполнится 13, учебные материалы и результаты, а также ваш адрес. С детского аккаунта нельзя ничем делиться и вступать в группы.',
+        'Мы храним почту ребёнка, имя или прозвище, класс, языки, дату, когда ему исполнится 13, учебные материалы (и записи, которые он решит сохранить), результаты, а также ваш адрес. С детского аккаунта нельзя ничем делиться и вступать в группы.',
         `Аккаунт закрыт, пока вы не разрешите. Если разрешения не будет до ${f.day} (${WAIT_DAYS} дней с создания аккаунта), мы его удалим.`,
       ],
       button: 'Посмотреть и решить',

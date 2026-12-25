@@ -1,10 +1,11 @@
 import { supabase } from './supabase';
 import { apiUrl } from './platform';
+import { AGE_CODE } from '@shared/age';
 import type { Locale } from '@shared/locales';
 import type { Grade } from '@shared/grades';
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public code?: number) { super(message); }
+  constructor(message: string, public status: number, public code?: number | string) { super(message); }
 }
 
 /** An answer that broke off after some of it was there. */
@@ -29,9 +30,13 @@ const post = async (path: string, body: unknown, signal?: AbortSignal) =>
     signal,
   });
 
+/** Said on the window when the server refuses because of the student's age (AuthProvider then asks again). */
+export const AGE_NEWS = 'bw:age';
+
 const failure = async (res: Response) => {
   const data = await res.json().catch(() => ({}));
-  const body = data as { error?: string; code?: number };
+  const body = data as { error?: string; code?: number | string };
+  if (body.code === AGE_CODE) window.dispatchEvent(new Event(AGE_NEWS));
   return new ApiError(body.error ?? `Request failed (${res.status})`, res.status, body.code ?? res.status);
 };
 

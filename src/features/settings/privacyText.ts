@@ -1,6 +1,8 @@
 import type { Locale } from '@shared/locales';
 
-export interface PrivacyText { title: string; intro: string; sections: { q: string; a: string[] }[]; contact: (email: string) => string; noContact: string; howToDelete: string }
+export interface PrivacyText { title: string; intro: string; sections: { q: string; /** Children under 13. */ child?: boolean; a: string[] }[]; /** How parents see and delete the data: stands where a section says PARENTS. */ parents: (email: string) => string; parentsNoEmail: string; contact: (email: string) => string; noContact: string; howToDelete: string }
+
+export const PARENTS = 'PARENTS';
 
 /**
  * How BrainWave handles a student's data, in words a student can read. Every line describes what
@@ -15,7 +17,16 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Your email address, the name you typed, your grade and your languages.',
         'What you study: your lectures, their text, notes, flashcards, quizzes, videos and podcasts, and your essays.',
         'Your progress: answers you got wrong, scores, study days, exams, deadlines and class schedule.',
+        'Your date of birth when you sign up: we only keep that you are 13 or older. For a child under 13 we keep the day they turn 13 and a parent’s email address.',
         'It is saved in a database in Frankfurt, Germany.',
+      ] },
+      { q: 'Children under 13', child: true, a: [
+        'Children under 13 can use BrainWave only after a parent approves by email. Until then the account is locked. If nobody approves within 7 days, we delete it.',
+        'We collect only what is needed for learning. There are no ads, and we never sell data.',
+        'Files and questions are sent to our AI provider only to run the feature your child uses.',
+        'A child’s account can’t share anything, join study groups or change its name, and there are no profile pictures.',
+        PARENTS,
+        'If we learn that a child under 13 signed up without approval, we delete the account and its data.',
       ] },
       { q: 'What happens to a recording?', a: [
         'The sound is sent to an AI service that turns it into text.',
@@ -33,6 +44,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Which companies help us?', a: [
         'Supabase keeps the accounts and the data. Vercel runs the website.',
+        'AgentMail sends our emails to parents.',
         'OpenRouter passes requests to AI from Google, OpenAI and Microsoft, and to voices from ElevenLabs. Voices can also come from Microsoft.',
         'If you paste a YouTube link, YouTube and Google’s AI get that link.',
         'If you turn on reminders in a browser, its maker (such as Google or Apple) delivers them.',
@@ -50,6 +62,8 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       { q: 'Can I take my data with me?', a: ['Yes. In Settings, choose “Download everything”. You get your lectures, notes, flashcards, essays and results as files.'] },
       { q: 'How do I delete everything?', a: ['In Settings, choose “Delete my account”. Your account, your data and your recordings are then deleted for good.'] },
     ],
+    parents: (email) => `Parents can view or delete their child’s data with the link in our email, or by writing to ${email}.`,
+    parentsNoEmail: 'Parents can view or delete their child’s data with the link in our email.',
     contact: (email) => `Questions about your data? Write to ${email}.`,
     noContact: 'Questions about your data? Contact us from the app store listing.',
     howToDelete: 'How to delete your account',
@@ -62,7 +76,16 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'כתובת המייל, השם שהקלדת, הכיתה והשפות שלך.',
         'מה שלומדים: ההרצאות, הטקסט שלהן, הסיכומים, הכרטיסיות, החידונים, הסרטונים, הפודקאסטים והחיבורים.',
         'ההתקדמות: תשובות שגויות, ציונים, ימי לימוד, מבחנים, מועדי הגשה ומערכת השעות.',
+        'תאריך הלידה בהרשמה: אנחנו שומרים רק שמלאו לך 13. לילדים מתחת לגיל 13 אנחנו שומרים את היום שבו ימלאו להם 13 ואת כתובת המייל של אחד ההורים.',
         'הכול נשמר במסד נתונים בפרנקפורט, גרמניה.',
+      ] },
+      { q: 'ילדים מתחת לגיל 13', child: true, a: [
+        'ילדים מתחת לגיל 13 יכולים להשתמש ב־BrainWave רק אחרי שאחד ההורים מאשר במייל. עד אז החשבון נעול. אם אין אישור תוך 7 ימים, אנחנו מוחקים אותו.',
+        'אנחנו אוספים רק מה שצריך ללימודים. אין פרסומות, ואנחנו אף פעם לא מוכרים מידע.',
+        'קבצים ושאלות נשלחים לספק ה־AI שלנו רק כדי להפעיל את מה שהילד או הילדה משתמשים בו.',
+        'מחשבון של ילד אי אפשר לשתף, להצטרף לקבוצות לימוד או לשנות את השם, ואין תמונות פרופיל.',
+        PARENTS,
+        'אם נגלה שילד או ילדה מתחת לגיל 13 נרשמו בלי אישור, נמחק את החשבון ואת הנתונים שלו.',
       ] },
       { q: 'מה קורה להקלטה?', a: [
         'הקול נשלח לשירות AI שהופך אותו לטקסט.',
@@ -80,6 +103,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'אילו חברות עוזרות לנו?', a: [
         'Supabase שומרת את החשבונות והנתונים. Vercel מפעילה את האתר.',
+        'AgentMail שולחת את המיילים שלנו להורים.',
         'OpenRouter מעבירה בקשות ל-AI של Google, OpenAI ו-Microsoft, ולקולות של ElevenLabs. קולות יכולים להגיע גם מ-Microsoft.',
         'כשמדביקים קישור ל-YouTube, הקישור מגיע ל-YouTube ול-AI של Google.',
         'כשמפעילים תזכורות בדפדפן, החברה שיצרה אותו (כמו Google או Apple) מעבירה אותן.',
@@ -97,6 +121,8 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       { q: 'אפשר לקחת את הנתונים שלי?', a: ['כן. בהגדרות בוחרים ”להוריד את הכול“ ומקבלים את ההרצאות, הסיכומים, הכרטיסיות, החיבורים והתוצאות כקבצים.'] },
       { q: 'איך מוחקים הכול?', a: ['בהגדרות בוחרים ”מחיקת החשבון שלי“. החשבון, הנתונים וההקלטות נמחקים לתמיד.'] },
     ],
+    parents: (email) => `הורים יכולים לראות או למחוק את הנתונים של הילד או הילדה בקישור מהמייל שלנו, או בכתיבה אל ${email}.`,
+    parentsNoEmail: 'הורים יכולים לראות או למחוק את הנתונים של הילד או הילדה בקישור מהמייל שלנו.',
     contact: (email) => `שאלות על המידע שלך? אפשר לכתוב אל ${email}.`,
     noContact: 'שאלות על המידע שלך? אפשר לפנות אלינו מדף האפליקציה בחנות.',
     howToDelete: 'איך מוחקים את החשבון',
@@ -109,7 +135,16 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'بريدك الإلكتروني، والاسم الذي كتبته، وصفك، ولغاتك.',
         'ما تدرسه: محاضراتك ونصوصها، والملخصات، والبطاقات، والاختبارات، والفيديوهات، والبودكاست، ومقالاتك.',
         'تقدمك: الإجابات الخاطئة، والدرجات، وأيام الدراسة، والامتحانات، ومواعيد التسليم، وجدول الحصص.',
+        'تاريخ ميلادك عند التسجيل: نحفظ فقط أنك بلغت 13 عامًا. وللأطفال دون 13 عامًا نحفظ يوم بلوغهم 13 عامًا والبريد الإلكتروني لأحد الوالدين.',
         'كل ذلك محفوظ في قاعدة بيانات في فرانكفورت بألمانيا.',
+      ] },
+      { q: 'الأطفال دون 13 عامًا', child: true, a: [
+        'لا يستطيع الأطفال دون 13 عامًا استخدام BrainWave إلا بعد أن يوافق أحد الوالدين عبر البريد الإلكتروني. وحتى ذلك الحين يبقى الحساب مقفلًا. إن لم تصل الموافقة خلال 7 أيام، نحذفه.',
+        'نجمع فقط ما يحتاجه التعلّم. لا إعلانات، ولا نبيع البيانات أبدًا.',
+        'تُرسل الملفات والأسئلة إلى مزوّد الذكاء الاصطناعي لدينا فقط لتشغيل الميزة التي يستخدمها طفلك.',
+        'حساب الطفل لا يستطيع مشاركة أي شيء ولا الانضمام إلى مجموعات الدراسة ولا تغيير اسمه، ولا توجد صور شخصية.',
+        PARENTS,
+        'إن علمنا أن طفلًا دون 13 عامًا سجّل بلا موافقة، نحذف الحساب وبياناته.',
       ] },
       { q: 'ماذا يحدث للتسجيل؟', a: [
         'يُرسل الصوت إلى خدمة ذكاء اصطناعي تحوله إلى نص.',
@@ -127,6 +162,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'ما الشركات التي تساعدنا؟', a: [
         'تحفظ Supabase الحسابات والبيانات. وتشغّل Vercel الموقع.',
+        'ترسل AgentMail رسائلنا إلى الوالدين.',
         'تنقل OpenRouter الطلبات إلى الذكاء الاصطناعي من Google وOpenAI وMicrosoft، وإلى أصوات ElevenLabs. وقد تأتي الأصوات أيضًا من Microsoft.',
         'إذا لصقت رابط YouTube، يصل الرابط إلى YouTube وإلى الذكاء الاصطناعي من Google.',
         'إذا فعّلت التذكيرات في متصفح، فالشركة التي صنعته (مثل Google أو Apple) هي التي توصلها.',
@@ -144,6 +180,8 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       { q: 'هل يمكنني أخذ بياناتي معي؟', a: ['نعم. في الإعدادات اختر «نزّل كل شيء». تحصل على محاضراتك وملخصاتك وبطاقاتك ومقالاتك ونتائجك في ملفات.'] },
       { q: 'كيف أحذف كل شيء؟', a: ['في الإعدادات اختر «احذف حسابي». عندها يُحذف حسابك وبياناتك وتسجيلاتك نهائيًا.'] },
     ],
+    parents: (email) => `يستطيع الوالدان رؤية بيانات طفلهما أو حذفها بالرابط الموجود في رسالتنا، أو بالكتابة إلى ${email}.`,
+    parentsNoEmail: 'يستطيع الوالدان رؤية بيانات طفلهما أو حذفها بالرابط الموجود في رسالتنا.',
     contact: (email) => `أسئلة عن بياناتك؟ اكتب إلى ${email}.`,
     noContact: 'أسئلة عن بياناتك؟ تواصل معنا من صفحة التطبيق في المتجر.',
     howToDelete: 'كيف تحذف حسابك',
@@ -156,7 +194,16 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Адрес почты, введённое вами имя, класс и языки.',
         'То, что вы учите: лекции и их текст, конспекты, карточки, тесты, видео, подкасты и сочинения.',
         'Ваши успехи: ошибки, результаты, дни учёбы, экзамены, сроки сдачи и расписание.',
+        'Дата рождения при регистрации: мы храним только то, что вам есть 13. Для детей младше 13 — день, когда исполнится 13, и почту одного из родителей.',
         'Всё хранится в базе данных во Франкфурте, в Германии.',
+      ] },
+      { q: 'Дети младше 13 лет', child: true, a: [
+        'Дети младше 13 лет могут пользоваться BrainWave, только когда родитель разрешит это по почте. До этого аккаунт закрыт. Если разрешения нет 7 дней, мы его удаляем.',
+        'Мы собираем только то, что нужно для учёбы. Рекламы нет, и мы никогда не продаём данные.',
+        'Файлы и вопросы отправляются нашему поставщику ИИ, только чтобы работала функция, которой пользуется ребёнок.',
+        'С детского аккаунта нельзя ничем делиться, вступать в учебные группы и менять имя, а фото профиля у нас нет.',
+        PARENTS,
+        'Если мы узнаем, что ребёнок младше 13 зарегистрировался без разрешения, мы удалим аккаунт и его данные.',
       ] },
       { q: 'Что происходит с записью?', a: [
         'Звук отправляется в сервис ИИ, который превращает его в текст.',
@@ -174,6 +221,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       ] },
       { q: 'Какие компании нам помогают?', a: [
         'Supabase хранит аккаунты и данные. На Vercel работает сайт.',
+        'AgentMail отправляет наши письма родителям.',
         'OpenRouter передаёт запросы ИИ от Google, OpenAI и Microsoft и голосам ElevenLabs. Голоса могут быть и от Microsoft.',
         'Если вы вставите ссылку на YouTube, её получат YouTube и ИИ от Google.',
         'Если включить напоминания в браузере, их доставляет его создатель (например, Google или Apple).',
@@ -191,6 +239,8 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
       { q: 'Можно ли забрать мои данные?', a: ['Да. В настройках выберите «Скачать всё». Вы получите лекции, конспекты, карточки, эссе и результаты в виде файлов.'] },
       { q: 'Как удалить всё?', a: ['В настройках выберите «Удалить аккаунт». Аккаунт, данные и записи удалятся навсегда.'] },
     ],
+    parents: (email) => `Родители могут посмотреть или удалить данные ребёнка по ссылке из нашего письма или написав на ${email}.`,
+    parentsNoEmail: 'Родители могут посмотреть или удалить данные ребёнка по ссылке из нашего письма.',
     contact: (email) => `Вопросы о ваших данных? Пишите на ${email}.`,
     noContact: 'Вопросы о ваших данных? Свяжитесь с нами через страницу приложения в магазине.',
     howToDelete: 'Как удалить аккаунт',

@@ -2,6 +2,7 @@ import { WaveHere } from '@/wave/Here';
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider';
+import { AGE_TEXTS } from './ageTexts';
 import { takeReturnTo } from './returnTo';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
@@ -16,7 +17,7 @@ import { LECTURE_LANGUAGES, type LectureLanguage } from '@shared/lectures';
 
 export default function OnboardingPage() {
   const { t, locale, setLocale } = useI18n();
-  const { profile, updateProfile } = useAuth();
+  const { profile, updateProfile, child } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState(profile?.display_name ?? '');
   const [grade, setGrade] = useState<Grade>(profile?.grade ?? '9');
@@ -56,7 +57,7 @@ export default function OnboardingPage() {
             <p className="mt-2 text-[17px] text-muted">{t.onboarding.subtitle}</p>
           </div>
           {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
-          <Field label={t.onboarding.name} error={noName && !name.trim() ? t.onboarding.nameMissing : undefined}>
+          <Field label={t.onboarding.name} hint={child ? AGE_TEXTS[locale].nameOnce : undefined} error={noName && !name.trim() ? t.onboarding.nameMissing : undefined}>
             {(id, describedBy) => <Input ref={nameInput} id={id} required aria-invalid={noName && !name.trim()} aria-describedby={describedBy} maxLength={60} autoComplete="given-name" placeholder={t.onboarding.namePlaceholder} value={name} onChange={e => setName(e.target.value)} />}
           </Field>
           <Field label={t.onboarding.grade}>

@@ -134,6 +134,8 @@ export class Actor {
   seen(spot: Spot) { const p = this.where(spot); if (!p) return false; const y = p.y + this.box.top, x = p.x + this.box.left; return y > 90 * this.k && y < window.innerHeight + 4 && x > 0 && x < window.innerWidth; }
 
   /** Puts him somewhere while nobody sees him. */
+  /** Would he hide words or buttons there? */
+  fits(spot: Spot) { const p = this.where(spot); if (!p) return false; const x = p.x + this.box.left, y = p.y + this.box.top, k = this.k; return isFree({ l: x - 54 * k, t: y - 128 * k, r: x + 54 * k, b: y - 5 }, this.root); }
   place(spot: Spot, d = 140) { this.spot = spot; this.flight = null; this.here = true; this.depth = d; this.set('d', d); const p = this.at(); if (p) { this.g = p; } this.v = { x: 0, y: 0 }; return this; }
   /** Goes behind the edge he is at, then comes up at another one. */
   async hide(s = 0.55) { if (this.hidden) { this.here = false; return; } this.sparkIn(); if (this.still) { await this.cross(() => { this.here = false; }); return; } if (this.flight) await this.landed(); this.sink(140); this.tune('d', 1.9, 1); await this.wait(s); this.tune('d'); this.here = false; }

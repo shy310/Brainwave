@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { Frame } from './Frame';
 import { PageTop } from './PageTop';
-import { RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
+import { From13, RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
 import { RouteError } from './RouteError';
 import { BootScreen } from './BootScreen';
 import { startAtSignIn } from '@/features/auth/returnTo';
@@ -39,6 +39,8 @@ export const router = createBrowserRouter([{
   },
   // How to delete an account: public, for the Google Play listing.
   { path: '/privacy', lazy: page(() => import('@/features/settings/PrivacyPage')) },
+  // Where the link in our email to a parent leads. No sign-in: the secret is in the link.
+  { path: '/parent', lazy: page(() => import('@/features/parent/ParentPage')) },
   { path: '/delete-account', lazy: page(() => import('@/features/settings/DeleteAccountInfoPage')) },
   // Notes shared by link: open to anyone, no sign-in.
   { path: '/s/:token', lazy: page(() => import('@/features/lectures/SharedLecturePage')) },
@@ -89,10 +91,12 @@ export const router = createBrowserRouter([{
         { path: 'play/where', lazy: page(() => import('@/features/game/WherePage')) },
         { path: 'play/numbers', lazy: page(() => import('@/features/game/NumbersPage')) },
         { path: 'play/:game', lazy: page(() => import('@/features/game/PlayPage')) },
-        { path: 'groups', lazy: page(() => import('@/features/groups/GroupsPage')) },
-        { path: 'groups/:id', lazy: page(() => import('@/features/groups/GroupPage')) },
-        { path: 'groups/:id/s/:shareId', lazy: page(() => import('@/features/groups/SharedItemPage')) },
-        { path: 'join/:code', lazy: page(() => import('@/features/groups/JoinGroupPage')) },
+        { element: <From13 />, children: [
+          { path: 'groups', lazy: page(() => import('@/features/groups/GroupsPage')) },
+          { path: 'groups/:id', lazy: page(() => import('@/features/groups/GroupPage')) },
+          { path: 'groups/:id/s/:shareId', lazy: page(() => import('@/features/groups/SharedItemPage')) },
+          { path: 'join/:code', lazy: page(() => import('@/features/groups/JoinGroupPage')) },
+        ] },
         { path: 'lectures', lazy: page(() => import('@/features/lectures/LecturesPage')) },
         { path: 'lectures/new', lazy: page(() => import('@/features/lectures/NewLecturePage')) },
         { path: 'lectures/study', lazy: page(() => import('@/features/lectures/StudyFolderPage')) },

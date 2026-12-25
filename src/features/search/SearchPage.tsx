@@ -71,7 +71,7 @@ const hitLink = (h: Hit) => `/lectures/${h.lectureId}${h.kind === 'transcript' &
 export default function SearchPage() {
   const { t, locale } = useI18n();
   const ts = t.search, tf = FIND_TEXTS[locale];
-  const { profile } = useAuth();
+  const { profile, child } = useAuth();
   const toMessage = useAiError();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
@@ -115,7 +115,7 @@ export default function SearchPage() {
         ...(lectures ?? []).map((l) => ({ to: `/lectures/${l.id}`, tool: 'lectures' as Tool, title: l.title, body: tf.kind.lecture })),
         ...media.map((m) => ({ to: `/${m.kind}s/${m.id}`, tool: `${m.kind}s` as Tool, title: m.title, body: tf.kind[m.kind] })),
       ].map((x) => ({ ...x, score: x.title ? fit(q, x.title, '') : 0 })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, MOST) : [];
-      return { asked: q, hits, tools: q ? findTools(q, locale, most) : [], topics: q && findTopics ? findTopics(q).slice(0, most) : [], mine };
+      return { asked: q, hits, tools: q ? findTools(q, locale, most).filter((x) => !child || x.to !== '/groups') : [], topics: q && findTopics ? findTopics(q).slice(0, most) : [], mine };
     };
     const any = (r: ReturnType<typeof look>) => r.hits.length + r.tools.length + r.topics.length + r.mine.length > 0;
     const first = look(typed);
@@ -123,7 +123,7 @@ export default function SearchPage() {
     // Nothing at all: the keyboard may still have been in the other language.
     for (const q of otherKeyboards(typed, locale)) { const r = look(q); if (any(r)) return r; }
     return first;
-  }, [typed, lectures, media, findTopics, locale, tf]);
+  }, [typed, lectures, media, findTopics, locale, tf, child]);
   const others = tools.length + topics.length + mine.length;
   const titles = useMemo(() => new Map(lectures?.map((l) => [l.id, l.title || t.lectures.untitled]) ?? []), [lectures, t]);
 

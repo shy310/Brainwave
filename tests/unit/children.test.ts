@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AGE_CODE, ageForSignUp, AgeSchema, birthDay, hideEmail, isUnder13, readAge, turns13 } from '../../shared/age';
+import { AGE_CODE, ageForSignUp, birthDay, hideEmail, isUnder13, readAge, turns13 } from '../../shared/age';
+import { AgeSchema } from '../../shared/ageSchema';
 import { LOCALES } from '../../shared/locales';
+import { PARENTS, PRIVACY } from '../../src/features/settings/privacyText';
 import { requireSignedIn, requireUser } from '../../server/auth';
 import { ageHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from '../../server/children';
 import { env } from '../../server/env';
@@ -223,5 +225,15 @@ describe('the lock on the server', () => {
     expect((await pass(requireUser, 'w2')).went).toBe(true);
     answers.my_age = { nonsense: true };
     expect(await pass(requireUser, 'w3')).toMatchObject({ went: false, code: 503 });
+  });
+});
+
+describe('the privacy page about children', () => {
+  it.each(LOCALES)('says how parents see and delete the data, with the address to write to (%s)', (locale) => {
+    const children = PRIVACY[locale].sections.filter((s) => s.child);
+    expect(children).toHaveLength(1);
+    expect(children[0].a).toHaveLength(6);
+    expect(children[0].a).toContain(PARENTS);
+    expect(PRIVACY[locale].parents('brainwave-team@agentmail.to')).toContain('brainwave-team@agentmail.to');
   });
 });

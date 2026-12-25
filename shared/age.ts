@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 /** Under this age a parent has to say yes first. */
 export const GROWN_AT = 13;
 /** How long a child's account waits for that before it is deleted. */
@@ -18,23 +16,12 @@ export const turns13 = (birth: string): string => {
 };
 export const isUnder13 = (birth: string, today = new Date()): boolean => turns13(birth) > today.toISOString().slice(0, 10);
 
-const Email = z.string().trim().toLowerCase().max(254).pipe(z.email());
-export const isEmail = (text: string) => Email.safeParse(text).success;
+/** Looks like an address. Whether anybody reads it only the email can tell. */
+export const isEmail = (text: string) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]{2,}$/.test(text.trim()) && text.trim().length <= 254;
 
 /** What goes along with a new account (read by `age_from_signup` in migration 0036). From 13 on: not the date. */
 export const ageForSignUp = (birth: string, parent: string): Record<string, unknown> =>
   (isUnder13(birth) ? { turns_13_on: turns13(birth), parent_email: parent.trim().toLowerCase() } : { grown: true });
-
-export const AgeSchema = z.object({
-  birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
-    const [y, m, d] = s.split('-').map(Number);
-    // A day ahead of UTC is still today somewhere.
-    return birthDay(y, m, d) !== null && s <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-  }).optional(), // left out when a waiting child asks for another email
-  /** Only for a child. */
-  parent: Email.optional(),
-  locale: z.string().max(5).optional(),
-});
 
 /** What the app may know about the age of the one who is signed in (the function `my_age` in migration 0036). */
 export interface MyAge {

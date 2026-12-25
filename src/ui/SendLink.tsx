@@ -5,6 +5,7 @@ import { copyText } from '@/lib/copyText';
 import { publicUrl } from '@/lib/platform';
 import { canShare, share } from '@/lib/share';
 import type { Locale } from '@shared/locales';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { Button } from './Button';
 
 const TEXTS: Record<Locale, { send: string; copied: string; failed: string }> = {
@@ -18,12 +19,14 @@ const TEXTS: Record<Locale, { send: string; copied: string; failed: string }> = 
 export const SendLink = ({ path, title }: { path: string; title: string }) => {
   const { locale } = useI18n();
   const tx = TEXTS[locale];
+  const { child } = useAuth();
   const [said, setSaid] = useState<'copied' | 'failed' | null>(null);
   useEffect(() => { if (!said) return; const later = setTimeout(() => setSaid(null), 4000); return () => clearTimeout(later); }, [said]);
   const send = async () => {
     const url = publicUrl(path);
     if (canShare()) await share({ title, url }); else setSaid((await copyText(url)) ? 'copied' : 'failed');
   };
+  if (child) return null;
   return (
     <span className="relative inline-flex">
       <Button variant="ghost" size="icon" aria-label={tx.send} title={tx.send} onClick={() => void send()}>

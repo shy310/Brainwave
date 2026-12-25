@@ -17,7 +17,7 @@ export const rememberReturnTo = (path: string) => {
 };
 
 /** Pages anyone can open. */
-const OPEN = /^\/(signin|privacy|delete-account|s\/|design)/;
+const OPEN = /^\/(signin|privacy|parent$|delete-account|s\/|design)/;
 /** A link from an email or from Google: it carries the session, so the address must stay as it is. */
 const CARRIES_SESSION = /[?&#](code|access_token|refresh_token|token_hash|error|error_code)=/;
 

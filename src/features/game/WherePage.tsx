@@ -34,7 +34,7 @@ interface Round { kind: 'day' | 'again' | 'more'; ids: string[]; km: number[] }
 export default function WherePage() {
   const { t, locale } = useI18n();
   const tw = t.game.where;
-  const { profile } = useAuth();
+  const { profile, child } = useAuth();
   // The map needs the whole screen on a phone.
   useHideTabBar();
   const [day] = useState(() => localDay());
@@ -134,7 +134,7 @@ export default function WherePage() {
           <div className="flex flex-wrap gap-2">
             {far.length > 0 && <Button icon={<RotateCcw className="size-4" />} onClick={() => start({ kind: 'again', ids: far, km: [] })}>{tw.tryFar}</Button>}
             <Button variant={far.length ? 'secondary' : 'primary'} onClick={() => start({ kind: 'more', ids: morePlaces(level, saved.missed, round.ids), km: [] })}>{tw.playMore}</Button>
-            {round.kind === 'day' && <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? t.game.numbers.copied : t.game.numbers.share}</Button>}
+            {round.kind === 'day' && !child && <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? t.game.numbers.copied : t.game.numbers.share}</Button>}
           </div>
         </section>
       )}

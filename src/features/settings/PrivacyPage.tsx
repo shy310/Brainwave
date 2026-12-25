@@ -3,7 +3,7 @@ import { useI18n } from '@/i18n';
 import { Logo } from '@/ui/Logo';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { supportEmail } from './AccountSection';
-import { PRIVACY } from './privacyText';
+import { PARENTS, PRIVACY } from './privacyText';
 
 /** Public: how BrainWave handles a student's data (linked from Settings, sign-in and the Google Play listing). */
 export default function PrivacyPage() {
@@ -23,9 +23,9 @@ export default function PrivacyPage() {
         <p className="mt-2 text-lg text-muted">{p.intro}</p>
         <div className="mt-8 divide-y-[1.5px] divide-line border-t-2 border-fg">
           {p.sections.map((s) => (
-            <section key={s.q} className="space-y-2 py-6">
+            <section key={s.q} id={s.child ? 'children' : undefined} className="space-y-2 py-6">
               <h2 className="text-xl font-extrabold tracking-tight">{s.q}</h2>
-              {s.a.map((line) => <p key={line} className="leading-relaxed">{line}</p>)}
+              {s.a.map((line) => (line === PARENTS ? (email ? p.parents(`\u2066${email}\u2069`) : p.parentsNoEmail) : line)).map((line) => <p key={line} className="leading-relaxed">{line}</p>)}
             </section>
           ))}
         </div>
