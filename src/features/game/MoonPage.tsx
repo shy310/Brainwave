@@ -17,7 +17,6 @@ import { GameHead } from './GameHead';
 import { MOON_TEXTS } from './moonTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 const layout = 'grid grid-cols-1 items-start gap-4 md:grid-cols-2';
 /** How far from the Earth the Moon goes round, in a picture 50 wide. */
 const R = 17.5;
@@ -40,7 +39,7 @@ const Space = ({ at, small, children }: { at: number | null; /** Nothing to tap 
   const { locale } = useI18n();
   const w = SKY_WORDS[locale];
   return (
-    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white">
+    <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white">
       <div className="flex justify-between gap-3 text-sm text-white/80" dir="ltr"><bdi className="text-accent-300">{w.sunlight}</bdi><bdi>{w.space}</bdi></div>
       <div className={cn('relative mx-auto aspect-[50/43] w-full max-w-[min(26rem,46dvh)] md:max-w-[26rem]', small && 'short:max-w-[33dvh]')} dir="ltr">
         <svg viewBox="0 3.5 50 43" className="absolute inset-0 size-full" aria-hidden="true"><Sunlight /><g transform="translate(27 25)"><MoonRound at={at ?? 0} r={R} look={at !== null} moon={at !== null} /></g></svg>
@@ -50,7 +49,7 @@ const Space = ({ at, small, children }: { at: number | null; /** Nothing to tap 
   );
 };
 const Face = ({ at, className }: { at: number; className?: string }) => (
-  <svg viewBox="-11 -11 22 22" className={cn('shrink-0 rounded-2xl bg-[#0b2559] p-1.5', className)} aria-hidden="true"><MoonFace at={at} r={10} /></svg>
+  <svg viewBox="-11 -11 22 22" className={cn('shrink-0 rounded-xl bg-navy p-1.5', className)} aria-hidden="true"><MoonFace at={at} r={10} /></svg>
 );
 
 const Look = ({ onStart }: { onStart: () => void }) => {
@@ -61,7 +60,7 @@ const Look = ({ onStart }: { onStart: () => void }) => {
   return (
     <div className={cn(layout, 'short:gap-2')}>
       <Space at={at} small />
-      <div className={cn(card, 'space-y-4 short:space-y-2')}>
+      <div className="space-y-4 short:space-y-2">
         <div className="flex items-center gap-4">
           <Face at={at} className="size-24 short:size-16 sm:size-32" />
           <div className="min-w-0">
@@ -114,9 +113,9 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
   const next = () => { setN(n + 1); setTries([]); setShown(false); };
 
   if (over) return (
-    <section className={cn(card, 'animate-fade-in mx-auto max-w-md space-y-4 text-center')}>
+    <section className={'animate-fade-in mx-auto max-w-2xl space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
-      <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
       <p className="text-lg text-muted">{tx.doneBody}</p>
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onAgain} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>
@@ -145,7 +144,7 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
                 <button key={s.id} type="button" aria-label={tx.place(i + 1)} aria-pressed={here} aria-disabled={done || undefined} data-place={s.id} onClick={() => pick(s)}
                   className={cn('group absolute flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full sm:size-14', done && 'pointer-events-none')}
                   style={{ left: `${(27 + Math.cos(a) * R) * 2}%`, top: `${((21.5 - Math.sin(a) * R) / 43) * 100}%` }}>
-                  {!here && !done && <span className="size-6 rounded-full border-2 border-dashed border-white/80 bg-[#0b2559] transition-colors group-hover:border-solid group-hover:bg-white/25 sm:size-7" />}
+                  {!here && !done && <span className="size-6 rounded-full border-2 border-dashed border-white/80 bg-navy transition-colors group-hover:border-solid group-hover:bg-white/25 sm:size-7" />}
                 </button>
               );
             })}

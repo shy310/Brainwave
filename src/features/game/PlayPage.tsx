@@ -1,7 +1,8 @@
+import { WaveHere } from '@/wave/Here';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NoConnection } from '@/ui/NoConnection';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck, Trophy } from '@/ui/icons';
+import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, ShieldCheck } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
@@ -9,7 +10,6 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/features/learn/CoursePage';
 import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
@@ -228,7 +228,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-extrabold tracking-tight">{name}</h1>
             <span className="ms-auto text-sm font-semibold tabular-nums" aria-live="off">{tg.score}: <span key={total} className={total ? 'animate-digit' : undefined}>{total}</span></span>
-            {run.shield && <ShieldCheck className="size-5 text-accent-600 dark:text-accent-300" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
+            {run.shield && <ShieldCheck className="size-5 text-link" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
             <span className="flex items-center gap-0.5" role="img" aria-label={tg.lives(run.lives)}>
               {Array.from({ length: LIVES }, (_, i) => (
                 <Heart key={i} className={cn('size-4', i < run.lives ? 'text-rose-500' : 'text-muted')} weight={i < run.lives ? 'fill' : 'bold'} />
@@ -236,7 +236,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
             </span>
             <button type="button" disabled={phase !== 'playing' && phase !== 'paused'} onClick={() => setPhase(phase === 'paused' ? 'playing' : 'paused')}
               aria-label={phase === 'paused' ? tg.resume : tg.pause}
-              className="flex size-9 items-center justify-center rounded-full press bg-surface-2 hover:bg-line disabled:opacity-40">
+              className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 hover:bg-line disabled:opacity-40">
               {phase === 'paused' ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
             </button>
           </div>
@@ -249,7 +249,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
 
             {phase === 'ready' && (
               <div className="absolute inset-0 flex items-end justify-center bg-slate-950/10 p-3" dir="auto">
-                <div className="w-full space-y-2.5 rounded-3xl bg-surface/95 p-4 text-center animate-pop-in">
+                <div className="w-full space-y-2.5 rounded-[var(--radius-card)] bg-surface p-5 animate-fade-in">
                   <p className="font-semibold">{tg[id].body}</p>
                   <p className="text-sm text-muted">{tg[id].controls}</p>
                   {best > 0 && <p className="text-sm text-muted">{tg.best(best)}</p>}
@@ -282,20 +282,20 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       </div>
 
       {phase === 'over' && (
-        <Card className="space-y-5 p-6 text-center animate-pop-in" aria-live="polite">
-          <Trophy className="mx-auto size-12 text-accent-500" aria-hidden="true" />
+        <section className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+          <WaveHere />
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">{tg.over}</h1>
-            <p className="mt-1 text-4xl font-bold tabular-nums">{total}</p>
-            <p className="text-muted">{newBest ? <strong className="text-accent-600 dark:text-accent-300">{tg.newBest}</strong> : tg.best(best)}</p>
+            <h1 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.over}</h1>
+            <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{total}</p>
+            <p className="text-muted">{newBest ? <strong className="text-fg">{tg.newBest}</strong> : tg.best(best)}</p>
             {run.asked > 0 && <p className="mt-1 text-sm text-muted">{tg.answered(run.right, run.asked)}</p>}
           </div>
           {missed.length > 0 && (
-            <div className="text-start">
+            <div>
               <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.missed}</h2>
-              <ul className="space-y-2 text-sm">
+              <ul className="border-t-2 border-fg">
                 {missed.map((m, i) => (
-                  <li key={i} className="rounded-xl border border-line p-3" dir="auto">
+                  <li key={i} className="border-b-[1.5px] border-line py-3" dir="auto">
                     <RichInline text={m.prompt} /><br />
                     <span className="text-muted">{tg.answerWas} </span><RichInline text={m.options[m.correct]} />
                   </li>
@@ -303,12 +303,12 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
               </ul>
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button icon={<RotateCcw className="size-4" />} onClick={() => { world.current = fresh(id); setPhase('ready'); }}>{tg.again}</Button>
-            <Link to={back} className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2">{tg.all}</Link>
-            <Link to="/lectures/review" className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2">{tg.reviewCards}</Link>
+            <Link to={back} className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tg.all}</Link>
+            <Link to="/lectures/review" className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tg.reviewCards}</Link>
           </div>
-        </Card>
+        </section>
       )}
     </div>
   );

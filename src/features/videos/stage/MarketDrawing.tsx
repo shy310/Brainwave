@@ -10,7 +10,7 @@ export const priceAt = (y: number, top: number) => ((B - y) / (B - T)) * top;
 const PRICE_MS = 700;
 
 /**
- * Buyers and sellers on the graph every economics book has: price upwards, how many to the right. Each blue face stands at the most
+ * Buyers and sellers on the graph every economics book has: price upwards, how many to the right. Each blue dot stands at the most
  * that person would pay, each yellow ticket at the least it would be sold for. The price is a line; whoever can't agree to it fades.
  */
 export const MarketDrawing = ({ market, before, price, words, names, top, most, faces = true, tickets = true, token = 'ticket', counts = true, live = false, still }: {
@@ -53,8 +53,7 @@ export const MarketDrawing = ({ market, before, price, words, names, top, most, 
               return (
                 <g key={i} transform={`translate(${x(i)} ${y(at[`b${i}`]?.[0] ?? b)})`} data-buyer={on ? 'in' : 'out'}>
                   <circle r={r} fill={on ? INK.blue : '#0b2559'} stroke={on ? '#fff' : INK.blue} strokeOpacity={on ? 1 : 0.6} strokeWidth="0.35" />
-                  <g fill={on ? '#0b2559' : INK.blue}><circle cx={-r * 0.35} cy={-r * 0.12} r={r * 0.15} /><circle cx={r * 0.35} cy={-r * 0.12} r={r * 0.15} /></g>
-                  <path d={on ? `M${-r * 0.4} ${r * 0.3}q${r * 0.4} ${r * 0.35} ${r * 0.8} 0` : `M${-r * 0.35} ${r * 0.4}h${r * 0.7}`} fill="none" stroke={on ? '#0b2559' : INK.blue} strokeWidth={r * 0.16} strokeLinecap="round" />
+                  <path d={on ? `M${-r * 0.42} ${r * 0.05}l${r * 0.3} ${r * 0.32}l${r * 0.55} ${-r * 0.66}` : `M${-r * 0.4} 0h${r * 0.8}`} fill="none" stroke={on ? '#0b2559' : INK.blue} strokeWidth={r * 0.24} strokeLinecap="round" strokeLinejoin="round" />
                 </g>
               );
             })}

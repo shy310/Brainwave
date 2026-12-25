@@ -9,8 +9,8 @@ import type { TripTexts } from './tripTexts';
 
 // What the three ways to play "Draw the walk" have in common.
 
-export const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
-export const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white sm:p-5';
+export const card = 'rounded-xl bg-surface-2 p-4';
+export const board = 'rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-5';
 export const Mark = ({ ok }: { ok: boolean }) => (
   <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-rose-600')} aria-hidden="true">
     {ok ? <Check className="size-5" weight="bold" /> : <X className="size-5" weight="bold" />}
@@ -74,7 +74,7 @@ export const Path = ({ walkers, t, tx }: { walkers: { who: 'wave' | 'you'; trip:
             })}
             <span className="absolute bottom-2 -translate-x-1/2" style={{ left: left(placeAt(trip, now ?? 0)) }}>
               {who === 'wave' ? <WaveStill feeling="happy" size={36} /> : (
-                <svg viewBox="0 0 36 36" className="size-8"><circle cx="18" cy="18" r="15" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="13" cy="16" r="2.4" fill="#0b2559" /><circle cx="23" cy="16" r="2.4" fill="#0b2559" /><path d="M12 22q6 5 12 0" fill="none" stroke="#0b2559" strokeWidth="2.2" strokeLinecap="round" /></svg>
+                <svg viewBox="0 0 36 36" className="size-8"><circle cx="18" cy="18" r="15" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><path d="M11 18h14M19 12l6 6-6 6" fill="none" stroke="#0b2559" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
               )}
             </span>
           </div>

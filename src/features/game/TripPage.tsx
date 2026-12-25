@@ -51,13 +51,13 @@ const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: strin
   const other = ({ draw: 'read', read: 'speed', speed: 'draw' } as const)[mode];
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
+    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
-        <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
+        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <p className="mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
-      <div className="mx-auto flex max-w-md flex-col gap-2">
+      <div className="flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(other)}>{{ draw: tx.toDraw, read: tx.toRead, speed: tx.toSpeed }[other]}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
         <Link to="/videos/example-walk" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
@@ -210,7 +210,7 @@ const Read = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
         {options.filter((r) => !picked || r === 'right' || r === picked).map((r) => (
           <li key={r}>
             <button type="button" aria-disabled={picked !== null || undefined} onClick={() => choose(r)} data-reading={r}
-              className={cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3 text-start font-medium transition-colors', !picked && 'border-line hover:bg-surface-2', picked && (r === 'right' ? 'border-emerald-600' : 'border-rose-600'))}>
+              className={cn('flex min-h-14 w-full items-center gap-3 rounded-xl border-2 bg-surface px-4 py-3 text-start font-medium transition-colors', !picked && 'border-line hover:bg-surface-2', picked && (r === 'right' ? 'border-emerald-600' : 'border-rose-600'))}>
               {picked && <Mark ok={r === 'right'} />}<span>{tx.tell(storyOf(trip, r))}</span>
             </button>
           </li>

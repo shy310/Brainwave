@@ -14,7 +14,6 @@ import { GameHead } from './GameHead';
 import { LUCK_TEXTS, type LuckTexts } from './luckTexts';
 
 const MANY = 1000, PACE_MS = 420;
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 type Part = 'race' | 'coin';
 
 /** Pure luck? Bet on a race that two dice decide, or make up coin flips and lay them beside real ones. Needs no lectures. */
@@ -75,7 +74,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
         <h2 ref={top} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.pick}</h2>
         <p className="text-muted">{tx.rules}</p>
       </div>
-      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white sm:p-4 low:py-2.5" data-testid="lanes">
+      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-navy p-2 text-white sm:p-4 low:py-2.5" data-testid="lanes">
         {RUNNERS.map((r) => {
           const me = mine === r, part = Math.min(1, steps[r] / GOAL), locked = dice !== null;
           // Once the race is on, a lane is only a picture of itself: nothing to press, nothing to reach with Tab.
@@ -98,7 +97,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       </div>
 
       {winner && mine ? (
-        <div className={cn(card, 'animate-fade-in space-y-3')}>
+        <div className="animate-fade-in space-y-3">
           <h2 ref={result} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{winner === mine ? (waysOf(mine) <= 3 ? tx.wonLucky(mine) : tx.won(mine)) : tx.lost(winner, mine, steps[mine], GOAL)}</h2>
           <p>{tx.why(mine, waysOf(mine))} {tx.best}</p>
           <div className="flex flex-wrap gap-2">
@@ -120,7 +119,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       )}
 
       {many && mine && (
-        <div className={cn(card, 'animate-fade-in space-y-3')} data-testid="tally">
+        <div className="animate-fade-in space-y-3" data-testid="tally">
           <h2 ref={tally} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.manyTitle}</h2>
           <ul className="space-y-1">
             {RUNNERS.map((r) => (
@@ -166,7 +165,7 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
   if (real) {
     const l = looks(made), of100 = l.share < 0.01 ? '<1' : String(Math.round(l.share * 100));
     return (
-      <section className={cn(card, 'animate-fade-in space-y-5')}>
+      <section className="animate-fade-in space-y-5">
         <div className="space-y-1.5">
           <h2 ref={said} tabIndex={-1} className="scroll-mt-24 text-balance text-xl font-extrabold tracking-tight outline-none">{l.is === 'real' ? tx.ok : tx[l.is](of100)}</h2>
           <p className="text-muted">{tx.coinWhy}</p>
@@ -186,14 +185,14 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
     );
   }
   return (
-    <section className={cn(card, 'space-y-5')}>
+    <section className="space-y-5">
       <div>
         <h2 ref={top} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.fake}</h2>
         <p className="text-muted">{tx.fakeHow(FLIPS)}</p>
       </div>
       <Row flips={made} tx={tx} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="lg" variant="white" onClick={() => add(true)}>{tx.heads}</Button>
+        <Button size="lg" variant="secondary" onClick={() => add(true)}>{tx.heads}</Button>
         <Button size="lg" onClick={() => add(false)}>{tx.tails}</Button>
         <Button size="lg" variant="ghost" disabled={!made.length} onClick={() => setMade(made.slice(0, -1))}>{tx.undo}</Button>
         <span className="text-sm text-muted" role="status">{tx.left(FLIPS - made.length)}</span>

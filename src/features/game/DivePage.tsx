@@ -99,7 +99,7 @@ export default function DivePage() {
           <DiveScene depth={over ? d.deepest : d.depth} face={over ? 'proud' : picked === null ? (order ? 'thinking' : 'happy') : last?.right ? 'happy' : 'surprised'} />
 
           {!order && (
-            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+            <section className="space-y-4 pt-1">
               <h1 className="text-2xl font-extrabold tracking-tight">{td.name}</h1>
               <p>{td.intro}</p>
               {best > 0 && <p className="text-sm text-muted">{td.best(best)}</p>}
@@ -108,7 +108,7 @@ export default function DivePage() {
           )}
 
           {order && !over && q && (
-            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+            <section className="space-y-4 pt-1">
               <p className="text-sm font-semibold text-muted">{td.question(at + 1, order.length)} · <span dir="auto">{q.from}</span></p>
               <h1 data-question ref={focus} tabIndex={-1} className="text-xl font-extrabold tracking-tight leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
 
@@ -118,7 +118,7 @@ export default function DivePage() {
                   <div role="group" aria-labelledby="how-sure" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {SURE.map((s) => (
                       <button key={s} type="button" onClick={() => setSure(s)}
-                        className="press flex min-h-16 items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 text-start transition-colors hover:border-brand-400 hover:bg-surface-2 sm:flex-col sm:items-start sm:justify-center">
+                        className="press flex min-h-16 items-center justify-between gap-2 rounded-xl border-2 border-line px-4 py-3 text-start transition-colors hover:border-brand-600 dark:hover:border-brand-400 sm:flex-col sm:items-start sm:justify-center">
                         <span className="font-bold">{td.sure[s]}</span>
                         <span className="text-sm text-muted">{td.stakes(METRES[s].right, -METRES[s].wrong)}</span>
                       </button>
@@ -133,9 +133,9 @@ export default function DivePage() {
                       const shown = picked !== null, right = shown && i === q.correct, wrong = shown && i === picked && !right;
                       return (
                         <button key={i} type="button" aria-disabled={shown} onClick={() => choose(i)}
-                          className={cn('flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
-                            !shown && 'press border-line hover:border-brand-400 hover:bg-surface-2',
-                            right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40', wrong && 'border-rose-400 bg-rose-50 dark:bg-rose-500/15',
+                          className={cn('flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start transition-colors',
+                            !shown && 'press border-line hover:border-brand-600 dark:hover:border-brand-400',
+                            right && 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15', wrong && 'border-rose-600 bg-rose-50 dark:bg-rose-500/15',
                             shown && !right && !wrong && 'cursor-default border-line opacity-60')}>
                           <span aria-hidden="true" className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', right ? 'bg-emerald-600 text-white' : wrong ? 'bg-rose-600 text-white' : 'bg-surface-2')}>
                             {right ? <Check className="size-4" /> : wrong ? <X className="size-4" /> : i + 1}
@@ -162,7 +162,7 @@ export default function DivePage() {
           )}
 
           {over && (
-            <section className="animate-fade-in space-y-6 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+            <section className="animate-fade-in space-y-6 pt-1">
               <div>
                 <h1 ref={focus} tabIndex={-1} className="text-3xl font-extrabold tracking-tight outline-none">{td.done(d.deepest)}</h1>
                 <p className="text-muted">{record ? td.newBest : td.best(best)} · {tg.answered(d.answers.filter((a) => a.right).length, n)}</p>
@@ -173,7 +173,7 @@ export default function DivePage() {
                   {tally(d).map((x) => (
                     <li key={x.sure} className="flex items-center gap-3">
                       <span className="w-28 shrink-0 text-sm font-semibold">{td.said[x.sure]}</span>
-                      <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-brand-600" style={{ width: `${(x.right / x.said) * 100}%` }} /></span>
+                      <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded bg-line"><span className="block h-full rounded bg-brand-600" style={{ width: `${(x.right / x.said) * 100}%` }} /></span>
                       <span className="shrink-0 text-sm text-muted">{td.ofSaid(x.right, x.said)}</span>
                     </li>
                   ))}
@@ -218,7 +218,7 @@ const Sight = ({ id }: { id: SightId }) => {
   const { t } = useI18n();
   const [name, fact] = t.game.dive.sights[id];
   return (
-    <div className="flex gap-3 rounded-2xl bg-navy p-4 text-white">
+    <div className="flex gap-3 rounded-xl bg-navy p-4 text-white">
       <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent-400" />
       <div className="min-w-0"><p className="font-bold">{name} · <span className="font-normal">{t.game.dive.m(SIGHTS.find((s) => s.id === id)!.at)}</span></p><p className="text-sm text-white/85">{fact}</p></div>
     </div>

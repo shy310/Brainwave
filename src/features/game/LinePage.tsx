@@ -18,7 +18,7 @@ import { GameHead } from './GameHead';
 import { LINE_TEXTS, type LineTexts } from './lineTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
+const card = 'rounded-xl bg-surface-2 p-4';
 /** Room at both ends of the line, so Wave fits at 0 too. */
 const EDGE = 8;
 const place = (part: LinePart, v: number) => { const [lo, hi] = ENDS[part]; return EDGE + ((v - lo) / (hi - lo)) * (100 - 2 * EDGE); };
@@ -102,11 +102,11 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
   const list = tasks.slice(0, LINE_ROUNDS).map((x) => placed.findLast((y) => y.x === x)!);
   const after = LINE_PARTS[(LINE_PARTS.indexOf(part) + 1) % LINE_PARTS.length];
   return (
-    <section className={cn(card, 'animate-fade-in space-y-4')}>
-      <div className="text-center">
-        <WaveHere />
-        <h2 ref={title} tabIndex={-1} className="mt-2 text-2xl font-extrabold tracking-tight outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
-        <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[part]}</p>
+    <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+      <WaveHere />
+      <div>
+        <h2 ref={title} tabIndex={-1} className="mt-2 text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
+        <p className="mt-1 max-w-prose text-muted">{tx.doneBody[part]}</p>
       </div>
       <ol className="space-y-1">
         {list.map((y, i) => (
@@ -122,7 +122,7 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
           </li>
         ))}
       </ol>
-      <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-muted" aria-hidden="true">
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted" aria-hidden="true">
         <span className="inline-flex items-center gap-2"><span className="size-3.5 rounded-full border-2 border-brand-950 bg-accent-400" />{tx.place}</span>
         <span className="inline-flex items-center gap-2"><span className="h-4 w-1 rounded-full bg-brand-600 dark:bg-brand-400" />{tx.yours}</span>
       </p>
@@ -182,11 +182,11 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
           <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl"><span className="sr-only">{inline(x, comma)}. </span>{tx.ask}</h2>
         </div>
-        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-3xl bg-accent-400 px-4 text-4xl font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
+        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-[1.25rem] bg-accent-400 px-4 text-4xl font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
       </div>
 
       {/* The line runs from left to right in every language, like the numbers in a school book. */}
-      <div ref={board} dir="ltr" className="relative select-none rounded-[var(--radius-card)] bg-[#0b2559] text-white">
+      <div ref={board} dir="ltr" className="relative select-none rounded-[var(--radius-card)] bg-navy text-white">
         <div ref={line} role="slider" tabIndex={done ? -1 : 0} aria-label={`${tx.line}: ${inline(x, comma)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share} aria-valuetext={tx.at(share, whole(lo), whole(hi))} aria-disabled={done ? true : undefined}
           onKeyDown={key} onPointerDown={(e) => { if (done) return; e.currentTarget.setPointerCapture(e.pointerId); point(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) point(e); }}
           className={cn('relative h-52 touch-pan-y rounded-[inherit] focus-visible:outline-accent-400 sm:h-60 low:h-48', !done && 'cursor-pointer')}>

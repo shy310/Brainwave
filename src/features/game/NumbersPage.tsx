@@ -84,7 +84,7 @@ export default function NumbersPage() {
           <span className="me-1 text-sm font-semibold">{tn.today}</span>
           {daily.map((_, i) => (
             <button key={i} type="button" onClick={() => { setAt(i); setShowEnd(false); }} aria-current={i === at && !(finished && showEnd) ? 'step' : undefined} aria-label={done[i] === null ? tn.puzzle(i + 1) : tn.solvedOne(i + 1)}
-              className={cn('flex size-11 items-center justify-center rounded-full font-bold transition-colors', done[i] !== null ? 'bg-emerald-600 text-white' : 'bg-surface text-fg ring-1 ring-line', i === at && !(finished && showEnd) && 'ring-3 ring-brand-500')}>
+              className={cn('flex size-11 items-center justify-center rounded-xl font-bold transition-colors', done[i] !== null ? 'bg-emerald-600 text-white' : 'border-2 border-line bg-surface text-fg', i === at && !(finished && showEnd) && 'ring-3 ring-brand-500')}>
               {done[i] !== null ? <Check className="size-5" aria-hidden="true" /> : i + 1}
             </button>
           ))}
@@ -92,10 +92,10 @@ export default function NumbersPage() {
       )}
 
       {finished && showEnd ? (
-        <section className="animate-fade-in flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+        <section className="animate-fade-in rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
-          <div className="min-w-0 flex-[1_1_14rem] space-y-3">
-            <h2 className="text-xl font-extrabold tracking-tight">{tn.allDone}</h2>
+          <div className="space-y-5">
+            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tn.allDone}</h2>
             <p className="text-muted">{tn.allDoneBody}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setFree(makePuzzle(level, 1))}>{tn.more}</Button>
@@ -147,7 +147,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
   };
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
+    <section className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line">
       <div className="bg-navy p-5 text-center text-white">
         <p className="text-sm font-semibold">{tn.target}</p>
         <p className="text-6xl font-extrabold tracking-tight tabular-nums leading-tight">{puzzle.target}</p>
@@ -158,8 +158,8 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
             const hit = won && x.n === puzzle.target;
             return (
               <button key={x.id} data-tile={x.id} type="button" aria-pressed={first === x.id} onClick={() => tap(x)}
-                className={cn('flex h-20 min-w-20 items-center justify-center rounded-3xl px-3 text-3xl font-extrabold tracking-tight tabular-nums',
-                  x.id === made && 'animate-pop-in', hit ? 'bg-emerald-600 text-white' : first === x.id ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800', won && !hit && 'opacity-50')}>
+                className={cn('flex h-20 min-w-20 items-center justify-center rounded-[1.25rem] px-3 text-3xl font-extrabold tracking-tight tabular-nums',
+                  x.id === made && 'animate-fade-in', hit ? 'bg-emerald-600 text-white' : first === x.id ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800', won && !hit && 'opacity-50')}>
                 {x.n}
               </button>
             );
@@ -169,7 +169,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
           <div role="group" aria-label={tn.signs} dir="ltr" className="flex justify-center gap-3">
             {opsOf(level).map((o) => (
               <button key={o} type="button" aria-label={tn.sign[o]} aria-pressed={op === o} disabled={first === null} onClick={() => { setOp(op === o ? null : o); setNote(''); }}
-                className={cn('flex size-14 items-center justify-center rounded-full text-2xl font-bold disabled:opacity-40', op === o ? 'bg-accent-400 text-brand-950' : 'bg-surface ring-1 ring-line hover:bg-surface-2')}>
+                className={cn('flex size-14 items-center justify-center rounded-xl text-2xl font-bold disabled:opacity-40', op === o ? 'bg-accent-400 text-brand-950' : 'border-2 border-line bg-surface hover:bg-surface-2')}>
                 {o}
               </button>
             ))}
@@ -185,7 +185,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
         )}
 
         {won ? (
-          <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
+          <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-xl bg-emerald-50 p-4 dark:bg-emerald-500/15">
             
             <div className="min-w-0 flex-[1_1_12rem]">
               <h2 className="text-xl font-extrabold tracking-tight">{tn.solved}</h2>

@@ -18,7 +18,7 @@ import { GameHead } from './GameHead';
 import { LINES_TEXTS, type LinesTexts } from './linesTexts';
 import { showAfter } from './showAfter';
 
-const paper = 'rounded-[var(--radius-card)] bg-surface';
+const paper = 'rounded-xl border-2 border-line bg-surface';
 
 /** Lines in order: a program was cut into its lines. Put it back, and it really runs. Nothing to type, and nobody is timed. */
 export default function LinesPage() {
@@ -54,11 +54,11 @@ const Round = ({ part, seed, tx, go }: { part: LinePart; seed: string; tx: Lines
   if (!over) return <Puzzle key={at} task={tasks[at]} at={at} last={at + 1 === tasks.length} tx={tx} onSeen={seen} onNext={next} />;
   const after = LINE_PARTS[(LINE_PARTS.indexOf(part) + 1) % LINE_PARTS.length];
   return (
-    <section className={cn(paper, 'mx-auto max-w-2xl animate-fade-in space-y-4 p-5 text-center')}>
+    <section className={'mx-auto max-w-2xl animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
-      <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
-      <p className="mx-auto max-w-prose text-lg text-muted"><RichInline text={tx.doneBody[part]} /></p>
-      <div className="mx-auto flex max-w-md flex-col gap-2">
+      <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
+      <p className="max-w-prose text-lg text-muted"><RichInline text={tx.doneBody[part]} /></p>
+      <div className="flex max-w-md flex-col gap-2">
         <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(part)}>{tx.again}</Button>
       </div>
@@ -143,7 +143,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
 
   return (
     <section className="space-y-3">
-      <div ref={top} className={cn(paper, 'flex flex-wrap items-start justify-between gap-x-6 gap-y-3 p-4')}>
+      <div ref={top} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-2 border-fg pt-4">
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
           <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-xl"><StepText text={text} /></h2>
@@ -210,7 +210,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
 
       <div role="status" ref={said}>
         {o && o.k !== 'right' && watch === null && (
-          <div key={misses} className={cn(paper, 'animate-fade-in space-y-3 p-4')} data-testid="told-why">
+          <div key={misses} className="animate-fade-in space-y-3 rounded-xl bg-surface-2 p-4" data-testid="told-why">
             {o.k !== 'unread' && o.k !== 'endless' && <Output id="got" label={tx.got} text={tried!.out} bad={o.k === 'other' ? o.at : undefined} none={tx.nothing} />}
             {told && <p className="text-lg">{told}</p>}
             <div className="flex flex-wrap gap-2">
@@ -220,7 +220,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
           </div>
         )}
         {over && (
-          <div className={cn(paper, 'animate-fade-in space-y-1 p-4')}>
+          <div className="animate-fade-in space-y-1 rounded-xl bg-surface-2 p-4">
             <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{tx.right}</p>
             {other && <p className="text-muted">{tx.anyOrder}</p>}
           </div>

@@ -45,13 +45,13 @@ const Done = ({ tx, title, onAgain }: { tx: PriceTexts; title: string; onAgain: 
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
+    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
-        <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>
+        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <p className="mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
-      <div className="mx-auto flex max-w-md flex-col gap-2">
+      <div className="flex max-w-md flex-col gap-2">
         <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
         <Link to="/videos/example-tickets" className={cn(linkButton, 'h-auto min-h-11 py-2 text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
       </div>
@@ -97,7 +97,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
     const no = picked.includes(e);
     return (
       <button key={e} type="button" aria-disabled={no || undefined} data-effect={e} onClick={() => choose(e)}
-        className={cn('flex min-h-14 w-full items-center gap-2.5 rounded-2xl border bg-surface px-3 py-2.5 text-start font-medium leading-snug transition-colors sm:px-4', no ? 'border-rose-600 text-muted' : 'border-line hover:bg-surface-2')}>
+        className={cn('flex min-h-14 w-full items-center gap-2.5 rounded-xl border-2 bg-surface px-3 py-2.5 text-start font-medium leading-snug transition-colors sm:px-4', no ? 'border-rose-600 text-muted' : 'border-line hover:bg-surface-2')}>
         {no ? <Mark ok={false} /> : e !== 'same' && <span className={cn('size-3 shrink-0 rounded-full border border-navy-900/40', e.startsWith('want') ? 'bg-[#80b8ff]' : 'bg-accent-400')} aria-hidden="true" />}
         <span className="min-w-0">{tx.options[e]}</span>
       </button>

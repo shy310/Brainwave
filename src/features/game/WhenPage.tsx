@@ -145,7 +145,7 @@ const Slot = ({ tx, label, onClick }: { tx: WhenTexts; label: string; onClick: (
 const Event = ({ tx, id, fresh, ok, fact, className }: { tx: WhenTexts; id: EventId; fresh?: boolean; ok?: boolean; fact?: boolean; className?: string }) => {
   const { t, locale } = useI18n();
   return (
-    <div className={cn('relative rounded-2xl bg-surface px-3.5 py-2.5', fresh && 'animate-pop-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
+    <div className={cn('relative rounded-xl bg-surface px-3.5 py-2.5', fresh && 'animate-fade-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
       <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-rose-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
       <div className="flex items-center gap-3">
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
@@ -165,11 +165,11 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
   const got = Object.values(score).filter(Boolean).length, of = Object.keys(score).length;
   return (
     <div ref={top} className="animate-fade-in scroll-mt-24 space-y-5">
-      <section className="flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+      <section className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
         <WaveHere />
-        <div className="min-w-0 flex-[1_1_14rem] space-y-3">
+        <div className="space-y-5">
           <div>
-            <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.over(got, of)}</h2>
+            <h2 ref={heading} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, of)}</h2>
             <p className="text-muted">{got === of ? tx.allRight : tx.comesBack}</p>
           </div>
           <div className="flex flex-wrap gap-2">

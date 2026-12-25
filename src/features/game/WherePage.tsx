@@ -101,7 +101,7 @@ export default function WherePage() {
             <Button className="flex-1 sm:flex-none" disabled={!pin} onClick={check} icon={<Check className="size-4" />}>{tw.check}</Button>
           </PinMap>
           {result && (
-            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
+            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-xl bg-surface-2 p-4">
               
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h3 className="text-xl font-extrabold tracking-tight">{points[at] >= 90 ? tw.spotOn : points[at] >= MISSED ? tw.close : tw.nowYouKnow}</h3>
@@ -113,14 +113,12 @@ export default function WherePage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-5">
-            <WaveHere />
-            <div className="min-w-0 flex-[1_1_14rem]">
-              <h2 className="text-xl font-extrabold tracking-tight">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
+        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+          <WaveHere />
+          <div>
+              <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
               <p>{tw.points(sum, round.ids.length * 100)}</p>
               <p className="text-muted">{far.length ? tw.comesBack : round.kind === 'day' ? tw.tomorrow : ''}</p>
-            </div>
           </div>
           <ul className="divide-y divide-line">
             {round.ids.map((id, i) => {

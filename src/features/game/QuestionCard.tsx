@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShieldCheck, Siren } from '@/ui/icons';
+import { ShieldCheck, Siren, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
@@ -58,14 +58,14 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   const right = answered && picked === q.correct;
   return (
     // Focus the card, not answer 1: a Space held from flying would "click" it on keyup.
-    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 animate-pop-in">
+    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-[1.25rem] bg-surface p-4 animate-fade-in sm:p-5">
       <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-link')}>
         {ask === 'rescue' ? <Siren className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
         {ask === 'rescue' ? tg.rescue : tg.checkpoint}
         <span className="font-normal text-muted">· {ask === 'rescue' ? tg.rescueHint : tg.checkpointHint}</span>
       </p>
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-label={tg.timeUp} aria-valuemin={0} aria-valuemax={SECONDS} aria-valuenow={Math.ceil(left)}>
-        <div className={cn('h-full rounded-full transition-[width] duration-100 ease-linear motion-reduce:transition-none', left < 4 ? 'bg-rose-500' : 'bg-brand-500')}
+      <div className="h-2.5 overflow-hidden rounded bg-line" role="progressbar" aria-label={tg.timeUp} aria-valuemin={0} aria-valuemax={SECONDS} aria-valuenow={Math.ceil(left)}>
+        <div className={cn('h-full rounded transition-[width] duration-100 ease-linear motion-reduce:transition-none', left < 4 ? 'bg-rose-500' : 'bg-brand-600')}
           style={{ width: `${(left / SECONDS) * 100}%` }} />
       </div>
       <h2 id="game-q" className="mt-3 text-xl font-extrabold tracking-tight leading-snug" dir="auto"><RichInline text={q.prompt} /></h2>
@@ -76,13 +76,13 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
           const isWrongPick = answered && !right && i === picked;
           return (
             <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
-              className={cn('press flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
-                !answered && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
-                isRight && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
-                isWrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',
+              className={cn('press flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start transition-colors',
+                !answered && 'border-line hover:border-brand-600 dark:hover:border-brand-400',
+                isRight && 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15',
+                isWrongPick && 'border-rose-600 bg-rose-50 dark:bg-rose-500/15',
                 answered && !isRight && !isWrongPick && 'border-line opacity-50')}>
-              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', isRight ? 'bg-emerald-500 text-white' : 'bg-surface-2')}>
-                {isRight ? <DrawCheck className="size-4" /> : i + 1}
+              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', isRight ? 'bg-emerald-600 text-white' : isWrongPick ? 'bg-rose-600 text-white' : 'bg-surface-2')}>
+                {isRight ? <DrawCheck className="size-4" /> : isWrongPick ? <X className="size-4" weight="bold" /> : i + 1}
               </span>
               <span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>
             </button>

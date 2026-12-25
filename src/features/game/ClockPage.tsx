@@ -20,7 +20,7 @@ import { showAfter } from './showAfter';
 
 const LOOKS: Record<Doing, keyof typeof PICTURE> = { up: 'sun', breakfast: 'bread', school: 'book', lunch: 'orange', play: 'ball', bed: 'moon' };
 /** The sky behind the clock, from the morning to the night. */
-const SKY: Record<Doing, string> = { up: 'bg-[#0b4a9e]', breakfast: 'bg-[#0052be]', school: 'bg-[#0064e6]', lunch: 'bg-[#0064e6]', play: 'bg-[#0b4a9e]', bed: 'bg-[#0b2559]' };
+const SKY: Record<Doing, string> = { up: 'bg-navy', breakfast: 'bg-[#0052be]', school: 'bg-[#0064e6]', lunch: 'bg-[#0064e6]', play: 'bg-navy', bed: 'bg-navy' };
 
 /** Wave's day: set a clock and read one, first with the short hand alone. Needs no lectures, and nobody is timed. */
 export default function ClockPage() {
@@ -49,9 +49,9 @@ export default function ClockPage() {
       <GameHead name={t.game.clock.name} />
       <Segmented<ClockPart> fill even={false} label={tx.part} value={part} onChange={go} options={CLOCK_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
+        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <ol className="grid grid-cols-3 gap-3 low:grid-cols-6" data-testid="day">
             {day.map(({ doing, t: time }) => (
@@ -61,7 +61,7 @@ export default function ClockPage() {
               </li>
             ))}
           </ol>
-          <div className="flex flex-col gap-2 low:flex-row low:justify-center">
+          <div className="flex flex-col gap-2 low:flex-row">
             {/* After all times there is nothing new, so another day comes first. */}
             {part !== 'five' && <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>}
             <Button size={part === 'five' ? 'xl' : 'lg'} variant={part === 'five' ? 'primary' : 'secondary'} icon={<RotateCcw className="size-4" />} onClick={() => go(part)}>{tx.again}</Button>
@@ -114,7 +114,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
     <section className="space-y-3 short:space-y-2 low:grid low:grid-cols-2 low:items-start low:gap-6 low:space-y-0">
       <div className={cn('relative rounded-[var(--radius-card)] p-3 transition-colors sm:p-4', SKY[task.doing])} ref={clock}>
         <div className="flex items-center gap-3 pb-3 text-white short:pb-2">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-accent-400"><Look className="size-7" weight="fill" aria-hidden="true" /></span>
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-accent-400"><Look className="size-7" weight="fill" aria-hidden="true" /></span>
           <p className="min-w-0 flex-1 text-lg font-semibold leading-tight">{tx.doing[task.doing]}</p>
           
         </div>
@@ -146,7 +146,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
 
         <div role="status">
           {over ? (
-            <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
+            <div className="animate-fade-in space-y-1 rounded-xl bg-surface-2 p-4">
               <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
                 {over === 'right' && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}
                 {over === 'right' ? tx.yes(words) : tx.told}
@@ -166,7 +166,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
                   return (
                     <button key={c.t} type="button" aria-disabled={no || undefined} data-answer={c.slip ?? 'right'}
                       onClick={() => { if (!no) { if (c.slip) miss(c.t, [tx.readSlips[c.slip](h, (h % 12) + 1)]); else { asked.current = true; end('right'); } } }}
-                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg ring-1 ring-line hover:bg-surface-2')}>
+                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'border-2 border-line bg-surface text-fg hover:bg-surface-2')}>
                       <bdi className="text-xl font-extrabold tracking-tight tabular-nums">{digital(c.t)}</bdi>
                       {part !== 'five' && <span className="text-sm leading-tight">{timeWords(c.t, locale)}</span>}
                     </button>

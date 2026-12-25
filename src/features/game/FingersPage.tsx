@@ -27,7 +27,7 @@ import { FINGER_TEXTS, type FingerTexts } from './fingerTexts';
 import { asQuestion, canPlay, fingerRound } from './fingers';
 import { GameHead } from './GameHead';
 import { showAfter } from './showAfter';
-import { Mark, Onward, card } from './tripParts';
+import { Mark, Onward } from './tripParts';
 
 interface Source { questions: Question[]; title?: string; back: string }
 
@@ -67,7 +67,7 @@ export default function FingersPage() {
             {lectures.length > 0 && (
               <section className="space-y-2">
                 <h2 className="text-lg font-extrabold tracking-tight">{tx.fromLecture}</h2>
-                <ul className={cn(card, 'divide-y divide-line p-0! sm:p-0!')}>
+                <ul className="divide-y-[1.5px] divide-line border-t-2 border-fg">
                   {lectures.map((l) => (
                     <li key={l.id}>
                       <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 font-medium hover:bg-surface-2">
@@ -86,7 +86,7 @@ export default function FingersPage() {
 
 const Start = ({ tx, title, onStart, children }: { tx: FingerTexts; title: string; onStart: () => void; children?: React.ReactNode }) => (
   <>
-    <section className={cn(card, 'space-y-4')}>
+    <section className="space-y-4">
       <div>
         <p className="text-lg font-extrabold tracking-tight" dir="auto">{title}</p>
         <p className="text-muted">{tx.intro}</p>
@@ -157,11 +157,11 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
         {q.options.map((o, i) => {
           const good = over && i === q.correctIndex, bad = over && i === picked && !right;
           const body = <><Fingers n={i + 1} className="size-10 shrink-0" /><span className="w-4 shrink-0 text-center text-xl font-extrabold tracking-tight tabular-nums">{i + 1}<span className="sr-only">.</span></span><span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>{(good || bad) && <Mark ok={good} />}</>;
-          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
+          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-xl border-2 bg-surface px-3 py-2 text-start text-lg font-medium leading-snug transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
           return <li key={i}>{picking ? <button type="button" className={cn(cls, 'hover:bg-surface-2')} onClick={() => pick(i)}>{body}</button> : <div className={cls}>{body}</div>}</li>;
         })}
       </ol>
-      <div className={cn(card, 'space-y-3', step === 'count' && 'bg-[#0b2559]! text-white')}>
+      <div className={cn('space-y-3', step === 'count' && 'rounded-[var(--radius-card)] bg-navy p-5 text-white')}>
         {step === 'think' && (
           <>
             <div><p className="text-lg font-extrabold tracking-tight">{tx.alone}</p><p className="text-muted">{tx.aloneHow}</p></div>
@@ -201,14 +201,14 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
   const agreed = told.filter((x) => x.right && !x.talked).length, found = told.filter((x) => x.right && x.talked).length, missed = questions.filter((_, i) => !told[i].right);
   return (
     <section className="animate-fade-in space-y-4">
-      <div className={cn(card, 'space-y-4 text-center')}>
+      <div className="space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
         <WaveHere />
         <div>
-          <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.title(found)}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.title(found)}</h2>
           <p className="mt-1">{tx.agreed(agreed)}</p>
           <p>{tx.found(found)}</p>
         </div>
-        <div className="mx-auto flex max-w-md flex-col gap-2">
+        <div className="flex max-w-md flex-col gap-2">
           <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
           <Link to={source.back} className={cn(linkButton, 'text-link hover:bg-surface-2 ')}><span className="truncate" dir="auto">{source.title ?? tx.back}</span></Link>
         </div>
@@ -217,7 +217,7 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
         <div className="space-y-2">
           <h3 className="text-lg font-extrabold tracking-tight">{tx.missed}</h3>
           {missed.map((q) => (
-            <div key={q.prompt} className={cn(card, 'space-y-1')} dir="auto">
+            <div key={q.prompt} className="space-y-1 border-t-[1.5px] border-line pt-3" dir="auto">
               <p className="font-medium"><RichInline text={q.prompt} /></p>
               <p className="flex items-center gap-2"><Mark ok /><RichInline text={q.options[q.correctIndex]} /></p>
               <Rich text={q.explanation} className="text-muted" />

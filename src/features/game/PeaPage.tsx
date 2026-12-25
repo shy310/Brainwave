@@ -17,8 +17,8 @@ import { PEA_TEXTS, type PeaTexts } from './peaTexts';
 import { showAfter } from './showAfter';
 
 type Mode = 'square' | 'find';
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
-const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-4 text-white sm:p-6 low:p-3';
+const card = 'rounded-xl bg-surface-2 p-4';
+const board = 'rounded-[var(--radius-card)] bg-navy p-4 text-white sm:p-6 low:p-3';
 /** So the tests of a pea never fill more than a phone. */
 const MOST_TRIALS = 3;
 
@@ -73,13 +73,13 @@ const Done = ({ tx, mode, title, go }: { tx: PeaTexts; mode: Mode; title: string
   const other = mode === 'square' ? 'find' : 'square';
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
+    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
-        <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
+        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <p className="mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
-      <div className="mx-auto flex max-w-md flex-col gap-2">
+      <div className="flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(other)}>{mode === 'square' ? tx.toFind : tx.toSquare}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
         <Link to="/videos/example-peas" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
@@ -93,7 +93,7 @@ const Choices = ({ of, tx, onPick }: { of: readonly Pea[]; tx: PeaTexts; onPick:
   <div dir="ltr" className="flex gap-2">
     {of.map((p) => (
       <button key={p} type="button" onClick={() => onPick(p)} aria-label={say(tx, p)}
-        className="flex min-h-16 flex-1 items-center justify-center rounded-2xl border border-line bg-surface p-2 transition-colors hover:bg-surface-2 sm:max-w-32">
+        className="flex min-h-16 flex-1 items-center justify-center rounded-xl border-2 border-line bg-surface p-2 transition-colors hover:bg-surface-2 sm:max-w-32">
         <PeaPicture round={isRound(p)} text={p} className="size-14" />
       </button>
     ))}
@@ -146,7 +146,7 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
               return (
                 <button key={i} type="button" disabled={p !== null} aria-pressed={p ? undefined : at === i} onClick={() => { setAt(i); setMissed(false); }}
                   aria-label={`${tx.field(i + 1)}, ${a[col]} + ${b[row]}${p ? `: ${say(tx, p)}` : ''}`}
-                  className={cn('flex size-[5.25rem] max-[359px]:size-[4.25rem] low:size-[4.25rem] items-center justify-center rounded-2xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
+                  className={cn('flex size-[5.25rem] max-[359px]:size-[4.25rem] low:size-[4.25rem] items-center justify-center rounded-xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
                   {p && <span className="stage-dot"><PeaPicture round={isRound(p)} text={p} className="size-[4.25rem] max-[359px]:size-14 low:size-14" /></span>}
                 </button>
               );
@@ -222,7 +222,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
         {trials.length > 0 && (
           <ul className="space-y-2">
             {trials.map((x, i) => (
-              <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white/10 px-3 py-2">
+              <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-white/10 px-3 py-2">
                 <span className="min-w-12 font-semibold">{tx.trial(x.partner)}</span><Children small kids={x.children} /><span className="ms-auto text-sm">{tx.got(wrinkled(x), x.children.length)}</span>
               </li>
             ))}
@@ -246,7 +246,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
               <div className="flex gap-2">
               <div role="radiogroup" aria-label={tx.partner} dir="ltr" className="flex flex-[3] gap-2">
                 {PEAS.map((p) => (
-                  <label key={p} className={cn('relative flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-2xl border-2 bg-surface p-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600', partner === p ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-surface-2' : 'border-line hover:bg-surface-2')}>
+                  <label key={p} className={cn('relative flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 bg-surface p-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600', partner === p ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-surface-2' : 'border-line hover:bg-surface-2')}>
                     <input type="radio" name="partner" checked={partner === p} onChange={() => setPartner(p)} aria-label={say(tx, p)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                     <PeaPicture round={isRound(p)} text={p} className="size-11" />
                   </label>

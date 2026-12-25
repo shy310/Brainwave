@@ -47,9 +47,9 @@ export default function TenPage() {
       <GameHead name={t.game.ten.name} />
       <Segmented<TenPart> fill even={false} label={tx.part} value={part} onChange={go} options={TEN_PARTS.map((p) => ({ value: p, label: tx.parts[p], icon: ICONS[p], sign: p === 'add' || p === 'take' }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center">
+        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -144,7 +144,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
 
       {/* The frames always read from left to right, like the numbers. */}
       <div dir="ltr" role="group" aria-label={tx.frame} data-testid="frames" data-filled={filled || undefined}
-        className="relative rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-4">
+        className="relative rounded-[var(--radius-card)] bg-navy p-3 sm:p-4">
         {/* Two frames are smaller on a phone, so the numbers to choose from stay in sight. */}
         <div className={cn('relative', frames > 1 && 'mx-auto max-w-[13.5rem] sm:max-w-xs low:max-w-[10rem] short:max-w-[10.5rem]')}>
           {Array.from({ length: frames }, (_, f) => (
@@ -177,7 +177,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
       </div>
 
       {right ? (
-        <div className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4" role="status">
+        <div className="animate-fade-in space-y-3 rounded-xl bg-surface-2 p-4" role="status">
           <p className="flex items-start gap-3 text-xl font-extrabold tracking-tight">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{yes}
           </p>
@@ -193,8 +193,8 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
           <div dir="ltr" role="group" aria-label={tx.choose} className="grid grid-cols-5 gap-2">
             {choicesOf(task).map((n) => (
               <button key={n} type="button" aria-disabled={wrong.includes(n) || undefined} onClick={() => choose(n)} data-answer={n}
-                className={cn('relative flex h-14 items-center sm:h-16 short:h-12 justify-center rounded-2xl text-2xl font-extrabold tracking-tight tabular-nums transition-[background-color,scale] duration-150',
-                  wrong.includes(n) ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg ring-1 ring-line hover:bg-surface-2')}>
+                className={cn('relative flex h-14 items-center sm:h-16 short:h-12 justify-center rounded-xl text-2xl font-extrabold tracking-tight tabular-nums transition-[background-color,scale] duration-150',
+                  wrong.includes(n) ? 'bg-surface-2 text-muted line-through' : 'border-2 border-line bg-surface text-fg hover:bg-surface-2')}>
                 {n}
               </button>
             ))}

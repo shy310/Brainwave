@@ -48,7 +48,7 @@ const inWords = (tx: LightsTexts, n: Net): string => 'part' in n
 const Board = ({ circuit, children, ...rest }: { circuit: Circuit; children?: React.ReactNode } & Omit<React.ComponentProps<typeof CircuitDrawing>, 'circuit' | 'russian'>) => {
   const { locale } = useI18n(), tx = LIGHTS_TEXTS[locale];
   return (
-    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
+    <div className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
       <p className="sr-only">{tx.board}: {inWords(tx, circuit.net)}.</p>
       <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-54rem))]" dir="ltr">
         <svg viewBox="0 0 100 50" className="absolute inset-0 size-full overflow-visible" aria-hidden="true"><CircuitDrawing circuit={circuit} russian={locale === 'ru'} {...rest} /></svg>
@@ -126,13 +126,11 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-5">
-        <WaveHere />
-        <div className="min-w-0 flex-[1_1_14rem]">
-          <h2 ref={asked} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+      <WaveHere />
+      <div>
+        <h2 ref={asked} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
-        </div>
       </div>
       <ul className="divide-y divide-line">
         {ids.map((x, i) => {
@@ -172,8 +170,8 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
           const ok = done && a === o.answer, bad = done && a === picked && !ok;
           return (
             <button key={a} type="button" onClick={() => pick(a)} aria-disabled={done || undefined}
-              className={cn('flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-start font-semibold transition-colors duration-150',
-                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'press border-line bg-surface hover:border-brand-400')}>
+              className={cn('flex min-h-14 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2 text-start font-semibold transition-colors duration-150',
+                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'press border-line bg-surface hover:border-brand-600 dark:hover:border-brand-400')}>
               {(battery ? tx.battery : tx.bulb)[a]}
               {ok && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} />}
               {bad && <X className="size-5 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
@@ -183,7 +181,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
       </div>
       <div role="status">
         {done && (
-          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
+          <div className="animate-fade-in rounded-xl bg-surface-2 p-4">
             <p className="text-lg font-extrabold tracking-tight">{picked === o.answer ? tx.right : tx.wrong} {battery ? tx.batteryDoes[o.answer] : tx.bulbDoes[o.answer](guess.ask)}</p>
             <p className="mt-1">{tx.why[o.reason]({ ask: guess.ask, part: guess.change.part, fresh: o.fresh ?? '', from: say.amps(o.amps[0]), to: say.amps(o.amps[1]), volts: say.volts(o.volts[1]) })}</p>
           </div>
@@ -243,9 +241,9 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
             style={{ left: `${x}%`, top: `${y * 2}%` }} />
         ))}
       </Board>
-      <p role="status" className={cn('text-balance', solved.short ? 'rounded-2xl border-2 border-accent-400 bg-surface p-4 font-semibold' : 'text-muted')}>{report}{news && <span className="sr-only"> {tx.dareDone}: {tx.dare[news]}. {tx.done[news]}</span>}</p>
+      <p role="status" className={cn('text-balance', solved.short ? 'rounded-xl border-2 border-accent-400 bg-surface p-4 font-semibold' : 'text-muted')}>{report}{news && <span className="sr-only"> {tx.dareDone}: {tx.dare[news]}. {tx.done[news]}</span>}</p>
 
-      <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
+      <section className="space-y-3 border-t-2 border-fg pt-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="text-xl font-extrabold tracking-tight" data-testid="chosen">{nameOf(tx, part)}</h2>
           <span className="flex gap-2">
@@ -260,9 +258,9 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
         <div role="group" aria-label={tx.cells} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
           <span className="font-semibold">{tx.cells}</span>
           <span className="flex items-center gap-1">
-          <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-surface-2 disabled:opacity-40" disabled={cells <= 1} aria-label={tx.cellsLess} onClick={() => power(cells - 1)}><Minus className="size-4" weight="bold" /></button>
+          <button type="button" className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 disabled:opacity-40" disabled={cells <= 1} aria-label={tx.cellsLess} onClick={() => power(cells - 1)}><Minus className="size-4" weight="bold" /></button>
           <output dir="ltr" className="min-w-32 text-center font-bold tabular-nums">{tx.cellCount(cells, say.volts(circuit.volts))}</output>
-          <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-surface-2 disabled:opacity-40" disabled={cells >= CELLS} aria-label={tx.cellsMore} onClick={() => power(cells + 1)}><Plus className="size-4" weight="bold" /></button>
+          <button type="button" className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 disabled:opacity-40" disabled={cells >= CELLS} aria-label={tx.cellsMore} onClick={() => power(cells + 1)}><Plus className="size-4" weight="bold" /></button>
           </span>
         </div>
       </section>
@@ -273,7 +271,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
           {DARE_IDS.map((d) => {
             const won = dares.includes(d);
             return (
-              <li key={d} data-dare={d} className={cn('flex gap-3 rounded-2xl border p-3.5', won ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : 'border-line bg-surface', d === news && 'animate-fade-in')}>
+              <li key={d} data-dare={d} className={cn('flex gap-3 rounded-xl border-2 p-3.5', won ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : 'border-line bg-surface', d === news && 'animate-fade-in')}>
                 <span aria-hidden="true" className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full', won ? 'bg-emerald-600 text-white' : 'border-2 border-line')}>{won && <Check className="size-3.5" weight="bold" />}</span>
                 <span className="min-w-0"><span className="font-semibold">{tx.dare[d]}{won && <span className="sr-only"> ({tx.dareDone})</span>}</span>{won && <span className="block text-sm">{tx.done[d]}</span>}</span>
               </li>

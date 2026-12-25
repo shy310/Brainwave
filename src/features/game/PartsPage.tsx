@@ -13,7 +13,6 @@ import { GameHead } from './GameHead';
 import { JOBS, PARTS_TEXTS } from './partsTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 
 /** Name the part: a cell, a flower, a heart. First with the names, then without. Needs no lectures. */
 export default function PartsPage() {
@@ -32,9 +31,9 @@ export default function PartsPage() {
           <h2 className="text-muted">{tx.choose}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PICTURES.map((p) => (
-              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start transition-transform">
-                <span className="block bg-[#0b2559] p-3"><svg viewBox="-1 -1 52 52" className="mx-auto aspect-square w-full max-w-44 overflow-hidden" aria-hidden="true"><PartsDrawing picture={p} /></svg></span>
-                <span className="block px-3 py-2.5 font-semibold leading-snug">{PICTURE_NAMES[locale][p]}</span>
+              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="press group w-full text-start">
+                <span className="block rounded-[var(--radius-card)] bg-navy p-3"><svg viewBox="-1 -1 52 52" className="mx-auto aspect-square w-full max-w-44 overflow-hidden" aria-hidden="true"><PartsDrawing picture={p} /></svg></span>
+                <span className="block py-2 font-bold leading-snug group-hover:text-link">{PICTURE_NAMES[locale][p]}</span>
               </button></li>
             ))}
           </ul>
@@ -46,7 +45,7 @@ export default function PartsPage() {
 
 /** On a phone it stays in sight while the names below are scrolled. */
 const Board = ({ picture, lit, mark, children }: { picture: PictureId; lit: string | null; mark?: string; children?: ReactNode }) => (
-  <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white">
+  <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white">
     <svg viewBox="-1 -1 52 52" className="mx-auto block aspect-square w-full max-w-[min(26rem,34dvh)] overflow-hidden md:max-w-[min(26rem,calc(100vh-17rem))]" aria-hidden="true"><PartsDrawing picture={picture} lit={lit} mark={mark} /></svg>
     {children}
   </div>
@@ -65,7 +64,7 @@ const Named = ({ picture, onStart }: { picture: PictureId; onStart: () => void }
           <p className="mx-auto mt-2 min-h-[4.5em] max-w-[26rem] leading-normal" role="status">{lit ? <><strong className="text-accent-400">{partOf(picture, lit)!.name[locale]}</strong>: {JOBS[locale][lit]}</> : tx.tap}</p>
         </Board>
       </div>
-      <div className={cn(card, 'space-y-4')}>
+      <div className="space-y-4">
         <h2 className="text-xl font-extrabold tracking-tight">{tx.look}</h2>
         <ul className="flex flex-wrap gap-2">
           {PARTS[picture].map((p) => (
@@ -106,7 +105,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
   const repeat = () => { setAsks(askParts(picture)); setAt(0); setMissed([]); };
 
   if (over) return (
-    <section className={cn(card, 'animate-fade-in space-y-4')}>
+    <section className="animate-fade-in space-y-4">
       <h2 ref={head} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.done(all - missed.length, all)}</h2>
       {missed.length > 0 && (
         <div className="space-y-2">
@@ -114,7 +113,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {missed.map((id) => (
               <li key={id} className="flex items-center gap-3">
-                <span className="shrink-0 rounded-2xl bg-[#0b2559] p-1.5"><svg viewBox="-1 -1 52 52" className="size-24 overflow-hidden" aria-hidden="true"><PartsDrawing picture={picture} lit={id} /></svg></span>
+                <span className="shrink-0 rounded-xl bg-navy p-1.5"><svg viewBox="-1 -1 52 52" className="size-24 overflow-hidden" aria-hidden="true"><PartsDrawing picture={picture} lit={id} /></svg></span>
                 <p className="min-w-0 text-sm"><strong className="block text-base">{names.get(id)}</strong>{jobs[id]}</p>
               </li>
             ))}
@@ -142,7 +141,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
             const good = done && id === ask.part, bad = done && id === picked && !good;
             return (
               <button key={id} type="button" aria-disabled={done || undefined} onClick={() => pick(id)} data-option={id}
-                className={cn('flex min-h-13 items-center gap-2 rounded-2xl border-2 px-3.5 py-2 text-start font-semibold leading-snug transition-colors',
+                className={cn('flex min-h-13 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-start font-semibold leading-snug transition-colors',
                   done && !good && !bad && 'max-[419px]:hidden',
                   good ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'border-line bg-surface hover:border-brand-600')}>
                 <span className="min-w-0 flex-1">{names.get(id)}</span>

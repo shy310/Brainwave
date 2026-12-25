@@ -87,13 +87,11 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-5">
-        <WaveHere />
-        <div className="min-w-0 flex-[1_1_14rem]">
-          <h2 ref={asked} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+      <WaveHere />
+      <div>
+        <h2 ref={asked} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
-        </div>
       </div>
       <ul className="divide-y divide-line">
         {ids.map((x, i) => {
@@ -122,7 +120,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
           <ol className="flex gap-1.5" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
         </span>
       </div>
-      <div ref={board} className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-5" data-testid="board" data-case={id}>
+      <div ref={board} className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-5" data-testid="board" data-case={id}>
         {arrows && <p className="sr-only">{tx.board}: {c.pushed.forces.map((f) => `${f.name}, ${newtons(f.n)}, ${tx.goes[f.way]}`).join('; ') || tx.none}.</p>}
         <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-52rem))] text-white [container-type:inline-size]" dir="ltr">
           <ForcesDrawing key={`${id}${run}`} pushed={c.pushed} scale={scale} going={done || c.ask === 'wins'} until={c.until} icon={CASES[id].icon} russian={russian} seen={() => arrows} net={done && c.pushed.forces.length > 0} />
@@ -137,8 +135,8 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
           const ok = done && a === c.answer, bad = done && a === picked && !ok;
           return (
             <button key={a} type="button" onClick={() => pick(a)} aria-disabled={done || undefined} data-answer={a}
-              className={cn('flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-start font-semibold transition-colors duration-150',
-                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'press border-line bg-surface hover:border-brand-400')}>
+              className={cn('flex min-h-14 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2 text-start font-semibold transition-colors duration-150',
+                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'press border-line bg-surface hover:border-brand-600 dark:hover:border-brand-400')}>
               {answerText(tx, c, a)}
               {ok && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} />}
               {bad && <X className="size-5 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
@@ -148,7 +146,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
       </div>
       <div role="status">
         {done && (
-          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
+          <div className="animate-fade-in rounded-xl bg-surface-2 p-4">
             <p className="text-lg font-extrabold tracking-tight">{picked === c.answer ? tx.right : tx.wrong} {truth(tx, c)}</p>
             <p className="mt-1">{why(tx, c, newtons)} {but}</p>
           </div>

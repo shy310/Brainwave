@@ -46,9 +46,9 @@ export default function ColumnsPage() {
       <GameHead name={t.game.columns.name} />
       <Segmented<ColumnPart> fill even={false} label={tx.part} value={part} onChange={go} options={COLUMN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
+        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -128,7 +128,7 @@ const Work = ({ sum, at, tx, voice, onNext }: { sum: Sum; at: number; tx: Column
   return (
     <section className="space-y-3 short:space-y-2 low:space-y-2">
       <Head refTo={heading} at={at} tx={tx} voice={voice} lines={[note, ask].filter(Boolean)}><bdi dir="ltr">{full}</bdi></Head>
-      <div ref={paper} className={cn('overflow-hidden rounded-[var(--radius-card)] bg-surface px-3 py-4 short:py-2 low:py-2', sum.part === 'divide' ? small : box)}>
+      <div ref={paper} className={cn('overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface px-3 py-4 short:py-2 low:py-2', sum.part === 'divide' ? small : box)}>
         <ColumnBoard board={board} sign={sign(sum.part)} corner={locale === 'ru'} label={`${tx.board}: ${over ? result : full}`} />
       </div>
       <div role="status" className={cn('min-h-[4.5rem] short:min-h-[3.75rem]', over && 'min-h-0!')}>
@@ -140,7 +140,7 @@ const Work = ({ sum, at, tx, voice, onNext }: { sum: Sum; at: number; tx: Column
           {sum.part === 'take' && <Button size="lg" variant="secondary" className={cn('w-full short:min-h-10 short:py-0', misses > 1 && needsTen(board) && 'ring-2 ring-accent-500')} onClick={open}>{tx.open}</Button>}
           <div role="group" aria-label={tx.keys} dir="ltr" className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-              <button key={n} type="button" onClick={() => press(n)} className={cn('press min-h-13 rounded-2xl bg-surface text-2xl font-extrabold tracking-tight ring-1 ring-inset ring-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
+              <button key={n} type="button" onClick={() => press(n)} className={cn('press min-h-13 rounded-xl bg-surface text-2xl font-extrabold tracking-tight border-2 border-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
             ))}
           </div>
         </div>
@@ -174,7 +174,7 @@ const Look = ({ task, at, tx, voice, onNext }: { task: ColumnTask; at: number; t
   return (
     <section className="space-y-3 short:space-y-2 low:space-y-2">
       <Head refTo={heading} at={at} tx={tx} voice={voice} lines={[note || tx.look, tx.lookHow]}>{tx.look}</Head>
-      <div ref={paper} className={cn('relative flex items-center justify-center gap-4 rounded-[var(--radius-card)] bg-surface px-3 py-4', box)}>
+      <div ref={paper} className={cn('relative flex items-center justify-center gap-4 rounded-[var(--radius-card)] border-2 border-line bg-surface px-3 py-4', box)}>
         
         <div className="relative mx-auto" dir="ltr">
           <ColumnBoard board={board} sign={sign} corner={false} said={said} bad={over ? bad : null} label={`${tx.board}: ${sum.a} ${sign} ${sum.b} = ${said}`} />
@@ -206,7 +206,7 @@ const Head = ({ refTo, at, tx, voice, lines, children }: { refTo: React.Ref<HTML
   </div>
 );
 const Verdict = ({ title, good, children }: { title: string; good: boolean; children: React.ReactNode }) => (
-  <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
+  <div className="animate-fade-in space-y-1 rounded-xl bg-surface-2 p-4">
     <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
       {good && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}{title}
     </p>

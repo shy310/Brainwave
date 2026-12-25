@@ -110,7 +110,7 @@ export default function SidesPage() {
   const [title, fact] = REACTION_TEXTS[locale][id];
 
   const side = (label: string, list: Term[], from: number) => (
-    <fieldset className="min-w-0 rounded-[var(--radius-card)] bg-surface p-3 sm:p-4">
+    <fieldset className="min-w-0 border-t-2 border-fg pt-3">
       <legend className="contents"><span className="mb-2 block text-center text-sm font-semibold text-muted" dir="auto">{label}</span></legend>
       <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
         {list.map((term, k) => {
@@ -119,9 +119,9 @@ export default function SidesPage() {
             <div key={name} role="group" aria-label={name} className="flex flex-col items-center">
               <span className="text-lg font-extrabold tracking-tight" aria-hidden="true">{name}</span>
               <span className="flex items-center">
-                <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-surface-2 disabled:opacity-40" disabled={solved || numbers[i] <= 1} aria-label={ts.less(name)} onClick={() => change(i, -1)}><Minus className="size-4" weight="bold" /></button>
+                <button type="button" className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 disabled:opacity-40" disabled={solved || numbers[i] <= 1} aria-label={ts.less(name)} onClick={() => change(i, -1)}><Minus className="size-4" weight="bold" /></button>
                 <output className="w-9 text-center text-2xl font-extrabold tracking-tight tabular-nums">{numbers[i]}</output>
-                <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-40" disabled={solved || numbers[i] >= MOST} aria-label={ts.plus(name)} onClick={() => change(i, 1)}><Plus className="size-4" weight="bold" /></button>
+                <button type="button" className="press flex size-11 items-center justify-center rounded-xl bg-brand-600 text-white disabled:opacity-40" disabled={solved || numbers[i] >= MOST} aria-label={ts.plus(name)} onClick={() => change(i, 1)}><Plus className="size-4" weight="bold" /></button>
               </span>
             </div>
           );
@@ -148,7 +148,7 @@ export default function SidesPage() {
             </ol>
           </div>
 
-          <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white sm:p-5" data-testid="board">
+          <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-5" data-testid="board">
             <p className="sr-only">{text}</p>
             <div className="relative mx-auto aspect-[2/1] w-full low:max-w-[max(24rem,calc(200vh-56rem))] [container-type:inline-size]">
               {(aid > 0 && !crowded) || solved ? <Atoms key={id} scene={scene} stage={stage} /> : (
@@ -175,7 +175,7 @@ export default function SidesPage() {
             </>
           )}
           {solved && (
-            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
+            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-xl bg-surface-2 p-4">
               
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h3 className="text-xl font-extrabold tracking-tight">{ts.solved}</h3>
@@ -186,14 +186,12 @@ export default function SidesPage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-5">
-            <WaveHere />
-            <div className="min-w-0 flex-[1_1_14rem]">
-              <h2 className="text-xl font-extrabold tracking-tight">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
+        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+          <WaveHere />
+          <div>
+              <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
               <p>{ts.alone(alone, round.ids.length)}</p>
               <p className="text-muted">{again.length ? ts.comesBack : round.kind === 'day' ? ts.tomorrow : ''}</p>
-            </div>
           </div>
           <ul className="divide-y divide-line">
             {round.ids.map((x) => (

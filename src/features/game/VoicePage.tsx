@@ -204,13 +204,13 @@ const Done = ({ tx, mode, go, count }: { tx: VoiceTexts; mode: Mode; go: (m: Mod
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { play('done'); if (count) track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
+    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
-        <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>
+        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+        <p className="mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
-      <div className="mx-auto flex max-w-md flex-col gap-2">
+      <div className="flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(mode === 'voice' ? 'dials' : 'voice')}>{mode === 'voice' ? tx.toDials : tx.toVoice}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
         <Link to="/videos/example-hum" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>

@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { ArrowRight, Play } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { GameArt } from '@/features/game/GameArt';
+import { Scene } from '@/features/game/scenes/Scenes';
 import { TRY_TEXTS } from './tryTexts';
 
 /** What each lesson and the episode is about, drawn like the games' pictures: the one that is different, day and night, two people talking. */
@@ -50,7 +50,7 @@ export default function TryNow() {
         ))}
         <li className="flex"><Link to="/podcasts/example-pump" className={cn(card, 'w-full')}><Art of="pump" />{words(tx.kinds.podcast, tx.pump)}</Link></li>
         {GAMES.map((g) => (
-          <li key={g} className="flex"><Link to={`/play/${g}`} className={cn(card, 'w-full')}><GameArt game={g} className="h-24 w-full bg-[#0b2559] sm:h-32" />{words(tx.kinds.game, t.game[g].name, g === 'clock')}</Link></li>
+          <li key={g} className="flex"><Link to={`/play/${g}`} className={cn(card, 'w-full')}><span className="block h-24 w-full overflow-hidden sm:h-32"><Scene game={g} wide /></span>{words(tx.kinds.game, t.game[g].name, g === 'clock')}</Link></li>
         ))}
       </ul>
       <p className="mt-4"><Link to="/play" className="inline-flex min-h-11 items-center gap-2 font-semibold text-link hover:underline ">{tx.all}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" /></Link></p>
