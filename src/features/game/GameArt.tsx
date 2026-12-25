@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'columns'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' || game === 'coins' || game === 'columns' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'columns' | 'story'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' || game === 'clock' || game === 'coins' || game === 'columns' || game === 'story' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -69,6 +69,15 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M118 22h84a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-30l-12 13l-12-13h-30a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z" fill="#80b8ff" />
         <g fill="#0b2559"><circle cx="142" cy="43" r="5" /><circle cx="160" cy="43" r="5" /><circle cx="178" cy="43" r="5" /></g>
         <g transform="translate(66 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-3" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g><g transform="translate(248 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-28" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g>
+      </>
+    ) : game === 'story' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <rect x="62" y="24" width="196" height="30" rx="8" fill="#febf46" /><rect x="62" y="64" width="112" height="30" rx="8" fill="#8cc4ff" />
+        <path d="M180 79H258M258 62V96" stroke="#fff" strokeOpacity="0.6" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="216" cy="79" r="15" fill="#fff" /><text x="216" y="87" textAnchor="middle" fontSize="22" fontWeight="800" className="font-display" fill="#0064e6">?</text>
+        <g fill="#0b2559"><circle cx="150" cy="39" r="4" /><circle cx="166" cy="39" r="4" /><circle cx="112" cy="79" r="4" /><circle cx="128" cy="79" r="4" /></g>
+        <path d="M152 45q6 5 12 0M114 85q6 5 12 0" fill="none" stroke="#0b2559" strokeWidth="2.5" strokeLinecap="round" />
       </>
     ) : game === 'columns' ? (
       <>

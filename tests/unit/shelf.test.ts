@@ -22,8 +22,8 @@ it('every game stands there once, for every grade and whatever was played', () =
   }
 });
 it('the last game comes first, then new ones that suit the grade', () => {
-  expect(shelves('1', []).front).toEqual(['ten', 'clock', 'coins', 'columns']);
-  expect(shelves('1', ['moon', 'ten', 'coins']).front).toEqual(['moon', 'clock', 'columns', 'numbers']);
+  expect(shelves('1', []).front).toEqual(['ten', 'clock', 'coins', 'story']);
+  expect(shelves('1', ['moon', 'ten', 'coins']).front).toEqual(['moon', 'clock', 'story', 'columns']);
   expect(shelves('11', []).front[0]).toBe('where');
 });
 it('remembers what was opened, the last one first, and only games', () => {

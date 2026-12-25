@@ -6,10 +6,10 @@ Test link: the Vercel comment in https://github.com/shy310/Brainwave/pull/108
 
 None of these needs AI or credits. Everything else, with how to try it, is in CHANGES.md.
 
-1. **Try before signing up.** Open the first page signed out → "Try something first". Example lessons, episodes and all 20 games open without an account, so you can send anyone a link.
+1. **Try before signing up.** Open the first page signed out → "Try something first". Example lessons, episodes and all 21 games open without an account, so you can send anyone a link.
 2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). For young children: `/videos/example-coin`.
 3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Can you study with music on?", a debate where you take a side.
-4. **Twenty new games**, sorted by subject. Games → try "Column by column" (new: make mistakes on purpose), "Hidden moths" and "Where is it?".
+4. **21 new games**, sorted by subject. Games → try "Story in bars" (new, for word problems), "Column by column" (make mistakes on purpose) and "Hidden moths".
 5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept.
 6. **A wrong answer gets a second look** and comes back later: answer something wrong in the example lecture's quiz, then open Lectures → Weak spots.
 7. **Study without a screen or with a friend.** Lectures → Review → "Review by ear", or "Let someone quiz you".

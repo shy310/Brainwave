@@ -1172,3 +1172,15 @@ Search summaries, not full papers.
 - A live leaderboard: 75% found the competition motivating and 24% found the board stressful in one [small survey](https://files.cdha.ca/profession/journal/2841.pdf). -> Our board already shows only the top and yourself.
 - The UK [Children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/faqs-on-the-15-standards-of-the-children-s-code/): a child's data is visible to other users only if the child chooses so. Nothing found on wrong answers in groups in particular.
 - Supabase: access rules work on [rows, not columns](https://supabase.com/docs/guides/database/postgres/row-level-security), so a hidden column needs a function, closed to `public` and with a fixed `search_path`. -> `group_daily_today`.
+
+## Cycle 107: word problems
+
+Search summaries, not full papers.
+
+- Teaching by signal words ("more" = plus) [has no evidence behind it](https://irrc.education.uiowa.edu/node/2496) and stops working when problems get harder. Sorting stories by what happens in them ([schemas](https://www.apa.org/monitor/apr07/schema)) does better. -> No signal words, in the game and in the tutor.
+- When the word points the wrong way, even [university students](https://link.springer.com/doi/10.1007/s10649-015-9596-0) turn the sum around in 13% of cases, against under 1% otherwise. Third graders [do too](https://journals.sagepub.com/doi/10.1177/07319487251322473). -> Half of the stories are like that.
+- 75 fifth graders ([2022](https://link.springer.com/article/10.1007/s10649-022-10150-8)): who drew bars solved more, most of all where the word misleads, and there it mattered that the drawing was right. No randomised comparison. -> The picture is the question.
+- [Stories without numbers](https://pmc.ncbi.nlm.nih.gov/articles/PMC6635520): people who first explained problems whose numbers were removed did better later. Teachers say children otherwise [grab numbers and start](https://edweek.org/teaching-learning/why-word-problems-are-such-a-struggle-for-students-and-what-teachers-can-do/2023/05). -> Numbers are hidden at first.
+- "Compare" is probably [the trickiest](https://teachers.yale.edu/curriculum/units/2017/5/3/6) kind of plus and minus story. -> It has its own part.
+- Children stop making sense of school stories because those are [all alike](https://link.springer.com/10.1007/s11858-020-01215-0). -> Two different stories for each kind; more would be better.
+- [Thinking Blocks](https://www.commonsensemedia.org/website-reviews/thinking-blocks) lets children build and label the bars; a teacher likes the clear steps. Photomath [solves some](https://support.google.com/photomath/answer/14334648?hl=en) word problems, but only gives the way, not the understanding.

@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 107: word problems
+
+- New game "Story in bars" (`/play/story`), for grades 1 to 6: a story whose numbers are still hidden, and three pictures. Which one tells the story? Only then come the numbers and the sum.
+- 36 stories in every language, always with new numbers. Many sound like the wrong sum on purpose ("That is 8 more than Adam has"). A wrong picture says what *it* would tell, and the story comes again at the end.
+- The topic "Word Problems" in Learn leads there. The tutor no longer teaches signal words such as "more means plus".
+
 ## Cycle 106: a wrong answer stays yours
 
 - Study groups, question of the day: the page never showed who was wrong, but somebody technical could read it from the server's answer. With the new database file `0035_daily_privacy.sql` the server doesn't say it any more.

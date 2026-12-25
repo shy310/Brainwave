@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 106 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 107 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 107: story in bars
+
+- Helps: a child who can calculate but doesn't know which sum a story asks for. Better than more work on the maths workspace, which only starts once the equation is right.
+- `shared/story.ts` (18 kinds, right and wrong pictures, numbers), `StoryPage.tsx`, `StoryPic.tsx`, `storyTexts.ts`. Every story is written out whole in each language, because sentences put together from parts sound wrong in Hebrew, Arabic and Russian; `{a|few|many}` chooses the form of the noun.
+- Decisions: the picture comes before the numbers, so nobody can just grab them. The bars carry names, because "8 more" read as "has 8" can give the right number by luck. The app works the sum out itself: this is about understanding, and "Column by column" is about working out.
+- Not tested: real children. A native speaker should read the Arabic, Hebrew and Russian stories once.
 
 ### Cycle 106: who was wrong is nobody else's business
 
