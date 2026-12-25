@@ -66,6 +66,7 @@ export { Copy as Copy } from '@phosphor-icons/react/dist/csr/Copy';
 export { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 export { Ear as Ear } from '@phosphor-icons/react/dist/csr/Ear';
 export { FileAudio as FileAudio } from '@phosphor-icons/react/dist/csr/FileAudio';
+export { ArrowDown } from '@phosphor-icons/react/dist/csr/ArrowDown';
 export { FileArrowDown as FileDown } from '@phosphor-icons/react/dist/csr/FileArrowDown';
 export { Flag as Flag } from '@phosphor-icons/react/dist/csr/Flag';
 export { FileText as FileText } from '@phosphor-icons/react/dist/csr/FileText';

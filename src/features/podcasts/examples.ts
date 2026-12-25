@@ -1,8 +1,8 @@
 import type { Locale } from '@shared/locales';
 import type { PodcastScript } from '@shared/podcast';
+import { EXAMPLE_IDS } from './exampleIds';
 
-/** The episodes that come with the app, by the id in their address. */
-export const EXAMPLE_IDS = ['example', 'example-pump', 'example-puddle', 'example-positive'];
+export { EXAMPLE_IDS };
 
 export const isExample = (id: string) => EXAMPLE_IDS.includes(id);
 

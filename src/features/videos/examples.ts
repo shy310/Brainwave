@@ -1,8 +1,8 @@
 import type { Locale } from '@shared/locales';
 import { prepareLesson, type VideoLesson } from '@shared/videoLesson';
+import { EXAMPLE_IDS } from './exampleIds';
 
-/** Seventeen lessons come with the app, so a new student can see one before making one: how things move, geometry, a map, molecules, a program, a circuit, forces, genes, chance, the heart, the moon, the seasons, a walk, sound, a market, and evolution. */
-export const EXAMPLE_IDS = ['example', 'example-corner', 'example-summer', 'example-flame', 'example-loop', 'example-lights', 'example-push', 'example-peas', 'example-six', 'example-heart', 'example-moon', 'example-seasons', 'example-walk', 'example-hum', 'example-tickets', 'example-pill', 'example-night'];
+export { EXAMPLE_IDS };
 
 export const loadExample = async (id: string, locale: Locale): Promise<{ lesson: VideoLesson; others: { to: string; title: string }[] }> => {
   const [{ LESSON_EXAMPLES, fullLesson }, { CORNER_LESSON }, { SUMMER_LESSON }, { FLAME_LESSON }, { LOOP_LESSON }, { LIGHTS_LESSON }, { PUSH_LESSON }, { PEAS_LESSON }, { SIX_LESSON }, { HEART_LESSON }, { MOON_LESSON }, { SEASONS_LESSON }, { WALK_LESSON }, { HUM_LESSON }, { TICKETS_LESSON }, { PILL_LESSON }, { NIGHT_LESSON }] = await Promise.all([import('@shared/examples/lessons'), import('@shared/examples/corner'), import('@shared/examples/summer'), import('@shared/examples/flame'), import('@shared/examples/loop'), import('@shared/examples/lights'), import('@shared/examples/push'), import('@shared/examples/peas'), import('@shared/examples/six'), import('@shared/examples/heart'), import('@shared/examples/moon'), import('@shared/examples/seasons'), import('@shared/examples/walk'), import('@shared/examples/hum'), import('@shared/examples/tickets'), import('@shared/examples/pill'), import('@shared/examples/night')]);

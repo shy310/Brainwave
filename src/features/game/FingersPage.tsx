@@ -34,7 +34,8 @@ interface Source { questions: Question[]; title?: string; back: string }
 /** Fingers up: everyone thinks alone, shows the number of an answer at the same moment, and those who differ talk it over. Nothing is saved: no names, no scores. */
 export default function FingersPage() {
   const { t, locale } = useI18n();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  const visitor = !user;
   const easy = !!profile && ['early', 'elementary'].includes(gradeBand(profile.grade));
   const tx = FINGER_TEXTS[locale];
   useHideTabBar();
@@ -49,10 +50,10 @@ export default function FingersPage() {
     else if (group && share) groupsRepo.get(group).then((d) => { const s = d?.shares.find((x) => x.id === share); setSource(s?.quiz ? { questions: s.quiz.questions, title: s.title, back: `/groups/${group}/s/${share}` } : null); }).catch(failOr(() => setSource(null)));
     else {
       setSource({ questions: (easy ? EASY_FINGER_QUESTIONS : FINGER_QUESTIONS)[locale].map(asQuestion), back: '/play' });
-      // The page works without them, so a failed request only leaves the list out.
-      lectureRepo.studyMaterial('all').then((all) => setLectures(all.filter((l) => canPlay(l.quiz?.questions)).reverse().slice(0, 5))).catch(() => {});
+      // The page works without them, so a failed request only leaves the list out. A visitor has none.
+      if (!visitor) lectureRepo.studyMaterial('all').then((all) => setLectures(all.filter((l) => canPlay(l.quiz?.questions)).reverse().slice(0, 5))).catch(() => {});
     }
-  }, [lecture, group, share, easy, locale, t, attempt, failOr]);
+  }, [lecture, group, share, easy, locale, t, attempt, failOr, visitor]);
 
   if (failed) return <NoConnection onRetry={retry} />;
   if (source === undefined) return <Loading label={t.common.loading} />;

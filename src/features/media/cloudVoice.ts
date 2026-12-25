@@ -9,6 +9,7 @@ import { apiUrl } from '@/lib/platform';
 import { encodeWav } from '@/features/lectures/audio';
 import type { CloudVoice } from '@shared/tts';
 import type { Tone } from '@shared/tone';
+import { isVisitor } from '@/features/auth/visitor';
 
 let available: Promise<boolean> | null = null;
 let broken = false;
@@ -23,11 +24,12 @@ export const cloudVoicesAvailable = (): Promise<boolean> => {
 /** Stop using natural voices for this session (no credit, not configured, daily allowance used). */
 export const markCloudBroken = () => { broken = true; listeners.forEach((l) => l()); };
 
+/** Never for a visitor: they cost money, so the server wants to know who asks. */
 export const useCloudVoices = (): boolean => {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     let alive = true;
-    const update = () => { void cloudVoicesAvailable().then((v) => { if (alive) setOk(v && !broken); }); };
+    const update = () => { void cloudVoicesAvailable().then((v) => { if (alive) setOk(v && !broken && !isVisitor()); }); };
     update();
     listeners.add(update);
     return () => { alive = false; listeners.delete(update); };

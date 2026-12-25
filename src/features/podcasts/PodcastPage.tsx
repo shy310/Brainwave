@@ -20,6 +20,7 @@ import { loadSpeech, useCloudVoices } from '@/features/media/cloudVoice';
 import { PodcastPlayer } from './PodcastPlayer';
 import { GuestInvite } from './GuestInvite';
 import { listened, moments, went } from '@/features/media/place';
+import { SendLink } from '@/ui/SendLink';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { ltr } from '@/ui/ltr';
@@ -41,7 +42,9 @@ export default function PodcastPage() {
   const { id = '' } = useParams();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  /** Without an account: no questions to the hosts, no cards to keep, no reports. */
+  const visitor = !user;
   const [episode, setEpisode] = useState<Media<PodcastScript> | null | undefined>(undefined);
   const [others, setOthers] = useState<{ to: string; title: string }[]>([]);
   const [askLine, setAskLine] = useState<number | null>(null);
@@ -120,7 +123,7 @@ export default function PodcastPage() {
   // One main thing to do at the end: remembering comes first, the rest is under the cards.
   const link = cn(linkButton, cards.length ? 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2' : 'bg-brand-600 text-white hover:bg-brand-700');
   const { type, ref } = episode.origin;
-  const next = example ? <Link to="/podcasts" className={link}>{t.podcasts.makeOwn}</Link>
+  const next = visitor ? null : example ? <Link to="/podcasts" className={link}>{t.podcasts.makeOwn}</Link>
     : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.podcasts.quizTopic}</Link>
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.podcasts.openLecture}</Link> : null;
 
@@ -153,10 +156,10 @@ export default function PodcastPage() {
         </Card>
       )}
 
-      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `${id}.${episode.locale}` : id} after={cards.length ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
-        onAsk={(i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+      <PodcastPlayer key={`${id}${episode.locale}`} id={example ? `${id}.${episode.locale}` : id} after={cards.length && !visitor ? <RememberButton /> : next} script={episode.script} locale={episode.locale} title={episode.title} listener={profile?.display_name?.split(' ')[0]} sources={sources}
+        onAsk={visitor ? undefined : (i) => { setAskLine(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
-      {cards.length > 0 && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
+      {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
         <section className="space-y-2">
@@ -170,9 +173,10 @@ export default function PodcastPage() {
         </section>
       )}
 
-      <GuestInvite episode={id} />
+      {!visitor && <GuestInvite episode={id} />}
 
       <div className="flex flex-wrap items-center gap-1">
+        {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
         {cloud && (
           <Button variant="secondary" size="sm" icon={<FileAudio className="size-4" />} loading={mp3 !== null} onClick={downloadMp3}>
             {mp3 ? t.podcasts.preparingMp3(mp3.done, mp3.total) : t.podcasts.downloadMp3}
@@ -181,7 +185,7 @@ export default function PodcastPage() {
         <Button variant="ghost" size="icon" aria-label={t.podcasts.downloadScript} title={t.podcasts.downloadScript} onClick={download}>
           <Download className="size-4" aria-hidden="true" />
         </Button>
-        <ReportButton kind="podcast" iconOnly text={() => `${episode.title}\n${scriptText(episode.script)}`} />
+        {!visitor && <ReportButton kind="podcast" iconOnly text={() => `${episode.title}\n${scriptText(episode.script)}`} />}
         {!example && (
           <Button variant="ghost" size="icon" aria-label={t.podcasts.delete} onClick={remove}>
             <Trash2 className="size-4" aria-hidden="true" />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '@/lib/copyText';
 import { ArrowRight, Flame, Lightbulb, Minus, Plus, RotateCcw, Share2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { publicUrl } from '@/lib/platform';
 import { canShare, share } from '@/lib/share';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
@@ -100,7 +101,8 @@ export default function SidesPage() {
   const goOn = () => begin(round, level);
   const alone = round.done.filter((d) => d === 'alone').length, again = round.ids.filter((_, i) => round.done[i] === 'hint');
   const shareResult = async () => {
-    const s = ts.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), t.game.numbers.levels[level], alone, SIDES_PER_DAY);
+    // The game opens without an account, so the link is worth sending along.
+    const s = `${ts.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), t.game.numbers.levels[level], alone, SIDES_PER_DAY)}\n${publicUrl('/play/sides')}`;
     if (canShare()) await share({ text: s }); else setCopied(await copyText(s));
   };
   const say = (n: Note) => n.kind === 'atoms' ? ts.hints.atoms : n.kind === 'counts' ? ts.hints.counts : n.kind === 'look' ? ts.hints.look(n.el, n.left, n.right)

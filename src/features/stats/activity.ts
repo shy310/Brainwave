@@ -7,6 +7,7 @@ import { isConnectionError } from '@/lib/connection';
 import { countLater } from '@/lib/outbox';
 import { bumpDay, localDay, type ActivityDelta, type DayActivity } from '@shared/activity';
 import { isFocusing } from '@/features/focus/focus';
+import { isVisitor } from '@/features/auth/visitor';
 
 const DEMO_KEY = 'bw.studyDays';
 const readDemo = (): DayActivity[] => {
@@ -16,6 +17,7 @@ const readDemo = (): DayActivity[] => {
 /** Study activity per day, in Supabase or (demo mode) this browser. Failures never interrupt studying. */
 export const activityRepo = {
   async bump(delta: ActivityDelta) {
+    if (isVisitor()) return; // nobody to count for
     const day = localDay();
     if (!supabase) { storage.set(DEMO_KEY, JSON.stringify(bumpDay(readDemo(), day, delta))); return; }
     const { error } = await supabase.rpc('bump_study_day', {

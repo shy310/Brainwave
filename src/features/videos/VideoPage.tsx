@@ -12,6 +12,7 @@ import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/features/tutor/ChatPanel';
 import { mediaRepo, type Media } from '@/features/media/repo';
 import { sceneText, toVideoLesson } from '@shared/videoLesson';
+import { SendLink } from '@/ui/SendLink';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
 import { watched, went } from '@/features/media/place';
@@ -23,6 +24,7 @@ import { useLectureQuotes } from '@/features/media/LectureWords';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { askConfirm } from '@/ui/Confirm';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 /** On its own: it knows every tool by name, and that is a lot of text. */
 const NowYou = lazy(() => import('./NowYou'));
@@ -33,6 +35,8 @@ export default function VideoPage() {
   const { id = '' } = useParams();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
+  /** Without an account: no questions to Wave, no cards to keep, no reports. */
+  const visitor = !useAuth().user;
   const [video, setVideo] = useState<Media | null | undefined>(undefined);
   const [others, setOthers] = useState<{ to: string; title: string }[]>([]);
   const [askScene, setAskScene] = useState<number | null>(null);
@@ -84,7 +88,7 @@ export default function VideoPage() {
   // One main thing to do at the end: remembering comes first, the rest is under the cards.
   const link = cn(linkButton, cards.length ? 'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2' : 'bg-brand-600 text-white hover:bg-brand-700');
   const { type, ref } = video.origin;
-  const next = example ? <Link to="/videos" className={link}>{t.videos.makeOwn}</Link>
+  const next = visitor ? null : example ? <Link to="/videos" className={link}>{t.videos.makeOwn}</Link>
     : type === 'topic' && ref ? <Link to={`/learn/topic/${ref}/quiz`} className={link}>{t.videos.quizTopic}</Link>
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.videos.openLecture}</Link> : null;
 
@@ -93,16 +97,17 @@ export default function VideoPage() {
       <PageHeader compact tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
         actions={<>
-          <ReportButton kind="video" iconOnly text={() => [video.title, ...lesson.scenes.map(sceneText)].join('\n')} />
+          {example && <SendLink path={`/videos/${id}`} title={video.title} />}
+          {!visitor && <ReportButton kind="video" iconOnly text={() => [video.title, ...lesson.scenes.map(sceneText)].join('\n')} />}
           {!example && <Button variant="ghost" size="icon" aria-label={t.videos.delete} onClick={remove}><Trash2 className="size-4" aria-hidden="true" /></Button>}
         </>} />
 
-      <VideoPlayer key={`${id}${video.locale}`} id={example ? `${id}.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length ? <RememberButton /> : next}
-        onAsk={(i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+      <VideoPlayer key={`${id}${video.locale}`} id={example ? `${id}.${video.locale}` : id} lesson={lesson} locale={video.locale} sources={sources} after={cards.length && !visitor ? <RememberButton /> : next}
+        onAsk={visitor ? undefined : (i) => { setAskScene(i); requestAnimationFrame(() => askRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
 
       <Suspense fallback={null}><NowYou lesson={lesson} topicId={type === 'topic' ? ref : undefined} example={example ? id : undefined} /></Suspense>
 
-      {cards.length > 0 && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
+      {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
         <section className="space-y-2">

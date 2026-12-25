@@ -4,6 +4,8 @@ import { useI18n } from '@/i18n';
 import { ChevronRight } from '@/ui/icons';
 import { ToolArt } from '@/ui/ToolArt';
 import type { VideoLesson } from '@shared/videoLesson';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { openToVisitors } from '@/features/auth/visitor';
 import { handsOn } from './handsOn';
 import { HANDS_TEXTS } from './handsTexts';
 
@@ -12,12 +14,15 @@ export const NowYou = ({ lesson, topicId, example }: { lesson: VideoLesson; topi
   const { locale } = useI18n();
   const tx = HANDS_TEXTS[locale];
   const next = useMemo(() => handsOn(lesson, { topicId, example }, locale), [lesson, topicId, example, locale]);
+  const { user } = useAuth();
   if (!next) return null;
+  const to = next.kind === 'find' ? next.found.to : next.kind === 'code' ? '/tutor/code' : '/play/lights';
+  if (!user && !openToVisitors(to.split('?')[0])) return null;
   const [title, body] = next.kind === 'find' ? [next.found.title, next.found.body] : tx[next.kind];
   return (
     <section aria-labelledby="now-you" className="space-y-2">
       <h2 id="now-you" className="font-display text-xl font-bold">{tx.title}</h2>
-      <Link to={next.kind === 'find' ? next.found.to : next.kind === 'code' ? '/tutor/code' : '/play/lights'}
+      <Link to={to}
         state={next.kind === 'code' ? { code: next.code, name: lesson.title } : next.kind === 'circuit' ? { circuit: next.text } : undefined}
         className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
         <ToolArt tool={next.kind === 'find' ? next.found.tool : next.kind === 'code' ? 'tutor' : 'games'} size={56} />

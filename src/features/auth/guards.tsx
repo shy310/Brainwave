@@ -4,6 +4,7 @@ import { useAuth } from './AuthProvider';
 import { BootScreen } from '@/app/BootScreen';
 import { NoConnection } from '@/ui/NoConnection';
 import { rememberReturnTo, takeReturnTo } from './returnTo';
+import { hasTried, openToVisitors } from './visitor';
 
 /** On the way to another page: Wave waits with the student until its code is here. */
 const Go = ({ to }: { to: string }) => <><BootScreen /><Navigate to={to} replace /></>;
@@ -14,13 +15,17 @@ const GoBack = () => {
   return <Go to={to} />;
 };
 
-/** Signed-in, onboarded students only. */
+/** Where somebody goes who tried something and now asks for a page that needs an account: more to try, or the form. */
+const wayIn = (pathname: string) => (!hasTried() || pathname === '/' ? '/signin' : pathname === '/videos' || pathname === '/podcasts' ? '/signin#try' : '/signin#start');
+
+/** Signed-in, onboarded students only, except for the few pages that are open to everyone. */
 export const RequireAuth = () => {
   const { user, profile, loading, unreachable, retry } = useAuth();
   const location = useLocation();
   if (loading) return <BootScreen />;
   if (unreachable) return <NoConnection onRetry={retry} />;
-  if (!user) { rememberReturnTo(location.pathname + location.search); return <Go to="/signin" />; }
+  if (!user && openToVisitors(location.pathname, location.search)) return <Outlet />;
+  if (!user) { rememberReturnTo(location.pathname + location.search); return <Go to={wayIn(location.pathname)} />; }
   if (!profile?.onboarded) { rememberReturnTo(location.pathname + location.search); return <Go to="/onboarding" />; }
   return <Outlet />;
 };

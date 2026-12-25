@@ -340,12 +340,12 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button>
           <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
-          <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
+          {onAsk && <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
             className={cn('inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white ring-1 ring-inset ring-white/35 hover:bg-white/25')}>
             <Hand className={cn('size-4', hand && 'animate-wave')} aria-hidden="true" />
             {hand ? tp.hand.lower : tp.hand.raise}
-          </button>
+          </button>}
           <select aria-label={tp.speed} title={tp.speed} value={rate} onChange={(e) => setRate(Number(e.target.value))} className={PLAYER_SELECT}>
             {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
           </select>

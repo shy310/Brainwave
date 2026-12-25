@@ -1,6 +1,7 @@
 import { knownAccount } from '@/lib/account';
 import { storage } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
+import { openToVisitors } from './visitor';
 
 const RETURN_KEY = 'bw.returnTo';
 /** Where to go after signing in (and onboarding): the page the visitor asked for. */
@@ -34,7 +35,7 @@ const mayBeSignedIn = () => {
  */
 export const startAtSignIn = () => {
   const { pathname, search, hash } = window.location;
-  if (OPEN.test(pathname) || CARRIES_SESSION.test(search + hash) || mayBeSignedIn()) return;
+  if (OPEN.test(pathname) || openToVisitors(pathname, search) || CARRIES_SESSION.test(search + hash) || mayBeSignedIn()) return;
   rememberReturnTo(pathname + search);
   window.history.replaceState(null, '', '/signin');
 };

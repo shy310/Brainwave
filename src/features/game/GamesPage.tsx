@@ -64,7 +64,9 @@ const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
  */
 export default function GamesPage() {
   const { t, locale } = useI18n();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  /** Without an account there are no lectures to play with. */
+  const visitor = !user;
   const young = isYoung(profile?.grade);
   const free = FREE[young ? 'young' : profile && gradeBand(profile.grade) === 'elementary' ? 'elementary' : 'older'];
   const tg = t.game;
@@ -74,10 +76,11 @@ export default function GamesPage() {
   const own = useRef<HTMLDivElement>(null);
   const { failed, fail, attempt, retry } = useFailed();
   useEffect(() => {
+    if (visitor) return;
     Promise.all([lectureRepo.studyMaterial('all'), folderRepo.list().catch(() => [])])
       .then(([p, f]) => { setPool(p); setFolders(f); })
       .catch(fail);
-  }, [attempt, fail]);
+  }, [attempt, fail, visitor]);
 
   const title = useCallback((l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale), [t, locale]);
   const count = useCallback((ls: StudyLecture[]) => buildGame(ls, title, Math.random, 500).length, [title]);
@@ -112,7 +115,7 @@ export default function GamesPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="games" back={{ to: '/', label: t.nav.home }} title={tg.title} subtitle={tg.subtitle} />
+      <ToolHero tool="games" back={{ to: visitor ? '/signin' : '/', label: t.nav.home }} title={tg.title} subtitle={tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
       {(young ? [free.slice(0, EASY), free.slice(EASY)] : [free]).map((list, part) => (
@@ -138,7 +141,7 @@ export default function GamesPage() {
       ))}
 
       {failed && !options && <NoConnection onRetry={retry} />}
-      {!options && !failed && <Loading label={t.common.loading} />}
+      {!options && !failed && !visitor && <Loading label={t.common.loading} />}
       {options && options.all === 0 && (
         <Alert>
           <p>{tg.notEnough}</p>

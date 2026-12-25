@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '@/lib/copyText';
 import { ArrowRight, Check, RotateCcw, Share2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { publicUrl } from '@/lib/platform';
 import { canShare, share } from '@/lib/share';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
@@ -73,7 +74,8 @@ export default function WherePage() {
   };
   const goOn = () => { setPin(null); setFound(false); };
   const shareResult = async () => {
-    const s = tw.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), t.game.numbers.levels[level], sum, PER_DAY * 100);
+    // The game opens without an account, so the link is worth sending along.
+    const s = `${tw.shareText(new Date().toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long' }), t.game.numbers.levels[level], sum, PER_DAY * 100)}\n${publicUrl('/play/where')}`;
     if (canShare()) await share({ text: s }); else setCopied(await copyText(s));
   };
 

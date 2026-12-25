@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BookOpenText, ClipboardCheck, FileAudio, GraduationCap, Hand, Mic, Sparkles } from '@/ui/icons';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
+import { ArrowDown, BookOpenText, ClipboardCheck, FileAudio, GraduationCap, Hand, Mic, Sparkles } from '@/ui/icons';
 import { useAuth } from './AuthProvider';
 import { useI18n, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -15,6 +16,10 @@ import { SUBJECTS } from '@shared/subjects';
 import { SubjectArt } from '@/features/learn/SubjectArt';
 import { SUBJECT_META } from '@/features/learn/subjects';
 import { LandingHero } from './LandingHero';
+import { TRY_TEXTS } from './tryTexts';
+
+/** Below the first screen, so its pictures don't hold the first screen up. */
+const TryNow = lazy(() => import('./TryNow'));
 
 /** Ask Supabase whether Google sign-in is switched on, so the button only shows when it works. */
 const useGoogleEnabled = () => {
@@ -40,7 +45,8 @@ const GoogleIcon = () => (
 );
 
 export default function SignInPage() {
-  const t = useT();
+  const { t, locale } = useI18n();
+  const tx = TRY_TEXTS[locale];
   const auth = useAuth();
   const googleEnabled = useGoogleEnabled();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -99,6 +105,13 @@ export default function SignInPage() {
     window.setTimeout(() => panel.current?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }), 450);
   };
 
+  // From something they tried: straight to the form, or to more to try.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#start') setMode('signup');
+    if (hash === '#start' || hash === '#try') document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, [hash]);
+
   return (
     <div className="min-h-dvh bg-bg">
       {/* The hero: the wordmark navy owns the first viewport so Wave the drop stands out, and it ends in a brainwave. */}
@@ -125,6 +138,8 @@ export default function SignInPage() {
                   </>
                 )}
               </div>
+              <button type="button" onClick={() => document.getElementById('try')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">{tx.jump}<ArrowDown className="size-4" aria-hidden="true" /></button>
               {auth.demo && <p className="mt-4 max-w-[46ch] text-sm text-white">{t.auth.demoBody}</p>}
             </div>
             <div className="order-1 lg:order-2"><LandingHero /></div>
@@ -134,6 +149,13 @@ export default function SignInPage() {
       </div>
 
       <div className="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
+        <section id="try" aria-labelledby="try-title" className="scroll-mt-6 space-y-6">
+          <div>
+            <h2 id="try-title" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{tx.title}</h2>
+            <p className="mt-3 text-lg text-muted">{tx.body}</p>
+          </div>
+          <Suspense fallback={<div className="min-h-[46rem] lg:min-h-[34rem]" />}><TryNow /></Suspense>
+        </section>
         <HowItWorks />
         <Showcase />
         <Subjects />

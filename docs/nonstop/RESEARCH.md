@@ -1099,3 +1099,13 @@ Read as search summaries, not whole pages. The student: a seven-year-old, and ev
 - **Languages count from different hours**: "half past seven" is "half of the eighth" in Russian, like in German and Dutch ([Bock and others, 2003](https://www.mpi.nl/world/materials/publications/levelt/Bock_Minding_the_clock_2003.pdf)). -> Times are written per language, never translated word by word.
 - **Older students struggle too**: British teachers swapped exam-hall clocks for digital ones ([CBS](https://www.cbsnews.com/news/u-k-schools-getting-rid-of-analog-clocks-because-teens-cannot-tell-time/), 2018). -> The game stands in every grade's list.
 - No study found on whether linked hands teach better. That part is our own judgement.
+
+## Cycle 100: the first two minutes of a stranger
+
+Read as search summaries, not whole pages; most are guides by companies, so the numbers only point a direction.
+
+- **A sign-up wall before anything is seen** is named again and again as a reason to leave ([Eleken](https://www.eleken.co/blog-posts/mobile-app-onboarding-best-practices), [VWO](https://vwo.com/blog/mobile-app-onboarding-guide/), [Appcues](https://www.appcues.com/blog/mobile-onboarding)). On our live site even the lessons that come with the app were behind it. -> They open without an account.
+- **First win within two minutes, profile questions after it** ([about learning apps](https://dev.to/alichherawalla/how-edtech-companies-reduce-learner-attrition-with-mobile-58b6), [Buildfire](https://buildfire.com/app-onboarding/)); [Duolingo](https://medium.com/@kotarina832/building-effective-onboarding-experiences-lessons-from-duolingo-7aa2af536020) lets people start a lesson before they have an account. -> One tap from the first page to a lesson.
+- About a quarter of the people come back on the second day, and fewer than one in ten after a week ([Userpilot](https://userpilot.com/blog/mobile-app-engagement/)). We don't measure ours.
+- **What people hate in AI note takers**: a recording that is gone after long waiting ([Turbo AI reviews](https://justuseapp.com/en/app/6502794561/turbolearn-ai-note-taker/reviews)), failed uploads ([Coconote](https://tldv.io/blog/coconote-review/)). Ours keeps the recording on the device first (earlier cycles).
+- Not found: a real experiment on trying first against signing up first in a learning app.

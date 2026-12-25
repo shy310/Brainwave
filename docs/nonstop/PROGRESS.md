@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 99 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 100 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 100: try it without an account
+
+- Helps: whoever got a link or found the site and doesn't know yet whether it is any good. Better than polishing the first page: the app itself is the best argument.
+- `src/features/auth/visitor.ts` (which pages are open), `guards.tsx`, `src/app/Frame.tsx` (whole app or only the page), `VisitorShell.tsx`, `TryNow.tsx`, `tryTexts.ts`. A new game without lectures or a new example is open by itself; `tests/unit/visitor.test.ts` compares the lists.
+- Decision: open pages ask our server for nothing but `/api/health`, checked in a test. `track()` and natural voices are off for visitors.
+- Found by the tests on the way: the list of open pages pulled the lessons' code into the first download (now `exampleIds.ts`), and "Hold up fingers" asked the database for a visitor's lectures.
+- Tested: types, 2,170 unit tests, build, first-load limit, visitor specs in four languages, account specs. Full run on the build of cycle 98: 1,543 passed, 9 skipped, plus 57 account tests. The full run on this build comes next.
+- Known limit: whoever confirms the email in another tab starts at Home and not where they were.
 
 ### Cycle 99: telling the time
 

@@ -1,8 +1,7 @@
 import { createBrowserRouter } from 'react-router';
-import { AppShell } from './AppShell';
+import { Frame } from './Frame';
 import { PageTop } from './PageTop';
 import { RequireAuth, RequireGuest, RequireUser } from '@/features/auth/guards';
-import { ProgressProvider } from '@/features/learn/ProgressProvider';
 import { RouteError } from './RouteError';
 import { BootScreen } from './BootScreen';
 import { startAtSignIn } from '@/features/auth/returnTo';
@@ -49,7 +48,7 @@ export const router = createBrowserRouter([{
       // A clean page for printing or saving notes as PDF (no app header or menus).
       path: '/lectures/:id/print', lazy: page(() => import('@/features/lectures/PrintLecturePage')),
     }, {
-      element: <ProgressProvider><AppShell /></ProgressProvider>,
+      element: <Frame />,
       children: [
         { index: true, lazy: page(() => import('@/features/home/HomePage')) },
         { path: 'learn', lazy: page(() => import('@/features/learn/LearnPage')) },

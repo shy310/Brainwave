@@ -11,6 +11,7 @@ import { clearCopies } from '@/lib/copies';
 import { forgetChats } from '@/features/tutor/chats';
 import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
+import { setVisitor } from './visitor';
 import type { Profile, ProfileUpdate } from '@shared/profile';
 import type { Locale } from '@shared/locales';
 
@@ -134,6 +135,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (profile) setAiContext({ locale: profile.notes_language ?? profile.locale, grade: profile.grade });
   }, [profile]);
+
+  // Said while rendering: the pages below ask for it in their first effects.
+  setVisitor(!loading && !user);
 
   const value = useMemo<AuthState>(() => ({
     user, profile, loading, unreachable, retry, demo: isDemo,

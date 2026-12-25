@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 100: try it without an account
+
+- Until now a visitor had to make an account, and confirm an email, before seeing anything. Now all 17 example lessons, the 4 example episodes and the 18 games that need no lectures open for everyone. Try: open the first page signed out and tap "Try something first".
+- So a link to one of them works for a friend without an account too, for example `/videos/example-pill`.
+- What costs money or belongs to a student (asking Wave, keeping cards, natural voices, lectures) still needs an account. Visitors hear their device's own voice, and nothing about them is saved on our server.
+- Example lessons and episodes have a "Send to a friend" button, and "Share" in the three daily puzzles (Where is it?, Numbers, Sides) now sends the link along with the result.
+- "Create account" brings them back to the page they were on, if they stay in the same tab.
+
 ## Cycle 99: what time is it?
 
 - New game for young children: "Wave's day" (Games, or `/play/clock`). Six moments from getting up to going to bed: set the clock, then read one, in turns. Try dragging the long hand all the way round: the short one moves on by one number, like in a real clock.
