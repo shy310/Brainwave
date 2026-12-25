@@ -25,9 +25,9 @@ import { gradeBand, isYoung } from '@shared/grades';
 
 /** The games that need nothing, the ones that suit the grade first. */
 const FREE = {
-  young: ['ten', 'numbers', 'luck', 'push', 'moon', 'lights', 'fingers', 'where', 'voice', 'parts', 'when', 'line', 'trip', 'price', 'peas', 'moths', 'sides'],
-  elementary: ['line', 'numbers', 'fingers', 'where', 'moon', 'lights', 'luck', 'push', 'voice', 'parts', 'trip', 'price', 'when', 'peas', 'moths', 'ten', 'sides'],
-  older: ['where', 'when', 'fingers', 'moths', 'trip', 'price', 'voice', 'lights', 'luck', 'parts', 'peas', 'push', 'sides', 'moon', 'line', 'numbers', 'ten'],
+  young: ['ten', 'clock', 'numbers', 'luck', 'push', 'moon', 'lights', 'fingers', 'where', 'voice', 'parts', 'when', 'line', 'trip', 'price', 'peas', 'moths', 'sides'],
+  elementary: ['line', 'numbers', 'fingers', 'clock', 'where', 'moon', 'lights', 'luck', 'push', 'voice', 'parts', 'trip', 'price', 'when', 'peas', 'moths', 'ten', 'sides'],
+  older: ['where', 'when', 'fingers', 'moths', 'trip', 'price', 'voice', 'lights', 'luck', 'parts', 'peas', 'push', 'sides', 'moon', 'line', 'numbers', 'clock', 'ten'],
 } as const;
 /** How many of them a young child meets first. */
 const EASY = 4;

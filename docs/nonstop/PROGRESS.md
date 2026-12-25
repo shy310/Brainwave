@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 98 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 99 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 99: telling the time
+
+- Helps: a child in kindergarten to grade 3. "Telling Time" had nothing to play, and a quiz can't let anyone turn a hand. `shared/clock.ts`, `ClockPage.tsx`, `ClockFace.tsx`, `clockTexts.ts`.
+- Decision: the hands are always linked, one turn of the long one is one hour. Two tries, then the answer is shown. No timer.
+- Checked: types, 2,167 unit tests, build, 15 browser tests (four languages on a 320×640 phone, dragging, keyboard, accessibility), pictures on phone, tablet and laptop, light and dark.
+- Not testable here: a real child, a real finger on the hands, how natural the Hebrew, Arabic and Russian times sound aloud.
 
 ### Cycle 98: sums that are only said
 

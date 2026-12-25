@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 99: what time is it?
+
+- New game for young children: "Wave's day" (Games, or `/play/clock`). Six moments from getting up to going to bed: set the clock, then read one, in turns. Try dragging the long hand all the way round: the short one moves on by one number, like in a real clock.
+- Three levels: only the short hand, half past, and all times in steps of five minutes. The grade chooses the first one.
+- A wrong answer gets a reason: hands mixed up, the hour that isn't full yet, the number read as minutes. After the second one the clock shows how it goes.
+- Times are said the way people say them in each language, and are read aloud to children who can't read yet. Buttons and arrow keys work too.
+
 ## Cycle 98: sums that are only said
 
 - The app now also checks sums said in words: "three times fourteen is forty-four", in all four languages. Until now it only saw sums written with signs.

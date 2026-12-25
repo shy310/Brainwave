@@ -273,6 +273,7 @@ export const en = {
     when: { name: 'Which came first?', body: 'Pyramids, printing, the Moon: put events in order.' },
     ten: { name: 'Make ten', body: 'Count the dots, fill the ten, add and take away. It can be read aloud.' },
     moon: { name: 'Where is the Moon?', body: 'You see its shape. Find its place around the Earth.' },
+    clock: { name: 'Wave’s day', body: 'Set the clock and read it, from morning to night.' },
     moths: { name: 'Hidden moths', body: 'You’re the bird. Who stays hidden, and what are the young ones like?' },
     fingers: { name: 'Fingers up!', body: 'For friends around one phone: think alone, show together, talk it over.' },
     price: { name: 'The right price', body: 'A heat wave comes. What will lemonade cost now?' },
