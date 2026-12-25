@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { Users } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { useAuth } from '@/features/auth/AuthProvider';

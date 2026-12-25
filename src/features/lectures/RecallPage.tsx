@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { ltr } from '@/ui/ltr';
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useRef, useState } from 'react';
@@ -13,11 +14,10 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Textarea } from '@/ui/Field';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { NoConnection } from '@/ui/NoConnection';
 import { BackLink } from '@/ui/PageHeader';
 import { RichInline } from '@/ui/Rich';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { track } from '@/features/stats/activity';
 import { MAX_CARDS } from '@shared/cardEdit';
 import { afterRound, cardFor, firstWords, recallParts, stillThere, type RecallPart } from '@shared/recall';
@@ -110,7 +110,7 @@ export default function RecallPage() {
 
       {!round ? (
         <Card className="flex flex-wrap items-center gap-5 p-5 sm:p-6">
-          <LiveWave expression="thinking" size={88} className="shrink-0" />
+          
           <div className="min-w-0 flex-[1_1_15rem] space-y-3">
             <p className="font-display text-xl font-bold">{tr.lastTime(there.missed.length)}</p>
             <div className="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@ export default function RecallPage() {
             </div>
             {ticked === null ? (
               <>
-                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-full bg-brand-50 px-3.5 py-1.5 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
+                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-xl bg-brand-50 px-3.5 py-1.5 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
                 <div className="space-y-2.5">
                   <label htmlFor="recall" className="block text-sm text-muted">{tr.how}</label>
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />
@@ -159,7 +159,7 @@ export default function RecallPage() {
                     const on = ticked.includes(x.key);
                     return (
                       <button key={x.key} type="button" role="checkbox" aria-checked={on} onClick={() => setTicked(on ? ticked.filter((k) => k !== x.key) : [...ticked, x.key])}
-                        className={cn('flex w-full items-start gap-3 rounded-[1.25rem] border-2 px-3.5 py-3 text-start transition-[background-color,border-color] duration-200',
+                        className={cn('flex w-full items-start gap-3 rounded-2xl border-2 px-3.5 py-3 text-start transition-[background-color,border-color] duration-200',
                           on ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-line bg-surface hover:border-brand-300')}>
                         <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" dir="auto">{x.term && <strong className="block"><RichInline text={x.term} /></strong>}<RichInline text={x.text} /></span>
@@ -175,7 +175,7 @@ export default function RecallPage() {
       ) : (
         <Card className="animate-fade-in space-y-5 p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-5">
-            <LiveWave expression={lost.length ? 'happy' : 'starry'} size={96} className="shrink-0" />
+            <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">
               <p className="font-display text-xl font-bold">{tr.result(round.got.length, total)}</p>
               <p className="text-muted">{lost.length ? tr.gaps : tr.noGaps}</p>

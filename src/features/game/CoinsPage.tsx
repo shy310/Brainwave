@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, Volume2, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSayLines } from '@/features/media/useSayLines';
@@ -59,7 +59,7 @@ export default function CoinsPage() {
       <Segmented<CoinPart> fill even={false} label={tx.part} value={part} onChange={go} options={COIN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
-          <LiveWave expression="happy" size={96} className="mx-auto" />
+          <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           {part !== 'more' && (
@@ -180,7 +180,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
             {Good && <Good className="size-14 text-accent-400 short:size-10" weight="fill" aria-hidden="true" />}
             <bdi className="rounded-lg bg-white px-3 py-1 font-display text-xl font-bold text-[#0b2559]">{money(task.price, locale)}</bdi>
             {task.part === 'change' && <span className="flex items-center" aria-hidden="true">{task.paid.map((v, i) => <Money key={i} value={v} locale={locale} size={0.85} />)}</span>}
-            <LiveWave expression={over ? 'happy' : 'neutral'} size={48} className="ms-auto shrink-0" />
+            
           </div>
           <div role="group" aria-label={tx.counter} className="min-h-[6.5rem] bg-[#7a4a21] p-2 short:min-h-[4.5rem] low:min-h-[4.5rem]" data-testid="counter" data-total={total(coins)}>
             <p className="flex min-h-6 justify-between px-1 text-sm font-semibold"><span>{tx.counter}</span><bdi className="tabular-nums">{count}</bdi></p>

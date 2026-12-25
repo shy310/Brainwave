@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, Check, Minus, Plus, RotateCcw, Volume2, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSayLines } from '@/features/media/useSayLines';
@@ -50,7 +50,7 @@ export default function ClockPage() {
       <Segmented<ClockPart> fill even={false} label={tx.part} value={part} onChange={go} options={CLOCK_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
-          <LiveWave expression="sleepy" size={96} className="mx-auto" />
+          <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <ol className="grid grid-cols-3 gap-3 low:grid-cols-6" data-testid="day">
@@ -116,7 +116,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
         <div className="flex items-center gap-3 pb-3 text-white short:pb-2">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-accent-400"><Look className="size-7" weight="fill" aria-hidden="true" /></span>
           <p className="min-w-0 flex-1 text-lg font-semibold leading-tight">{tx.doing[task.doing]}</p>
-          <LiveWave expression={over ? 'happy' : task.doing === 'bed' ? 'sleepy' : 'neutral'} size={44} className="shrink-0" />
+          
         </div>
         <ClockFace t={over || set ? mine : task.t} one={part === 'hour'} step={STEP[part]} label={tx.clock} says={set || over ? timeWords(over ? task.t : mine, locale) : tx.hands(h, m ? (h % 12) + 1 : 0, part === 'hour' ? 0 : m / 5 || 12)}
           between={m > 0 && (Boolean(over) || wrong.length > 0) && (!set || Boolean(over))} fives={part === 'five' && (Boolean(over) || wrong.length > 0)}

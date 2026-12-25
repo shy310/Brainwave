@@ -2,43 +2,39 @@ import { Link } from 'react-router';
 import { Clapperboard, FileText, Headphones, Languages, MessageCircle, Mic, MonitorPlay, Search, Upload, type IconType } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Sheet } from '@/ui/Sheet';
-import { KeyTile } from '@/ui/KeyTile';
-import { TOOL_META, type Tool } from '@/ui/tools';
-import { ToolArt } from '@/ui/ToolArt';
-import { HELP_NAV, STUDY_NAV } from './nav';
+import { TOOL_META } from '@/ui/tools';
+import { cn } from '@/lib/cn';
+import { HELP_NAV, STUDY_NAV, type NavItem } from './nav';
 
 type MakeId = 'record' | 'upload' | 'youtube' | 'document' | 'video' | 'podcast' | 'words' | 'tutor';
 
-/** Everything you can start from the "+" button, and where it goes. All existing pages. */
-const MAKE: { id: MakeId; to: string; icon: IconType; tint: string; art?: Tool }[] = [
-  { id: 'record', to: '/lectures/new', icon: Mic, tint: 'from-brand-400 to-brand-700', art: 'lectures' },
-  { id: 'upload', to: '/lectures/new?tab=upload', icon: Upload, tint: 'from-violet-400 to-violet-700' },
-  { id: 'youtube', to: '/lectures/new?tab=youtube', icon: MonitorPlay, tint: 'from-coral-400 to-coral-600' },
-  { id: 'document', to: '/lectures/new?tab=pdf', icon: FileText, tint: 'from-emerald-400 to-emerald-600' },
-  { id: 'video', to: '/videos', icon: Clapperboard, tint: TOOL_META.videos.tile, art: 'videos' },
-  { id: 'podcast', to: '/podcasts', icon: Headphones, tint: TOOL_META.podcasts.tile, art: 'podcasts' },
-  { id: 'words', to: '/words?new=1', icon: Languages, tint: TOOL_META.words.tile },
-  { id: 'tutor', to: '/tutor', icon: MessageCircle, tint: TOOL_META.tutor.tile },
+/** Everything you can start from "New", and where it goes. What brings material in comes first. */
+const MAKE: { id: MakeId; to: string; icon: IconType }[] = [
+  { id: 'record', to: '/lectures/new', icon: Mic },
+  { id: 'upload', to: '/lectures/new?tab=upload', icon: Upload },
+  { id: 'youtube', to: '/lectures/new?tab=youtube', icon: MonitorPlay },
+  { id: 'document', to: '/lectures/new?tab=pdf', icon: FileText },
+  { id: 'video', to: '/videos', icon: Clapperboard },
+  { id: 'podcast', to: '/podcasts', icon: Headphones },
+  { id: 'words', to: '/words?new=1', icon: Languages },
+  { id: 'tutor', to: '/tutor', icon: MessageCircle },
 ];
 
-/**
- * "+": one sheet with every way to make something new. Recording comes first
- * and spans the row; the rest are keycap tiles that settle in one after another.
- */
+/** "New": one window with every way to make something. Recording is the big one, the rest are lines. */
 export const CreateSheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const t = useT();
   const tm = t.shell.make;
   return (
     <Sheet open={open} onClose={onClose} title={t.shell.createTitle} className="sm:max-w-lg">
-      <ul className="create-grid grid grid-cols-2 gap-2.5 pt-1">
-        {MAKE.map((m) => (
-          <li key={m.id} className={m.id === 'record' || m.id === 'tutor' ? 'col-span-2' : undefined}>
-            <Link to={m.to} onClick={onClose}
-              className={`group flex h-full items-center gap-3 rounded-[1.5rem] p-3 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${m.id === 'record' ? 'bg-accent-300 text-brand-950 dark:bg-accent-400' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800'}`}>
-              {m.art ? <ToolArt tool={m.art} size={m.id === 'record' ? 56 : 48} /> : <KeyTile icon={m.icon} tint={m.tint} size="md" />}
+      <ul>
+        {MAKE.map(({ id, to, icon: Icon }, i) => (
+          <li key={id} className={i > 1 ? 'border-t-[1.5px] border-line' : i ? 'mt-1' : undefined}>
+            <Link to={to} onClick={onClose}
+              className={cn('flex min-h-14 items-center gap-4 rounded-xl py-2', i ? '-mx-2 px-2 hover:bg-surface-2' : 'press bg-brand-600 px-4 text-white hover:bg-brand-700')}>
+              <Icon className={cn('size-6 shrink-0', i > 0 && 'text-link')} weight="bold" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block font-semibold leading-tight">{tm[m.id].title}</span>
-                <span className={`mt-0.5 block text-xs ${m.id === 'record' ? 'text-brand-950/75' : 'text-muted'}`}>{tm[m.id].body}</span>
+                <span className="block font-semibold leading-tight">{tm[id].title}</span>
+                <span className={cn('mt-0.5 block text-sm', i ? 'text-muted' : 'text-white/85')}>{tm[id].body}</span>
               </span>
             </Link>
           </li>
@@ -48,26 +44,26 @@ export const CreateSheet = ({ open, onClose }: { open: boolean; onClose: () => v
   );
 };
 
-/** The grid button: every study and help tool, as a grid of icons. */
+/** "Study tools": every tool there is, with a way to find anything on top. */
 export const StudySheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const t = useT();
+  const sections: [string, NavItem[]][] = [[t.shell.sections.study, STUDY_NAV], [t.shell.sections.help, HELP_NAV.filter((x) => x.to !== '/search')]];
   return (
-    <Sheet open={open} onClose={onClose} title={t.shell.studyTitle}>
-      <Link to="/search" onClick={onClose} aria-keyshortcuts="Control+K Meta+K" className="mb-4 flex min-h-12 items-center gap-3 rounded-full bg-surface-2 px-4 text-muted transition-colors hover:bg-brand-100 dark:hover:bg-brand-800">
+    <Sheet open={open} onClose={onClose} title={t.shell.studyTitle} className="sm:max-w-lg">
+      <Link to="/search" onClick={onClose} aria-keyshortcuts="Control+K Meta+K" className="mb-5 flex min-h-12 items-center gap-3 rounded-xl border-2 border-line px-4 text-muted hover:border-brand-300">
         <Search className="size-5 shrink-0" aria-hidden="true" />{t.shell.findAnything}
-        <kbd aria-hidden="true" dir="ltr" className="ms-auto rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-xs max-lg:hidden">{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
+        <kbd aria-hidden="true" dir="ltr" className="ms-auto rounded-md bg-surface-2 px-1.5 py-0.5 font-sans text-xs max-lg:hidden">{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
       </Link>
-      {[[t.shell.sections.study, STUDY_NAV], [t.shell.sections.help, HELP_NAV.filter((x) => x.to !== '/search')]].map(([heading, items]) => (
-        <section key={heading as string} className="pb-4">
-          <h3 className="mb-2 text-sm font-semibold text-muted">{heading as string}</h3>
-          <ul className="create-grid grid grid-cols-3 gap-2">
-            {(items as typeof STUDY_NAV).map((it) => {
+      {sections.map(([heading, items]) => (
+        <section key={heading} className="pb-4">
+          <h3 className="mb-1 text-sm font-semibold text-muted">{heading}</h3>
+          <ul className="grid grid-cols-2 gap-x-4">
+            {items.map((it) => {
+              const Icon = TOOL_META[it.tool].icon;
               return (
                 <li key={it.to}>
-                  <Link to={it.to} onClick={onClose}
-                    className="group flex h-full flex-col items-center gap-2 rounded-2xl p-2.5 text-center text-xs font-semibold leading-tight transition-colors hover:bg-surface-2">
-                    <ToolArt tool={it.tool} size={56} />
-                    {it.label(t)}
+                  <Link to={it.to} onClick={onClose} className="-mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 font-semibold leading-tight hover:bg-surface-2">
+                    <Icon className="size-6 shrink-0 text-link" weight="bold" aria-hidden="true" />{it.label(t)}
                   </Link>
                 </li>
               );

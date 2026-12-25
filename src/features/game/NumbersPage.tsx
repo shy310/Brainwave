@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '@/lib/copyText';
 import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Undo2 } from '@/ui/icons';
@@ -9,7 +10,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -93,7 +93,7 @@ export default function NumbersPage() {
 
       {finished && showEnd ? (
         <section className="animate-fade-in flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
-          <LiveWave expression="starry" size={96} className="shrink-0" />
+          <WaveHere />
           <div className="min-w-0 flex-[1_1_14rem] space-y-3">
             <h2 className="font-display text-xl font-bold">{tn.allDone}</h2>
             <p className="text-muted">{tn.allDoneBody}</p>
@@ -186,7 +186,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
 
         {won ? (
           <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-            <LiveWave expression="love" size={64} className="shrink-0" />
+            
             <div className="min-w-0 flex-[1_1_12rem]">
               <h2 className="font-display text-xl font-bold">{tn.solved}</h2>
               {shortest && (shortest.length < turns.length

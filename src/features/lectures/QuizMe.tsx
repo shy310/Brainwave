@@ -1,9 +1,9 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Lightbulb, RotateCcw, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Rich } from '@/ui/Rich';
 import { QUIZ_ME_TEXTS, startOf } from './quizMeTexts';
 import { useKeepAwake } from './useKeepAwake';
@@ -62,13 +62,13 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
           <div className="my-auto space-y-4 py-2 [overflow-wrap:anywhere]">
             {!card ? (
               <div className="space-y-4 text-center">
-                <LiveWave expression="laughing" size={112} className="mascot-live mx-auto" />
+                <WaveHere />
                 <p className="font-display text-2xl font-bold">{tx.ended}</p>
                 {first.size > 0 && <p className="text-lg">{tx.result([...first.values()].filter(Boolean).length, first.size)}</p>}
-                <Button variant="sun" size="lg" autoFocus onClick={onClose}>{tx.back}</Button>
+                <Button variant="white" size="lg" autoFocus onClick={onClose}>{tx.back}</Button>
               </div>
             ) : step === 'hand' ? <>
-              <div className="text-center"><LiveWave expression="happy" size={96} className="mascot-live mx-auto [@media(max-height:36rem)]:hidden" /><p className="font-display text-2xl font-bold">{tx.hand}</p><p className="mt-1 text-white/85">{tx.body}</p></div>
+              <div className="text-center"><WaveHere /><p className="font-display text-2xl font-bold">{tx.hand}</p><p className="mt-1 text-white/85">{tx.body}</p></div>
               <ol className="space-y-3 rounded-3xl bg-white/10 p-4">
                 {tx.rules.map((r, i) => (
                   <li key={r} className="flex items-start gap-3"><span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-400 text-sm font-bold text-brand-950">{i + 1}</span><span className="pt-0.5">{r}</span></li>
@@ -85,7 +85,7 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
               </div>
               {step === 'ask' && hint && (hinted
                 ? <p role="status" className="flex min-h-11 items-center gap-2 px-1"><Lightbulb className="size-5 shrink-0 text-accent-300" aria-hidden="true" /><span>{tx.hintIs} <bdi className="font-bold">{hint}…</bdi></span></p>
-                : <button type="button" onClick={() => { setHinted(true); top.current?.focus({ preventScroll: true }); }} className="flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold hover:bg-white/20"><Lightbulb className="size-5" aria-hidden="true" />{tx.hint}</button>)}
+                : <button type="button" onClick={() => { setHinted(true); top.current?.focus({ preventScroll: true }); }} className="flex min-h-11 items-center gap-2 rounded-xl bg-white/12 px-4 font-semibold hover:bg-white/20"><Lightbulb className="size-5" aria-hidden="true" />{tx.hint}</button>)}
             </>}
           </div>
         </div>

@@ -107,7 +107,7 @@ export const ForcesDrawing = ({ pushed: p, scale, going, until, icon, russian, s
         {net && n > 0 && (flat ? <Arrow x={start} y={45} dx={sum[0] * scale[0]} dy={0} color={INK.yellow} wide={2.3} className="stage-fade" /> : <Arrow x={column} y={sum[1] > 0 ? 33 : 13} dx={sum[0] * scale[0]} dy={-sum[1] * scale[0]} color={INK.yellow} wide={2.3} className="stage-fade" />)}
       </svg>
       <span className="absolute grid place-items-center text-white" style={{ left: `${X - W / 2}%`, top: `${(Y - H / 2) * 2}%`, width: `${W}%`, height: `${H * 2}%` }}>
-        {Icon ? <Icon weight="duotone" className="size-[7.5cqw]" /> : p.said && <span className="whitespace-nowrap font-display text-[max(0.75rem,3.2cqw)] font-bold leading-none" dir="ltr">{shortN(p.kg)} {russian ? 'кг' : 'kg'}</span>}
+        {Icon ? <Icon weight="bold" className="size-[7.5cqw]" /> : p.said && <span className="whitespace-nowrap font-display text-[max(0.75rem,3.2cqw)] font-bold leading-none" dir="ltr">{shortN(p.kg)} {russian ? 'кг' : 'kg'}</span>}
       </span>
       {Icon && p.said && <Name x={2} y={46} align="left" color="#ffffffd9" still><span dir="ltr">m = {shortN(p.kg)} {russian ? 'кг' : 'kg'}</span></Name>}
       {arrows.map(({ f, x, y, dx, flat: level, side, name }) => {

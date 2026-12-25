@@ -1,4 +1,4 @@
-import { REST, SPARK, TALL, bend, body, curlTip, eye, hollow, lit, sparkHome, type Pose } from './shape';
+import { FEELINGS, REST, SPARK, TALL, bend, body, curlTip, eye, hollow, lit, sparkHome, type Pose } from './shape';
 import type { Feeling, Point } from './bus';
 
 /** A place on the page: an element marked `data-wave="name"`, and the edge he uses. `at` runs along the edge in reading direction. */
@@ -13,16 +13,6 @@ const FEEL: Partial<Record<Key, [number, number]>> = {
   gx: [4.6, 0.9], gy: [4.6, 0.9], openA: [8, 0.9], openB: [8, 0.9], half: [5, 0.9], slope: [5, 0.9], arc: [8, 1], eye: [5, 0.6], wide: [5, 0.6],
   sq: [3.3, 0.36], lean: [1.8, 0.58], bow: [2, 0.5], tilt: [2, 0.6], spin: [2.4, 0.8], face: [2.3, 0.8], curl: [2.3, 0.3], long: [2.6, 0.45], wob: [4.2, 0.17],
   sx: [1.9, 0.42], sy: [1.9, 0.42], sr: [1.5, 0.8], ss: [3, 0.5], d: [2, 0.74], auto: [2.2, 0.6],
-};
-export const FEELINGS: Record<Feeling, Partial<Pose>> = {
-  happy: { openA: 0, openB: 0, arc: 1, sq: 1.05, curl: -6 },
-  curious: { eye: 1.16, wide: 1.1, lean: 0.34, tilt: 5, curl: -14, long: 4, sq: 1.05 },
-  thinking: { gx: 0.5, gy: -0.75, half: 0.3, lean: -0.2, curl: 16, sx: -26, sy: -22 },
-  surprised: { eye: 1.2, wide: 1.5, sq: 1.19, curl: -26, long: 9, sy: -16 },
-  proud: { openA: 0.1, openB: 0.1, arc: 1, sq: 1.26, bow: 0.45, lean: -0.16, gy: -0.8, curl: -20, sy: -14, ss: 1.5 },
-  worried: { slope: -1, half: 0.32, eye: 1.02, sq: 0.9, curl: 24, lean: -0.12, sy: 12, ss: 0.85 },
-  sleepy: { half: 0.52, openA: 0.85, openB: 0.85, arc: -1, sq: 0.86, curl: 26, gy: 0.4, lean: 0.1, sy: 16, ss: 0.85 },
-  cheeky: { openB: 0, arc: 0.7, lean: 0.3, tilt: 5, curl: 10 },
 };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

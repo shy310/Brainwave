@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { useHideTabBar } from '@/app/chrome';
 import { BackLink } from '@/ui/PageHeader';
 import { guessesFor, SAMPLES, type SampleId } from '@shared/codeBoard';
@@ -91,7 +90,7 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
     <div className="mx-auto max-w-2xl space-y-5">
       <BackLink to="/tutor" label={back} />
       <header className="flex items-center gap-4">
-        <LiveWave expression="thinking" size={72} className="shrink-0" />
+        
         <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
       </header>
       <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">

@@ -1,7 +1,8 @@
+import { WaveHere } from '@/wave/Here';
 import { useMemo, useState } from 'react';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link } from 'react-router';
 import { Target } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -9,7 +10,6 @@ import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
-import { Mascot } from '@/ui/Mascot';
 import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { linkButton } from '@/ui/linkButton';
@@ -74,12 +74,12 @@ export default function WeakSpotsPage() {
           </>} />
       ) : total === 0 && resting > 0 ? (
         <Card className="flex flex-col items-center gap-2 p-6 text-center">
-          <Mascot mood="happy" size={104} />
+          <WaveHere />
           <p className="font-display text-2xl font-bold">{tx.enough}</p>
           <p className="max-w-md text-balance text-muted">{tx.why}</p>
         </Card>
       ) : total === 0 ? (
-        <EmptyState icon={Target} body={tw.empty} />
+        <EmptyState body={tw.empty} />
       ) : (
         <Card className="flex flex-col items-center gap-4 p-6 text-center short:gap-2 short:p-4">
           <span className="flex short:hidden size-14 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-300"><Target className="size-7" aria-hidden="true" /></span>

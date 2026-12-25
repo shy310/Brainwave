@@ -31,7 +31,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
           <li key={m.key} data-testid="then-now" className="space-y-2 rounded-2xl bg-surface p-3.5 shadow-[var(--shadow-soft)] [overflow-wrap:anywhere]">
             <p className="font-medium" dir="auto"><RichInline text={m.question.prompt} /></p>
             <div className="flex items-start gap-3 text-muted">
-              <X className="mt-1 size-4 shrink-0 text-coral-700 dark:text-coral-300" weight="bold" aria-hidden="true" />
+              <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-hidden="true" />
               <p className="min-w-0"><span className="block text-sm">{m.picked ? tx.said(day(m.lastWrong)) : tx.away(day(m.lastWrong))}</span>{m.picked && <bdi><RichInline text={m.picked} /></bdi>}</p>
             </div>
             <div className="flex items-start gap-3">

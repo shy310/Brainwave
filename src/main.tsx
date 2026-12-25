@@ -11,7 +11,6 @@ import { AuthProvider } from './features/auth/AuthProvider';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import type { Locale } from '@shared/locales';
 import '@fontsource-variable/rubik/index.css';
-import '@fontsource/varela-round/index.css';
 import './styles.css';
 import { isNativeApp } from './lib/platform';
 import { teachContainers } from './lib/oldBrowser';

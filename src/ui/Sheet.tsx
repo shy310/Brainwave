@@ -91,18 +91,18 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
     <dialog ref={ref} aria-labelledby={titleId} onClose={() => { if (isOpen.current) onClose(); }}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className={cn('m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)]',
-        'animate-pop-in backdrop:animate-fade-in backdrop:bg-black/40',
+      className={cn('m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-[var(--radius-card)] bg-surface p-0 text-fg shadow-[var(--shadow-float)]',
+        'animate-pop-in backdrop:animate-fade-in backdrop:bg-[#06193f]/60',
         'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up', className)}>
       {(open || shown) && (
         <div className="flex max-h-[85dvh] flex-col">
           <div className="shrink-0 touch-none max-sm:cursor-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-          <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
+          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
           <div className="flex shrink-0 items-center gap-2 px-5 pb-2 pt-3">
-            <h2 id={titleId} className="min-w-0 flex-1 text-lg font-semibold">{title}</h2>
+            <h2 id={titleId} className="min-w-0 flex-1 text-xl font-extrabold leading-tight">{title}</h2>
             <button type="button" onClick={onClose} aria-label={t.common.close}
-              className="flex size-9 items-center justify-center rounded-full bg-surface-2 text-muted hover:text-fg">
-              <X className="size-4" aria-hidden="true" />
+              className="-me-2 flex size-11 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
+              <X className="size-5" aria-hidden="true" />
             </button>
           </div>
           </div>

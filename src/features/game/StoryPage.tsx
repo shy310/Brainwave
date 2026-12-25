@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, Volume2, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -64,7 +64,7 @@ const Round = ({ part, small, seed, tx, voice, go }: { part: StoryPart; small: b
   const after = STORY_PARTS[(STORY_PARTS.indexOf(part) + 1) % STORY_PARTS.length];
   return (
     <section className={cn(paper, 'animate-fade-in space-y-4 p-5 text-center')}>
-      <LiveWave expression={first === STORY_ROUNDS ? 'starry' : 'happy'} size={96} className="mx-auto" />
+      <WaveHere />
       <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, STORY_ROUNDS)}</h2>
       <p className="mx-auto max-w-prose text-lg text-muted">{tx.doneBody[part]}</p>
       <div className="mx-auto flex max-w-md flex-col gap-2">
@@ -166,7 +166,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
               <span className={cn('block', out.includes(i) && 'opacity-50')}>{picture(pic, null)}</span>
               {/* On a phone the reason stands where the finger is. */}
               {note && out.at(-1) === i && <span className="mt-2 block animate-fade-in font-semibold sm:hidden" aria-hidden="true">{withSign(note, tx)}</span>}
-              {out.includes(i) && <span className="absolute -end-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-coral-600 text-white" aria-hidden="true"><X className="size-4" weight="bold" /></span>}
+              {out.includes(i) && <span className="absolute -end-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-rose-600 text-white" aria-hidden="true"><X className="size-4" weight="bold" /></span>}
             </button>
           ))}
         </div>
@@ -180,7 +180,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
             <button key={`${s.op}`} type="button" data-op={s.op} aria-disabled={out.includes(i) || undefined} onClick={() => pickSum(i)}
               className={cn(paper, 'pressable relative flex min-h-16 items-center justify-center p-2 font-display text-xl font-bold tabular-nums ring-2 sm:text-2xl ring-transparent hover:ring-brand-500', out.includes(i) && 'opacity-55 hover:ring-transparent')}>
               {s.x} {s.op} {s.y}
-              {out.includes(i) && <span className="absolute -end-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-coral-600 text-white" aria-hidden="true"><X className="size-4" weight="bold" /></span>}
+              {out.includes(i) && <span className="absolute -end-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-rose-600 text-white" aria-hidden="true"><X className="size-4" weight="bold" /></span>}
             </button>
           ))}
         </div>

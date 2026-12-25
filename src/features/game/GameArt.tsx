@@ -27,7 +27,7 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
     ) : game === 'numbers' ? (
       <>
         <rect width="320" height="120" fill="#0b2559" />
-        <g fontFamily="Varela Round, sans-serif" fontSize="30" fontWeight="700" textAnchor="middle">
+        <g fontFamily="Rubik Variable, sans-serif" fontSize="30" fontWeight="700" textAnchor="middle">
           <rect x="30" y="34" width="52" height="52" rx="15" fill="#0064e6" /><text x="56" y="71" fill="#fff">6</text>
           <text x="104" y="70" fill="#febf46">×</text>
           <rect x="126" y="34" width="52" height="52" rx="15" fill="#0064e6" /><text x="152" y="71" fill="#fff">4</text>
@@ -59,7 +59,7 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g stroke="#dbeaff" strokeOpacity={0.35} strokeWidth="2.5" strokeLinecap="round"><path d="M30 30H200M30 60H200M30 90H200" /></g>
         <path d="M204 16V104" stroke="#fff" strokeWidth="3" strokeDasharray="6 5" />
         <circle cx="96" cy="30" r="13" fill="#3d98ff" /><circle cx="180" cy="60" r="13" fill="#febf46" /><circle cx="70" cy="90" r="13" fill="#3d98ff" />
-        <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
+        <g fontFamily="Rubik Variable, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
       </>
@@ -155,7 +155,7 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <rect x="112" y="12" width="96" height="96" rx="12" fill="#16397f" stroke="#fff" strokeWidth="3" /><path d="M160 12V108M112 60H208" stroke="#fff" strokeWidth="2.5" strokeOpacity="0.7" />
         <g fill="#febf46" stroke="#0b2559" strokeWidth="1.5"><circle cx="136" cy="36" r="17" /><circle cx="184" cy="36" r="17" /><circle cx="136" cy="84" r="17" /><circle cx="54" cy="60" r="27" /></g>
         <path d={WAVY} transform="translate(184 84) scale(18)" fill="#80b8ff" stroke="#0b2559" strokeWidth="0.08" /><path d={WAVY} transform="translate(266 60) scale(28)" fill="#80b8ff" stroke="#0b2559" strokeWidth="0.05" />
-        <g fontFamily="Varela Round, sans-serif" fontWeight="700" textAnchor="middle" fill="#0b2559" fontSize="15" direction="ltr"><text x="136" y="41">RR</text><text x="184" y="41">Rr</text><text x="136" y="89">Rr</text><text x="184" y="89">rr</text><text x="54" y="68" fontSize="22">R?</text><text x="266" y="67" fontSize="22">rr</text></g>
+        <g fontFamily="Rubik Variable, sans-serif" fontWeight="700" textAnchor="middle" fill="#0b2559" fontSize="15" direction="ltr"><text x="136" y="41">RR</text><text x="184" y="41">Rr</text><text x="136" y="89">Rr</text><text x="184" y="89">rr</text><text x="54" y="68" fontSize="22">R?</text><text x="266" y="67" fontSize="22">rr</text></g>
       </>
     ) : game === 'line' ? (
       <>
@@ -164,8 +164,8 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M98 69V83M160 69V83M222 69V83" stroke="#8cc4ff" strokeWidth="3.5" strokeLinecap="round" />
         <path d="M36 70Q67 26 98 70Q129 26 160 70Q191 26 222 70" fill="none" stroke="#febf46" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx="222" cy="76" r="9" fill="#febf46" stroke="#0b2559" strokeWidth="3" />
-        <g fontFamily="Varela Round, sans-serif" fontWeight="700" textAnchor="middle" fill="#fff" fontSize="18"><text x="36" y="109">0</text><text x="284" y="109">1</text></g>
-        <rect x="236" y="8" width="38" height="48" rx="11" fill="#febf46" /><g fontFamily="Varela Round, sans-serif" fontWeight="700" textAnchor="middle" fill="#0b2559" fontSize="18"><text x="255" y="28">3</text><text x="255" y="50">4</text></g><path d="M247 32H263" stroke="#0b2559" strokeWidth="2.5" strokeLinecap="round" />
+        <g fontFamily="Rubik Variable, sans-serif" fontWeight="700" textAnchor="middle" fill="#fff" fontSize="18"><text x="36" y="109">0</text><text x="284" y="109">1</text></g>
+        <rect x="236" y="8" width="38" height="48" rx="11" fill="#febf46" /><g fontFamily="Rubik Variable, sans-serif" fontWeight="700" textAnchor="middle" fill="#0b2559" fontSize="18"><text x="255" y="28">3</text><text x="255" y="50">4</text></g><path d="M247 32H263" stroke="#0b2559" strokeWidth="2.5" strokeLinecap="round" />
       </>
     ) : game === 'moon' ? (
       <>
@@ -191,7 +191,7 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <circle cx="98" cy="58" r="24" fill="#b9a7ff" stroke="#0b2559" strokeWidth="2.5" /><circle cx="105" cy="51" r="7" fill="#5b3fc4" />
         <g transform="translate(158 44) rotate(28)"><rect x="-18" y="-9.5" width="36" height="19" rx="9.5" fill="#ff8f7a" stroke="#0b2559" strokeWidth="2.5" /><path d="M-11 4V-3Q-8 -7 -5 -3V3Q-2 7 1 3V-3Q4 -7 7 -3V3" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g>
         <g fill="none" stroke="#0f8a5f" strokeWidth="4.5" strokeLinecap="round"><path d="M132 80q17 9 34 -2M135 88q14 7 27 -2" /></g>
-        <path d="M174 46H232" stroke="#febf46" strokeWidth="3" strokeLinecap="round" /><rect x="232" y="28" width="58" height="36" rx="18" fill="#febf46" /><text x="261" y="54" fontFamily="Varela Round, sans-serif" fontSize="23" fontWeight="700" textAnchor="middle" fill="#0b2559">?</text>
+        <path d="M174 46H232" stroke="#febf46" strokeWidth="3" strokeLinecap="round" /><rect x="232" y="28" width="58" height="36" rx="18" fill="#febf46" /><text x="261" y="54" fontFamily="Rubik Variable, sans-serif" fontSize="23" fontWeight="700" textAnchor="middle" fill="#0b2559">?</text>
       </>
     ) : game === 'push' ? (
       <>
@@ -204,7 +204,7 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
     ) : game === 'sides' ? (
       <>
         <rect width="320" height="120" fill="#0b2559" />
-        <g fontFamily="Varela Round, sans-serif" fontSize="13" fontWeight="700" textAnchor="middle">
+        <g fontFamily="Rubik Variable, sans-serif" fontSize="13" fontWeight="700" textAnchor="middle">
           <g stroke="#dbeaff" strokeWidth="3"><path d="M40 34H70M40 60H70M40 87H76" /><path d="M40 91H76" /><path d="M224 46L208 60M224 46L240 60M276 78L260 92M276 78L292 92" /></g>
           <g fill="#fff"><circle cx="40" cy="34" r="11" /><circle cx="70" cy="34" r="11" /><circle cx="40" cy="60" r="11" /><circle cx="70" cy="60" r="11" /><circle cx="208" cy="60" r="11" /><circle cx="240" cy="60" r="11" /><circle cx="260" cy="92" r="11" /><circle cx="292" cy="92" r="11" /></g>
           <g fill="#ff9d8f"><circle cx="40" cy="89" r="14" /><circle cx="76" cy="89" r="14" /><circle cx="224" cy="42" r="14" /><circle cx="276" cy="74" r="14" /></g>

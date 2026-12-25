@@ -57,7 +57,7 @@ export const YourAnswer = ({ guess, picked, className }: { guess: Guess; picked:
   const Mark = right ? Check : X;
   return (
     <p className={cn('flex items-center gap-2 text-sm font-semibold', className)}>
-      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full', right ? 'bg-emerald-600 text-white' : 'bg-coral-600 text-white')}>
+      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full', right ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white')}>
         <Mark className="size-3.5" weight="bold" aria-label={right ? t.videos.right : t.videos.notYet} />
       </span>
       <span className="min-w-0">{t.podcasts.guess.yours}: <bdi>{ltr(guess.options[picked])}</bdi></span>

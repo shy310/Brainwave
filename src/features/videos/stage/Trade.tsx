@@ -48,7 +48,7 @@ export const Trade = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
               {/* A thought: what they want. It is gone once they have it. */}
               <g className="transition-opacity duration-500 motion-reduce:transition-none" style={{ opacity: happy ? 0 : 1 }}>
                 <circle cx={x - 7.3} cy={y - 1.5} r="0.7" fill="#fff" /><circle cx={x - ASIDE} cy={y - 2.5} r="4.9" fill="#fff" />
-                <Want x={x - ASIDE - 3.4} y={y - 5.9} size={6.8} color="#0b2559" weight="duotone" />
+                <Want x={x - ASIDE - 3.4} y={y - 5.9} size={6.8} color="#0b2559" weight="bold" />
               </g>
               {happy && <Badge x={x - 6.2} y={y - 5} ok />}
               {asked !== null && <g className="stage-fade" key={at}><Badge x={x - ASIDE - 4} y={y + 1.4} ok={asked} /></g>}

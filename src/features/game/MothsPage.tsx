@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { RotateCcw } from '@/ui/icons';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { track } from '@/features/stats/activity';
 import { ALIKES, CAUGHT, DARKEST, LIGHT, SOOTY, SUMMERS, WHYS, bandOf, barkOf, birdFinds, change, firstMoths, mix, settle, youngOf, type Moth } from '@shared/mothGame';
 import { GameHead } from './GameHead';
@@ -207,7 +207,7 @@ const Ask = <K extends string>({ before, title, options, right, say, no, yes, on
           const tried = picked.includes(k);
           return (
             <button key={k} type="button" data-option={k} aria-disabled={over || tried || undefined} onClick={() => choose(k)}
-              className={cn('flex min-h-12 w-full items-center gap-2.5 rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-coral-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
+              className={cn('flex min-h-12 w-full items-center gap-2.5 rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-rose-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
               {tried && <Mark ok={k === right} />}<span className="min-w-0">{say[k]}</span>
             </button>
           );
@@ -224,7 +224,7 @@ const Done = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
-      <LiveWave expression="starry" size={104} className="mx-auto" />
+      <WaveHere />
       <div className="mx-auto max-w-prose space-y-2">
         <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
         <p>{tx.doneBody}</p>

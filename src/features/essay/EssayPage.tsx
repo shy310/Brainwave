@@ -12,7 +12,7 @@ import { askConfirm } from '@/ui/Confirm';
 import { NoConnection } from '@/ui/NoConnection';
 import { NotThere } from '@/ui/NotThere';
 import { BackLink } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import type { Essay } from '@shared/essay';
 import { ESSAY_TEXTS } from './essayTexts';
 import { PlanView } from './PlanView';

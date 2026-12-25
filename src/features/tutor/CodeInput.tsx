@@ -66,7 +66,7 @@ export const CodeInput = ({ tx, value, onChange, bad, describedBy, boxRef }: {
       <label htmlFor={id} className="text-sm font-semibold">{tx.label}</label>
       <div dir="ltr" className="flex overflow-hidden rounded-2xl bg-brand-950 font-mono text-base leading-7 text-white focus-within:ring-4 focus-within:ring-brand-500/40">
         <div aria-hidden="true" className="shrink-0 select-none py-3 ps-3 text-end text-white/60">
-          {Array.from({ length: Math.max(lines.length, 5) }, (_, i) => <div key={i} className={cn('rounded-s-md px-2', bad === i + 1 && 'bg-coral-600 text-white')}>{i < lines.length ? i + 1 : '\u00a0'}</div>)}
+          {Array.from({ length: Math.max(lines.length, 5) }, (_, i) => <div key={i} className={cn('rounded-s-md px-2', bad === i + 1 && 'bg-rose-600 text-white')}>{i < lines.length ? i + 1 : '\u00a0'}</div>)}
         </div>
         <textarea ref={boxRef} id={id} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} rows={Math.max(lines.length, 5)} wrap="off" maxLength={MOST_CODE} placeholder={`\u2068${tx.placeholder}\u2069`}
           aria-invalid={bad ? true : undefined} aria-describedby={`${id}-tab${describedBy ? ` ${describedBy}` : ''}`} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}

@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, Check, Dots, LayoutGrid, Minus, Plus, RotateCcw, Volume2, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSayLines } from '@/features/media/useSayLines';
@@ -48,7 +48,7 @@ export default function TenPage() {
       <Segmented<TenPart> fill even={false} label={tx.part} value={part} onChange={go} options={TEN_PARTS.map((p) => ({ value: p, label: tx.parts[p], icon: ICONS[p], sign: p === 'add' || p === 'take' }))} />
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center shadow-[var(--shadow-soft)]">
-          <LiveWave expression="starry" size={120} className="mx-auto" />
+          <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">

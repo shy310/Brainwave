@@ -86,7 +86,7 @@ export const Sound = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
         })}
         {named.length > 0 && <path d={`M${L} 45.4v1.6H${R}v-1.6`} fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="0.35" />}
       </svg>
-      <span className="absolute -translate-y-1/2 text-white" style={{ left: '88%', top: `${(air[0] + air[1] / 2) * 2}%` }} aria-hidden="true"><Ear weight="duotone" className="size-[9cqw]" /></span>
+      <span className="absolute -translate-y-1/2 text-white" style={{ left: '88%', top: `${(air[0] + air[1] / 2) * 2}%` }} aria-hidden="true"><Ear weight="bold" className="size-[9cqw]" /></span>
       {named.map((t) => {
         const i = tones.indexOf(t), { y, h } = rows[i], top = `${(y - h - 0.6) * 2}%`;
         return (

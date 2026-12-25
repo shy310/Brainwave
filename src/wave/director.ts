@@ -4,10 +4,12 @@ import type { Feeling, Point, WaveMode, WaveNews } from './bus';
 import type { Locale } from '@shared/locales';
 
 /** Places a page can offer. The first one that can be seen is used. */
-const HOME: Spot[] = [{ name: 'ledge', at: 0.86 }, { name: 'rec', at: 0.8 }, { name: 'ask', at: 0.84 }, { name: 'result', at: 0.8 }, { name: 'card', at: 0.74 }];
+const HOME: Spot[] = [{ name: 'ledge', at: 0.86 }, { name: 'rec', at: 0.8 }, { name: 'ask', at: 0.84 }, { name: 'result', at: 0.8 }, { name: 'card', at: 0.74 }, { name: 'trouble', at: 0.7 }];
 /** Something that goes on until something else happens. */
 type Scene = 'none' | 'sits' | 'works' | 'records' | 'thinks' | 'listens' | 'ponders' | 'explains' | 'asleep' | 'trouble' | 'offers';
 const IDLE_AFTER = 16;
+/** News that only means something at one place on the page. */
+const NEEDS: Partial<Record<WaveNews['is'], string>> = { question: 'card', right: 'card', wrong: 'card', stuck: 'hint', asking: 'ask', pondering: 'ask', explaining: 'ask', recording: 'rec', hello: 'ledge', back: 'ledge', upload: 'work', ready: 'work' };
 /** Four parties. All of them come by before one comes back, also on another day. */
 export const nextParty = (): number => {
   let left: number[] = []; try { left = [...(localStorage.getItem('bw.wave.parties') ?? '')].map(Number).filter((n) => n < 4); } catch { /* private window */ }
@@ -56,6 +58,8 @@ export class Director {
 
   hear(news: WaveNews): boolean {
     if (this.mode === 'off') return false;
+    // A page without a place for this has nothing to show him: he stays away.
+    const needs = NEEDS[news.is]; if (needs && !this.w.el(needs)) return false;
     const w = this.w; if (news.is !== 'voice' && news.is !== 'working') this.quietFrom = w.t;
     if (!['voice', 'working', 'upload', 'ready', 'recording', 'recorded', 'poke'].includes(news.is)) w.dropItem();
     switch (news.is) {

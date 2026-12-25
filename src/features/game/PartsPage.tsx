@@ -70,7 +70,7 @@ const Named = ({ picture, onStart }: { picture: PictureId; onStart: () => void }
         <ul className="flex flex-wrap gap-2">
           {PARTS[picture].map((p) => (
             <li key={p.id}><button type="button" aria-pressed={lit === p.id} onClick={() => setLit(p.id)}
-              className={cn('min-h-11 rounded-full border px-3.5 py-1.5 text-start text-sm font-semibold leading-snug transition-colors', lit === p.id ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-line bg-surface hover:bg-surface-2')}>{p.name[locale]}</button></li>
+              className={cn('min-h-11 rounded-xl border px-3.5 py-1.5 text-start text-sm font-semibold leading-snug transition-colors', lit === p.id ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-line bg-surface hover:bg-surface-2')}>{p.name[locale]}</button></li>
           ))}
         </ul>
         <Button size="lg" onClick={onStart}>{tx.start}</Button>
@@ -144,9 +144,9 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
               <button key={id} type="button" aria-disabled={done || undefined} onClick={() => pick(id)} data-option={id}
                 className={cn('flex min-h-13 items-center gap-2 rounded-2xl border-2 px-3.5 py-2 text-start font-semibold leading-snug transition-colors',
                   done && !good && !bad && 'max-[419px]:hidden',
-                  good ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-coral-600 bg-coral-50 dark:bg-coral-500/15' : done ? 'border-line bg-surface text-muted' : 'border-line bg-surface hover:border-brand-600')}>
+                  good ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'border-line bg-surface hover:border-brand-600')}>
                 <span className="min-w-0 flex-1">{names.get(id)}</span>
-                {good && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />}{bad && <X className="size-5 shrink-0 text-coral-700 dark:text-coral-300" aria-hidden="true" />}
+                {good && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />}{bad && <X className="size-5 shrink-0 text-rose-700 dark:text-rose-300" aria-hidden="true" />}
               </button>
             );
           })}

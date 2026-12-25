@@ -33,7 +33,7 @@ export const QuestionView = ({ question: q, picture, picked, onPick, onGo }: {
         <p className="min-w-0 flex-1 basis-60 leading-snug" aria-live="polite" dir="auto">
           {picked !== null && <><strong className="text-accent-300">{right ? t.videos.right : t.videos.notYet}.</strong> <RichInline text={q.replies[picked] ?? ''} /></>}
         </p>
-        <button type="button" onClick={onGo} className={cn('pressable h-11 shrink-0 rounded-full px-5 font-bold', picked === null ? 'text-white/80 underline-offset-4 hover:underline' : 'bg-white text-brand-950 hover:bg-brand-100')}>
+        <button type="button" onClick={onGo} className={cn('pressable h-11 shrink-0 rounded-xl px-5 font-bold', picked === null ? 'text-white/80 underline-offset-4 hover:underline' : 'bg-white text-brand-950 hover:bg-brand-100')}>
           {picked === null ? t.videos.skipQuestion : t.videos.goOn}
         </button>
       </div>

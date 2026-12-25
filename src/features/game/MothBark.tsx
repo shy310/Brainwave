@@ -35,7 +35,7 @@ export const Bark = ({ shade, children, className }: { shade: number; children?:
   }, []);
   const at = (off: number) => inkOf(Math.max(0, Math.min(DARKEST, shade + off)));
   return (
-    <div className={cn('relative overflow-hidden rounded-[1.25rem]', className)} style={{ backgroundColor: inkOf(shade) }} data-bark={shade === LIGHT ? 'light' : 'dark'}>
+    <div className={cn('relative overflow-hidden rounded-2xl', className)} style={{ backgroundColor: inkOf(shade) }} data-bark={shade === LIGHT ? 'light' : 'dark'}>
       <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
         {spots.map((s, i) => <ellipse key={i} cx={s.x} cy={s.y} rx={s.r * 1.3} ry={s.r} fill={at(s.off)} />)}
         {ridges.map((r, i) => <path key={i} d={r.d} fill="none" stroke={at(r.off)} strokeWidth={r.w} strokeLinecap="round" />)}

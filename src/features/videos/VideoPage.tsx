@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ReportButton } from '@/ui/ReportButton';
 import { PageHeader } from '@/ui/PageHeader';
 import { useHideTabBar } from '@/app/chrome';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Play, Trash2, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';

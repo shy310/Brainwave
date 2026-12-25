@@ -36,7 +36,7 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto"><div className="my-auto py-2">
           {ended ? (
             <div className="space-y-4 text-center"><p className="font-display text-2xl font-bold">{t.podcasts.finished}</p>
-              {marks > 0 && <><p className="text-lg">{tx.title(marks)}. {tx.body}</p><Button variant="sun" size="lg" onClick={onClose}>{tx.close}</Button></>}</div>
+              {marks > 0 && <><p className="text-lg">{tx.title(marks)}. {tx.body}</p><Button variant="white" size="lg" onClick={onClose}>{tx.close}</Button></>}</div>
           ) : children}
         </div></div>
 

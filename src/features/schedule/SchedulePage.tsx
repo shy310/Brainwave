@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
-import { Bell, CalendarDays, CalendarPlus, Pencil, Trash2 } from '@/ui/icons';
+import { Loading } from '@/ui/WaveLoader';
+import { Bell, CalendarPlus, Pencil, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -95,7 +95,7 @@ export default function SchedulePage() {
       )}
 
       {error && !draft && <Alert tone="error">{error}</Alert>}
-      {slots.length === 0 && !draft && <EmptyState icon={CalendarDays} body={ts.empty} />}
+      {slots.length === 0 && !draft && <EmptyState body={ts.empty} />}
 
       {slots.length > 0 && (
         <ul className="space-y-2">

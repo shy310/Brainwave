@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tree } from '@phosphor-icons/react/dist/csr/Tree';
 import { ArrowRight, Check, House, X } from '@/ui/icons';
 import { cn } from '@/lib/cn';
-import { LiveWave } from '@/ui/LiveWave';
+import { WaveStill } from '@/wave/Still';
 import { reducedMotion } from '@/ui/motion';
 import { FAR, SECONDS, TRIP_ROUNDS, placeAt, type Trip } from '@shared/tripGame';
 import type { TripTexts } from './tripTexts';
@@ -12,7 +12,7 @@ import type { TripTexts } from './tripTexts';
 export const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5';
 export const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)] sm:p-5';
 export const Mark = ({ ok }: { ok: boolean }) => (
-  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-coral-600')} aria-hidden="true">
+  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-rose-600')} aria-hidden="true">
     {ok ? <Check className="size-5" weight="bold" /> : <X className="size-5" weight="bold" />}
   </span>
 );
@@ -73,7 +73,7 @@ export const Path = ({ walkers, t, tx }: { walkers: { who: 'wave' | 'you'; trip:
               return <span key={s} className={cn('absolute size-2 -translate-x-1/2 rounded-full', who === 'wave' ? 'bg-accent-400' : 'bg-[#80b8ff]')} style={{ left: left(m), bottom: `${4 + before * 8}px` }} />;
             })}
             <span className="absolute bottom-2 -translate-x-1/2" style={{ left: left(placeAt(trip, now ?? 0)) }}>
-              {who === 'wave' ? <LiveWave expression="happy" size={36} /> : (
+              {who === 'wave' ? <WaveStill feeling="happy" size={36} /> : (
                 <svg viewBox="0 0 36 36" className="size-8"><circle cx="18" cy="18" r="15" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="13" cy="16" r="2.4" fill="#0b2559" /><circle cx="23" cy="16" r="2.4" fill="#0b2559" /><path d="M12 22q6 5 12 0" fill="none" stroke="#0b2559" strokeWidth="2.2" strokeLinecap="round" /></svg>
               )}
             </span>

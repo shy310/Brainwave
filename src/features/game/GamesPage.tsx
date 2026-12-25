@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link, useSearchParams } from 'react-router';
 import { BookOpen, CarFront, ChevronRight, Folder as FolderIcon, Library, ListChecks, Send, Waves } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -28,7 +28,7 @@ import { SHELF_TEXTS } from './shelfTexts';
 const LOOK: Record<GameId | 'dive', { icon: typeof Send; tile: string }> = {
   dive: { icon: Waves, tile: 'from-brand-600 to-brand-900' },
   glide: { icon: Send, tile: 'from-sky-400 to-brand-600' },
-  rush: { icon: CarFront, tile: 'from-coral-400 to-coral-600' },
+  rush: { icon: CarFront, tile: 'from-rose-400 to-rose-600' },
 };
 
 const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
@@ -126,7 +126,7 @@ export default function GamesPage() {
             <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow">
               <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-32" />
               <span className="flex-1 p-3 sm:p-4">
-                {g === before[0] && <span className="mb-1 inline-block rounded-full bg-accent-200 px-2 py-0.5 text-xs font-semibold text-brand-950">{tx.last}</span>}
+                {g === before[0] && <span className="mb-1 inline-block rounded-xl bg-accent-200 px-2 py-0.5 text-xs font-semibold text-brand-950">{tx.last}</span>}
                 <span className="block font-display text-lg font-bold leading-snug sm:text-xl">{tg[g].name}</span>
                 <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
               </span>
@@ -204,7 +204,7 @@ export default function GamesPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-xl font-bold">{tg[g].name}</span>
                         <span className="block text-sm text-muted">{tg[g].body}</span>
-                        {best > 0 && <span className="mt-1.5 inline-flex rounded-full bg-accent-200 px-2 py-0.5 text-xs font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300">{g === 'dive' ? tg.dive.best(best) : tg.best(best)}</span>}
+                        {best > 0 && <span className="mt-1.5 inline-flex rounded-xl bg-accent-200 px-2 py-0.5 text-xs font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300">{g === 'dive' ? tg.dive.best(best) : tg.best(best)}</span>}
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -222,7 +222,7 @@ export default function GamesPage() {
             <h2 className="font-display text-base font-bold">{tg.glide.name} · {tg.rush.name}</h2>
             <ol className="space-y-2">
             {tg.how.map((h, i) => (
-              <li key={i} className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-orange-50 font-display text-xs font-bold text-orange-700 dark:bg-orange-900/30 dark:text-orange-200" aria-hidden="true">{i + 1}</span><span className="pt-0.5">{h}</span></li>
+              <li key={i} className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-50 font-display text-xs font-bold text-accent-700 dark:bg-accent-900/30 dark:text-accent-200" aria-hidden="true">{i + 1}</span><span className="pt-0.5">{h}</span></li>
             ))}
             </ol>
           </section>

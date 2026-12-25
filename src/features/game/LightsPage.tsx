@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ArrowRight, Check, Minus, Play, Plus, RotateCcw, Undo2, X } from '@/ui/icons';
@@ -8,7 +9,6 @@ import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -128,7 +128,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   if (over) return (
     <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
       <div className="flex flex-wrap items-center gap-5">
-        <LiveWave expression={got === ids.length ? 'starry' : 'happy'} size={96} className="shrink-0" />
+        <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem]">
           <h2 ref={asked} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
@@ -139,7 +139,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
           const g = GUESSES[x], r = outcomeOf(g);
           return (
             <li key={x} className="flex gap-3 py-2.5">
-              {score[i] ? <Check className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="mt-1 size-4 shrink-0 text-coral-700 dark:text-coral-300" weight="bold" aria-label={t.game.wrong} />}
+              {score[i] ? <Check className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
               <span className="min-w-0"><bdi dir="ltr" className="block font-mono text-sm text-muted">{circuitText(r.before).replaceAll('=10', '').slice(4)}</bdi>{happens(tx, g.change, r.fresh)} {g.ask === 'battery' ? tx.batteryDoes[r.answer] : tx.bulbDoes[r.answer](g.ask)}</span>
             </li>
           );
@@ -173,10 +173,10 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
           return (
             <button key={a} type="button" onClick={() => pick(a)} aria-disabled={done || undefined}
               className={cn('flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-start font-semibold transition-colors duration-150',
-                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-coral-600 bg-coral-50 dark:bg-coral-500/15' : done ? 'border-line bg-surface text-muted' : 'pressable border-line bg-surface hover:border-brand-400')}>
+                ok ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'pressable border-line bg-surface hover:border-brand-400')}>
               {(battery ? tx.battery : tx.bulb)[a]}
               {ok && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} />}
-              {bad && <X className="size-5 shrink-0 text-coral-700 dark:text-coral-300" weight="bold" aria-label={t.game.wrong} />}
+              {bad && <X className="size-5 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
             </button>
           );
         })}

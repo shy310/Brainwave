@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { useTabTitle } from './tabTitle';
+import { Wave } from './Wave';
 
 const KEY = 'bw.scroll', MOST = 50, WAIT = 3000;
 const load = (): Record<string, number> => { try { return (JSON.parse(sessionStorage.getItem(KEY) ?? '{}') ?? {}) as Record<string, number>; } catch { return {}; } };
@@ -52,6 +53,6 @@ export const PageTop = () => {
     return () => { history.scrollRestoration = was; window.removeEventListener('scroll', note); window.removeEventListener('pagehide', keep); };
   }, []);
 
-  return <Outlet />;
+  return <div className="relative overflow-x-clip print:overflow-visible"><Outlet /><Wave /></div>;
 };
 const HANDS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;

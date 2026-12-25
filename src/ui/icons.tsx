@@ -1,6 +1,6 @@
 /**
- * BrainWave's only icon source: Phosphor Icons, one family in bold, fill and
- * duotone weights. Each icon keeps the name the app used before (Mic, Layers,
+ * BrainWave's only icon source: Phosphor Icons, one family in two weights:
+ * bold, and fill for what is chosen or playing. Each icon keeps the name the app used before (Mic, Layers,
  * ChevronRight…) so call sites read the same; the Phosphor glyph behind it is
  * chosen for meaning (Layers → Cards for flashcards, ClipboardCheck → Exam…).
  *
@@ -21,8 +21,7 @@ export type { IconWeight };
 // Icons are decoration: the button or link around them carries the name. Phosphor spreads
 // extra context values onto every <svg>, so this hides them all from screen readers (as
 // Lucide did); a call site can still pass aria-hidden={false} with its own label.
-// `data-icon` lets the stylesheet paint every duotone icon's soft layer Sunshine yellow (see styles.css).
-const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const, 'data-icon': '' };
+const DEFAULTS = { weight: 'bold' as IconWeight, size: 24, 'aria-hidden': true as const };
 /** Bold, 24px, decorative icons everywhere unless a call site says otherwise. */
 export const IconProvider = ({ children }: { children: ReactNode }) => <IconContext.Provider value={DEFAULTS}>{children}</IconContext.Provider>;
 

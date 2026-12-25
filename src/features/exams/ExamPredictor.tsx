@@ -97,7 +97,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
               <li key={i} className="py-1">
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
                   className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start hover:bg-surface-2">
-                  <span className={cn('w-[5.75rem] shrink-0 rounded-full px-2 py-0.5 text-center text-xs font-semibold', PILL[topic.likelihood])}>{tp.likelihood[topic.likelihood]}</span>
+                  <span className={cn('w-[5.75rem] shrink-0 rounded-xl px-2 py-0.5 text-center text-xs font-semibold', PILL[topic.likelihood])}>{tp.likelihood[topic.likelihood]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium" dir="auto">{topic.title}</span>
                     <span className="block text-sm text-muted" dir="auto">{topic.why}</span>

@@ -1,6 +1,5 @@
 import { ltr } from '@/ui/ltr';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mascot, type Mood } from '@/ui/Mascot';
 import { createPortal } from 'react-dom';
 import { Mic, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -19,12 +18,13 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { SumCheck } from '@/features/learn/SumCheck';
 import { CHECK_TEXTS } from '@/features/learn/checkTexts';
 import { claimTex, wrongClaims } from '@shared/math/claims';
+import { useWaveMode } from '@/wave/Here';
+import { WaveStill } from '@/wave/Still';
 import type { ChatTurn, TutorInput } from '@shared/learn';
 
 const saidBy = (turns: ChatTurn[]) => turns.filter((x) => x.role === 'user').map((x) => x.content);
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
-const MOOD: Record<Phase, Mood> = { idle: 'waving', listening: 'curious', thinking: 'thinking', speaking: 'excited' };
 
 /**
  * Talk mode: a hands-free spoken conversation with the tutor. You talk; it
@@ -38,7 +38,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
   context: () => Omit<TutorInput, 'messages' | 'attachment'>;
   title: string;
 }) => {
-  const { t, locale } = useI18n();
+  const { t, locale } = useI18n(), off = useWaveMode() === 'off';
   const tt = t.tutor.talk;
   const toMessage = useAiError();
   const mic = useDictation(locale, { pause: THINKING });
@@ -192,13 +192,14 @@ export const TalkMode = ({ open, onClose, context, title }: {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-6">
-        {/* Wave follows the conversation: listening, thinking, answering. */}
-        <Mascot mood={MOOD[phase]} size={88} className="-mb-4" />
-        <button type="button" onClick={tap} aria-label={phase === 'listening' ? tt.send : phase === 'speaking' || phase === 'thinking' ? tt.interrupt : tt.tap}
-          className={cn('talk-orb relative flex size-44 items-center justify-center rounded-full text-white sm:size-52', `talk-orb-${phase}`)}>
-          <span className="talk-orb-glow absolute inset-0 rounded-full" aria-hidden="true" />
-          <Mic className={cn('relative size-12 transition-opacity', phase === 'idle' || phase === 'listening' ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
-        </button>
+        {/* Wave stands on the button and follows the conversation: listening, thinking, answering. */}
+        <div className="flex flex-col items-center">
+          {!off && <WaveStill feeling={phase === 'thinking' ? 'thinking' : phase === 'listening' ? 'curious' : 'happy'} size={104} className="relative z-10 -mb-3" />}
+          <button type="button" onClick={tap} aria-label={phase === 'listening' ? tt.send : phase === 'speaking' || phase === 'thinking' ? tt.interrupt : tt.tap} data-phase={phase}
+            className="talk press relative flex size-40 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
+            {phase === 'idle' || phase === 'listening' ? <Mic className="size-14" weight="fill" aria-hidden="true" /> : <span className="talk-bars" aria-hidden="true"><i /><i /><i /><i /></span>}
+          </button>
+        </div>
         <p className="min-h-6 max-w-md text-center text-lg font-medium" aria-live="polite" dir="auto">{status}</p>
         {error && <p role="alert" className="max-w-md text-center text-sm text-rose-600 dark:text-rose-300">{error}</p>}
         {unanswered && phase === 'idle' && (

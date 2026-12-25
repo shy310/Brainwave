@@ -30,8 +30,8 @@ const Choices = <T extends string>({ label, value, options, onChange }: { label:
     {options.map((o) => (
       <button key={o.value} type="button" role="radio" aria-checked={value === o.value} lang={o.lang} onClick={() => onChange(o.value)}
         className={value === o.value
-          ? 'h-10 rounded-full bg-brand-600 px-4 text-sm font-medium text-white'
-          : 'h-10 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2'}>
+          ? 'h-10 rounded-xl bg-brand-600 px-4 text-sm font-medium text-white'
+          : 'h-10 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2'}>
         {o.label}
       </button>
     ))}

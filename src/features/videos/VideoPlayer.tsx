@@ -15,7 +15,7 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { REST_MS, TONE_MS, hearTones, primeTones, stopTones } from '@/features/media/tones';
 import { parseTone } from '@shared/sound';
 import { usePlayback, type Unit } from '@/features/media/usePlayback';
-import { LiveWave, type Expression } from '@/ui/LiveWave';
+import { WaveStill } from '@/wave/Still';
 import { RichInline } from '@/ui/Rich';
 import { ScenePicture, SceneView } from './SceneView';
 import { PlaceView } from './PlaceView';
@@ -23,10 +23,11 @@ import { QuestionView } from './QuestionView';
 import { SayFirst } from './SayFirst';
 import { SAY_FIRST_TEXTS } from './sayFirstTexts';
 import { LectureWords, type LectureQuote } from '@/features/media/LectureWords';
+import type { Feeling } from '@/wave/bus';
 import { clock, watched, went } from '@/features/media/place';
 
 /** Wave teaches from the corner, with a face to fit the moment. */
-const FACE: Partial<Record<LessonKind, Expression>> = { hook: 'surprised', math: 'determined', walk: 'thinking', market: 'thinking', trade: 'neutral', strips: 'thinking', sound: 'surprised', graph: 'thinking', atoms: 'determined', circuit: 'thinking', forces: 'determined', genes: 'thinking', herd: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'starry', question: 'thinking', place: 'thinking', sentence: 'wink', compare: 'wink', recap: 'starry' };
+const FACE: Partial<Record<LessonKind, Feeling>> = { hook: 'surprised', math: 'curious', walk: 'thinking', market: 'thinking', trade: 'happy', strips: 'thinking', sound: 'surprised', graph: 'thinking', atoms: 'curious', circuit: 'thinking', forces: 'curious', genes: 'thinking', herd: 'thinking', chance: 'surprised', parts: 'thinking', sky: 'proud', question: 'thinking', place: 'thinking', sentence: 'cheeky', compare: 'cheeky', recap: 'proud' };
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const RATE_KEY = 'bw.videoRate';
@@ -200,9 +201,9 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   if (!scene || !current) return null;
   const now = ended ? total : current.from;
   const asking = (Boolean(scene.question) || saying) && started && !ended;
-  const face: Expression = ended ? 'happy' : picked !== null ? (picked === (scene.question?.correctIndex ?? 0) ? 'starry' : 'thinking') : FACE[scene.kind] ?? 'neutral';
+  const face: Feeling = ended ? 'happy' : picked !== null ? (picked === (scene.question?.correctIndex ?? 0) ? 'proud' : 'thinking') : FACE[scene.kind] ?? 'happy';
   const view = saying ? <SayFirst ask={current.text} count={scene.items.length} onShow={goOn} /> : (
-    <SceneView scene={scene} stage={stage} aside={<LiveWave expression={face} size="100%" />}>
+    <SceneView scene={scene} stage={stage} aside={<WaveStill feeling={face} size="100%" />}>
       {scene.question && (scene.kind === 'place' ? <PlaceView key={sceneIndex} scene={scene} stage={stage} picked={picked} onPick={pick} onGo={goOn} /> : <QuestionView question={scene.question} picture={drawing} picked={picked} onPick={pick} onGo={goOn} />)}
     </SceneView>
   );
@@ -229,10 +230,10 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
                 </div>
                 <div className="flex w-full items-end justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <Button variant="sun" size="lg" icon={<Play className="size-5" />} onClick={start}>{left ? t.videos.carryOn(clock(units[left].from)) : t.videos.startLesson}</Button>
+                    <Button variant="white" size="lg" icon={<Play className="size-5" />} onClick={start}>{left ? t.videos.carryOn(clock(units[left].from)) : t.videos.startLesson}</Button>
                     {left > 0 && <button type="button" className="min-h-11 font-semibold underline-offset-4 hover:underline" onClick={() => { prime(); jump(0, { play: true }); }}>{t.videos.startOver}</button>}
                   </div>
-                  <span className="w-[24cqw] shrink-0" aria-hidden="true"><LiveWave expression="happy" size="100%" /></span>
+                  <span className="w-[24cqw] shrink-0" aria-hidden="true"><WaveStill feeling="happy" size="100%" /></span>
                 </div>
               </div>
             )}
@@ -286,7 +287,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           <div className="ms-auto flex flex-wrap items-center gap-1">
             <label className="sr-only" htmlFor="video-rate">{t.videos.speed}</label>
             <select id="video-rate" value={rate} onChange={(e) => setRate(Number(e.target.value))} title={t.videos.speed}
-              className="h-10 rounded-full border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
+              className="h-10 rounded-xl border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
               {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
             </select>
             <Button variant="ghost" size="icon" className={quietButton} aria-pressed={captions} aria-label={t.videos.captions} title={t.videos.captions} onClick={() => setCaptions((c) => !c)}>

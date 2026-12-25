@@ -79,7 +79,7 @@ export const FocusBar = ({ className }: { className?: string }) => {
   const task = s.task?.trim();
 
   return (
-    <div className={cn('sticky top-16 z-30 border-b border-line bg-surface/95', className)} role="region" aria-label={tf.title}>
+    <div className={cn('sticky top-14 z-20 border-b-2 border-line bg-bg lg:top-0', className)} role="region" aria-label={tf.title}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
         {running ? (
           <>
@@ -159,12 +159,12 @@ export const FocusButton = () => {
   return (
     <div className="relative">
       <button ref={button} type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)}
-        className="flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg">
-        <Timer className="size-5" aria-hidden="true" /><span className="hidden sm:max-md:inline lg:inline">{tf.button}</span><span className="sr-only sm:max-md:hidden lg:hidden">{tf.title}</span>
+        title={tf.title} className="menu-key flex size-10 items-center justify-center rounded-xl">
+        <Timer className="size-5" aria-hidden="true" /><span className="sr-only">{tf.button}: {tf.title}</span>
       </button>
       {open && (
         <div ref={panel} role="dialog" aria-label={tf.title}
-          className="fixed inset-x-4 top-[4.5rem] z-50 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-lift)] sm:absolute sm:inset-x-auto sm:end-0 sm:top-12 sm:w-72">
+          className="fixed inset-x-4 top-16 z-50 space-y-4 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-5 text-fg shadow-[var(--shadow-float)] lg:inset-x-auto lg:bottom-4 lg:start-[14rem] lg:top-auto lg:w-80">
           <div>
             <h2 className="font-semibold">{tf.title}</h2>
             <p className="mt-1 text-sm text-muted">{tf.body}</p>

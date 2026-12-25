@@ -170,7 +170,7 @@ export const ru: Dict = {
       title: 'Быстрый старт', record: 'Запись', upload: 'Загрузить', pdf: 'PDF', review: 'Повторение', exams: 'Экзамены', weak: 'Слабые места', search: 'Поиск', games: 'Игры',
       tutor: 'Спросить ИИ', grade: 'Оценка', groups: 'Группы',
     },
-    recent: 'Продолжить', seeAll: 'Все', explore: 'Обзор',
+    recent: 'Мои материалы', seeAll: 'Все', explore: 'Обзор',
     greeting: (name: string) => (name ? `Привет, ${name}` : 'Привет'),
     subtitle: 'Чем займёмся сегодня?',
     short: { learn: 'Курсы от детского сада до университета.',

@@ -1,9 +1,10 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { linkButton } from '@/ui/linkButton';
 import { BackLink, ToolHero } from '@/ui/PageHeader';
 import { useHideTabBar } from '@/app/chrome';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
@@ -14,7 +15,6 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { FlipCard } from '@/ui/FlipCard';
-import { Mascot } from '@/ui/Mascot';
 import { Rich } from '@/ui/Rich';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { useCardKeys } from '@/ui/useCardKeys';
@@ -152,7 +152,7 @@ export default function ReviewPage() {
 
       {queue && !card && rest.length > 0 && (
         <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
-          <Mascot mood="celebrating" size={104} />
+          <WaveHere />
           <p className="font-display text-2xl font-bold">{tr.setDone}</p>
           <p className="max-w-sm text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
@@ -165,7 +165,7 @@ export default function ReviewPage() {
 
       {queue && !card && !rest.length && (
         <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
-          <Mascot mood={reviewed ? 'celebrating' : total ? 'happy' : 'curious'} size={104} />
+          <WaveHere />
           <p className="font-display text-2xl font-bold">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
           {reviewed > 0 && <p className="text-muted">{tr.doneBody(reviewed)}</p>}
           {total > 0 && nextDue() && <p className="text-sm text-muted">{tr.next(nextDue())}</p>}
@@ -177,8 +177,8 @@ export default function ReviewPage() {
       {card && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 text-sm text-muted">
-            <span className="rounded-full bg-violet-50 px-3 py-1 font-semibold tabular-nums text-violet-700 dark:bg-violet-900/40 dark:text-violet-200">{tr.left(queue!.length)}</span>
-            {!states?.has(card.key) && <span className="me-auto rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tr.isNew}</span>}
+            <span className="rounded-xl bg-brand-50 px-3 py-1 font-semibold tabular-nums text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tr.left(queue!.length)}</span>
+            {!states?.has(card.key) && <span className="me-auto rounded-xl bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tr.isNew}</span>}
             <span className="flex items-center gap-1">{undoButton}<SoundToggle /></span>
           </div>
           <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>

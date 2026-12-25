@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useI18n, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -7,7 +8,6 @@ import { Card } from '@/ui/Card';
 import { ChevronDown, Repeat, X } from '@/ui/icons';
 import { DrawCheck } from '@/ui/Feedback';
 import { Rich, RichInline } from '@/ui/Rich';
-import { Mascot, WaveScene } from '@/ui/Mascot';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { mixAnswers } from '@shared/fairQuiz';
 import type { Question } from '@shared/learn';
@@ -87,14 +87,14 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
     <Card className="relative space-y-5 overflow-hidden p-6 text-center animate-fade-up sm:p-10">
       {/* One burst of confetti for a mastered quiz; a calm, encouraging Wave otherwise. */}
       {mastered && !retried && <Confetti />}
-      {mastered || allFixed ? <WaveScene scene="win" size={176} className="mx-auto" /> : <Mascot mood="determined" size={132} className="mx-auto" />}
+      {(mastered || allFixed) && <WaveHere />}
       <div>
         <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">{t.quiz.resultTitle}</h2>
         <p className="mx-auto mt-3 flex size-32 items-center justify-center rounded-full bg-accent-400 font-display text-5xl font-extrabold tabular-nums text-brand-950 shadow-[0_6px_0_var(--color-accent-600)]">{score}%</p>
         <p className="mt-1 text-muted">{t.quiz.score(first.length - missed.length, first.length)}</p>
       </div>
       <div className="mx-auto flex max-w-xs justify-center gap-1" aria-hidden="true">
-        {first.map((a, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', a.ok ? 'bg-emerald-400' : later[i]?.ok ? 'bg-accent-400' : 'bg-coral-400')} />)}
+        {first.map((a, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', a.ok ? 'bg-emerald-400' : later[i]?.ok ? 'bg-accent-400' : 'bg-rose-400')} />)}
       </div>
       <p aria-live="polite">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
       {left.length > 0 && (
@@ -125,7 +125,7 @@ const MissedQuestion = ({ question: q, given, fixed, source }: { question: Quest
     <li>
       <details className="group rounded-2xl bg-surface-2">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-3.5 py-3 [&::-webkit-details-marker]:hidden">
-          <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-white', fixed ? 'bg-emerald-600' : 'bg-coral-600')}>
+          <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-white', fixed ? 'bg-emerald-600' : 'bg-rose-600')}>
             {fixed ? <DrawCheck className="size-4" /> : <X className="size-4" aria-hidden="true" />}
           </span>
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -177,11 +177,11 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
   return (
     <Card className="space-y-5 p-5 sm:p-7">
       <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="shrink-0 rounded-full bg-brand-600 px-3 py-1 text-sm font-bold tabular-nums text-white outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
+        <h2 ref={heading} tabIndex={-1} className="shrink-0 rounded-xl bg-brand-600 px-3 py-1 text-sm font-bold tabular-nums text-white outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
         <div className="flex flex-1 gap-1.5" aria-hidden="true">
           {questions.map((_, i) => (
             <span key={i} className={cn('h-3 flex-1 rounded-full transition-colors duration-300',
-              i < results.length ? (results[i].ok ? 'bg-emerald-400' : 'bg-coral-400') : i === index ? 'bg-brand-500' : 'bg-surface-2')} />
+              i < results.length ? (results[i].ok ? 'bg-emerald-400' : 'bg-rose-400') : i === index ? 'bg-brand-500' : 'bg-surface-2')} />
           ))}
         </div>
         <SoundToggle />

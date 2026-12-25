@@ -75,7 +75,7 @@ export const MarketDrawing = ({ market, before, price, words, names, top, most, 
           </p>
         )}
       </div>
-      {price !== null && <p className="absolute -translate-y-1/2 rounded-full bg-white px-[1.6cqw] py-[0.6cqw] text-[max(0.75rem,3cqw)] font-bold leading-none tabular-nums text-[#0b2559]" style={{ right: `${100.6 - L}%`, top: `${y(p) * 2}%` }}>{shown}</p>}
+      {price !== null && <p className="absolute -translate-y-1/2 rounded-xl bg-white px-[1.6cqw] py-[0.6cqw] text-[max(0.75rem,3cqw)] font-bold leading-none tabular-nums text-[#0b2559]" style={{ right: `${100.6 - L}%`, top: `${y(p) * 2}%` }}>{shown}</p>}
     </div>
   );
 };

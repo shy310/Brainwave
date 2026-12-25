@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { heroAction, ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { reviewRepo } from '@/features/lectures/reviews';
 import type { CardState } from '@shared/srs';

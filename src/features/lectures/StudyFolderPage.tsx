@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Gamepad2, Layers, Sparkles } from '@/ui/icons';
-import { IconTile } from '@/ui/IconTile';
-import { TOOL_META } from '@/ui/tools';
+import { Gamepad2 } from '@/ui/icons';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { useI18n } from '@/i18n';
@@ -10,9 +8,8 @@ import { callAi } from '@/lib/api';
 import { storage } from '@/lib/storage';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
 import { BackLink } from '@/features/learn/CoursePage';
@@ -133,14 +130,13 @@ export default function StudyFolderPage() {
       <BackLink to="/lectures" label={t.lectures.title} />
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <IconTile icon={Layers} tint={TOOL_META.review.tile} size="md" />
           <h1 className="min-w-0 flex-1 basis-48 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{ts.title(name)}</h1>
-          <Link to={`/play?folder=${folder}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">
+          <Link to={`/play?folder=${folder}`} className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">
             <Gamepad2 className="size-4" aria-hidden="true" />{t.game.play}
           </Link>
         </div>
         {(last.cards || last.quiz) && (
-          <p className="text-sm text-muted">
+          <p className="text-muted">
             {ts.lastTime}: {[last.cards && ts.lastCards(last.cards.knew, last.cards.total), last.quiz && ts.lastQuiz(last.quiz.score)].filter(Boolean).join(' · ')}
           </p>
         )}
@@ -158,21 +154,21 @@ export default function StudyFolderPage() {
               <p>{tab === 'cards' ? ts.missingCards(missing.length) : ts.missingQuiz(missing.length)}</p>
               {making
                 ? <p className="mt-2 flex items-center gap-2"><Spinner className="size-4" />{ts.making(making.done, making.total)}</p>
-                : <Button size="sm" className="mt-2" icon={<Sparkles className="size-4" />} onClick={() => void makeMissing()}>{ts.makeMissing}</Button>}
+                : <Button size="sm" className="mt-2" onClick={() => void makeMissing()}>{ts.makeMissing}</Button>}
             </Alert>
           )}
 
           {tab === 'cards' && deck.deck.cards.length > 0 && (
-            <Card className="space-y-3 p-6">
-              <p className="text-sm text-muted">{ts.cardsFrom(deck.deck.cards.length, deck.lectures)}</p>
+            <div className="space-y-3">
+              <p className="text-muted">{ts.cardsFrom(deck.deck.cards.length, deck.lectures)}</p>
               <FlashcardDeck deck={deck.deck} labels={deck.labels} onAnswer={onCardAnswer} onUndo={onCardUndo} onFinish={(knew, total) => remember({ cards: { knew, total } })} />
-            </Card>
+            </div>
           )}
 
           {/* A quiz keeps the questions it started with, so it waits until the missing ones are made. */}
           {tab === 'quiz' && !making && quiz.questions.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm text-muted">{ts.questionsFrom(Math.min(QUIZ_ROUND, quiz.total), quiz.lectures)}</p>
+              <p className="text-muted">{ts.questionsFrom(Math.min(QUIZ_ROUND, quiz.total), quiz.lectures)}</p>
               <QuizRunner key={round} questions={quiz.questions} onFinish={(score) => remember({ quiz: { score } })}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, null, ok, given)}
                 resultActions={(_, left) => <Button variant={left ? 'secondary' : 'primary'} onClick={() => setRound((r) => r + 1)}>{ts.newRound}</Button>} />

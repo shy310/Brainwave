@@ -7,7 +7,7 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
@@ -242,7 +242,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
           </div>
 
           {/* As big as fits: full width, but never taller than the screen leaves room for (with the lane buttons under Lane Rush). */}
-          <div className="relative mx-auto overflow-hidden rounded-[1.75rem] border border-line shadow-[var(--shadow-soft)]" dir="ltr"
+          <div className="relative mx-auto overflow-hidden rounded-[var(--radius-card)] border border-line shadow-[var(--shadow-soft)]" dir="ltr"
             style={{ width: `min(100%, calc((100${UNIT} - ${id === 'rush' ? 16.5 : 12.5}rem) * 2 / 3))` }}>
             <canvas ref={canvas} onPointerDown={tap} role="img" aria-label={`${tg.area(name)}. ${tg[id].controls}`}
               className="block aspect-[2/3] w-full touch-none select-none" />

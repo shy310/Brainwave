@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BookOpen, ChevronRight, RotateCcw } from '@/ui/icons';
@@ -9,11 +10,10 @@ import { useFailed } from '@/lib/useFailed';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { NoConnection } from '@/ui/NoConnection';
 import { NotThere } from '@/ui/NotThere';
 import { Rich, RichInline } from '@/ui/Rich';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { groupsRepo } from '@/features/groups/groupsRepo';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
@@ -157,7 +157,7 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
         {q.options.map((o, i) => {
           const good = over && i === q.correctIndex, bad = over && i === picked && !right;
           const body = <><Fingers n={i + 1} className="size-10 shrink-0" /><span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums">{i + 1}<span className="sr-only">.</span></span><span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>{(good || bad) && <Mark ok={good} />}</>;
-          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', good ? 'border-emerald-600' : bad ? 'border-coral-600' : 'border-line');
+          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
           return <li key={i}>{picking ? <button type="button" className={cn(cls, 'hover:bg-surface-2')} onClick={() => pick(i)}>{body}</button> : <div className={cls}>{body}</div>}</li>;
         })}
       </ol>
@@ -202,7 +202,7 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
   return (
     <section className="animate-fade-in space-y-4">
       <div className={cn(card, 'space-y-4 text-center')}>
-        <LiveWave expression="starry" size={104} className="mx-auto" />
+        <WaveHere />
         <div>
           <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.title(found)}</h2>
           <p className="mt-1">{tx.agreed(agreed)}</p>

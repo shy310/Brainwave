@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES } from '@shared/locales';
-import { FEELINGS } from '@/wave/actor';
+import { FEELINGS } from '@/wave/shape';
 import { listenForWave, setWaveMode, tellWave, waveMode } from '@/wave/bus';
 import { nextParty } from '@/wave/director';
 import { LINES } from '@/wave/lines';

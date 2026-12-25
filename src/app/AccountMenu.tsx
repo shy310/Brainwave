@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { LogOut, Settings } from '@/ui/icons';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useT } from '@/i18n';
+import { LanguageToggle } from './LanguageToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 /** Click/keyboard-operable account menu (not hover-only). */
 export const AccountMenu = () => {
@@ -29,22 +31,23 @@ export const AccountMenu = () => {
         aria-expanded={open}
         aria-label={t.nav.account}
         onClick={() => setOpen(o => !o)}
-        className="flex size-10 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-brand-700 font-semibold text-white"
+        className="flex size-10 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-500"
       >
         {initial}
       </button>
       {open && (
-        <div role="menu" className="absolute end-0 top-12 z-50 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lift)] animate-pop-in ltr:origin-top-right rtl:origin-top-left">
+        <div role="menu" className="absolute end-0 top-12 z-50 w-60 rounded-2xl border-[1.5px] border-line bg-surface p-1.5 text-fg shadow-[var(--shadow-float)] animate-pop-in lg:fixed lg:bottom-4 lg:start-[14rem] lg:end-auto lg:top-auto">
           <div className="px-3 py-2 text-sm">
             <p className="truncate font-medium">{profile?.display_name}</p>
           </div>
+          <div className="flex items-center gap-1 border-b-[1.5px] border-line px-1 pb-1.5 mb-1.5 lg:hidden"><ThemeToggle /><LanguageToggle /></div>
           <Link role="menuitem" to="/settings" onClick={() => setOpen(false)}
-            className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-surface-2">
-            <Settings className="size-4" aria-hidden="true" /> {t.nav.settings}
+            className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-surface-2">
+            <Settings className="size-5" aria-hidden="true" /> {t.nav.settings}
           </Link>
           <button role="menuitem" type="button" onClick={() => { setOpen(false); signOut(); }}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-rose-600 hover:bg-surface-2 dark:text-rose-300">
-            <LogOut className="size-4 rtl:rotate-180" aria-hidden="true" /> {t.nav.signOut}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-rose-600 hover:bg-surface-2 dark:text-rose-300">
+            <LogOut className="size-5 rtl:rotate-180" aria-hidden="true" /> {t.nav.signOut}
           </button>
         </div>
       )}

@@ -219,7 +219,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
   return (
     <>
       <h1 ref={top} tabIndex={-1} className="sr-only">{tx.title}</h1>
-      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#003ef0,#003176)] p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
         <div className="flex items-center gap-3">
           <p className="shrink-0 text-sm font-semibold">{tx.question(n, MOST_QUESTIONS)}</p>
           <div className="flex flex-1 gap-1" aria-hidden="true">{Array.from({ length: MOST_QUESTIONS }, (_, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', i < talk.said.length ? 'bg-white' : i === talk.said.length ? 'bg-accent-400' : 'bg-white/25')} />)}</div>
@@ -243,7 +243,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
             : talk.now && <p key={talk.now.ask} className="animate-fade-in" dir="auto">{talk.now.react && <span className="block font-normal">{talk.now.react}</span>}{talk.now.ask}</p>}
         </div>
         {talk.now && !busy && voice && !quiet && (
-          <button type="button" onClick={() => { primeAudio(); say(lineOf(talk.now!), talk.now!.tone); }} className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold hover:bg-white/25"><Volume2 className="size-4" aria-hidden="true" />{tx.again}</button>
+          <button type="button" onClick={() => { primeAudio(); say(lineOf(talk.now!), talk.now!.tone); }} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold hover:bg-white/25"><Volume2 className="size-4" aria-hidden="true" />{tx.again}</button>
         )}
       </section>
 

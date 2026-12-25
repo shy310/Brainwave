@@ -75,11 +75,11 @@ export const PlaceView = ({ scene, stage, picked, onPick, onGo }: { scene: Lesso
           ) : <span className="text-white/80">{t.videos.place.hint}</span>}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          {right ? <button type="button" onClick={onGo} className="pressable h-11 rounded-full bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{t.videos.goOn}</button> : (
+          {right ? <button type="button" onClick={onGo} className="pressable h-11 rounded-xl bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{t.videos.goOn}</button> : (
             <>
-              <button type="button" onClick={check} disabled={!moved || judged} className="pressable h-11 rounded-full bg-accent-400 px-6 font-bold text-brand-950 hover:bg-accent-300 disabled:bg-white/12 disabled:text-white/65">{t.videos.place.check}</button>
-              {misses >= 2 && <button type="button" onClick={show} className="pressable h-11 rounded-full bg-white/15 px-5 font-bold hover:bg-white/25">{t.videos.place.showMe}</button>}
-              <button type="button" onClick={onGo} className="pressable h-11 rounded-full px-3 font-bold text-white/80 underline-offset-4 hover:underline">{misses ? t.videos.goOn : t.videos.skipQuestion}</button>
+              <button type="button" onClick={check} disabled={!moved || judged} className="pressable h-11 rounded-xl bg-accent-400 px-6 font-bold text-brand-950 hover:bg-accent-300 disabled:bg-white/12 disabled:text-white/65">{t.videos.place.check}</button>
+              {misses >= 2 && <button type="button" onClick={show} className="pressable h-11 rounded-xl bg-white/15 px-5 font-bold hover:bg-white/25">{t.videos.place.showMe}</button>}
+              <button type="button" onClick={onGo} className="pressable h-11 rounded-xl px-3 font-bold text-white/80 underline-offset-4 hover:underline">{misses ? t.videos.goOn : t.videos.skipQuestion}</button>
             </>
           )}
         </div>

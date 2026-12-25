@@ -9,8 +9,6 @@ import { Card } from '@/ui/Card';
 import { Field, Input } from '@/ui/Field';
 import { Alert } from '@/ui/Alert';
 import { Logo } from '@/ui/Logo';
-import { Mascot } from '@/ui/Mascot';
-import { WaveEdge } from '@/ui/Wave';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { SUBJECTS } from '@shared/subjects';
 import { SubjectArt } from '@/features/learn/SubjectArt';
@@ -119,10 +117,10 @@ export default function SignInPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_28rem_at_85%_30%,rgb(0_126_253/0.35),transparent_70%),radial-gradient(30rem_22rem_at_5%_100%,rgb(0_62_240/0.3),transparent_70%)]" />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 sm:px-6">
           <header className="flex items-center gap-3">
-            <Logo tone="onDark" />
+            <Logo className="text-white" />
             <span className="flex-1" />
             <LanguageToggle className="text-white! hover:bg-white/10!" />
-            {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-10 rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 sm:block">{t.landing.signIn}</button>}
+            {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-10 rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 sm:block">{t.landing.signIn}</button>}
           </header>
           <main className="grid grid-cols-1 items-center gap-6 pb-6 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-10 lg:pt-10">
             <div className="order-2 lg:order-1">
@@ -130,10 +128,10 @@ export default function SignInPage() {
               <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-white sm:text-xl">{t.landing.body}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 {auth.demo ? (
-                  <Button variant="sun" size="xl" onClick={auth.startDemo}>{t.auth.demoStart}</Button>
+                  <Button variant="white" size="xl" onClick={auth.startDemo}>{t.auth.demoStart}</Button>
                 ) : (
                   <>
-                    <Button variant="sun" size="xl" onClick={() => goTo('signup')}>{t.landing.start}</Button>
+                    <Button variant="white" size="xl" onClick={() => goTo('signup')}>{t.landing.start}</Button>
                     <Button size="xl" variant="onColor" onClick={() => goTo('signin')}>{t.landing.haveAccount}</Button>
                   </>
                 )}
@@ -145,7 +143,7 @@ export default function SignInPage() {
             <div className="order-1 lg:order-2"><LandingHero /></div>
           </main>
         </div>
-        <WaveEdge className="text-bg" />
+        
       </div>
 
       <div className="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
@@ -162,10 +160,10 @@ export default function SignInPage() {
         <Languages />
 
         {/* Start: the sign-in panel, with Wave encouraging. */}
-        <section id="start" aria-labelledby="start-title" className="relative overflow-hidden rounded-[var(--radius-field)] bg-brand-50 px-5 py-10 dark:bg-brand-900/25 sm:px-10">
+        <section id="start" aria-labelledby="start-title" className="relative overflow-hidden rounded-[var(--radius-card)] bg-brand-50 px-5 py-10 dark:bg-brand-900/25 sm:px-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_auto]">
             <div className="flex items-center gap-5">
-              <Mascot mood="encouraging" size={120} className="hidden sm:block" />
+              
               <div>
                 <h2 id="start-title" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t.landing.join.title}</h2>
                 <p className="mt-2 max-w-md text-lg text-muted">{t.landing.join.body}</p>
@@ -250,7 +248,7 @@ const HowItWorks = () => {
           const Icon = icons[i];
           return (
             <li key={i} className="relative flex gap-4 md:flex-col md:items-start">
-              <span className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-[1.25rem] shadow-[var(--shadow-soft)] ring-4 ring-bg', tones[i])}>
+              <span className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-[var(--shadow-soft)] ring-4 ring-bg', tones[i])}>
                 <Icon className="size-6" aria-hidden="true" />
                 <span className="absolute -end-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brand-950 font-display text-xs font-bold text-white dark:bg-white dark:text-brand-950">{i + 1}</span>
               </span>
@@ -272,18 +270,18 @@ const Showcase = () => {
   const tl = t.landing;
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <Feature icon={Sparkles} tone="bg-violet-500" title={tl.tutor.title} body={tl.tutor.body}>
-        <div className="space-y-3 rounded-[1.5rem] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
+      <Feature icon={Sparkles} tone="bg-brand-500" title={tl.tutor.title} body={tl.tutor.body}>
+        <div className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
           <p className="ms-auto w-fit max-w-[80%] rounded-2xl rounded-ee-md bg-brand-600 px-3.5 py-2 text-sm text-white">{tl.tutor.q}</p>
           <div className="flex items-end gap-2">
-            <Mascot mood="happy" size={40} animate={false} />
+            
             <p className="max-w-[80%] rounded-2xl rounded-es-md bg-surface-2 px-3.5 py-2 text-sm">{tl.tutor.a}</p>
           </div>
-          <p className="flex items-center gap-2 text-xs font-semibold text-violet-700 dark:text-violet-300"><Mic className="size-3.5" aria-hidden="true" />{tl.tutor.talk}</p>
+          <p className="flex items-center gap-2 text-xs font-semibold text-brand-700 dark:text-brand-300"><Mic className="size-3.5" aria-hidden="true" />{tl.tutor.talk}</p>
         </div>
       </Feature>
       <Feature icon={FileAudio} tone="bg-accent-400 !text-brand-950" title={tl.podcast.title} body={tl.podcast.body}>
-        <div className="rounded-[1.5rem] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
+        <div className="rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
           <div className="flex items-center gap-3">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-accent-300 to-accent-500 text-brand-950"><FileAudio className="size-6" /></span>
             <div className="min-w-0 flex-1">
@@ -292,7 +290,7 @@ const Showcase = () => {
             </div>
           </div>
           <div className="mt-3 h-1.5 rounded-full bg-surface-2"><div className="h-full w-2/5 rounded-full bg-brand-600" /></div>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-200 px-3 py-1.5 text-sm font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300"><Hand className="size-4" />{tl.podcast.hand}</p>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-accent-200 px-3 py-1.5 text-sm font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300"><Hand className="size-4" />{tl.podcast.hand}</p>
         </div>
       </Feature>
     </div>
@@ -300,7 +298,7 @@ const Showcase = () => {
 };
 
 const Feature = ({ icon: Icon, tone, title, body, children }: { icon: typeof Mic; tone: string; title: string; body: string; children: ReactNode }) => (
-  <section className="flex min-w-0 flex-col gap-5 rounded-[var(--radius-field)] bg-brand-50/70 p-5 sm:p-8 dark:bg-white/[0.03]">
+  <section className="flex min-w-0 flex-col gap-5 rounded-[var(--radius-card)] bg-brand-50/70 p-5 sm:p-8 dark:bg-white/[0.03]">
     <span className={cn('flex size-11 items-center justify-center rounded-2xl text-white', tone)}><Icon className="size-5" aria-hidden="true" /></span>
     <div>
       <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
@@ -343,7 +341,7 @@ const Languages = () => {
       </div>
       <ul className="flex flex-wrap gap-3" aria-hidden="true">
         {hello.map(([w, dir, tone], i) => (
-          <li key={w} dir={dir} className={cn('rounded-[1.4rem] px-6 py-4 font-display text-3xl font-extrabold shadow-[var(--shadow-soft)]', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
+          <li key={w} dir={dir} className={cn('rounded-[var(--radius-card)] px-6 py-4 font-display text-3xl font-extrabold shadow-[var(--shadow-soft)]', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
         ))}
       </ul>
     </section>

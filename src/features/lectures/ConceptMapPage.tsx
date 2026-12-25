@@ -1,7 +1,7 @@
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { useParams } from 'react-router';
 import { Maximize, Minus, Plus, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -179,7 +179,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-brand-300)" strokeWidth={2} />
                   {e.label && (
                     <foreignObject x={(a.x + b.x) / 2 - 60} y={(a.y + b.y) / 2 - 11} width={120} height={22} className="pointer-events-none overflow-visible">
-                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-full bg-bg px-1.5 text-center text-[11px] leading-[22px] text-muted" dir="auto">{e.label}</div>
+                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-1.5 text-center text-[11px] leading-[22px] text-muted" dir="auto">{e.label}</div>
                     </foreignObject>
                   )}
                 </g>
@@ -238,8 +238,8 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
         if (!other) return null;
         const body = <><span dir="auto"><RichInline text={other.label} /></span>{e.label && <span className="text-muted" dir="auto"> · {e.label}</span>}</>;
         return onSelect
-          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-full bg-surface-2 px-2.5 py-0.5 hover:bg-line">{body}</button>
-          : <span key={i} className="rounded-full bg-surface-2 px-2.5 py-0.5">{body}</span>;
+          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-xl bg-surface-2 px-2.5 py-0.5 hover:bg-line">{body}</button>
+          : <span key={i} className="rounded-xl bg-surface-2 px-2.5 py-0.5">{body}</span>;
       })}
     </div>
   );

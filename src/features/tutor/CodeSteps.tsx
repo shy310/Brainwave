@@ -55,8 +55,8 @@ StepText.Block = ({ tx, steps, at, lines, answered }: { tx: CodeTexts; steps: St
   return (
     <div role="status" className="space-y-2 text-lg" data-testid="told">
       {answered && answered.verdict !== 'shown' && (
-        <p className={cn('flex items-start gap-2.5 font-semibold', good ? 'text-emerald-700 dark:text-emerald-300' : 'text-coral-700 dark:text-coral-300')}>
-          <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-white', good ? 'bg-emerald-600' : 'bg-coral-600')}>{good ? <Check className="size-3.5" /> : <X className="size-3.5" />}</span>
+        <p className={cn('flex items-start gap-2.5 font-semibold', good ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
+          <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-white', good ? 'bg-emerald-600' : 'bg-rose-600')}>{good ? <Check className="size-3.5" /> : <X className="size-3.5" />}</span>
           <span className="min-w-0"><StepText text={answered.verdict === 'right' ? tx.right : answered.verdict === 'nearly' ? tx.nearly(inCode(answered.right)) : answered.right ? tx.wrong(inCode(answered.right)) : tx.wrongOver} /></span>
         </p>
       )}
@@ -72,7 +72,7 @@ StepText.Block = ({ tx, steps, at, lines, answered }: { tx: CodeTexts; steps: St
           case 'print': return <div key={i} className="flex flex-wrap items-baseline gap-x-2"><span>{tx.prints}</span><code dir="ltr" className="min-w-0 whitespace-pre-wrap break-words rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em]">{x.text}</code></div>;
           case 'error': return (
             <div key={i} className="space-y-2">
-              <p className="font-semibold text-coral-700 dark:text-coral-300">{tx.stopped(steps[at - 1].line)}</p>
+              <p className="font-semibold text-rose-700 dark:text-rose-300">{tx.stopped(steps[at - 1].line)}</p>
               <p><StepText text={tx.errors[x.type] ?? tx.errors.other} /></p>
               <p dir="ltr" className="w-fit max-w-full break-words rounded-lg bg-surface-2 px-2.5 py-1 font-mono text-sm rtl:ms-auto">{x.type}: {x.message}</p>
             </div>

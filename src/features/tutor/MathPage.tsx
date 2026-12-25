@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Lightbulb, MessageCircle, Pencil, Trash2, X } from '@/ui/icons';
 import { useSearchParams } from 'react-router';
@@ -5,7 +6,6 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { useHideTabBar } from '@/app/chrome';
 import { BackLink } from '@/ui/PageHeader';
 import { RichInline } from '@/ui/Rich';
@@ -131,12 +131,12 @@ export default function MathPage() {
       <div className="mx-auto max-w-2xl space-y-5">
         <BackLink to="/tutor" label={t.tutor.title} />
         <header className="flex items-center gap-4">
-          <LiveWave expression="thinking" size={72} className="shrink-0" />
+          
           <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tb.title}</h1><p className="text-muted">{tb.subtitle}</p></div>
         </header>
         <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
-          {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-coral-700 dark:text-coral-300">{tb.bad}</p>}
+          {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{tb.bad}</p>}
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => start(draft)} disabled={!draft.trim()}>{tb.start}</Button>
             {rule && <Button variant="secondary" onClick={() => start(`(${rule})'`)}>{tb.differentiate}</Button>}
@@ -193,7 +193,7 @@ export default function MathPage() {
             {rows.map((r, i) => {
               const c = checks[i], good = GOOD.includes(c.status), wrong = c.status === 'wrong', note = explain(c, i);
               return (
-                <li key={i} className={cn('p-4 sm:px-6', wrong && 'bg-coral-50 dark:bg-coral-500/15')}>
+                <li key={i} className={cn('p-4 sm:px-6', wrong && 'bg-rose-50 dark:bg-rose-500/15')}>
                   {editing?.i === i ? (
                     <div className="space-y-3">
                       <MathInput autoFocus wide={wide} label={tb.edit(i + 1)} value={editing.text} onChange={(text) => setEditing({ i, text })} onEnter={saveEdit} onEscape={() => setEditing(null)} />
@@ -202,12 +202,12 @@ export default function MathPage() {
                   ) : (
                     <div className="flex items-start gap-3">
                       <span aria-hidden="true" className={cn('mt-1 flex size-7 shrink-0 items-center justify-center rounded-full',
-                        good ? 'bg-emerald-600 text-white' : wrong ? 'bg-coral-600 text-white' : c.status === 'lost' || c.status === 'extra' ? 'bg-accent-400 text-brand-950' : 'bg-surface-2 text-muted')}>
+                        good ? 'bg-emerald-600 text-white' : wrong ? 'bg-rose-600 text-white' : c.status === 'lost' || c.status === 'extra' ? 'bg-accent-400 text-brand-950' : 'bg-surface-2 text-muted')}>
                         {good ? <Check className="size-4" /> : wrong ? <X className="size-4" /> : c.status === 'lost' || c.status === 'extra' ? <AlertTriangle className="size-4" /> : <span className="text-sm font-bold">?</span>}
                       </span>
                       <div className="min-w-0 flex-1 space-y-1">
                         <div dir="ltr" className="overflow-x-auto overflow-y-hidden whitespace-nowrap text-xl rtl:text-end">{c.status === 'unreadable' ? <span dir="auto">{r.text}</span> : <RichInline text={maths(r.text)} />}</div>
-                        <p className={cn('text-sm font-semibold', good ? 'text-emerald-700 dark:text-emerald-300' : wrong ? 'text-coral-700 dark:text-coral-300' : 'text-muted')}>
+                        <p className={cn('text-sm font-semibold', good ? 'text-emerald-700 dark:text-emerald-300' : wrong ? 'text-rose-700 dark:text-rose-300' : 'text-muted')}>
                           <span className="sr-only">{tb.line(i + 1)}: </span>{tb.status[c.status]}{r.helped && <span className="font-normal text-muted"> · {tb.helped}</span>}
                         </p>
                         {note && <p className="animate-fade-in"><RichInline text={note} /></p>}
@@ -283,7 +283,7 @@ const Solved = ({ board, comma, onAgain }: { board: Board; comma: boolean; onAga
   const proof = proofOf(board.problem, comma);
   return (
     <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 border-t border-line bg-emerald-50 p-4 sm:p-6 dark:bg-emerald-950/30">
-      <LiveWave expression="starry" size={72} className="shrink-0" />
+      <WaveHere />
       <div className="min-w-0 flex-[1_1_14rem] space-y-2">
         <h2 className="font-display text-xl font-bold">{tb.solved}</h2>
         {(board.missed || !board.helped) && <p>{board.missed ? tb.fixed : tb.alone}</p>}

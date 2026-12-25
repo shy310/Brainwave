@@ -1,5 +1,5 @@
 import { useI18n } from '@/i18n';
-import { LiveWave } from '@/ui/LiveWave';
+import { WaveStill } from '@/wave/Still';
 import { SAY_FIRST_TEXTS } from './sayFirstTexts';
 
 const WIDTHS = ['68%', '84%', '58%', '76%'];
@@ -22,8 +22,8 @@ export const SayFirst = ({ ask, count, onShow }: { ask: string; count: number; o
         ))}
       </ol>
       <div className="flex items-end justify-between gap-3">
-        <button type="button" onClick={onShow} className="pressable h-11 w-fit shrink-0 rounded-full bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{SAY_FIRST_TEXTS[locale].show}</button>
-        <span className="-my-[2cqw] w-[17cqw] shrink-0" aria-hidden="true"><LiveWave expression="thinking" size="100%" /></span>
+        <button type="button" onClick={onShow} className="pressable h-11 w-fit shrink-0 rounded-xl bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{SAY_FIRST_TEXTS[locale].show}</button>
+        <span className="-my-[2cqw] w-[17cqw] shrink-0" aria-hidden="true"><WaveStill feeling="thinking" size="100%" /></span>
       </div>
     </div>
   );

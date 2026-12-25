@@ -32,10 +32,10 @@ const RATE_KEY = 'bw.podcastRate';
 const SLEEP = [5, 10, 20, 30];
 /** A control on the blue player: white icon, a soft white wash on hover. */
 const PLAYER_BTN = 'flex size-11 items-center justify-center rounded-full text-white transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-95 disabled:opacity-40';
-const PLAYER_SELECT = 'h-10 max-w-full rounded-full bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 pointer-coarse:h-11 [&>option]:bg-surface [&>option]:text-fg';
+const PLAYER_SELECT = 'h-10 max-w-full rounded-xl bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 pointer-coarse:h-11 [&>option]:bg-surface [&>option]:text-fg';
 
 const HOST_STYLE = [
-  'bg-violet-100 text-violet-700 dark:bg-violet-900/60 dark:text-violet-200',
+  'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200',
   'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200',
 ];
 
@@ -255,7 +255,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><HostFace host={line.speaker === 1 ? 1 : 0} tone={line.tone} talks speaking={speaking} className="mx-auto mb-1 size-20 [@media(max-height:36rem)]:hidden" /><span className="mb-1 block text-base font-semibold text-accent-300"><bdi>{hosts[line.speaker]?.name}</bdi>{line.tone && ` · ${TONE_TEXTS[words][line.tone]}`}</span>{ltr(line.text)}</p>}
         </OnTheGo>
       )}
-      <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(150deg,#003ef0,#003176)] p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-brand-950 p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <p className="min-w-0 truncate font-display text-lg font-bold" dir="auto">{chapters[chapter]?.name}</p>
           <p className="shrink-0 text-sm tabular-nums" dir="ltr">{clock(now)} / {clock(total)}</p>
@@ -267,7 +267,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
               <h2 className="font-display text-lg font-bold">{recalled ? tp.takeaways : tp.recall.title}</h2>
-              {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="sun" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
+              {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="white" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
               {recalled && <ul className="space-y-2">
                 {takeaways.map((x, i) => <li key={i} className="flex gap-2.5 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{ltr(x)}</span></li>)}
               </ul>}
@@ -327,7 +327,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             <SkipBack className="size-5" aria-hidden="true" />
           </button>
           <button type="button" aria-label={ended ? tp.replay : speaking ? tp.pause : tp.play} onClick={press}
-            className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-violet-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
+            className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-brand-700 shadow-[0_10px_24px_-10px_rgb(11_16_34/0.6)] transition-transform duration-150 ease-out active:scale-95">
             {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ml-1 size-7" weight="fill" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.forward} title={tp.forward} onClick={() => jump(index + 1)}>
@@ -341,13 +341,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" onClick={mark} disabled={!started || ended}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50',
               justMarked ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button>
           <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
           {onAsk && <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white ring-1 ring-inset ring-white/35 hover:bg-white/25')}>
             <Hand className={cn('size-4', hand && 'animate-wave')} aria-hidden="true" />
             {hand ? tp.hand.lower : tp.hand.raise}
@@ -364,7 +364,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
             </select>
           </span>
           <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 hover:bg-white/25 active:scale-[0.97]">
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/35 transition-[background-color,transform] duration-150 hover:bg-white/25 active:scale-[0.97]">
             <Headphones className="size-4" aria-hidden="true" />{tx.go}
           </button>
         </div>
@@ -408,8 +408,8 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         <nav aria-label={tp.chapters} className="flex flex-wrap gap-2">
           {chapters.map((c, n) => (
             <button key={c.first} type="button" onClick={() => playFrom(c.first)} aria-current={n === chapter}
-              className={cn('inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-1 text-sm transition-colors',
-                n === chapter ? 'border-violet-500 bg-violet-50 font-semibold text-violet-800 dark:bg-violet-900/40 dark:text-violet-100' : 'border-line bg-surface hover:bg-surface-2')}>
+              className={cn('inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-1 text-sm transition-colors',
+                n === chapter ? 'border-brand-500 bg-brand-50 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100' : 'border-line bg-surface hover:bg-surface-2')}>
               <span dir="auto">{c.name}</span><span className="tabular-nums text-muted" dir="ltr">{clock(times[c.first].from)}</span>
             </button>
           ))}
@@ -423,7 +423,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {lines.map((l, i) => (
             <li key={i}>
               {l.chapter && <p className="px-2.5 pb-1 pt-4 font-bold" dir="auto">{l.chapter}</p>}
-              <div className={cn('group flex gap-3 rounded-xl p-2.5 transition-colors', i === index ? 'bg-violet-50 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:ring-violet-800' : 'hover:bg-surface-2')}>
+              <div className={cn('group flex gap-3 rounded-xl p-2.5 transition-colors', i === index ? 'bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:ring-brand-800' : 'hover:bg-surface-2')}>
                 <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', HOST_STYLE[l.speaker])} aria-hidden="true">
                   {hosts[l.speaker]?.name.charAt(0)}
                 </span>

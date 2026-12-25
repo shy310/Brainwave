@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, X } from '@/ui/icons';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { track } from '@/features/stats/activity';
 import { WAVY } from '@/features/videos/stage/wavy';
@@ -30,7 +30,7 @@ const PeaPicture = ({ round, text, className }: { round: boolean; text?: string;
   </svg>
 );
 const Mark = ({ ok }: { ok: boolean }) => (
-  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-coral-600')} aria-hidden="true">
+  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-rose-600')} aria-hidden="true">
     {ok ? <Check className="size-5" weight="bold" /> : <X className="size-5" weight="bold" />}
   </span>
 );
@@ -74,7 +74,7 @@ const Done = ({ tx, mode, title, go }: { tx: PeaTexts; mode: Mode; title: string
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
-      <LiveWave expression="starry" size={104} className="mx-auto" />
+      <WaveHere />
       <div>
         <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>

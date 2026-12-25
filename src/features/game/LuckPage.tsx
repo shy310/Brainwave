@@ -193,7 +193,7 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
       </div>
       <Row flips={made} tx={tx} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="lg" variant="sun" onClick={() => add(true)}>{tx.heads}</Button>
+        <Button size="lg" variant="white" onClick={() => add(true)}>{tx.heads}</Button>
         <Button size="lg" onClick={() => add(false)}>{tx.tails}</Button>
         <Button size="lg" variant="ghost" disabled={!made.length} onClick={() => setMade(made.slice(0, -1))}>{tx.undo}</Button>
         <span className="text-sm text-muted" role="status">{tx.left(FLIPS - made.length)}</span>

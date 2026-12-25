@@ -8,7 +8,7 @@ import { linkButton } from '@/ui/linkButton';
 import { NoConnection } from '@/ui/NoConnection';
 import { NotThere } from '@/ui/NotThere';
 import { BackLink } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { lectureRepo, type LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
 import { GUEST_TEXTS } from './guestTexts';

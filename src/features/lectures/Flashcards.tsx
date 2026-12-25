@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useState } from 'react';
 import { Check, RotateCcw, Shuffle, Undo2, Users } from '@/ui/icons';
 import { useI18n, useT } from '@/i18n';
@@ -8,7 +9,6 @@ import { reducedMotion } from '@/ui/motion';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { FlipCard } from '@/ui/FlipCard';
-import { LiveWave } from '@/ui/LiveWave';
 import { Rich } from '@/ui/Rich';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { useCardKeys } from '@/ui/useCardKeys';
@@ -85,7 +85,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
     const toReview = round.filter((i) => missed.has(i));
     return (
       <div className="space-y-4 py-6 text-center" aria-live="polite">
-        <LiveWave expression={toReview.length ? 'determined' : 'laughing'} size={96} className="mascot-live mx-auto" />
+        <WaveHere />
         <p className="font-display text-2xl font-extrabold">{t.lectures.cardsDone}</p>
         <p className="text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
         {toReview.length > 0 && (
@@ -109,7 +109,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   return <>
     <div className="space-y-4">
       <div className="flex items-center justify-between text-sm text-muted">
-        <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-600 px-3 py-1 font-bold tabular-nums text-white">{t.lectures.cardOf(seen + 1, round.length)}</span>
+        <span className="shrink-0 whitespace-nowrap rounded-xl bg-brand-600 px-3 py-1 font-bold tabular-nums text-white">{t.lectures.cardOf(seen + 1, round.length)}</span>
         <div className="flex items-center justify-end gap-1">
           {undoButton}
           <Button variant="ghost" size="sm" aria-label={t.lectures.shuffle} icon={<Shuffle className="size-4" />} onClick={() => start(shuffled(deck.cards.length))}>

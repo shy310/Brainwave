@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { Mic, Trash2 } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Button } from '@/ui/Button';
-import { IconTile } from '@/ui/IconTile';
 import { formatTime } from './audio';
 
 interface Props {
@@ -30,14 +29,11 @@ export const KeepRecordingDialog = ({ seconds, bytes, onChoose }: Props) => {
     // Escape doesn't close it: the student has to pick one.
     <dialog ref={ref} aria-labelledby="keep-recording-title" aria-describedby="keep-recording-body" onCancel={(e) => e.preventDefault()}
       // A sheet from the bottom on phones, a card in the middle on bigger screens.
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-line bg-surface p-0 text-fg shadow-[var(--shadow-lift)] animate-pop-in backdrop:animate-fade-in backdrop:bg-black/40 max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up">
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-surface p-0 text-fg shadow-[var(--shadow-float)] animate-pop-in backdrop:animate-fade-in backdrop:bg-[#06193f]/60 max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up">
       <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
       <div className="space-y-4 p-6 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-center gap-3">
-          <IconTile icon={Mic} tint="from-brand-500 to-brand-700" size="sm" />
-          <h2 id="keep-recording-title" className="text-lg font-semibold">{tk.title}</h2>
-        </div>
-        <div id="keep-recording-body" className="space-y-2 text-sm text-muted">
+        <h2 id="keep-recording-title" className="text-2xl font-extrabold leading-tight">{tk.title}</h2>
+        <div id="keep-recording-body" className="space-y-2 text-muted">
           <p>{tk.body}</p>
           <p className="tabular-nums">{tk.size(formatTime(seconds), megabytes(bytes))}</p>
           <p>{tk.either}</p>

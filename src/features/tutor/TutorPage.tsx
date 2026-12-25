@@ -20,7 +20,7 @@ import { EarlierChats } from './EarlierChats';
 import { TalkMode } from './TalkMode';
 import { OWN_TEXTS } from './ownTexts';
 import { OWN_FROM } from '@shared/onMyOwn';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 
 const OnMyOwn = lazy(() => import('./OnMyOwn'));
 
@@ -111,7 +111,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         {topic && (
           <p className="flex items-center gap-2 text-sm">
             <span className="text-muted">{t.tutor.about}:</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
               {topic.topic.title[locale]}
               <button type="button" aria-label={t.tutor.remove} onClick={() => show(chatId, '')} className="rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-800">
                 <X className="size-3.5" aria-hidden="true" />
@@ -135,7 +135,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
         afterQuick={count >= OWN_FROM && (
           <button ref={toOwn} type="button" onClick={() => setParams({ ...place, own: '1' })}
-            className="min-h-10 rounded-full border-2 border-brand-500 bg-surface px-4 py-1.5 text-sm font-bold text-brand-700 hover:bg-surface-2 dark:text-brand-200">{OWN_TEXTS[locale].open}</button>
+            className="min-h-10 rounded-xl border-2 border-brand-500 bg-surface px-4 py-1.5 text-sm font-bold text-brand-700 hover:bg-surface-2 dark:text-brand-200">{OWN_TEXTS[locale].open}</button>
         )}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={!topic && ideasFor(profile?.grade, locale)?.tutor || t.tutor.starters} onMessagesChange={setCount} />

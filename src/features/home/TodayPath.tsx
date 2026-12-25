@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer } from '@/ui/icons';
+import { BookOpen, CalendarClock, Check, Layers, Mic, NotebookText, Target, Timer, type IconType } from '@/ui/icons';
 import { SET_SIZE, inSets } from '@shared/srs';
 import { isYoung } from '@shared/grades';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/cn';
-import { Mascot } from '@/ui/Mascot';
 import { useI18n } from '@/i18n';
-import type { PathStep } from '@/ui/StudyPath';
+import { Meter } from '@/ui/Meter';
 import { TOOL_META } from '@/ui/tools';
 import { DAILY_MINUTES, dailyGoals, localDay, type DayActivity } from '@shared/activity';
 import type { LectureSummary } from '@/features/lectures/repo';
@@ -20,6 +19,8 @@ import { useProgress } from '@/features/learn/ProgressProvider';
 import { topicStatus } from '@/features/learn/progress';
 import type { Text } from '@shared/curriculum';
 
+interface PathStep { key: string; to: string; icon: IconType; title: string; sub?: ReactNode; state: 'done' | 'now' | 'todo'; status: string }
+
 /**
  * Today's path: the day's real study steps in order, from what you have.
  * Review the cards that are due, pick up your latest lecture, practise weak
@@ -27,7 +28,7 @@ import type { Text } from '@shared/curriculum';
  * you've finished today come first (they're behind you); the first one left is
  * "now". Nothing here is invented: a step only appears when its data exists.
  */
-export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayActivity[]; due: number | null; latest: LectureSummary | undefined; showWave?: boolean }) => {
+export const TodayPath = ({ days, due, latest }: { days: DayActivity[]; due: number | null; latest: LectureSummary | undefined }) => {
   const { t, locale } = useI18n();
   const td = t.home.daily;
   const { profile } = useAuth();
@@ -69,29 +70,29 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
 
   // Not known: say nothing, rather than "all caught up".
   if (due !== null && (due > 0 || (today?.cards ?? 0) > 0)) {
-    add({ key: 'review', to: '/lectures/review', icon: Layers, tint: TOOL_META.review.tile,
+    add({ key: 'review', to: '/lectures/review', icon: Layers,
       title: due > 0 ? t.home.hero.review(due) : td.review, sub: inSets(due) ? t.home.hero.reviewSets(Math.ceil(SET_SIZE / 4)) : due > 0 ? t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) : td.caughtUp }, due === 0);
   }
   if (latest) {
-    add({ key: 'lecture-open', to: `/lectures/${latest.id}`, icon: NotebookText, tint: TOOL_META.lectures.tile,
+    add({ key: 'lecture-open', to: `/lectures/${latest.id}`, icon: NotebookText,
       title: lectureTitle(latest, t.lectures.untitled, locale), sub: t.home.hero.continueTitle }, false);
   }
   if (open) {
     const tool = open.kind === 'video' ? 'videos' : 'podcasts', tx = GO_ON_TEXTS[locale];
-    add({ key: 'go-on', to: `/${tool}/${open.id}`, icon: TOOL_META[tool].icon, tint: TOOL_META[tool].tile,
+    add({ key: 'go-on', to: `/${tool}/${open.id}`, icon: TOOL_META[tool].icon,
       title: open.kind === 'video' ? tx.watch : tx.listen, sub: `${tx.left(minutesLeft(open.leftMs))} · ${open.title}` }, false);
   }
   if (weakTotal > 0) {
-    add({ key: 'weak', to: '/practice', icon: Target, tint: TOOL_META.practice.tile, title: t.weak.home, sub: t.weak.count(weakTotal) }, false);
+    add({ key: 'weak', to: '/practice', icon: Target, title: t.weak.home, sub: t.weak.count(weakTotal) }, false);
   }
   if (exam && status && status.days >= 0) {
-    add({ key: 'exam', to: `/exams/${exam.id}`, icon: CalendarClock, tint: TOOL_META.exams.tile,
+    add({ key: 'exam', to: `/exams/${exam.id}`, icon: CalendarClock,
       title: t.exams.banner(exam.title, t.exams.inDays(status.days)), sub: goOver ? t.exams.learn(status.title(goOver)) : t.exams.plan }, false);
   }
   const minutes = Math.min(DAILY_MINUTES, today?.minutes ?? 0);
-  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.id}` : '/learn', icon: topic ? BookOpen : Timer, tint: TOOL_META.learn.tile,
+  add({ key: 'minutes', to: topic ? `/learn/topic/${topic.id}` : '/learn', icon: topic ? BookOpen : Timer,
     title: td.minutes(DAILY_MINUTES), sub: topic ? `${td.minutesSoFar(minutes, DAILY_MINUTES)} · ${topic.title[locale]}` : td.minutesSoFar(minutes, DAILY_MINUTES) }, done('minutes'));
-  if (!young) add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, tint: TOOL_META.lectures.tile, title: td.lecture, sub: td.lectureHint }, done('lecture'));
+  if (!young) add({ key: 'add-lecture', to: '/lectures/new', icon: Mic, title: td.lecture, sub: td.lectureHint }, done('lecture'));
 
   // Finished steps first, then the rest in order; the first one left is "now".
   const ordered = [...steps.filter((s) => s.done), ...steps.filter((s) => !s.done)];
@@ -102,60 +103,34 @@ export const TodayPath = ({ days, due, latest, showWave = true }: { days: DayAct
   }));
 
   const doneCount = path.filter((s) => s.state === 'done').length;
-  const now = path[firstLeft];
 
   return (
-    // The day's plan as one bold card: the steps as a checklist, how far along you are, and Start.
-    <section aria-labelledby="path-title" className="relative overflow-hidden rounded-[2rem] bg-brand-900 p-5 text-white shadow-[var(--shadow-lift)] sm:p-7 dark:bg-brand-800">
-      {showWave && (
-        // A soft light halo behind Wave so the blue drop stands off the blue card.
-        <span aria-hidden="true" className="pointer-events-none absolute -end-4 -top-4 size-28 rounded-full bg-white/20 sm:end-4 sm:top-1/2 sm:size-52 sm:-translate-y-1/2 lg:size-60" />
-      )}
-      {showWave && (
-        <Mascot mood={firstLeft < 0 ? 'celebrating' : 'happy'} follow interactive size="100%"
-          className="absolute -end-2 -top-2 !size-24 sm:end-6 sm:top-1/2 sm:!size-44 sm:-translate-y-1/2 lg:!size-52" />
-      )}
-      <div className={cn('relative space-y-4', showWave && 'sm:pe-52 lg:pe-60')}>
-        <div className={cn(showWave && 'pe-20 sm:pe-0')}>
-          <h2 id="path-title" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{t.home.plan}</h2>
-          <p className="mt-1 font-medium text-white/80">{firstLeft < 0 ? td.caughtUp : t.home.doneOf(doneCount, path.length)}</p>
-        </div>
-        <ol className="stagger -mx-2 space-y-0.5">
-          {path.map((s) => {
-            const Icon = s.icon;
-            return (
-              <li key={s.key}>
-                <Link to={s.to} className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/10 focus-visible:outline-white">
-                  <span aria-hidden="true" className={cn('flex size-8 shrink-0 items-center justify-center rounded-full border-2',
-                    s.state === 'done' ? 'border-accent-400 bg-accent-400 text-brand-950' : s.state === 'now' ? 'border-white bg-white text-brand-700' : 'border-white/40 text-white/80')}>
-                    {s.state === 'done' ? <Check className="size-4" weight="bold" /> : <Icon className="size-4" weight="fill" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate font-semibold', s.state === 'done' && 'text-white/70 line-through decoration-white/40')} dir="auto">{s.title}</span>
-                    {s.sub && <span className="block truncate text-sm text-white/70" dir="auto">{s.sub}</span>}
-                  </span>
-                  {s.state === 'now'
-                    ? <span className="shrink-0 rounded-full bg-accent-400 px-2.5 py-1 text-xs font-bold text-brand-950">{s.status}</span>
-                    : <span className="sr-only">{s.status}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="h-2.5 min-w-32 flex-1 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
-            {/* Fills from empty on arrival. It scales, not widens, so it stays on the compositor; the ratio
-                rides in a variable because an inline `scale` would beat the starting style. */}
-            <div className="h-full origin-left rounded-full bg-accent-400 transition-[scale] duration-500 ease-[var(--ease-out)] [scale:var(--fill)_1] starting:scale-x-0 motion-reduce:transition-none rtl:origin-right"
-              style={{ '--fill': doneCount / Math.max(1, path.length) } as CSSProperties} />
-          </div>
-          {now && (
-            <Link to={now.to} className="btn-lip inline-flex items-center gap-2 rounded-full bg-accent-400 px-6 py-3 font-display text-lg font-bold text-brand-950 [--lip:var(--color-accent-600)] hover:bg-accent-300">
-              {t.home.start}<ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
+    <section aria-labelledby="path-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="path-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.home.plan}</h2>
+        <p className="font-semibold text-muted tabular-nums">{firstLeft < 0 ? td.caughtUp : t.home.doneOf(doneCount, path.length)}</p>
       </div>
+      <Meter value={doneCount / Math.max(1, path.length)} className="mt-3" />
+      <ol className="mt-2">
+        {path.map((s) => {
+          const Icon = s.icon, finished = s.state === 'done';
+          return (
+            <li key={s.key} className="border-b-[1.5px] border-line">
+              <Link to={s.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
+                <span aria-hidden="true" className={cn('flex size-9 shrink-0 items-center justify-center rounded-full',
+                  finished ? 'bg-accent-400 text-brand-950' : s.state === 'now' ? 'bg-brand-600 text-white' : 'bg-surface-2 text-fg')}>
+                  {finished ? <Check className="size-5" weight="bold" /> : <Icon className="size-5" weight={s.state === 'now' ? 'fill' : 'bold'} />}
+                </span>
+                <span className="min-w-0 flex-1 leading-snug">
+                  <span className={cn('block truncate font-semibold group-hover:text-link', finished && 'text-muted line-through')} dir="auto">{s.title}</span>
+                  {s.sub && <span className="block truncate text-[14.5px] text-muted" dir="auto">{s.sub}</span>}
+                </span>
+                {s.state === 'now' ? <span className="shrink-0 text-sm font-bold text-link">{s.status}</span> : <span className="sr-only">{s.status}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 };

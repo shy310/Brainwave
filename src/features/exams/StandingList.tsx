@@ -31,7 +31,7 @@ export const StandingList = ({ rows, title, className }: { rows: Standing[]; tit
                   <span className="text-sm tabular-nums text-muted">{r.asked ? ts.right(r.right, r.asked) : ts.notYet}</span>
                 </span>
                 <span className="flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                  {r.asked > 0 && <><span className="bg-emerald-500" style={{ width: `${(r.right / r.asked) * 100}%` }} /><span className="flex-1 bg-coral-400" /></>}
+                  {r.asked > 0 && <><span className="bg-emerald-500" style={{ width: `${(r.right / r.asked) * 100}%` }} /><span className="flex-1 bg-rose-400" /></>}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />

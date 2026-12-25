@@ -6,7 +6,7 @@ import type { FreeGame } from '@/features/game/shelf';
 import { WORDS } from '../content';
 import { Cards } from './Cards';
 import { Thumb } from './Material';
-import { Scene } from './Scenes';
+import { Scene } from '@/features/game/scenes/Scenes';
 import type { Page } from './Five';
 import type { Thing } from './texts';
 import { WaveMenu } from './WaveMenu';

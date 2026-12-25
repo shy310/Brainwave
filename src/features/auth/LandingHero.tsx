@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { Check, Pause } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { Mascot } from '@/ui/Mascot';
 
 /**
  * The landing's signature scene: Wave the mascot with five real study
@@ -54,7 +53,7 @@ export const LandingHero = () => {
         </svg>
 
         <div className="hero-mascot absolute" style={{ left: W / 2 - 125, top: H / 2 - 145 }}>
-          <Mascot mood="waving" size={250} />
+          
         </div>
 
         <Piece x={14} y={36} rot={-6} delay={250} float={4.2}>
@@ -69,7 +68,7 @@ export const LandingHero = () => {
 
         <Piece x={360} y={10} rot={5} delay={340} float={4.6}>
           <div className="w-[176px]">
-            <Tag tone="bg-violet-100 text-violet-700">{ta.quiz}</Tag>
+            <Tag tone="bg-brand-100 text-brand-700">{ta.quiz}</Tag>
             <p className="font-semibold">{ta.q}</p>
             <div className="mt-2 space-y-1.5">
               <p className="flex items-center gap-1.5 rounded-lg border-2 border-emerald-400 bg-emerald-50 px-2 py-1 font-medium"><Check className="size-3.5 text-emerald-600" strokeWidth={3} />{ta.a1}</p>

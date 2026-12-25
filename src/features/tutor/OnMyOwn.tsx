@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, MessageCircle } from '@/ui/icons';
@@ -8,8 +9,7 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { linkButton } from '@/ui/linkButton';
-import { Mascot } from '@/ui/Mascot';
-import { WaveLoader } from '@/ui/Wave';
+import { WaveLoader } from '@/ui/WaveLoader';
 import { useAiTask } from '@/features/learn/useAiTask';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
@@ -56,7 +56,7 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
       <Button variant="ghost" size="sm" className="-ms-3" icon={<ArrowLeft className="size-4 rtl:-scale-x-100" />} onClick={onBack}>{tx.back}</Button>
       {(!played.length || task.loading) ? (
         <Card className="flex flex-col items-center gap-4 p-6 text-center short:gap-2.5 short:p-4 sm:p-8" aria-busy={task.loading}>
-          <Mascot mood={task.loading ? 'reading' : task.data ? 'curious' : 'determined'} size={104} className="short:hidden" />
+          <WaveHere />
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">{tx.title}</h1>
           {task.loading ? <p role="status" className="flex items-center gap-3 font-medium text-muted">{tx.writing}<WaveLoader /></p>
             : task.data ? <><p role="status" className="max-w-md text-balance">{tx.nothing}</p><Button size="lg" onClick={onBack}>{tx.back}</Button></>

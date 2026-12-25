@@ -162,7 +162,7 @@ export const en = {
       title: 'Quick start', record: 'Record', upload: 'Upload', pdf: 'PDF', review: 'Review', exams: 'Exams', weak: 'Weak spots', search: 'Search', games: 'Games',
       tutor: 'Ask AI', grade: 'Grade', groups: 'Groups',
     },
-    recent: 'Continue', seeAll: 'See all', explore: 'Explore',
+    recent: 'My material', seeAll: 'See all', explore: 'Explore',
     greeting: (name: string) => (name ? `Hi, ${name}` : 'Hi there'),
     subtitle: 'What do you want to work on today?',
     short: { learn: 'Courses from kindergarten to college.',

@@ -14,8 +14,7 @@ import { useAiError } from '@/lib/useAiError';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Mascot } from '@/ui/Mascot';
-import { WaveLoader } from '@/ui/Wave';
+import { WaveLoader } from '@/ui/WaveLoader';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
 import type { Attachment, TutorInput } from '@shared/learn';
@@ -254,12 +253,12 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       <section aria-live="polite" aria-busy={streaming} className="space-y-4">
         {messages.length === 0 && (
           <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10 low:gap-2.5 low:py-1')}>
-            <Mascot mood="waving" size={48} />
+            
             <h2 className="font-display text-lg font-bold">{emptyTitle}</h2>
             <div className="flex flex-wrap justify-center gap-2">
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
-                  className="rounded-full border border-line bg-surface px-3.5 py-2 text-sm hover:bg-surface-2">{ltr(s)}</button>
+                  className="rounded-xl border border-line bg-surface px-3.5 py-2 text-sm hover:bg-surface-2">{ltr(s)}</button>
               ))}
             </div>
           </div>
@@ -286,7 +285,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         <div role="group" aria-label={t.tutor.quickLabel} className="flex flex-wrap gap-2">
           {quick.map((q) => (
             <button key={q} type="button" onClick={() => void send(q, null)}
-              className="min-h-10 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-surface-2 dark:text-brand-200">{q}</button>
+              className="min-h-10 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-surface-2 dark:text-brand-200">{q}</button>
           ))}
           {afterQuick}
         </div>

@@ -49,7 +49,7 @@ export const LectureDock = ({ actions, player }: { actions: DockAction[]; player
           <div role="toolbar" aria-label={t.lectures.actions.toolbar}
             // Equal columns, so every button sits the same distance apart (menus included); a long word gets the room it needs.
             style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(max-content, 1fr))` }}
-            className="grid items-start rounded-[2rem] bg-surface/95 px-2 py-2.5 sm:gap-1 shadow-[var(--shadow-float)] ring-1 ring-line/60">
+            className="grid items-start rounded-[var(--radius-card)] bg-surface/95 px-2 py-2.5 sm:gap-1 shadow-[var(--shadow-float)] ring-1 ring-line/60">
             {actions.map((a) => a.items
               ? (
                 <Menu key={a.key} label={a.name ?? a.label} items={a.items} above align={a.key === actions.at(-1)?.key ? 'end' : 'start'}
@@ -59,7 +59,7 @@ export const LectureDock = ({ actions, player }: { actions: DockAction[]; player
           </div>
         )}
         {player && (
-          <div className="relative rounded-[2rem] bg-surface/95 px-4 pb-2 pt-3 shadow-[var(--shadow-float)] ring-1 ring-line/60">
+          <div className="relative rounded-[var(--radius-card)] bg-surface/95 px-4 pb-2 pt-3 shadow-[var(--shadow-float)] ring-1 ring-line/60">
             <button type="button" onClick={fold} aria-label={collapsed ? t.lectures.actions.showActions : t.lectures.actions.hideActions} aria-expanded={!collapsed}
               className="absolute start-1/2 top-0 flex h-5 w-10 -translate-x-1/2 items-center justify-center rounded-full text-muted hover:text-fg rtl:translate-x-1/2">
               {collapsed ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}

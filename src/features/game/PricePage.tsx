@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Minus, Plus, RotateCcw } from '@/ui/icons';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { track } from '@/features/stats/activity';
 import { MarketDrawing } from '@/features/videos/stage/MarketDrawing';
 import { MARKET_WORDS, gap } from '@shared/market';
@@ -46,7 +46,7 @@ const Done = ({ tx, title, onAgain }: { tx: PriceTexts; title: string; onAgain: 
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
-      <LiveWave expression="starry" size={104} className="mx-auto" />
+      <WaveHere />
       <div>
         <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>
@@ -97,7 +97,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
     const no = picked.includes(e);
     return (
       <button key={e} type="button" aria-disabled={no || undefined} data-effect={e} onClick={() => choose(e)}
-        className={cn('flex min-h-14 w-full items-center gap-2.5 rounded-2xl border bg-surface px-3 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors sm:px-4', no ? 'border-coral-600 text-muted' : 'border-line hover:bg-surface-2')}>
+        className={cn('flex min-h-14 w-full items-center gap-2.5 rounded-2xl border bg-surface px-3 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors sm:px-4', no ? 'border-rose-600 text-muted' : 'border-line hover:bg-surface-2')}>
         {no ? <Mark ok={false} /> : e !== 'same' && <span className={cn('size-3 shrink-0 rounded-full border border-navy-900/40', e.startsWith('want') ? 'bg-[#80b8ff]' : 'bg-accent-400')} aria-hidden="true" />}
         <span className="min-w-0">{tx.options[e]}</span>
       </button>

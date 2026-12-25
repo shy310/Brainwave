@@ -8,7 +8,7 @@ import { linkButton } from '@/ui/linkButton';
 import { FINGER_TEXTS } from '@/features/game/fingerTexts';
 import { canPlay } from '@/features/game/fingers';
 import { useI18n } from '@/i18n';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
 import { BackLink } from '@/features/learn/CoursePage';

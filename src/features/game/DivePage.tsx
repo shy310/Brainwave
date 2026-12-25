@@ -10,7 +10,7 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { RichInline } from '@/ui/Rich';
 import { BackLink } from '@/ui/PageHeader';
 import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
@@ -96,7 +96,7 @@ export default function DivePage() {
       <BackLink to={back} label={tg.title} />
       {!deck.length ? <Alert>{tg.notEnough}</Alert> : (
         <>
-          <DiveScene depth={over ? d.deepest : d.depth} face={over ? 'starry' : picked === null ? (order ? 'thinking' : 'happy') : last?.right ? 'happy' : 'surprised'} />
+          <DiveScene depth={over ? d.deepest : d.depth} face={over ? 'proud' : picked === null ? (order ? 'thinking' : 'happy') : last?.right ? 'happy' : 'surprised'} />
 
           {!order && (
             <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
@@ -135,9 +135,9 @@ export default function DivePage() {
                         <button key={i} type="button" aria-disabled={shown} onClick={() => choose(i)}
                           className={cn('flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
                             !shown && 'pressable border-line hover:border-brand-400 hover:bg-surface-2',
-                            right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40', wrong && 'border-coral-400 bg-coral-50 dark:bg-coral-500/15',
+                            right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40', wrong && 'border-rose-400 bg-rose-50 dark:bg-rose-500/15',
                             shown && !right && !wrong && 'cursor-default border-line opacity-60')}>
-                          <span aria-hidden="true" className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', right ? 'bg-emerald-600 text-white' : wrong ? 'bg-coral-600 text-white' : 'bg-surface-2')}>
+                          <span aria-hidden="true" className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', right ? 'bg-emerald-600 text-white' : wrong ? 'bg-rose-600 text-white' : 'bg-surface-2')}>
                             {right ? <Check className="size-4" /> : wrong ? <X className="size-4" /> : i + 1}
                           </span>
                           <span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>
@@ -195,7 +195,7 @@ export default function DivePage() {
                   <p className="text-sm text-muted">{td.found(seenBefore().length, SIGHTS.length)}</p>
                   <ul className="flex flex-wrap gap-2">
                     {sights.map((id) => (
-                      <li key={id} className="flex items-center gap-2 rounded-full bg-brand-950 px-3 py-1.5 text-sm font-semibold text-white">
+                      <li key={id} className="flex items-center gap-2 rounded-xl bg-brand-950 px-3 py-1.5 text-sm font-semibold text-white">
                         <span aria-hidden="true" className="size-2 rounded-full bg-accent-400" />{td.sights[id][0]}
                       </li>
                     ))}

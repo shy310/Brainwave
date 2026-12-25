@@ -132,7 +132,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
   };
 
   const change = (next: Partial<Look>) => { const x = { ...look, ...next }; setLook(x); storage.set(LOOK_KEY, JSON.stringify(x)); };
-  const chip = 'inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-transform duration-150 hover:bg-surface-2 active:scale-95';
+  const chip = 'inline-flex h-9 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-transform duration-150 hover:bg-surface-2 active:scale-95';
 
   return (
     <>
@@ -184,7 +184,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
           {/* On the body: inside a part of the page that moves, "fixed" would stay with that part. */}
           {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-bg from-40% via-bg/80 to-transparent px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
             <section aria-label={tr.player} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
-              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[2rem] bg-surface px-4 pb-3 pt-3.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
+              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
               <div className="flex items-baseline justify-between gap-3 px-1 text-sm">
                 <p className="min-w-0 truncate font-semibold" dir="auto">{ended ? tr.done : parts[at].under || tr.player}</p>
                 <p className="shrink-0 tabular-nums text-muted">{tr.part(ended ? parts.length : at + 1, parts.length)}</p>
@@ -206,7 +206,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
                   </Button>
                 </div>
                 <select aria-label={tr.speed} title={tr.speed} value={rate} onChange={(e) => { setRate(Number(e.target.value)); storage.set(RATE_KEY, e.target.value); }}
-                  className="ms-auto h-10 rounded-full border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
+                  className="ms-auto h-10 rounded-xl border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
                   {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
                 </select>
                 <Button variant="ghost" size="icon" aria-label={tr.close} title={tr.close} onClick={close}><X className="size-5" aria-hidden="true" /></Button>

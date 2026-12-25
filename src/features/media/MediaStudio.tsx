@@ -17,9 +17,7 @@ import { PartFailed } from '@/ui/NoConnection';
 import { mediaRepo, type Media } from './repo';
 import { useMediaSource } from './useMediaSource';
 import { ToolHero } from '@/ui/PageHeader';
-import { TOOL_META } from '@/ui/tools';
-import { WaveLoader } from '@/ui/Wave';
-import { Mascot, WaveScene } from '@/ui/Mascot';
+import { WaveLoader } from '@/ui/WaveLoader';
 import { cn } from '@/lib/cn';
 import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { LikesRow } from './LikesPicker';
@@ -113,7 +111,6 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   };
 
   const tool = kind === 'video' ? 'videos' : 'podcasts';
-  const meta = TOOL_META[tool];
   // The newest one that was stopped halfway. Not while something is being made from a lecture: that is what the student came for.
   const open = saved && !resolved && !sourceLoading ? went.open().map((o) => ({ ...o, item: saved.find((m) => m.id === o.id) })).find((o) => o.item) : undefined;
 
@@ -133,7 +130,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               : resolved ? (<>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted">{s.from}:</span>
-                  <span className={cn('inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold', meta.soft)} dir="auto">
+                  <span className={"inline-flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-1.5 font-semibold"} dir="auto">
                     <Icon className="size-4" aria-hidden="true" />{resolved.origin.label}
                     <button type="button" aria-label={t.tutor.remove} onClick={() => { clear(); setFocus(NO_FOCUS); }} className="-me-1 rounded-full p-1 hover:bg-black/5 dark:hover:bg-white/10"><X className="size-3.5" aria-hidden="true" /></button>
                   </span>
@@ -149,7 +146,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                   <div className="flex flex-wrap gap-2">
                     {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
-                        className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
+                        className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
                         <Sparkles className="size-3.5 text-accent-600 dark:text-accent-300" aria-hidden="true" />{sug}
                       </button>
                     ))}
@@ -179,8 +176,6 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
               <Button size="lg" icon={<Sparkles className="size-5" />} loading={working} disabled={!resolved && prompt.trim().length < 3}
                 onClick={() => create()}>{working ? s.writing : s.create}</Button>
-              {/* While the AI writes, Wave works beside the button: reading up for a video, listening for a podcast. */}
-              {working && <Mascot mood="thinking" doing={kind === 'podcast' ? 'headphones' : 'book'} size={56} className="-my-3" />}
               {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
             </div>
           </div>
@@ -192,7 +187,6 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
         {failed ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
-              {kind === 'video' ? <Mascot mood="curious" size={56} className="shrink-0" /> : <WaveScene scene="listen" size={88} className="-my-3" />}
               <p className="flex-[1_1_8rem] text-muted">{s.none}</p>
               {example}
             </div>

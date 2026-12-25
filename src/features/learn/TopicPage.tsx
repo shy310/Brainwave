@@ -15,8 +15,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { linkButton } from '@/ui/linkButton';
 import { Rich, RichInline } from '@/ui/Rich';
-import { Mascot } from '@/ui/Mascot';
-import { WaveLoader } from '@/ui/Wave';
+import { WaveLoader } from '@/ui/WaveLoader';
 import { findTopic } from '@shared/curriculum';
 import { type Lesson } from '@shared/learn';
 import { BackLink } from './CoursePage';
@@ -63,10 +62,8 @@ export default function TopicPage() {
       <BackLink to={`/learn/course/${course.id}`} label={`${t.subjects[course.subject]} · ${t.bands[course.band]}`} />
 
       <header className="space-y-3">
-        <p className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', meta.soft)}>
-          <meta.icon className="size-3.5" aria-hidden="true" />{unit.title[locale]}
-        </p>
-        <h1 className="text-3xl font-bold">{topic.title[locale]}</h1>
+        <p className="flex items-center gap-2 font-semibold text-muted"><i aria-hidden="true" className={cn('h-4 w-[5px] rounded-[3px]', meta.field)} />{unit.title[locale]}</p>
+        <h1 className="text-[2rem] leading-[1.08] sm:text-[2.6rem]">{topic.title[locale]}</h1>
         <p className="text-lg text-muted">{topic.description[locale]}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <StatusText status={status} />
@@ -86,7 +83,7 @@ export default function TopicPage() {
       </header>
 
       <nav className="flex flex-wrap gap-2" aria-label={topic.title[locale]}>
-        <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700')}>
+        <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'press bg-brand-600 text-white hover:bg-brand-700')}>
           <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
         </Link>
         <Link to={`/tutor?topic=${topicId}`} className={cn(linkButton, 'border border-line bg-surface hover:bg-surface-2')}>
@@ -102,7 +99,7 @@ export default function TopicPage() {
 
       {!lesson.data && !lesson.loading && (
         <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <Mascot mood={lesson.error ? 'confused' : 'curious'} size={120} />
+          
           <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
           <Button size="lg" icon={<Sparkles className="size-5" />} onClick={generate}>
@@ -114,7 +111,7 @@ export default function TopicPage() {
       {lesson.loading && (
         <Card className="space-y-4 p-6" aria-busy="true">
           <div className="flex items-center gap-3">
-            <Mascot mood="reading" size={72} className="shrink-0" />
+            
             <p className="flex flex-col gap-1.5 font-medium text-muted" role="status">{t.learn.writingLesson}<WaveLoader /></p>
           </div>
           {[80, 95, 70, 88].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface-2" style={{ width: `${w}%` }} />)}
@@ -181,7 +178,7 @@ export default function TopicPage() {
             ) : (
               <Button variant="secondary" onClick={() => markLesson(topicId)}>{t.learn.markDone}</Button>
             )}
-            <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'btn-lip bg-brand-600 text-white [--lip:var(--color-brand-800)] hover:bg-brand-700')}>
+            <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'press bg-brand-600 text-white hover:bg-brand-700')}>
               <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
             </Link>
             <Button variant="ghost" icon={<RefreshCw className="size-4" />} onClick={generate}>{t.learn.rewrite}</Button>

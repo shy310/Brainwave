@@ -45,7 +45,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
             <li key={r.key}>
               <details className="group rounded-2xl bg-surface shadow-[var(--shadow-soft)]" data-testid="got-away">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-3.5 py-3 [&::-webkit-details-marker]:hidden">
-                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', r.back ? 'bg-accent-400 text-brand-950' : 'bg-coral-600 text-white')}>
+                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', r.back ? 'bg-accent-400 text-brand-950' : 'bg-rose-600 text-white')}>
                     {r.back ? <Timer className="size-4" aria-hidden="true" /> : <X className="size-4" aria-hidden="true" />}
                   </span>
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">

@@ -61,7 +61,7 @@ const textDir = (text: string) => (/^[^\p{L}]*[\u0590-\u08ff]/u.test(text) ? 'rt
 const show = (on: boolean) => cn('stage-item', on && 'stage-on');
 const Pic = ({ name, className, color }: { name: string; className?: string; color?: string }) => {
   const Icon = PICTURE[name as Picture];
-  return Icon ? <Icon weight="duotone" className={className} style={{ color, '--icon-duo': color && `${color}40` } as CSSProperties} aria-hidden="true" /> : null;
+  return Icon ? <Icon weight="bold" className={className} style={{ color, '--icon-duo': color && `${color}40` } as CSSProperties} aria-hidden="true" /> : null;
 };
 const BIG = 'text-[clamp(1rem,4.4cqw,3rem)] leading-snug', MID = 'text-[clamp(0.9375rem,3.5cqw,2.4rem)] leading-snug', NOTE = 'text-[clamp(0.8125rem,2.7cqw,1.75rem)] leading-snug text-white/75';
 

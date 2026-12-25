@@ -3,34 +3,26 @@ import type { Tool } from '@/ui/tools';
 
 export interface NavItem { to: string; tool: Tool; label: (t: Dict) => string }
 
-/** The four pillars and Home: the phone's tab bar and the top of the sidebar. */
-export const NAV: NavItem[] = [
-  { to: '/', tool: 'home', label: (t) => t.nav.home },
-  { to: '/learn', tool: 'learn', label: (t) => t.nav.learn },
-  { to: '/lectures', tool: 'lectures', label: (t) => t.nav.lectures },
-  { to: '/videos', tool: 'videos', label: (t) => t.nav.videos },
-  { to: '/podcasts', tool: 'podcasts', label: (t) => t.nav.podcasts },
-];
+const item = (to: string, tool: Tool, label: NavItem['label']): NavItem => ({ to, tool, label });
+const HOME = item('/', 'home', (t) => t.nav.home), LECTURES = item('/lectures', 'lectures', (t) => t.nav.lectures), LEARN = item('/learn', 'learn', (t) => t.nav.learn);
+const TUTOR = item('/tutor', 'tutor', (t) => t.tutor.title), REVIEW = item('/lectures/review', 'review', (t) => t.home.quick.review);
+const EXAMS = item('/exams', 'exams', (t) => t.lectures.tools.exams), CALENDAR = item('/calendar', 'calendar', (t) => t.lectures.tools.calendar);
+const VIDEOS = item('/videos', 'videos', (t) => t.nav.videos), PODCASTS = item('/podcasts', 'podcasts', (t) => t.nav.podcasts), GAMES = item('/play', 'games', (t) => t.lectures.tools.games);
+
+/** The menu, in the order a student needs it: my material, practising it, more ways to take it in, a break. On a phone the first three stand in the bar and "Study tools" has the rest. */
+export const NAV: NavItem[][] = [[HOME, LECTURES, LEARN, TUTOR], [REVIEW, EXAMS, CALENDAR], [VIDEOS, PODCASTS, GAMES]];
+export const IN_BAR = new Set([HOME, LECTURES, LEARN]);
 
 /** Tools for studying what you already have. */
 export const STUDY_NAV: NavItem[] = [
-  { to: '/lectures/review', tool: 'review', label: (t) => t.lectures.tools.review },
-  { to: '/words', tool: 'words', label: (t) => t.lectures.tools.words },
-  { to: '/practice', tool: 'practice', label: (t) => t.lectures.tools.weak },
-  { to: '/exams', tool: 'exams', label: (t) => t.lectures.tools.exams },
-  { to: '/play', tool: 'games', label: (t) => t.lectures.tools.games },
-  { to: '/calendar', tool: 'calendar', label: (t) => t.lectures.tools.calendar },
-  { to: '/groups', tool: 'groups', label: (t) => t.lectures.tools.groups },
+  REVIEW, item('/words', 'words', (t) => t.lectures.tools.words), item('/practice', 'practice', (t) => t.lectures.tools.weak), EXAMS, CALENDAR,
+  item('/groups', 'groups', (t) => t.lectures.tools.groups), VIDEOS, PODCASTS, GAMES,
 ];
 
 /** Help when you're stuck. */
-export const HELP_NAV: NavItem[] = [
-  { to: '/tutor', tool: 'tutor', label: (t) => t.tutor.title },
-  { to: '/search', tool: 'search', label: (t) => t.home.quick.search },
-  { to: '/grader', tool: 'grader', label: (t) => t.grader.title },
-];
+export const HELP_NAV: NavItem[] = [TUTOR, item('/search', 'search', (t) => t.home.quick.search), item('/grader', 'grader', (t) => t.grader.title)];
 
-export const ALL_NAV = [...NAV, ...STUDY_NAV, ...HELP_NAV];
+export const ALL_NAV = [HOME, LEARN, LECTURES, ...STUDY_NAV, ...HELP_NAV];
 
 /** The item a path belongs to: the deepest match, so /lectures/review is Review, not Lectures. */
 export const activeItem = (items: NavItem[], pathname: string) => items.reduce<NavItem | null>((best, item) => {

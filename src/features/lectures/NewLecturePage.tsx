@@ -529,7 +529,7 @@ export default function NewLecturePage() {
                   <Waveform history={history} paused={phase === 'paused'} />
                 </div>
                 {phase === 'recording' && hearing(history) !== 'starting' && (
-                  <p role="status" className={cn('mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-medium animate-fade-in',
+                  <p role="status" className={cn('mx-auto flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium animate-fade-in',
                     hearing(history) === 'good'
                       ? 'bg-brand-500/12 text-brand-800 dark:text-brand-200'
                       : 'bg-amber-500/15 text-amber-800 dark:text-amber-200')}>
@@ -556,9 +556,9 @@ export default function NewLecturePage() {
                 {/* Mark what matters: it gets extra weight in the notes, quiz and flashcards. */}
                 <div className="space-y-1.5">
                   <button type="button" onClick={markNow} aria-describedby="mark-hint"
-                    className="pressable mx-auto inline-flex h-11 items-center gap-2 rounded-full bg-accent-400 px-5 font-semibold text-slate-950 shadow-sm hover:bg-accent-300">
+                    className="pressable mx-auto inline-flex h-11 items-center gap-2 rounded-xl bg-accent-400 px-5 font-semibold text-slate-950 shadow-sm hover:bg-accent-300">
                     <Star className="size-5" weight="fill" />{t.lectures.marks.mark}
-                    {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-full bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
+                    {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-xl bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
                   </button>
                   <p id="mark-hint" className="mx-auto max-w-xs text-xs text-muted">{t.lectures.marks.markHint}</p>
                   <p className="min-h-4 text-xs font-medium text-accent-600 dark:text-accent-300" role="status">{markNote}</p>

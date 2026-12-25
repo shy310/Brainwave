@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Play, RotateCcw } from '@/ui/icons';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { track } from '@/features/stats/activity';
 import { FAR, READINGS, SECONDS, TRIP_ROUNDS, legsOf, missOf, mixed, placeAt, storyOf, tripsFor, type Reading, type Trip } from '@shared/tripGame';
@@ -52,7 +52,7 @@ const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: strin
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
-      <LiveWave expression="starry" size={104} className="mx-auto" />
+      <WaveHere />
       <div>
         <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
@@ -210,7 +210,7 @@ const Read = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
         {options.filter((r) => !picked || r === 'right' || r === picked).map((r) => (
           <li key={r}>
             <button type="button" aria-disabled={picked !== null || undefined} onClick={() => choose(r)} data-reading={r}
-              className={cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3 text-start font-medium shadow-[var(--shadow-soft)] transition-colors', !picked && 'border-line hover:bg-surface-2', picked && (r === 'right' ? 'border-emerald-600' : 'border-coral-600'))}>
+              className={cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3 text-start font-medium shadow-[var(--shadow-soft)] transition-colors', !picked && 'border-line hover:bg-surface-2', picked && (r === 'right' ? 'border-emerald-600' : 'border-rose-600'))}>
               {picked && <Mark ok={r === 'right'} />}<span>{tx.tell(storyOf(trip, r))}</span>
             </button>
           </li>

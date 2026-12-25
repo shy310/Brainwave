@@ -112,7 +112,7 @@ export const Memory = ({ steps, at, box }: { steps: Step[]; at: number; /** How 
 export const Verdict = ({ step, loop }: { step: Step; loop: boolean }) => {
   const t = useT().videos.program;
   const pill = 'ms-[0.6em] rounded-md px-[0.4em]';
-  if (step.error) return <span className={cn(pill, 'bg-coral-600 text-white')}>{step.error.type}</span>;
+  if (step.error) return <span className={cn(pill, 'bg-rose-600 text-white')}>{step.error.type}</span>;
   if (step.ret !== undefined) return <span className={cn(pill, 'bg-white/20')}>→ {short(step.ret, 14)}</span>;
   if (step.test === undefined || (loop && step.test)) return null;
   return <span className={cn(pill, step.test ? 'bg-accent-400 text-brand-950' : 'bg-white/20', loop && 'font-sans')} dir={loop ? 'auto' : undefined}>{loop ? t.loopOver : step.test ? 'True' : 'False'}</span>;

@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Play, RotateCcw, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Listing, StepText } from '@/features/tutor/CodeSteps';
@@ -55,7 +55,7 @@ const Round = ({ part, seed, tx, go }: { part: LinePart; seed: string; tx: Lines
   const after = LINE_PARTS[(LINE_PARTS.indexOf(part) + 1) % LINE_PARTS.length];
   return (
     <section className={cn(paper, 'mx-auto max-w-2xl animate-fade-in space-y-4 p-5 text-center')}>
-      <LiveWave expression={first === LINE_ROUNDS ? 'starry' : 'happy'} size={96} className="mx-auto" />
+      <WaveHere />
       <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
       <p className="mx-auto max-w-prose text-lg text-muted"><RichInline text={tx.doneBody[part]} /></p>
       <div className="mx-auto flex max-w-md flex-col gap-2">
@@ -70,7 +70,7 @@ const Output = ({ label, text, bad, none, id }: { label: string; text: string; b
   <div className="min-w-0">
     <p className="text-sm text-muted">{label}</p>
     <pre dir="ltr" data-testid={id} className="mt-1 w-fit min-w-16 max-w-full overflow-x-auto rounded-xl bg-surface-2 px-3 py-1.5 font-mono text-[0.9375rem] leading-6 rtl:ms-0">
-      {text ? text.split('\n').slice(0, 8).map((l, i) => <code key={i} className={cn('block', bad === i + 1 && '-mx-1 rounded bg-coral-600 px-1 text-white')}>{l}</code>) : <span dir="auto" className="font-sans text-muted">{none}</span>}
+      {text ? text.split('\n').slice(0, 8).map((l, i) => <code key={i} className={cn('block', bad === i + 1 && '-mx-1 rounded bg-rose-600 px-1 text-white')}>{l}</code>) : <span dir="auto" className="font-sans text-muted">{none}</span>}
       {text.split('\n').length > 8 && <span aria-hidden="true">…</span>}
     </pre>
   </div>
@@ -173,7 +173,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
                 return (
                   <li key={p.id} className="flex">
                     <button type="button" data-line={p.id} data-depth={p.depth} aria-pressed={over ? undefined : on} disabled={over} aria-label={tx.placed(p.text, i + 1, p.depth)} onClick={() => setMark(on ? null : p.id)}
-                      className={cn('relative min-h-10 w-full rounded-lg py-1.5 pe-2 text-start transition-[padding,background-color] duration-200 [overflow-wrap:anywhere]', wrong ? 'bg-coral-600' : on ? 'bg-brand-600' : 'bg-white/10', !over && !on && !wrong && 'hover:bg-white/18')}
+                      className={cn('relative min-h-10 w-full rounded-lg py-1.5 pe-2 text-start transition-[padding,background-color] duration-200 [overflow-wrap:anywhere]', wrong ? 'bg-rose-600' : on ? 'bg-brand-600' : 'bg-white/10', !over && !on && !wrong && 'hover:bg-white/18')}
                       style={{ paddingInlineStart: `${0.75 + p.depth * 1.5}rem` }}>
                       {Array.from({ length: p.depth }, (_, k) => <span key={k} aria-hidden="true" className="absolute inset-y-1 w-0.5 rounded bg-white/30" style={{ left: `${0.9 + k * 1.5}rem` }} />)}
                       {p.text}

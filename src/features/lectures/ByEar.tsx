@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { guessLanguage } from '@shared/words';
 import { Check, Timer, Pause, Play, RotateCcw, X } from '@/ui/icons';
@@ -5,7 +6,6 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Rich } from '@/ui/Rich';
 import { linesOf } from '@/features/reading/sayText';
 import { useCloudVoices } from '@/features/media/cloudVoice';
@@ -107,13 +107,13 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" tabIndex={0} role="region" aria-label={tx.title}><div className="my-auto space-y-4 py-2 text-center [overflow-wrap:anywhere]">
           {card ? <>
-            {!shown && <LiveWave expression={phase === 'think' ? 'thinking' : 'neutral'} size={96} className="mascot-live mx-auto [@media(max-height:36rem)]:hidden" />}
+            {!shown && <WaveHere />}
             <Rich text={card.front} className={cn('font-display font-bold', shown ? 'text-lg text-white/80' : 'text-2xl')} />
             {shown && <Rich text={card.back} className="rounded-3xl bg-white/10 px-4 py-4 text-xl" />}
           </> : <>
             <p className="font-display text-2xl font-bold">{tx.ended}</p>
             <p className="text-lg">{tx.answered(answered)}{aside > 0 && ` ${tx.aside(aside)}`}</p>
-            <Button variant="sun" size="lg" autoFocus onClick={onClose}>{tx.close}</Button>
+            <Button variant="white" size="lg" autoFocus onClick={onClose}>{tx.close}</Button>
           </>}
         </div></div>
 
@@ -129,7 +129,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
               <button type="button" onClick={() => answer(true)} className={cn(BIG, 'bg-accent-400 text-brand-950')}><Check className="size-7" weight="bold" aria-hidden="true" />{t.lectures.knewIt}</button>
             </> : <button type="button" onClick={reveal} className={cn(BIG, 'col-span-2 bg-white/15')}>{tx.now}</button>}
           </div>
-          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
+          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
           {natural && <p className="text-center text-xs text-white/75">{tx.phones}</p>}
         </>}
       </div>

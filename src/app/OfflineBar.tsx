@@ -11,8 +11,8 @@ export const OfflineBar = () => {
   return (
     <div role="status" className="print:hidden">
       {offline && !isDemo && (
-        <p className="mb-4 flex items-start gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm animate-fade-up">
-          <CloudOff className="mt-px size-5 shrink-0 text-brand-700 dark:text-brand-300" weight="duotone" aria-hidden="true" />
+        <p data-wave="trouble" className="mb-4 flex items-start gap-3 rounded-xl bg-surface-2 px-4 py-3 text-[15px] animate-fade-up">
+          <CloudOff className="mt-px size-5 shrink-0 text-link" weight="bold" aria-hidden="true" />
           <span>{t.errors.offlineBar}{later && <> {t.errors.languageLater(NATIVE_NAME[later])}</>}</span>
         </p>
       )}

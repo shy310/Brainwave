@@ -1,103 +1,77 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { Flame } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/cn';
-import { Card } from '@/ui/Card';
-import { lastWeek, localDay, streaks, type DayActivity } from '@shared/activity';
-import { activityRepo } from './activity';
+import { isYoung } from '@shared/grades';
+import { dailyGoals, lastWeek, localDay, streaks, type DayActivity } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
 
 // Loaded apart: cards can hold formulas, and Home doesn't wait for the maths fonts.
 const StuckNote = lazy(() => import('./StuckNote'));
 
-/** Streak, minutes studied each day this week, and the week's totals. `bare` leaves out the streak (Home shows it in the Today card). */
-export const WeekCard = ({ bare }: { bare?: boolean } = {}) => {
-  const { t, locale } = useI18n();
-  const tw = t.week;
-  const [days, setDays] = useState<DayActivity[] | null>(null);
-
-  useEffect(() => { activityRepo.list().then(setDays).catch(() => {}) /* without a connection there's no week to show */; }, []);
-  if (!days) return null;
-
+/** The week: which days had studying and how long, the streak, today's goals, and what stayed in the student's head. */
+export const WeekCard = ({ days, due }: { days: DayActivity[]; due: number | null }) => {
+  const { t, locale } = useI18n(), { profile } = useAuth(), tw = t.week;
   const today = localDay();
-  const { current, best, studiedToday } = streaks(days, today);
+  const { current, best } = streaks(days, today);
   const { week, total } = lastWeek(days, today);
+  const { goals, done } = dailyGoals(days.find((d) => d.day === today), due, !isYoung(profile?.grade));
   const max = Math.max(30, ...week.map((d) => d.minutes));
   /** Arabic has no short names: whole words don't fit under a bar. */
-  const weekday = (day: string) => {
-    const [y, m, d] = day.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(dateLocale(locale), { weekday: locale === 'ar' ? 'narrow' : 'short' });
-  };
-
-  const fullWeekday = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'long' });
-
-  // Nothing studied this week yet: a short nudge instead of an empty chart and four zeros.
+  const name = (day: string, how: 'short' | 'long' | 'narrow') => new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: how });
+  const studied = (d: DayActivity) => d.minutes >= 5 || d.cards > 0 || d.quizzes > 0 || d.lectures > 0;
+  // Nothing studied this week yet: only the seven days, without an empty chart and four zeros.
   const empty = !current && !total.minutes && !total.cards && !total.quizzes && !total.lectures;
 
-  if (empty && bare) return null;
-  if (empty) {
-    return (
-      <Card className="flex items-center gap-4 p-4 sm:p-5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-400/15 text-accent-600">
-          <Flame className="size-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-semibold">{tw.noStreak}</h2>
-          <p className="text-sm text-muted">{tw.keepGoing}</p>
-        </div>
-      </Card>
-    );
-  }
-
   return (
-    <Card className="space-y-5 p-5 sm:p-6">
-      {bare && <h2 className="font-display text-xl font-bold">{tw.title}</h2>}
-      <Suspense fallback={null}><StuckNote /></Suspense>
-      {!bare && <div className="flex flex-wrap items-center gap-4">
-        <span className={cn('flex size-12 items-center justify-center rounded-2xl', current ? 'bg-accent-400/15 text-accent-600' : 'bg-surface-2 text-muted')}>
-          <Flame className="size-6" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold">{current ? tw.streak(current) : tw.noStreak}</h2>
-          <p className="text-sm text-muted">{studiedToday ? tw.doneToday : tw.keepGoing}{best > 1 ? ` · ${tw.best(best)}` : ''}</p>
-        </div>
-      </div>}
-
-      <figure className="space-y-2">
-        <figcaption className="text-sm font-medium">{tw.chart}</figcaption>
-        {/* Single series: one hue, thin bars rounded at the data end, value on hover/focus and for today. */}
-        <div className="flex h-28 items-end gap-2 border-b border-line" aria-hidden="true">
-          {week.map((d) => {
-            const isToday = d.day === today;
-            return (
-              <div key={d.day} className="group relative flex h-full flex-1 flex-col items-center justify-end">
-                <span className={cn('pointer-events-none absolute -top-1 whitespace-nowrap rounded-md bg-fg px-1.5 py-0.5 text-[11px] font-medium text-bg opacity-0 transition-opacity group-hover:opacity-100', isToday && d.minutes > 0 && 'opacity-100 bg-transparent text-fg')}>
-                  {tw.min(d.minutes)}
-                </span>
-                <div className={cn('w-full max-w-7 rounded-t-[4px]', d.minutes ? 'bg-brand-500 dark:bg-brand-400' : 'bg-transparent')}
-                  style={{ height: d.minutes ? `${Math.max(4, (d.minutes / max) * 80)}%` : 0 }} />
+    <section aria-labelledby="week-title" className="space-y-5">
+      <div>
+        <h2 id="week-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tw.title}</h2>
+        <p className="mt-1 text-muted"><b className="font-semibold text-fg">{current ? tw.streak(current) : tw.noStreak}</b>{best > 1 && best > current && ` · ${tw.best(best)}`}</p>
+      </div>
+      <figure>
+        {!empty && <figcaption className="mb-2 text-sm text-muted">{tw.chart}</figcaption>}
+        {!empty && (
+          <div className="flex h-28 items-end gap-2 border-b-[1.5px] border-line" aria-hidden="true">
+            {week.map((d) => (
+              <div key={d.day} className="group flex h-full flex-1 flex-col items-center justify-end">
+                <span className={cn('mb-1 whitespace-nowrap text-xs font-semibold text-muted opacity-0 group-hover:opacity-100', d.day === today && d.minutes > 0 && 'text-fg opacity-100')}>{tw.min(d.minutes)}</span>
+                <div className={cn('w-full max-w-9 rounded-t-md', d.minutes > 0 && (d.day === today ? 'bg-brand-600 dark:bg-brand-400' : 'bg-brand-300 dark:bg-brand-600'))} style={{ height: d.minutes ? `${Math.max(4, (d.minutes / max) * 78)}%` : 0 }} />
               </div>
-            );
-          })}
-        </div>
-        <div className="flex gap-2 text-center text-xs text-muted" aria-hidden="true">
-          {week.map((d) => <span key={d.day} className={cn('flex-1', d.day === today && 'font-semibold text-fg')}>{weekday(d.day)}</span>)}
-        </div>
-        <table className="sr-only">
-          <caption>{tw.chart}</caption>
-          <thead><tr><th scope="col">{tw.day}</th><th scope="col">{tw.minutes}</th></tr></thead>
-          <tbody>{week.map((d) => <tr key={d.day}><td>{fullWeekday(d.day)}</td><td>{d.minutes}</td></tr>)}</tbody>
-        </table>
-      </figure>
-
-      <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-        {(['minutes', 'cards', 'quizzes', 'lectures'] as const).filter((k) => total[k]).map((k) => (
-          <div key={k} className="flex flex-row-reverse items-baseline gap-1">
-            <dt>{tw.totals[k]}</dt>
-            <dd className="font-semibold text-fg tabular-nums">{total[k]}</dd>
+            ))}
           </div>
-        ))}
-      </dl>
-    </Card>
+        )}
+        {/* A flame for each day with some studying. */}
+        <ol className="mt-2 flex gap-2" aria-label={tw.title}>
+          {week.map((d) => (
+            <li key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+              <span className={cn('text-xs', d.day === today ? 'font-bold' : 'text-muted')} aria-hidden="true">{name(d.day, locale === 'ar' ? 'narrow' : 'short')}</span>
+              <span className={cn('flex size-8 items-center justify-center rounded-full', studied(d) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{studied(d) && <Flame className="size-[18px]" weight="fill" aria-hidden="true" />}</span>
+              <span className="sr-only">{`${name(d.day, 'long')}: ${studied(d) ? t.home.goalDone : t.home.goalTodo}`}</span>
+            </li>
+          ))}
+        </ol>
+        {!empty && (
+          <table className="sr-only">
+            <caption>{tw.chart}</caption>
+            <thead><tr><th scope="col">{tw.day}</th><th scope="col">{tw.minutes}</th></tr></thead>
+            <tbody>{week.map((d) => <tr key={d.day}><td>{name(d.day, 'long')}</td><td>{d.minutes}</td></tr>)}</tbody>
+          </table>
+        )}
+      </figure>
+      <div className="border-t-[1.5px] border-line pt-4">
+        <p className="flex items-center justify-between"><span className="font-semibold">{t.home.dailyTitle}</span><span className="font-semibold text-muted tabular-nums">{t.home.doneOf(done, goals.length)}</span></p>
+        <div className="mt-2 flex gap-1.5" aria-hidden="true">{goals.map((g) => <span key={g.id} className={cn('h-2 flex-1 rounded-[3px]', g.done ? 'bg-accent-400' : 'bg-line')} />)}</div>
+      </div>
+      {!empty && (
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 text-muted">
+          {(['minutes', 'cards', 'quizzes', 'lectures'] as const).filter((k) => total[k]).map((k) => (
+            <div key={k} className="flex flex-row-reverse items-baseline gap-1.5"><dt>{tw.totals[k]}</dt><dd className="font-bold text-fg tabular-nums">{total[k]}</dd></div>
+          ))}
+        </dl>
+      )}
+      {!empty && <Suspense fallback={null}><StuckNote /></Suspense>}
+    </section>
   );
 };

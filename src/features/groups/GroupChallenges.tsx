@@ -100,7 +100,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 {shownPick !== null && daily.right !== null && <p className="text-sm">{tc.right(daily.right, daily.answered.length)}{daily.right < daily.answered.length && ` ${tc.talk}`}</p>}
                 <ul className="flex flex-wrap gap-1.5">
                   {daily.answered.map((a) => (
-                    <li key={a.userId} className="inline-flex items-center rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium">
+                    <li key={a.userId} className="inline-flex items-center rounded-xl bg-surface-2 px-2.5 py-1 text-xs font-medium">
                       <span dir="auto">{a.name || '—'}{a.userId === me.id ? ` (${tc.you})` : ''}</span>
                     </li>
                   ))}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useI18n } from '@/i18n';
-import { ToolArt } from '@/ui/ToolArt';
+import { TOOL_META } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 import { findsFor } from './finds';
 
@@ -10,16 +10,19 @@ export const TryNow = ({ topicId }: { topicId: string }) => {
   if (!list.length) return null;
   return (
     <section className="space-y-3" aria-labelledby="try-now">
-      <div><h2 id="try-now" className="font-display text-xl font-bold">{tf.tryNow}</h2><p className="text-sm text-muted">{tf.tryBody}</p></div>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {list.map((x) => (
-          <li key={x.id}>
-            <Link to={x.to} className="pressable flex h-full items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-colors hover:bg-surface-2">
-              <ToolArt tool={x.tool} size={52} />
-              <span className="min-w-0"><span className="block font-semibold leading-tight">{x.title}</span><span className="mt-0.5 block text-sm text-muted">{x.body}</span></span>
-            </Link>
-          </li>
-        ))}
+      <div><h2 id="try-now" className="text-xl font-extrabold">{tf.tryNow}</h2><p className="text-muted">{tf.tryBody}</p></div>
+      <ul className="border-t-[1.5px] border-line">
+        {list.map((x) => {
+          const Icon = TOOL_META[x.tool].icon;
+          return (
+            <li key={x.id} className="border-b-[1.5px] border-line">
+              <Link to={x.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
+                <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
+                <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link">{x.title}</span><span className="block text-[14.5px] text-muted">{x.body}</span></span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

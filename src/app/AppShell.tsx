@@ -2,12 +2,11 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutGrid, Plus } from '@/ui/icons';
 import { useT } from '@/i18n';
-import { LogoMark } from '@/ui/Logo';
-import { LiveWave } from '@/ui/LiveWave';
+import { Drop } from '@/ui/Logo';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
-import { NAV, activeItem } from './nav';
-import { StreakSticker } from './Sidebar';
+import { IN_BAR, NAV, activeItem } from './nav';
+import { Streak } from './Streak';
 import { CreateSheet, StudySheet } from './CreateSheet';
 import { AccountMenu } from './AccountMenu';
 import { LanguageToggle } from './LanguageToggle';
@@ -17,26 +16,27 @@ import { useStudyTimer } from '@/features/stats/activity';
 import { ClassReminders } from '@/features/schedule/UpNext';
 import { FocusBar, FocusButton } from '@/features/focus/FocusBar';
 import { useFocus } from '@/features/focus/focus';
-import { useTabBarHidden } from './chrome';
+import { useIsFullPage, useIsSmallMenu, useTabBarHidden } from './chrome';
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
-import { WaveBuddy } from './WaveBuddy';
 import { JobsChip } from './JobsTray';
 import { OfflineBar } from './OfflineBar';
 
-/**
- * The app's frame, the same on every screen: a slim top bar (logo, streak,
- * every other tool behind the grid button, Focus, language, account), one
- * centred column for the page, and the tab bar with the five places you go
- * most and a "+" to make something new: floating at the bottom on phones, a
- * column at the side on wide screens, with Wave's corner on the other side.
- */
+const ALL = NAV.flat();
+const cell = 'flex w-full flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] font-semibold leading-[1.1] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-[11px] lg:px-3 lg:text-start lg:text-[15.5px]';
 
+/**
+ * The app's frame. On a computer a navy menu at the start of the page: something
+ * new, my material, practising, more ways to take it in, and the student's own
+ * things at the bottom. On a phone the same menu is a bar at the bottom, with
+ * the rest behind "Study tools", and a thin line on top with the day's streak
+ * and the account. Wave lives over every page (Wave.tsx).
+ */
 export const AppShell = () => {
   const t = useT();
   useStudyTimer();
   // While focusing, the navigation is hidden so the page has nothing else to offer.
   const focusing = useFocus()?.phase === 'focus';
-  const noTabs = useTabBarHidden();
+  const noTabs = useTabBarHidden(), full = useIsFullPage(), small = useIsSmallMenu();
   useEnsurePush();
   useEffect(() => {
     const later = setTimeout(() => { void import('@/features/lectures/keepRecent').then((m) => m.keepRecent()).catch(() => {}); }, 6_000);
@@ -50,95 +50,73 @@ export const AppShell = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
-  const tab = activeItem(NAV, pathname);
-  const tabIndex = tab ? NAV.indexOf(tab) : -1;
+  const here = activeItem(ALL, pathname);
   const [sheet, setSheet] = useState<'create' | 'study' | null>(null);
 
   return (
-    <div className={cn('min-h-dvh', focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10')}>
+    <div className={cn('min-h-dvh lg:grid', focusing ? 'lg:grid-cols-1' : small ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[13.5rem_minmax(0,1fr)]',
+      focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t.nav.skip}
       </a>
-      <header className="sticky top-0 z-30 bg-bg/95 print:hidden">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6 lg:max-w-none">
-          <Link to="/" aria-label={t.nav.home} className="flex items-center gap-2" dir="ltr">
-            <LogoMark className="size-9" />
-            <span aria-hidden="true" className="font-display text-xl font-extrabold tracking-tight text-brand-950 max-sm:hidden dark:text-white">BrainWave</span>
+      <header data-small={small || undefined} className={cn('app-menu group/menu sticky top-0 z-30 print:hidden max-lg:border-b max-lg:border-line max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
+        <div className={cn('flex h-14 items-center gap-1 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:bg-navy lg:px-3 lg:py-4 lg:text-white',
+          !focusing && (small ? 'lg:w-[4.5rem]' : 'lg:w-[13.5rem]'))}>
+          <Link to="/" aria-label={t.nav.home} dir="ltr" className="flex shrink-0 items-center gap-2 lg:mb-3 lg:px-2.5 lg:rtl:justify-end">
+            <Drop className="h-8 w-7 shrink-0" />
+            <span aria-hidden="true" className={cn('text-lg font-extrabold tracking-tight max-[359px]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
-          <div className="ms-auto flex items-center gap-1 sm:gap-2">
-            <span className="max-[379px]:hidden"><StreakSticker /></span>
-            {!focusing && (
-              <button type="button" onClick={() => setSheet('study')} aria-label={t.shell.studyTitle} title={t.shell.studyTitle}
-                className="flex size-10 items-center justify-center rounded-full bg-surface text-fg shadow-[var(--shadow-soft)] transition-transform duration-[var(--dur-press)] ease-[var(--ease-out)] hover:text-brand-700 active:scale-95 dark:hover:text-accent-300">
-                <LayoutGrid className="size-5" weight="duotone" aria-hidden="true" />
-              </button>
-            )}
-            <ThemeToggle />
+          <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:bg-navy max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
+            <ul className="grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col">
+              <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3">
+                <button type="button" onClick={() => setSheet('create')} aria-label={t.shell.create} title={t.shell.create}
+                  className="press flex size-12 items-center justify-center gap-2 rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-500 lg:h-11 lg:w-full">
+                  <Plus className="size-6 lg:size-5" weight="bold" aria-hidden="true" />
+                  <span aria-hidden="true" className={cn('max-lg:hidden', small && 'lg:hidden')}>{t.shell.create}</span>
+                </button>
+              </li>
+              {NAV.map((group, g) => group.map((item, i) => {
+                const Icon = TOOL_META[item.tool].icon, on = item === here;
+                return (
+                  <li key={item.to} className={cn('flex lg:h-10 low:h-9', IN_BAR.has(item) ? i === 2 ? 'order-4 lg:order-none' : 'order-1 lg:order-none' : 'max-lg:hidden', g > 0 && i === 0 && 'lg:mt-4 low:mt-2')}>
+                    <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                      className={cn(cell, small && 'lg:justify-center', on ? 'text-white lg:bg-white lg:font-bold lg:text-brand-950' : 'text-on-navy hover:text-white lg:hover:bg-navy-2')}>
+                      <Icon className="size-[1.4rem] shrink-0" weight={on ? 'fill' : 'bold'} aria-hidden="true" />
+                      <span className={cn('line-clamp-2 lg:line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
+                    </NavLink>
+                  </li>
+                );
+              }))}
+              <li className="order-5 flex lg:order-none lg:h-10 low:h-9">
+                <button type="button" onClick={() => setSheet('study')} title={t.shell.studyTitle} className={cn(cell, 'text-on-navy hover:text-white lg:hover:bg-navy-2', small && 'lg:justify-center')}>
+                  <LayoutGrid className="size-[1.4rem] shrink-0" weight="bold" aria-hidden="true" />
+                  <span className={cn('line-clamp-2 lg:line-clamp-1', small && 'lg:sr-only')}>{t.shell.studyTitle}</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+          <div className={cn('ms-auto flex items-center gap-0.5', !focusing && 'lg:ms-0 lg:mt-auto lg:flex-wrap lg:pt-4', small && !focusing && 'lg:flex-col')}>
+            <Streak />
             <FocusButton />
-            <LanguageToggle />
+            <span className={cn('flex items-center gap-0.5 max-lg:hidden', small && !focusing && 'lg:flex-col')}><ThemeToggle /><LanguageToggle /></span>
             <AccountMenu />
           </div>
         </div>
       </header>
-      {/* In a break the menu is back: the bar stands beside it, or the menu would cover the clock. */}
-      <FocusBar className={cn(!focusing && 'lg:ms-60 lg:rounded-b-2xl lg:border-x', !focusing && !noTabs && 'xl:me-80')} />
-
-      {/* On wide screens the tab bar sits at the start and Wave's corner at the end; the page stays in the middle. */}
-      <div className={cn(!focusing && 'lg:ps-60', !focusing && !noTabs && 'xl:pe-80')}>
-        <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 low:pt-4 print:max-w-none print:p-0">
-          <ClassReminders />
-          <RecoveryBanner />
-          <OfflineBar />
-          {/* Each page settles in when you move between them: it fades in and its sections and items
-              rise in one after another (styles.css, "Screens open in motion"). */}
+      <div className="min-w-0">
+        <FocusBar />
+        <main id="main" className={cn(full ? 'print:p-0' : 'mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-9 low:pt-6 print:max-w-none print:p-0')}>
+          <div className={cn(full && 'has-[p]:px-4 has-[p]:pt-4 sm:has-[p]:px-8')}>
+            <ClassReminders />
+            <RecoveryBanner />
+            <OfflineBar />
+          </div>
           <div key={pathname} className="page-in">
             <Outlet />
           </div>
         </main>
       </div>
-
-      {/* The tab bar: a floating bar on phones, a column at the side on wide screens. A blue pill (with
-          corners small enough that the longest name keeps its first and last letter on the blue)
-          slides to the open place and Wave rides on it, hopping along when you go somewhere else.
-          The "+" sits apart, for making something new. */}
-      <nav aria-label={t.nav.main} className={cn('tab-bar pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex items-end justify-center gap-2 px-3 print:hidden',
-        'lg:inset-x-auto lg:bottom-auto lg:start-4 lg:top-20 lg:w-56 lg:flex-col lg:items-stretch lg:px-0', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
-        <div className="pointer-events-auto rounded-3xl bg-surface p-1.5 shadow-[var(--shadow-float)] ring-1 ring-line/70 lg:rounded-[1.75rem] lg:p-2 dark:bg-brand-950">
-          <ul className="relative flex lg:flex-col">
-            {tabIndex >= 0 && (
-              <li aria-hidden="true" style={{ '--i': tabIndex } as React.CSSProperties}
-                className="tab-pill pointer-events-none absolute start-0 top-0 h-14 w-[var(--cell)] rounded-[1.125rem] bg-brand-600 translate-x-[calc(var(--i)*100%)] rtl:-translate-x-[calc(var(--i)*100%)] lg:h-12 lg:w-full lg:rounded-2xl lg:translate-x-0 lg:translate-y-[calc(var(--i)*100%)] lg:rtl:translate-x-0">
-                <span key={tabIndex} className="dock-hop absolute -top-[1.35rem] start-1/2 -ms-[13px] lg:start-auto lg:end-2.5 lg:top-[11px] lg:ms-0">
-                  <LiveWave expression="happy" size={26} />
-                </span>
-              </li>
-            )}
-            {NAV.map((item, i) => {
-              const Icon = TOOL_META[item.tool].icon;
-              const on = i === tabIndex;
-              return (
-                <li key={item.to} className="w-[var(--cell)] min-w-0 lg:w-full">
-                  <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined}
-                    className={cn('tab-item relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-[10.5px] font-bold leading-tight',
-                      'lg:h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-3.5 lg:text-[15px]',
-                      on ? 'text-white' : 'text-muted hover:text-fg dark:text-white/75 dark:hover:text-white')}>
-                    <Icon className="tab-icon size-6 shrink-0 lg:size-[1.4rem]" weight={on ? 'fill' : 'duotone'} aria-hidden="true" />
-                    <span className="line-clamp-2 max-w-full px-0.5 text-center text-[10px] leading-[1.05] max-[379px]:sr-only lg:line-clamp-1 lg:px-0 lg:text-start lg:text-[15px] lg:leading-tight">{item.label(t)}</span>
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <button type="button" onClick={() => setSheet('create')} aria-label={t.shell.create} title={t.shell.create}
-          className="dock-plus pointer-events-auto mb-0.5 flex size-14 shrink-0 items-center justify-center gap-2 rounded-full bg-fg text-bg shadow-[var(--shadow-float)] lg:mb-0 lg:mt-1 lg:h-12 lg:w-full lg:rounded-2xl">
-          <Plus className="size-7 lg:size-5" weight="bold" aria-hidden="true" />
-          <span aria-hidden="true" className="font-bold max-lg:hidden">{t.shell.create}</span>
-        </button>
-      </nav>
-      {!focusing && !noTabs && <WaveBuddy />}
-      {/* Wide screens show background work in Wave's corner; elsewhere (and where that corner is hidden), a chip. */}
-      {!focusing && <JobsChip className={noTabs ? undefined : 'xl:hidden'} />}
+      {!focusing && <JobsChip above={!noTabs} />}
 
       <CreateSheet open={sheet === 'create'} onClose={() => setSheet(null)} />
       <StudySheet open={sheet === 'study'} onClose={() => setSheet(null)} />

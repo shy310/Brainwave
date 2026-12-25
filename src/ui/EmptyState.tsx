@@ -1,28 +1,13 @@
 import type { ReactNode } from 'react';
-import type { IconType } from '@/ui/icons';
 import { cn } from '@/lib/cn';
-import { Mascot, WaveScene, type Mood, type Scene } from './Mascot';
 
-/**
- * A friendly empty state: Wave (curious by default), what's missing, and
- * (optionally) how to fill it. The icon, when given, sits on Wave's badge so
- * the page's subject is still clear at a glance. A `scene` shows Wave with a
- * prop instead (public/brand/scenes), e.g. the magnifier for no results.
- */
-export const EmptyState = ({ icon: Icon, mood = 'curious', scene, title, body, action, className }: {
-  icon?: IconType; mood?: Mood; scene?: Scene; title?: string; body: ReactNode; action?: ReactNode; className?: string;
-}) => (
-  <div className={cn('flex flex-col items-center gap-3 rounded-[var(--radius-field)] bg-surface px-6 py-9 text-center shadow-[var(--shadow-soft)] ring-1 ring-line/70', className)}>
-    {scene ? <WaveScene scene={scene} size={136} /> : <span className="relative">
-      <Mascot mood={mood} size={96} />
-      {Icon && (
-        <span className="absolute -bottom-1 -end-1 flex size-8 items-center justify-center rounded-full bg-accent-400 text-brand-950 ring-4 ring-surface">
-          <Icon className="size-4" aria-hidden="true" />
-        </span>
-      )}
-    </span>}
-    {title && <p className="font-display text-xl font-bold">{title}</p>}
-    <p className="max-w-sm text-sm [overflow-wrap:anywhere] text-muted">{body}</p>
+/** Where something will be once the student has made it: what is missing, and the one thing to do about it. Words on the page, no box and no picture. */
+export const EmptyState = ({ title, body, action, className }: { title?: string; body: ReactNode; action?: ReactNode; className?: string }) => (
+  <div className={cn('flex max-w-xl flex-col items-start gap-4 border-t-2 border-fg pt-5', className)}>
+    <div>
+      {title && <p className="text-xl font-extrabold leading-tight">{title}</p>}
+      <p className="mt-1 [overflow-wrap:anywhere] text-muted">{body}</p>
+    </div>
     {action}
   </div>
 );

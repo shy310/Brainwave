@@ -167,7 +167,7 @@ export const ar: Dict = {
       title: 'بداية سريعة', record: 'تسجيل', upload: 'رفع', pdf: 'PDF', review: 'مراجعة', exams: 'الامتحانات', weak: 'نقاط الضعف', search: 'بحث', games: 'الألعاب',
       tutor: 'اسأل الذكاء الاصطناعي', grade: 'تقييم', groups: 'المجموعات',
     },
-    recent: 'تابع', seeAll: 'عرض الكل', explore: 'استكشف',
+    recent: 'موادّي', seeAll: 'عرض الكل', explore: 'استكشف',
     greeting: (name: string) => (name ? `مرحبًا يا ${name}` : 'مرحبًا'),
     subtitle: 'على ماذا تريد أن تعمل اليوم؟',
     short: { learn: 'مقررات من الروضة حتى الجامعة.',

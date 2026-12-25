@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, RotateCcw } from '@/ui/icons';
@@ -8,7 +9,6 @@ import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { reducedMotion } from '@/ui/motion';
-import { LiveWave } from '@/ui/LiveWave';
 import { track } from '@/features/stats/activity';
 import { useGlide } from '@/features/videos/stage/ink';
 import { MoonFace, MoonRound, Sunlight } from '@/features/videos/stage/SkyDrawing';
@@ -115,7 +115,7 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
 
   if (over) return (
     <section className={cn(card, 'animate-fade-in mx-auto max-w-md space-y-4 text-center')}>
-      <LiveWave expression="starry" size={120} className="mx-auto" />
+      <WaveHere />
       <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
       <p className="text-lg text-muted">{tx.doneBody}</p>
       <div className="flex flex-col gap-2">

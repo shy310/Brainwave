@@ -1,15 +1,15 @@
 import { NotThere } from '@/ui/NotThere';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useI18n } from '@/i18n';
-import { findCourse } from '@shared/curriculum';
+import { courseTopics, findCourse } from '@shared/curriculum';
 import { SUBJECT_META } from './subjects';
 import { useProgress } from './ProgressProvider';
 import { topicStatus } from './progress';
 import { SubjectArt } from './SubjectArt';
 import { cn } from '@/lib/cn';
 import { BackLink } from '@/ui/PageHeader';
-import { StudyPath } from '@/ui/StudyPath';
-import { BookOpenText } from '@/ui/icons';
+import { Meter } from '@/ui/Meter';
+import { Check } from '@/ui/icons';
 
 // The back link lives in the shared UI now; re-exported for the pages that import it from here.
 export { BackLink };
@@ -24,36 +24,43 @@ export default function CoursePage() {
   // The one topic to do next: the first in the course that isn't mastered yet.
   const nowId = course.units.flatMap((u) => u.topics).find((tp) => topicStatus(progress[tp.id]) !== 'mastered')?.id;
 
+  const topics = courseTopics(course), mastered = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-9">
       <BackLink to="/learn" label={t.learn.backToLearn} />
-      {/* The subject's field: the same colour and scene as its card on Learn. The picture goes above a word too long to stand beside it. */}
-      <header className={cn('group relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[var(--shadow-lift)] sm:min-h-44 sm:p-7', meta.field)}>
-        <div className="relative z-10 min-w-min flex-1">
-          <h1 className="text-3xl font-bold [overflow-wrap:break-word] sm:text-4xl">{t.subjects[course.subject]}</h1>
-          <p className="mt-1 font-medium text-white">{t.bands[course.band]}</p>
+      <header className="flex flex-wrap items-center gap-x-7 gap-y-4">
+        <span className={cn('flex h-28 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-card)] sm:h-36 sm:w-60', meta.field)}><SubjectArt subject={course.subject} band={course.band} className="h-24 w-40 sm:h-32 sm:w-52" /></span>
+        <div className="min-w-min flex-1 basis-52">
+          <h1 className="text-[2rem] leading-[1.08] [overflow-wrap:break-word] sm:text-[2.6rem]">{t.subjects[course.subject]}</h1>
+          <p className="mt-1 text-[17px] text-muted">{t.bands[course.band]} · {t.learn.mastered(mastered, topics.length)}</p>
+          <Meter value={mastered / Math.max(1, topics.length)} className="mt-3 max-w-xs" />
         </div>
-        <SubjectArt subject={course.subject} band={course.band} className="pointer-events-none -my-3 -me-3 h-24 w-40 shrink-0 sm:h-36 sm:w-60" />
       </header>
 
       {course.units.map((unit, ui) => (
-        <section key={unit.id} aria-labelledby={unit.id} className="space-y-3">
-          <h2 id={unit.id} className="flex items-center gap-2.5 text-lg font-semibold">
-            <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold', meta.soft)} aria-hidden="true">{ui + 1}</span>
-            <span className="sr-only">{t.learn.unit(ui + 1)} · </span><span className="min-w-0">{unit.title[locale]}</span>
-          </h2>
-          {/* The unit as a path: mastered topics are done, the first one left in the course is "now". */}
-          <StudyPath label={unit.title[locale]} className="pt-2"
-            steps={unit.topics.map((topic) => {
-              const status = topicStatus(progress[topic.id]);
-              const score = progress[topic.id]?.quiz_attempts ? ` · ${progress[topic.id].best_score}%` : '';
-              const state = status === 'mastered' ? 'done' : topic.id === nowId ? 'now' : 'todo';
-              return {
-                key: topic.id, to: `/learn/topic/${topic.id}`, icon: status === 'learning' ? BookOpenText : meta.icon, tint: meta.tint,
-                title: topic.title[locale], sub: `${topic.description[locale]}${score}`, state,
-                status: t.learn.status[status],
-              };
-            })} />
+        <section key={unit.id} aria-labelledby={unit.id} className="max-w-3xl">
+          <h2 id={unit.id} className="text-xl font-extrabold"><span className="sr-only">{t.learn.unit(ui + 1)} · </span>{unit.title[locale]}</h2>
+          {/* The unit as one line to walk along: what is mastered is behind you, the first one left in the course is where you are. */}
+          <ol aria-label={unit.title[locale]} className="mt-3">
+            {unit.topics.map((topic, i) => {
+              const status = topicStatus(progress[topic.id]), p = progress[topic.id];
+              const done = status === 'mastered', now = topic.id === nowId, last = i === unit.topics.length - 1;
+              return (
+                <li key={topic.id} className="relative">
+                  {!last && <span aria-hidden="true" className={cn('absolute bottom-0 start-[17px] top-10 w-[3px]', done ? 'bg-accent-400' : 'bg-line')} />}
+                  <Link to={`/learn/topic/${topic.id}`} className="group flex gap-4 rounded-md pb-6 focus-visible:outline-offset-4">
+                    <span aria-hidden="true" className={cn('relative flex size-9 shrink-0 items-center justify-center rounded-full font-bold', done ? 'bg-accent-400 text-brand-950' : now ? 'bg-brand-600 text-white' : status === 'learning' ? 'border-[3px] border-brand-600 bg-bg dark:border-brand-400' : 'border-[3px] border-line bg-bg text-muted')}>{done ? <Check className="size-5" weight="bold" /> : i + 1}</span>
+                    <span className="min-w-0 flex-1 pt-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-4"><span className="text-[17px] font-bold leading-snug group-hover:text-link">{topic.title[locale]}</span>
+                        <span className={cn('text-sm font-semibold', now ? 'text-link' : 'text-muted', status === 'new' && !now && 'sr-only')}><span className="sr-only">, </span>{t.learn.status[status]}{p?.quiz_attempts ? ` · ${p.best_score}%` : ''}</span></span>
+                      <span className="mt-0.5 block text-[15px] text-muted">{topic.description[locale]}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
         </section>
       ))}
     </div>

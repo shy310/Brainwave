@@ -1,6 +1,7 @@
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n';
-import { LiveWave, type Expression } from '@/ui/LiveWave';
+import { WaveStill } from '@/wave/Still';
+import type { Feeling } from '@/wave/bus';
 import { DEEPEST, SIGHTS } from './dive';
 
 /** Pixels per metre: a 300 m dive moves the water 90 px. */
@@ -12,7 +13,7 @@ const MID = 104;
  * moves past, getting darker at the depths where real light runs out. Each
  * sight waits at its true depth. Decorative: the words next to it say it all.
  */
-export const DiveScene = ({ depth, face }: { depth: number; face: Expression }) => {
+export const DiveScene = ({ depth, face }: { depth: number; face: Feeling }) => {
   const t = useT().game.dive;
   return (
     <div className="relative h-52 overflow-hidden rounded-[var(--radius-card)] bg-brand-950 text-white shadow-[var(--shadow-soft)]" dir="ltr">
@@ -33,8 +34,8 @@ export const DiveScene = ({ depth, face }: { depth: number; face: Expression }) 
           </span>
         ))}
       </div>
-      <span className="absolute left-1/2 -translate-x-1/2" style={{ top: MID - 46 }}><LiveWave expression={face} size={84} /></span>
-      <p className="absolute bottom-3 left-4 rounded-full bg-brand-950/70 px-3 py-1 text-sm font-bold tabular-nums"><span className="sr-only">{t.depth}: </span><span dir="auto">{t.m(depth)}</span></p>
+      <span className="absolute left-1/2 -translate-x-1/2" style={{ top: MID - 46 }}><WaveStill feeling={face} size={84} /></span>
+      <p className="absolute bottom-3 left-4 rounded-xl bg-brand-950/70 px-3 py-1 text-sm font-bold tabular-nums"><span className="sr-only">{t.depth}: </span><span dir="auto">{t.m(depth)}</span></p>
     </div>
   );
 };

@@ -2,7 +2,7 @@ import { NotThere } from '@/ui/NotThere';
 import { copyText } from '@/lib/copyText';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { useParams } from 'react-router';
 import { Copy, Printer, RefreshCw } from '@/ui/icons';
 import { useI18n } from '@/i18n';

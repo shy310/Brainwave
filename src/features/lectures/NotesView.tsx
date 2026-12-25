@@ -81,7 +81,7 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
           <ul className="flex flex-wrap gap-2">
             {topics.map((ref) => (
               <li key={ref.topic.id}>
-                <Link to={`/learn/topic/${ref.topic.id}`} className="pressable inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-100">
+                <Link to={`/learn/topic/${ref.topic.id}`} className="pressable inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-100">
                   {ref.topic.title[locale]}
                 </Link>
               </li>

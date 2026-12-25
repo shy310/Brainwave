@@ -163,7 +163,7 @@ export const he: Dict = {
       title: 'התחלה מהירה', record: 'הקלטה', upload: 'העלאה', pdf: 'PDF', review: 'חזרה', exams: 'מבחנים', weak: 'נקודות חולשה', search: 'חיפוש', games: 'משחקים',
       tutor: 'שאלו AI', grade: 'בדיקה', groups: 'קבוצות',
     },
-    recent: 'להמשיך', seeAll: 'הכול', explore: 'גלו עוד',
+    recent: 'החומר שלי', seeAll: 'הכול', explore: 'גלו עוד',
     greeting: (name: string) => (name ? `היי, ${name}` : 'היי'),
     subtitle: 'על מה נעבוד היום?',
     short: { learn: 'קורסים מהגן ועד האקדמיה.',

@@ -9,127 +9,92 @@
 
 @theme {
   /* Served by the app itself (@fontsource, SIL Open Font License): no request to Google, works offline.
-     Text: Rubik covers Latin, Hebrew, Arabic and Cyrillic; the browser downloads only the scripts on the page.
-     Display: Varela Round (Latin, Hebrew) — round and playful; Arabic and Russian fall back to Rubik. */
+     Rubik covers Latin, Hebrew, Arabic and Cyrillic; the browser downloads only the scripts on the page. */
   --font-sans: "Rubik Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Varela Round", "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
 
-  /* Brand blue, taken from the logo and Wave the drop (2026-12): #007efd is the drop's
-     bright blue, #003ef0 its shaded underside, #003176 the wordmark navy. Every value is
-     contrast-checked (white on 600 is 5.3:1, white on 700 7.1:1, 700 text on the ground 6.7:1). */
+  /* Wave's blues. 600 is for what you press (white on it 5.3:1), 950 is the navy of text and dark areas,
+     500 is Wave himself. Contrast-checked: 700 on white 7.0:1, 300 on navy 7.4:1. */
   --color-brand-50: #edf5ff;
-  --color-brand-100: #dbeaff;   /* Soft Sky */
-  --color-brand-200: #b7d6ff;
-  --color-brand-300: #80b8ff;
-  --color-brand-400: #3d98ff;   /* Electric Blue: strokes and glows, never under white text */
-  --color-brand-500: #007efd;   /* Drop Blue (the logo): fills with ink or large white type only (3.9:1) */
-  --color-brand-600: #0064e6;   /* Signature Blue: white text 5.3:1 */
-  --color-brand-700: #003ef0;   /* Drop Shade (the logo): hovers, brand text on light grounds */
-  --color-brand-800: #0039b0;   /* the button lip */
-  --color-brand-900: #003176;   /* Wordmark Navy (the logo) */
-  --color-brand-950: #0b2559;   /* Midnight Ink */
+  --color-brand-100: #dbe9fd;
+  --color-brand-200: #bcd3f8;
+  --color-brand-300: #8fbcff;
+  --color-brand-400: #4c9aff;
+  --color-brand-500: #007efd;
+  --color-brand-600: #0064e6;
+  --color-brand-700: #0054c4;
+  --color-brand-800: #16397d;
+  --color-brand-900: #12326f;
+  --color-brand-950: #0b2559;
 
-  /* Sunshine: the logo's sparkle. Fills (300-500) carry ink; 600 is text on white. */
-  --color-accent-200: #fff0cc;
+  /* His spark. Only for what is finished, solid, or matters now. 600 is yellow's text colour on white. */
+  --color-accent-200: #ffe9bd;
   --color-accent-300: #ffd98a;
   --color-accent-400: #febf46;
-  --color-accent-500: #f9aa1e;
-  --color-accent-600: #8a5800;
-
-  /* Deep Blue (was Creative Purple): the drop's shade running into the wordmark navy.
-     Discovery and AI moments keep their own family, now inside the logo's colours. */
-  --color-violet-50: #eaf0ff;
-  --color-violet-100: #d6e2ff;
-  --color-violet-200: #adc4ff;
-  --color-violet-300: #7c9dff;
-  --color-violet-400: #4a74ff;
-  --color-violet-500: #1f52f5;
-  --color-violet-600: #003ef0;
-  --color-violet-700: #0034c4;
-  --color-violet-800: #002b96;
-  --color-violet-900: #003176;
-
-  /* Drop Blue family (replaces Tailwind's teal): the logo's bright blue, a touch lighter. */
-  --color-teal-50: #e8f4ff;
-  --color-teal-100: #cfe7ff;
-  --color-teal-200: #a3d1ff;
-  --color-teal-300: #6bb5ff;
-  --color-teal-400: #2f97ff;
-  --color-teal-500: #007efd;
-  --color-teal-600: #006ad6;
-  --color-teal-700: #0057b0;
-  --color-teal-800: #00478f;
-  --color-teal-900: #003a75;
-
-  /* Sparkle Yellow family (replaces Tailwind's amber and orange): the logo's sparkle.
-     Fills (100-500) carry navy ink; 700+ is text on white. */
-  --color-amber-50: #fff8e6;
-  --color-amber-100: #fff0cc;
+  --color-accent-500: #f0a91c;
+  --color-accent-600: #7d5200;
+  --color-amber-50: #fff6e0;
+  --color-amber-100: #ffe9bd;
   --color-amber-200: #ffe2a3;
   --color-amber-300: #ffd06b;
   --color-amber-400: #febf46;
-  --color-amber-500: #f9aa1e;
-  --color-amber-600: #d98a00;
-  --color-amber-700: #8a5800;
+  --color-amber-500: #e09a10;
+  --color-amber-600: #8f5e00;
+  --color-amber-700: #7d5200;
   --color-amber-800: #6e4600;
   --color-amber-900: #573700;
   --color-amber-950: #3a2400;
-  --color-orange-50: #fff8e6;
-  --color-orange-100: #fff0cc;
-  --color-orange-200: #ffe2a3;
-  --color-orange-300: #ffd06b;
-  --color-orange-400: #febf46;
-  --color-orange-500: #f9aa1e;
-  --color-orange-600: #d98a00;
-  --color-orange-700: #8a5800;
-  --color-orange-800: #6e4600;
-  --color-orange-900: #573700;
-  --color-orange-950: #3a2400;
 
-  /* Navy-tinted greys (replace Tailwind's slate), so even neutrals lean toward the wordmark navy. */
-  --color-slate-50: #f5f8fd;
-  --color-slate-100: #eaf0f8;
-  --color-slate-200: #d6e1f2;
-  --color-slate-300: #b3c3dd;
-  --color-slate-400: #8496b8;
-  --color-slate-500: #5d6f93;
-  --color-slate-600: #4b5d80;
-  --color-slate-700: #34456a;
-  --color-slate-800: #1f2f52;
-  --color-slate-900: #13213f;
-  --color-slate-950: #0a1530;
+  /* Greys lean toward the navy. */
+  --color-slate-50: #f5f9ff;
+  --color-slate-100: #e8f0fb;
+  --color-slate-200: #d3e2f7;
+  --color-slate-300: #b3c6e6;
+  --color-slate-400: #7f95bd;
+  --color-slate-500: #5a6f9b;
+  --color-slate-600: #4a6190;
+  --color-slate-700: #2f4676;
+  --color-slate-800: #1b3263;
+  --color-slate-900: #11244e;
+  --color-slate-950: #081a40;
 
-  /* Mint, a little fresher: success, mastery and progress (replaces Tailwind's emerald). */
-  --color-emerald-50: #e8faf3;
-  --color-emerald-100: #c7f3e3;
-  --color-emerald-200: #95e8cc;
-  --color-emerald-300: #5ddab2;
-  --color-emerald-400: #22c997;
-  --color-emerald-500: #12b083;
-  --color-emerald-600: #0d7f5e;
-  --color-emerald-700: #0b6a4f;
-  --color-emerald-800: #0a5540;
-  --color-emerald-900: #094434;
-  --color-emerald-950: #052a20;
+  /* Right: always with a check mark. */
+  --color-emerald-50: #e2f6ec;
+  --color-emerald-100: #c8eedb;
+  --color-emerald-200: #9be0be;
+  --color-emerald-300: #6fe0aa;
+  --color-emerald-400: #35c488;
+  --color-emerald-500: #17a068;
+  --color-emerald-600: #0b7a4b;
+  --color-emerald-700: #09683f;
+  --color-emerald-800: #085434;
+  --color-emerald-900: #0a4430;
+  --color-emerald-950: #0b3a33;
 
-  /* Coral, a little pinker: playful accents and gentle "not quite" moments. Errors stay rose. */
-  --color-coral-50: #fff1ef;
-  --color-coral-100: #ffe0db;
-  --color-coral-200: #ffc3b9;
-  --color-coral-300: #ffa294;
-  --color-coral-400: #ff7468;
-  --color-coral-500: #f2564a;
-  --color-coral-600: #c43c2a;
-  --color-coral-700: #9e2f21;
+  /* Wrong, and what can't be undone: always with a cross or words. */
+  --color-rose-50: #fdebee;
+  --color-rose-100: #fbd6dd;
+  --color-rose-200: #f7b5c1;
+  --color-rose-300: #ff9db0;
+  --color-rose-400: #f2708a;
+  --color-rose-500: #dc4563;
+  --color-rose-600: #c12a4a;
+  --color-rose-700: #a01f3c;
+  --color-rose-800: #841a33;
+  --color-rose-900: #5b1a36;
+  --color-rose-950: #431a3a;
 
-  /* Radii follow hierarchy: controls, cards, brand fields. */
-  --radius-control: 1rem;
-  --radius-card: 1.75rem;
-  --radius-field: 2.25rem;
-  /* Shadows are tinted with the navy ink, never grey. */
-  --shadow-soft: 0 1px 2px rgb(11 37 89 / 0.05), 0 10px 28px -14px rgb(11 37 89 / 0.2);
-  --shadow-lift: 0 2px 6px rgb(11 37 89 / 0.07), 0 22px 44px -18px rgb(11 37 89 / 0.3);
-  --shadow-float: 0 4px 10px rgb(11 37 89 / 0.08), 0 30px 60px -24px rgb(0 100 230 / 0.45);
+  /* Buttons 12px, things you can pick up 18px. */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.125rem;
+  /* No blur on the page: a thing you can pick up has an edge below it. Only windows float. */
+  --shadow-soft: 0 2px 0 var(--edge);
+  --shadow-lift: 0 3px 0 var(--edge);
+  --shadow-float: 0 12px 32px -8px rgb(6 25 63 / 0.35);
 
   /* Motion tokens. */
   --dur-press: 140ms;
@@ -137,7 +102,7 @@
   --dur-enter: 320ms;
   --dur-expressive: 520ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-tick: tick 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -149,27 +114,37 @@
 
 /* Semantic surface colours that flip with the theme. */
 :root {
-  /* 2027 look: a clean pale-blue ground, white bubbles and hairlines that almost disappear. */
-  --bg: #f1f6ff;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #e6effd;
-  --line: #dde7f7;
+  --surface-2: #edf5ff;
+  --line: #d3e2f7;
+  --edge: #cfe0f7;
   --fg: #0b2559;
-  --muted: #4b5d80;
-  /* The study-page ground: a faint dot grid behind the app (never behind reading surfaces). */
-  --scroll-thumb: #c3d3ea;
-  --scroll-thumb-hover: #80b8ff;
+  --muted: #4a6190;
+  /* Links, and blue words on the page. */
+  --link: #0058cc;
+  /* The menu and the bands: navy in both themes. This gives the pages their strong light and dark. */
+  --navy: #0b2559;
+  --navy-2: #16397d;
+  --on-navy: #bcd3f8;
+  --scroll-thumb: #bcd3f8;
+  --scroll-thumb-hover: #8fbcff;
 }
 .dark {
-  /* Lighter night (Dec 2026): a mid navy from the logo instead of near-black, so dark mode stays blue. */
-  --bg: #15295a;
-  --surface: #1d3570;
-  --surface-2: #284282;
-  --line: #2f4a88;
-  --fg: #eaf2ff;
-  --muted: #b3c4e6;
-  --scroll-thumb: #3a5694;
-  --scroll-thumb-hover: #5577bd;
+  /* Dark is navy, never black. */
+  --bg: #0b2559;
+  --surface: #12326f;
+  --surface-2: #143675;
+  --line: #28498c;
+  --edge: #071a44;
+  --fg: #edf4ff;
+  --muted: #a9c0ea;
+  --link: #9cc6ff;
+  --navy: #06163a;
+  --navy-2: #143675;
+  --on-navy: #a9c0ea;
+  --scroll-thumb: #2f5299;
+  --scroll-thumb-hover: #4a70bd;
   color-scheme: dark;
 }
 
@@ -180,6 +155,10 @@
   --color-line: var(--line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-on-navy: var(--on-navy);
 }
 
 @keyframes fade-up {
@@ -230,11 +209,9 @@
     overflow-wrap: break-word;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
-  /* Display type: headings carry the brand voice. */
-  /* Varela Round has one weight: never fake a bolder one (Rubik, the fallback, has real weights). */
-  /* Varela Round has no Cyrillic or Arabic, but it has digits and "?": without this they'd stand out inside a Rubik title. */
-  :lang(ru), :lang(ar) { --font-display: "Rubik Variable", ui-sans-serif, system-ui, sans-serif; }
-  h1, .font-display { font-family: var(--font-display); font-synthesis-weight: none; letter-spacing: -0.01em; }
+  /* Titles are heavy and tight, so each page has one thing that stands out. */
+  h1, .font-display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; }
+  :lang(ar) h1, :lang(ar) .font-display { letter-spacing: 0; }
   input, textarea { caret-color: var(--color-brand-600); }
   /* Controls draw their own pressed state: no grey tap flash on phones, no double-tap delay. */
   a, button, [role="button"], [role="radio"], summary, label {
@@ -247,29 +224,7 @@
   /* A long name with no spaces (e.g. a file name used as a title) may break instead of pushing the page sideways. */
   h1, h2, h3, h4 { overflow-wrap: anywhere; }
   p, li, dt, dd, td, th, figcaption, blockquote { overflow-wrap: break-word; }
-  ::selection { @apply bg-brand-200 text-brand-900; }
-}
-
-/* Feature icon tiles: a soft highlight on the top edge, a hairline at the bottom and a small lift. */
-@layer components {
-  .icon-tile {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      inset 0 -1px 0 rgb(0 0 0 / 0.1),
-      0 1px 2px rgb(20 26 46 / 0.12),
-      0 6px 14px -6px rgb(20 26 46 / 0.35);
-  }
-  .icon-tile::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
-    pointer-events: none;
-  }
-  .dark .icon-tile {
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 6px 14px -6px rgb(0 0 0 / 0.6);
-  }
+  ::selection { background: #bcd3f8; color: #0b2559; }
 }
 
 /* Sections of a page ease in one after another (each 50 ms after the last). */
@@ -286,7 +241,14 @@
   /* Things you tap press down a little: quick in, quick out. */
   .pressable { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out); }
   .pressable:active { transform: scale(0.98); }
+  /* Buttons go down when pressed: straight away, and back a little slower. */
+  .press { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) ease; }
+  .press:active { transform: translateY(2px); transition-duration: 40ms; }
+  @media (prefers-reduced-motion: reduce) { .press:active { transform: none; } }
 }
+/* The small round-ish keys of the menu: on the navy rail of a computer and on the light bar of a phone. */
+.menu-key { transition: background-color var(--dur-press) ease; }
+.menu-key:hover { background-color: color-mix(in srgb, currentColor 12%, transparent); }
 
 /* Micro-interactions, adapted from transitions.dev's free recipes
    (error shake, success check, number pop-in, like burst, shimmer text). */
@@ -468,50 +430,19 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
 @media (prefers-reduced-motion: reduce) { .ai-streaming > div > p:last-child::after, .ai-streaming > div > :is(ul, ol):last-child > li:last-child::after { animation: none; } }
 
 /* Talk mode's orb: it breathes while listening, swirls while thinking and pulses while speaking. */
-.talk-orb { background: radial-gradient(circle at 35% 30%, var(--color-brand-400), var(--color-brand-700) 70%); box-shadow: 0 20px 60px -20px var(--color-brand-600); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
-.talk-orb:active { transform: scale(0.96); }
-.talk-orb-glow { background: conic-gradient(from 0deg, transparent, rgb(255 255 255 / 0.35), transparent 40%); opacity: 0; }
-@keyframes orb-breathe { 50% { transform: scale(1.06); } }
-@keyframes orb-spin { to { transform: rotate(1turn); } }
-@keyframes orb-talk { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.09); } 60% { transform: scale(0.98); } }
-.talk-orb-listening { animation: orb-breathe 1.6s ease-in-out infinite; box-shadow: 0 0 0 10px rgb(59 130 246 / 0.15), 0 0 0 22px rgb(59 130 246 / 0.07), 0 20px 60px -20px var(--color-brand-600); }
-.talk-orb-thinking .talk-orb-glow { opacity: 1; animation: orb-spin 1.2s linear infinite; }
-.talk-orb-speaking { animation: orb-talk 0.9s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .talk-orb-listening, .talk-orb-speaking, .talk-orb-thinking .talk-orb-glow { animation: none; } }
 
 /* Tactile buttons: a 3px lip in a darker shade of the button sits under it; pressing
    moves the button down onto it, like a real key. Hover lifts it a pixel. */
 @layer components {
-  .btn-lip { box-shadow: 0 3px 0 0 var(--lip); transform: translateY(0); }
-  .btn-lip:active { box-shadow: 0 1px 0 0 var(--lip); transform: translateY(2px); }
-  @media (hover: hover) and (pointer: fine) {
-    .btn-lip:hover:not(:active) { box-shadow: 0 4px 0 0 var(--lip); transform: translateY(-1px); }
-  }
-  .btn-lip:disabled { box-shadow: 0 3px 0 0 var(--lip); transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-lip, .btn-lip:hover, .btn-lip:active { transform: none !important; }
 }
 
 /* ── Wave, the mascot (src/ui/Mascot.tsx) ───────────────────────────────────
    Wave is drawn art (public/brand/mascot), so motion moves the whole drop:
    a sway for waving. (Live faces hop inside their own drawing: LiveWave's `cheer`.) */
-@keyframes mascot-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
 /* Wave first settles in (a little rise from 96%, never from nothing), then does the mood's gesture. */
-@keyframes mascot-in { from { opacity: 0; transform: translateY(6%) scale(0.96); } }
 .mascot { transform-origin: 50% 100%; }
-.mascot-live { animation: mascot-in 320ms var(--ease-out) backwards; }
-.mascot-live.mascot-waving { animation: mascot-in 320ms var(--ease-out) backwards, mascot-sway 1.6s ease-in-out 320ms 3; }
-@media (prefers-reduced-motion: reduce) {
-  .mascot-live { animation: fade-in 200ms ease both !important; }
-}
 
 /* A home tool card's icon grows a touch when its card is hovered. */
-@media (hover: hover) and (pointer: fine) {
-  .tool-icon { transition: transform 200ms var(--ease-out); }
-  .group:hover .tool-icon { transform: scale(1.08); }
-}
-@media (prefers-reduced-motion: reduce) { .group:hover .tool-icon { transform: none; } }
 
 /* ── Live Wave (src/ui/LiveWave.tsx): Wave breathes, blinks, glances and reacts ──
    Layers inside the caller's box (.live-wave) and its SVG: g.wave-pose (the face's body language) > g.wave-act (one-off moves from JS: hop,
@@ -519,25 +450,8 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
    sharp (a transformed HTML box would be a stretched, blurry bitmap); blinks are CSS, glances and idle moves come
    from one shared JS ticker. All of it holds still while Wave is off screen ([data-off]) or the tab is hidden.
    Every part inside the drawing moves in its own box (transform-box: fill-box). */
-.live-wave :is(.wave-pose, .wave-act, .wave-breathe, .wave-eyes, .wave-sparkle, .wave-look, .wave-follow, .wave-tear, .wave-zzz, .wave-prop, .wave-glass, .wave-note, .wave-hand) { transform-box: fill-box; transform-origin: center; }
-.live-wave :is(.wave-prop, .wave-hand) { transform-origin: 50% 100%; }
-.live-wave .wave-pose, .live-wave .wave-act, .live-wave .wave-breathe { transform-origin: 50% 92%; }
-.wave-follow { transition: translate 260ms var(--ease-out); }
-.wave-look-down { translate: 0 22px; }
-.wave-look-up { translate: 0 -18px; }
-.wave-look-side { translate: 20px 0; }
-.wave-look-read { translate: 0 32px; }
-.wave-look-scan { translate: 16px 4px; }
-.wave-particle { position: absolute; left: 50%; top: 40%; pointer-events: none; overflow: visible; }
 @media (prefers-reduced-motion: no-preference) {
-  .wave-act { transition: rotate 500ms var(--ease-out); }
   /* Each face has its own body language; the body springs from one to the next. */
-  .wave-pose { transition: transform 480ms var(--ease-spring); }
-  [data-face='sad'] .wave-pose { transform: translateY(3%) scale(1.05, 0.92); }
-  [data-face='surprised'] .wave-pose { transform: translateY(-4%) scale(0.95, 1.07); }
-  [data-face='thinking'] .wave-pose { transform: rotate(-7deg); }
-  [data-face='confused'] .wave-pose { transform: rotate(8deg); }
-  [data-face='determined'] .wave-pose { transform: translateY(-2%) scale(1.03); }
   /* Breathing: a slow squash and stretch from the bottom, on big Waves only (small ones just blink).
      It runs inside the SVG, so it repaints: stepped at ~7 redraws a second (each step is under a pixel,
      so it still reads as smooth) instead of 60, which keeps idle pages light on slow phones. */
@@ -546,103 +460,33 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
     25%, 75% { transform: scale(1.015, 0.9825); }
     50% { transform: scale(1.03, 0.965); }
   }
-  .live-wave-big .wave-breathe { animation: wave-breathe 3.4s steps(6, jump-none) var(--breathe-delay, 0s) infinite; }
   /* Blinks on an uneven beat: one, a quick double, one. Each Wave runs it at its own speed (8.5-12.5 s). */
-  @keyframes wave-blink {
-    0%, 1.8%, 41%, 42.8%, 44.8%, 46.6%, 74%, 75.8%, 100% { transform: scale(1, 1); }
-    0.9%, 41.9%, 45.7%, 74.9% { transform: scale(1.06, 0.08); }
-  }
-  .live-wave-on .wave-eyes[data-blink] { animation: wave-pop 220ms var(--ease-out), wave-blink var(--blink, 10s) linear var(--blink-delay, 0s) infinite; }
   /* Happy faces breathe quicker; sleepy ones slower. */
-  .live-wave-big:is([data-face='happy'], [data-face='laughing'], [data-face='starry'], [data-face='love']) .wave-breathe { animation-duration: 2.2s; }
-  .live-wave-big[data-face='sleepy'] .wave-breathe { animation-duration: 5s; }
   /* A new face pops in from a squint, like a blink. */
-  @keyframes wave-pop { from { transform: scale(1.1, 0.15); } }
-  .live-wave .wave-eyes { animation: wave-pop 220ms var(--ease-out); }
-  @keyframes wave-tear { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
-  .live-wave-on .wave-tear { animation: wave-tear 1.8s ease-out infinite; }
-  @keyframes wave-zzz { 0% { transform: translate(0, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(18px, -30px); opacity: 0; } }
-  .live-wave-on .wave-zzz { animation: wave-zzz 2.6s ease-out infinite; }
   /* Props: Wave takes one out (it rises from behind and settles), works with it, puts it away (JS), then
      holds up the finished page with a spring (a rare, happy moment). */
-  @keyframes wave-prop-in { from { transform: translateY(26%) scale(0.92); opacity: 0; } }
-  .live-wave .wave-prop { animation: wave-prop-in 420ms var(--ease-out) backwards; }
-  @keyframes wave-hand-in { from { transform: translateY(30%) rotate(-10deg) scale(0.9); opacity: 0; } }
-  .live-wave .wave-hand { animation: wave-hand-in 520ms var(--ease-spring) backwards; }
   /* Reading: the eyes run along a line, then drop to the next. */
-  @keyframes wave-read { 0%, 100% { translate: -18px 30px; } 40% { translate: 18px 30px; } 48% { translate: -18px 38px; } 88% { translate: 18px 38px; } }
-  .live-wave-on .wave-look-read { animation: wave-read 3.2s var(--ease-in-out, ease-in-out) infinite; }
   /* Searching: the glass sweeps up over Wave's eye and back, and the eyes go with it. */
-  @keyframes wave-glass { 0%, 12% { transform: translate(0, 0) rotate(0); } 45%, 62% { transform: translate(-78px, -118px) rotate(-8deg); } 88%, 100% { transform: translate(0, 0) rotate(0); } }
-  .live-wave-on .wave-glass { animation: wave-glass 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-  @keyframes wave-scan { 0%, 12%, 88%, 100% { translate: 16px 4px; } 45%, 62% { translate: 8px -6px; } }
-  .live-wave-on .wave-look-scan { animation: wave-scan 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
   /* Listening: a gentle sway to the beat, notes drifting up. */
-  @keyframes wave-groove { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .live-wave-on.live-wave-groove .wave-breathe { animation: wave-groove 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-  @keyframes wave-note { 0% { transform: translate(0, 16px); opacity: 0; } 25%, 65% { opacity: 1; } 100% { transform: translate(10px, -44px); opacity: 0; } }
-  .live-wave-on .wave-note { animation: wave-note 2.4s ease-out infinite; }
-  .live-wave-on .wave-note-2 { animation-delay: -1.2s; }
   /* Off screen: everything holds still. */
-  .live-wave[data-off] :is(.wave-breathe, .wave-eyes, .wave-tear, .wave-zzz, .wave-look, .wave-glass, .wave-note) { animation-play-state: paused; }
 }
 
 /* The tab you land on: its icon gives one small, quick pop (tapped tens of times a day, so it stays subtle). */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes tab-pop { from { transform: scale(0.82) translateY(2px); } }
-  .tab-pop { animation: tab-pop 220ms var(--ease-spring); }
 }
 /* Wave's scenes (public/brand/scenes) rise in once, like the mascot. */
-@media (prefers-reduced-motion: no-preference) {
-  .wave-scene { animation: mascot-in 360ms var(--ease-out) backwards; transform-origin: 50% 100%; }
-}
 
-/* Two-tone icons: every duotone icon's soft layer is solid Sunshine, so line icons read blue-and-yellow
-   like the illustrated set in public/brand/icons. */
-svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400)); opacity: 1; }
 
 /* The tab bar (AppShell): equal cells so the pill (and Wave on it) can slide to the open one. */
 .tab-bar { --cell: min(4.5rem, calc((100vw - 6.5rem) / 5)); }
-.tab-pill { transition: translate 420ms var(--ease-spring); }
-.tab-item { transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
-.tab-icon { transition: transform 160ms var(--ease-out); }
-.tab-item:active .tab-icon { transform: scale(0.86); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .tab-item:not([aria-current]):hover .tab-icon { transform: translateY(-2px) rotate(-6deg); }
-}
-@keyframes dock-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-12px) rotate(-10deg); } 100% { transform: translateY(0); } }
-@media (prefers-reduced-motion: no-preference) { .dock-hop { animation: dock-hop 460ms var(--ease-out); } }
-@media (prefers-reduced-motion: reduce) { .tab-pill { transition: none; } }
-.theme-knob { transition: translate 320ms var(--ease-spring); }
 
 /* The dock's "+": the key lifts under a fine pointer. */
-.dock-plus { transition: transform 160ms var(--ease-out), background-color 200ms ease; }
-.dock-plus:active { transform: scale(0.94); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .dock-plus:hover { transform: translateY(-2px); }
-}
 
 /* Learn's subject stickers straighten and lift when pointed at. */
-.subject-card { transition: rotate 300ms var(--ease-spring), translate 300ms var(--ease-spring), scale 150ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .subject-card:hover { rotate: 0deg; translate: 0 -4px; }
-}
 
 /* Illustrated tool icons bounce a touch when their card is pressed or hovered. */
-.tool-art { transition: transform 220ms var(--ease-spring); }
-.group:active .tool-art { transform: scale(0.94); transition-duration: 120ms; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .group:hover .tool-art { transform: rotate(-6deg) scale(1.06); }
-}
 
 /* A pressed primary button sends out one brainwave pulse (Button.tsx sets data-pulse). */
-@keyframes bw-pulse { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.5); } }
-.btn-lip[data-pulse]::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: 0 0 0 3px var(--color-brand-400);
-  animation: bw-pulse 520ms var(--ease-out) forwards;
-}
-@media (prefers-reduced-motion: reduce) { .btn-lip[data-pulse]::after { animation: none; display: none; } }
 
 /* Subject illustrations come alive when their card is hovered or focused. */
 @keyframes art-draw { from { stroke-dashoffset: 340; } to { stroke-dashoffset: 0; } }
@@ -676,19 +520,10 @@ svg[data-icon] [opacity="0.2"] { fill: var(--icon-duo, var(--color-accent-400));
 .wave-loader { animation: wave-travel 1.1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .wave-draw, .wave-loader { animation: none; } }
 
-/* ── Tool mastheads (src/ui/PageHeader.tsx) ─────────────────────────────────
-   The tool's keycap settles in from a slight lift the first time its page
-   opens in a visit; its spark twinkles twice. */
-@keyframes masthead-in { from { opacity: 0; transform: translateY(10px) rotate(-14deg) scale(0.9); } }
-@keyframes masthead-spark { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(0.55) rotate(45deg); } }
 /* A tool's tile in a list leans in when its row is hovered (fine pointers only). */
 .tool-tile-hover { transition: transform 240ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .group:hover .tool-tile-hover { transform: rotate(-6deg) scale(1.06); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .masthead-first .key-tile, .masthead-first .tool-art { animation: masthead-in 520ms var(--ease-spring) 60ms backwards; }
-  .masthead-tile .masthead-spark { animation: masthead-spark 1.6s ease-in-out 500ms 2; transform-origin: center; }
 }
 
 /* ── Landing hero (src/features/auth/LandingHero.tsx) ──────────────────────
@@ -770,32 +605,11 @@ html[data-swiping] #root { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .group:active .key-tile > svg { transform: none; } }
 
 /* Path steps (src/ui/StudyPath.tsx): round keycaps. The step to do now pulses once when the path appears. */
-.path-node {
-  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3), inset 0 -5px 0 rgb(0 0 0 / 0.16), 0 10px 20px -10px rgb(11 37 89 / 0.5);
-  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
-}
-.path-node.border-2 { box-shadow: inset 0 -4px 0 var(--line), 0 6px 14px -10px rgb(11 37 89 / 0.35); }
-.group:active .path-node { transform: translateY(3px); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .group:hover .path-node { transform: translateY(-2px); }
-}
 /* The "now" step sends out a ring twice: scale and opacity only. */
-.path-pulse { box-shadow: 0 0 0 4px #3d98ffb3; opacity: 0; }
-@keyframes path-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
-@media (prefers-reduced-motion: no-preference) {
-  .path-pulse { animation: path-pulse 1.1s var(--ease-out) 400ms 2; }
-}
 
 /* Stickers (src/ui/Sticker.tsx): a white keyline and a little lift, like a sticker on a notebook. */
-.sticker { box-shadow: 0 0 0 2px var(--surface), 0 4px 10px -4px rgb(11 37 89 / 0.35); }
 
 /* The Create and Study sheets: their tiles settle in one after another (40ms apart). */
-@media (prefers-reduced-motion: no-preference) {
-  .create-grid > li { animation: pop-in 260ms var(--ease-out) backwards; }
-  .create-grid > li:nth-child(2) { animation-delay: 40ms; } .create-grid > li:nth-child(3) { animation-delay: 80ms; }
-  .create-grid > li:nth-child(4) { animation-delay: 120ms; } .create-grid > li:nth-child(5) { animation-delay: 160ms; }
-  .create-grid > li:nth-child(n + 6) { animation-delay: 200ms; }
-}
 
 /* Video lessons: things come onto the stage when the teacher names them (src/features/videos/stage). */
 @keyframes stage-draw { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
@@ -826,4 +640,22 @@ html[data-swiping] #root { overflow-x: clip; }
   .circuit-light, .circuit-lever { transition: none !important; }
   .stage-pen { display: none; }
   .stage-on { transition: none; }
+}
+
+/* Room above a card for Wave, who stands on its edge (src/wave/Here.tsx). */
+:has(> .wave-here) { position: relative; margin-top: 5.75rem; }
+.wave-here { position: absolute; inset: 0 0 auto; height: 1.5rem; pointer-events: none; }
+@media print { .wave-layer { display: none; } }
+
+/* Talking with the tutor: a ring goes out while it listens, the bars move while it speaks, and take turns while it thinks. */
+.talk::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 4px solid var(--color-brand-400); opacity: 0; }
+.talk-bars { display: flex; gap: 7px; align-items: center; height: 56px; }
+.talk-bars > i { width: 9px; height: 100%; border-radius: 5px; background: currentColor; transform: scaleY(.3); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes talk-ring { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(1.28); } }
+  @keyframes talk-bar { 50% { transform: scaleY(1); } }
+  .talk[data-phase="listening"]::before { animation: talk-ring 1.6s var(--ease-out) infinite; }
+  .talk-bars > i { animation: talk-bar .7s ease-in-out infinite; }
+  .talk-bars > i:nth-child(2) { animation-delay: -.22s; } .talk-bars > i:nth-child(3) { animation-delay: -.48s; } .talk-bars > i:nth-child(4) { animation-delay: -.1s; }
+  .talk[data-phase="thinking"] .talk-bars > i { animation-duration: 1.5s; }
 }

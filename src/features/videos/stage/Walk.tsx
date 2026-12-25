@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { LiveWave } from '@/ui/LiveWave';
+import { WaveStill } from '@/wave/Still';
 import { WALK_WORDS, lastSecond, momentAt, parseWalk, topOf, whereAt, type Walk as Steps } from '@shared/walk';
 import type { LessonScene, Stage } from '@shared/videoLesson';
 import { HALO, INK, stillMotion, useStill } from './ink';
@@ -78,7 +78,7 @@ export const Walk = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
       {scene.items.map((it, i) => stage.shown.has(it.id) && (
         <div key={it.id} className={isStill(it.id) ? undefined : 'stage-fade'}>
           <span className="absolute -translate-x-1/2 -translate-y-full" style={{ left: `${along(whereAt(walks.all[i], t))}%`, top: `${(floor(i) - 0.4) * 2}%` }} data-walker={it.id}>
-            {i === 0 ? <LiveWave expression="happy" animate={false} size={two ? '7cqw' : '8.6cqw'} className="block" /> : (
+            {i === 0 ? <WaveStill feeling="happy" size={two ? '7cqw' : '8.6cqw'} className="block" /> : (
               <svg viewBox="0 0 36 36" className="block size-[6.4cqw]" aria-hidden="true"><circle cx="18" cy="18" r="15" fill={INK.blue} stroke="#fff" strokeWidth="2.5" /><circle cx="13" cy="16" r="2.4" fill="#0b2559" /><circle cx="23" cy="16" r="2.4" fill="#0b2559" /><path d="M12 22q6 5 12 0" fill="none" stroke="#0b2559" strokeWidth="2.2" strokeLinecap="round" /></svg>
             )}
           </span>

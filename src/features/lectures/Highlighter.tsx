@@ -233,13 +233,13 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
               <div className="flex items-center gap-1">
               {onAsk && (
                 <button type="button" onClick={() => { const q = pending.quote; window.getSelection()?.removeAllRanges(); setPending(null); onAsk(q); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700 active:scale-95">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700 active:scale-95">
                   <Sparkles className="size-4" aria-hidden="true" />{th.ask}
                 </button>
               )}
               {onEdit && (
                 <button type="button" onClick={() => { const { block, quote, offset } = pending; window.getSelection()?.removeAllRanges(); setPending(null); onEdit({ block, quote, offset }); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-brand-700 transition-transform hover:bg-brand-500/10 active:scale-95 dark:text-brand-300">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-brand-700 transition-transform hover:bg-brand-500/10 active:scale-95 dark:text-brand-300">
                   <PenLine className="size-4" aria-hidden="true" />{th.edit}
                 </button>
               )}
@@ -250,7 +250,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
           <div className="flex items-center gap-1">
             {swatches((c) => add(c))}
             <span className="mx-1 h-6 w-px bg-line" aria-hidden="true" />
-            <button type="button" onClick={() => add('yellow', true)} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2">
+            <button type="button" onClick={() => add('yellow', true)} className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-surface-2">
               <MessageSquarePlus className="size-4" aria-hidden="true" />{th.comment}
             </button>
           </div>
@@ -276,7 +276,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
             <>
               {current.comment && <p className="whitespace-pre-wrap rounded-xl bg-surface-2 px-3 py-2 text-sm" dir="auto">{current.comment}</p>}
               <button type="button" onClick={() => setEditing({ ...editing, writing: true })}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2">
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-surface-2">
                 <MessageSquarePlus className="size-4" aria-hidden="true" />{current.comment ? th.editComment : th.addComment}
               </button>
             </>

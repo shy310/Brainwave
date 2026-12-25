@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Mic, Pause, RotateCcw, Volume2 } from '@/ui/icons';
@@ -8,7 +9,6 @@ import { play } from '@/lib/sound';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { reducedMotion } from '@/ui/motion';
 import { track } from '@/features/stats/activity';
@@ -205,7 +205,7 @@ const Done = ({ tx, mode, go, count }: { tx: VoiceTexts; mode: Mode; go: (m: Mod
   useEffect(() => { play('done'); if (count) track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
-      <LiveWave expression="starry" size={104} className="mx-auto" />
+      <WaveHere />
       <div>
         <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>

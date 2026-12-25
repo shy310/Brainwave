@@ -2,7 +2,7 @@ import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type 
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection, PartFailed } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link, useSearchParams } from 'react-router';
 import { FileText, Search, Sparkles } from '@/ui/icons';
 import { ltr } from '@/ui/ltr';
@@ -10,8 +10,7 @@ import { otherKeyboards } from '@shared/keyboard';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { mediaRepo, type Media } from '@/features/media/repo';
-import { ToolArt } from '@/ui/ToolArt';
-import type { Tool } from '@/ui/tools';
+import { TOOL_META, type Tool } from '@/ui/tools';
 import { linkButton } from '@/ui/linkButton';
 import { FIND_TEXTS } from './findTexts';
 import { easyToMiss, findTools, fit } from './finds';
@@ -47,18 +46,21 @@ const Marked = ({ text, query }: { text: string; query: string }) => {
 };
 
 /** One thing that can be opened: a tool, a topic, something the student made. */
-const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string; body: string }) => (
-  <li>
-    <Link to={to} className="pressable flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start transition-colors hover:bg-surface-2">
-      <ToolArt tool={tool} size={44} />
-      <span className="min-w-0"><span className="block font-semibold leading-tight" dir="auto">{title}</span><span className="mt-0.5 block text-sm text-muted" dir="auto">{body}</span></span>
-    </Link>
-  </li>
-);
+const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string; body: string }) => {
+  const Icon = TOOL_META[tool].icon;
+  return (
+    <li className="border-b-[1.5px] border-line">
+      <Link to={to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5 text-start">
+        <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
+        <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link" dir="auto">{title}</span><span className="block text-[14.5px] text-muted" dir="auto">{body}</span></span>
+      </Link>
+    </li>
+  );
+};
 const Rows = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="space-y-2">
-    <h2 className="px-1 font-display text-lg font-bold">{title}</h2>
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">{children}</ul>
+  <section>
+    <h2 className="text-xl font-extrabold">{title}</h2>
+    <ul className="mt-2 border-t-[1.5px] border-line">{children}</ul>
   </section>
 );
 /** Rows of one kind: fewer when the lectures have something too, so that stays near. */

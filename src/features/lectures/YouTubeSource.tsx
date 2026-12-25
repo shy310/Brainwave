@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { MonitorPlay } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi, getApi } from '@/lib/api';
@@ -24,7 +25,8 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
   const t = useT();
   const ty = t.lectures.yt;
   const toMessage = useAiError();
-  const [link, setLink] = useState('');
+  const { state } = useLocation() as { state: { link?: string } | null };
+  const [link, setLink] = useState(state?.link ?? '');
   const [info, setInfo] = useState<Info | null>(null);
   const [finding, setFinding] = useState(false);
   const [reading, setReading] = useState(false);

@@ -7,11 +7,11 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Phosphor ships every icon with all six weights; BrainWave uses three (bold,
- * fill, duotone; see src/ui/icons.tsx). Drop the others from each icon's
+ * Phosphor ships every icon with all six weights; BrainWave uses two (bold
+ * and fill; see src/ui/icons.tsx). Drop the others from each icon's
  * definition so the bundle carries only what can render.
  */
-const ICON_WEIGHTS = new Set(['bold', 'fill', 'duotone']);
+const ICON_WEIGHTS = new Set(['bold', 'fill']);
 const phosphorWeights = (): Plugin => ({
   name: 'brainwave-phosphor-weights',
   enforce: 'pre',
@@ -35,7 +35,7 @@ const phosphorWeights = (): Plugin => ({
  * above it. The stylesheet itself moves below the start screen (#boot, which has its own few styles), so
  * Wave is there while everything else is on its way; the app's code still waits for it.
  */
-const EARLY_FONTS = { en: ['rubik-latin', 'varela-round-latin'], he: ['rubik-hebrew', 'varela-round-hebrew'], ar: ['rubik-arabic'], ru: ['rubik-cyrillic'] };
+const EARLY_FONTS = { en: ['rubik-latin'], he: ['rubik-hebrew'], ar: ['rubik-arabic'], ru: ['rubik-cyrillic'] };
 const FIRST_PAGES = { signin: 'auth/SignInPage', home: 'home/HomePage' };
 const firstDownload = (): Plugin => ({
   name: 'brainwave-first-download',

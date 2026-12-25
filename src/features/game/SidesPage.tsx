@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '@/lib/copyText';
 import { ArrowRight, Flame, Lightbulb, Minus, Plus, RotateCcw, Share2 } from '@/ui/icons';
@@ -9,7 +10,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { track } from '@/features/stats/activity';
@@ -176,7 +176,7 @@ export default function SidesPage() {
           )}
           {solved && (
             <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
-              <LiveWave expression={round.done[at] === 'alone' ? 'starry' : 'happy'} size={64} className="shrink-0" />
+              
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h3 className="font-display text-xl font-bold">{ts.solved}</h3>
                 <p dir="auto">{fact}</p>
@@ -188,7 +188,7 @@ export default function SidesPage() {
       ) : (
         <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
           <div className="flex flex-wrap items-center gap-5">
-            <LiveWave expression={again.length ? 'happy' : 'starry'} size={96} className="shrink-0" />
+            <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">
               <h2 className="font-display text-xl font-bold">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
               <p>{ts.alone(alone, round.ids.length)}</p>

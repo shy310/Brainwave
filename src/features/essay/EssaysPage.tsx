@@ -5,10 +5,9 @@ import { useI18n } from '@/i18n';
 import { useFailed } from '@/lib/useFailed';
 import { Button } from '@/ui/Button';
 import { Field, Textarea } from '@/ui/Field';
-import { LiveWave } from '@/ui/LiveWave';
 import { NoConnection } from '@/ui/NoConnection';
 import { BackLink } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { countWords, MOST_FIELD, newEssay, newPoint, textOf, type Essay } from '@shared/essay';
 import { ESSAY_TEXTS } from './essayTexts';
 import { essays } from './plans';
@@ -38,7 +37,7 @@ export default function EssaysPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <BackLink to="/tutor" label={t.tutor.title} />
       <header className="flex items-center gap-4">
-        <LiveWave expression="thinking" size={72} className="shrink-0" />
+        
         <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
       </header>
       {!list ? <Loading label={t.common.loading} /> : (

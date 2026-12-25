@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, Volume2, X } from '@/ui/icons';
@@ -6,7 +7,6 @@ import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { LiveWave } from '@/ui/LiveWave';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSayLines } from '@/features/media/useSayLines';
@@ -47,7 +47,7 @@ export default function ColumnsPage() {
       <Segmented<ColumnPart> fill even={false} label={tx.part} value={part} onChange={go} options={COLUMN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
-          <LiveWave expression="happy" size={96} className="mx-auto" />
+          <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
@@ -175,7 +175,7 @@ const Look = ({ task, at, tx, voice, onNext }: { task: ColumnTask; at: number; t
     <section className="space-y-3 short:space-y-2 low:space-y-2">
       <Head refTo={heading} at={at} tx={tx} voice={voice} lines={[note || tx.look, tx.lookHow]}>{tx.look}</Head>
       <div ref={paper} className={cn('relative flex items-center justify-center gap-4 rounded-[var(--radius-card)] bg-surface px-3 py-4 shadow-[var(--shadow-soft)]', box)}>
-        <LiveWave expression={over ? 'surprised' : 'neutral'} size={64} className="shrink-0" />
+        
         <div className="relative mx-auto" dir="ltr">
           <ColumnBoard board={board} sign={sign} corner={false} said={said} bad={over ? bad : null} label={`${tx.board}: ${sum.a} ${sign} ${sum.b} = ${said}`} />
           {!over && Array.from({ length: count }, (_, i) => i).map((col) => (

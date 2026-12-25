@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { Link } from 'react-router';
-import { CalendarClock, ChevronRight, Plus } from '@/ui/icons';
+import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { cn } from '@/lib/cn';
@@ -38,7 +38,7 @@ export default function ExamsPage() {
       {!rows && (failed || noPool
         ? <NoConnection onRetry={() => { if (failed) retry(); if (noPool) loadPool(); }} />
         : <Loading label={t.common.loading} />)}
-      {rows && rows.length === 0 && <EmptyState icon={CalendarClock} body={te.empty}
+      {rows && rows.length === 0 && <EmptyState body={te.empty}
         action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
@@ -60,7 +60,7 @@ export default function ExamsPage() {
                     <span className="sm:hidden">{' · '}{s.days < 0 ? te.done : te.inDays(s.days)}</span>
                   </span>
                 </span>
-                <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold max-sm:hidden',
+                <span className={cn('shrink-0 rounded-xl px-2.5 py-1 text-xs font-semibold max-sm:hidden',
                   s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
                   {s.days < 0 ? te.done : te.inDays(s.days)}
                 </span>

@@ -9,7 +9,7 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Field, Input, Select, Textarea } from '@/ui/Field';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { guessLanguage, isTurned, LONGEST_MEANING, LONGEST_WORD, MOST_WORDS, readList, turned, WORD_LANGUAGES, type Pair, type ReadPair } from '@shared/words';
 import { languageName } from './lists';
 import { ListPhoto } from './ListPhoto';
@@ -116,11 +116,11 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
       {note && <Alert>{note}</Alert>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg" icon={<ArrowRight className="size-5 rtl:-scale-x-100" />} onClick={() => read(text)}>{tx.read}</Button>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-surface px-5 font-bold ring-1 ring-inset ring-line hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
+        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface px-5 font-bold ring-1 ring-inset ring-line hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
           <Camera className="size-5" aria-hidden="true" />{tx.photo}
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { takePhotos(e.target.files); e.target.value = ''; }} />
         </label>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-bold hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
+        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
           <Upload className="size-4" aria-hidden="true" />{tx.file}
           <input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" className="sr-only" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
         </label>

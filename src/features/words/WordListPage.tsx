@@ -12,7 +12,7 @@ import { askConfirm } from '@/ui/Confirm';
 import { NoConnection } from '@/ui/NoConnection';
 import { PageHeader } from '@/ui/PageHeader';
 import { Segmented } from '@/ui/Segmented';
-import { Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { lectureRepo, type Lecture } from '@/features/lectures/repo';
 import { rate, reviewRepo } from '@/features/lectures/reviews';
 import { cardKey, type CardState } from '@shared/srs';

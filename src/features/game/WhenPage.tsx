@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Check, Plus, X } from '@/ui/icons';
@@ -8,7 +9,6 @@ import { play } from '@/lib/sound';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -108,7 +108,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
           {answer && (
             <div className="mt-1 space-y-1 animate-fade-in">
               <p className="flex flex-wrap items-center gap-x-2 font-semibold">
-                <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', answer === 'right' ? 'bg-emerald-600' : 'bg-coral-600')}>
+                <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', answer === 'right' ? 'bg-emerald-600' : 'bg-rose-600')}>
                   {answer === 'right' ? <Check className="size-3.5" weight="bold" aria-hidden="true" /> : <X className="size-3.5" weight="bold" aria-hidden="true" />}
                 </span>
                 {tx[answer]} <bdi className="tabular-nums text-accent-300">{yearText(tx, card, locale)}</bdi>
@@ -117,7 +117,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
             </div>
           )}
         </div>
-        {answer && <Button ref={onward} variant="sun" className="mt-3" onClick={next} icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at < total ? tx.next : tx.finish}</Button>}
+        {answer && <Button ref={onward} variant="white" className="mt-3" onClick={next} icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at < total ? tx.next : tx.finish}</Button>}
       </section>
 
       <ol ref={list} aria-label={tx.line} className="relative ps-5 before:absolute before:inset-y-2 before:start-[5px] before:w-0.5 before:rounded-full before:bg-line">
@@ -145,14 +145,14 @@ const Slot = ({ tx, label, onClick }: { tx: WhenTexts; label: string; onClick: (
 const Event = ({ tx, id, fresh, ok, fact, className }: { tx: WhenTexts; id: EventId; fresh?: boolean; ok?: boolean; fact?: boolean; className?: string }) => {
   const { t, locale } = useI18n();
   return (
-    <div className={cn('relative rounded-2xl bg-surface px-3.5 py-2.5 shadow-[var(--shadow-soft)]', fresh && 'animate-pop-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-coral-500'), className)}>
-      <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-coral-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
+    <div className={cn('relative rounded-2xl bg-surface px-3.5 py-2.5 shadow-[var(--shadow-soft)]', fresh && 'animate-pop-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
+      <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-rose-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
       <div className="flex items-center gap-3">
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
           <bdi className="font-display font-bold tabular-nums text-brand-700 dark:text-brand-200">{yearText(tx, id, locale)}</bdi>
           <span className="min-w-0 font-medium">{tx.events[id][0]}</span>
         </p>
-        {ok !== undefined && <span className="shrink-0">{ok ? <Check className="size-4 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="size-4 text-coral-700 dark:text-coral-300" weight="bold" aria-label={t.game.wrong} />}</span>}
+        {ok !== undefined && <span className="shrink-0">{ok ? <Check className="size-4 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="size-4 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}</span>}
       </div>
       {fact && <p className="text-sm text-muted">{tx.events[id][1]}</p>}
     </div>
@@ -166,7 +166,7 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
   return (
     <div ref={top} className="animate-fade-in scroll-mt-24 space-y-5">
       <section className="flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
-        <LiveWave expression={got === of ? 'starry' : 'happy'} size={96} className="shrink-0" />
+        <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem] space-y-3">
           <div>
             <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.over(got, of)}</h2>

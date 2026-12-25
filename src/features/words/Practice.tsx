@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Undo2, Volume2, X } from '@/ui/icons';
 import { useHideTabBar } from '@/app/chrome';
@@ -5,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { play, touch } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { LiveWave } from '@/ui/LiveWave';
 import { checkWord, compare, isRtlLanguage, looseLetters, nextTurns, specialLetters, startRound, type Pair, type RoundKind, type Turn, type Verdict } from '@shared/words';
 import { useWordVoice } from './useWordVoice';
 import type { WordTexts } from './wordTexts';
@@ -98,7 +98,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
     return (
       <Card className="animate-fade-in space-y-5 p-5 sm:p-7" data-testid="round-done">
         <div className="flex flex-wrap items-center gap-5">
-          <LiveWave expression={right === round.length ? 'starry' : 'happy'} size={96} className="shrink-0" />
+          <WaveHere />
           <div className="min-w-0 flex-[1_1_14rem]">
             <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
             <p role="status">{tx.first(right, round.length)}</p>
@@ -157,10 +157,10 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                 return (
                   <button key={o} type="button" disabled={picked !== null} dir="auto" onClick={() => { setPicked(o); play(isRight ? 'right' : 'wrong'); touch(); }}
                     className={cn('flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-start text-lg font-semibold transition-[background-color,border-color,opacity] duration-200 [overflow-wrap:anywhere]',
-                      state === 'right' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : state === 'wrong' ? 'border-coral-600 bg-coral-50 dark:bg-coral-500/15' : state === 'rest' ? 'border-line opacity-60' : 'border-line bg-surface hover:border-brand-300')}>
+                      state === 'right' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : state === 'wrong' ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : state === 'rest' ? 'border-line opacity-60' : 'border-line bg-surface hover:border-brand-300')}>
                     <span className="min-w-0 flex-1">{o}</span>
                     {state === 'right' && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={tx.right} />}
-                    {state === 'wrong' && <X className="size-5 shrink-0 text-coral-600" weight="bold" aria-hidden="true" />}
+                    {state === 'wrong' && <X className="size-5 shrink-0 text-rose-600" weight="bold" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -199,14 +199,14 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
               </>
             ) : (
               <>
-                <div role="status" className={cn('animate-fade-in space-y-2 rounded-2xl border-2 px-4 py-4', said.right ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-coral-600 bg-coral-50 dark:bg-coral-500/15')}>
+                <div role="status" className={cn('animate-fade-in space-y-2 rounded-2xl border-2 px-4 py-4', said.right ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-rose-600 bg-rose-50 dark:bg-rose-500/15')}>
                   <p className="flex items-center gap-2 text-sm font-semibold">
-                    <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-coral-600')}>{said.right ? <Check className="size-3.5" weight="bold" /> : <X className="size-3.5" weight="bold" />}</span>
+                    <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-rose-600')}>{said.right ? <Check className="size-3.5" weight="bold" /> : <X className="size-3.5" weight="bold" />}</span>
                     {said.right ? tx.right : tx.itIs}
                   </p>
                   <p className="font-display text-3xl font-bold [overflow-wrap:anywhere]"><bdi lang={lang}>{card.word}</bdi></p>
                   {!said.right && said.typed.trim() && (
-                    <p>{tx.yours}: <span className="sr-only">{said.typed}</span><bdi lang={lang} aria-hidden="true" className="font-semibold">{compare(said.typed, card.word).map((c, i) => (c.ok ? <span key={i}>{c.letter}</span> : <span key={i} className="border-b-4 border-coral-600">{c.letter || '\u2002'}</span>))}</bdi></p>
+                    <p>{tx.yours}: <span className="sr-only">{said.typed}</span><bdi lang={lang} aria-hidden="true" className="font-semibold">{compare(said.typed, card.word).map((c, i) => (c.ok ? <span key={i}>{c.letter}</span> : <span key={i} className="border-b-4 border-rose-600">{c.letter || '\u2002'}</span>))}</bdi></p>
                   )}
                   {!said.right && <p className="text-sm">{tx.later}</p>}
                   {said.mine && <p className="text-sm">{tx.mineSaved}</p>}

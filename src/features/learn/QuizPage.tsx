@@ -9,8 +9,7 @@ import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Mascot } from '@/ui/Mascot';
-import { WaveLoader } from '@/ui/Wave';
+import { WaveLoader } from '@/ui/WaveLoader';
 import { findTopic } from '@shared/curriculum';
 import { type Quiz } from '@shared/learn';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -84,7 +83,7 @@ export default function QuizPage() {
 
       {quiz.loading && (
         <Card className="flex items-center gap-4 p-5" aria-busy="true">
-          <Mascot mood="reading" size={64} className="shrink-0" />
+          
           <span className="flex items-center gap-3 font-medium text-muted">{t.quiz.writing}<WaveLoader /></span>
         </Card>
       )}

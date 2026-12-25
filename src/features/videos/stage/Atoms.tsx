@@ -107,7 +107,7 @@ export const Atoms = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
           {counts.map((c) => {
             const same = c.left === c.right;
             return (
-              <li key={c.el} className={cn('flex items-center gap-[0.3em] rounded-full py-[0.4em] transition-colors duration-300', many ? 'px-[0.45em]' : 'px-[0.6em]', same ? 'bg-white/12' : 'bg-coral-600')}>
+              <li key={c.el} className={cn('flex items-center gap-[0.3em] rounded-full py-[0.4em] transition-colors duration-300', many ? 'px-[0.45em]' : 'px-[0.6em]', same ? 'bg-white/12' : 'bg-rose-600')}>
                 <span className="flex size-[1.55em] items-center justify-center rounded-full text-[0.86em] text-brand-950" style={{ background: paint(c.el) }}>{c.el}</span>
                 <span>{c.left}</span>{same ? <span>=</span> : <NotEqual className="size-[0.95em]" weight="bold" aria-label="≠" />}<span>{c.right}</span>
                 {same && !many && <Check className="size-[0.9em] text-accent-400" weight="bold" aria-hidden="true" />}

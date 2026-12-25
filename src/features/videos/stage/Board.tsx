@@ -97,7 +97,7 @@ export const Board = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
         const { w } = boxOf(s);
         return (
           <span key={s.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y * 2}%`, color: INK[s.color] }} aria-hidden="true">
-            <span className={cn('block', !isStill(s.id) && 'stage-pop', stage.focus === s.id && 'stage-lit')}><Icon weight="duotone" style={{ width: `${w}cqw`, height: `${w}cqw`, '--icon-duo': `${INK[s.color]}40` } as CSSProperties} /></span>
+            <span className={cn('block', !isStill(s.id) && 'stage-pop', stage.focus === s.id && 'stage-lit')}><Icon weight="bold" style={{ width: `${w}cqw`, height: `${w}cqw`, '--icon-duo': `${INK[s.color]}40` } as CSSProperties} /></span>
           </span>
         );
       })}

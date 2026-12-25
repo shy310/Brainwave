@@ -1,21 +1,24 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 
-// Pages with their own bottom controls (a lecture's dock) hide the phone tab bar while open.
-let hiders = 0;
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
-
-export const useHideTabBar = (hide = true) => {
-  useEffect(() => {
-    if (!hide) return;
-    hiders++;
-    emit();
-    return () => { hiders--; emit(); };
-  }, [hide]);
+/** What a page asks of the frame around it, for as long as it is open. */
+const wish = () => {
+  let count = 0;
+  const listeners = new Set<() => void>();
+  const change = (by: number) => { count += by; listeners.forEach((l) => l()); };
+  return {
+    /** Before the first paint, so nothing jumps. */
+    useAsk: (on = true) => { useLayoutEffect(() => { if (!on) return; change(1); return () => change(-1); }, [on]); },
+    useAsked: () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => count > 0, () => false),
+  };
 };
 
-export const useTabBarHidden = () => useSyncExternalStore(
-  (l) => { listeners.add(l); return () => listeners.delete(l); },
-  () => hiders > 0,
-  () => false,
-);
+const bar = wish(), wide = wish(), narrow = wish();
+/** Pages with their own bar at the bottom (a lecture, a quiz) hide the phone's menu bar. */
+export const useHideTabBar = bar.useAsk;
+export const useTabBarHidden = bar.useAsked;
+/** The page draws up to the edges and sets its own space (Home, a lecture). */
+export const useFullPage = wide.useAsk;
+export const useIsFullPage = wide.useAsked;
+/** Only the symbols of the menu on a computer: the page needs the room (a lecture, the maths board). */
+export const useSmallMenu = narrow.useAsk;
+export const useIsSmallMenu = narrow.useAsked;

@@ -6,7 +6,7 @@ import { Menu } from '@/ui/Menu';
 import { LOCALES, NATIVE_NAME, type Locale } from '@shared/locales';
 
 /** The app language: English, Hebrew, Arabic or Russian (saved to the profile when signed in). */
-export const LanguageToggle = ({ className }: { className?: string }) => {
+export const LanguageToggle = ({ className, named }: { className?: string; /** The language's name beside the icon. */ named?: boolean }) => {
   const { locale, setLocale, t } = useI18n();
   const { profile, updateProfile } = useAuth();
   const choose = (l: Locale) => {
@@ -22,10 +22,10 @@ export const LanguageToggle = ({ className }: { className?: string }) => {
       }))}
       trigger={({ ref, props }) => (
         <button ref={ref} type="button" {...props}
-          className={cn('inline-flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg sm:px-3', className)}>
-          <Languages className="size-4" aria-hidden="true" />
-          {/* On the narrowest phones only the icon shows; the name stays for screen readers. */}
-          <span className="max-lg:sr-only" lang={locale}>{NATIVE_NAME[locale]}</span>
+          className={cn('menu-key inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 text-[15px] font-semibold', className)}>
+          <Languages className="size-5" aria-hidden="true" />
+          {/* Where there is little room only the icon shows; the name stays for screen readers. */}
+          <span className={named ? undefined : 'sr-only'} lang={locale}>{NATIVE_NAME[locale]}</span>
           <span className="sr-only">{t.onboarding.language}</span>
         </button>
       )} />

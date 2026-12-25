@@ -8,7 +8,7 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { askConfirm } from '@/ui/Confirm';
 import { heroAction } from '@/ui/PageHeader';
-import { WaveLine, Loading } from '@/ui/Wave';
+import { Loading } from '@/ui/WaveLoader';
 import { BackLink } from '@/features/learn/CoursePage';
 import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
@@ -184,7 +184,7 @@ export default function ExamPage() {
 
       {/* The countdown on the exam's sunshine field: how long is left, how ready you are, and practice. */}
       <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 shadow-[var(--shadow-lift)] short:p-4 sm:p-6">
-        <div className="pointer-events-none absolute -end-6 top-3 w-56 text-brand-600 opacity-25" aria-hidden="true"><WaveLine width={224} waves={3} amp={8} stroke={4} /></div>
+        <div className="pointer-events-none absolute -end-6 top-3 w-56 text-brand-600 opacity-25" aria-hidden="true"></div>
         <div className="relative flex flex-col items-center gap-5 text-center short:grid short:grid-cols-[auto_1fr] short:gap-3 short:text-start sm:flex-row sm:text-start">
           <span className="rounded-full bg-white p-1.5 shadow-[var(--shadow-soft)]"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 space-y-1">

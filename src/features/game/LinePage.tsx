@@ -1,3 +1,4 @@
+import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Check, RotateCcw, X } from '@/ui/icons';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
-import { LiveWave } from '@/ui/LiveWave';
 import { reducedMotion } from '@/ui/motion';
 import { Segmented } from '@/ui/Segmented';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -41,7 +41,7 @@ const Num = ({ x, comma, className }: { x: LineNumber; comma: boolean; className
 };
 
 const Mark = ({ mark, className }: { mark: LineMark; className?: string }) => (
-  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', mark === 'right' ? 'bg-emerald-600' : mark === 'close' ? 'bg-accent-400 text-brand-950' : 'bg-coral-600', className)} aria-hidden="true">
+  <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', mark === 'right' ? 'bg-emerald-600' : mark === 'close' ? 'bg-accent-400 text-brand-950' : 'bg-rose-600', className)} aria-hidden="true">
     {mark === 'far' ? <X className="size-5" weight="bold" /> : mark === 'right' ? <Check className="size-5" weight="bold" /> : <span className="font-display text-xl font-bold leading-none">≈</span>}
   </span>
 );
@@ -104,7 +104,7 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
   return (
     <section className={cn(card, 'animate-fade-in space-y-4')}>
       <div className="text-center">
-        <LiveWave expression="starry" size={104} className="mx-auto" />
+        <WaveHere />
         <h2 ref={title} tabIndex={-1} className="mt-2 font-display text-2xl font-bold outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[part]}</p>
       </div>
@@ -203,7 +203,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
           {/* Wave stands where the student put it. */}
           <span className={cn('absolute bottom-1/2 flex w-0 flex-col items-center', !still && !done && 'transition-[left] duration-75')} style={{ left: `${place(part, here)}%` }}>
             <span className={cn('mb-1 flex flex-col items-center transition-transform duration-300', done && done.mark !== 'right' && 'opacity-90')}>
-              <LiveWave expression={!done ? (moved ? 'happy' : 'thinking') : done.mark === 'far' ? 'surprised' : done.mark === 'right' ? 'starry' : 'happy'} size={52} />
+              
               <span className="h-3 w-1 rounded-full bg-[#3d98ff]" />
             </span>
           </span>

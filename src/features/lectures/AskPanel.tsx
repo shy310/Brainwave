@@ -118,14 +118,14 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
       {chip && !open && (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => askAbout(chip.text)}
           style={{ left: chip.x, top: chip.y }}
-          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fg px-3 py-1.5 text-sm font-medium text-bg shadow-lg print:hidden">
+          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-xl bg-fg px-3 py-1.5 text-sm font-medium text-bg shadow-lg print:hidden">
           <MessageCircleQuestion className="size-4" aria-hidden="true" />{ta.aboutSelection}
         </button>
       )}
 
       {!open && !hidden && !handle && (
         <button ref={(el) => { opener.current = el; }} type="button" onClick={() => setOpen(true)}
-          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-5 font-medium text-white shadow-[var(--shadow-lift)] hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
+          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 font-medium text-white shadow-[var(--shadow-lift)] hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
           <MessageCircleQuestion className="size-5" aria-hidden="true" />{ta.open}
         </button>
       )}

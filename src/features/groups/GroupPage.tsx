@@ -2,10 +2,8 @@ import { NotThere } from '@/ui/NotThere';
 import { copyText } from '@/lib/copyText';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Link2, LogOut, Pencil, RefreshCw, Share2, Trash2, UserMinus, Users } from '@/ui/icons';
-import { IconTile } from '@/ui/IconTile';
-import { Loading } from '@/ui/Wave';
-import { TOOL_META } from '@/ui/tools';
+import { Link2, LogOut, Pencil, RefreshCw, Share2, Trash2, UserMinus } from '@/ui/icons';
+import { Loading } from '@/ui/WaveLoader';
 import { useI18n } from '@/i18n';
 import { canShare, share as shareLink } from '@/lib/share';
 import { publicUrl } from '@/lib/platform';
@@ -85,12 +83,11 @@ export default function GroupPage() {
           </form>
         ) : (
           <div className="flex items-start gap-3">
-            <IconTile icon={Users} tint={TOOL_META.groups.tile} size="md" className="mt-0.5" />
             <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{group.name}</h1>
             {isOwner && <Button variant="ghost" size="icon" aria-label={tg.rename} onClick={() => { setName(group.name); setRenaming(true); }}><Pencil className="size-4" aria-hidden="true" /></Button>}
           </div>
         )}
-        <p className="ps-[3.75rem] text-sm font-medium text-teal-700 dark:text-teal-300">{tg.members(members.length)}</p>
+        <p className="text-muted">{tg.members(members.length)}</p>
       </header>
       {error && <Alert tone="error">{error}</Alert>}
 
@@ -126,7 +123,7 @@ export default function GroupPage() {
             </form>
           </Card>
         )}
-        {shares.length === 0 && !sharing && <EmptyState icon={Share2} body={tg.noShares} />}
+        {shares.length === 0 && !sharing && <EmptyState body={tg.noShares} />}
         <ul className="space-y-2">
           {shares.map((s) => (
             <li key={s.id}>
@@ -153,7 +150,7 @@ export default function GroupPage() {
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <span className="min-w-0 flex-1 truncate" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>
-              {m.role === 'owner' && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tg.owner}</span>}
+              {m.role === 'owner' && <span className="rounded-xl bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tg.owner}</span>}
               {isOwner && m.user_id !== user?.id && (
                 <Button variant="ghost" size="icon" aria-label={tg.removeMember(m.display_name)}
                   onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await refresh(); }); }); }}>
