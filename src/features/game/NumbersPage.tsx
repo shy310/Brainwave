@@ -92,7 +92,7 @@ export default function NumbersPage() {
       )}
 
       {finished && showEnd ? (
-        <section className="animate-fade-in flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+        <section className="animate-fade-in flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
           <WaveHere />
           <div className="min-w-0 flex-[1_1_14rem] space-y-3">
             <h2 className="font-display text-xl font-bold">{tn.allDone}</h2>
@@ -147,7 +147,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
   };
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
+    <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
       <div className="bg-brand-950 p-5 text-center text-white">
         <p className="text-sm font-semibold">{tn.target}</p>
         <p className="font-display text-6xl font-bold tabular-nums leading-tight">{puzzle.target}</p>

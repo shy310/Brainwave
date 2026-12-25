@@ -46,9 +46,9 @@ export default function ExamsPage() {
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
-                className="pressable lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
+                className="pressable lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
                 {/* A tear-off calendar leaf with the exam's day. */}
-                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl border border-accent-300 bg-surface text-center shadow-[var(--shadow-soft)] dark:border-accent-600/40" aria-hidden="true">
+                <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl border border-accent-300 bg-surface text-center dark:border-accent-600/40" aria-hidden="true">
                   <span className="bg-accent-400 py-0.5 text-[11px] font-bold text-brand-950">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
                   <span className="py-1 font-display text-2xl font-bold leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
@@ -61,7 +61,7 @@ export default function ExamsPage() {
                   </span>
                 </span>
                 <span className={cn('shrink-0 rounded-xl px-2.5 py-1 text-xs font-semibold max-sm:hidden',
-                  s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-brand-500/12 text-brand-700 dark:text-brand-300')}>
+                  s.days < 0 ? 'bg-surface-2 text-muted' : s.days <= 3 ? 'bg-accent-400 text-brand-950' : 'bg-surface-2 text-link')}>
                   {s.days < 0 ? te.done : te.inDays(s.days)}
                 </span>
                 <ReadinessRing value={s.ready} label={te.ready(s.ready)} />

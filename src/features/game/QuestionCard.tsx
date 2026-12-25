@@ -58,8 +58,8 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   const right = answered && picked === q.correct;
   return (
     // Focus the card, not answer 1: a Space held from flying would "click" it on keyup.
-    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-lift)] animate-pop-in">
-      <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-brand-700 dark:text-brand-300')}>
+    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-3xl border border-line bg-surface p-4 animate-pop-in">
+      <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-link')}>
         {ask === 'rescue' ? <Siren className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
         {ask === 'rescue' ? tg.rescue : tg.checkpoint}
         <span className="font-normal text-muted">· {ask === 'rescue' ? tg.rescueHint : tg.checkpointHint}</span>

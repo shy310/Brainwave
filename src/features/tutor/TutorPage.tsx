@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { cn } from '@/lib/cn';
-import { Link, useSearchParams } from 'react-router';
-import { AudioLines, ChevronRight, History, Plus, X } from '@/ui/icons';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { AudioLines, History, Plus, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Button } from '@/ui/Button';
@@ -41,6 +41,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
   useHideTabBar(); // the message box takes its place
   const [params, setParams] = useSearchParams();
   const topic = findTopic(topicId);
+  const chat = useRef<ChatPanelHandle>(null);
   const [chatId, setChatId] = useState(() => {
     const id = chatNow(topicId) ?? newChatId();
     setChatNow(topicId, id);
@@ -58,9 +59,11 @@ const Tutor = ({ topicId }: { topicId: string }) => {
   };
   const openChat = (c: SavedChat) => { setListing(false); show(c.id, c.topicId ?? '', c.mode); };
   const others = earlier.filter((c) => c.id !== chatId);
+  /** A question typed on Home waits in the message box: nothing is asked before the student sends it. */
+  const typed = (useLocation().state as { ask?: string } | null)?.ask;
+  useEffect(() => { if (typed) chat.current?.prefill(typed); }, [typed]);
   const [custom, setCustom] = useState(profile?.tutor_style ?? '');
   const [count, setCount] = useState(0);
-  const chat = useRef<ChatPanelHandle>(null);
 
   // Its own place in the history, so "back" on a phone leads to the chat and not out of it.
   const own = params.has('own') && count >= OWN_FROM;
@@ -99,10 +102,10 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         </>
       )} />
 
-      <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 low:p-2.5">
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <Segmented fill label={t.tutor.mode} value={mode} onChange={setMode} options={TUTOR_MODES.map((m) => ({ value: m, label: t.tutor.modes[m] }))} />
-          <p className="text-sm text-muted low:px-1.5">{t.tutor.modeHelp[mode]}</p>
+          <p className="text-muted low:px-1.5">{t.tutor.modeHelp[mode]}</p>
         </div>
         {mode === 'custom' && (
           <Textarea aria-label={t.tutor.customLabel} placeholder={t.tutor.customPlaceholder} rows={2} maxLength={500}
@@ -111,9 +114,9 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         {topic && (
           <p className="flex items-center gap-2 text-sm">
             <span className="text-muted">{t.tutor.about}:</span>
-            <span className="inline-flex items-center gap-1 rounded-xl bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-surface-2 px-2.5 py-1 font-semibold">
               {topic.topic.title[locale]}
-              <button type="button" aria-label={t.tutor.remove} onClick={() => show(chatId, '')} className="rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-800">
+              <button type="button" aria-label={t.tutor.remove} onClick={() => show(chatId, '')} className="rounded-full p-1 hover:bg-line">
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             </span>
@@ -122,20 +125,19 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       </div>
 
       {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
-      {!isYoung(profile?.grade) && <div className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
+      {!isYoung(profile?.grade) && <nav aria-label={t.tutor.title} className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
-          <Link key={to} to={to} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 low:py-2.5 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-3 max-sm:text-center shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
-            <span dir="ltr" aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-lg font-bold text-white">{sign}</span>
-            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-xs">{words.open}</span><span className="mt-0.5 block text-sm leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
-            <ChevronRight className="size-5 shrink-0 text-muted max-lg:hidden transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+          <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-center">
+            <span dir="ltr" aria-hidden="true" className="shrink-0 text-2xl font-extrabold text-link">{sign}</span>
+            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-[13px]">{words.open}</span><span className="mt-0.5 block text-[14.5px] leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
           </Link>
         ))}
-      </div>}
+      </nav>}
 
       <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
         afterQuick={count >= OWN_FROM && (
           <button ref={toOwn} type="button" onClick={() => setParams({ ...place, own: '1' })}
-            className="min-h-10 rounded-xl border-2 border-brand-500 bg-surface px-4 py-1.5 text-sm font-bold text-brand-700 hover:bg-surface-2 dark:text-brand-200">{OWN_TEXTS[locale].open}</button>
+            className="min-h-10 rounded-xl border-2 border-brand-600 px-4 py-1.5 font-semibold text-link hover:bg-surface-2">{OWN_TEXTS[locale].open}</button>
         )}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={!topic && ideasFor(profile?.grade, locale)?.tutor || t.tutor.starters} onMessagesChange={setCount} />

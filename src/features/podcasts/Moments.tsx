@@ -40,7 +40,7 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
 
   if (!had) return null;
   return (
-    <section ref={box} tabIndex={-1} aria-label={marks.length ? tx.title(marks.length) : tx.star} className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] outline-none sm:p-6" data-testid="moments">
+    <section ref={box} tabIndex={-1} aria-label={marks.length ? tx.title(marks.length) : tx.star} className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 outline-none sm:p-6" data-testid="moments">
       {marks.length === 0 ? <p role="status" className="flex items-center gap-2.5 font-semibold"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><Check className="size-3.5" weight="bold" /></span>{tx.gone}</p> : (
         <>
           <div>

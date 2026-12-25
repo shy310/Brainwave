@@ -101,7 +101,7 @@ export default function WherePage() {
             <Button className="flex-1 sm:flex-none" disabled={!pin} onClick={check} icon={<Check className="size-4" />}>{tw.check}</Button>
           </PinMap>
           {result && (
-            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
               
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h3 className="font-display text-xl font-bold">{points[at] >= 90 ? tw.spotOn : points[at] >= MISSED ? tw.close : tw.nowYouKnow}</h3>
@@ -113,7 +113,7 @@ export default function WherePage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-5">
             <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">

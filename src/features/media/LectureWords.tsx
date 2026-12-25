@@ -40,12 +40,12 @@ export const LectureWords = ({ quote, className, replace, onGo }: { quote: Lectu
   const body = (
     <>
       <span className="min-w-0 flex-1">
-        <span className={cn('block font-semibold', quote.to && 'text-brand-700 dark:text-brand-300')}>{quote.time ? t.at(quote.time) : t.title}</span>
+        <span className={cn('block font-semibold', quote.to && 'text-link')}>{quote.time ? t.at(quote.time) : t.title}</span>
         <q className="line-clamp-2 text-muted" dir="auto">{ltr(quote.words)}</q>
       </span>
-      {quote.to && <ArrowRight className="size-4 shrink-0 text-brand-700 transition-transform group-hover/said:translate-x-0.5 dark:text-brand-300 rtl:rotate-180 rtl:group-hover/said:-translate-x-0.5" aria-hidden="true" />}
+      {quote.to && <ArrowRight className="size-4 shrink-0 text-link transition-transform group-hover/said:translate-x-0.5  rtl:rotate-180 rtl:group-hover/said:-translate-x-0.5" aria-hidden="true" />}
     </>
   );
   const look = cn('group/said flex min-h-11 items-center gap-3 rounded-xl bg-surface-2 px-3 py-2 text-start text-sm leading-snug', className);
-  return quote.to ? <Link to={quote.to} replace={replace} onClick={onGo} className={cn(look, 'transition-colors hover:bg-brand-500/10')}>{body}</Link> : <div className={look}>{body}</div>;
+  return quote.to ? <Link to={quote.to} replace={replace} onClick={onGo} className={cn(look, 'transition-colors hover:bg-surface-2')}>{body}</Link> : <div className={look}>{body}</div>;
 };

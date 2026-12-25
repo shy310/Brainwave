@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Gamepad2, Sparkles, Trophy } from '@/ui/icons';
+import { Gamepad2, Trophy } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Card } from '@/ui/Card';
@@ -65,7 +65,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
     <div className="space-y-4">
       <Card className="space-y-3 p-5">
         <div>
-          <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-accent-600 dark:text-accent-300" aria-hidden="true" />{tc.daily}</h2>
+          <h2 className="flex items-center gap-2 font-semibold">{tc.daily}</h2>
           <p className="text-sm text-muted">{tc.dailyHint}</p>
         </div>
         {today.failed ? <PartFailed onRetry={today.retry} /> : !question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
@@ -125,7 +125,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         {ranked.length > 0 && (
           <ol className="space-y-1" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
-              <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2', r.you ? 'bg-brand-500/10 font-semibold' : 'bg-surface-2/60')}>
+              <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2', r.you ? 'bg-surface-2 font-semibold' : 'bg-surface-2/60')}>
                 <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
                 <span className="min-w-0 flex-1 truncate" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
                 <span className="shrink-0 tabular-nums">{r.best}</span>

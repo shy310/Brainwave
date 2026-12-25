@@ -219,7 +219,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
   return (
     <>
       <h1 ref={top} tabIndex={-1} className="sr-only">{tx.title}</h1>
-      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <section aria-label={tx.interview} className="space-y-4 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white sm:p-6">
         <div className="flex items-center gap-3">
           <p className="shrink-0 text-sm font-semibold">{tx.question(n, MOST_QUESTIONS)}</p>
           <div className="flex flex-1 gap-1" aria-hidden="true">{Array.from({ length: MOST_QUESTIONS }, (_, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', i < talk.said.length ? 'bg-white' : i === talk.said.length ? 'bg-accent-400' : 'bg-white/25')} />)}</div>

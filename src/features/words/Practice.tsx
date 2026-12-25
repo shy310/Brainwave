@@ -90,7 +90,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
   const tap = (used: number[]) => { if (tiles) { setTiles({ ...tiles, used }); setText(used.map((i) => tiles.letters[i]).join('')); } };
 
   const hearButton = voice && (
-    <Button variant="secondary" icon={<Volume2 className={cn('size-5', speaking && 'text-brand-600 dark:text-brand-300')} weight={speaking ? 'fill' : 'bold'} />} onClick={() => { say(card!.word); if (turn.step === 'write' && !said) input.current?.focus(); }}>{tx.hear}</Button>
+    <Button variant="secondary" icon={<Volume2 className={cn('size-5', speaking && 'text-link')} weight={speaking ? 'fill' : 'bold'} />} onClick={() => { say(card!.word); if (turn.step === 'write' && !said) input.current?.focus(); }}>{tx.hear}</Button>
   );
 
   if (!turn) {
@@ -191,7 +191,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                 ) : keys.length > 0 && (
                   <div dir={dir} className="flex flex-wrap gap-1.5">{keys.map((k) => <button key={k} type="button" lang={lang} onClick={() => put(k)} className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-surface-2 px-2 text-lg font-semibold ring-1 ring-inset ring-line active:scale-95">{k}</button>)}</div>
                 )}
-                <button type="button" className="-my-1 min-h-11 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300" onClick={() => { setText(''); setTiles(tiles ? null : { letters: looseLetters(card.word.split(/\s*[/;]\s*/)[0].replace(/[()]/g, '')), used: [] }); if (tiles) requestAnimationFrame(() => input.current?.focus()); }}>{tiles ? tx.keyboard : tx.letters}</button>
+                <button type="button" className="-my-1 min-h-11 text-sm font-semibold text-link underline-offset-4 hover:underline " onClick={() => { setText(''); setTiles(tiles ? null : { letters: looseLetters(card.word.split(/\s*[/;]\s*/)[0].replace(/[()]/g, '')), used: [] }); if (tiles) requestAnimationFrame(() => input.current?.focus()); }}>{tiles ? tx.keyboard : tx.letters}</button>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button type="submit" size="lg">{tx.checkIt}</Button>
                   <Button variant="ghost" onClick={() => finish(false, '')}>{tx.dontKnow}</Button>

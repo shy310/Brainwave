@@ -90,8 +90,8 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
   const bad = link.trim().length > 6 && !id;
   return (
-    <div className="space-y-4 border-t border-line pt-5">
-      <p className="text-sm text-muted">{ty.hint}</p>
+    <div className="space-y-4">
+      <p className="text-muted">{ty.hint}</p>
       <Field label={ty.label} error={bad ? ty.bad : undefined}>
         {(fid, describedBy) => <Input id={fid} aria-describedby={describedBy} type="url" inputMode="url" dir="ltr" placeholder={ty.placeholder} value={link} disabled={reading}
           onChange={(e) => setLink(e.target.value)} autoComplete="off" />}
@@ -99,9 +99,9 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
       {finding && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{ty.finding}</p>}
       {info && !finding && ('error' in info ? <Alert tone="error">{ty.unavailable}</Alert> : (
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2/50 p-2 animate-pop-in">
+        <div className="flex items-center gap-4 border-y-[1.5px] border-line py-3 animate-fade-in">
           <img src={`https://i.ytimg.com/vi/${info.id}/mqdefault.jpg`} alt="" width={128} height={72}
-            className="aspect-video w-32 shrink-0 rounded-xl bg-surface-2 object-cover" />
+            className="aspect-video w-36 shrink-0 rounded-lg bg-surface-2 object-cover" />
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 font-semibold leading-snug" dir="auto">{info.title || youtubeUrl(info.id)}</p>
             {info.channel && <p className="truncate text-sm text-muted" dir="auto">{ty.by(info.channel)}</p>}

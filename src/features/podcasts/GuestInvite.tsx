@@ -9,7 +9,7 @@ export const GuestInvite = ({ episode }: { episode: string }) => {
   const { locale } = useI18n();
   const tx = GUEST_TEXTS[locale];
   return (
-    <Link to={`/podcasts/guest?episode=${episode}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-transform duration-150 active:scale-[0.99] sm:p-5">
+    <Link to={`/podcasts/guest?episode=${episode}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 transition-transform duration-150 active:scale-[0.99] sm:p-5">
       <HostFace host={0} tone="doubt" talks speaking={false} className="size-16 shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block font-display text-lg font-bold group-hover:text-brand-700 dark:group-hover:text-brand-300">{tx.title}</span>

@@ -49,7 +49,7 @@ export default function ClockPage() {
       <GameHead name={t.game.clock.name} />
       <Segmented<ClockPart> fill even={false} label={tx.part} value={part} onChange={go} options={CLOCK_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
+        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
@@ -112,7 +112,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
 
   return (
     <section className="space-y-3 short:space-y-2 low:grid low:grid-cols-2 low:items-start low:gap-6 low:space-y-0">
-      <div className={cn('relative rounded-[var(--radius-card)] p-3 shadow-[var(--shadow-soft)] transition-colors sm:p-4', SKY[task.doing])} ref={clock}>
+      <div className={cn('relative rounded-[var(--radius-card)] p-3 transition-colors sm:p-4', SKY[task.doing])} ref={clock}>
         <div className="flex items-center gap-3 pb-3 text-white short:pb-2">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-accent-400"><Look className="size-7" weight="fill" aria-hidden="true" /></span>
           <p className="min-w-0 flex-1 text-lg font-semibold leading-tight">{tx.doing[task.doing]}</p>
@@ -135,7 +135,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
         <div className="flex items-center gap-3">
           <h2 ref={heading} tabIndex={-1} className={cn('me-auto font-display text-2xl font-bold leading-tight outline-none short:text-lg', (note || over) && !set && 'short:sr-only')}>
             <span className="sr-only">{tx.step(at + 1, DAY.length)}. </span>
-            {set ? <>{tx.set} <span className="text-brand-700 dark:text-brand-300">{words}</span> <bdi className="whitespace-nowrap rounded-lg bg-surface-2 px-2 py-0.5 text-lg tabular-nums">{digital(task.t)}</bdi></> : tx.read}
+            {set ? <>{tx.set} <span className="text-link">{words}</span> <bdi className="whitespace-nowrap rounded-lg bg-surface-2 px-2 py-0.5 text-lg tabular-nums">{digital(task.t)}</bdi></> : tx.read}
           </h2>
           {voice.can && (
             <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press(note ? [note] : aloud); }} className="shrink-0">
@@ -146,7 +146,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
 
         <div role="status">
           {over ? (
-            <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">
+            <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
               <p className="flex items-center gap-3 font-display text-xl font-bold">
                 {over === 'right' && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}
                 {over === 'right' ? tx.yes(words) : tx.told}

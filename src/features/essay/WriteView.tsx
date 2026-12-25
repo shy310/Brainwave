@@ -32,8 +32,8 @@ export const WriteView = ({ tx, essay, change, keep, wave }: {
         {partsOf(essay).map((key) => {
           const { name, hint, lines } = about(key), planned = lines.map((l) => l.trim()).filter(Boolean);
           return (
-            <li key={key} className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
-              <div className="space-y-2 bg-brand-50 p-4 dark:bg-brand-900/40 sm:px-6">
+            <li key={key} className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
+              <div className="space-y-2 bg-surface-2 p-4 sm:px-6">
                 <h2 className="font-display text-lg font-bold">{name}</h2>
                 {hint && <p>{hint}</p>}
                 {planned.length ? <ul className="space-y-1 text-sm">{planned.map((l, i) => <li key={i}><bdi className="[overflow-wrap:anywhere]">{l}</bdi></li>)}</ul> : !hint && <p className="text-sm text-muted">{tx.nothingPlanned}</p>}

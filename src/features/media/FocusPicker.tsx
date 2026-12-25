@@ -38,7 +38,7 @@ export const FocusPicker = ({ value, onChange, parts, wrong, disabled }: { value
           {chip(t.whole, !picked, () => onChange({ ...value, parts: [], wrong: false }))}
           {wrong > 0 && chip(t.wrong(wrong), value.wrong, () => onChange({ ...value, wrong: !value.wrong }))}
           {parts.length > 1 && shown.map((p) => chip(p, value.parts.includes(p), () => onChange({ ...value, parts: value.parts.includes(p) ? value.parts.filter((x) => x !== p) : [...value.parts, p] })))}
-          {shown.length < parts.length && <button type="button" className="min-h-11 px-2 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" onClick={() => setAll(true)}>{t.more(parts.length - shown.length)}</button>}
+          {shown.length < parts.length && <button type="button" className="min-h-11 px-2 text-sm font-semibold text-link hover:underline " onClick={() => setAll(true)}>{t.more(parts.length - shown.length)}</button>}
         </div>
       )}
       <Input aria-label={t.wish} placeholder={t.wish} maxLength={300} dir="auto" value={value.wish} disabled={disabled} onChange={(e) => onChange({ ...value, wish: e.target.value })} />

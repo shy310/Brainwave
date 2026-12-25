@@ -134,7 +134,7 @@ export default function RecallPage() {
             </div>
             {ticked === null ? (
               <>
-                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-xl bg-brand-50 px-3.5 py-1.5 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
+                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-xl bg-surface-2 px-3.5 py-1.5 font-semibold text-link " dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
                 <div className="space-y-2.5">
                   <label htmlFor="recall" className="block text-sm text-muted">{tr.how}</label>
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />

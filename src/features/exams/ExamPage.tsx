@@ -183,10 +183,10 @@ export default function ExamPage() {
       </header>
 
       {/* The countdown on the exam's sunshine field: how long is left, how ready you are, and practice. */}
-      <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 shadow-[var(--shadow-lift)] short:p-4 sm:p-6">
+      <section aria-label={te.readiness} className="relative overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,#febf46,#f9aa1e)] p-5 text-brand-950 short:p-4 sm:p-6">
         <div className="pointer-events-none absolute -end-6 top-3 w-56 text-brand-600 opacity-25" aria-hidden="true"></div>
         <div className="relative flex flex-col items-center gap-5 text-center short:grid short:grid-cols-[auto_1fr] short:gap-3 short:text-start sm:flex-row sm:text-start">
-          <span className="rounded-full bg-white p-1.5 shadow-[var(--shadow-soft)]"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
+          <span className="rounded-full bg-white p-1.5"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 space-y-1">
             <p className="font-display text-4xl font-extrabold leading-none tracking-tight short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
             <p className="text-sm"><span className="font-semibold">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
@@ -216,7 +216,7 @@ export default function ExamPage() {
               <h2 id="exam-plan" className="text-sm font-semibold text-muted">{te.plan}</h2>
               {before.length ? (
                 <button type="button" aria-expanded={showBefore} onClick={() => setShowBefore((x) => !x)}
-                  className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline ">
                   {te.progress(count, ids.length)}<ChevronDown className={cn('size-4 transition-transform duration-200 motion-reduce:transition-none', showBefore && 'rotate-180')} aria-hidden="true" />
                 </button>
               ) : ids.length > 0 && <span className="text-sm text-muted">{te.progress(count, ids.length)}</span>}
@@ -230,9 +230,9 @@ export default function ExamPage() {
           )}
           <ol className="space-y-3">
             {shown.map((d, i) => (
-              <li key={d.date} className={cn('rounded-[var(--radius-card)] border bg-surface p-2 shadow-[var(--shadow-soft)]',
+              <li key={d.date} className={cn('rounded-[var(--radius-card)] border bg-surface p-2',
                 i === 0 ? 'border-brand-300 ring-2 ring-brand-500/15 dark:border-brand-700' : 'border-line')}>
-                <p className={cn('px-3 pb-1 pt-2 text-sm font-semibold', i === 0 ? 'text-brand-700 dark:text-brand-300' : 'text-muted')}>
+                <p className={cn('px-3 pb-1 pt-2 text-sm font-semibold', i === 0 ? 'text-link' : 'text-muted')}>
                   {i === 0 ? te.today : fmt(d.date)}
                 </p>
                 {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}

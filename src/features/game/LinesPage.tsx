@@ -18,7 +18,7 @@ import { GameHead } from './GameHead';
 import { LINES_TEXTS, type LinesTexts } from './linesTexts';
 import { showAfter } from './showAfter';
 
-const paper = 'rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]';
+const paper = 'rounded-[var(--radius-card)] bg-surface';
 
 /** Lines in order: a program was cut into its lines. Put it back, and it really runs. Nothing to type, and nobody is timed. */
 export default function LinesPage() {

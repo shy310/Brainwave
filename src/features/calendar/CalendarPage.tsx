@@ -148,7 +148,7 @@ export default function CalendarPage() {
                   onClick={() => setDay(d)}
                   className={cn('pressable flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
                     d.slice(0, 7) !== month && 'text-muted',
-                    d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-brand-700 ring-2 ring-brand-500/40 dark:text-brand-300' : 'hover:bg-surface-2')}>
+                    d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-link ring-2 ring-brand-500/40 ' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5" aria-hidden="true">
                     {dots.map((x) => <span key={x} className={cn('size-1.5 rounded-full', d === day ? 'bg-white' : DOT[x])} />)}
@@ -176,7 +176,7 @@ export default function CalendarPage() {
             ))}
             {selected.classes.map((c) => (
               <div key={c.id} className={row}>
-                <span className={cn(icon, 'bg-brand-500/10 text-brand-700 dark:text-brand-300')}><CalendarClock className="size-4" aria-hidden="true" /></span>
+                <span className={cn(icon, 'bg-surface-2 text-link')}><CalendarClock className="size-4" aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1 text-sm font-medium" dir="auto">{c.name}</span>
                 <span className="shrink-0 text-sm tabular-nums text-muted">{c.starts}–{c.ends}</span>
               </div>

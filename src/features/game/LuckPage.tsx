@@ -14,7 +14,7 @@ import { GameHead } from './GameHead';
 import { LUCK_TEXTS, type LuckTexts } from './luckTexts';
 
 const MANY = 1000, PACE_MS = 420;
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6';
+const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 type Part = 'race' | 'coin';
 
 /** Pure luck? Bet on a race that two dice decide, or make up coin flips and lay them beside real ones. Needs no lectures. */
@@ -75,7 +75,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
         <h2 ref={top} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.pick}</h2>
         <p className="text-muted">{tx.rules}</p>
       </div>
-      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white shadow-[var(--shadow-soft)] sm:p-4 low:py-2.5" data-testid="lanes">
+      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white sm:p-4 low:py-2.5" data-testid="lanes">
         {RUNNERS.map((r) => {
           const me = mine === r, part = Math.min(1, steps[r] / GOAL), locked = dice !== null;
           // Once the race is on, a lane is only a picture of itself: nothing to press, nothing to reach with Tab.
@@ -109,7 +109,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       ) : (
         /* On a phone the board is taller than what is left of the screen: the throw stays at hand while the runners are watched. */
         <div className="max-sm:contents sm:flex sm:min-h-14 sm:flex-wrap sm:items-center sm:gap-3">
-          <div data-testid="throw" className={cn('flex items-center gap-3 max-[360px]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:shadow-[var(--shadow-lift)]')}>
+          <div data-testid="throw" className={cn('flex items-center gap-3 max-[360px]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:')}>
             <Button size="lg" className="max-[360px]:min-w-0 max-[360px]:px-4 max-[360px]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
             {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="font-display text-2xl font-bold tabular-nums">{thrown}</span></span>}
           </div>

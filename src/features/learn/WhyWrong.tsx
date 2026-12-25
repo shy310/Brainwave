@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Sparkles } from '@/ui/icons';
+import { ArrowUp } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { ApiError, CUT, streamAi } from '@/lib/api';
@@ -69,15 +69,15 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
     return (
       <>
         {error && <Alert tone="error">{error}</Alert>}
-        <Button variant="secondary" size="sm" icon={<Sparkles className="size-4" />} onClick={() => void ask([])}>{tw.ask}</Button>
+        <Button variant="secondary" size="sm" onClick={() => void ask([])}>{tw.ask}</Button>
       </>
     );
   }
 
   return (
     <section aria-label={tw.title} className="space-y-3 rounded-xl border border-brand-200 bg-brand-500/5 p-4 animate-fade-up dark:border-brand-800">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-brand-700 dark:text-brand-300">
-        <Sparkles className="size-4" aria-hidden="true" />{tw.title}
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-link">
+        {tw.title}
       </h3>
       <div className="space-y-3" aria-live="polite" aria-busy={streaming}>
         {turns.map((turn, i) => turn.role === 'user' ? (

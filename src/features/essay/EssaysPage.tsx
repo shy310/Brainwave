@@ -51,7 +51,7 @@ export default function EssaysPage() {
           {list.length === 0 ? (
             <>
               {/* The first one starts right here, with the question. */}
-              <form className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)]" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
+              <form className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
                 <Field label={tx.question} hint={tx.empty}>
                   {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
                 </Field>
@@ -79,7 +79,7 @@ export default function EssaysPage() {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (
                   <li key={e.id}>
-                    <Link to={`/essays/${e.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-transform duration-200 active:scale-[0.99] sm:p-5">
+                    <Link to={`/essays/${e.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 transition-transform duration-200 active:scale-[0.99] sm:p-5">
                       <span className="min-w-0 flex-1 space-y-1">
                         <bdi className="block font-display text-lg font-bold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
                         <span className="block text-sm text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>

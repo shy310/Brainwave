@@ -36,7 +36,7 @@ const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
 }) => (
   <button type="button" role={role} aria-checked={checked} onClick={onClick}
     className="pressable flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start hover:bg-surface-2 focus-visible:-outline-offset-2">
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-500/10 text-brand-700 dark:text-brand-300">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-surface-2 text-link">
       <Icon className="size-[18px]" aria-hidden="true" />
     </span>
     <span className="min-w-0 flex-1">
@@ -118,12 +118,12 @@ export default function GamesPage() {
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2 id="front" className="me-auto font-display text-xl font-bold">{before.length ? tx.again : young ? YOUNG_TEXTS[locale].startHere : tg.quick}</h2>
           {options && options.all > 0
-            ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-brand-700 hover:underline dark:text-brand-300">{tg.fromLectures}</button>
+            ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-link hover:underline ">{tg.fromLectures}</button>
             : <p className="text-sm text-muted">{tg.needNothing}</p>}
         </div>
         <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4">
           {front.map((g) => (
-            <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-shadow">
+            <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line/70">
               <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-32" />
               <span className="flex-1 p-3 sm:p-4">
                 {g === before[0] && <span className="mb-1 inline-block rounded-xl bg-accent-200 px-2 py-0.5 text-xs font-semibold text-brand-950">{tx.last}</span>}
@@ -141,7 +141,7 @@ export default function GamesPage() {
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             {games.map((g) => (
               <li key={g} className="grid">
-                <Link to={`/play/${g}`} className="pressable flex min-h-20 items-center gap-3 rounded-2xl bg-surface p-2.5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 hover:bg-surface-2">
+                <Link to={`/play/${g}`} className="pressable flex min-h-20 items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-line/70 hover:bg-surface-2">
                   <GameArt game={g} className="h-[3.75rem] w-24 shrink-0 rounded-xl bg-[#0b2559]" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-display font-bold leading-snug">{tg[g].name}</span>
@@ -210,15 +210,15 @@ export default function GamesPage() {
                     </span>
                   </>
                 );
-                const cls = cn('group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]', g === 'dive' && 'sm:col-span-2');
+                const cls = cn('group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface', g === 'dive' && 'sm:col-span-2');
                 return ready
-                  ? <Link key={g} to={`/play/${g}?${query}`} className={cn(cls, 'pressable lift transition-shadow')}>{body}</Link>
+                  ? <Link key={g} to={`/play/${g}?${query}`} className={cn(cls, 'pressable lift')}>{body}</Link>
                   : <div key={g} className={cn(cls, 'opacity-50 grayscale-[40%]')} aria-disabled="true">{body}</div>;
               })}
             </div>
           </section>
 
-          <section className="space-y-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm shadow-[var(--shadow-soft)]">
+          <section className="space-y-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
             <h2 className="font-display text-base font-bold">{tg.glide.name} · {tg.rush.name}</h2>
             <ol className="space-y-2">
             {tg.how.map((h, i) => (

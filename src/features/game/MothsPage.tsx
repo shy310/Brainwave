@@ -78,7 +78,7 @@ const Game = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
       <div className="space-y-2" role="group" aria-label={tx.guess}>
         {tx.guesses.map((s, i) => (
           <button key={s} type="button" aria-pressed={guess === i} onClick={() => setGuess(i)}
-            className={cn('flex min-h-12 w-full items-center rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors hover:bg-surface-2', guess === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-line')}>{s}</button>
+            className={cn('flex min-h-12 w-full items-center rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug transition-colors hover:bg-surface-2', guess === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-line')}>{s}</button>
         ))}
       </div>
       {guess !== null && <div className="animate-fade-in space-y-2"><p role="status" className="text-sm text-muted">{tx.see}</p><Button size="lg" className="w-full" onClick={() => setStep('hunt')}>{tx.next}<Onward /></Button></div>}
@@ -207,7 +207,7 @@ const Ask = <K extends string>({ before, title, options, right, say, no, yes, on
           const tried = picked.includes(k);
           return (
             <button key={k} type="button" data-option={k} aria-disabled={over || tried || undefined} onClick={() => choose(k)}
-              className={cn('flex min-h-12 w-full items-center gap-2.5 rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-rose-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
+              className={cn('flex min-h-12 w-full items-center gap-2.5 rounded-2xl border bg-surface px-4 py-2.5 text-start font-medium leading-snug transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-rose-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
               {tried && <Mark ok={k === right} />}<span className="min-w-0">{say[k]}</span>
             </button>
           );
@@ -232,8 +232,8 @@ const Done = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
-        <Link to="/videos/example-pill" className={cn(linkButton, 'h-auto min-h-11 py-2 text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
-        <Link to="/play/peas" className={cn(linkButton, 'h-auto min-h-11 py-2 text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.peas}</Link>
+        <Link to="/videos/example-pill" className={cn(linkButton, 'h-auto min-h-11 py-2 text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
+        <Link to="/play/peas" className={cn(linkButton, 'h-auto min-h-11 py-2 text-link hover:bg-surface-2 ')}>{tx.peas}</Link>
       </div>
     </section>
   );

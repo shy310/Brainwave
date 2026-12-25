@@ -24,14 +24,19 @@ export const Wave = () => {
   useLayoutEffect(() => { tellWave({ is: 'reading' }); }, [pathname]);
   // Work that goes on anywhere: he catches it, works on it, and holds up what came out.
   const seen = useRef(new Map<string, string>());
-  const quiet = () => !!document.querySelector('[data-wave~=card], [data-wave~=ask], [data-wave~=rec]');
+  /** He is busy with the student: a question, a recording, a talk (unless the page has a place where the work is shown). */
+  const there = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-wave~=${name}]`)].some((e) => e.getClientRects().length > 0);
+  const quiet = () => there('card') || there('rec') || (there('ask') && !there('work'));
   useEffect(() => {
     for (const j of jobs) {
       const was = seen.current.get(j.key); if (was === j.state) continue;
-      seen.current.set(j.key, j.state); if (quiet()) continue;
-      if (j.state === 'running') setTimeout(() => tellWave({ is: 'upload', kind: KIND[j.kind] }), 80);
-      else if (j.state === 'done' && was) setTimeout(() => tellWave({ is: 'ready' }), 80);
-      else if (j.state === 'error') tellWave({ is: 'reading' });
+      seen.current.set(j.key, j.state);
+      setTimeout(() => {
+        if (quiet()) return;
+        if (j.state === 'running') tellWave({ is: 'upload', kind: KIND[j.kind] });
+        else if (j.state === 'done' && was) tellWave({ is: 'ready' });
+        else if (j.state === 'error') tellWave({ is: 'reading' });
+      }, 80);
     }
   }, [jobs]);
   const since = jobs.find((j) => j.state === 'running')?.startedAt;

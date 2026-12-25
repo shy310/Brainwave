@@ -157,7 +157,7 @@ export default function ReviewPage() {
           <p className="max-w-sm text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
             <Button size="lg" onClick={anotherSet}>{tr.setMore(nextSet(rest).set.length)}</Button>
-            <Link to="/" className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tr.setStop}</Link>
+            <Link to="/" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tr.setStop}</Link>
           </div>
           {undoButton}
         </Card>
@@ -177,8 +177,8 @@ export default function ReviewPage() {
       {card && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 text-sm text-muted">
-            <span className="rounded-xl bg-brand-50 px-3 py-1 font-semibold tabular-nums text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tr.left(queue!.length)}</span>
-            {!states?.has(card.key) && <span className="me-auto rounded-xl bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tr.isNew}</span>}
+            <span className="rounded-xl bg-surface-2 px-3 py-1 font-semibold tabular-nums text-link ">{tr.left(queue!.length)}</span>
+            {!states?.has(card.key) && <span className="me-auto rounded-xl bg-surface-2 px-2 py-0.5 text-xs font-medium text-link ">{tr.isNew}</span>}
             <span className="flex items-center gap-1">{undoButton}<SoundToggle /></span>
           </div>
           <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>

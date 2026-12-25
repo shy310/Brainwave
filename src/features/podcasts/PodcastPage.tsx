@@ -133,7 +133,7 @@ export default function PodcastPage() {
       <BackLink to="/podcasts" label={t.podcasts.title} />
       {/* The episode's cover beside its title, the way a podcast app opens one. */}
       <header className="flex items-center gap-4 sm:gap-5">
-        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl shadow-[var(--shadow-lift)] sm:w-24 low:w-14" />
+        <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl sm:w-24 low:w-14" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
           <h1 className="text-2xl font-bold leading-tight short:text-xl sm:text-3xl" dir="auto">{episode.title}</h1>
           <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>
@@ -168,7 +168,7 @@ export default function PodcastPage() {
           <h2 className="font-semibold">{t.videos.otherExamples}</h2>
           {others.map((o) => (
             <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
-              <Play className="size-5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
               <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
             </Link>
           ))}

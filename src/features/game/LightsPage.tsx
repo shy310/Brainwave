@@ -48,7 +48,7 @@ const inWords = (tx: LightsTexts, n: Net): string => 'part' in n
 const Board = ({ circuit, children, ...rest }: { circuit: Circuit; children?: React.ReactNode } & Omit<React.ComponentProps<typeof CircuitDrawing>, 'circuit' | 'russian'>) => {
   const { locale } = useI18n(), tx = LIGHTS_TEXTS[locale];
   return (
-    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
+    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
       <p className="sr-only">{tx.board}: {inWords(tx, circuit.net)}.</p>
       <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-54rem))]" dir="ltr">
         <svg viewBox="0 0 100 50" className="absolute inset-0 size-full overflow-visible" aria-hidden="true"><CircuitDrawing circuit={circuit} russian={locale === 'ru'} {...rest} /></svg>
@@ -126,7 +126,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-5">
         <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem]">
@@ -165,7 +165,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
         isNew={(x) => after && !partsOf(o.before.net).some((p) => p.id === x)} fresh={after ? 'after' : ''} />
       <div>
         <h2 ref={asked} tabIndex={-1} className="text-balance font-display text-xl font-bold outline-none sm:text-2xl">{happens(tx, guess.change, o.fresh)} {battery ? tx.askBattery : tx.askBulb(guess.ask)}</h2>
-        {!done && !numbers && <button type="button" onClick={() => setNumbers(true)} className="mt-1 min-h-11 font-semibold text-brand-700 underline underline-offset-4 dark:text-brand-300">{tx.numbers}</button>}
+        {!done && !numbers && <button type="button" onClick={() => setNumbers(true)} className="mt-1 min-h-11 font-semibold text-link underline underline-offset-4 ">{tx.numbers}</button>}
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         {ANSWERS.map((a) => {
@@ -183,7 +183,7 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
       </div>
       <div role="status">
         {done && (
-          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
             <p className="font-display text-lg font-bold">{picked === o.answer ? tx.right : tx.wrong} {battery ? tx.batteryDoes[o.answer] : tx.bulbDoes[o.answer](guess.ask)}</p>
             <p className="mt-1">{tx.why[o.reason]({ ask: guess.ask, part: guess.change.part, fresh: o.fresh ?? '', from: say.amps(o.amps[0]), to: say.amps(o.amps[1]), volts: say.volts(o.volts[1]) })}</p>
           </div>
@@ -245,7 +245,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
       </Board>
       <p role="status" className={cn('text-balance', solved.short ? 'rounded-2xl border-2 border-accent-400 bg-surface p-4 font-semibold' : 'text-muted')}>{report}{news && <span className="sr-only"> {tx.dareDone}: {tx.dare[news]}. {tx.done[news]}</span>}</p>
 
-      <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+      <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="font-display text-xl font-bold" data-testid="chosen">{nameOf(tx, part)}</h2>
           <span className="flex gap-2">

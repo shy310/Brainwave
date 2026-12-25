@@ -45,7 +45,7 @@ export const LikesPicker = ({ disabled }: { disabled?: boolean }) => {
       {likes.length > 0 && (
         <ul ref={list} className="flex flex-wrap gap-2" aria-label={tl.title}>
           {likes.map((like) => (
-            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 ps-3.5 text-sm font-semibold text-brand-800 dark:border-brand-700 dark:bg-brand-900/40 dark:text-brand-100">
+            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-2xl border border-brand-200 bg-surface-2 ps-3.5 text-sm font-semibold text-link dark:border-brand-700 ">
               <bdi className="min-w-0 [overflow-wrap:anywhere]">{like}</bdi>
               <button type="button" aria-label={tl.remove(like)} disabled={disabled}
                 onClick={() => { setLikes(likes.filter((l) => l !== like)); setTimeout(() => box.current?.focus({ preventScroll: true }), 0); }}

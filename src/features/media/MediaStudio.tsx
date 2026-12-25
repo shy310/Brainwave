@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Sparkles, X, type IconType } from '@/ui/icons';
+import { X, type IconType } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { runJob } from '@/lib/jobs';
@@ -147,7 +147,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                     {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
                         className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
-                        <Sparkles className="size-3.5 text-accent-600 dark:text-accent-300" aria-hidden="true" />{sug}
+                        {sug}
                       </button>
                     ))}
                   </div>
@@ -174,7 +174,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
             <div className="min-w-0 sm:col-span-2"><LikesRow disabled={working} /></div>
             {error && <Alert tone="error" className="sm:col-span-2">{error}</Alert>}
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-              <Button size="lg" icon={<Sparkles className="size-5" />} loading={working} disabled={!resolved && prompt.trim().length < 3}
+              <Button size="lg" loading={working} disabled={!resolved && prompt.trim().length < 3}
                 onClick={() => create()}>{working ? s.writing : s.create}</Button>
               {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
             </div>
@@ -195,7 +195,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               {saved.map((m) => (
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
-                    <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] group-active:translate-y-0 group-active:scale-[0.99] motion-reduce:transform-none" />
+                    <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group- group-active:translate-y-0 group-active:scale-[0.99] motion-reduce:transform-none" />
                     <p className="mt-2.5 line-clamp-2 font-semibold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
                     <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
                     <HowFar kind={kind} id={m.id} />

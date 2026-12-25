@@ -58,7 +58,7 @@ export default function CoinsPage() {
       <GameHead name={t.game.coins.name} />
       <Segmented<CoinPart> fill even={false} label={tx.part} value={part} onChange={go} options={COIN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
+        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
@@ -173,7 +173,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
           {!over && <Button size="lg" variant="secondary" className={cn('w-full', wrong.includes('same') && 'line-through opacity-55')} data-side="same" aria-disabled={wrong.includes('same') || undefined} onClick={() => choose('same')}>{tx.same}</Button>}
         </div>
       ) : (
-        <div ref={stand} className="overflow-hidden rounded-[var(--radius-card)] bg-[#0b2559] text-white shadow-[var(--shadow-soft)]">
+        <div ref={stand} className="overflow-hidden rounded-[var(--radius-card)] bg-[#0b2559] text-white">
           {/* The awning of the stand. */}
           <div className="h-5 bg-[repeating-linear-gradient(90deg,#0064e6_0_1.75rem,#fff_1.75rem_3.5rem)] short:h-3" aria-hidden="true" />
           <div className="flex items-center gap-3 p-3 short:py-1.5 low:py-1.5">
@@ -207,7 +207,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
 
       <div role="status">
         {over ? (
-          <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">
+          <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
             <p className="flex items-center gap-3 font-display text-xl font-bold">
               {over === 'right' && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}
               {over === 'right' ? tx.yes : tx.told}

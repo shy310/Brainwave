@@ -17,7 +17,7 @@ import { GameHead } from './GameHead';
 import { MOON_TEXTS } from './moonTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6';
+const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 const layout = 'grid grid-cols-1 items-start gap-4 md:grid-cols-2';
 /** How far from the Earth the Moon goes round, in a picture 50 wide. */
 const R = 17.5;
@@ -40,7 +40,7 @@ const Space = ({ at, small, children }: { at: number | null; /** Nothing to tap 
   const { locale } = useI18n();
   const w = SKY_WORDS[locale];
   return (
-    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)]">
+    <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white">
       <div className="flex justify-between gap-3 text-sm text-white/80" dir="ltr"><bdi className="text-accent-300">{w.sunlight}</bdi><bdi>{w.space}</bdi></div>
       <div className={cn('relative mx-auto aspect-[50/43] w-full max-w-[min(26rem,46dvh)] md:max-w-[26rem]', small && 'short:max-w-[33dvh]')} dir="ltr">
         <svg viewBox="0 3.5 50 43" className="absolute inset-0 size-full" aria-hidden="true"><Sunlight /><g transform="translate(27 25)"><MoonRound at={at ?? 0} r={R} look={at !== null} moon={at !== null} /></g></svg>

@@ -28,7 +28,7 @@ export const InLecture = ({ question, lecture, onPlay }: { question: Question; l
       <q className="block" dir="auto">{ltr(said.words)}</q>
       {at && text.slice(begin, end).trim().length > said.words.length + 20 && (
         <details>
-          <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold text-brand-700 dark:text-brand-300">{t.lectureWords.around}</summary>
+          <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold text-link">{t.lectureWords.around}</summary>
           <p className="mt-1 whitespace-pre-wrap" dir="auto">{ltr(text.slice(begin, at.from).trimStart())}<mark className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700/60">{ltr(text.slice(at.from, at.to))}</mark>{ltr(text.slice(at.to, end))}</p>
         </details>
       )}

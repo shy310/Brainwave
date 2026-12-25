@@ -99,7 +99,7 @@ export default function DivePage() {
           <DiveScene depth={over ? d.deepest : d.depth} face={over ? 'proud' : picked === null ? (order ? 'thinking' : 'happy') : last?.right ? 'happy' : 'surprised'} />
 
           {!order && (
-            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
               <h1 className="font-display text-2xl font-bold">{td.name}</h1>
               <p>{td.intro}</p>
               {best > 0 && <p className="text-sm text-muted">{td.best(best)}</p>}
@@ -108,7 +108,7 @@ export default function DivePage() {
           )}
 
           {order && !over && q && (
-            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+            <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
               <p className="text-sm font-semibold text-muted">{td.question(at + 1, order.length)} · <span dir="auto">{q.from}</span></p>
               <h1 data-question ref={focus} tabIndex={-1} className="text-xl font-semibold leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
 
@@ -162,7 +162,7 @@ export default function DivePage() {
           )}
 
           {over && (
-            <section className="animate-fade-in space-y-6 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+            <section className="animate-fade-in space-y-6 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
               <div>
                 <h1 ref={focus} tabIndex={-1} className="font-display text-3xl font-bold outline-none">{td.done(d.deepest)}</h1>
                 <p className="text-muted">{record ? td.newBest : td.best(best)} · {tg.answered(d.answers.filter((a) => a.right).length, n)}</p>

@@ -99,7 +99,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
       </div>
 
       {/* The card to place stays in sight while the line scrolls under it. */}
-      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white shadow-[var(--shadow-lift)] ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
+      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
         <h2 ref={asked} tabIndex={-1} className="outline-none">
           {!answer && <span className="block text-sm font-semibold text-accent-300">{tx.place}</span>}
           <span className="block text-balance font-display text-lg font-bold leading-snug sm:text-xl">{name(card)}</span>
@@ -136,7 +136,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
 /** A gap in the line where the card could go. */
 const Slot = ({ tx, label, onClick }: { tx: WhenTexts; label: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} aria-label={label} data-slot
-    className="group my-1 flex min-h-11 w-full items-center gap-2 rounded-xl border-2 border-dashed border-line px-3 text-sm font-semibold text-brand-700 transition-colors duration-150 hover:border-brand-500 hover:bg-brand-500/10 dark:text-brand-200">
+    className="group my-1 flex min-h-11 w-full items-center gap-2 rounded-xl border-2 border-dashed border-line px-3 text-sm font-semibold text-link transition-colors duration-150 hover:border-brand-500 hover:bg-surface-2 ">
     <Plus className="size-4" aria-hidden="true" />{tx.here}
   </button>
 );
@@ -145,11 +145,11 @@ const Slot = ({ tx, label, onClick }: { tx: WhenTexts; label: string; onClick: (
 const Event = ({ tx, id, fresh, ok, fact, className }: { tx: WhenTexts; id: EventId; fresh?: boolean; ok?: boolean; fact?: boolean; className?: string }) => {
   const { t, locale } = useI18n();
   return (
-    <div className={cn('relative rounded-2xl bg-surface px-3.5 py-2.5 shadow-[var(--shadow-soft)]', fresh && 'animate-pop-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
+    <div className={cn('relative rounded-2xl bg-surface px-3.5 py-2.5', fresh && 'animate-pop-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
       <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-rose-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
       <div className="flex items-center gap-3">
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-          <bdi className="font-display font-bold tabular-nums text-brand-700 dark:text-brand-200">{yearText(tx, id, locale)}</bdi>
+          <bdi className="font-display font-bold tabular-nums text-link">{yearText(tx, id, locale)}</bdi>
           <span className="min-w-0 font-medium">{tx.events[id][0]}</span>
         </p>
         {ok !== undefined && <span className="shrink-0">{ok ? <Check className="size-4 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="size-4 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}</span>}
@@ -165,7 +165,7 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
   const got = Object.values(score).filter(Boolean).length, of = Object.keys(score).length;
   return (
     <div ref={top} className="animate-fade-in scroll-mt-24 space-y-5">
-      <section className="flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+      <section className="flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
         <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem] space-y-3">
           <div>

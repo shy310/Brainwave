@@ -17,8 +17,8 @@ import { PEA_TEXTS, type PeaTexts } from './peaTexts';
 import { showAfter } from './showAfter';
 
 type Mode = 'square' | 'find';
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5';
-const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-4 text-white shadow-[var(--shadow-soft)] sm:p-6 low:p-3';
+const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
+const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-4 text-white sm:p-6 low:p-3';
 /** So the tests of a pea never fill more than a phone. */
 const MOST_TRIALS = 3;
 
@@ -82,7 +82,7 @@ const Done = ({ tx, mode, title, go }: { tx: PeaTexts; mode: Mode; title: string
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(other)}>{mode === 'square' ? tx.toFind : tx.toSquare}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
-        <Link to="/videos/example-peas" className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
+        <Link to="/videos/example-peas" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
       </div>
     </section>
   );
@@ -93,7 +93,7 @@ const Choices = ({ of, tx, onPick }: { of: readonly Pea[]; tx: PeaTexts; onPick:
   <div dir="ltr" className="flex gap-2">
     {of.map((p) => (
       <button key={p} type="button" onClick={() => onPick(p)} aria-label={say(tx, p)}
-        className="flex min-h-16 flex-1 items-center justify-center rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-soft)] transition-colors hover:bg-surface-2 sm:max-w-32">
+        className="flex min-h-16 flex-1 items-center justify-center rounded-2xl border border-line bg-surface p-2 transition-colors hover:bg-surface-2 sm:max-w-32">
         <PeaPicture round={isRound(p)} text={p} className="size-14" />
       </button>
     ))}
@@ -246,7 +246,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
               <div className="flex gap-2">
               <div role="radiogroup" aria-label={tx.partner} dir="ltr" className="flex flex-[3] gap-2">
                 {PEAS.map((p) => (
-                  <label key={p} className={cn('relative flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-2xl border-2 bg-surface p-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600', partner === p ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/15' : 'border-line hover:bg-surface-2')}>
+                  <label key={p} className={cn('relative flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-2xl border-2 bg-surface p-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600', partner === p ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-surface-2' : 'border-line hover:bg-surface-2')}>
                     <input type="radio" name="partner" checked={partner === p} onChange={() => setPartner(p)} aria-label={say(tx, p)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                     <PeaPicture round={isRound(p)} text={p} className="size-11" />
                   </label>

@@ -18,7 +18,7 @@ import { GameHead } from './GameHead';
 import { LINE_TEXTS, type LineTexts } from './lineTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5';
+const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
 /** Room at both ends of the line, so Wave fits at 0 too. */
 const EDGE = 8;
 const place = (part: LinePart, v: number) => { const [lo, hi] = ENDS[part]; return EDGE + ((v - lo) / (hi - lo)) * (100 - 2 * EDGE); };
@@ -129,7 +129,7 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(after)}>{tx.then[part]}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(part)}>{tx.again}</Button>
-        {part !== 'below' && <Link to="/tutor/math" className={cn(linkButton, 'whitespace-normal text-center text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.math}</Link>}
+        {part !== 'below' && <Link to="/tutor/math" className={cn(linkButton, 'whitespace-normal text-center text-link hover:bg-surface-2 ')}>{tx.math}</Link>}
       </div>
     </section>
   );
@@ -186,7 +186,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
       </div>
 
       {/* The line runs from left to right in every language, like the numbers in a school book. */}
-      <div ref={board} dir="ltr" className="relative select-none rounded-[var(--radius-card)] bg-[#0b2559] text-white shadow-[var(--shadow-soft)]">
+      <div ref={board} dir="ltr" className="relative select-none rounded-[var(--radius-card)] bg-[#0b2559] text-white">
         <div ref={line} role="slider" tabIndex={done ? -1 : 0} aria-label={`${tx.line}: ${inline(x, comma)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share} aria-valuetext={tx.at(share, whole(lo), whole(hi))} aria-disabled={done ? true : undefined}
           onKeyDown={key} onPointerDown={(e) => { if (done) return; e.currentTarget.setPointerCapture(e.pointerId); point(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) point(e); }}
           className={cn('relative h-52 touch-pan-y rounded-[inherit] focus-visible:outline-accent-400 sm:h-60 low:h-48', !done && 'cursor-pointer')}>

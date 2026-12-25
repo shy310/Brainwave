@@ -113,7 +113,7 @@ export default function WordListPage() {
             : <p className="text-muted">{tx.noVoice(language)}</p>}
         <Button size="lg" icon={<Play className="size-5" weight="fill" />} onClick={() => setParams({ go: '1' })}>{tx.practise}</Button>
       </Card>
-      <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-4 shadow-[var(--shadow-soft)] sm:px-6">
+      <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-4 sm:px-6">
         {pairs.map((p, i) => (
           <li key={p.word} className="flex min-h-14 items-center gap-3 py-2.5">
             <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', canWrite(stateOf(i)) ? 'bg-emerald-600 text-white' : 'border-2 border-line')}>{canWrite(stateOf(i)) ? <Check className="size-3.5" weight="bold" aria-label={tx.canWrite} /> : <span className="sr-only">{tx.remember}</span>}</span>
@@ -123,7 +123,7 @@ export default function WordListPage() {
         ))}
       </ul>
       {!spelling && (
-        <p className="text-muted">{tx.also} <Link to={`/lectures/${id}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{tx.toCards}</Link></p>
+        <p className="text-muted">{tx.also} <Link to={`/lectures/${id}`} className="font-semibold text-link underline-offset-4 hover:underline ">{tx.toCards}</Link></p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" icon={<PenLine className="size-4" />} onClick={() => setEditing(true)}>{tx.edit}</Button>

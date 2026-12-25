@@ -1,7 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { Pause, Play, RotateCcw, RotateCw } from '@/ui/icons';
 import { useT } from '@/i18n';
-import { cn } from '@/lib/cn';
 import { Spinner } from '@/ui/Spinner';
 import { formatTime } from './audio';
 import { recordingRepo, type KeptAudio } from './recording';
@@ -44,10 +43,12 @@ interface Props {
   audioRef: RefObject<HTMLAudioElement | null>;
   /** Recorded length, for before the browser knows it. */
   fallbackDuration: number;
+  /** It was started, here or from a time in the transcript. */
+  onStart?: () => void;
 }
 
 /** The kept recording: seek bar, back and forward 15 s, play and speed. Times in the transcript play it from there. */
-export const RecordingPlayer = ({ url, audioRef, fallbackDuration }: Props) => {
+export const RecordingPlayer = ({ url, audioRef, fallbackDuration, onStart }: Props) => {
   const t = useT();
   const tk = t.lectures.keepRecording;
   const [time, setTime] = useState(0);
@@ -66,7 +67,7 @@ export const RecordingPlayer = ({ url, audioRef, fallbackDuration }: Props) => {
   };
 
   return (
-    <section aria-label={tk.player} className="space-y-1.5">
+    <section aria-label={tk.player} className="flex min-h-14 items-center">
       {url && (
         // The transcript is the text of the recording.
         // eslint-disable-next-line jsx-a11y/media-has-caption
@@ -74,40 +75,31 @@ export const RecordingPlayer = ({ url, audioRef, fallbackDuration }: Props) => {
           onLoadedMetadata={(e) => { learnDuration(e.currentTarget); setDuration(e.currentTarget.duration); e.currentTarget.playbackRate = speed; }}
           onDurationChange={(e) => setDuration(e.currentTarget.duration)}
           onTimeUpdate={(e) => setTime(e.currentTarget.currentTime > total + 1 ? 0 : e.currentTarget.currentTime)}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+          onPlay={() => { setPlaying(true); onStart?.(); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
       )}
-      {url === undefined && <p className="flex items-center justify-center gap-2 py-3 text-sm text-muted"><Spinner className="size-4" />{t.common.loading}</p>}
-      {url === null && <p className="py-3 text-center text-sm text-muted">{tk.unavailable}</p>}
+      {url === undefined && <p className="flex items-center gap-2 text-muted"><Spinner className="size-4" />{t.common.loading}</p>}
+      {url === null && <p className="text-muted">{tk.unavailable}</p>}
       {url && (
-        <>
-          <div className="flex items-center gap-3 text-xs tabular-nums text-muted" dir="ltr">
-            <span className="w-10">{formatTime(time)}</span>
-            <input type="range" min={0} max={Math.max(1, total)} step={0.1} value={Math.min(time, total)} aria-label={tk.seek}
-              aria-valuetext={`${formatTime(time)} / ${formatTime(total)}`}
-              onChange={(e) => { const a = audio(); if (a) a.currentTime = Number(e.target.value); setTime(Number(e.target.value)); }}
-              className="h-1.5 min-w-0 flex-1 cursor-pointer accent-brand-600"
-              style={{ background: `linear-gradient(to right, var(--color-brand-500) ${(Math.min(time, total) / Math.max(1, total)) * 100}%, var(--line) 0)`, borderRadius: 999, appearance: 'none' }} />
-            <span className="w-10 text-end">{formatTime(total)}</span>
-          </div>
-          <div className="flex items-center justify-between" dir="ltr">
-            <button type="button" onClick={nextSpeed} aria-label={tk.speed(speed)} className="h-10 w-14 rounded-full text-sm font-semibold tabular-nums text-muted hover:bg-surface-2 hover:text-fg">
-              {speed % 1 ? speed : speed.toFixed(1)}×
-            </button>
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={() => skip(-SKIP)} aria-label={tk.back(SKIP)} className="relative flex size-11 items-center justify-center rounded-full text-fg hover:bg-surface-2 active:scale-95">
-                <RotateCcw className="size-6" aria-hidden="true" /><span className="absolute text-[9px] font-bold" aria-hidden="true">{SKIP}</span>
-              </button>
-              <button type="button" onClick={toggle} aria-label={playing ? tk.pause : tk.play}
-                className={cn('flex size-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_20px_-8px_var(--color-brand-600)] transition-transform duration-150 hover:bg-brand-700 active:scale-95')}>
-                {playing ? <Pause className="size-6" weight="fill" /> : <Play className="size-6 translate-x-0.5" weight="fill" />}
-              </button>
-              <button type="button" onClick={() => skip(SKIP)} aria-label={tk.forward(SKIP)} className="relative flex size-11 items-center justify-center rounded-full text-fg hover:bg-surface-2 active:scale-95">
-                <RotateCw className="size-6" aria-hidden="true" /><span className="absolute text-[9px] font-bold" aria-hidden="true">{SKIP}</span>
-              </button>
-            </div>
-            <span className="w-14" aria-hidden="true" />
-          </div>
-        </>
+        // One line, as in the players students know: play stays on the left in every language.
+        <div className="flex w-full items-center gap-1 tabular-nums" dir="ltr">
+          <button type="button" onClick={toggle} aria-label={playing ? tk.pause : tk.play}
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
+            {playing ? <Pause className="size-5" weight="fill" /> : <Play className="size-5 translate-x-px" weight="fill" />}
+          </button>
+          <button type="button" onClick={() => skip(-SKIP)} aria-label={tk.back(SKIP)} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
+            <RotateCcw className="size-7" aria-hidden="true" /><span className="absolute text-[10px] font-bold" aria-hidden="true">{SKIP}</span>
+          </button>
+          <button type="button" onClick={() => skip(SKIP)} aria-label={tk.forward(SKIP)} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
+            <RotateCw className="size-7" aria-hidden="true" /><span className="absolute text-[10px] font-bold" aria-hidden="true">{SKIP}</span>
+          </button>
+          <input type="range" min={0} max={Math.max(1, total)} step={0.1} value={Math.min(time, total)} aria-label={tk.seek}
+            aria-valuetext={`${formatTime(time)} / ${formatTime(total)}`}
+            onChange={(e) => { const a = audio(); if (a) a.currentTime = Number(e.target.value); setTime(Number(e.target.value)); }}
+            className="mx-1.5 h-1.5 min-w-0 flex-1 cursor-pointer accent-brand-600"
+            style={{ background: `linear-gradient(to right, var(--color-brand-500) ${(Math.min(time, total) / Math.max(1, total)) * 100}%, var(--line) 0)`, borderRadius: 999, appearance: 'none' }} />
+          <span className="whitespace-nowrap text-[14.5px] text-muted"><span className="text-fg">{formatTime(time)}</span><span className="max-sm:sr-only"> / {formatTime(total)}</span></span>
+          <button type="button" onClick={nextSpeed} aria-label={tk.speed(speed)} className="h-11 w-12 shrink-0 rounded-xl text-[15px] font-semibold text-muted hover:bg-surface-2 hover:text-fg">{speed}×</button>
+        </div>
       )}
     </section>
   );

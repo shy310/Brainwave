@@ -169,7 +169,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         {/* Wave says it: a picture of a loudspeaker needs no reading. */}
         {voice.can && (
           <button type="button" onClick={voice.press} aria-label={voice.at === null ? voice.texts.say : voice.texts.stop} title={voice.at === null ? voice.texts.say : voice.texts.stop}
-            className={cn('pressable flex size-11 items-center justify-center rounded-full transition-colors', voice.at === null ? 'bg-brand-100 text-brand-700 hover:bg-brand-200 dark:bg-brand-400/20 dark:text-brand-100' : 'bg-brand-600 text-white')}>
+            className={cn('pressable flex size-11 items-center justify-center rounded-full transition-colors', voice.at === null ? 'bg-brand-100 text-link hover:bg-brand-200 dark:bg-brand-400/20 ' : 'bg-brand-600 text-white')}>
             {voice.at === null ? <Volume2 className="size-5" weight="fill" /> : <Square className="size-4" weight="fill" />}
           </button>
         )}
@@ -208,7 +208,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold',
                     // On a solid tile the marker is white; otherwise a soft blue disc with the letter.
                     isAnswer && verdict.correct ? 'bg-white text-emerald-700' : isAnswer ? 'bg-emerald-600 text-white' : isWrongPick ? 'bg-white text-rose-700' : tried ? 'bg-rose-600 text-white'
-                      : choice === i ? 'bg-white text-brand-700' : 'bg-brand-100 text-brand-700 dark:bg-brand-400/20 dark:text-brand-200')}>
+                      : choice === i ? 'bg-white text-brand-700' : 'bg-brand-100 text-link dark:bg-brand-400/20 ')}>
                     {isAnswer ? <DrawCheck className="size-4" />
                       : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
                   </span>
@@ -361,7 +361,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               <ol className="space-y-3">
                 {steps.data.steps.map((s, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700 dark:bg-brand-900/50 dark:text-brand-200">{i + 1}</span>
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-link dark:bg-brand-900/50 ">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{s.title}</p>
                       <Rich text={s.body} className="text-sm text-muted" />
@@ -378,7 +378,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           {practice.error && <Alert tone="error">{practice.error}</Alert>}
           {practice.data && (
             <section className="rounded-xl border border-dashed border-brand-300 p-4 dark:border-brand-700" aria-label={t.quiz.practiceTitle}>
-              <p className="mb-3 text-sm font-semibold text-brand-700 dark:text-brand-300">{t.quiz.practiceTitle}</p>
+              <p className="mb-3 text-sm font-semibold text-link">{t.quiz.practiceTitle}</p>
               <QuestionCard main key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
                 onAnswered={() => onPractice?.()} />
             </section>

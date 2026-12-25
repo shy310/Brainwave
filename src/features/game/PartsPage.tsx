@@ -13,7 +13,7 @@ import { GameHead } from './GameHead';
 import { JOBS, PARTS_TEXTS } from './partsTexts';
 import { showAfter } from './showAfter';
 
-const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6';
+const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-6';
 
 /** Name the part: a cell, a flower, a heart. First with the names, then without. Needs no lectures. */
 export default function PartsPage() {
@@ -32,7 +32,7 @@ export default function PartsPage() {
           <h2 className="text-muted">{tx.choose}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PICTURES.map((p) => (
-              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start shadow-[var(--shadow-soft)] transition-transform active:scale-[0.98]">
+              <li key={p}><button type="button" onClick={() => setParams({ show: p })} className="group w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-start transition-transform active:scale-[0.98]">
                 <span className="block bg-[#0b2559] p-3"><svg viewBox="-1 -1 52 52" className="mx-auto aspect-square w-full max-w-44 overflow-hidden" aria-hidden="true"><PartsDrawing picture={p} /></svg></span>
                 <span className="block px-3 py-2.5 font-semibold leading-snug">{PICTURE_NAMES[locale][p]}</span>
               </button></li>
@@ -46,7 +46,7 @@ export default function PartsPage() {
 
 /** On a phone it stays in sight while the names below are scrolled. */
 const Board = ({ picture, lit, mark, children }: { picture: PictureId; lit: string | null; mark?: string; children?: ReactNode }) => (
-  <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)]">
+  <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white">
     <svg viewBox="-1 -1 52 52" className="mx-auto block aspect-square w-full max-w-[min(26rem,34dvh)] overflow-hidden md:max-w-[min(26rem,calc(100vh-17rem))]" aria-hidden="true"><PartsDrawing picture={picture} lit={lit} mark={mark} /></svg>
     {children}
   </div>

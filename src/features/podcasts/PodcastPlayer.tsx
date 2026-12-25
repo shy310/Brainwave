@@ -35,7 +35,7 @@ const PLAYER_BTN = 'flex size-11 items-center justify-center rounded-full text-w
 const PLAYER_SELECT = 'h-10 max-w-full rounded-xl bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 pointer-coarse:h-11 [&>option]:bg-surface [&>option]:text-fg';
 
 const HOST_STYLE = [
-  'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200',
+  'bg-brand-100 text-link dark:bg-brand-900/60 ',
   'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200',
 ];
 
@@ -255,7 +255,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><HostFace host={line.speaker === 1 ? 1 : 0} tone={line.tone} talks speaking={speaking} className="mx-auto mb-1 size-20 [@media(max-height:36rem)]:hidden" /><span className="mb-1 block text-base font-semibold text-accent-300"><bdi>{hosts[line.speaker]?.name}</bdi>{line.tone && ` · ${TONE_TEXTS[words][line.tone]}`}</span>{ltr(line.text)}</p>}
         </OnTheGo>
       )}
-      <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-brand-950 p-4 text-white shadow-[var(--shadow-lift)] sm:p-6">
+      <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-brand-950 p-4 text-white sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <p className="min-w-0 truncate font-display text-lg font-bold" dir="auto">{chapters[chapter]?.name}</p>
           <p className="shrink-0 text-sm tabular-nums" dir="ltr">{clock(now)} / {clock(total)}</p>
@@ -376,7 +376,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       {ended && script.stand && <StandNow stand={script.stand} locale={locale} before={side} />}
 
       {ended && (
-        <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">
+        <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4">
           <p className="me-auto font-semibold">{tp.finished}{answered.length > 1 && <span className="block font-normal text-muted">{tp.guess.score(answered.filter(([i, n]) => lines[Number(i)]?.guess?.answer === n).length, answered.length)}</span>}</p>
           {after}
         </div>
@@ -409,21 +409,21 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           {chapters.map((c, n) => (
             <button key={c.first} type="button" onClick={() => playFrom(c.first)} aria-current={n === chapter}
               className={cn('inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-1 text-sm transition-colors',
-                n === chapter ? 'border-brand-500 bg-brand-50 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100' : 'border-line bg-surface hover:bg-surface-2')}>
+                n === chapter ? 'border-brand-500 bg-surface-2 font-semibold text-link ' : 'border-line bg-surface hover:bg-surface-2')}>
               <span dir="auto">{c.name}</span><span className="tabular-nums text-muted" dir="ltr">{clock(times[c.first].from)}</span>
             </button>
           ))}
         </nav>
       )}
 
-      <section aria-labelledby="podcast-transcript" className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
+      <section aria-labelledby="podcast-transcript" className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
         <h2 id="podcast-transcript" className="px-4 pt-4 font-display text-lg font-bold sm:px-6">{tp.transcript}</h2>
         {sources?.some(Boolean) && <p className="px-4 pt-1 text-sm text-muted sm:px-6">{t.lectureWords.podcastHint}</p>}
         <ol ref={box} className="relative mt-2 max-h-[min(70vh,34rem)] space-y-1 overflow-y-auto overscroll-contain px-2 pb-4 sm:px-4">
           {lines.map((l, i) => (
             <li key={i}>
               {l.chapter && <p className="px-2.5 pb-1 pt-4 font-bold" dir="auto">{l.chapter}</p>}
-              <div className={cn('group flex gap-3 rounded-xl p-2.5 transition-colors', i === index ? 'bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:ring-brand-800' : 'hover:bg-surface-2')}>
+              <div className={cn('group flex gap-3 rounded-xl p-2.5 transition-colors', i === index ? 'bg-surface-2 ring-1 ring-inset ring-brand-200 dark:ring-brand-800' : 'hover:bg-surface-2')}>
                 <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', HOST_STYLE[l.speaker])} aria-hidden="true">
                   {hosts[l.speaker]?.name.charAt(0)}
                 </span>

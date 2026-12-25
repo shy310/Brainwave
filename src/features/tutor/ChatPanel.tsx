@@ -18,6 +18,8 @@ import { WaveLoader } from '@/ui/WaveLoader';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
 import type { Attachment, TutorInput } from '@shared/learn';
+import { tellWave } from '@/wave/bus';
+import { WaveHere } from '@/wave/Here';
 import { splitQuotes } from '@shared/lectureQuotes';
 import { openMistakes } from '@shared/mistakes';
 import { loadMistakes } from '@/features/weak/mistakeRepo';
@@ -191,6 +193,8 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
     setDraft('');
     setAttachment(null);
     setStreaming(true);
+    tellWave({ is: 'pondering' });
+    let began = false;
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
@@ -201,6 +205,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         ...context(),
         ...toTurns(history, files),
       }, (chunk) => {
+        if (!began) { began = true; tellWave({ is: 'explaining' }); }
         setMessages((m) => {
           const copy = m.slice();
           const last = copy[copy.length - 1];
@@ -210,6 +215,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       }, ctrl.signal);
     } catch (err) {
       const msg = toMessage(err);
+      if (!began) tellWave({ is: 'feel', feeling: 'worried' });
       if (msg) { setError(msg); setFailed({ content: text, file, before }); }
       const broken = err instanceof ApiError && err.message === CUT;
       setMessages((m) => {
@@ -250,22 +256,23 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
     // On its own page the box belongs to the whole page, not only to the chat: it stays in sight above it too.
     <div className={page ? 'contents' : 'flex flex-col gap-4'}>
       <div className={cn('flex flex-col gap-4', page ? cn('flex-1', !messages.length && 'justify-center') : !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
-      <section aria-live="polite" aria-busy={streaming} className="space-y-4">
+      <section aria-live="polite" aria-busy={streaming} className="space-y-6">
         {messages.length === 0 && (
           <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10 low:gap-2.5 low:py-1')}>
-            
-            <h2 className="font-display text-lg font-bold">{emptyTitle}</h2>
-            <div className="flex flex-wrap justify-center gap-2">
+            <WaveHere at="ask" tell={null} />
+            <h2 className={cn('font-extrabold tracking-tight', page ? 'text-[1.7rem] leading-tight' : 'text-xl')}>{emptyTitle}</h2>
+            <div className={cn('flex flex-wrap justify-center gap-2', page && 'max-w-xl')}>
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
-                  className="rounded-xl border border-line bg-surface px-3.5 py-2 text-sm hover:bg-surface-2">{ltr(s)}</button>
+                  className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 text-start font-semibold hover:bg-line">{ltr(s)}</button>
               ))}
             </div>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn('max-w-[85%] rounded-2xl px-4 py-3', m.role === 'user' ? 'bg-brand-600 text-white' : 'border border-line bg-surface')}>
+            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-2xl rounded-ee-md bg-brand-950 px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[17px] leading-[1.62]')}>
+              {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (
                 <p className="mb-1 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-xs">
@@ -285,7 +292,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         <div role="group" aria-label={t.tutor.quickLabel} className="flex flex-wrap gap-2">
           {quick.map((q) => (
             <button key={q} type="button" onClick={() => void send(q, null)}
-              className="min-h-10 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-surface-2 dark:text-brand-200">{q}</button>
+              className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 font-semibold text-link hover:bg-line">{q}</button>
           ))}
           {afterQuick}
         </div>
@@ -303,9 +310,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       <div ref={bottom} className="-mt-4" />
 
       {/* "static", not "relative": `bottom` would push a relative box up, over what stands above it. */}
-      <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-linear-to-t from-bg from-70% to-transparent px-2 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+      <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-bg px-2 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]'
         : cn(inline ? 'static @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'static', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
-      <form onSubmit={onSubmit} className="space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)] transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
+      <form onSubmit={onSubmit} className="space-y-2 rounded-2xl border-2 border-line bg-surface p-1.5 focus-within:border-brand-600 dark:focus-within:border-brand-400">
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (
           <p className="flex items-center gap-2 px-2 pt-1 text-sm">
@@ -321,9 +328,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
             onClick={() => fileInput.current?.click()} disabled={streaming || readingFile}>
             <Paperclip className="size-5" aria-hidden="true" />
           </Button>
-          <textarea ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} dir="auto"
+          <textarea ref={box} value={draft} onChange={(e) => { setDraft(e.target.value); if (!messages.length) tellWave({ is: 'asking' }); }} onFocus={() => { if (!messages.length) tellWave({ is: 'asking' }); }} onKeyDown={onKeyDown} rows={1} dir="auto"
             aria-label={t.tutor.placeholder} placeholder={t.tutor.placeholder} maxLength={8000}
-            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-fg placeholder:text-muted/70 focus:outline-none [field-sizing:content]" />
+            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-fg placeholder:text-muted focus:outline-none [field-sizing:content]" />
           {streaming ? (
             <Button type="button" variant="secondary" size="icon" aria-label={t.tutor.stop} onClick={() => abort.current?.abort()}>
               <Square className="size-4" aria-hidden="true" />

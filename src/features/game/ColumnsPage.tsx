@@ -46,7 +46,7 @@ export default function ColumnsPage() {
       <GameHead name={t.game.columns.name} />
       <Segmented<ColumnPart> fill even={false} label={tx.part} value={part} onChange={go} options={COLUMN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center shadow-[var(--shadow-soft)]">
+        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
@@ -128,7 +128,7 @@ const Work = ({ sum, at, tx, voice, onNext }: { sum: Sum; at: number; tx: Column
   return (
     <section className="space-y-3 short:space-y-2 low:space-y-2">
       <Head refTo={heading} at={at} tx={tx} voice={voice} lines={[note, ask].filter(Boolean)}><bdi dir="ltr">{full}</bdi></Head>
-      <div ref={paper} className={cn('overflow-hidden rounded-[var(--radius-card)] bg-surface px-3 py-4 shadow-[var(--shadow-soft)] short:py-2 low:py-2', sum.part === 'divide' ? small : box)}>
+      <div ref={paper} className={cn('overflow-hidden rounded-[var(--radius-card)] bg-surface px-3 py-4 short:py-2 low:py-2', sum.part === 'divide' ? small : box)}>
         <ColumnBoard board={board} sign={sign(sum.part)} corner={locale === 'ru'} label={`${tx.board}: ${over ? result : full}`} />
       </div>
       <div role="status" className={cn('min-h-[4.5rem] short:min-h-[3.75rem]', over && 'min-h-0!')}>
@@ -140,7 +140,7 @@ const Work = ({ sum, at, tx, voice, onNext }: { sum: Sum; at: number; tx: Column
           {sum.part === 'take' && <Button size="lg" variant="secondary" className={cn('w-full short:min-h-10 short:py-0', misses > 1 && needsTen(board) && 'ring-2 ring-accent-500')} onClick={open}>{tx.open}</Button>}
           <div role="group" aria-label={tx.keys} dir="ltr" className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-              <button key={n} type="button" onClick={() => press(n)} className={cn('pressable min-h-13 rounded-2xl bg-surface font-display text-2xl font-bold shadow-[var(--shadow-soft)] ring-1 ring-inset ring-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
+              <button key={n} type="button" onClick={() => press(n)} className={cn('pressable min-h-13 rounded-2xl bg-surface font-display text-2xl font-bold ring-1 ring-inset ring-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
             ))}
           </div>
         </div>
@@ -174,13 +174,13 @@ const Look = ({ task, at, tx, voice, onNext }: { task: ColumnTask; at: number; t
   return (
     <section className="space-y-3 short:space-y-2 low:space-y-2">
       <Head refTo={heading} at={at} tx={tx} voice={voice} lines={[note || tx.look, tx.lookHow]}>{tx.look}</Head>
-      <div ref={paper} className={cn('relative flex items-center justify-center gap-4 rounded-[var(--radius-card)] bg-surface px-3 py-4 shadow-[var(--shadow-soft)]', box)}>
+      <div ref={paper} className={cn('relative flex items-center justify-center gap-4 rounded-[var(--radius-card)] bg-surface px-3 py-4', box)}>
         
         <div className="relative mx-auto" dir="ltr">
           <ColumnBoard board={board} sign={sign} corner={false} said={said} bad={over ? bad : null} label={`${tx.board}: ${sum.a} ${sign} ${sum.b} = ${said}`} />
           {!over && Array.from({ length: count }, (_, i) => i).map((col) => (
             <button key={col} type="button" data-col={col} aria-label={tx.colLabel(tx.cols[col], digitAt(said, col))} aria-disabled={tried.includes(col) || undefined} onClick={() => tap(col)}
-              className={cn('absolute inset-y-0 rounded-lg ring-inset transition-colors hover:bg-brand-600/10 hover:ring-2 hover:ring-brand-600 dark:hover:bg-brand-300/15', tried.includes(col) && 'bg-fg/10')} style={{ width: 'var(--box)', right: `calc(var(--box) * ${col})` }} />
+              className={cn('absolute inset-y-0 rounded-lg ring-inset transition-colors hover:bg-surface-2 hover:ring-2 hover:ring-brand-600 dark:hover:bg-brand-300/15', tried.includes(col) && 'bg-fg/10')} style={{ width: 'var(--box)', right: `calc(var(--box) * ${col})` }} />
           ))}
           {over && <span aria-hidden="true" className="absolute inset-y-0 animate-fade-in rounded-lg ring-3 ring-accent-500" style={{ width: 'var(--box)', right: `calc(var(--box) * ${bad})` }} />}
         </div>
@@ -206,7 +206,7 @@ const Head = ({ refTo, at, tx, voice, lines, children }: { refTo: React.Ref<HTML
   </div>
 );
 const Verdict = ({ title, good, children }: { title: string; good: boolean; children: React.ReactNode }) => (
-  <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">
+  <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
     <p className="flex items-center gap-3 font-display text-xl font-bold">
       {good && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}{title}
     </p>

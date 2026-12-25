@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { askConfirm } from '@/ui/Confirm';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { ToolHero } from '@/ui/PageHeader';
-import { History, PenLine, RotateCcw, Sparkles } from '@/ui/icons';
+import { History, PenLine, RotateCcw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { ltr } from '@/ui/ltr';
@@ -147,13 +147,13 @@ export default function GraderPage() {
           {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" size="lg" loading={busy} icon={<Sparkles className="size-5" />} disabled={question.trim().length < 3 || !answer.trim()}>
+            <Button type="submit" size="lg" loading={busy} disabled={question.trim().length < 3 || !answer.trim()}>
               {busy ? tg.grading : tg.grade}
             </Button>
             {(question || answer) && <Button variant="ghost" onClick={fresh}>{tg.newTask}</Button>}
           </div>
           <p className="text-xs text-muted">{tg.draftSaved}</p>
-          {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{ESSAY_TEXTS[locale].planFirst}</Link>}
+          {!answer && <Link to="/essays" className="inline-flex min-h-10 items-center font-semibold text-link underline-offset-4 hover:underline ">{ESSAY_TEXTS[locale].planFirst}</Link>}
         </form>
       </Card>
 

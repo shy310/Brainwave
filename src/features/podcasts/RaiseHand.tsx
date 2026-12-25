@@ -77,7 +77,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   return (
     <section aria-label={th.title} className="relative space-y-4 overflow-hidden rounded-[var(--radius-card)] border border-amber-300 bg-amber-50/70 p-5 animate-pop-in dark:border-amber-700/60 dark:bg-amber-950/30">
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow-sm">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950">
           <Hand className="size-6 animate-wave" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
             <div className="flex flex-col items-center gap-2 py-1">
               <button type="button" onClick={() => (mic.listening ? mic.stop() : mic.start((words) => void ask(words)))}
                 aria-pressed={mic.listening} aria-label={mic.listening ? th.stop : th.speak}
-                className={cn('relative flex size-16 items-center justify-center rounded-full text-white shadow-[var(--shadow-lift)] transition-transform active:scale-95',
+                className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform active:scale-95',
                   mic.listening ? 'bg-rose-500' : 'bg-brand-600 hover:bg-brand-700')}>
                 {mic.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50 motion-reduce:hidden" aria-hidden="true" />}
                 {mic.listening ? <Square className="relative size-6" weight="fill" aria-hidden="true" /> : <Mic className="size-7" aria-hidden="true" />}
@@ -141,9 +141,9 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
       <ol className="space-y-2" aria-live="polite">
         {lines.map((l, i) => (
           <li key={i} className={cn('flex gap-2.5 rounded-xl p-2 transition-[background-color,opacity] duration-300',
-            i === answer.index && answer.playing ? 'bg-white/80 shadow-sm dark:bg-white/10' : i > answer.index && !ended ? 'opacity-45' : '')}>
+            i === answer.index && answer.playing ? 'bg-white/80 dark:bg-white/10' : i > answer.index && !ended ? 'opacity-45' : '')}>
             <span className={cn('mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-              l.speaker === 0 ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200')} aria-hidden="true">
+              l.speaker === 0 ? 'bg-brand-100 text-link dark:bg-brand-900/60 ' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>
             <p className="min-w-0 flex-1 text-sm" dir="auto"><span className="font-medium">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { ArrowDown, BookOpenText, ClipboardCheck, FileAudio, GraduationCap, Hand, Mic, Sparkles } from '@/ui/icons';
+import { ArrowDown, BookOpenText, ClipboardCheck, FileAudio, GraduationCap, Hand, MessageCircle, Mic } from '@/ui/icons';
 import { useAuth } from './AuthProvider';
 import { useI18n, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -160,7 +160,7 @@ export default function SignInPage() {
         <Languages />
 
         {/* Start: the sign-in panel, with Wave encouraging. */}
-        <section id="start" aria-labelledby="start-title" className="relative overflow-hidden rounded-[var(--radius-card)] bg-brand-50 px-5 py-10 dark:bg-brand-900/25 sm:px-10">
+        <section id="start" aria-labelledby="start-title" className="relative overflow-hidden rounded-[var(--radius-card)] bg-surface-2 px-5 py-10 sm:px-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_auto]">
             <div className="flex items-center gap-5">
               
@@ -201,12 +201,12 @@ export default function SignInPage() {
                         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} />}
                     </Field>
                     {mode === 'signin' && (
-                      <button type="button" onClick={forgot} className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{t.auth.forgot}</button>
+                      <button type="button" onClick={forgot} className="text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
                     )}
                     <Button type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : t.auth.signUp}</Button>
                     <p className="text-center text-sm text-muted">
                       {mode === 'signin' ? t.auth.noAccount : t.auth.haveAccount}{' '}
-                      <button type="button" className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                      <button type="button" className="font-medium text-link hover:underline "
                         onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); }}>
                         {mode === 'signin' ? t.auth.switchToSignUp : t.auth.switchToSignIn}
                       </button>
@@ -248,7 +248,7 @@ const HowItWorks = () => {
           const Icon = icons[i];
           return (
             <li key={i} className="relative flex gap-4 md:flex-col md:items-start">
-              <span className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-[var(--shadow-soft)] ring-4 ring-bg', tones[i])}>
+              <span className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-2xl ring-4 ring-bg', tones[i])}>
                 <Icon className="size-6" aria-hidden="true" />
                 <span className="absolute -end-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brand-950 font-display text-xs font-bold text-white dark:bg-white dark:text-brand-950">{i + 1}</span>
               </span>
@@ -270,18 +270,18 @@ const Showcase = () => {
   const tl = t.landing;
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <Feature icon={Sparkles} tone="bg-brand-500" title={tl.tutor.title} body={tl.tutor.body}>
-        <div className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
+      <Feature icon={MessageCircle} tone="bg-brand-500" title={tl.tutor.title} body={tl.tutor.body}>
+        <div className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4" aria-hidden="true">
           <p className="ms-auto w-fit max-w-[80%] rounded-2xl rounded-ee-md bg-brand-600 px-3.5 py-2 text-sm text-white">{tl.tutor.q}</p>
           <div className="flex items-end gap-2">
             
             <p className="max-w-[80%] rounded-2xl rounded-es-md bg-surface-2 px-3.5 py-2 text-sm">{tl.tutor.a}</p>
           </div>
-          <p className="flex items-center gap-2 text-xs font-semibold text-brand-700 dark:text-brand-300"><Mic className="size-3.5" aria-hidden="true" />{tl.tutor.talk}</p>
+          <p className="flex items-center gap-2 text-xs font-semibold text-link"><Mic className="size-3.5" aria-hidden="true" />{tl.tutor.talk}</p>
         </div>
       </Feature>
       <Feature icon={FileAudio} tone="bg-accent-400 !text-brand-950" title={tl.podcast.title} body={tl.podcast.body}>
-        <div className="rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]" aria-hidden="true">
+        <div className="rounded-[var(--radius-card)] bg-surface p-4" aria-hidden="true">
           <div className="flex items-center gap-3">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-accent-300 to-accent-500 text-brand-950"><FileAudio className="size-6" /></span>
             <div className="min-w-0 flex-1">
@@ -319,7 +319,7 @@ const Subjects = () => {
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SUBJECTS.map((s) => (
-          <li key={s} className="group overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]" tabIndex={-1}>
+          <li key={s} className="group overflow-hidden rounded-[var(--radius-card)] bg-surface" tabIndex={-1}>
             <div className={cn('px-3 pt-3', SUBJECT_META[s].field)}><SubjectArt subject={s} className="h-20 w-full" /></div>
             <p className="px-3 py-2.5 font-semibold">{t.subjects[s]}</p>
           </li>
@@ -341,7 +341,7 @@ const Languages = () => {
       </div>
       <ul className="flex flex-wrap gap-3" aria-hidden="true">
         {hello.map(([w, dir, tone], i) => (
-          <li key={w} dir={dir} className={cn('rounded-[var(--radius-card)] px-6 py-4 font-display text-3xl font-extrabold shadow-[var(--shadow-soft)]', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
+          <li key={w} dir={dir} className={cn('rounded-[var(--radius-card)] px-6 py-4 font-display text-3xl font-extrabold', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
         ))}
       </ul>
     </section>

@@ -4,7 +4,7 @@ import { NoConnection, PartFailed } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
 import { Link, useSearchParams } from 'react-router';
-import { FileText, Search, Sparkles } from '@/ui/icons';
+import { FileText, Search } from '@/ui/icons';
 import { ltr } from '@/ui/ltr';
 import { otherKeyboards } from '@shared/keyboard';
 import { useI18n } from '@/i18n';
@@ -151,7 +151,7 @@ export default function SearchPage() {
     const n = /^\[(\d+)\]$/.exec(part)?.[1];
     const h = n ? sources[Number(n) - 1] : undefined;
     return h ? (
-      <Link key={i} to={hitLink(h)} className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-500/12 px-1 align-[0.1em] text-xs font-semibold text-brand-700 hover:bg-brand-500/20 dark:text-brand-300"
+      <Link key={i} to={hitLink(h)} className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-2 px-1 align-[0.1em] text-xs font-semibold text-link hover:bg-brand-500/20 "
         aria-label={`${t.search.sources} ${n}: ${titles.get(h.lectureId)}`}>{n}</Link>
     ) : <Fragment key={i}>{ltr(part)}</Fragment>;
   });
@@ -179,7 +179,7 @@ export default function SearchPage() {
         </div>
         {!query.trim() && <p className="px-1 text-sm text-muted">{tf.hint}</p>}
         {hits.length > 0 && (
-          <Button type="submit" loading={asking} icon={<Sparkles className="size-4" />}>{ts.ask}</Button>
+          <Button type="submit" loading={asking}>{ts.ask}</Button>
         )}
       </form>
 
@@ -187,7 +187,7 @@ export default function SearchPage() {
       {asking && <Card className="p-5 text-muted"><Shimmer text={ts.asking} /></Card>}
       {answer && !asking && (
         <Card className="space-y-3 border-brand-200 p-5 animate-pop-in dark:border-brand-800" aria-live="polite">
-          <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />{ts.answer}</h2>
+          <h2 className="flex items-center gap-2 font-semibold">{ts.answer}</h2>
           {!answer.out.found && <p className="text-sm font-medium text-muted">{ts.notFound}</p>}
           <p className="whitespace-pre-wrap leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
           {answer.out.cited.length > 0 && (
@@ -199,7 +199,7 @@ export default function SearchPage() {
                   return h && (
                     <li key={n}>
                       <Link to={hitLink(h)} className="flex gap-2 rounded-lg px-1 py-0.5 hover:bg-surface-2">
-                        <span className="font-semibold text-brand-700 dark:text-brand-300">{n}</span>
+                        <span className="font-semibold text-link">{n}</span>
                         <span className="min-w-0 truncate" dir="auto">{titles.get(h.lectureId)}{h.start !== undefined ? ` · ${formatTime(h.start)}` : ` · ${ts.inNotes}`}</span>
                       </Link>
                     </li>
@@ -241,12 +241,12 @@ export default function SearchPage() {
           <ul className="space-y-2">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
-                <Link to={hitLink(h)} className="pressable lift block rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
+                <Link to={hitLink(h)} className="pressable lift block rounded-[var(--radius-card)] border border-line bg-surface p-4">
                   <span className="flex items-center gap-2 text-xs font-medium text-muted">
                     <span className="truncate font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
                     <span aria-hidden="true">·</span>
                     {h.kind === 'transcript' && h.start !== undefined
-                      ? <span className="shrink-0 tabular-nums text-brand-700 dark:text-brand-300">{ts.at(formatTime(h.start))}</span>
+                      ? <span className="shrink-0 tabular-nums text-link">{ts.at(formatTime(h.start))}</span>
                       : <span className="flex shrink-0 items-center gap-1"><FileText className="size-3" aria-hidden="true" />{ts.inNotes}</span>}
                   </span>
                   <span className="mt-1 line-clamp-3 block text-sm leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ClipboardPaste, FileUp, Link2 } from '@/ui/icons';
+import { useLocation } from 'react-router';
 import { useT } from '@/i18n';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
@@ -34,7 +35,8 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [link, setLink] = useState('');
+  const { state } = useLocation() as { state: { link?: string } | null };
+  const [link, setLink] = useState(state?.link ?? '');
 
   const save = async (body: string, source: 'document' | 'text', name: string, lang: LectureLanguage, url?: string) => {
     const lecture = await lectureRepo.create({
@@ -105,7 +107,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
   }
 
   return (
-    <div className="space-y-4 border-t border-line pt-5">
+    <div className="space-y-4">
       <input ref={input} type="file" accept={DOC_ACCEPT} multiple className="hidden" aria-label={td.choose}
         onChange={(e) => { void choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
       {error && <Alert tone="error">{error}</Alert>}
@@ -117,13 +119,13 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
           <Textarea aria-label={t.lectures.textPlaceholder} placeholder={t.lectures.textPlaceholder} rows={10} dir="auto"
             value={text} onChange={(e) => { setText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus data-first-field />
           <Button size="lg" block loading={busy} onClick={() => void fromText()}>{t.lectures.create}</Button>
-          <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{td.file}</button>
+          <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto block text-sm font-medium text-link hover:underline ">{td.file}</button>
         </div>
       ) : busy ? (
         <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{td.reading}</p>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-muted">{td.hint}</p>
+          <p className="text-muted">{td.hint}</p>
           <Button size="lg" block icon={<FileUp className="size-5" />} onClick={() => input.current?.click()}>{td.choose}</Button>
           <form onSubmit={(e) => void fromLink(e)} className="flex gap-2">
             <div className="relative min-w-0 flex-1">
@@ -134,7 +136,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
             <Button type="submit" variant="secondary" disabled={!link.trim()}>{td.read}</Button>
           </form>
           <button type="button" onClick={() => { setPasting(true); setError(''); }}
-            className="mx-auto flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+            className="mx-auto flex items-center gap-1.5 text-sm font-medium text-link hover:underline ">
             <ClipboardPaste className="size-4" aria-hidden="true" />{td.paste}
           </button>
         </div>

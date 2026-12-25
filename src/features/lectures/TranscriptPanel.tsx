@@ -57,7 +57,7 @@ const Row = memo(({ s, timed, query, marked, onPlay, from, to }: RowProps) => {
     <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-1.5', SKIP_FAR, marked && 'bg-accent-300/20 ring-1 ring-inset ring-accent-400/70 dark:bg-accent-500/10')}>
       {timed && onPlay ? (
         <button type="button" onClick={() => onPlay(s.start)} aria-label={tt.playFrom(formatTime(s.start))}
-          className="group -my-1 inline-flex h-7 w-16 shrink-0 items-center gap-1 rounded-lg px-1.5 text-xs tabular-nums text-brand-700 hover:bg-brand-500/10 dark:text-brand-300">
+          className="group -my-1 inline-flex h-7 w-16 shrink-0 items-center gap-1 rounded-lg px-1.5 text-xs tabular-nums text-link hover:bg-surface-2 ">
           <Play className="size-3 shrink-0" weight="fill" />{formatTime(s.start)}
         </button>
       ) : timed && <span className="w-12 shrink-0 pt-0.5 text-xs tabular-nums text-muted">{formatTime(s.start)}</span>}

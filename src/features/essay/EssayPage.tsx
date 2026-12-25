@@ -106,7 +106,7 @@ export default function EssayPage() {
         </div>
       </div>
       {chat && (
-        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tx.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={tx.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline sessionKey={`bw.essayChat.${id}`} context={context} emptyTitle={tx.chatEmpty} starters={tx.starters} />

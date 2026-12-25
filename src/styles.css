@@ -358,7 +358,17 @@ input[dir="auto"], textarea[dir="auto"] { direction: inherit; unicode-bidi: plai
 .animate-wave { animation: wave 1.6s ease-in-out infinite; transform-origin: 70% 80%; }
 @media (prefers-reduced-motion: reduce) { .animate-wave { animation: none; } }
 
-/* Notes read like a document: soft brand dots instead of browser bullets. */
+/* The lecture page on a computer: contents, notes, tools. While Wave's panel is open it takes the tools' place. */
+@media (min-width: 1024px) {
+  .lec { display: grid; grid-template-columns: minmax(0, 1fr) 20.5rem; }
+  .ask-docked .lec { grid-template-columns: minmax(0, 1fr); } .ask-docked .lec-tools, .ask-docked .lec .lec-contents { display: none; }
+}
+@media (min-width: 1240px) { html:not(.ask-docked) .lec { grid-template-columns: 14.5rem minmax(0, 1fr) 20.5rem; } }
+/* Key words in the notes are marked as with a pen. */
+.notes-doc strong { font-weight: 700; background: linear-gradient(transparent 64%, #ffdf9a 64%, #ffdf9a 96%, transparent 96%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.dark .notes-doc strong { background-image: linear-gradient(transparent 64%, #7a5c1e 64%, #7a5c1e 96%, transparent 96%); }
+@media print { .notes-doc strong { background: none; } }
+/* Notes read like a document: plain blue dots instead of browser bullets. */
 .notes-points > li { position: relative; padding-inline-start: 1.25rem; }
 .notes-points > li::before {
   content: ''; position: absolute; inset-inline-start: 0.125rem; top: 0.72em;

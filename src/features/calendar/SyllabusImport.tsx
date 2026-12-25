@@ -151,7 +151,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
           <div className="space-y-3">
             <Textarea aria-label={ts.pastePlaceholder} placeholder={ts.pastePlaceholder} rows={10} value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_CHARS} dir="auto" autoFocus />
             <Button size="lg" block onClick={() => void read(text)}>{ts.read}</Button>
-            <button type="button" onClick={() => setPasting(false)} className="mx-auto block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{t.lectures.doc.file}</button>
+            <button type="button" onClick={() => setPasting(false)} className="mx-auto block text-sm font-medium text-link hover:underline ">{t.lectures.doc.file}</button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -159,7 +159,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
             <input ref={input} type="file" accept=".pdf,.docx,.pptx,.odt,.txt,.md" className="hidden" aria-label={ts.choose}
               onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
             <Button size="lg" block icon={<FileUp className="size-5" />} onClick={() => input.current?.click()}>{ts.choose}</Button>
-            <button type="button" onClick={() => setPasting(true)} className="mx-auto flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+            <button type="button" onClick={() => setPasting(true)} className="mx-auto flex items-center gap-1.5 text-sm font-medium text-link hover:underline ">
               <ClipboardPaste className="size-4" aria-hidden="true" />{t.lectures.doc.paste}
             </button>
           </div>

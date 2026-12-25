@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           ))}
         </div>
         <p className="mt-6">{email ? p.contact(email) : p.noContact}</p>
-        <p className="mt-2"><Link to="/delete-account" className="font-medium text-brand-700 underline underline-offset-4 dark:text-brand-300">{p.howToDelete}</Link></p>
+        <p className="mt-2"><Link to="/delete-account" className="font-medium text-link underline underline-offset-4 ">{p.howToDelete}</Link></p>
       </main>
     </div>
   );

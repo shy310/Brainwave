@@ -84,7 +84,7 @@ export default function SchedulePage() {
       {notificationsSupported() && (
         <Card className="space-y-3 p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300"><Bell className="size-5" aria-hidden="true" /></span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-link"><Bell className="size-5" aria-hidden="true" /></span>
             <p className="min-w-0 flex-1 basis-48 font-medium">{allowed ? ts.enabled : ts.enableWhy}</p>
             {!allowed && <Button size="sm" onClick={() => void turnOn()}>{ts.enable}</Button>}
           </div>

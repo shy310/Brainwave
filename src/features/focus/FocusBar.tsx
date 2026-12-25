@@ -83,7 +83,7 @@ export const FocusBar = ({ className }: { className?: string }) => {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
         {running ? (
           <>
-            <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', s.phase === 'focus' ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}>
+            <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', s.phase === 'focus' ? 'bg-brand-100 text-link dark:bg-brand-900/60 ' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}>
               {s.phase === 'focus' ? <Timer className="size-4" aria-hidden="true" /> : <Coffee className="size-4" aria-hidden="true" />}
             </span>
             <span className="text-sm font-medium">{s.pausedLeft !== null ? tf.paused : s.phase === 'focus' ? tf.focusing : tf.onBreak}</span>

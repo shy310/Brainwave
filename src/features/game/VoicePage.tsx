@@ -213,7 +213,7 @@ const Done = ({ tx, mode, go, count }: { tx: VoiceTexts; mode: Mode; go: (m: Mod
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" onClick={() => go(mode === 'voice' ? 'dials' : 'voice')}>{mode === 'voice' ? tx.toDials : tx.toVoice}</Button>
         <Button size="lg" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => go(mode)}>{tx.again}</Button>
-        <Link to="/videos/example-hum" className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
+        <Link to="/videos/example-hum" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tx.lesson}</Link>
       </div>
     </section>
   );

@@ -28,7 +28,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
       </div>
       <ul className="space-y-2">
         {(all ? fixed : fixed.slice(0, FIRST)).map((m) => (
-          <li key={m.key} data-testid="then-now" className="space-y-2 rounded-2xl bg-surface p-3.5 shadow-[var(--shadow-soft)] [overflow-wrap:anywhere]">
+          <li key={m.key} data-testid="then-now" className="space-y-2 rounded-2xl bg-surface p-3.5 [overflow-wrap:anywhere]">
             <p className="font-medium" dir="auto"><RichInline text={m.question.prompt} /></p>
             <div className="flex items-start gap-3 text-muted">
               <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-hidden="true" />

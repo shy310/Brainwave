@@ -2,7 +2,7 @@ import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
 import { Link, useParams } from 'react-router';
-import { CheckCircle2, Clapperboard, Headphones, MessageCircle, RefreshCw, Sparkles, Target } from '@/ui/icons';
+import { CheckCircle2, Clapperboard, Headphones, MessageCircle, RefreshCw, Target } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { callAi } from '@/lib/api';
@@ -75,7 +75,7 @@ export default function TopicPage() {
             {topic.prerequisites.map((id, i) => {
               const pre = findTopic(id);
               return pre ? (
-                <span key={id}>{i > 0 && ', '}<Link to={`/learn/topic/${id}`} className="font-medium text-brand-700 hover:underline dark:text-brand-300">{pre.topic.title[locale]}</Link></span>
+                <span key={id}>{i > 0 && ', '}<Link to={`/learn/topic/${id}`} className="font-medium text-link hover:underline ">{pre.topic.title[locale]}</Link></span>
               ) : null;
             })}
           </p>
@@ -102,7 +102,7 @@ export default function TopicPage() {
           
           <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
-          <Button size="lg" icon={<Sparkles className="size-5" />} onClick={generate}>
+          <Button size="lg" onClick={generate}>
             {lesson.error ? t.common.tryAgain : t.learn.startLesson}
           </Button>
         </Card>
@@ -123,7 +123,7 @@ export default function TopicPage() {
           <ReadingTools key={key} id={key} parts={parts}>
             <div className="space-y-6">
               <Card className="space-y-6 p-6 sm:p-8">
-                <p data-read="hook" className="rounded-2xl bg-brand-50 px-5 py-4 text-[1.25em] font-medium leading-relaxed text-brand-800 dark:bg-brand-900/40 dark:text-brand-100"><RichInline text={lesson.data.hook} /></p>
+                <p data-read="hook" className="rounded-2xl bg-surface-2 px-5 py-4 text-[1.25em] font-medium leading-relaxed text-link "><RichInline text={lesson.data.hook} /></p>
                 {lesson.data.sections.map((s, i) => (
                   <section key={i} className="space-y-2">
                     {s.heading && <h2 data-read={`h${i}`} className="text-[1.25em] font-semibold leading-[1.4]"><RichInline text={s.heading} /></h2>}

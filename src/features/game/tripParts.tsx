@@ -9,8 +9,8 @@ import type { TripTexts } from './tripTexts';
 
 // What the three ways to play "Draw the walk" have in common.
 
-export const card = 'rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5';
-export const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)] sm:p-5';
+export const card = 'rounded-[var(--radius-card)] bg-surface p-4 sm:p-5';
+export const board = 'rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white sm:p-5';
 export const Mark = ({ ok }: { ok: boolean }) => (
   <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-rose-600')} aria-hidden="true">
     {ok ? <Check className="size-5" weight="bold" /> : <X className="size-5" weight="bold" />}

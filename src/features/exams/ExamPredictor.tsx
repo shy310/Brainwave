@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronDown, RefreshCw, Sparkles, Timer } from '@/ui/icons';
+import { ChevronDown, RefreshCw, Timer } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { callAi } from '@/lib/api';
 import { ltr } from '@/ui/ltr';
@@ -82,7 +82,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
 
       {!prediction || busy ? (
         <Card className="flex flex-col items-center gap-3 p-6 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-brand-300"><Sparkles className="size-6" aria-hidden="true" /></span>
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-link"></span>
           {busy ? <Shimmer text={tp.reading} /> : (
             <>
               <p className="max-w-sm text-sm text-muted">{tp.body}</p>
@@ -110,7 +110,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
                       <li key={k} className="text-sm">
                         <q className="italic" dir="auto">{ltr(e.quote)}</q>
                         <Link to={`/lectures/${e.lectureId}${e.at !== undefined ? `?t=${e.at}` : ''}`}
-                          className="ms-1 whitespace-nowrap font-medium text-brand-700 hover:underline dark:text-brand-300">
+                          className="ms-1 whitespace-nowrap font-medium text-link hover:underline ">
                           {names.get(e.lectureId) ?? ''}{e.at !== undefined ? ` · ${formatTime(e.at)}` : ''}
                         </Link>
                       </li>

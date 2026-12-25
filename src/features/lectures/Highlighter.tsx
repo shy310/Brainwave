@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageSquarePlus, PenLine, Sparkles, Trash2 } from '@/ui/icons';
+import { MessageSquarePlus, PenLine, Trash2 } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
@@ -208,7 +208,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const floating = (x: number, y: number, below: boolean, body: ReactNode, label: string) => createPortal(
     <div role="toolbar" aria-label={label} onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }}
       style={{ left: x, top: y }}
-      className={cn('fixed z-[60] -translate-x-1/2 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lift)] animate-pop-in',
+      className={cn('fixed z-[60] -translate-x-1/2 rounded-2xl border border-line bg-surface p-1.5 animate-pop-in',
         below ? 'origin-top' : '-translate-y-full origin-bottom')}>
       {body}
     </div>, document.body);
@@ -234,12 +234,12 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
               {onAsk && (
                 <button type="button" onClick={() => { const q = pending.quote; window.getSelection()?.removeAllRanges(); setPending(null); onAsk(q); }}
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white transition-transform hover:bg-brand-700 active:scale-95">
-                  <Sparkles className="size-4" aria-hidden="true" />{th.ask}
+                  {th.ask}
                 </button>
               )}
               {onEdit && (
                 <button type="button" onClick={() => { const { block, quote, offset } = pending; window.getSelection()?.removeAllRanges(); setPending(null); onEdit({ block, quote, offset }); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-brand-700 transition-transform hover:bg-brand-500/10 active:scale-95 dark:text-brand-300">
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-link transition-transform hover:bg-surface-2 active:scale-95 ">
                   <PenLine className="size-4" aria-hidden="true" />{th.edit}
                 </button>
               )}

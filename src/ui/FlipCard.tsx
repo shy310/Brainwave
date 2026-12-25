@@ -43,7 +43,7 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className, swi
       <button ref={button} type="button" onClick={flip} aria-pressed={flipped} {...(swipe ? drag : {})}
         className={cn('group relative block w-full rounded-[var(--radius-card)] text-center focus-visible:outline-offset-4', swipe && 'touch-pan-y select-none')}>
         <span key={`${cardId ?? ''}${flipped ? 'back' : 'front'}`}
-          className={cn('flip-in flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] p-6 shadow-[var(--shadow-lift)] transition-colors sm:min-h-72 sm:p-10',
+          className={cn('flip-in flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] p-6 transition-colors sm:min-h-72 sm:p-10',
             // Front: a white card. Back: solid blue, so turning it over is a clear reveal.
             flipped ? 'bg-brand-600 text-white [&_.text-muted]:text-white/75' : 'flashcard-face bg-surface')}>
           {children}

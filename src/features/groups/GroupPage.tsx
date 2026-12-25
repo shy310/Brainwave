@@ -150,7 +150,7 @@ export default function GroupPage() {
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <span className="min-w-0 flex-1 truncate" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>
-              {m.role === 'owner' && <span className="rounded-xl bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{tg.owner}</span>}
+              {m.role === 'owner' && <span className="rounded-xl bg-surface-2 px-2 py-0.5 text-xs font-medium text-link ">{tg.owner}</span>}
               {isOwner && m.user_id !== user?.id && (
                 <Button variant="ghost" size="icon" aria-label={tg.removeMember(m.display_name)}
                   onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await refresh(); }); }); }}>

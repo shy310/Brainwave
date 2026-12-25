@@ -110,7 +110,7 @@ export default function SidesPage() {
   const [title, fact] = REACTION_TEXTS[locale][id];
 
   const side = (label: string, list: Term[], from: number) => (
-    <fieldset className="min-w-0 rounded-[var(--radius-card)] bg-surface p-3 shadow-[var(--shadow-soft)] sm:p-4">
+    <fieldset className="min-w-0 rounded-[var(--radius-card)] bg-surface p-3 sm:p-4">
       <legend className="contents"><span className="mb-2 block text-center text-sm font-semibold text-muted" dir="auto">{label}</span></legend>
       <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
         {list.map((term, k) => {
@@ -148,7 +148,7 @@ export default function SidesPage() {
             </ol>
           </div>
 
-          <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white shadow-[var(--shadow-soft)] sm:p-5" data-testid="board">
+          <div className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 text-white sm:p-5" data-testid="board">
             <p className="sr-only">{text}</p>
             <div className="relative mx-auto aspect-[2/1] w-full low:max-w-[max(24rem,calc(200vh-56rem))] [container-type:inline-size]">
               {(aid > 0 && !crowded) || solved ? <Atoms key={id} scene={scene} stage={stage} /> : (
@@ -175,7 +175,7 @@ export default function SidesPage() {
             </>
           )}
           {solved && (
-            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+            <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
               
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h3 className="font-display text-xl font-bold">{ts.solved}</h3>
@@ -186,7 +186,7 @@ export default function SidesPage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+        <section className="animate-fade-in space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-5">
             <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">

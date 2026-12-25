@@ -85,7 +85,7 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
   const why = answered ? [right ? '' : q.quiz?.whyNot?.[picked!], q.quiz?.explanation].filter(Boolean).join(' ') : undefined;
 
   return (
-    <section aria-labelledby="warm-q" data-wave="card" className="space-y-3 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+    <section aria-labelledby="warm-q" data-wave="card" className="space-y-3 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <p className="flex-1 text-sm font-bold text-link">{tw.title}</p>
         <p className="sr-only">{tw.step(step, WARM_UP)}</p>

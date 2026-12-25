@@ -32,14 +32,14 @@ export const hearing = (history: number[]): 'good' | 'quiet' | 'starting' => {
 export const Waveform = ({ history, paused }: { history: number[]; paused: boolean }) => {
   const slots = Array.from({ length: BARS }, (_, i) => history[history.length - BARS + i]);
   return (
-    <div aria-hidden="true" dir="ltr" className={cn('flex h-28 items-center justify-center gap-[3px] transition-opacity duration-300', paused && 'opacity-40')}>
+    <div aria-hidden="true" dir="ltr" className={cn('flex h-24 items-center short:h-16 justify-center gap-[3px] transition-opacity duration-300', paused && 'opacity-40')}>
       {slots.map((l, i) => (
         l === undefined
-          ? <span key={i} className="size-[3px] shrink-0 rounded-full bg-muted/40" />
+          ? <span key={i} className="size-[3px] shrink-0 rounded-full bg-white/35" />
           : (
-            <span key={i} className="w-[3px] shrink-0 rounded-full bg-fg/80 transition-[height] duration-150 ease-out"
+            <span key={i} className="w-[3px] shrink-0 rounded-full bg-[#7fb8ff] transition-[height] duration-150 ease-out"
               // A floor so silence still shows as a line, and a curve so quiet speech is visible.
-              style={{ height: `${Math.round(6 + Math.sqrt(Math.min(1, l)) * 106)}px` }} />
+              style={{ height: `${Math.round(6 + Math.sqrt(Math.min(1, l)) * 88)}px` }} />
           )
       ))}
     </div>

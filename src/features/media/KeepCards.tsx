@@ -12,7 +12,7 @@ import type { Locale } from '@shared/locales';
 import type { KeepCard, KeptLecture } from '@shared/keep';
 
 const SECTION = 'keep-cards';
-const textLink = 'inline-flex min-h-11 items-center font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300';
+const textLink = 'inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline ';
 
 /** At the end of the player: go to the cards and try them from memory. */
 export const RememberButton = () => {

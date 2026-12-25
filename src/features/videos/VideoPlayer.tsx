@@ -218,7 +218,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           {/* A phone gets a taller picture, so the words on it can be bigger. A question may grow past it. */}
           <div data-testid="stage" data-still={!playing && !held || undefined} onClick={() => { if (started && !asking) press(); }}
             className={cn('relative grid grid-cols-1 overflow-hidden rounded-2xl bg-brand-950 text-white [container-type:inline-size] [&_:not(pre)>code]:bg-white/15',
-              full ? 'w-[min(100cqw,133cqh)] sm:w-[min(100cqw,177.7cqh)]' : 'w-full shadow-[var(--shadow-lift)]')}>
+              full ? 'w-[min(100cqw,133cqh)] sm:w-[min(100cqw,177.7cqh)]' : 'w-full')}>
             <div className="col-start-1 row-start-1 aspect-[4/3] w-full sm:aspect-video" aria-hidden="true" />
             {started ? (
               <div key={saying ? 'say' : picture} className={cn('animate-fade-in', asking ? 'col-start-1 row-start-1 min-w-0' : 'absolute inset-0')}>{view}</div>
@@ -311,7 +311,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       {source && <LectureWords quote={source} className="min-h-[4.5rem]" />}
 
       {/* Everything that is said, to read, search and jump: tap a sentence to hear it. */}
-      <details className="group rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
+      <details className="group rounded-[var(--radius-card)] bg-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-display text-lg font-bold sm:px-6 [&::-webkit-details-marker]:hidden">
           {t.videos.parts}<ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>

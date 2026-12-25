@@ -87,7 +87,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-5">
         <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem]">
@@ -122,7 +122,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
           <ol className="flex gap-1.5" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
         </span>
       </div>
-      <div ref={board} className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-5" data-testid="board" data-case={id}>
+      <div ref={board} className="rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-5" data-testid="board" data-case={id}>
         {arrows && <p className="sr-only">{tx.board}: {c.pushed.forces.map((f) => `${f.name}, ${newtons(f.n)}, ${tx.goes[f.way]}`).join('; ') || tx.none}.</p>}
         <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-52rem))] text-white [container-type:inline-size]" dir="ltr">
           <ForcesDrawing key={`${id}${run}`} pushed={c.pushed} scale={scale} going={done || c.ask === 'wins'} until={c.until} icon={CASES[id].icon} russian={russian} seen={() => arrows} net={done && c.pushed.forces.length > 0} />
@@ -148,7 +148,7 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
       </div>
       <div role="status">
         {done && (
-          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+          <div className="animate-fade-in rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
             <p className="font-display text-lg font-bold">{picked === c.answer ? tx.right : tx.wrong} {truth(tx, c)}</p>
             <p className="mt-1">{why(tx, c, newtons)} {but}</p>
           </div>

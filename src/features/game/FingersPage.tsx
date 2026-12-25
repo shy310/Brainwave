@@ -71,7 +71,7 @@ export default function FingersPage() {
                   {lectures.map((l) => (
                     <li key={l.id}>
                       <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 font-medium hover:bg-surface-2">
-                        <BookOpen className="size-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" /><span className="min-w-0 flex-1 truncate" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span><ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
+                        <BookOpen className="size-5 shrink-0 text-link" aria-hidden="true" /><span className="min-w-0 flex-1 truncate" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span><ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
@@ -157,7 +157,7 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
         {q.options.map((o, i) => {
           const good = over && i === q.correctIndex, bad = over && i === picked && !right;
           const body = <><Fingers n={i + 1} className="size-10 shrink-0" /><span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums">{i + 1}<span className="sr-only">.</span></span><span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>{(good || bad) && <Mark ok={good} />}</>;
-          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug shadow-[var(--shadow-soft)] transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
+          const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
           return <li key={i}>{picking ? <button type="button" className={cn(cls, 'hover:bg-surface-2')} onClick={() => pick(i)}>{body}</button> : <div className={cls}>{body}</div>}</li>;
         })}
       </ol>
@@ -210,7 +210,7 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
         </div>
         <div className="mx-auto flex max-w-md flex-col gap-2">
           <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
-          <Link to={source.back} className={cn(linkButton, 'text-brand-700 hover:bg-surface-2 dark:text-brand-300')}><span className="truncate" dir="auto">{source.title ?? tx.back}</span></Link>
+          <Link to={source.back} className={cn(linkButton, 'text-link hover:bg-surface-2 ')}><span className="truncate" dir="auto">{source.title ?? tx.back}</span></Link>
         </div>
       </div>
       {missed.length > 0 && (

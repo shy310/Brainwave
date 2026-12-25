@@ -49,7 +49,7 @@ export default function OnboardingPage() {
       <Logo className="mb-4 self-center" />
       {/* Wave waves hello from just above the card. */}
       
-      <Card className="p-6 pt-8 shadow-[var(--shadow-lift)] sm:p-8 sm:pt-10 animate-fade-up">
+      <Card className="p-6 pt-8 sm:p-8 sm:pt-10 animate-fade-up">
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>
             <h1 className="text-3xl font-bold">{t.onboarding.title}</h1>

@@ -9,7 +9,7 @@ import { alike, answerTip, gaps, MOST_FIELD, MOST_POINTS, newPoint, tasksIn, wan
 import type { EssayTexts } from './essayTexts';
 
 type Change = (patch: (e: Essay) => Partial<Essay>) => void;
-const box = 'rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]';
+const box = 'rounded-[var(--radius-card)] bg-surface';
 const PARTS = ['text', 'evidence', 'why'] as const;
 
 /** A field that grows with what is written in it (older browsers: a corner to pull). */
@@ -132,7 +132,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
           {left.length ? (
             <div className="space-y-1">
               <p className="text-sm text-muted">{tx.next}{left.length > 1 && <> ({tx.later(left.length - 1)})</>}</p>
-              <button type="button" onClick={() => go(left[0])} className="flex min-h-11 w-full items-center gap-2 text-start font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+              <button type="button" onClick={() => go(left[0])} className="flex min-h-11 w-full items-center gap-2 text-start font-semibold text-link underline-offset-4 hover:underline ">
                 <span className="min-w-0 flex-1">{'point' in left[0] ? tx.gap[left[0].kind](left[0].point + 1) : tx.gap[left[0].kind]}</span><ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
               </button>
             </div>
@@ -174,7 +174,7 @@ const InOneGo = ({ tx, essay, change }: { tx: EssayTexts; essay: Essay; change: 
       <ol ref={list} className="space-y-1">
         {essay.points.map((p, i) => (
           <li key={p.id} data-id={p.id} className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-1.5 w-5 shrink-0 font-display font-bold text-brand-700 dark:text-brand-300">{i + 1}</span>
+            <span aria-hidden="true" className="mt-1.5 w-5 shrink-0 font-display font-bold text-link">{i + 1}</span>
             <bdi className={cn('min-w-0 flex-1 py-1.5 [overflow-wrap:anywhere]', !p.text.trim() && 'text-muted')}>{p.text.trim() || tx.point(i + 1)}</bdi>
             {n > 1 && (
               <span className="flex shrink-0">

@@ -49,7 +49,7 @@ export default function WordsPage() {
             const pairs = wordsOf(l.flashcards), n = knownCount(l.id, pairs, states);
             return (
               <li key={l.id}>
-                <Link to={`/words/${l.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] transition-transform duration-200 active:scale-[0.99] sm:p-5">
+                <Link to={`/words/${l.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 transition-transform duration-200 active:scale-[0.99] sm:p-5">
                   <span className="min-w-0 flex-1 space-y-2">
                     <span className="block font-display text-lg font-bold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{l.title}</span>
                     <span className="block text-sm text-muted">{l.flashcards?.words?.spell?.length ? tx.spelling : languageName(l.flashcards!.words!.lang, locale)} · {n === pairs.length ? tx.allKnown : n ? tx.known(n, pairs.length) : tx.count(pairs.length)}</span>

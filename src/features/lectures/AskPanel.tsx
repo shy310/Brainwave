@@ -25,6 +25,8 @@ export interface AskPanelHandle {
   open: (opener?: HTMLElement | null) => void;
   /** Open and ask the tutor to explain these words from the lecture. */
   explain: (quote: string) => void;
+  /** Open and ask this. */
+  ask: (words: string, opener?: HTMLElement | null) => void;
 }
 
 const MAX_QUOTE = 400;
@@ -60,6 +62,7 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
   const opener = useRef<HTMLElement | null>(null);
   useImperativeHandle(handle, () => ({
     open: (from) => { if (from) opener.current = from; setOpen(true); },
+    ask: (q, from) => { if (from) opener.current = from; if (chat.current) chat.current.ask(q); else { pendingAsk.current = q; setOpen(true); } },
     explain: (quote) => {
       const q = ta.explain(quote.replace(/\s+/g, ' ').trim().slice(0, MAX_QUOTE));
       if (chat.current) chat.current.ask(q); else { pendingAsk.current = q; setOpen(true); }
@@ -118,14 +121,14 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
       {chip && !open && (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => askAbout(chip.text)}
           style={{ left: chip.x, top: chip.y }}
-          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-xl bg-fg px-3 py-1.5 text-sm font-medium text-bg shadow-lg print:hidden">
+          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-xl bg-fg px-3.5 py-2 text-[15px] font-semibold text-bg shadow-[var(--shadow-float)] print:hidden">
           <MessageCircleQuestion className="size-4" aria-hidden="true" />{ta.aboutSelection}
         </button>
       )}
 
       {!open && !hidden && !handle && (
         <button ref={(el) => { opener.current = el; }} type="button" onClick={() => setOpen(true)}
-          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 font-medium text-white shadow-[var(--shadow-lift)] hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
+          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 font-medium text-white hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
           <MessageCircleQuestion className="size-5" aria-hidden="true" />{ta.open}
         </button>
       )}
@@ -135,9 +138,9 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
         <div className={cn('fixed inset-0 z-50 m-0! flex justify-end print:hidden', docked ? 'pointer-events-none' : 'bg-black/30')}
           onClick={(e) => { if (!docked && e.target === e.currentTarget) setOpen(false); }}>
           <div ref={panel} role="dialog" aria-modal={!docked} aria-label={ta.title}
-            className="pointer-events-auto flex h-full w-full flex-col bg-bg shadow-2xl animate-panel-in sm:max-w-md sm:border-s sm:border-line">
-            <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-              <h2 className="flex-1 font-semibold">{ta.title}</h2>
+            className="pointer-events-auto flex h-full w-full flex-col bg-bg animate-panel-in sm:max-w-md sm:border-s-[1.5px] sm:border-line">
+            <div className="flex items-center gap-2 border-b-[1.5px] border-line px-4 py-3">
+              <h2 className="flex-1 text-lg font-extrabold leading-tight">{ta.title}</h2>
               {count > 0 && <Button variant="ghost" size="icon" aria-label={t.tutor.newChat} title={t.tutor.newChat} onClick={() => chat.current?.reset()}><Plus className="size-5" aria-hidden="true" /></Button>}
               <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
               <Button variant="ghost" size="icon" aria-label={ta.close} onClick={() => setOpen(false)}>

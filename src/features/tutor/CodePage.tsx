@@ -93,7 +93,7 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
         
         <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
       </header>
-      <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
+      <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
         <CodeInput tx={tx} boxRef={box} value={board.code} onChange={(code) => { setBoard((b) => ({ ...b, code })); setStop(undefined); }} bad={stop?.line} describedBy={stop ? 'code-stop' : undefined} />
         {stop && (
           <Alert tone="error">
@@ -180,7 +180,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
           <h1 className="min-w-0 font-display text-xl font-bold">{sample ? tx.samples[sample].title : tx.title}</h1>
           {!done && <Button size="sm" variant="secondary" className="shrink-0" onClick={rewrite}>{tx.change}</Button>}
         </div>
-        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
+        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
           <Listing tx={tx} lines={lines} steps={steps} at={at} next={next?.line ?? asksIn} asking={Boolean(open)} />
           <div ref={controls} tabIndex={-1} className="space-y-4 p-4 outline-none sm:p-6">
             {open ? (
@@ -230,7 +230,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
         </section>
       </div>
       {chat && (
-        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tx.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={tx.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.codeChat.${code}`} context={context} emptyTitle={tx.chatEmpty} starters={tx.starters} />

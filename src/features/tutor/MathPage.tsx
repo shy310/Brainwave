@@ -134,7 +134,7 @@ export default function MathPage() {
           
           <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tb.title}</h1><p className="text-muted">{tb.subtitle}</p></div>
         </header>
-        <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
+        <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
           {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{tb.bad}</p>}
           <div className="flex flex-wrap gap-2">
@@ -143,7 +143,7 @@ export default function MathPage() {
           </div>
         </section>
         {habits.length > 0 && (
-          <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
+          <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
             <h2 className="font-display text-lg font-bold">{tb.watch}</h2>
             <ul className="space-y-3">
               {habits.map((h) => (
@@ -164,7 +164,7 @@ export default function MathPage() {
             {kinds.map((k) => (
               <button key={k} type="button" onClick={() => give(k)}
                 className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3 text-center text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-surface-2 active:scale-[0.98]">
-                <span aria-hidden="true" className="whitespace-nowrap text-base text-brand-700 min-[24rem]:text-lg dark:text-brand-200"><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
+                <span aria-hidden="true" className="whitespace-nowrap text-base text-link min-[24rem]:text-lg "><RichInline text={SAMPLE[k]} /></span>{tb.kinds[k]}
               </button>
             ))}
           </div>
@@ -180,7 +180,7 @@ export default function MathPage() {
       <div className="min-w-0 space-y-4">
         <BackLink to="/tutor" label={t.tutor.title} />
         {wanted && open && <Suspense fallback={null}><Unfinished kind="math" name={tb.kinds[wanted]} onTake={() => { give(wanted); leave(); }} onKeep={leave} /></Suspense>}
-        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]">
+        <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
           <header className="flex flex-wrap items-center gap-3 bg-brand-950 p-4 text-white sm:px-6">
             <div className="min-w-0 flex-[1_1_14rem]">
               <h1 className="text-sm font-semibold">{tb.exercise}</h1>
@@ -256,7 +256,7 @@ export default function MathPage() {
       </div>
 
       {chat && (
-        <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
+        <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
           <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tb.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.boardChat.${problem}`} context={context} emptyTitle={tb.chatEmpty} starters={tb.chatStarters} />

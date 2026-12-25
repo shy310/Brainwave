@@ -20,7 +20,7 @@ import { FIRST, STORY_TEXTS, type StoryTexts } from './storyTexts';
 import { showAfter } from './showAfter';
 
 type Voice = ReturnType<typeof useSayLines>;
-const paper = 'rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)]';
+const paper = 'rounded-[var(--radius-card)] bg-surface';
 
 /** Story in bars: which picture tells the story? Only then come the numbers and the sum. Needs no lectures, and nobody is timed. */
 export default function StoryPage() {
@@ -162,7 +162,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
         <div role="group" aria-label={tx.pictures} className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {task.pics.map(({ pic, slip }, i) => (
             <button key={i} type="button" data-pic={slip ?? 'right'} aria-label={seen(pic, null)} aria-disabled={out.includes(i) || undefined} onClick={() => pick(i)}
-              className={cn(paper, 'pressable relative p-3 text-start ring-2 transition-shadow', out.includes(i) ? 'ring-transparent' : 'ring-transparent hover:ring-brand-500')}>
+              className={cn(paper, 'pressable relative p-3 text-start ring-2', out.includes(i) ? 'ring-transparent' : 'ring-transparent hover:ring-brand-500')}>
               <span className={cn('block', out.includes(i) && 'opacity-50')}>{picture(pic, null)}</span>
               {/* On a phone the reason stands where the finger is. */}
               {note && out.at(-1) === i && <span className="mt-2 block animate-fade-in font-semibold sm:hidden" aria-hidden="true">{withSign(note, tx)}</span>}

@@ -44,7 +44,7 @@ export const StandNow = ({ stand, locale, before }: { stand: Stand; locale: Loca
     </div>
   );
   return (
-    <section data-testid="stand-now" className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+    <section data-testid="stand-now" className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
       <h2 className="font-display text-lg font-bold">{tx.now}</h2>
       {now === null ? (
         <>

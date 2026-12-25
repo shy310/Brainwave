@@ -16,7 +16,7 @@ const MID = 104;
 export const DiveScene = ({ depth, face }: { depth: number; face: Feeling }) => {
   const t = useT().game.dive;
   return (
-    <div className="relative h-52 overflow-hidden rounded-[var(--radius-card)] bg-brand-950 text-white shadow-[var(--shadow-soft)]" dir="ltr">
+    <div className="relative h-52 overflow-hidden rounded-[var(--radius-card)] bg-brand-950 text-white" dir="ltr">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 transition-transform duration-[900ms] ease-[var(--ease-out)] motion-reduce:transition-none"
         style={{ height: DEEPEST * PX + 320, transform: `translateY(${-depth * PX}px)`, background: `linear-gradient(#dbeaff 0, #dbeaff ${MID - 30}px, #3d98ff ${MID - 28}px, #0064e6 ${MID + 60}px, #0b2559 ${MID + 300}px, #061533 100%)` }}>
         <svg className="absolute inset-x-0 h-5 w-full" style={{ top: MID - 44 }} preserveAspectRatio="none" viewBox="0 0 400 20"><path d="M0 12 Q25 2 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V20 H0Z" fill="#3d98ff" /></svg>

@@ -297,7 +297,7 @@ export default function LecturesPage() {
                       className="flex min-h-14 w-full items-center gap-3 text-start hover:text-link">
                       <FolderIcon className="size-[18px] shrink-0 text-muted" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{f.name}</span>
-                      {on && <Check className="size-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />}
+                      {on && <Check className="size-5 shrink-0 text-link" aria-hidden="true" />}
                     </button>
                   );
                 })}

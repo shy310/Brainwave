@@ -35,7 +35,7 @@ const GAMES = ['where', 'moths', 'clock'] as const;
 export default function TryNow() {
   const { t, locale } = useI18n();
   const tx = TRY_TEXTS[locale];
-  const card = 'pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70';
+  const card = 'pressable lift group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line/70';
   const words = (kind: string, title: string, young?: boolean) => (
     <span className="flex-1 p-3 sm:p-4">
       <span className="block text-sm text-muted">{kind}{young && ` · ${tx.young}`}</span>
@@ -53,7 +53,7 @@ export default function TryNow() {
           <li key={g} className="flex"><Link to={`/play/${g}`} className={cn(card, 'w-full')}><GameArt game={g} className="h-24 w-full bg-[#0b2559] sm:h-32" />{words(tx.kinds.game, t.game[g].name, g === 'clock')}</Link></li>
         ))}
       </ul>
-      <p className="mt-4"><Link to="/play" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline dark:text-brand-300">{tx.all}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" /></Link></p>
+      <p className="mt-4"><Link to="/play" className="inline-flex min-h-11 items-center gap-2 font-semibold text-link hover:underline ">{tx.all}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" /></Link></p>
     </>
   );
 }

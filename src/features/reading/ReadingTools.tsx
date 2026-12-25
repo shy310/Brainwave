@@ -132,22 +132,22 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
   };
 
   const change = (next: Partial<Look>) => { const x = { ...look, ...next }; setLook(x); storage.set(LOOK_KEY, JSON.stringify(x)); };
-  const chip = 'inline-flex h-9 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-sm font-bold shadow-[var(--shadow-soft)] ring-1 ring-line/70 transition-transform duration-150 hover:bg-surface-2 active:scale-95';
+  const chip = 'inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 font-semibold text-link hover:bg-surface-2';
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+      <div className="-mx-2.5 flex flex-wrap items-center justify-between gap-1 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           {before}
           {parts.length > 0 && (
             <button ref={opener} type="button" onClick={start} disabled={open} className={cn(chip, 'disabled:opacity-50')}>
-              <Volume2 className="size-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />{stopped > 0 && stopped < parts.length - 1 ? tr.goOn : tr.listen}
+              <Volume2 className="size-5" aria-hidden="true" />{stopped > 0 && stopped < parts.length - 1 ? tr.goOn : tr.listen}
             </button>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" aria-label={tr.look} title={tr.look} aria-expanded={showLook} onClick={() => setShowLook((x) => !x)} className={cn(chip, 'w-11 justify-center px-0', showLook && 'ring-2 ring-brand-600')}>
-            <TextAa className="size-5 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+          <button type="button" aria-label={tr.look} title={tr.look} aria-expanded={showLook} onClick={() => setShowLook((x) => !x)} className={cn(chip, 'w-11 justify-center px-0', showLook && 'bg-surface-2')}>
+            <TextAa className="size-6" aria-hidden="true" />
           </button>
           {after}
         </div>
@@ -175,14 +175,14 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
       )}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the player's buttons do the same from the keyboard */}
       <div ref={root} onClickCapture={onTap} data-spacing={look.spacing || undefined} data-joined={lang === 'ar' || undefined}
-        className={cn('reading-look space-y-4', open && !ended && 'is-reading')} style={{ '--read-size': SIZES[look.size] } as CSSProperties}>
+        className={cn('reading-look space-y-8', open && !ended && 'is-reading')} style={{ '--read-size': SIZES[look.size] } as CSSProperties}>
         {children}
       </div>
       {open && (
         <>
           <div aria-hidden="true" className="h-44 print:hidden" />
           {/* On the body: inside a part of the page that moves, "fixed" would stay with that part. */}
-          {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-bg from-40% via-bg/80 to-transparent px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
+          {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 print:hidden">
             <section aria-label={tr.player} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
               className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
               <div className="flex items-baseline justify-between gap-3 px-1 text-sm">

@@ -47,7 +47,7 @@ export default function TenPage() {
       <GameHead name={t.game.ten.name} />
       <Segmented<TenPart> fill even={false} label={tx.part} value={part} onChange={go} options={TEN_PARTS.map((p) => ({ value: p, label: tx.parts[p], icon: ICONS[p], sign: p === 'add' || p === 'take' }))} />
       {over ? (
-        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center shadow-[var(--shadow-soft)]">
+        <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center">
           <WaveHere />
           <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
@@ -144,7 +144,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
 
       {/* The frames always read from left to right, like the numbers. */}
       <div dir="ltr" role="group" aria-label={tx.frame} data-testid="frames" data-filled={filled || undefined}
-        className="relative rounded-[var(--radius-card)] bg-[#0b2559] p-3 shadow-[var(--shadow-soft)] sm:p-4">
+        className="relative rounded-[var(--radius-card)] bg-[#0b2559] p-3 sm:p-4">
         {/* Two frames are smaller on a phone, so the numbers to choose from stay in sight. */}
         <div className={cn('relative', frames > 1 && 'mx-auto max-w-[13.5rem] sm:max-w-xs low:max-w-[10rem] short:max-w-[10.5rem]')}>
           {Array.from({ length: frames }, (_, f) => (
@@ -177,7 +177,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
       </div>
 
       {right ? (
-        <div className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]" role="status">
+        <div className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4" role="status">
           <p className="flex items-start gap-3 font-display text-xl font-bold">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{yes}
           </p>
