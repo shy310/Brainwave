@@ -19,6 +19,14 @@ export const moments = {
   set: (id: string, at: number[]) => { if (at.length) storage.set(MOMENTS + id, JSON.stringify(at)); else storage.remove(MOMENTS + id); },
 };
 
+/** The side a listener took before a debate, on this device: 0, 1, or 2 for "not sure". */
+const STAND = 'bw.stand.';
+export const stood = {
+  get: (id: string): 0 | 1 | 2 | undefined => ({ 0: 0, 1: 1, 2: 2 } as const)[storage.get(STAND + id) ?? ''],
+  set: (id: string, side: 0 | 1 | 2) => storage.set(STAND + id, String(side)),
+  remove: (id: string) => storage.remove(STAND + id),
+};
+
 /** How far the student got in a lesson or episode, on this device: for the list, the front page, and a good place to go on. */
 export interface Went {
   kind: 'video' | 'podcast';

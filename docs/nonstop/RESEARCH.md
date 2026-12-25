@@ -1141,3 +1141,14 @@ Search summaries, not full papers.
 - **Estimates** are often wrong by a whole place ([study](https://www.frontiersin.org/articles/10.3389/fpsyg.2018.01644/pdf)). -> After each sum a rough check or the sum backwards.
 - **Layouts differ**: Russia writes the result under the divisor ([University of Duisburg-Essen](https://www.uni-due.de/imperia/md/content/prodaz/s-r-russland.pdf)). Nothing reliable found for Israel and Arab countries.
 - **Apps**: a maths teacher praises [Long Division](https://apps.apple.com/us/app/long-division/id341041204) for showing every step, for children who can't write well by hand, and wishes for bigger digits. -> Big boxes, large number keys.
+
+## Cycle 104: debates, and music while studying
+
+Search summaries, not full papers. The study on music itself was blocked here.
+
+- **Music** ([Souza and Barbosa 2023](https://journalofcognition.org/articles/273)): students did memory, reading and arithmetic tasks in silence, with instrumental music and with songs. Songs hurt memory and reading (d about -0.3); instrumental music neither clearly hurt nor helped. -> The episode's facts.
+- An older [meta-analysis](https://martin-vasilev.github.io/papers/background_music_distraction.pdf) finds the same: a small harm for reading, bigger with lyrics. Research on boring, simple tasks is [mixed](https://link.springer.com/article/10.1007/s00426-024-01963-8). -> Theo's "it gets me to sit down" is said as his own experience.
+- **Voting before and after** is how [Intelligence Squared](https://www.wikipedia.org/wiki/IQ2) runs its debates; the organisers say many listeners move, and that people like to talk about their own change of mind ([PCMA](https://www.pcma.org/formal-debate-boosts-audience-engagement/), their own numbers). -> "Where do you stand?" before and after.
+- **Dialogue or monologue**: watching two people talk teaches more in some studies, mostly when students watch together and are active ([Chi and others](https://education.asu.edu/sites/default/files/lcl/why_students_learn_more_from_dialogue.pdf)). -> The listener gets something to do.
+- **Arguing to understand** works better than arguing to win ([Asterhan and Babichenko](https://scholars.huji.ac.il/sites/default/files/christaasterhan/files/asterhanbabichenko_jep_inpress_preproofed_0.pdf)). -> No winner; both hosts give something up, and you see the other side's best point.
+- **NotebookLM** has a debate format with two hosts who take opposite positions ([Google](https://support.google.com/notebooklm/answer/16212820)); a reviewer found it a little long ([CNET on AOL](https://www.aol.com/news/notebooklms-audio-overviews-ai-voices-214600725.html)). In what I read, the listener has no side of their own there.

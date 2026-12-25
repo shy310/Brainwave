@@ -32,6 +32,10 @@ const GuessSchema = z.object({
   replies: z.array(z.string().max(300)).max(4),
 });
 
+/** A debate without one right answer: the listener takes a side before it and is asked again after it. */
+export interface Stand { question: string; /** The side of host 0, and of host 1. */ sides: string[]; /** The strongest point for each side. */ best: string[] }
+const StandSchema = z.object({ question: z.string().max(160), sides: z.array(z.string().max(80)).max(3), best: z.array(z.string().max(320)).max(3) });
+
 export const PodcastLineSchema = z.object({
   speaker: z.number().int().min(0).max(1),
   text: z.string().min(1).max(1200),
@@ -55,12 +59,13 @@ export const PodcastScriptSchema = z.object({
   lines: z.array(PodcastLineSchema).min(8).max(140),
   /** What to remember, for the card at the end. */
   takeaways: z.array(z.string().max(200)).max(5).default([]).catch([]),
+  stand: StandSchema.nullish().catch(null),
   /** For Review, days later. */
   cards: KeepCardsSchema,
 });
 /** A saved episode; ones made before paces existed lack the newer fields. */
 export interface PodcastLine { speaker: number; text: string; chapter: string; pace?: Pace; tone?: Tone; check?: string; from?: string; guess?: Guess | null }
-export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[] }
+export interface PodcastScript { title: string; hosts: { name: string; role: string }[]; lines: PodcastLine[]; takeaways?: string[]; cards?: KeepCard[]; stand?: Stand | null }
 
 export const PodcastInputSchema = z.object({
   source: MediaSourceSchema,
@@ -166,6 +171,13 @@ const prepareGuess = (l: PodcastLine, where: string, problems: string[]): Guess 
   return { options: at.map((i) => options[i]), answer: at.indexOf(g.answer), replies: at.map((i) => replies[i]) };
 };
 
+/** The question before a debate, or null when a part is missing. An episode is as good without it, so that's no reason for a second try. */
+const prepareStand = (s: Stand | null | undefined): Stand | null => {
+  if (!s) return null;
+  const [question, sides, best] = [cleanSpoken(s.question), s.sides.map(cleanSpoken), s.best.map(cleanSpoken)];
+  return question && sides.length === 2 && best.length === 2 && [...sides, ...best].every(Boolean) && opening(sides[0], 20) !== opening(sides[1], 20) ? { question, sides, best } : null;
+};
+
 export interface PreparedPodcast { script: PodcastScript; /** What a second try should fix, worst first. */ problems: string[]; /** Teaches nothing false and is in the right language. */ usable: boolean }
 
 /** Clean an episode, and say what keeps it from sounding like two real people. */
@@ -195,7 +207,9 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   }
   if (lines[0]) { lines[0].pace = ''; lines[0].chapter ||= raw.title; }
   const kept = prepareCards(raw.cards, { clean: cleanSpoken, isTrue: checkEquation, inLanguage: (x) => inLanguage(x, locale) });
+  const stand = prepareStand(raw.stand);
   const script: PodcastScript = {
+    ...(stand && { stand }),
     cards: kept.cards,
     title: raw.title.trim(),
     hosts: raw.hosts.map((h) => ({ name: h.name.trim(), role: h.role?.trim() ?? '' })),
@@ -211,7 +225,7 @@ export const preparePodcast = (raw: PodcastScript, o: { locale: Locale; length?:
   // Also the sums nobody wrote into "check".
   serious.push(...spokenProblems(turns.map((l) => l.text), (i) => `Line ${i + 1}`));
   const all = turns.map((l) => l.text).join(' ');
-  const aside = lines.flatMap((l) => (l.guess ? [...l.guess.options, ...l.guess.replies] : [])).join(' ');
+  const aside = [...lines.flatMap((l) => (l.guess ? [...l.guess.options, ...l.guess.replies] : [])), ...(stand ? [stand.question, ...stand.sides, ...stand.best] : [])].join(' ');
   const rightLanguage = inLanguage(all, locale) && (!aside || inLanguage(aside, locale));
   if (!rightLanguage) serious.push('The lines are not in the language that was asked for.');
 

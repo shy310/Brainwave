@@ -12,7 +12,7 @@ export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'fingers' | 'moths' | 'clock' | 'coins' | 'columns' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
   | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets' | 'lessonPill' | 'lessonCoin'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
-  | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
+  | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'episodeSongs' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
 export interface Find {
   to: string; tool: Tool;
@@ -91,6 +91,7 @@ export const FINDS: Record<FindId, Find> = {
   videos: { to: '/videos', tool: 'videos' },
   podcasts: { to: '/podcasts', tool: 'podcasts' },
   episodePump: { to: '/podcasts/example-pump', tool: 'podcasts', topics: at('hist-h-t2') },
+  episodeSongs: { to: '/podcasts/example-songs', tool: 'podcasts' },
   episodePositive: { to: '/podcasts/example-positive', tool: 'podcasts', topics: at('math-h2-t5') },
   episodePuddle: { to: '/podcasts/example-puddle', tool: 'podcasts', topics: at('sci-k-t3', 'sci-e13-t5') },
   guest: { to: '/podcasts/guest', tool: 'podcasts' },

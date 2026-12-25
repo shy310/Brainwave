@@ -80,7 +80,8 @@ test('somebody else’s sum: a right column is called right, and the second miss
   await expect(page.getByRole('heading', { name: en.look })).toBeFocused();
   await page.locator('[data-col="0"]').click();
   await expect(page.getByText(en.colFine)).toBeVisible();
-  await page.locator('[data-col="2"]').click();
+  // The sum has two columns or three, so the miss is on the ones again.
+  await page.locator('[data-col="0"]').click();
   await expect(page.getByText(en.shown)).toBeVisible();
   await expect(page.getByText(en.bugs.forgotOver)).toBeVisible();
 });

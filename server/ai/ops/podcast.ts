@@ -10,10 +10,12 @@ import { describeSource, tooLongToHear } from './media.js';
 import { isSenior, isYoung } from '../../../shared/grades.js';
 import { POSITIVE_EPISODE } from '../../../shared/examples/positive.js';
 import { PUDDLE_EPISODE } from '../../../shared/examples/puddle.js';
+import { SONGS_EPISODE } from '../../../shared/examples/songs.js';
 
 const STYLE: Record<PodcastStyle, string> = {
   chat: `Style: two friends. Host 0 needs or wants to understand this and brings real life into it; host 1 knows it well and enjoys it. Host 0 is no straight man: they guess, get it wrong, object, and near the end say the idea better than host 1 did.`,
-  debate: `Style: a friendly argument. Each host holds one side of a question people really disagree about, with true facts. If the topic has one right answer, one host defends the belief most people hold, and has good reasons for it. Both score points and both have to give something up. End with what they agree on, and with what a student should write in a test.`,
+  debate: `Style: a friendly argument. Each host holds one side of a question people really disagree about, with true facts. If the topic has one right answer, one host defends the belief most people hold, and has good reasons for it. Both score points and both have to give something up. End with what they agree on, and with what a student should write in a test.
+Only if people who know the facts can still disagree, also give "stand", and the listener takes a side before the episode and again after it: "question" (the disputed question, short), "sides" (exactly two answers in at most 6 words, first the side of host 0, then of host 1) and "best" (for each side, in the same order, its strongest point in one or two sentences, true and said in the episode). If the question has one right answer, leave "stand" out.`,
   story: `Style: a true story. Host 0 tells it: a person, a place, a problem, what they tried, what went wrong. Host 1 keeps interrupting: doubts it, guesses what comes next, asks what the listener would ask. The idea to learn is what solves the story. Only real people and events you are sure of. Never invent a quote.`,
   exam: `Style: practice for an exam. Host 0 sets traps, host 1 falls into some of them and works out loud, step by step. Pick the kinds of question that really come up and the mistakes that really cost points. Several questions go to the listener, each followed by time to think.`,
 };
@@ -85,8 +87,8 @@ When a line contains a calculation or its result, put it in "check" as plain mat
 ${KEEP_CARDS_PROMPT} Unlike the lines, cards are read, not spoken: digits are fine.
 Write everything in ${language}, the way people really speak it.${isYoung(ctx.grade) ? YOUNGEST : ''}
 
-Here is a good short episode ${isYoung(ctx.grade) ? 'for a child in first grade' : isSenior(ctx.grade) ? 'in the "debate" style, on another topic, for the last school years and university' : `in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
-${JSON.stringify((isYoung(ctx.grade) ? PUDDLE_EPISODE : isSenior(ctx.grade) ? POSITIVE_EPISODE : PODCAST_EXAMPLES)[ctx.locale])}`,
+Here is a good short episode ${isYoung(ctx.grade) ? 'for a child in first grade' : style === 'debate' ? 'in the "debate" style, on another topic' : isSenior(ctx.grade) ? 'in the "debate" style, on another topic, for the last school years and university' : `in the "${PODCAST_EXAMPLE_STYLE[ctx.locale]}" style, on another topic and for grade ${PODCAST_EXAMPLE_LEVEL[ctx.locale]}`}. Learn from its craft. Don't reuse its names, jokes, wording or structure.
+${JSON.stringify((isYoung(ctx.grade) ? PUDDLE_EPISODE : style === 'debate' ? SONGS_EPISODE : isSenior(ctx.grade) ? POSITIVE_EPISODE : PODCAST_EXAMPLES)[ctx.locale])}`,
       },
     ];
   },

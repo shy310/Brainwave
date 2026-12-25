@@ -12,7 +12,7 @@ import type { Tone } from '@shared/tone';
 import { CHOOSE_MS, gapBefore, type PodcastScript } from '@shared/podcast';
 import { estimateMs, speak, useVoices, type Voice } from '@/features/media/speech';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
-import { clock, listened, moments, went } from '@/features/media/place';
+import { clock, listened, moments, stood, went } from '@/features/media/place';
 import { sting } from '@/features/media/sting';
 import { VOICE_PAIRS } from '@shared/tts';
 import { usePlayback } from '@/features/media/usePlayback';
@@ -21,6 +21,7 @@ import { RaiseHand, type AskedQuestion } from './RaiseHand';
 import { YourAnswer, YourTurn } from './YourTurn';
 import { lineMeant } from '@shared/moments';
 import { Moments } from './Moments';
+import { StandNow, TakeASide } from './Stand';
 import { OnTheGo } from './OnTheGo';
 import { HostFace } from './HostFace';
 import { TONE_TEXTS } from './toneTexts';
@@ -90,6 +91,9 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   });
   const { index, playing, waiting, ended, play, pause, seek, toggle } = usePlayback(units, rate, left);
   const [started, setStarted] = useState(false);
+  // A debate: which side the listener is on before it begins.
+  const [side, setSide] = useState(() => (script.stand ? stood.get(id) : undefined));
+  const asking = Boolean(script.stand) && !started && index === 0 && side === undefined;
   useEffect(() => { if (playing) setStarted(true); }, [playing]);
 
   const times = useMemo(() => {
@@ -268,6 +272,8 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
                 {takeaways.map((x, i) => <li key={i} className="flex gap-2.5 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{ltr(x)}</span></li>)}
               </ul>}
             </div>
+          ) : asking ? (
+            <TakeASide stand={script.stand!} locale={locale} onPick={(s) => { stood.set(id, s); setSide(s); press(); }} />
           ) : waiting ? (
             turn
           ) : (
@@ -366,6 +372,8 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         {voicesChecked && !cloud && voices.length === 0 && <p className="mt-3 text-center text-sm">{tp.noVoice}</p>}
         {voicesChecked && voices.length > 0 && samePitch && <p className="mt-3 text-center text-sm">{tp.oneVoice}</p>}
       </div>
+
+      {ended && script.stand && <StandNow stand={script.stand} locale={locale} before={side} />}
 
       {ended && (
         <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-soft)]">

@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 104: a debate where you take a side
+
+- New example episode "Can you study with music on?" (`/podcasts/example-songs`), in four languages. Ruth wants silence, Theo never studies without music, and both have to give something up.
+- Before a debate the app asks "Where do you stand?". Choosing a side starts the episode; Play works without choosing. At the end it asks again and shows the other side's best point.
+- Debates made by the AI can have this too, but only when the question really has two sides.
+
 ## Cycle 103: sums in columns, and why they go wrong
 
 - New game "Column by column" (`/play/columns`, best for grades 2 to 5): adding, taking away, multiplying and long division on squared paper, digit by digit. A wrong digit gets its own reason ("That would be 7 − 3. But you have 3 and want to take away 7. Open a ten!"). In the third round Wave made a mistake and you find it.

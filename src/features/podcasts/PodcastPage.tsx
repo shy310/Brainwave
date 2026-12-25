@@ -19,7 +19,7 @@ import { VOICE_PAIRS } from '@shared/tts';
 import { loadSpeech, useCloudVoices } from '@/features/media/cloudVoice';
 import { PodcastPlayer } from './PodcastPlayer';
 import { GuestInvite } from './GuestInvite';
-import { listened, moments, went } from '@/features/media/place';
+import { listened, moments, stood, went } from '@/features/media/place';
 import { SendLink } from '@/ui/SendLink';
 import { linkButton } from '@/ui/linkButton';
 import { cn } from '@/lib/cn';
@@ -94,6 +94,7 @@ export default function PodcastPage() {
     listened.set(id, 0);
     went.remove(id);
     moments.set(id, []);
+    stood.remove(id);
     navigate('/podcasts', { replace: true });
   };
 

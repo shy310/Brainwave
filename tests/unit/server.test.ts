@@ -518,7 +518,9 @@ describe('podcast operations', () => {
     const msgs = podcastScriptOp.build({ source: { topicId: 'sci-mid-t2' }, length: 'long', style: 'debate' }, { userId: 'u', demo: true, locale: 'he', grade: '8' });
     expect(String(msgs[1].content)).toContain('Write everything in Hebrew');
     expect(String(msgs[1].content)).toContain('a friendly argument');
-    expect(String(msgs[1].content)).toContain('פלוטו'); // the example is in the student's language
+    expect(String(msgs[1].content)).toContain('הסכם שלום'); // the example is a debate, in the student's language
+    const chat = podcastScriptOp.build({ source: { topicId: 'sci-mid-t2' }, length: 'long', style: 'chat' }, { userId: 'u', demo: true, locale: 'he', grade: '8' });
+    expect(String(chat[1].content)).toContain('פלוטו');
     expect(String(msgs[1].content)).toContain('Genetics & Heredity');
   });
 });

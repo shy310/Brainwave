@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 103 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 104 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 104: take a side
+
+- Helps: students who listen passively, and everybody who must write "for and against". Better than another ordinary episode: of all five example episodes only the Hebrew one was a debate, and a debate had nothing that made it one for the listener.
+- `shared/podcast.ts` `Stand` (question, two sides, the best point for each), `src/features/podcasts/{Stand.tsx,standTexts.ts}`, `shared/examples/songs.ts`; the side is kept on the device (`bw.stand.<id>`).
+- Decisions: no right or wrong and no "x % of listeners think", because we have no such numbers. A question with one right answer gets no sides. A broken `stand` is dropped without paying for a second AI try. When a debate is asked for, the AI now learns from this episode (the youngest keep the puddle).
+- The hosts give no figures from the study: only its summary could be read here.
+- Not tested: real voices, and whether real AI tells an open question from one with a right answer.
 
 ### Cycle 103: sums in columns
 
