@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Check, Gamepad2, Sparkles, Trophy, X } from '@/ui/icons';
+import { Gamepad2, Sparkles, Trophy } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
-import { RichInline } from '@/ui/Rich';
+import { Rich, RichInline } from '@/ui/Rich';
 import { DrawCheck } from '@/ui/Feedback';
 import { buildGame } from '@/features/game/game';
 import type { StudyLecture } from '@/features/lectures/repo';
-import { dailyIndex, medal, rankBoard, utcDay, type BoardRow } from '@shared/challenge';
+import { dailyIndex, rankBoard, shortBoard, utcDay, type BoardRow } from '@shared/challenge';
 import type { Member, Share } from './groupsRepo';
 import { useFailed } from '@/lib/useFailed';
 import { PartFailed } from '@/ui/NoConnection';
@@ -57,7 +57,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
     await send(i === question.correct);
   };
   const shownPick = picked ?? (mine ? (mine.correct ? question?.correct ?? -1 : -1) : null);
-  const ranked = board ? rankBoard(board[game], me.id) : [];
+  const ranked = board ? shortBoard(rankBoard(board[game], me.id)) : [];
 
   return (
     <div className="space-y-4">
@@ -90,16 +90,16 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 );
               })}
             </div>
+            {shownPick !== null && question.quiz?.explanation && <Rich text={question.quiz.explanation} className="text-sm" />}
             {daily && daily.length > 0 && (
               <div className="space-y-1.5 border-t border-line pt-3" aria-live="polite">
                 <p className="text-sm font-medium">{tc.answered(daily.length, members.length)}</p>
+                {/* How many, never who: a wrong answer is nobody else's business. */}
+                {shownPick !== null && daily.length > 1 && <p className="text-sm">{tc.right(daily.filter((a) => a.correct).length, daily.length)}{daily.some((a) => !a.correct) && ` ${tc.talk}`}</p>}
                 <ul className="flex flex-wrap gap-1.5">
                   {daily.map((a) => (
-                    <li key={a.userId} className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
-                      a.correct ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300')}>
-                      {a.correct ? <Check className="size-3" aria-hidden="true" /> : <X className="size-3" aria-hidden="true" />}
+                    <li key={a.userId} className="inline-flex items-center rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium">
                       <span dir="auto">{a.name || '—'}{a.userId === me.id ? ` (${tc.you})` : ''}</span>
-                      <span className="sr-only">: {a.correct ? tc.gotIt : tc.missed}</span>
                     </li>
                   ))}
                 </ul>
@@ -124,7 +124,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
           <ol className="space-y-1" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
               <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2', r.you ? 'bg-brand-500/10 font-semibold' : 'bg-surface-2/60')}>
-                <span className="w-7 shrink-0 text-center tabular-nums">{medal(r.rank) || r.rank}</span>
+                <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
                 <span className="min-w-0 flex-1 truncate" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
                 <span className="shrink-0 tabular-nums">{r.best}</span>
               </li>

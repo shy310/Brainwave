@@ -135,7 +135,7 @@ export default function GroupPage() {
                   <p className="truncate font-medium" dir="auto">{s.title}</p>
                   <p className="text-xs text-muted" dir="auto">{tg.sharedBy(s.sharer_name || '—', date(s.created_at))}</p>
                 </div>
-                <Link to={`/groups/${id}/s/${s.id}`} className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">{tg.open}</Link>
+                <Link to={`/groups/${id}/s/${s.id}`} aria-label={`${tg.open}: ${s.title}`} className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-2">{tg.open}</Link>
                 {(s.shared_by === user?.id || isOwner) && (
                   <Button variant="ghost" size="icon" aria-label={`${tg.removeShare}: ${s.title}`} onClick={() => void run(async () => { await groupsRepo.unshare(s.id); await refresh(); })}>
                     <Trash2 className="size-4" aria-hidden="true" />

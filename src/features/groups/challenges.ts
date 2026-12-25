@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTable } from '@/lib/connection';
 import { storage } from '@/lib/storage';
 import { utcDay, weekStart, type BoardRow } from '@shared/challenge';
 import { groupsRepo } from './groupsRepo';
@@ -39,7 +40,8 @@ export const loadBoard = async (groupId: string, me: { id: string; name: string 
     return empty;
   }
   const { data, error } = await supabase.from('group_scores').select('user_id, display_name, game, best').eq('group_id', groupId).eq('week', weekStart());
-  if (error) return empty;
+  // Before migration 0024 there are no scores; anything else is a failed request, not an empty board.
+  if (error) { if (isMissingTable(error)) return empty; throw error; }
   for (const r of data as { user_id: string; display_name: string; game: Game; best: number }[]) empty[r.game]?.push({ userId: r.user_id, name: r.display_name, best: r.best });
   return empty;
 };
@@ -53,7 +55,7 @@ export const loadDaily = async (groupId: string, me: { id: string; name: string 
     return v === undefined ? [] : [{ userId: me.id, name: me.name, correct: v }];
   }
   const { data, error } = await supabase.from('group_daily').select('user_id, display_name, correct').eq('group_id', groupId).eq('day', utcDay());
-  if (error) return [];
+  if (error) { if (isMissingTable(error)) return []; throw error; }
   return (data as { user_id: string; display_name: string; correct: boolean }[]).map((r) => ({ userId: r.user_id, name: r.display_name, correct: r.correct }));
 };
 

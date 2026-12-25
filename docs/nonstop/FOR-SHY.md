@@ -26,7 +26,7 @@ None of these needs AI or credits.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
 - **"See your voice"**, new: hum and watch the waves of your own voice. Games → See your voice.
 - **Economics has its first lesson and game**, new: `/videos/example-tickets`, then Games → The right price.
-- **Sixteen new games.** Games → try "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
+- **Seventeen new games.** Games → try "Fingers up!" with a friend, "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
 - **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.
 - **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists". New: "From a photo" (needs AI).
 - **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.

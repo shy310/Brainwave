@@ -1,5 +1,13 @@
 # What's new
 
+## Cycle 94: studying together
+
+- New game for friends around one phone: "Fingers up!" Everyone thinks alone, shows the number of an answer on their fingers at the same moment, and those who differ convince each other. No names, no scores, no accounts. Games → Fingers up!
+- It also plays with a lecture's quiz and with a quiz a classmate shared: the button "Together with friends?" is under the quiz.
+- Study groups: the question of the day told everyone by name who got it wrong. Now the group sees only how many were right, and only after answering. The explanation is shown too.
+- The group's scores of the week show the best three and your own. Nobody is shown as last any more.
+- Fixed: when a group's scores or today's answers couldn't be loaded, it looked as if there were none.
+
 ## Cycle 93: economics gets a lesson and a game
 
 - New video lesson: "Why are the tickets gone in a minute?" Eight fans, four seats, and a price that moves while the voice speaks. Try: `/videos/example-tickets`.

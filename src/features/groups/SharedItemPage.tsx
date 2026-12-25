@@ -1,7 +1,12 @@
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { cn } from '@/lib/cn';
+import { Users } from '@/ui/icons';
+import { linkButton } from '@/ui/linkButton';
+import { FINGER_TEXTS } from '@/features/game/fingerTexts';
+import { canPlay } from '@/features/game/fingers';
 import { useI18n } from '@/i18n';
 import { Loading } from '@/ui/Wave';
 import { Card } from '@/ui/Card';
@@ -55,6 +60,7 @@ export default function SharedItemPage() {
       {tab === 'notes' && share.notes && <div className="space-y-4"><ReadingTools key={shareId} id={`group.${shareId}`} parts={parts}><NotesView notes={share.notes} /></ReadingTools></div>}
       {tab === 'cards' && share.flashcards && <Card className="p-6"><FlashcardDeck deck={share.flashcards} /></Card>}
       {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} />}
+      {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
       <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>
   );

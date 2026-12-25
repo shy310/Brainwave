@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 93 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 94 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 94: studying together
+
+- Helps friends who meet to study, the night before an exam or in a break. Better than another feature for one student: the app had groups, but nothing to do in the same room.
+- `src/features/game/FingersPage.tsx`, `fingers.ts` (the round, tested), `fingerQuestions.ts` (two sets: from grade 6 and for younger children), `fingerTexts.ts`. Route `/play/fingers?lecture=…` or `?group=…&share=…`.
+- Decisions: answers can't be tapped before the show, so nobody gives one away; nothing is saved, not even who was right; quiz questions with more than five answers are left out (one hand).
+- Groups: `shortBoard` in `shared/challenge.ts`; `loadDaily` and `loadBoard` now report a failed request. `tests/account/groups.spec.ts` is the first test of a group with several members.
+- Still open: a member who reads the database directly can see who was right in the question of the day (the app no longer shows it). Closing that needs a migration.
+- Not testable here: real friends around a real phone.
 
 ### Cycle 93: economics gets a lesson and a game
 

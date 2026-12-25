@@ -27,6 +27,8 @@ import { Segmented } from '@/ui/Segmented';
 import { Spinner } from '@/ui/Spinner';
 import { BackLink } from '@/features/learn/CoursePage';
 import { QuizRunner } from '@/features/learn/QuizRunner';
+import { FINGER_TEXTS } from '@/features/game/fingerTexts';
+import { canPlay } from '@/features/game/fingers';
 import { RETRY_TEXTS } from '@/features/learn/retryTexts';
 import { SUMMARY_MODES, type Notes, type Segment, type SummaryMode } from '@shared/lectures';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -524,6 +526,8 @@ export default function LecturePage() {
               </Card>
             )
           )}
+
+          {tab === 'quiz' && busy !== 'quiz' && canPlay(lecture.quiz?.questions) && <Link to={`/play/fingers?lecture=${id}`} className={cn(linkButton, 'mx-auto flex w-fit bg-surface text-fg ring-1 ring-inset ring-line hover:bg-surface-2')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
 
           {tab === 'cards' && (
             busy === 'cards' ? <Card className="flex items-center gap-3 p-6 text-muted"><Spinner className="size-5" /><Shimmer text={t.lectures.makingCards} /></Card>
