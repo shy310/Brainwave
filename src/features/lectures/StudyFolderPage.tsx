@@ -130,7 +130,7 @@ export default function StudyFolderPage() {
       <BackLink to="/lectures" label={t.lectures.title} />
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 flex-1 basis-48 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{ts.title(name)}</h1>
+          <h1 className="min-w-0 flex-1 basis-48 text-[2rem] font-extrabold leading-tight tracking-tight sm:text-[2.6rem]" dir="auto">{ts.title(name)}</h1>
           <Link to={`/play?folder=${folder}`} className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">
             <Gamepad2 className="size-4" aria-hidden="true" />{t.game.play}
           </Link>

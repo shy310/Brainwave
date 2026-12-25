@@ -1,4 +1,4 @@
-import { WaveHere } from '@/wave/Here';
+import { WaveStill } from '@/wave/Still';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Lightbulb, RotateCcw, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -8,7 +8,7 @@ import { Rich } from '@/ui/Rich';
 import { QUIZ_ME_TEXTS, startOf } from './quizMeTexts';
 import { useKeepAwake } from './useKeepAwake';
 
-const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-3xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97]';
+const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97]';
 
 /**
  * Somebody else holds the screen and asks: they see the question and the answer, and judge what the student says out loud.
@@ -54,33 +54,33 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-brand-950 p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="font-display text-lg font-bold leading-tight">{tx.title}</h2>{card && step !== 'hand' && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
-          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
+          <div className="min-w-0 flex-1"><h2 className="text-lg font-extrabold tracking-tight leading-tight">{tx.title}</h2>{card && step !== 'hand' && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
+          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
 
         <div ref={top} className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl outline-offset-[-2px]" tabIndex={0} role="region" aria-label={card && step !== 'hand' ? tx.read : tx.title}>
           <div className="my-auto space-y-4 py-2 [overflow-wrap:anywhere]">
             {!card ? (
               <div className="space-y-4 text-center">
-                <WaveHere />
-                <p className="font-display text-2xl font-bold">{tx.ended}</p>
+                <WaveStill feeling="proud" size={150} className="mx-auto" />
+                <p className="text-2xl font-extrabold tracking-tight">{tx.ended}</p>
                 {first.size > 0 && <p className="text-lg">{tx.result([...first.values()].filter(Boolean).length, first.size)}</p>}
                 <Button variant="white" size="lg" autoFocus onClick={onClose}>{tx.back}</Button>
               </div>
             ) : step === 'hand' ? <>
-              <div className="text-center"><WaveHere /><p className="font-display text-2xl font-bold">{tx.hand}</p><p className="mt-1 text-white/85">{tx.body}</p></div>
-              <ol className="space-y-3 rounded-3xl bg-white/10 p-4">
+              <div><p className="text-2xl font-extrabold tracking-tight">{tx.hand}</p><p className="mt-1 text-white/85">{tx.body}</p></div>
+              <ol className="space-y-3 border-t-[1.5px] border-white/25 pt-4">
                 {tx.rules.map((r, i) => (
-                  <li key={r} className="flex items-start gap-3"><span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-400 text-sm font-bold text-brand-950">{i + 1}</span><span className="pt-0.5">{r}</span></li>
+                  <li key={r} className="flex items-start gap-3"><span aria-hidden="true" className="w-5 shrink-0 text-xl font-extrabold leading-tight text-[#8fbcff]">{i + 1}</span><span>{r}</span></li>
                 ))}
               </ol>
             </> : <>
               <div className={cn('transition-opacity duration-200', step === 'tell' && 'opacity-80')}>
-                <p className="mb-1 text-sm font-semibold text-accent-300">{tx.read}</p>
-                <Rich text={card.front} className={cn('font-display font-bold', step === 'tell' ? 'text-lg' : 'text-2xl')} />
+                <p className="mb-1 text-[15px] font-semibold text-[#8fbcff]">{tx.read}</p>
+                <Rich text={card.front} className={cn('font-bold', step === 'tell' ? 'text-lg' : 'text-2xl')} />
               </div>
-              <div className={cn('rounded-3xl px-4 py-3', step === 'tell' ? 'bg-white text-brand-950' : 'bg-white/10')}>
-                <p role="status" className={cn('mb-1 text-sm font-semibold', step === 'tell' ? 'text-brand-700' : 'text-white/80')}>{step === 'tell' ? tx.tell : tx.answer}</p>
+              <div className={cn('rounded-2xl px-4 py-3', step === 'tell' ? 'bg-white text-brand-950' : 'bg-white/10')}>
+                <p role="status" className={cn('mb-1 text-[15px] font-semibold', step === 'tell' ? 'text-brand-700' : 'text-white/80')}>{step === 'tell' ? tx.tell : tx.answer}</p>
                 <Rich text={card.back} className={step === 'tell' ? 'text-xl' : 'text-lg'} />
               </div>
               {step === 'ask' && hint && (hinted

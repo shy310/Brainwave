@@ -97,7 +97,7 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
       </div>
       <div key={q.prompt} className="space-y-3 animate-fade-up">
         <div>
-          <h2 id="warm-q" ref={heading} tabIndex={-1} className="font-display text-lg font-bold leading-snug outline-none sm:text-xl" dir="auto"><RichInline text={q.prompt} /></h2>
+          <h2 id="warm-q" ref={heading} tabIndex={-1} className="text-lg font-extrabold tracking-tight leading-snug outline-none sm:text-xl" dir="auto"><RichInline text={q.prompt} /></h2>
           {q.from && <p className="mt-0.5 text-sm text-muted" dir="auto">{q.from}</p>}
         </div>
         <div role="group" aria-labelledby="warm-q" className="grid gap-2">

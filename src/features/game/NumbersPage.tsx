@@ -95,7 +95,7 @@ export default function NumbersPage() {
         <section className="animate-fade-in flex flex-wrap items-center gap-5 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
           <WaveHere />
           <div className="min-w-0 flex-[1_1_14rem] space-y-3">
-            <h2 className="font-display text-xl font-bold">{tn.allDone}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">{tn.allDone}</h2>
             <p className="text-muted">{tn.allDoneBody}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setFree(makePuzzle(level, 1))}>{tn.more}</Button>
@@ -150,7 +150,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
     <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
       <div className="bg-brand-950 p-5 text-center text-white">
         <p className="text-sm font-semibold">{tn.target}</p>
-        <p className="font-display text-6xl font-bold tabular-nums leading-tight">{puzzle.target}</p>
+        <p className="text-6xl font-extrabold tracking-tight tabular-nums leading-tight">{puzzle.target}</p>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
         <div ref={board} role="group" aria-label={tn.numbers} dir="ltr" className="flex min-h-20 flex-wrap justify-center gap-3">
@@ -158,7 +158,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
             const hit = won && x.n === puzzle.target;
             return (
               <button key={x.id} data-tile={x.id} type="button" aria-pressed={first === x.id} onClick={() => tap(x)}
-                className={cn('flex h-20 min-w-20 items-center justify-center rounded-3xl px-3 font-display text-3xl font-bold tabular-nums transition-[transform,background-color] duration-150 active:scale-95',
+                className={cn('flex h-20 min-w-20 items-center justify-center rounded-3xl px-3 text-3xl font-extrabold tracking-tight tabular-nums transition-[transform,background-color] duration-150 active:scale-95',
                   x.id === made && 'animate-pop-in', hit ? 'bg-emerald-600 text-white' : first === x.id ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800', won && !hit && 'opacity-50')}>
                 {x.n}
               </button>
@@ -188,7 +188,7 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
           <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
             
             <div className="min-w-0 flex-[1_1_12rem]">
-              <h2 className="font-display text-xl font-bold">{tn.solved}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{tn.solved}</h2>
               {shortest && (shortest.length < turns.length
                 ? <><p>{tn.shorter(shortest.length)}</p><p dir="ltr" className="tabular-nums rtl:text-end">{shortest.map((m) => `${text(m)} = ${m.r}`).join(', ')}</p></>
                 : <p>{tn.shortest}</p>)}

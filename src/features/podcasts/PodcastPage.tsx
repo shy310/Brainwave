@@ -135,7 +135,7 @@ export default function PodcastPage() {
       <header className="flex items-center gap-4 sm:gap-5">
         <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-2xl sm:w-24 low:w-14" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
-          <h1 className="text-2xl font-bold leading-tight short:text-xl sm:text-3xl" dir="auto">{episode.title}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight leading-tight short:text-xl sm:text-3xl" dir="auto">{episode.title}</h1>
           <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>
         </div>
         {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
@@ -147,7 +147,7 @@ export default function PodcastPage() {
         <Card ref={askRef} className="space-y-3 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-semibold">{t.podcasts.askTitle}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{t.podcasts.askTitle}</h2>
               <p className="line-clamp-2 text-sm text-muted" dir="auto">{ltr(episode.script.lines[askLine]?.text ?? '')}</p>
             </div>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskLine(null)}>
@@ -165,9 +165,9 @@ export default function PodcastPage() {
 
       {example && others.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">{t.videos.otherExamples}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{t.videos.otherExamples}</h2>
           {others.map((o) => (
-            <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+            <Link key={o.to} to={o.to} className="press flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
               <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
               <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
             </Link>

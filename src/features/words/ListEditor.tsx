@@ -162,7 +162,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   return (
     <Card className="space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{start ? tx.edit : tx.check}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{start ? tx.edit : tx.check}</h2>
         {!spelling && <Button size="sm" variant="secondary" icon={<Languages className="size-4" />} onClick={() => { const next = turned(rows); setRows(rowsOf(next).map((r, i) => ({ ...r, doubt: rows[i].doubt }))); setLang(guessLanguage(next.map((p) => p.word))); }}>{tx.swap}</Button>}
       </div>
       {spelling && <p className="rounded-2xl bg-surface-2 px-4 py-3">{tx.spellingNote}</p>}

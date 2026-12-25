@@ -42,7 +42,7 @@ const Num = ({ x, comma, className }: { x: LineNumber; comma: boolean; className
 
 const Mark = ({ mark, className }: { mark: LineMark; className?: string }) => (
   <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', mark === 'right' ? 'bg-emerald-600' : mark === 'close' ? 'bg-accent-400 text-brand-950' : 'bg-rose-600', className)} aria-hidden="true">
-    {mark === 'far' ? <X className="size-5" weight="bold" /> : mark === 'right' ? <Check className="size-5" weight="bold" /> : <span className="font-display text-xl font-bold leading-none">≈</span>}
+    {mark === 'far' ? <X className="size-5" weight="bold" /> : mark === 'right' ? <Check className="size-5" weight="bold" /> : <span className="text-xl font-extrabold tracking-tight leading-none">≈</span>}
   </span>
 );
 
@@ -105,13 +105,13 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
     <section className={cn(card, 'animate-fade-in space-y-4')}>
       <div className="text-center">
         <WaveHere />
-        <h2 ref={title} tabIndex={-1} className="mt-2 font-display text-2xl font-bold outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
+        <h2 ref={title} tabIndex={-1} className="mt-2 text-2xl font-extrabold tracking-tight outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[part]}</p>
       </div>
       <ol className="space-y-1">
         {list.map((y, i) => (
           <li key={i} className="flex items-center gap-3">
-            <Num x={y.x} comma={comma} className="w-14 text-center font-display text-xl font-bold" />
+            <Num x={y.x} comma={comma} className="w-14 text-center text-xl font-extrabold tracking-tight" />
             <span dir="ltr" className="relative h-9 min-w-0 flex-1" aria-hidden="true">
               <span className="absolute inset-x-[8%] top-1/2 h-1 -translate-y-1/2 rounded-full bg-line" />
               {wholes(part).map((v) => <span key={v} className="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-muted" style={{ left: `${place(part, v)}%` }} />)}
@@ -180,9 +180,9 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
       <div className="flex items-center gap-4">
         <div className="me-auto min-w-0">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
-          <h2 ref={head} tabIndex={-1} className="font-display text-xl font-bold outline-none sm:text-2xl"><span className="sr-only">{inline(x, comma)}. </span>{tx.ask}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl"><span className="sr-only">{inline(x, comma)}. </span>{tx.ask}</h2>
         </div>
-        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-3xl bg-accent-400 px-4 font-display text-4xl font-bold text-brand-950"><Num x={x} comma={comma} /></span>
+        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-3xl bg-accent-400 px-4 text-4xl font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
       </div>
 
       {/* The line runs from left to right in every language, like the numbers in a school book. */}
@@ -196,7 +196,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
           ))}
           {wholes(part).map((v) => (
             <span key={v} className="absolute top-1/2 flex -translate-x-1/2 flex-col items-center" style={{ left: `${place(part, v)}%` }}>
-              <span className="-mt-4 h-8 w-1 rounded-full bg-white" /><span className="mt-1 font-display text-2xl font-bold tabular-nums">{whole(v)}</span>
+              <span className="-mt-4 h-8 w-1 rounded-full bg-white" /><span className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums">{whole(v)}</span>
             </span>
           ))}
           {done && <Hops part={part} x={x} />}
@@ -210,7 +210,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
           {done && (
             <span className="stage-pop absolute top-1/2 flex w-0 flex-col items-center" style={{ left: `${place(part, valueOf(x))}%`, animationDelay: '350ms' } as CSSProperties}>
               <span className="-mt-2 size-4 shrink-0 rounded-full border-2 border-[#0b2559] bg-accent-400" />
-              <span className="mt-11 rounded-xl bg-accent-400 px-2 py-0.5 font-display text-lg font-bold text-brand-950"><Num x={x} comma={comma} /></span>
+              <span className="mt-11 rounded-xl bg-accent-400 px-2 py-0.5 text-lg font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
             </span>
           )}
         </div>
@@ -219,7 +219,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
       {done ? (
         <>
           <div role="status" className={cn(card, 'animate-fade-in space-y-2')}>
-            <p className="flex items-center gap-3 font-display text-xl font-bold"><Mark mark={done.mark} />{tx.mark[done.mark]}</p>
+            <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><Mark mark={done.mark} />{tx.mark[done.mark]}</p>
             {done.mark !== 'right' && <p className="font-semibold">{tx.miss[missOf(part, x, done.at)](x)}</p>}
             <p>{tx.why(x)}</p>
             {others.length > 0 && <p className="flex flex-wrap items-center gap-2 text-muted">{tx.same} {others.map((o) => <Num key={inline(o)} x={o} comma={comma} className="rounded-lg bg-surface-2 px-2.5 py-0.5 text-lg font-bold text-fg" />)}</p>}

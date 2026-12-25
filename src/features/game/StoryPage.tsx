@@ -65,7 +65,7 @@ const Round = ({ part, small, seed, tx, voice, go }: { part: StoryPart; small: b
   return (
     <section className={cn(paper, 'animate-fade-in space-y-4 p-5 text-center')}>
       <WaveHere />
-      <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, STORY_ROUNDS)}</h2>
+      <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done(first, STORY_ROUNDS)}</h2>
       <p className="mx-auto max-w-prose text-lg text-muted">{tx.doneBody[part]}</p>
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -153,7 +153,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
 
       {step === 'done' ? null : (
         <div>
-          <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-none sm:text-2xl">{step === 'sum' && <span className="sr-only">{tx.seeSum} </span>}{ask}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{step === 'sum' && <span className="sr-only">{tx.seeSum} </span>}{ask}</h2>
           {step === 'pic' && !note && at === 0 && <p className="text-muted">{tx.hidden}</p>}
         </div>
       )}
@@ -162,7 +162,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
         <div role="group" aria-label={tx.pictures} className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {task.pics.map(({ pic, slip }, i) => (
             <button key={i} type="button" data-pic={slip ?? 'right'} aria-label={seen(pic, null)} aria-disabled={out.includes(i) || undefined} onClick={() => pick(i)}
-              className={cn(paper, 'pressable relative p-3 text-start ring-2', out.includes(i) ? 'ring-transparent' : 'ring-transparent hover:ring-brand-500')}>
+              className={cn(paper, 'press relative p-3 text-start ring-2', out.includes(i) ? 'ring-transparent' : 'ring-transparent hover:ring-brand-500')}>
               <span className={cn('block', out.includes(i) && 'opacity-50')}>{picture(pic, null)}</span>
               {/* On a phone the reason stands where the finger is. */}
               {note && out.at(-1) === i && <span className="mt-2 block animate-fade-in font-semibold sm:hidden" aria-hidden="true">{withSign(note, tx)}</span>}
@@ -178,7 +178,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
         <div className={cn('grid gap-2.5', task.sums.length === 3 ? 'grid-cols-3' : 'grid-cols-2')} dir="ltr">
           {task.sums.map((s, i) => (
             <button key={`${s.op}`} type="button" data-op={s.op} aria-disabled={out.includes(i) || undefined} onClick={() => pickSum(i)}
-              className={cn(paper, 'pressable relative flex min-h-16 items-center justify-center p-2 font-display text-xl font-bold tabular-nums ring-2 sm:text-2xl ring-transparent hover:ring-brand-500', out.includes(i) && 'opacity-55 hover:ring-transparent')}>
+              className={cn(paper, 'press relative flex min-h-16 items-center justify-center p-2 text-xl font-extrabold tracking-tight tabular-nums ring-2 sm:text-2xl ring-transparent hover:ring-brand-500', out.includes(i) && 'opacity-55 hover:ring-transparent')}>
               {s.x} {s.op} {s.y}
               {out.includes(i) && <span className="absolute -end-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-rose-600 text-white" aria-hidden="true"><X className="size-4" weight="bold" /></span>}
             </button>
@@ -190,7 +190,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
         {note && step !== 'done' && <p key={note.text} className={cn('animate-fade-in rounded-2xl bg-accent-200 px-4 py-3 font-semibold text-[#0b2559]', step === 'pic' && 'max-sm:sr-only')}>{withSign(note, tx)}</p>}
         {step === 'done' && (
           <div className={cn(paper, 'animate-fade-in space-y-2 p-4')}>
-            <p className="flex items-center gap-3 font-display text-2xl font-bold">
+            <p className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>
               <span className="sr-only">{tx.right} </span><bdi dir="ltr" data-testid="answer">{right.x} {right.op} {right.y} = {right.value}</bdi>
             </p>

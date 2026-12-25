@@ -46,14 +46,14 @@ export default function ExamsPage() {
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
-                className="pressable lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+                className="press lift flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
                 {/* A tear-off calendar leaf with the exam's day. */}
                 <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl border border-accent-300 bg-surface text-center dark:border-accent-600/40" aria-hidden="true">
                   <span className="bg-accent-400 py-0.5 text-[11px] font-bold text-brand-950">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
-                  <span className="py-1 font-display text-2xl font-bold leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
+                  <span className="py-1 text-2xl font-extrabold tracking-tight leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-lg font-bold" dir="auto">{e.title}</span>
+                  <span className="block truncate text-lg font-extrabold tracking-tight" dir="auto">{e.title}</span>
                   <span className="block text-sm text-muted">
                     {new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'short', day: 'numeric', month: 'short' })}
                     {' · '}{te.lectures(s.lectures.length)}

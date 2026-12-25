@@ -79,7 +79,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 const wrongPick = done && picked === i && i !== question.correct;
                 return (
                   <button key={i} type="button" disabled={done} onClick={() => void answer(i)}
-                    className={cn('pressable flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
+                    className={cn('press flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
                       !done && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                       right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
                       wrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',
@@ -126,7 +126,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
           <ol className="space-y-1" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
               <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2', r.you ? 'bg-surface-2 font-semibold' : 'bg-surface-2/60')}>
-                <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
+                <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold tracking-tight tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
                 <span className="min-w-0 flex-1 truncate" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
                 <span className="shrink-0 tabular-nums">{r.best}</span>
               </li>

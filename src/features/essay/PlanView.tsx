@@ -85,7 +85,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
         </section>
 
         <section className="space-y-3" aria-labelledby="points-title">
-          <h2 id="points-title" className="font-display text-xl font-bold">{tx.pointsTitle}</h2>
+          <h2 id="points-title" className="text-xl font-extrabold tracking-tight">{tx.pointsTitle}</h2>
           <ol className="space-y-3">
             {points.map((p, i) => {
               const on = open === p.id, full = PARTS.every((k) => p[k].trim());
@@ -93,7 +93,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
                 <li key={p.id} className={box}>
                   <h3>
                     <button type="button" aria-expanded={on} aria-controls={`c-${p.id}`} onClick={() => setOpen(on ? '' : p.id)} className="flex min-h-16 w-full items-center gap-3 rounded-[var(--radius-card)] p-4 text-start sm:px-6">
-                      <span aria-hidden="true" className={cn('flex size-8 shrink-0 items-center justify-center rounded-full font-display font-bold', full ? 'bg-brand-600 text-white' : 'border-2 border-line')}>{i + 1}</span>
+                      <span aria-hidden="true" className={cn('flex size-8 shrink-0 items-center justify-center rounded-full font-bold', full ? 'bg-brand-600 text-white' : 'border-2 border-line')}>{i + 1}</span>
                       <span className="sr-only">{tx.point(i + 1)}. </span>
                       <bdi className={cn('min-w-0 flex-1 [overflow-wrap:anywhere]', on ? 'line-clamp-1 font-semibold' : 'font-semibold', !p.text.trim() && 'text-muted')}>{p.text.trim() || tx.point(i + 1)}</bdi>
                       <ChevronDown className={cn('size-5 shrink-0 text-muted transition-transform duration-200', on && '-scale-y-100')} aria-hidden="true" />
@@ -115,7 +115,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
         </section>
 
         <section className={cn(box, 'space-y-5 p-4 sm:p-6')} aria-labelledby="other-title">
-          <div className="space-y-1"><h2 id="other-title" className="font-display text-xl font-bold">{tx.otherTitle}</h2>{!opinion && <p className="text-muted">{tx.ifFits}</p>}</div>
+          <div className="space-y-1"><h2 id="other-title" className="text-xl font-extrabold tracking-tight">{tx.otherTitle}</h2>{!opinion && <p className="text-muted">{tx.ifFits}</p>}</div>
           <Line id="f-other" label={tx.other} hint={tx.otherHint} value={essay.other} onChange={(other) => change(() => ({ other }))} />
           <Line id="f-reply" label={tx.reply} hint={tx.replyHint} value={essay.reply} onChange={(reply) => change(() => ({ reply }))} />
         </section>
@@ -124,7 +124,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
       <section aria-labelledby="read-title" className={cn(box, 'space-y-4 p-4 sm:p-6', beside && '@3xl:sticky @3xl:top-24 @3xl:max-h-[calc(100dvh-7rem)] @3xl:overflow-y-auto')}>
         {begun ? (
           <>
-            <div className="space-y-1"><h2 id="read-title" className="font-display text-xl font-bold">{tx.read}</h2><p className="text-sm text-muted">{tx.readHint}</p></div>
+            <div className="space-y-1"><h2 id="read-title" className="text-xl font-extrabold tracking-tight">{tx.read}</h2><p className="text-sm text-muted">{tx.readHint}</p></div>
             <InOneGo tx={tx} essay={essay} change={change} />
           </>
         ) : <h2 id="read-title" className="sr-only">{tx.read}</h2>}
@@ -170,11 +170,11 @@ const InOneGo = ({ tx, essay, change }: { tx: EssayTexts; essay: Essay; change: 
   const arrow = 'flex size-9 items-center justify-center rounded-full hover:bg-surface-2 disabled:opacity-30';
   return (
     <div className="space-y-3">
-      <p dir="auto" className={cn('font-display text-lg font-bold leading-snug [overflow-wrap:anywhere]', !essay.answer.trim() && 'text-muted')}>{essay.answer.trim() || tx.answer}</p>
+      <p dir="auto" className={cn('text-lg font-extrabold tracking-tight leading-snug [overflow-wrap:anywhere]', !essay.answer.trim() && 'text-muted')}>{essay.answer.trim() || tx.answer}</p>
       <ol ref={list} className="space-y-1">
         {essay.points.map((p, i) => (
           <li key={p.id} data-id={p.id} className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-1.5 w-5 shrink-0 font-display font-bold text-link">{i + 1}</span>
+            <span aria-hidden="true" className="mt-1.5 w-5 shrink-0 font-bold text-link">{i + 1}</span>
             <bdi className={cn('min-w-0 flex-1 py-1.5 [overflow-wrap:anywhere]', !p.text.trim() && 'text-muted')}>{p.text.trim() || tx.point(i + 1)}</bdi>
             {n > 1 && (
               <span className="flex shrink-0">

@@ -100,7 +100,7 @@ export default function DivePage() {
 
           {!order && (
             <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
-              <h1 className="font-display text-2xl font-bold">{td.name}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">{td.name}</h1>
               <p>{td.intro}</p>
               {best > 0 && <p className="text-sm text-muted">{td.best(best)}</p>}
               <Button size="lg" onClick={start}>{td.go}</Button>
@@ -110,7 +110,7 @@ export default function DivePage() {
           {order && !over && q && (
             <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
               <p className="text-sm font-semibold text-muted">{td.question(at + 1, order.length)} · <span dir="auto">{q.from}</span></p>
-              <h1 data-question ref={focus} tabIndex={-1} className="text-xl font-semibold leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
+              <h1 data-question ref={focus} tabIndex={-1} className="text-xl font-extrabold tracking-tight leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h1>
 
               {!sure ? (
                 <div className="space-y-3">
@@ -118,7 +118,7 @@ export default function DivePage() {
                   <div role="group" aria-labelledby="how-sure" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {SURE.map((s) => (
                       <button key={s} type="button" onClick={() => setSure(s)}
-                        className="pressable flex min-h-16 items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 text-start transition-colors hover:border-brand-400 hover:bg-surface-2 sm:flex-col sm:items-start sm:justify-center">
+                        className="press flex min-h-16 items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 text-start transition-colors hover:border-brand-400 hover:bg-surface-2 sm:flex-col sm:items-start sm:justify-center">
                         <span className="font-bold">{td.sure[s]}</span>
                         <span className="text-sm text-muted">{td.stakes(METRES[s].right, -METRES[s].wrong)}</span>
                       </button>
@@ -134,7 +134,7 @@ export default function DivePage() {
                       return (
                         <button key={i} type="button" aria-disabled={shown} onClick={() => choose(i)}
                           className={cn('flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
-                            !shown && 'pressable border-line hover:border-brand-400 hover:bg-surface-2',
+                            !shown && 'press border-line hover:border-brand-400 hover:bg-surface-2',
                             right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40', wrong && 'border-rose-400 bg-rose-50 dark:bg-rose-500/15',
                             shown && !right && !wrong && 'cursor-default border-line opacity-60')}>
                           <span aria-hidden="true" className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold', right ? 'bg-emerald-600 text-white' : wrong ? 'bg-rose-600 text-white' : 'bg-surface-2')}>
@@ -164,11 +164,11 @@ export default function DivePage() {
           {over && (
             <section className="animate-fade-in space-y-6 rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
               <div>
-                <h1 ref={focus} tabIndex={-1} className="font-display text-3xl font-bold outline-none">{td.done(d.deepest)}</h1>
+                <h1 ref={focus} tabIndex={-1} className="text-3xl font-extrabold tracking-tight outline-none">{td.done(d.deepest)}</h1>
                 <p className="text-muted">{record ? td.newBest : td.best(best)} · {tg.answered(d.answers.filter((a) => a.right).length, n)}</p>
               </div>
               <div className="space-y-2">
-                <h2 className="font-display text-lg font-bold">{td.felt}</h2>
+                <h2 className="text-lg font-extrabold tracking-tight">{td.felt}</h2>
                 <ul className="space-y-2">
                   {tally(d).map((x) => (
                     <li key={x.sure} className="flex items-center gap-3">
@@ -181,7 +181,7 @@ export default function DivePage() {
               </div>
               {missed.length > 0 && (
                 <div className="space-y-2">
-                  <h2 className="font-display text-lg font-bold">{tg.missed}</h2>
+                  <h2 className="text-lg font-extrabold tracking-tight">{tg.missed}</h2>
                   <ul className="divide-y divide-line">
                     {missed.map((m, i) => (
                       <li key={i} className="py-2.5" dir="auto"><RichInline text={m.prompt} /><br /><strong className="font-semibold"><RichInline text={m.options[m.correct]} /></strong></li>
@@ -191,7 +191,7 @@ export default function DivePage() {
               )}
               {sights.length > 0 && (
                 <div className="space-y-2">
-                  <h2 className="font-display text-lg font-bold">{td.seen}</h2>
+                  <h2 className="text-lg font-extrabold tracking-tight">{td.seen}</h2>
                   <p className="text-sm text-muted">{td.found(seenBefore().length, SIGHTS.length)}</p>
                   <ul className="flex flex-wrap gap-2">
                     {sights.map((id) => (

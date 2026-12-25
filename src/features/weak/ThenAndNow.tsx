@@ -23,7 +23,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
   return (
     <section aria-labelledby="then-now" className="space-y-3">
       <div>
-        <h2 id="then-now" ref={title} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.then}</h2>
+        <h2 id="then-now" ref={title} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.then}</h2>
         <p className="text-muted">{tx.fixed(fixed.length)}</p>
       </div>
       <ul className="space-y-2">

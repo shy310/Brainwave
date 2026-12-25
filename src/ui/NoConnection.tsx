@@ -21,7 +21,7 @@ export const NoConnection = ({ message, hint, onRetry, onBack }: { message?: str
       <div className="space-y-5 border-t-2 border-fg pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
-          <p className="font-display text-3xl leading-tight">{message ?? t.errors.noConnection}</p>
+          <p className="text-3xl leading-tight">{message ?? t.errors.noConnection}</p>
           <p className="mt-2 text-muted">{hint ?? t.errors.noConnectionHint}</p>
         </div>
         <div className="flex flex-wrap gap-2">

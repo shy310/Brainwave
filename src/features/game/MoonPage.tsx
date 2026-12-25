@@ -66,7 +66,7 @@ const Look = ({ onStart }: { onStart: () => void }) => {
           <Face at={at} className="size-24 short:size-16 sm:size-32" />
           <div className="min-w-0">
             <p className="text-sm text-muted">{SKY_WORDS[locale].earth}</p>
-            <p className="font-display text-xl font-bold first-letter:uppercase" data-testid="moon-name">{stop.name[locale]}</p>
+            <p className="text-xl font-extrabold tracking-tight first-letter:uppercase" data-testid="moon-name">{stop.name[locale]}</p>
             <p className="text-muted">{tx.dayOf(day)}</p>
           </div>
         </div>
@@ -116,7 +116,7 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
   if (over) return (
     <section className={cn(card, 'animate-fade-in mx-auto max-w-md space-y-4 text-center')}>
       <WaveHere />
-      <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
       <p className="text-lg text-muted">{tx.doneBody}</p>
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onAgain} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>
@@ -132,7 +132,7 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
         <Face at={target.at} className="size-24 sm:size-32" />
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-muted">{tx.step(n + 1, MOON_ROUNDS)}</p>
-          <h2 ref={head} tabIndex={-1} className="font-display text-xl font-bold outline-none first-letter:uppercase" data-testid="moon-asked" data-stop={target.id}>{target.name[locale]}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none first-letter:uppercase" data-testid="moon-asked" data-stop={target.id}>{target.name[locale]}</h2>
           <p>{tx.askBody}</p>
         </div>
       </div>

@@ -150,7 +150,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
 
   const given = talk.said.filter((s) => s.answer).length;
   const quotes = useLectureQuotes(from.origin, useMemo(() => talk.end?.missing.map((m) => m.from) ?? [], [talk.end]));
-  const heading = <h1 ref={top} tabIndex={-1} className="font-display text-2xl font-bold outline-none sm:text-3xl">{talk.end ? tx.after : tx.title}</h1>;
+  const heading = <h1 ref={top} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{talk.end ? tx.after : tx.title}</h1>;
 
   if (talk.end) {
     const { end } = talk;
@@ -163,7 +163,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
         </div>
         {end.mend.length > 0 && (
           <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold"><Mark className="bg-accent-400 text-brand-950"><PenLine className="size-4" aria-hidden="true" /></Mark>{tx.mend}</h2>
+            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="bg-accent-400 text-brand-950"><PenLine className="size-4" aria-hidden="true" /></Mark>{tx.mend}</h2>
             <ul className="space-y-4">{end.mend.map((m, i) => (
               <li key={i} className="space-y-1.5"><p className="text-muted">{tx.said}: <q dir="auto">{m.said}</q></p><p><strong>{tx.right}:</strong> <bdi>{m.right}</bdi></p></li>
             ))}</ul>
@@ -171,7 +171,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
         )}
         {end.clear.length > 0 && (
           <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
+            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
             <ul className="space-y-4">{end.clear.map((c, i) => (
               <li key={i} className="space-y-1"><p className="font-semibold"><q dir="auto">{ltr(c.said)}</q></p><p className="text-muted" dir="auto">{ltr(c.why)}</p></li>
             ))}</ul>
@@ -179,7 +179,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
         )}
         {end.missing.length > 0 && (
           <Card className="space-y-4 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
+            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
             <ul className="space-y-4">{end.missing.map((m, i) => (
               <li key={i} className="space-y-2"><p dir="auto">{ltr(m.point)}</p>{quotes[i] && <LectureWords quote={quotes[i]} />}</li>
             ))}</ul>
@@ -203,7 +203,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
       <Card className="space-y-5 p-5 sm:p-7">
         <div className="flex items-start gap-4">
           <HostFace host={0} talks speaking={false} className="size-20 shrink-0 sm:size-24" />
-          <div className="min-w-0 space-y-1"><p className="text-sm text-muted">{tx.about}</p><h2 className="font-display text-xl font-bold leading-tight [overflow-wrap:anywhere]" dir="auto">{from.title}</h2></div>
+          <div className="min-w-0 space-y-1"><p className="text-sm text-muted">{tx.about}</p><h2 className="text-xl font-extrabold tracking-tight leading-tight [overflow-wrap:anywhere]" dir="auto">{from.title}</h2></div>
         </div>
         <div className="space-y-1"><p>{tx.body(host)}</p><p className="text-muted">{mic.supported ? tx.mic : tx.noMic}</p></div>
         <div className="flex flex-wrap gap-2">
@@ -268,7 +268,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
       {talk.said.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold">{tx.so}</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">{tx.so}</h2>
             {given >= LEAST_ANSWERS && talk.now && !busy && <Button size="sm" variant="ghost" onClick={() => { mic.stop(); stopVoice(); void finish(talk.draft.trim() ? [...talk.said, { ...talk.now!, answer: talk.draft.trim() }] : talk.said); }}>{tx.finish}</Button>}
           </div>
           <ol className="space-y-3">{talk.said.map((s, i) => (

@@ -236,12 +236,12 @@ export default function SearchPage() {
 
       {asked && lectures && lectures.length > 0 && (hits.length > 0 || others > 0) && (
         <section className="space-y-2">
-          <h2 className="px-1 font-display text-lg font-bold">{tf.lectures}</h2>
+          <h2 className="px-1 text-lg font-extrabold tracking-tight">{tf.lectures}</h2>
           <p className="px-1 text-sm text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
           <ul className="space-y-2">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
-                <Link to={hitLink(h)} className="pressable lift block rounded-[var(--radius-card)] border border-line bg-surface p-4">
+                <Link to={hitLink(h)} className="press lift block rounded-[var(--radius-card)] border border-line bg-surface p-4">
                   <span className="flex items-center gap-2 text-xs font-medium text-muted">
                     <span className="truncate font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
                     <span aria-hidden="true">·</span>

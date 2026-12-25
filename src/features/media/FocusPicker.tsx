@@ -25,14 +25,14 @@ export const FocusPicker = ({ value, onChange, parts, wrong, disabled }: { value
   const shown = all || parts.length <= FIRST + 1 ? parts : parts.filter((p, i) => i < FIRST || value.parts.includes(p));
   const chip = (label: string, on: boolean, onClick: () => void) => (
     <button key={label} type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
-      className={cn('pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-start text-sm font-medium leading-snug disabled:opacity-50',
+      className={cn('press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-start text-sm font-medium leading-snug disabled:opacity-50',
         on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface hover:border-brand-200 hover:bg-surface-2 dark:hover:border-brand-800')}>
       {on && <Check className="size-3.5 shrink-0" aria-hidden="true" />}<span className="min-w-0" dir="auto">{label}</span>
     </button>
   );
   return (
     <div className="space-y-3">
-      <p id="media-focus" className="font-display text-2xl font-bold leading-tight sm:text-3xl">{t.title}</p>
+      <p id="media-focus" className="text-2xl font-extrabold tracking-tight leading-tight sm:text-3xl">{t.title}</p>
       {(parts.length > 1 || wrong > 0) && (
         <div role="group" aria-labelledby="media-focus" className="flex flex-wrap gap-2">
           {chip(t.whole, !picked, () => onChange({ ...value, parts: [], wrong: false }))}

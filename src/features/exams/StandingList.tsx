@@ -18,13 +18,13 @@ export const StandingList = ({ rows, title, className }: { rows: Standing[]; tit
   return (
     <section aria-label={ts.title} className={cn('space-y-2 text-start', className)}>
       <div className="space-y-1 px-1">
-        <h2 className="font-semibold">{ts.title}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{ts.title}</h2>
         <p className="text-sm text-muted">{ts.hint}</p>
       </div>
       <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl border border-line bg-surface">
         {shown.map((r) => (
           <li key={r.lectureId}>
-            <Link to={`/lectures/${r.lectureId}`} className="pressable flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-surface-2 focus-visible:-outline-offset-2">
+            <Link to={`/lectures/${r.lectureId}`} className="press flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-surface-2 focus-visible:-outline-offset-2">
               <span className="min-w-0 flex-1 space-y-1.5">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <bdi className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{title(r.lectureId)}</bdi>

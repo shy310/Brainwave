@@ -75,7 +75,7 @@ export default function WeakSpotsPage() {
       ) : total === 0 && resting > 0 ? (
         <Card className="flex flex-col items-center gap-2 p-6 text-center">
           <WaveHere />
-          <p className="font-display text-2xl font-bold">{tx.enough}</p>
+          <p className="text-2xl font-extrabold tracking-tight">{tx.enough}</p>
           <p className="max-w-md text-balance text-muted">{tx.why}</p>
         </Card>
       ) : total === 0 ? (

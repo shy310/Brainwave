@@ -81,7 +81,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
           <Hand className="size-6 animate-wave" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
           <p className="text-sm text-muted">{asked ? ltr(asked.question) : th.body}</p>
         </div>
         <Button variant="ghost" size="icon" aria-label={th.lower} title={th.lower} onClick={onClose}>

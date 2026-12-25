@@ -48,7 +48,7 @@ export default function ColumnsPage() {
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -140,7 +140,7 @@ const Work = ({ sum, at, tx, voice, onNext }: { sum: Sum; at: number; tx: Column
           {sum.part === 'take' && <Button size="lg" variant="secondary" className={cn('w-full short:min-h-10 short:py-0', misses > 1 && needsTen(board) && 'ring-2 ring-accent-500')} onClick={open}>{tx.open}</Button>}
           <div role="group" aria-label={tx.keys} dir="ltr" className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-              <button key={n} type="button" onClick={() => press(n)} className={cn('pressable min-h-13 rounded-2xl bg-surface font-display text-2xl font-bold ring-1 ring-inset ring-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
+              <button key={n} type="button" onClick={() => press(n)} className={cn('press min-h-13 rounded-2xl bg-surface text-2xl font-extrabold tracking-tight ring-1 ring-inset ring-line hover:bg-surface-2 short:min-h-11 low:min-h-11', help === n && 'ring-3 ring-accent-500')}>{n}</button>
             ))}
           </div>
         </div>
@@ -197,7 +197,7 @@ const Look = ({ task, at, tx, voice, onNext }: { task: ColumnTask; at: number; t
 
 const Head = ({ refTo, at, tx, voice, lines, children }: { refTo: React.Ref<HTMLHeadingElement>; at: number; tx: ColumnTexts; voice: Voice; lines: string[]; children: React.ReactNode }) => (
   <div className="flex items-center gap-3">
-    <h2 ref={refTo} tabIndex={-1} className="me-auto text-balance font-display text-2xl font-bold leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COLUMN_ROUNDS)}. </span>{children}</h2>
+    <h2 ref={refTo} tabIndex={-1} className="me-auto text-balance text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COLUMN_ROUNDS)}. </span>{children}</h2>
     {voice.can && lines.length > 0 && (
       <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => voice.press(lines)} className="shrink-0">
         {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}
@@ -207,7 +207,7 @@ const Head = ({ refTo, at, tx, voice, lines, children }: { refTo: React.Ref<HTML
 );
 const Verdict = ({ title, good, children }: { title: string; good: boolean; children: React.ReactNode }) => (
   <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
-    <p className="flex items-center gap-3 font-display text-xl font-bold">
+    <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
       {good && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}{title}
     </p>
     {children}

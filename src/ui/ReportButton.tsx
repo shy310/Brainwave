@@ -50,7 +50,7 @@ export const ReportSheet = ({ kind, text, open, onClose }: Props & { open: boole
       {state === 'sent' ? (
         <div className="flex flex-col items-center gap-3 py-4 text-center" role="status">
           <CircleCheck className="size-12 text-emerald-600 dark:text-emerald-400" weight="bold" aria-hidden="true" />
-          <p className="font-display text-xl font-bold">{tr.thanks}</p>
+          <p className="text-xl font-extrabold tracking-tight">{tr.thanks}</p>
           <p className="text-sm text-muted">{tr.thanksBody}</p>
           <Button onClick={close}>{t.common.close}</Button>
         </div>

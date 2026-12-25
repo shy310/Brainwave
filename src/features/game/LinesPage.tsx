@@ -56,7 +56,7 @@ const Round = ({ part, seed, tx, go }: { part: LinePart; seed: string; tx: Lines
   return (
     <section className={cn(paper, 'mx-auto max-w-2xl animate-fade-in space-y-4 p-5 text-center')}>
       <WaveHere />
-      <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
+      <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
       <p className="mx-auto max-w-prose text-lg text-muted"><RichInline text={tx.doneBody[part]} /></p>
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -146,7 +146,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
       <div ref={top} className={cn(paper, 'flex flex-wrap items-start justify-between gap-x-6 gap-y-3 p-4')}>
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
-          <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-lg font-semibold leading-snug outline-none sm:text-xl"><StepText text={text} /></h2>
+          <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-xl"><StepText text={text} /></h2>
         </div>
         <Output id="wanted" label={tx.wanted} text={task.wanted} none={tx.nothing} />
       </div>
@@ -199,7 +199,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
               <h3 className="px-1 text-sm text-muted">{at === 0 && !placed.length ? tx.how : tx.pile}{task.extra && ` ${tx.extra}`}</h3>
               {pile.length ? (
                 <ul dir="ltr" className="space-y-1.5 font-mono text-[0.9375rem]">
-                  {pile.map((t) => <li key={t.id}><button type="button" data-tile={t.id} onClick={() => put(t)} className={cn(paper, 'pressable min-h-11 w-full px-3 py-2 text-start ring-2 ring-transparent [overflow-wrap:anywhere] hover:ring-brand-500')}>{t.text}</button></li>)}
+                  {pile.map((t) => <li key={t.id}><button type="button" data-tile={t.id} onClick={() => put(t)} className={cn(paper, 'press min-h-11 w-full px-3 py-2 text-start ring-2 ring-transparent [overflow-wrap:anywhere] hover:ring-brand-500')}>{t.text}</button></li>)}
                 </ul>
               ) : <p className="px-1 text-muted">{tx.noneLeft}</p>}
               <Button size="lg" data-run className="w-full" disabled={!placed.length} icon={<Play className="size-5" weight="fill" />} onClick={run}>{tx.run}</Button>
@@ -221,7 +221,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
         )}
         {over && (
           <div className={cn(paper, 'animate-fade-in space-y-1 p-4')}>
-            <p className="flex items-center gap-3 font-display text-xl font-bold"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{tx.right}</p>
+            <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{tx.right}</p>
             {other && <p className="text-muted">{tx.anyOrder}</p>}
           </div>
         )}

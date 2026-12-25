@@ -125,7 +125,7 @@ export const Throws = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =
         })}
       </svg>
       <p className="absolute text-center font-semibold leading-tight" style={{ left: '0%', width: '24%', top: '66%' }}>
-        <span className="block font-display text-[6cqw] font-bold leading-none tabular-nums" dir="ltr">{n.toLocaleString(locale === 'ru' ? 'ru' : 'en')}</span>
+        <span className="block text-[6cqw] font-extrabold tracking-tight leading-none tabular-nums" dir="ltr">{n.toLocaleString(locale === 'ru' ? 'ru' : 'en')}</span>
         {item.note && <span className="block text-[max(0.6875rem,3.2cqw)] text-white/85" dir="auto">{item.note}</span>}
       </p>
       {(named || c.counted) && (

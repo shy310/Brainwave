@@ -28,14 +28,14 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-brand-950 p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="truncate font-display text-lg font-bold" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
         <div className="h-1.5 shrink-0 overflow-hidden rounded-full bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${done})` }} /></div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto"><div className="my-auto py-2">
           {ended ? (
-            <div className="space-y-4 text-center"><p className="font-display text-2xl font-bold">{t.podcasts.finished}</p>
+            <div className="space-y-4 text-center"><p className="text-2xl font-extrabold tracking-tight">{t.podcasts.finished}</p>
               {marks > 0 && <><p className="text-lg">{tx.title(marks)}. {tx.body}</p><Button variant="white" size="lg" onClick={onClose}>{tx.close}</Button></>}</div>
           ) : children}
         </div></div>

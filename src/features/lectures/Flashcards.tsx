@@ -84,17 +84,17 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   const end = () => {
     const toReview = round.filter((i) => missed.has(i));
     return (
-      <div className="space-y-4 py-6 text-center" aria-live="polite">
+      <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
         <WaveHere />
-        <p className="font-display text-2xl font-extrabold">{t.lectures.cardsDone}</p>
-        <p className="text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
+        <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.lectures.cardsDone}</p>
+        <p className="mt-1 text-[17px] text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
         {toReview.length > 0 && (
-          <div className="mx-auto max-w-md text-start">
-            <p className="mb-1 text-sm font-medium">{t.lectures.cardsToReview}</p>
-            <ul className="list-disc space-y-1 ps-5 text-sm">{toReview.map((i) => <li key={i}><Rich text={deck.cards[i].front} /></li>)}</ul>
+          <div className="mt-5">
+            <p className="font-semibold">{t.lectures.cardsToReview}</p>
+            <ul className="mt-2 border-t-[1.5px] border-line">{toReview.map((i) => <li key={i} className="border-b-[1.5px] border-line py-2.5"><Rich text={deck.cards[i].front} /></li>)}</ul>
           </div>
         )}
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="mt-5 flex flex-wrap gap-2 max-sm:*:flex-1">
           {toReview.length > 0 && <Button onClick={() => start(toReview)}>{t.lectures.reviewMissed}</Button>}
           <Button variant={toReview.length ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => start(all())}>{t.lectures.restart}</Button>
         </div>
@@ -107,9 +107,9 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   if (!card) return <>{end()}{quizMe}</>;
 
   return <>
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm text-muted">
-        <span className="shrink-0 whitespace-nowrap rounded-xl bg-brand-600 px-3 py-1 font-bold tabular-nums text-white">{t.lectures.cardOf(seen + 1, round.length)}</span>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <div className="flex items-center justify-between text-muted">
+        <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{t.lectures.cardOf(seen + 1, round.length)}</span>
         <div className="flex items-center justify-end gap-1">
           {undoButton}
           <Button variant="ghost" size="sm" aria-label={t.lectures.shuffle} icon={<Shuffle className="size-4" />} onClick={() => start(shuffled(deck.cards.length))}>
@@ -120,7 +120,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
       </div>
       <FlipCard flipped={flipped} onFlip={flip} cardId={current} swipe={{ again: t.lectures.again, knew: t.lectures.knewIt, onSwipe: answer }} hint={!flipped && t.lectures.flip}
         meta={labels?.[current] && t.lectures.study.from(labels[current])}>
-        <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-lg' : 'font-display text-2xl font-bold')} />
+        <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
       </FlipCard>
       {flipped && (
         // Two big answer keys: see it again, or you knew it.
@@ -152,9 +152,9 @@ export const SwipeHint = ({ keys }: { keys: number }) => {
 
 const MASTERY_STYLE: Record<MasteryLevel, { dot: string; bar: string }> = {
   new: { dot: 'bg-slate-400', bar: 'bg-slate-300 dark:bg-slate-600' },
-  learning: { dot: 'bg-rose-500', bar: 'bg-rose-400' },
-  almost: { dot: 'bg-amber-500', bar: 'bg-amber-400' },
-  mastered: { dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+  learning: { dot: 'bg-brand-300', bar: 'bg-brand-300' },
+  almost: { dot: 'bg-brand-600', bar: 'bg-brand-600' },
+  mastered: { dot: 'bg-accent-400', bar: 'bg-accent-400' },
 };
 
 /** How far a deck is: new, still learning, almost done and mastered cards, as a bar and counts. */
@@ -164,10 +164,10 @@ export const MasteryBar = ({ counts }: { counts: Record<MasteryLevel, number> })
   const total = MASTERY_LEVELS.reduce((n, k) => n + counts[k], 0) || 1;
   return (
     <section aria-label={tm.title} className="space-y-2.5">
-      <div className="flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+      <div className="flex h-3 overflow-hidden rounded bg-line" aria-hidden="true">
         {MASTERY_LEVELS.map((k) => counts[k] > 0 && <div key={k} className={MASTERY_STYLE[k].bar} style={{ width: `${(counts[k] / total) * 100}%` }} />)}
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[15px] sm:grid-cols-4">
         {MASTERY_LEVELS.map((k) => (
           <li key={k} className="flex items-center gap-2">
             <span className={cn('size-2.5 shrink-0 rounded-full', MASTERY_STYLE[k].dot)} aria-hidden="true" />

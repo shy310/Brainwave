@@ -132,7 +132,7 @@ export default function MathPage() {
         <BackLink to="/tutor" label={t.tutor.title} />
         <header className="flex items-center gap-4">
           
-          <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tb.title}</h1><p className="text-muted">{tb.subtitle}</p></div>
+          <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tb.title}</h1><p className="text-muted">{tb.subtitle}</p></div>
         </header>
         <section className="space-y-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
@@ -144,7 +144,7 @@ export default function MathPage() {
         </section>
         {habits.length > 0 && (
           <section className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-6">
-            <h2 className="font-display text-lg font-bold">{tb.watch}</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">{tb.watch}</h2>
             <ul className="space-y-3">
               {habits.map((h) => (
                 <li key={h} className="flex flex-wrap items-center gap-3">
@@ -156,7 +156,7 @@ export default function MathPage() {
           </section>
         )}
         <section className="space-y-3">
-          <h2 className="font-display text-lg font-bold">{tb.give}</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">{tb.give}</h2>
           {GROUPS.map(({ name, kinds }) => (
           <div key={name} className="space-y-2">
           <h3 className="text-sm font-semibold text-muted">{tb.groups[name]}</h3>
@@ -183,7 +183,7 @@ export default function MathPage() {
         <section className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
           <header className="flex flex-wrap items-center gap-3 bg-brand-950 p-4 text-white sm:px-6">
             <div className="min-w-0 flex-[1_1_14rem]">
-              <h1 className="text-sm font-semibold">{tb.exercise}</h1>
+              <h1 className="text-sm font-extrabold tracking-tight">{tb.exercise}</h1>
               <div dir="ltr" className="overflow-x-auto overflow-y-hidden whitespace-nowrap py-1 text-2xl rtl:text-end"><RichInline text={maths(problem)} /></div>
             </div>
             <Button size="sm" variant="secondary" onClick={() => { setBoard(EMPTY); setDraft(''); }}>{tb.change}</Button>
@@ -257,7 +257,7 @@ export default function MathPage() {
 
       {chat && (
         <aside ref={chatBox} aria-label={tb.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @3xl:sticky @3xl:top-24 @3xl:mt-13 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
-          <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tb.chatTitle}</h2>
+          <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold tracking-tight">{tb.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline quick={t.tutor.quick.tutor.slice(0, 2)} sessionKey={`bw.boardChat.${problem}`} context={context} emptyTitle={tb.chatEmpty} starters={tb.chatStarters} />
         </aside>
@@ -285,7 +285,7 @@ const Solved = ({ board, comma, onAgain }: { board: Board; comma: boolean; onAga
     <div role="status" className="animate-fade-in flex flex-wrap items-center gap-4 border-t border-line bg-emerald-50 p-4 sm:p-6 dark:bg-emerald-950/30">
       <WaveHere />
       <div className="min-w-0 flex-[1_1_14rem] space-y-2">
-        <h2 className="font-display text-xl font-bold">{tb.solved}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{tb.solved}</h2>
         {(board.missed || !board.helped) && <p>{board.missed ? tb.fixed : tb.alone}</p>}
         {proof.length > 0 && (
           <div className="space-y-1">

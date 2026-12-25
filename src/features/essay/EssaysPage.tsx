@@ -38,7 +38,7 @@ export default function EssaysPage() {
       <BackLink to="/tutor" label={t.tutor.title} />
       <header className="flex items-center gap-4">
         
-        <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
+        <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.subtitle}</p></div>
       </header>
       {!list ? <Loading label={t.common.loading} /> : (
         <>
@@ -60,7 +60,7 @@ export default function EssaysPage() {
               {/* What comes out of it: a plan as short as it really is. */}
               <section aria-label={tx.exampleTag} className="space-y-3 rounded-[var(--radius-card)] border border-line p-5">
                 <p className="text-sm font-semibold text-muted">{tx.exampleTag}</p>
-                <p className="font-display text-lg font-bold">{tx.sample.question}</p>
+                <p className="text-lg font-extrabold tracking-tight">{tx.sample.question}</p>
                 <p>{tx.sample.answer}</p>
                 <ol className="space-y-2">
                   {tx.sample.points.map((p, i) => (
@@ -81,7 +81,7 @@ export default function EssaysPage() {
                   <li key={e.id}>
                     <Link to={`/essays/${e.id}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 transition-transform duration-200 active:scale-[0.99] sm:p-5">
                       <span className="min-w-0 flex-1 space-y-1">
-                        <bdi className="block font-display text-lg font-bold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
+                        <bdi className="block text-lg font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
                         <span className="block text-sm text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />

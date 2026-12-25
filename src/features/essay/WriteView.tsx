@@ -34,7 +34,7 @@ export const WriteView = ({ tx, essay, change, keep, wave }: {
           return (
             <li key={key} className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
               <div className="space-y-2 bg-surface-2 p-4 sm:px-6">
-                <h2 className="font-display text-lg font-bold">{name}</h2>
+                <h2 className="text-lg font-extrabold tracking-tight">{name}</h2>
                 {hint && <p>{hint}</p>}
                 {planned.length ? <ul className="space-y-1 text-sm">{planned.map((l, i) => <li key={i}><bdi className="[overflow-wrap:anywhere]">{l}</bdi></li>)}</ul> : !hint && <p className="text-sm text-muted">{tx.nothingPlanned}</p>}
               </div>

@@ -13,7 +13,6 @@ import { play } from '@/lib/sound';
 import { Headphones, Undo2, Users } from '@/ui/icons';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { FlipCard } from '@/ui/FlipCard';
 import { Rich } from '@/ui/Rich';
 import { SoundToggle } from '@/ui/SoundToggle';
@@ -151,38 +150,38 @@ export default function ReviewPage() {
       {!queue && !error && <Loading label={t.common.loading} />}
 
       {queue && !card && rest.length > 0 && (
-        <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
+        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
           <WaveHere />
-          <p className="font-display text-2xl font-bold">{tr.setDone}</p>
-          <p className="max-w-sm text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+          <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tr.setDone}</p>
+          <p className="mt-1.5 text-[17px] text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
             <Button size="lg" onClick={anotherSet}>{tr.setMore(nextSet(rest).set.length)}</Button>
             <Link to="/" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tr.setStop}</Link>
           </div>
           {undoButton}
-        </Card>
+        </div>
       )}
 
       {queue && !card && !rest.length && (
-        <Card className="flex flex-col items-center gap-3 p-8 text-center" aria-live="polite">
-          <WaveHere />
-          <p className="font-display text-2xl font-bold">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
-          {reviewed > 0 && <p className="text-muted">{tr.doneBody(reviewed)}</p>}
-          {total > 0 && nextDue() && <p className="text-sm text-muted">{tr.next(nextDue())}</p>}
-          {total === 0 && !reviewed && <ExampleLectureButton variant="primary" onAdded={() => setAdded((n) => n + 1)} />}
+        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+          {reviewed ? <WaveHere /> : <WaveHere at="ledge" tell="hello" />}
+          <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
+          {reviewed > 0 && <p className="mt-1.5 text-[17px] text-muted">{tr.doneBody(reviewed)}</p>}
+          {total > 0 && nextDue() && <p className="mt-1 text-muted">{tr.next(nextDue())}</p>}
+          {total === 0 && !reviewed && <div className="mt-4"><ExampleLectureButton variant="primary" onAdded={() => setAdded((n) => n + 1)} /></div>}
           {undoButton}
-        </Card>
+        </div>
       )}
 
       {card && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2 text-sm text-muted">
-            <span className="rounded-xl bg-surface-2 px-3 py-1 font-semibold tabular-nums text-link ">{tr.left(queue!.length)}</span>
-            {!states?.has(card.key) && <span className="me-auto rounded-xl bg-surface-2 px-2 py-0.5 text-xs font-medium text-link ">{tr.isNew}</span>}
+          <div className="flex items-center justify-between gap-3 text-muted">
+            <span className="font-semibold tabular-nums">{tr.left(queue!.length)}</span>
+            {!states?.has(card.key) && <span className="me-auto rounded-lg bg-surface-2 px-2.5 py-1 text-[14.5px] font-semibold text-link">{tr.isNew}</span>}
             <span className="flex items-center gap-1">{undoButton}<SoundToggle /></span>
           </div>
           <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>
-            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-lg' : 'font-display text-2xl font-bold')} />
+            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
           </FlipCard>
           {flipped && (
             <div ref={showKeys} className="grid scroll-mb-6 grid-cols-3 gap-2">

@@ -252,12 +252,12 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       {go && (
         <OnTheGo tx={tx} title={title} chapter={chapters[chapter]?.name} time={`${clock(now)} / ${clock(total)}`} done={total ? now / total : 0} speaking={speaking} ended={ended} asking={waiting} marks={marks.length} justMarked={justMarked > 0}
           onPress={press} onAgain={again} onMark={mark} onClose={() => setGo(false)}>
-          {waiting ? turn : <p dir="auto" className="text-center font-display text-2xl font-bold leading-snug"><HostFace host={line.speaker === 1 ? 1 : 0} tone={line.tone} talks speaking={speaking} className="mx-auto mb-1 size-20 [@media(max-height:36rem)]:hidden" /><span className="mb-1 block text-base font-semibold text-accent-300"><bdi>{hosts[line.speaker]?.name}</bdi>{line.tone && ` · ${TONE_TEXTS[words][line.tone]}`}</span>{ltr(line.text)}</p>}
+          {waiting ? turn : <p dir="auto" className="text-center text-2xl font-extrabold tracking-tight leading-snug"><HostFace host={line.speaker === 1 ? 1 : 0} tone={line.tone} talks speaking={speaking} className="mx-auto mb-1 size-20 [@media(max-height:36rem)]:hidden" /><span className="mb-1 block text-base font-semibold text-accent-300"><bdi>{hosts[line.speaker]?.name}</bdi>{line.tone && ` · ${TONE_TEXTS[words][line.tone]}`}</span>{ltr(line.text)}</p>}
         </OnTheGo>
       )}
       <div data-testid="player" className="overflow-hidden rounded-[var(--radius-card)] bg-brand-950 p-4 text-white sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate font-display text-lg font-bold" dir="auto">{chapters[chapter]?.name}</p>
+          <p className="min-w-0 truncate text-lg font-extrabold tracking-tight" dir="auto">{chapters[chapter]?.name}</p>
           <p className="shrink-0 text-sm tabular-nums" dir="ltr">{clock(now)} / {clock(total)}</p>
         </div>
         <p className="sr-only">{hosts.map((h) => h.name).join(' · ')}</p>
@@ -266,7 +266,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         <div className="mt-2 grid min-h-[15.75rem] short:min-h-[13.5rem] content-start gap-3 sm:min-h-[14rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
-              <h2 className="font-display text-lg font-bold">{recalled ? tp.takeaways : tp.recall.title}</h2>
+              <h2 className="text-lg font-extrabold tracking-tight">{recalled ? tp.takeaways : tp.recall.title}</h2>
               {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="white" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
               {recalled && <ul className="space-y-2">
                 {takeaways.map((x, i) => <li key={i} className="flex gap-2.5 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{ltr(x)}</span></li>)}
@@ -417,7 +417,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       )}
 
       <section aria-labelledby="podcast-transcript" className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
-        <h2 id="podcast-transcript" className="px-4 pt-4 font-display text-lg font-bold sm:px-6">{tp.transcript}</h2>
+        <h2 id="podcast-transcript" className="px-4 pt-4 text-lg font-extrabold tracking-tight sm:px-6">{tp.transcript}</h2>
         {sources?.some(Boolean) && <p className="px-4 pt-1 text-sm text-muted sm:px-6">{t.lectureWords.podcastHint}</p>}
         <ol ref={box} className="relative mt-2 max-h-[min(70vh,34rem)] space-y-1 overflow-y-auto overscroll-contain px-2 pb-4 sm:px-4">
           {lines.map((l, i) => (

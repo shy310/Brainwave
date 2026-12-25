@@ -59,7 +59,7 @@ export const Herd = ({ scene, stage }: { scene: LessonScene; stage: Stage }) => 
           <li key={l.key} className="flex items-center gap-[1.4cqw] text-[max(0.6875rem,3.2cqw)]">
             <svg viewBox="-1.1 -1.1 2.2 2.2" className="size-[5cqw] shrink-0" aria-hidden="true"><Body look={i} last={last} r={1} moths={moths} /></svg>
             <span className="min-w-0 flex-1 text-left"><bdi className="block">{l.name}</bdi>
-              <span className="block font-display text-[max(0.8125rem,4.2cqw)] font-bold leading-[1.1] tabular-nums text-accent-400" dir="ltr">{now[i]}<span className="font-semibold text-white/80"> / {alive}</span></span>
+              <span className="block text-[max(0.8125rem,4.2cqw)] font-extrabold tracking-tight leading-[1.1] tabular-nums text-accent-400" dir="ltr">{now[i]}<span className="font-semibold text-white/80"> / {alive}</span></span>
             </span>
           </li>
         ))}

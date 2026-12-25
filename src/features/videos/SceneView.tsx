@@ -106,7 +106,7 @@ const Maths = ({ scene, stage }: ViewProps) => {
 const Compare = ({ scene, stage }: ViewProps) => (
   <Fit>
     <div className={cn('grid grid-cols-2 gap-x-[2cqw] gap-y-[1.6cqw]', MID)}>
-      {[0, 1].map((c) => <p key={c} className={cn('rounded-2xl px-[2cqw] py-[1.2cqw] text-center font-display font-bold text-brand-950', c ? 'bg-accent-400' : 'bg-brand-200')} dir="auto"><RichInline text={scene.columns[c] ?? ''} /></p>)}
+      {[0, 1].map((c) => <p key={c} className={cn('rounded-2xl px-[2cqw] py-[1.2cqw] text-center font-bold text-brand-950', c ? 'bg-accent-400' : 'bg-brand-200')} dir="auto"><RichInline text={scene.columns[c] ?? ''} /></p>)}
       {scene.items.flatMap((it) => [it.text, it.note].map((text, c) => (
         <p key={`${it.id}${c}`} className={cn('flex items-center justify-center rounded-2xl bg-white/10 px-[2cqw] py-[1.4cqw] text-center', show(has(stage, it)), stage.focus === it.id && 'bg-white/20')} style={{ transitionDelay: c ? '220ms' : undefined }} aria-hidden={!has(stage, it)} dir="auto">
           <span><RichInline text={text} /></span>
@@ -121,7 +121,7 @@ const Timeline = ({ scene, stage }: ViewProps) => (
     <ol className={cn('relative mx-auto grid w-fit max-w-full grid-cols-[auto_auto_1fr] gap-x-[0.8em] gap-y-[0.75em]', MID)}>
       {scene.items.map((it, i) => (
         <li key={it.id} className={cn('relative col-span-3 grid grid-cols-[auto_auto_1fr] items-center gap-x-[0.8em] supports-[grid-template-columns:subgrid]:grid-cols-subgrid', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
-          <span className="min-w-[5em] text-end font-display font-bold text-accent-400" dir="auto">{it.note}</span>
+          <span className="min-w-[5em] text-end font-bold text-accent-400" dir="auto">{it.note}</span>
           <span className="relative flex size-[1em] items-center justify-center" aria-hidden="true">
             {i > 0 && <span className="absolute bottom-1/2 h-[calc(100%+1.6em)] w-[0.14em] bg-white/35" />}
             <span className={cn('relative size-[0.8em] rounded-full border-[0.18em] border-accent-400 transition-colors duration-300', stage.focus === it.id ? 'bg-accent-400' : 'bg-brand-950')} />
@@ -148,9 +148,9 @@ const Bars = ({ scene, stage }: ViewProps) => {
               <div className={cn('relative mt-[0.2em] h-[1.5em]', show(on))} aria-hidden={!on}>
                 <span data-testid="bar" className="absolute inset-y-0 start-0 rounded-e-lg rounded-s-sm transition-[width] duration-[900ms] ease-[var(--ease-out)] motion-reduce:transition-none"
                   style={{ width: on ? `max(0.3em, ${part * 100}%)` : 0, background: colors[i % colors.length] }} aria-hidden="true" />
-                <span className="absolute inset-y-0 flex items-center whitespace-nowrap font-display font-bold tabular-nums" style={{ insetInlineStart: `calc(max(0.3em, ${part * 100}%) + 0.6em)` }}><bdi>{number}</bdi></span>
+                <span className="absolute inset-y-0 flex items-center whitespace-nowrap font-bold tabular-nums" style={{ insetInlineStart: `calc(max(0.3em, ${part * 100}%) + 0.6em)` }}><bdi>{number}</bdi></span>
               </div>
-              <span className="invisible h-0 whitespace-nowrap font-display font-bold tabular-nums" aria-hidden="true">{number}</span>
+              <span className="invisible h-0 whitespace-nowrap font-bold tabular-nums" aria-hidden="true">{number}</span>
             </Fragment>
           );
         })}
@@ -243,7 +243,7 @@ const Sentence = ({ scene, stage }: ViewProps) => {
   const dir = textDir(scene.items.map((it) => it.text).join(' '));
   return (
     <Fit>
-      <p className={cn('flex flex-wrap items-start justify-center gap-x-[0.45em] gap-y-[0.7em] font-display font-bold', scene.items.length > 5 ? 'text-[clamp(1.2rem,5cqw,3.25rem)]' : 'text-[clamp(1.35rem,6.4cqw,4.25rem)]')} dir={dir}>
+      <p className={cn('flex flex-wrap items-start justify-center gap-x-[0.45em] gap-y-[0.7em] font-bold', scene.items.length > 5 ? 'text-[clamp(1.2rem,5cqw,3.25rem)]' : 'text-[clamp(1.35rem,6.4cqw,4.25rem)]')} dir={dir}>
         {scene.items.map((it) => {
           const on = has(stage, it), ink = it.note ? inks[jobs.indexOf(it.note) % inks.length] : '#fff';
           return (
@@ -267,7 +267,7 @@ const Words = ({ scene, stage }: ViewProps) => {
   return (
     <Fit className="flex flex-col items-center gap-[2.4cqw] px-[4cqw] text-center">
       {first?.icon && has(stage, first) && <Pic name={first.icon} className="size-[17cqw] stage-pop" color={INK.yellow} />}
-      <h3 className="font-display text-[clamp(1.5rem,7cqw,4.75rem)] font-bold leading-[1.08]" dir="auto"><RichInline text={scene.heading} /></h3>
+      <h3 className="text-[clamp(1.5rem,7cqw,4.75rem)] font-extrabold tracking-tight leading-[1.08]" dir="auto"><RichInline text={scene.heading} /></h3>
       {[first, ...rest].filter(Boolean).map((it) => it.text && <p key={it.id} className={cn(MID, 'text-white/85', show(has(stage, it)))} aria-hidden={!has(stage, it)} dir="auto"><RichInline text={it.text} /></p>)}
     </Fit>
   );
@@ -309,7 +309,7 @@ export const SceneView = ({ scene, stage, aside, children }: ViewProps & {
   return (
     <div className="flex h-full flex-col gap-[1.2cqw] p-[3cqw]">
       <div className="flex min-h-[8cqw] items-center justify-between gap-[2cqw]">
-        {own ? <span /> : <h3 className="min-w-0 font-display text-[clamp(1.0625rem,4.4cqw,3rem)] font-bold leading-tight" dir="auto"><RichInline text={scene.heading} /></h3>}
+        {own ? <span /> : <h3 className="min-w-0 text-[clamp(1.0625rem,4.4cqw,3rem)] font-extrabold tracking-tight leading-tight" dir="auto"><RichInline text={scene.heading} /></h3>}
         <span className="size-[8cqw] shrink-0" aria-hidden="true">{aside}</span>
       </div>
       {children ?? body}

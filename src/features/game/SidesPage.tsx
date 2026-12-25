@@ -117,11 +117,11 @@ export default function SidesPage() {
           const i = from + k, name = nameOf(term);
           return (
             <div key={name} role="group" aria-label={name} className="flex flex-col items-center">
-              <span className="font-display text-lg font-bold" aria-hidden="true">{name}</span>
+              <span className="text-lg font-extrabold tracking-tight" aria-hidden="true">{name}</span>
               <span className="flex items-center">
-                <button type="button" className="pressable flex size-11 items-center justify-center rounded-full bg-surface-2 disabled:opacity-40" disabled={solved || numbers[i] <= 1} aria-label={ts.less(name)} onClick={() => change(i, -1)}><Minus className="size-4" weight="bold" /></button>
-                <output className="w-9 text-center font-display text-2xl font-bold tabular-nums">{numbers[i]}</output>
-                <button type="button" className="pressable flex size-11 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-40" disabled={solved || numbers[i] >= MOST} aria-label={ts.plus(name)} onClick={() => change(i, 1)}><Plus className="size-4" weight="bold" /></button>
+                <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-surface-2 disabled:opacity-40" disabled={solved || numbers[i] <= 1} aria-label={ts.less(name)} onClick={() => change(i, -1)}><Minus className="size-4" weight="bold" /></button>
+                <output className="w-9 text-center text-2xl font-extrabold tracking-tight tabular-nums">{numbers[i]}</output>
+                <button type="button" className="press flex size-11 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-40" disabled={solved || numbers[i] >= MOST} aria-label={ts.plus(name)} onClick={() => change(i, 1)}><Plus className="size-4" weight="bold" /></button>
               </span>
             </div>
           );
@@ -141,7 +141,7 @@ export default function SidesPage() {
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-muted">{round.kind === 'day' ? ts.today : round.kind === 'again' ? ts.again : ts.more} · {ts.step(at + 1, round.ids.length)}</p>
-              <h2 className="font-display text-2xl font-bold leading-tight sm:text-3xl" dir="auto">{title}</h2>
+              <h2 className="text-2xl font-extrabold tracking-tight leading-tight sm:text-3xl" dir="auto">{title}</h2>
             </div>
             <ol className="flex shrink-0 gap-1.5 pb-1.5" aria-hidden="true">
               {round.ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < round.done.length ? (round.done[i] === 'alone' ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}
@@ -153,7 +153,7 @@ export default function SidesPage() {
             <div className="relative mx-auto aspect-[2/1] w-full low:max-w-[max(24rem,calc(200vh-56rem))] [container-type:inline-size]">
               {(aid > 0 && !crowded) || solved ? <Atoms key={id} scene={scene} stage={stage} /> : (
                 <div className="flex size-full flex-col items-center justify-center gap-[3cqw] text-center">
-                  <p className="whitespace-nowrap font-display font-bold" style={{ fontSize: `${Math.min(6, 150 / text.length)}cqw` }} dir="ltr" aria-hidden="true">{text}</p>
+                  <p className="whitespace-nowrap font-bold" style={{ fontSize: `${Math.min(6, 150 / text.length)}cqw` }} dir="ltr" aria-hidden="true">{text}</p>
                   {crowded && aid > 0 && <p className="text-balance text-white/80">{ts.tooMany}</p>}
                 </div>
               )}
@@ -178,7 +178,7 @@ export default function SidesPage() {
             <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
               
               <div className="min-w-0 flex-[1_1_14rem]">
-                <h3 className="font-display text-xl font-bold">{ts.solved}</h3>
+                <h3 className="text-xl font-extrabold tracking-tight">{ts.solved}</h3>
                 <p dir="auto">{fact}</p>
               </div>
               <Button onClick={goOn} autoFocus icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at + 1 < round.ids.length ? ts.next : ts.finish}</Button>
@@ -190,7 +190,7 @@ export default function SidesPage() {
           <div className="flex flex-wrap items-center gap-5">
             <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">
-              <h2 className="font-display text-xl font-bold">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
               <p>{ts.alone(alone, round.ids.length)}</p>
               <p className="text-muted">{again.length ? ts.comesBack : round.kind === 'day' ? ts.tomorrow : ''}</p>
             </div>

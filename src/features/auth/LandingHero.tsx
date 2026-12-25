@@ -59,7 +59,7 @@ export const LandingHero = () => {
         <Piece x={14} y={36} rot={-6} delay={250} float={4.2}>
           <div className="w-[150px]">
             <Tag tone="bg-brand-100 text-brand-700">{ta.notes}</Tag>
-            <p className="font-display text-[15px] font-bold">🧬 {ta.cell}</p>
+            <p className="text-[15px] font-extrabold tracking-tight">🧬 {ta.cell}</p>
             <ul className="mt-1.5 space-y-1">
               {[90, 72, 84].map((w, i) => <li key={i} className="flex items-center gap-1.5"><span className="size-1.5 shrink-0 rounded-full bg-brand-400" /><span className="h-1.5 rounded-full bg-slate-200" style={{ width: `${w}%` }} /></li>)}
             </ul>
@@ -80,7 +80,7 @@ export const LandingHero = () => {
         <Piece x={402} y={262} rot={-4} delay={430} float={4.4}>
           <div className="w-[136px] text-center">
             <Tag tone="bg-brand-100 text-brand-800">{ta.cards}</Tag>
-            <p className="font-display text-lg font-bold">{ta.front}</p>
+            <p className="text-lg font-extrabold tracking-tight">{ta.front}</p>
             <p className="mt-1 border-t border-dashed border-slate-200 pt-1 text-[12px] text-slate-500">{ta.back}</p>
           </div>
         </Piece>

@@ -51,13 +51,13 @@ export default function ClockPage() {
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <ol className="grid grid-cols-3 gap-3 low:grid-cols-6" data-testid="day">
             {day.map(({ doing, t: time }) => (
               <li key={doing} className="space-y-1">
                 <ClockFace t={time} one={part === 'hour'} label={tx.doing[doing]} says={timeWords(time, locale)} className="mx-auto w-20 sm:w-24" />
-                <p className="text-sm leading-tight" aria-hidden="true"><bdi className="font-display font-bold tabular-nums">{digital(time)}</bdi><br />{tx.doing[doing]}</p>
+                <p className="text-sm leading-tight" aria-hidden="true"><bdi className="font-bold tabular-nums">{digital(time)}</bdi><br />{tx.doing[doing]}</p>
               </li>
             ))}
           </ol>
@@ -133,7 +133,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
 
       <div className="space-y-3 short:space-y-2">
         <div className="flex items-center gap-3">
-          <h2 ref={heading} tabIndex={-1} className={cn('me-auto font-display text-2xl font-bold leading-tight outline-none short:text-lg', (note || over) && !set && 'short:sr-only')}>
+          <h2 ref={heading} tabIndex={-1} className={cn('me-auto text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg', (note || over) && !set && 'short:sr-only')}>
             <span className="sr-only">{tx.step(at + 1, DAY.length)}. </span>
             {set ? <>{tx.set} <span className="text-link">{words}</span> <bdi className="whitespace-nowrap rounded-lg bg-surface-2 px-2 py-0.5 text-lg tabular-nums">{digital(task.t)}</bdi></> : tx.read}
           </h2>
@@ -147,7 +147,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
         <div role="status">
           {over ? (
             <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
-              <p className="flex items-center gap-3 font-display text-xl font-bold">
+              <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
                 {over === 'right' && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}
                 {over === 'right' ? tx.yes(words) : tx.told}
               </p>
@@ -167,7 +167,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
                     <button key={c.t} type="button" aria-disabled={no || undefined} data-answer={c.slip ?? 'right'}
                       onClick={() => { if (!no) { if (c.slip) miss(c.t, [tx.readSlips[c.slip](h, (h % 12) + 1)]); else { asked.current = true; end('right'); } } }}
                       className={cn('flex min-h-14 flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg shadow-[0_3px_0_var(--color-line)] ring-1 ring-line hover:bg-surface-2 active:scale-95')}>
-                      <bdi className="font-display text-xl font-bold tabular-nums">{digital(c.t)}</bdi>
+                      <bdi className="text-xl font-extrabold tracking-tight tabular-nums">{digital(c.t)}</bdi>
                       {part !== 'five' && <span className="text-sm leading-tight">{timeWords(c.t, locale)}</span>}
                     </button>
                   );

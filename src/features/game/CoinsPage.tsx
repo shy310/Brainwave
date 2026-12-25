@@ -60,7 +60,7 @@ export default function CoinsPage() {
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-5 text-center">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           {part !== 'more' && (
             <ul className="flex flex-wrap justify-center gap-3" aria-hidden="true">
@@ -149,7 +149,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
   return (
     <section className="space-y-3 [--mm:2.2px] short:space-y-2 short:[--mm:1.8px] sm:[--mm:2.5px] low:space-y-2 low:[--mm:1.8px]">
       <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="me-auto text-balance font-display text-2xl font-bold leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COIN_ROUNDS)}. </span>{shown.ask}</h2>
+        <h2 ref={heading} tabIndex={-1} className="me-auto text-balance text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COIN_ROUNDS)}. </span>{shown.ask}</h2>
         {voice.can && (
           <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press([note ? said.miss() || note : said.ask]); }} className="shrink-0">
             {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}
@@ -166,7 +166,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
                 className={cn('relative flex min-h-48 flex-wrap content-center items-center justify-center gap-2 rounded-[var(--radius-card)] bg-[#0b2559] p-3 pb-9 transition-[opacity,box-shadow,scale] duration-150 short:min-h-36',
                   over && task.answer === side ? 'ring-4 ring-accent-400' : wrong.includes(side) ? 'opacity-55' : !over && 'hover:bg-[#12337a] active:scale-[0.98]')}>
                 {task[side].map((v, i) => <Money key={i} value={v} locale={locale} size={1.3} />)}
-                {over && <bdi className="absolute inset-x-0 bottom-2 text-center font-display text-lg font-bold text-white">{money(total(task[side]), locale)}</bdi>}
+                {over && <bdi className="absolute inset-x-0 bottom-2 text-center text-lg font-extrabold tracking-tight text-white">{money(total(task[side]), locale)}</bdi>}
               </button>
             ))}
           </div>
@@ -178,7 +178,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
           <div className="h-5 bg-[repeating-linear-gradient(90deg,#0064e6_0_1.75rem,#fff_1.75rem_3.5rem)] short:h-3" aria-hidden="true" />
           <div className="flex items-center gap-3 p-3 short:py-1.5 low:py-1.5">
             {Good && <Good className="size-14 text-accent-400 short:size-10" weight="fill" aria-hidden="true" />}
-            <bdi className="rounded-lg bg-white px-3 py-1 font-display text-xl font-bold text-[#0b2559]">{money(task.price, locale)}</bdi>
+            <bdi className="rounded-lg bg-white px-3 py-1 text-xl font-extrabold tracking-tight text-[#0b2559]">{money(task.price, locale)}</bdi>
             {task.part === 'change' && <span className="flex items-center" aria-hidden="true">{task.paid.map((v, i) => <Money key={i} value={v} locale={locale} size={0.85} />)}</span>}
             
           </div>
@@ -208,7 +208,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
       <div role="status">
         {over ? (
           <div className="animate-fade-in space-y-1 rounded-[var(--radius-card)] bg-surface p-4">
-            <p className="flex items-center gap-3 font-display text-xl font-bold">
+            <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
               {over === 'right' && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>}
               {over === 'right' ? tx.yes : tx.told}
             </p>

@@ -94,7 +94,7 @@ export const Sound = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
             {t.name && <p className={cn('absolute -translate-y-full text-[max(0.75rem,3cqw)] font-bold leading-tight', HALO)} style={{ left: `${L}%`, top, color: COLOR[i] }}><bdi>{t.name}</bdi></p>}
             {stage.asked ? (
               <button type="button" aria-label={[w.listen, t.name].filter(Boolean).join(': ')} onClick={() => { setHeard(t.id); hearTones([t.tone]); }}
-                className="pressable absolute flex size-[max(2.25rem,9cqw)] -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-950 hover:bg-brand-100" style={{ left: '89%', top: `${y * 2}%` }}>
+                className="press absolute flex size-[max(2.25rem,9cqw)] -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-950 hover:bg-brand-100" style={{ left: '89%', top: `${y * 2}%` }}>
                 <Volume2 className="size-1/2" aria-hidden="true" />
               </button>
             ) : <p className={cn('absolute -translate-y-full tabular-nums text-white', SMALL, HALO)} style={{ right: `${100 - R}%`, top }}><bdi>{t.tone.hz} {w.hz}</bdi></p>}

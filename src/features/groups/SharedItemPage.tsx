@@ -53,7 +53,7 @@ export default function SharedItemPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <BackLink to={`/groups/${id}`} label={group.name} />
       <header>
-        <h1 className="text-3xl font-bold" dir="auto">{share.title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{share.title}</h1>
         <p className="text-sm text-muted" dir="auto">{share.sharer_name}</p>
       </header>
       {tabs.length > 1 && <Segmented<Tab> label={share.title} value={tab} onChange={setTab} options={tabs.map((x) => ({ value: x, label: tg.tabs[x] }))} />}

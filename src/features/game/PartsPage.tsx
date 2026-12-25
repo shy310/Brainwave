@@ -66,7 +66,7 @@ const Named = ({ picture, onStart }: { picture: PictureId; onStart: () => void }
         </Board>
       </div>
       <div className={cn(card, 'space-y-4')}>
-        <h2 className="font-display text-xl font-bold">{tx.look}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{tx.look}</h2>
         <ul className="flex flex-wrap gap-2">
           {PARTS[picture].map((p) => (
             <li key={p.id}><button type="button" aria-pressed={lit === p.id} onClick={() => setLit(p.id)}
@@ -107,10 +107,10 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
 
   if (over) return (
     <section className={cn(card, 'animate-fade-in space-y-4')}>
-      <h2 ref={head} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.done(all - missed.length, all)}</h2>
+      <h2 ref={head} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.done(all - missed.length, all)}</h2>
       {missed.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold">{tx.missed}</h3>
+          <h3 className="text-xl font-extrabold tracking-tight">{tx.missed}</h3>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {missed.map((id) => (
               <li key={id} className="flex items-center gap-3">
@@ -133,7 +133,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
       <div className="space-y-3">
         <div className="flex items-baseline gap-3">
           {/* Someone who can't see the picture is asked by what the part does. */}
-          <h2 ref={head} tabIndex={-1} className="me-auto font-display text-xl font-bold outline-none"><span aria-hidden="true">{tx.what}</span><span className="sr-only">{tx.byJob(jobs[ask.part])}</span></h2>
+          <h2 ref={head} tabIndex={-1} className="me-auto text-xl font-extrabold tracking-tight outline-none"><span aria-hidden="true">{tx.what}</span><span className="sr-only">{tx.byJob(jobs[ask.part])}</span></h2>
           <p className="text-sm text-muted">{at < all ? tx.count(at + 1, all) : tx.again}</p>
         </div>
         {/* On a phone the names nobody chose go away after the answer, so the picture, the reason and the button fit together. */}

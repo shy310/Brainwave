@@ -1,10 +1,9 @@
 import { WaveHere } from '@/wave/Here';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { ChevronDown, Repeat, X } from '@/ui/icons';
 import { DrawCheck } from '@/ui/Feedback';
 import { Rich, RichInline } from '@/ui/Rich';
@@ -84,37 +83,49 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   const mastered = score >= MASTERY_SCORE;
   const allFixed = missed.length > 0 && !left.length;
   return (
-    <Card className="relative space-y-5 overflow-hidden p-6 text-center animate-fade-up sm:p-10">
-      {/* One burst of confetti for a mastered quiz; a calm, encouraging Wave otherwise. */}
-      {mastered && !retried && <Confetti />}
-      {(mastered || allFixed) && <WaveHere />}
-      <div>
-        <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">{t.quiz.resultTitle}</h2>
-        <p className="mx-auto mt-3 flex size-32 items-center justify-center rounded-full bg-accent-400 font-display text-5xl font-extrabold tabular-nums text-brand-950 shadow-[0_6px_0_var(--color-accent-600)]">{score}%</p>
-        <p className="mt-1 text-muted">{t.quiz.score(first.length - missed.length, first.length)}</p>
+    // The score, what happened with each question, and the one next thing to do. The rest is a list on the page.
+    <section className="mx-auto max-w-2xl space-y-6 animate-fade-in">
+      <div className="rounded-[1.25rem] border-2 border-line bg-surface p-5 sm:p-7">
+        {(mastered || allFixed) && <WaveHere />}
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{t.quiz.resultTitle}</h2>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
+          <p className="text-[4rem] font-extrabold leading-none tracking-tight tabular-nums sm:text-[5rem]">{score}%</p>
+          <p className="text-lg text-muted">{t.quiz.score(first.length - missed.length, first.length)}</p>
+        </div>
+        <Steps answers={first} fixed={(i) => !!later[i]?.ok} className="mt-4" />
+        <p aria-live="polite" className="mt-4 text-[17px]">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
+        {left.length > 0 && (
+          <Button size="lg" className="mt-5 max-sm:w-full" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
+        )}
+        {resultActions && <div className="mt-5 flex flex-wrap gap-2 max-sm:*:flex-1">{typeof resultActions === 'function' ? resultActions(missed.length, left.length) : resultActions}</div>}
       </div>
-      <div className="mx-auto flex max-w-xs justify-center gap-1" aria-hidden="true">
-        {first.map((a, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', a.ok ? 'bg-emerald-400' : later[i]?.ok ? 'bg-accent-400' : 'bg-rose-400')} />)}
-      </div>
-      <p aria-live="polite">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
-      {left.length > 0 && (
-        <Button size="lg" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
-      )}
       {summary}
       {missed.length > 0 && (
-        <section aria-label={tr.missed} className="space-y-2 text-start">
-          <h3 className="font-semibold">{tr.missed}</h3>
-          <ul className="space-y-2">
+        <section aria-label={tr.missed}>
+          <h3 className="mb-3 text-xl font-extrabold tracking-tight">{tr.missed}</h3>
+          <ul className="border-t-[1.5px] border-line">
             {missed.map((i) => <MissedQuestion key={i} question={questions[i]} given={(later[i] ?? first[i]).given} fixed={!!later[i]?.ok} source={source?.(questions[i])} />)}
           </ul>
         </section>
       )}
-      {resultActions && <div className="flex flex-wrap justify-center gap-2">{typeof resultActions === 'function' ? resultActions(missed.length, left.length) : resultActions}</div>}
-    </Card>
+    </section>
   );
 };
 
+/** How many were right one after the other, up to now. */
+const rowBefore = (answers: Answer[]) => { let n = 0; while (n < answers.length && answers[answers.length - 1 - n].ok) n++; return n; };
+
 const percent = (answers: Answer[]) => (answers.length ? Math.round((answers.filter((a) => a.ok).length / answers.length) * 100) : 0);
+
+/** One bar for each question: yellow when it was right at once, green when it was put right later, red when it is still wrong. */
+const Steps = ({ answers, fixed, of = answers.length, className }: { answers: Answer[]; fixed?: (i: number) => boolean; of?: number; className?: string }) => (
+  <div className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
+    {Array.from({ length: of }, (_, i) => (
+      <span key={i} className={cn('h-3 flex-1 rounded transition-colors duration-300',
+        i < answers.length ? (answers[i].ok ? 'bg-accent-400' : fixed?.(i) ? 'bg-emerald-600' : 'bg-rose-500') : i === answers.length ? 'bg-brand-600' : 'bg-line')} />
+    ))}
+  </div>
+);
 
 /** A question that was wrong, closed: open it to see what was said, what is right, and why. */
 const MissedQuestion = ({ question: q, given, fixed, source }: { question: Question; given: string; fixed: boolean; source?: ReactNode }) => {
@@ -122,21 +133,21 @@ const MissedQuestion = ({ question: q, given, fixed, source }: { question: Quest
   const tr = RETRY_TEXTS[locale];
   const answer = q.kind === 'choice' ? q.options[q.correctIndex] ?? q.answer : q.answer;
   return (
-    <li>
-      <details className="group rounded-2xl bg-surface-2">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-3.5 py-3 [&::-webkit-details-marker]:hidden">
+    <li className="border-b-[1.5px] border-line">
+      <details className="group">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-lg py-3 [&::-webkit-details-marker]:hidden">
           <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-white', fixed ? 'bg-emerald-600' : 'bg-rose-600')}>
             {fixed ? <DrawCheck className="size-4" /> : <X className="size-4" aria-hidden="true" />}
           </span>
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            <span className="block font-medium" dir="auto"><RichInline text={q.prompt} /></span>
+            <span className="block font-semibold" dir="auto"><RichInline text={q.prompt} /></span>
             {fixed && <span className="block text-sm text-muted">{tr.fixed}</span>}
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <div className="space-y-2 px-3.5 pb-4 text-sm [overflow-wrap:anywhere]">
-          {given && !fixed && <p><span className="font-medium">{tr.yours}: </span><bdi><RichInline text={given} /></bdi></p>}
-          <p><span className="font-medium">{t.quiz.answerWas}: </span><bdi><RichInline text={answer} /></bdi></p>
+        <div className="space-y-2 pb-5 ps-10 [overflow-wrap:anywhere]">
+          {given && !fixed && <p><span className="font-semibold">{tr.yours}: </span><bdi><RichInline text={given} /></bdi></p>}
+          <p><span className="font-semibold">{t.quiz.answerWas}: </span><bdi><RichInline text={answer} /></bdi></p>
           <Rich text={q.explanation} className="text-muted" />
           {source}
         </div>
@@ -175,18 +186,15 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
   const answeredCurrent = results.length > index;
 
   return (
-    <Card className="space-y-5 p-5 sm:p-7">
-      <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="shrink-0 rounded-xl bg-brand-600 px-3 py-1 text-sm font-bold tabular-nums text-white outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
-        <div className="flex flex-1 gap-1.5" aria-hidden="true">
-          {questions.map((_, i) => (
-            <span key={i} className={cn('h-3 flex-1 rounded-full transition-colors duration-300',
-              i < results.length ? (results[i].ok ? 'bg-emerald-400' : 'bg-rose-400') : i === index ? 'bg-brand-500' : 'bg-surface-2')} />
-          ))}
-        </div>
+    <section className="mx-auto max-w-[47.5rem]">
+      <div className="flex min-h-11 items-center gap-4">
+        <h2 ref={heading} tabIndex={-1} className="shrink-0 text-[15px] font-semibold tabular-nums text-muted outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
+        <Steps answers={results} of={questions.length} />
         <SoundToggle />
       </div>
-      {label && <p className="text-sm font-semibold text-muted">{label}</p>}
+      {label && <p className="font-semibold">{label}</p>}
+      {/* Room between the bar and the card is Wave's: he looks over the card's edge. */}
+      <div className="pt-3">
       <QuestionCard
         key={index}
         question={question}
@@ -196,28 +204,17 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
         alone={alone}
         seen={!!label}
         main
+        row={rowBefore(results.slice(0, index))}
         onAnswered={(ok, said) => {
           if (results.length <= index) { onQuestion?.(index, ok, said); play(ok ? 'right' : 'wrong'); }
           setResults((r) => (r.length > index ? r : [...r, { ok, given: said }]));
         }}
         onPractice={onPractice}
         footer={answeredCurrent && (
-          <Button size="lg" block onClick={next}>{index + 1 < questions.length ? t.quiz.next : t.quiz.finish}</Button>
+          <Button size="lg" className="max-sm:w-full sm:min-w-52" onClick={next}>{index + 1 < questions.length ? t.quiz.next : t.quiz.finish}</Button>
         )}
       />
-    </Card>
+      </div>
+    </section>
   );
 };
-
-const CONFETTI = ['#0064e6', '#febf46', '#22c997', '#ff7468', '#8b5cf6', '#3d98ff'];
-/** A single, short confetti burst (CSS only; nothing under reduced motion). */
-const Confetti = () => (
-  <div className="confetti pointer-events-none absolute inset-x-0 top-0 h-full" aria-hidden="true">
-    {Array.from({ length: 28 }, (_, i) => (
-      <span key={i} style={{
-        insetInlineStart: `${(i * 37) % 100}%`, background: CONFETTI[i % CONFETTI.length],
-        '--dx': `${((i * 53) % 80) - 40}px`, '--r': `${(i * 97) % 540}deg`, animationDelay: `${(i % 7) * 40}ms`,
-      } as CSSProperties} />
-    ))}
-  </div>
-);

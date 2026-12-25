@@ -120,7 +120,7 @@ export default function ExamPage() {
   const standing = rows.length > 1 && rows[0].asked > 0 && <StandingList rows={rows} title={(lid) => status.title(byId.get(lid)!)} />;
 
   const taskRow = (task: PlanTask) => {
-    const row = 'pressable flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface-2';
+    const row = 'press flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface-2';
     const icon = 'flex size-8 shrink-0 items-center justify-center rounded-[10px]';
     if (task.kind === 'learn') {
       return (
@@ -149,7 +149,7 @@ export default function ExamPage() {
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
-        <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
@@ -173,7 +173,7 @@ export default function ExamPage() {
       {notSaved}
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-40">
-          <h1 className="text-3xl font-bold" dir="auto">{exam.title}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{exam.title}</h1>
           <p className="mt-1 text-muted">{fmt(exam.date, true)} · {te.lectures(status.lectures.length)}</p>
         </div>
         <div className="flex items-center gap-1">
@@ -188,7 +188,7 @@ export default function ExamPage() {
         <div className="relative flex flex-col items-center gap-5 text-center short:grid short:grid-cols-[auto_1fr] short:gap-3 short:text-start sm:flex-row sm:text-start">
           <span className="rounded-full bg-white p-1.5"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-display text-4xl font-extrabold leading-none tracking-tight short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
+            <p className="text-4xl font-extrabold tracking-tight leading-none tracking-tight short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
             <p className="text-sm"><span className="font-semibold">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
             {exam.attempts > 0 && <p className="text-sm font-medium">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}
           </div>
@@ -258,7 +258,7 @@ const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; d
   const te = useI18n().t.exams;
   return (
     <div className="flex min-h-12 items-center rounded-xl hover:bg-surface-2">
-      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="pressable flex h-12 w-14 shrink-0 items-center justify-center rounded-xl">
+      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-14 shrink-0 items-center justify-center rounded-xl">
         <span className={cn('flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150', done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-brand-400 dark:border-brand-300')} aria-hidden="true">
           {done && <Check className="size-3.5" weight="bold" />}
         </span>

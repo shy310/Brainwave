@@ -149,7 +149,7 @@ export default function SignInPage() {
       <div className="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
         <section id="try" aria-labelledby="try-title" className="scroll-mt-6 space-y-6">
           <div>
-            <h2 id="try-title" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{tx.title}</h2>
+            <h2 id="try-title" className="text-4xl font-extrabold tracking-tight tracking-tight sm:text-5xl">{tx.title}</h2>
             <p className="mt-3 text-lg text-muted">{tx.body}</p>
           </div>
           <Suspense fallback={<div className="min-h-[46rem] lg:min-h-[34rem]" />}><TryNow /></Suspense>
@@ -165,7 +165,7 @@ export default function SignInPage() {
             <div className="flex items-center gap-5">
               
               <div>
-                <h2 id="start-title" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t.landing.join.title}</h2>
+                <h2 id="start-title" className="text-3xl font-extrabold tracking-tight tracking-tight sm:text-4xl">{t.landing.join.title}</h2>
                 <p className="mt-2 max-w-md text-lg text-muted">{t.landing.join.body}</p>
               </div>
             </div>
@@ -174,13 +174,13 @@ export default function SignInPage() {
                 {auth.demo ? (
                   <div className="space-y-4">
                     {notice && <Alert tone="success">{notice}</Alert>}
-                    <h2 className="text-xl font-semibold">{t.auth.demoTitle}</h2>
+                    <h2 className="text-xl font-extrabold tracking-tight">{t.auth.demoTitle}</h2>
                     <p className="text-muted">{t.auth.demoBody}</p>
                     <Button block size="lg" onClick={auth.startDemo}>{t.onboarding.finish}</Button>
                   </div>
                 ) : (
                   <form onSubmit={submit} className="space-y-4" noValidate>
-                    <h2 className="text-xl font-semibold">{mode === 'signin' ? t.auth.signInTitle : t.auth.signUpTitle}</h2>
+                    <h2 className="text-xl font-extrabold tracking-tight">{mode === 'signin' ? t.auth.signInTitle : t.auth.signUpTitle}</h2>
                     {googleEnabled && (
                       <>
                         <Button variant="secondary" block icon={<GoogleIcon />} onClick={() => auth.signInWithGoogle().catch(err => setError(friendly(err)))}>
@@ -238,7 +238,7 @@ const HowItWorks = () => {
   const tones = ['bg-brand-500 text-white', 'bg-brand-700 text-white', 'bg-accent-400 text-brand-950', 'bg-brand-300 text-brand-950'];
   return (
     <section aria-labelledby="how" className="space-y-10">
-      <h2 id="how" className="max-w-2xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{th.title}</h2>
+      <h2 id="how" className="max-w-2xl text-4xl font-extrabold tracking-tight tracking-tight sm:text-5xl">{th.title}</h2>
       <ol className="relative grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-6">
         {/* The brainwave connecting the four steps (desktop). */}
         <svg aria-hidden="true" viewBox="0 0 1000 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[6%] top-7 hidden h-14 w-[88%] text-brand-200 md:block dark:text-brand-800">
@@ -250,10 +250,10 @@ const HowItWorks = () => {
             <li key={i} className="relative flex gap-4 md:flex-col md:items-start">
               <span className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-2xl ring-4 ring-bg', tones[i])}>
                 <Icon className="size-6" aria-hidden="true" />
-                <span className="absolute -end-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brand-950 font-display text-xs font-bold text-white dark:bg-white dark:text-brand-950">{i + 1}</span>
+                <span className="absolute -end-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brand-950 text-xs font-extrabold tracking-tight text-white dark:bg-white dark:text-brand-950">{i + 1}</span>
               </span>
               <div>
-                <h3 className="font-display text-xl font-bold">{step.t}</h3>
+                <h3 className="text-xl font-extrabold tracking-tight">{step.t}</h3>
                 <p className="mt-1.5 text-muted">{step.b}</p>
               </div>
             </li>
@@ -301,7 +301,7 @@ const Feature = ({ icon: Icon, tone, title, body, children }: { icon: typeof Mic
   <section className="flex min-w-0 flex-col gap-5 rounded-[var(--radius-card)] bg-brand-50/70 p-5 sm:p-8 dark:bg-white/[0.03]">
     <span className={cn('flex size-11 items-center justify-center rounded-2xl text-white', tone)}><Icon className="size-5" aria-hidden="true" /></span>
     <div>
-      <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
+      <h2 className="text-2xl font-extrabold tracking-tight tracking-tight sm:text-3xl">{title}</h2>
       <p className="mt-2 max-w-[48ch] text-muted">{body}</p>
     </div>
     <div className="mt-auto min-w-0">{children}</div>
@@ -314,7 +314,7 @@ const Subjects = () => {
   return (
     <section aria-labelledby="subjects" className="space-y-8">
       <div className="max-w-2xl">
-        <h2 id="subjects" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{t.landing.learn.title}</h2>
+        <h2 id="subjects" className="text-4xl font-extrabold tracking-tight tracking-tight sm:text-5xl">{t.landing.learn.title}</h2>
         <p className="mt-3 text-lg text-muted">{t.landing.learn.body}</p>
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -336,12 +336,12 @@ const Languages = () => {
   return (
     <section aria-labelledby="langs" className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
       <div>
-        <h2 id="langs" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{t.landing.langs.title}</h2>
+        <h2 id="langs" className="text-4xl font-extrabold tracking-tight tracking-tight sm:text-5xl">{t.landing.langs.title}</h2>
         <p className="mt-3 max-w-[46ch] text-lg text-muted">{t.landing.langs.body}</p>
       </div>
       <ul className="flex flex-wrap gap-3" aria-hidden="true">
         {hello.map(([w, dir, tone], i) => (
-          <li key={w} dir={dir} className={cn('rounded-[var(--radius-card)] px-6 py-4 font-display text-3xl font-extrabold', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
+          <li key={w} dir={dir} className={cn('rounded-[var(--radius-card)] px-6 py-4 text-3xl font-extrabold tracking-tight', tone, i % 2 ? 'rotate-2' : '-rotate-2')}>{w}</li>
         ))}
       </ul>
     </section>

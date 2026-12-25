@@ -58,7 +58,7 @@ const Game = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
   const heading = (title: string, body?: string) => (
     <div>
       {step !== 'why' && step !== 'alike' && <p className="text-sm text-muted">{tx.summer(summer + 1, SUMMERS)}</p>}
-      <h2 ref={head} tabIndex={-1} className="text-pretty font-display text-xl font-bold outline-none short:text-lg">{title}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{title}</h2>
       {body && <p className="mt-1 text-pretty text-muted short:text-sm">{body}</p>}
     </div>
   );
@@ -74,7 +74,7 @@ const Game = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
   if (step === 'smoke') return (
     <Two left={<Bark shade={LIGHT} className="aspect-[2/1] lg:aspect-square"><Bark shade={SOOTY} className="absolute! inset-0 animate-[fade-in_1.4s_ease-out]" /><Still moths={moths} /></Bark>}>
       {heading(tx.smoke, tx.smokeBody)}
-      <h3 className="font-display text-lg font-bold">{tx.guess}</h3>
+      <h3 className="text-lg font-extrabold tracking-tight">{tx.guess}</h3>
       <div className="space-y-2" role="group" aria-label={tx.guess}>
         {tx.guesses.map((s, i) => (
           <button key={s} type="button" aria-pressed={guess === i} onClick={() => setGuess(i)}
@@ -200,7 +200,7 @@ const Ask = <K extends string>({ before, title, options, right, say, no, yes, on
     <>
       <div>
         {before && <p className="mb-1 font-medium">{before}</p>}
-        <h2 ref={head} tabIndex={-1} className="text-pretty font-display text-xl font-bold outline-none short:text-lg">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{title}</h2>
       </div>
       <div ref={list} className="space-y-2" role="group" aria-label={title}>
         {order.map((k) => {
@@ -226,7 +226,7 @@ const Done = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
       <WaveHere />
       <div className="mx-auto max-w-prose space-y-2">
-        <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
         <p>{tx.doneBody}</p>
         <p className="text-sm text-muted">{tx.real}</p>
       </div>

@@ -1,4 +1,4 @@
-import { WaveHere } from '@/wave/Here';
+import { WaveStill } from '@/wave/Still';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { guessLanguage } from '@shared/words';
 import { Check, Timer, Pause, Play, RotateCcw, X } from '@/ui/icons';
@@ -18,7 +18,7 @@ const WAITS = [4, 7, 12] as const;
 const WAIT_KEY = 'bw.earWait';
 /** After the answer: time for one tap. Without it the card is put aside, not guessed. */
 const TAP_MS = 4500;
-const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-3xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97] [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
+const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 active:scale-[0.97] [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
 
 type Phase = 'front' | 'think' | 'back' | 'tap';
 export interface EarCard { front: string; back: string }
@@ -101,17 +101,17 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-brand-950 p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="truncate font-display text-lg font-bold">{tx.title}</h2>{card && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
-          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight">{tx.title}</h2>{card && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
+          <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" tabIndex={0} role="region" aria-label={tx.title}><div className="my-auto space-y-4 py-2 text-center [overflow-wrap:anywhere]">
           {card ? <>
-            {!shown && <WaveHere />}
-            <Rich text={card.front} className={cn('font-display font-bold', shown ? 'text-lg text-white/80' : 'text-2xl')} />
-            {shown && <Rich text={card.back} className="rounded-3xl bg-white/10 px-4 py-4 text-xl" />}
+            {!shown && <WaveStill feeling="curious" size={120} className="mx-auto [@media(max-height:30rem)]:hidden" />}
+            <Rich text={card.front} className={cn('font-bold', shown ? 'text-lg text-white/80' : 'text-2xl')} />
+            {shown && <Rich text={card.back} className="rounded-2xl bg-white/10 px-4 py-4 text-xl" />}
           </> : <>
-            <p className="font-display text-2xl font-bold">{tx.ended}</p>
+            <p className="text-2xl font-extrabold tracking-tight">{tx.ended}</p>
             <p className="text-lg">{tx.answered(answered)}{aside > 0 && ` ${tx.aside(aside)}`}</p>
             <Button variant="white" size="lg" autoFocus onClick={onClose}>{tx.close}</Button>
           </>}
@@ -129,7 +129,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
               <button type="button" onClick={() => answer(true)} className={cn(BIG, 'bg-accent-400 text-brand-950')}><Check className="size-7" weight="bold" aria-hidden="true" />{t.lectures.knewIt}</button>
             </> : <button type="button" onClick={reveal} className={cn(BIG, 'col-span-2 bg-white/15')}>{tx.now}</button>}
           </div>
-          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
+          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
           {natural && <p className="text-center text-xs text-white/75">{tx.phones}</p>}
         </>}
       </div>

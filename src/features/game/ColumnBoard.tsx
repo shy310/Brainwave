@@ -51,7 +51,7 @@ export const ColumnBoard = ({ board, sign, corner, said, bad = null, label }: Lo
   const paper = 'linear-gradient(to right, var(--square) 1px, transparent 1px), linear-gradient(to bottom, var(--square) 1px, transparent 1px)';
   return (
     <div dir="ltr" role="img" aria-label={label} data-testid="columns" data-rows={rows}
-      className="relative mx-auto font-display text-[calc(var(--box)*0.68)] font-bold leading-none [--square:rgb(0_100_230/0.16)] dark:[--square:rgb(255_255_255/0.13)]"
+      className="relative mx-auto text-[calc(var(--box)*0.68)] font-extrabold tracking-tight leading-none [--square:rgb(0_100_230/0.16)] dark:[--square:rgb(255_255_255/0.13)]"
       style={{ width: `calc(var(--box) * ${cols})`, height: `calc(var(--box) * ${rows})`, backgroundImage: paper, backgroundSize: 'var(--box) var(--box)' }}>
       {lines.map((v, i) => <span key={`l${i}`} aria-hidden="true" className="absolute h-0.5 -translate-y-px rounded bg-fg" style={{ left: `calc(var(--box) * ${v.c})`, top: `calc(var(--box) * ${v.r})`, width: `calc(var(--box) * ${v.n})` }} />)}
       {tall && <span aria-hidden="true" className="absolute w-0.5 -translate-x-px rounded bg-fg" style={{ left: `calc(var(--box) * ${tall.c})`, top: `calc(var(--box) * ${tall.r})`, height: `calc(var(--box) * ${corner ? 2 : 1})` }} />}

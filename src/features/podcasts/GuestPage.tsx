@@ -45,11 +45,11 @@ const Pick = () => {
     <>
       <header className="flex items-center gap-4">
         <HostFace host={0} talks speaking={false} className="size-20 shrink-0" />
-        <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.openBody}</p></div>
+        <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tx.title}</h1><p className="text-muted">{tx.openBody}</p></div>
       </header>
       {!list ? <Loading label={t.common.loading} /> : list.length ? (
         <section className="space-y-3">
-          <div><h2 className="font-display text-xl font-bold">{tx.pick}</h2><p className="text-muted">{tx.pickBody}</p></div>
+          <div><h2 className="text-xl font-extrabold tracking-tight">{tx.pick}</h2><p className="text-muted">{tx.pickBody}</p></div>
           <ul className="space-y-2">
             {list.slice(0, 30).map((l) => (
               <li key={l.id}>

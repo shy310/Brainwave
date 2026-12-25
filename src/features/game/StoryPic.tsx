@@ -8,13 +8,13 @@ const LOOK: Record<Tag, string> = {
 };
 /** A number of the story, or its sign while the number is hidden: a yellow square, a blue circle. Told apart by shape too. */
 export const TagSign = ({ tag, value, className }: { tag: Tag; value?: number; className?: string }) => (
-  <span className={cn('inline-flex h-[1.35em] min-w-[1.35em] items-center justify-center px-[0.25em] align-middle font-display font-bold leading-none tabular-nums', tag === 'b' ? 'rounded-full' : 'rounded-[0.3em]', LOOK[tag], className)}>
+  <span className={cn('inline-flex h-[1.35em] min-w-[1.35em] items-center justify-center px-[0.25em] align-middle font-bold leading-none tabular-nums', tag === 'b' ? 'rounded-full' : 'rounded-[0.3em]', LOOK[tag], className)}>
     {value ?? (tag === '?' ? '?' : '')}
   </span>
 );
 
 const Bar = ({ tag, value, share, className, sign = true }: { tag: Tag; value?: number; share: number; className?: string; sign?: boolean }) => (
-  <span className={cn('flex h-9 min-w-0 shrink-0 items-center justify-center rounded-lg font-display text-lg font-bold tabular-nums transition-[width] duration-500 motion-reduce:transition-none', LOOK[tag], className)} style={{ width: `${share * 100}%` }}>
+  <span className={cn('flex h-9 min-w-0 shrink-0 items-center justify-center rounded-lg text-lg font-extrabold tracking-tight tabular-nums transition-[width] duration-500 motion-reduce:transition-none', LOOK[tag], className)} style={{ width: `${share * 100}%` }}>
     {!sign ? '' : value ?? (tag === '?' ? '?' : <span className={cn('size-3.5 border-2 border-[#0b2559]', tag === 'a' ? 'rounded-[3px]' : 'rounded-full')} />)}
   </span>
 );
@@ -59,7 +59,7 @@ export const StoryPic = ({ pic, values, solved, names, groups }: { pic: Pic; val
       {Array.from({ length: times - 1 }, (_, i) => <span key={i} className="absolute inset-y-0 w-0.5 bg-surface" style={{ insetInlineStart: `${((i + 1) / times) * 100}%` }} />)}
     </span>);
     const short = who(pic.one, <><Bar tag={pic.one} value={v(pic.one)} share={1 / times} />
-      <span className="flex items-center gap-1 ps-2 font-display text-lg font-bold" dir="ltr">×<TagSign tag={pic.times} value={v(pic.times)} /></span></>);
+      <span className="flex items-center gap-1 ps-2 text-lg font-extrabold tracking-tight" dir="ltr">×<TagSign tag={pic.times} value={v(pic.times)} /></span></>);
     return <span className="flex flex-col gap-1.5">{pic.many === 'a' ? <>{long}{short}</> : <>{short}{long}</>}</span>;
   }
   const count = values ? n(pic.count) : 4;

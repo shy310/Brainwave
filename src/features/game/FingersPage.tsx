@@ -66,7 +66,7 @@ export default function FingersPage() {
           <Start tx={tx} title={source.title ?? tx.mixed} onStart={() => setRound(1)}>
             {lectures.length > 0 && (
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-bold">{tx.fromLecture}</h2>
+                <h2 className="text-lg font-extrabold tracking-tight">{tx.fromLecture}</h2>
                 <ul className={cn(card, 'divide-y divide-line p-0! sm:p-0!')}>
                   {lectures.map((l) => (
                     <li key={l.id}>
@@ -88,7 +88,7 @@ const Start = ({ tx, title, onStart, children }: { tx: FingerTexts; title: strin
   <>
     <section className={cn(card, 'space-y-4')}>
       <div>
-        <p className="font-display text-lg font-bold" dir="auto">{title}</p>
+        <p className="text-lg font-extrabold tracking-tight" dir="auto">{title}</p>
         <p className="text-muted">{tx.intro}</p>
       </div>
       <ol className="space-y-3">
@@ -151,12 +151,12 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
     <section className="space-y-3">
       <div>
         <p className="text-sm text-muted">{tx.step(n + 1, all)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-pretty font-display text-xl font-bold leading-snug outline-none sm:text-2xl" dir="auto"><RichInline text={q.prompt} /></h2>
+        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-2xl" dir="auto"><RichInline text={q.prompt} /></h2>
       </div>
       <ol ref={list} className="space-y-2">
         {q.options.map((o, i) => {
           const good = over && i === q.correctIndex, bad = over && i === picked && !right;
-          const body = <><Fingers n={i + 1} className="size-10 shrink-0" /><span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums">{i + 1}<span className="sr-only">.</span></span><span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>{(good || bad) && <Mark ok={good} />}</>;
+          const body = <><Fingers n={i + 1} className="size-10 shrink-0" /><span className="w-4 shrink-0 text-center text-xl font-extrabold tracking-tight tabular-nums">{i + 1}<span className="sr-only">.</span></span><span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>{(good || bad) && <Mark ok={good} />}</>;
           const cls = cn('flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-start text-lg font-medium leading-snug transition-colors', good ? 'border-emerald-600' : bad ? 'border-rose-600' : 'border-line');
           return <li key={i}>{picking ? <button type="button" className={cn(cls, 'hover:bg-surface-2')} onClick={() => pick(i)}>{body}</button> : <div className={cls}>{body}</div>}</li>;
         })}
@@ -164,26 +164,26 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
       <div className={cn(card, 'space-y-3', step === 'count' && 'bg-[#0b2559]! text-white')}>
         {step === 'think' && (
           <>
-            <div><p className="font-display text-lg font-bold">{tx.alone}</p><p className="text-muted">{tx.aloneHow}</p></div>
+            <div><p className="text-lg font-extrabold tracking-tight">{tx.alone}</p><p className="text-muted">{tx.aloneHow}</p></div>
             <Button size="lg" className="w-full" onClick={() => setStep('count')}>{tx.ready}</Button>
           </>
         )}
-        {step === 'count' && <p role="status" className="flex h-24 items-center justify-center font-display text-6xl font-bold tabular-nums"><span key={count} className="animate-digit">{count || tx.show}</span></p>}
+        {step === 'count' && <p role="status" className="flex h-24 items-center justify-center text-6xl font-extrabold tracking-tight tabular-nums"><span key={count} className="animate-digit">{count || tx.show}</span></p>}
         {step === 'shown' && (
           <>
-            <p ref={say} tabIndex={-1} className="font-display text-lg font-bold outline-none">{tx.show}</p>
+            <p ref={say} tabIndex={-1} className="text-lg font-extrabold tracking-tight outline-none">{tx.show}</p>
             <div className="grid grid-cols-2 gap-2">
               <Button size="lg" variant="secondary" onClick={() => setStep('same')}>{tx.same}</Button>
               <Button size="lg" variant="secondary" onClick={() => { setTalked(true); setStep('talk'); }}>{tx.differ}</Button>
             </div>
           </>
         )}
-        {step === 'same' && <p ref={say} tabIndex={-1} className="font-display text-lg font-bold outline-none">{tx.sameWhich}</p>}
-        {step === 'talk' && <><p ref={say} tabIndex={-1} className="font-display text-lg font-bold outline-none">{tx.talk}</p><p>{tx.tips[n % tx.tips.length]}</p><p className="text-muted">{tx.together}</p></>}
+        {step === 'same' && <p ref={say} tabIndex={-1} className="text-lg font-extrabold tracking-tight outline-none">{tx.sameWhich}</p>}
+        {step === 'talk' && <><p ref={say} tabIndex={-1} className="text-lg font-extrabold tracking-tight outline-none">{tx.talk}</p><p>{tx.tips[n % tx.tips.length]}</p><p className="text-muted">{tx.together}</p></>}
         {over && (
           <>
             <div role="status" className="space-y-1.5">
-              <p className="font-display text-lg font-bold">{right ? tx.right : tx.wrong}</p>
+              <p className="text-lg font-extrabold tracking-tight">{right ? tx.right : tx.wrong}</p>
               {why && <Rich text={why} />}
               <Rich text={q.explanation} />
             </div>
@@ -204,7 +204,7 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
       <div className={cn(card, 'space-y-4 text-center')}>
         <WaveHere />
         <div>
-          <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.title(found)}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.title(found)}</h2>
           <p className="mt-1">{tx.agreed(agreed)}</p>
           <p>{tx.found(found)}</p>
         </div>
@@ -215,7 +215,7 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
       </div>
       {missed.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-display text-lg font-bold">{tx.missed}</h3>
+          <h3 className="text-lg font-extrabold tracking-tight">{tx.missed}</h3>
           {missed.map((q) => (
             <div key={q.prompt} className={cn(card, 'space-y-1')} dir="auto">
               <p className="font-medium"><RichInline text={q.prompt} /></p>

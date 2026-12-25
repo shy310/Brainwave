@@ -5,7 +5,6 @@ import { useT } from '@/i18n';
 import { saveFile } from '@/lib/share';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input, Textarea } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import type { Segment } from '@shared/lectures';
@@ -34,7 +33,7 @@ const Highlighted = ({ text, ranges, id }: { text: string; ranges: [number, numb
       {ranges.map(([a, b], i) => {
         const before = text.slice(at, a);
         at = b;
-        return <Fragment key={i}>{before}<mark id={i ? undefined : id} className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700/60">{text.slice(a, b)}</mark></Fragment>;
+        return <Fragment key={i}>{before}<mark id={i ? undefined : id} className="rounded bg-accent-300 px-0.5 text-brand-950">{text.slice(a, b)}</mark></Fragment>;
       })}
       {text.slice(at)}
     </p>
@@ -54,13 +53,13 @@ const Row = memo(({ s, timed, query, marked, onPlay, from, to }: RowProps) => {
   const t = useT();
   const tt = t.lectures.transcriptTools;
   return (
-    <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-1.5', SKIP_FAR, marked && 'bg-accent-300/20 ring-1 ring-inset ring-accent-400/70 dark:bg-accent-500/10')}>
+    <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-2 text-[17px] leading-relaxed', SKIP_FAR, marked && 'border-s-4 border-accent-400')}>
       {timed && onPlay ? (
         <button type="button" onClick={() => onPlay(s.start)} aria-label={tt.playFrom(formatTime(s.start))}
-          className="group -my-1 inline-flex h-7 w-16 shrink-0 items-center gap-1 rounded-lg px-1.5 text-xs tabular-nums text-link hover:bg-surface-2 ">
+          className="group -my-1 inline-flex h-8 w-[4.6rem] shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-[15px] font-semibold tabular-nums text-link hover:bg-surface-2 ">
           <Play className="size-3 shrink-0" weight="fill" />{formatTime(s.start)}
         </button>
-      ) : timed && <span className="w-12 shrink-0 pt-0.5 text-xs tabular-nums text-muted">{formatTime(s.start)}</span>}
+      ) : timed && <span className="w-14 shrink-0 pt-0.5 text-[15px] tabular-nums text-muted">{formatTime(s.start)}</span>}
       {query ? <Highlighted text={s.text} ranges={findMatches(s.text, query)} />
         : from !== undefined && to !== undefined ? <Highlighted text={s.text} ranges={[[from, to]]} id="said" /> : <Rich text={s.text} className="min-w-0 flex-1" />}
       {marked && <Star className="mt-1 size-4 shrink-0 text-accent-500" weight="fill" role="img" aria-hidden={false} aria-label={t.lectures.marks.badge} />}
@@ -73,7 +72,7 @@ const EditRow = memo(({ index, start, timed, value, onChange }: { index: number;
   const tt = useT().lectures.transcriptTools;
   return (
     <div className={cn('-m-1 flex gap-3 p-1', SKIP_FAR)}>
-      {timed && <span className="w-12 shrink-0 pt-3 text-xs tabular-nums text-muted">{formatTime(start)}</span>}
+      {timed && <span className="w-14 shrink-0 pt-3 text-[15px] tabular-nums text-muted">{formatTime(start)}</span>}
       <Textarea aria-label={tt.part(formatTime(start))} dir="auto" rows={Math.min(12, Math.max(3, Math.ceil(value.length / 70)))}
         value={value} onChange={(e) => onChange(index, e.target.value)} />
     </div>
@@ -138,19 +137,19 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
 
   if (draft) {
     return (
-      <Card className="space-y-4 p-6">
+      <div className="space-y-4">
         <p className="text-sm text-muted">{tt.editHint}</p>
         {visible.slice(0, editLength).map((s, i) => <EditRow key={i} index={i} start={s.start} timed={timed} value={draft[i]} onChange={edit} />)}
         <div className="flex flex-wrap gap-2">
           <Button loading={saving} onClick={() => void save()}>{tt.saveEdits}</Button>
           <Button variant="secondary" onClick={() => setDraft(null)} disabled={saving}>{tt.cancel}</Button>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="space-y-4 p-6">
+    <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -169,13 +168,13 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
         </div>
       </div>
       {wanted && <p className="text-sm text-muted" aria-live="polite">{count ? tt.matches(count) : tt.noMatches}</p>}
-      {onPlay && <p className="text-xs text-muted">{tt.tapToPlay}</p>}
+      {onPlay && <p className="text-[15px] text-muted">{tt.tapToPlay}</p>}
       <div className="space-y-2">
         {matching.slice(0, length).map((s) => (
           <Row key={s.start} s={s} timed={timed} query={wanted} marked={markedStarts.has(s.start)} onPlay={onPlay ? play : undefined}
             from={said?.start === s.start ? said.from : undefined} to={said?.start === s.start ? said.to : undefined} />
         ))}
       </div>
-    </Card>
+    </div>
   );
 };

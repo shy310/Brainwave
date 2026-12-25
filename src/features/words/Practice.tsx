@@ -100,7 +100,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
         <div className="flex flex-wrap items-center gap-5">
           <WaveHere />
           <div className="min-w-0 flex-[1_1_14rem]">
-            <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+            <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
             <p role="status">{tx.first(right, round.length)}</p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
   }
 
   // <bdi> inside, so an English word stands on the same side as the Hebrew around it.
-  const word = <p className="font-display text-4xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl"><bdi lang={lang}>{card.word}</bdi></p>;
+  const word = <p className="text-4xl font-extrabold tracking-tight leading-tight [overflow-wrap:anywhere] sm:text-5xl"><bdi lang={lang}>{card.word}</bdi></p>;
   const meaning = card.meaning && <p className="text-xl text-muted [overflow-wrap:anywhere]"><bdi>{card.meaning}</bdi></p>;
   // The bar moves with every step, not only when a word is done.
   const steps = (s: Turn['step']) => (s === 'write' ? 1 : s === 'pick' ? 2 : spelling || kind.choices < 3 ? 2 : 3);
@@ -174,7 +174,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
           <form onSubmit={check} className="space-y-4">
             <div className="space-y-2">
               <h2 className="text-sm font-semibold text-muted">{byEar ? tx.earAsk : spelling ? tx.coverAsk : tx.writeAsk}</h2>
-              {byEar ? hearButton : card.meaning && <p className="font-display text-3xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-4xl"><bdi>{card.meaning}</bdi></p>}
+              {byEar ? hearButton : card.meaning && <p className="text-3xl font-extrabold tracking-tight leading-tight [overflow-wrap:anywhere] sm:text-4xl"><bdi>{card.meaning}</bdi></p>}
               {byEar && said && meaning}
             </div>
             {!said ? (
@@ -204,7 +204,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                     <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-rose-600')}>{said.right ? <Check className="size-3.5" weight="bold" /> : <X className="size-3.5" weight="bold" />}</span>
                     {said.right ? tx.right : tx.itIs}
                   </p>
-                  <p className="font-display text-3xl font-bold [overflow-wrap:anywhere]"><bdi lang={lang}>{card.word}</bdi></p>
+                  <p className="text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]"><bdi lang={lang}>{card.word}</bdi></p>
                   {!said.right && said.typed.trim() && (
                     <p>{tx.yours}: <span className="sr-only">{said.typed}</span><bdi lang={lang} aria-hidden="true" className="font-semibold">{compare(said.typed, card.word).map((c, i) => (c.ok ? <span key={i}>{c.letter}</span> : <span key={i} className="border-b-4 border-rose-600">{c.letter || '\u2002'}</span>))}</bdi></p>
                   )}

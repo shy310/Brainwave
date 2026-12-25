@@ -28,7 +28,7 @@ export const Heading = ({ n, title, body, later, tx }: { n: number; title: strin
     <div>
       <div className="short:flex short:items-baseline short:gap-2">
         <p className="shrink-0 text-sm text-muted">{tx.step(n + 1, TRIP_ROUNDS)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-balance font-display text-xl font-bold outline-none short:text-lg sm:text-2xl">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none short:text-lg sm:text-2xl">{title}</h2>
       </div>
       <p className={cn('mt-1 text-muted short:text-sm', later && 'short:hidden')}>{body}</p>
     </div>

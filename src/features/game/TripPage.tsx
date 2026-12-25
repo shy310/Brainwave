@@ -54,7 +54,7 @@ const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: strin
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">

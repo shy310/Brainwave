@@ -72,7 +72,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
   return (
     <section className="space-y-4 low:space-y-2.5">
       <div>
-        <h2 ref={top} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.pick}</h2>
+        <h2 ref={top} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.pick}</h2>
         <p className="text-muted">{tx.rules}</p>
       </div>
       <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-[#0b2559] p-2 text-white sm:p-4 low:py-2.5" data-testid="lanes">
@@ -99,7 +99,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
 
       {winner && mine ? (
         <div className={cn(card, 'animate-fade-in space-y-3')}>
-          <h2 ref={result} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{winner === mine ? (waysOf(mine) <= 3 ? tx.wonLucky(mine) : tx.won(mine)) : tx.lost(winner, mine, steps[mine], GOAL)}</h2>
+          <h2 ref={result} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{winner === mine ? (waysOf(mine) <= 3 ? tx.wonLucky(mine) : tx.won(mine)) : tx.lost(winner, mine, steps[mine], GOAL)}</h2>
           <p>{tx.why(mine, waysOf(mine))} {tx.best}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="lg" onClick={again} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>
@@ -111,7 +111,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
         <div className="max-sm:contents sm:flex sm:min-h-14 sm:flex-wrap sm:items-center sm:gap-3">
           <div data-testid="throw" className={cn('flex items-center gap-3 max-[360px]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:')}>
             <Button size="lg" className="max-[360px]:min-w-0 max-[360px]:px-4 max-[360px]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
-            {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="font-display text-2xl font-bold tabular-nums">{thrown}</span></span>}
+            {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="text-2xl font-extrabold tracking-tight tabular-nums">{thrown}</span></span>}
           </div>
           <Button size="lg" variant="secondary" disabled={!mine} onClick={() => setGoing((g) => !g)}>{going ? tx.stop : tx.go}</Button>
           {/* While it runs by itself, the result is said at the end and not every throw. */}
@@ -121,7 +121,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
 
       {many && mine && (
         <div className={cn(card, 'animate-fade-in space-y-3')} data-testid="tally">
-          <h2 ref={tally} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold outline-none">{tx.manyTitle}</h2>
+          <h2 ref={tally} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.manyTitle}</h2>
           <ul className="space-y-1">
             {RUNNERS.map((r) => (
               <li key={r} className="flex items-center gap-2 text-sm tabular-nums">
@@ -168,12 +168,12 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
     return (
       <section className={cn(card, 'animate-fade-in space-y-5')}>
         <div className="space-y-1.5">
-          <h2 ref={said} tabIndex={-1} className="scroll-mt-24 text-balance font-display text-xl font-bold outline-none">{l.is === 'real' ? tx.ok : tx[l.is](of100)}</h2>
+          <h2 ref={said} tabIndex={-1} className="scroll-mt-24 text-balance text-xl font-extrabold tracking-tight outline-none">{l.is === 'real' ? tx.ok : tx[l.is](of100)}</h2>
           <p className="text-muted">{tx.coinWhy}</p>
         </div>
         {([[tx.mine, made], [tx.real, real]] as const).map(([name, flips]) => (
           <div key={name} className="space-y-1.5">
-            <h3 className="font-semibold">{name}</h3>
+            <h3 className="text-xl font-extrabold tracking-tight">{name}</h3>
             <Row flips={flips} tx={tx} mark />
             <p className="text-sm text-muted">{tx.stretch(longest(flips).n)}. {tx.switched(switches(flips), FLIPS - 1)}.</p>
           </div>
@@ -188,7 +188,7 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
   return (
     <section className={cn(card, 'space-y-5')}>
       <div>
-        <h2 ref={top} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.fake}</h2>
+        <h2 ref={top} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.fake}</h2>
         <p className="text-muted">{tx.fakeHow(FLIPS)}</p>
       </div>
       <Row flips={made} tx={tx} />

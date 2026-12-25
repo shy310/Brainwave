@@ -8,7 +8,6 @@ import { PartFailed } from '@/ui/NoConnection';
 import { groupsRepo, type Group } from '@/features/groups/groupsRepo';
 import { lectureShare } from '@/features/groups/share';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Select } from '@/ui/Field';
 import { Spinner } from '@/ui/Spinner';
 import { lectureTitle } from './title';
@@ -46,8 +45,8 @@ export const ShareToGroupPanel = ({ lecture }: { lecture: Lecture }) => {
   };
 
   return (
-    <Card className="space-y-3 p-5">
-      <h3 className="font-semibold">{ts.title}</h3>
+    <section className="space-y-3">
+      <h3 className="text-xl font-extrabold tracking-tight">{ts.title}</h3>
       <p className="text-sm text-muted">{ts.body}</p>
       {failed ? <PartFailed onRetry={retry} /> : !groups ? <Spinner className="size-5 text-muted" /> : groups.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -72,6 +71,6 @@ export const ShareToGroupPanel = ({ lecture }: { lecture: Lecture }) => {
         </p>
       )}
       {error && <p className="text-sm text-rose-600 dark:text-rose-300" role="alert">{ts.failed}</p>}
-    </Card>
+    </section>
   );
 };

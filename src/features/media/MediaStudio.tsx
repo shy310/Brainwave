@@ -140,13 +140,13 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 <div className="space-y-3">
                   {missing && <Alert tone="error">{t.lectures.notFound}</Alert>}
                   {/* Prompt first: the question is the heading, the box is big. */}
-                  <label htmlFor="media-prompt" className="block font-display text-2xl font-bold leading-tight sm:text-3xl">{s.promptLabel}</label>
+                  <label htmlFor="media-prompt" className="block text-2xl font-extrabold tracking-tight leading-tight sm:text-3xl">{s.promptLabel}</label>
                   <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={ideas?.placeholder ?? s.promptPlaceholder}
                     onChange={(e) => setPrompt(e.target.value)} disabled={working} className="border-2 text-lg leading-relaxed" />
                   <div className="flex flex-wrap gap-2">
                     {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
-                        className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
+                        className="press inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-brand-200 hover:bg-surface-2 disabled:opacity-50 dark:hover:border-brand-800">
                         {sug}
                       </button>
                     ))}
@@ -183,7 +183,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
       </section>
 
       <section className="space-y-4" aria-labelledby="saved-media">
-        <h2 id="saved-media" className="font-display text-xl font-bold">{s.saved}</h2>
+        <h2 id="saved-media" className="text-xl font-extrabold tracking-tight">{s.saved}</h2>
         {failed ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">

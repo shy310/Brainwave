@@ -57,7 +57,7 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
       {(!played.length || task.loading) ? (
         <Card className="flex flex-col items-center gap-4 p-6 text-center short:gap-2.5 short:p-4 sm:p-8" aria-busy={task.loading}>
           <WaveHere />
-          <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">{tx.title}</h1>
+          <h1 ref={heading} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{tx.title}</h1>
           {task.loading ? <p role="status" className="flex items-center gap-3 font-medium text-muted">{tx.writing}<WaveLoader /></p>
             : task.data ? <><p role="status" className="max-w-md text-balance">{tx.nothing}</p><Button size="lg" onClick={onBack}>{tx.back}</Button></>
               : task.error && guess !== null ? <><Alert tone="error">{task.error}</Alert><Button size="lg" onClick={() => start(guess)}>{t.common.tryAgain}</Button></>
@@ -65,11 +65,11 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
                   <>
                     <p className="max-w-md text-balance text-muted">{tx.intro}</p>
                     <div role="group" aria-labelledby="own-guess" className="space-y-3">
-                      <h2 id="own-guess" className="font-display text-lg font-bold">{tx.ask}</h2>
+                      <h2 id="own-guess" className="text-lg font-extrabold tracking-tight">{tx.ask}</h2>
                       <div className="flex justify-center gap-3" dir="ltr">
                         {GUESSES.map((n) => (
                           <button key={n} type="button" aria-label={tx.guess(n)} onClick={() => start(n)}
-                            className="flex size-14 items-center justify-center rounded-2xl bg-brand-600 font-display text-2xl font-bold tabular-nums text-white shadow-[0_4px_0_var(--color-brand-800)] transition-transform hover:bg-brand-700 active:translate-y-0.5">{n}</button>
+                            className="flex size-14 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-extrabold tracking-tight tabular-nums text-white shadow-[0_4px_0_var(--color-brand-800)] transition-transform hover:bg-brand-700 active:translate-y-0.5">{n}</button>
                         ))}
                       </div>
                     </div>

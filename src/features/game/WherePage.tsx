@@ -90,7 +90,7 @@ export default function WherePage() {
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-muted">{round.kind === 'day' ? tw.today : round.kind === 'again' ? tw.again : tw.more} · {tw.step(at + 1, round.ids.length)}</p>
-              <h2 className="font-display text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{cityName(place, locale)}</h2>
+              <h2 className="text-3xl font-extrabold tracking-tight leading-tight sm:text-4xl" dir="auto">{cityName(place, locale)}</h2>
               {(level !== 'hard' || found) && <p dir="auto">{countryName(place, locale)}</p>}
             </div>
             <ol className="flex shrink-0 gap-1.5 pb-1.5" aria-hidden="true">
@@ -104,7 +104,7 @@ export default function WherePage() {
             <section role="status" className="animate-fade-in flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
               
               <div className="min-w-0 flex-[1_1_14rem]">
-                <h3 className="font-display text-xl font-bold">{points[at] >= 90 ? tw.spotOn : points[at] >= MISSED ? tw.close : tw.nowYouKnow}</h3>
+                <h3 className="text-xl font-extrabold tracking-tight">{points[at] >= 90 ? tw.spotOn : points[at] >= MISSED ? tw.close : tw.nowYouKnow}</h3>
                 <p>{result.km < 50 ? tw.exact : tw.off(km(result.km), result.side)}</p>
                 {fact && <p className="text-muted">{fact.kind === 'equator' ? tw.equator(cityName(place, locale)) : tw.sameHeight(cityName(place, locale), cityName(fact.other, locale), fact.kind)}</p>}
               </div>
@@ -117,7 +117,7 @@ export default function WherePage() {
           <div className="flex flex-wrap items-center gap-5">
             <WaveHere />
             <div className="min-w-0 flex-[1_1_14rem]">
-              <h2 className="font-display text-xl font-bold">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
               <p>{tw.points(sum, round.ids.length * 100)}</p>
               <p className="text-muted">{far.length ? tw.comesBack : round.kind === 'day' ? tw.tomorrow : ''}</p>
             </div>

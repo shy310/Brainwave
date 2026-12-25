@@ -6,7 +6,6 @@ import { printPage } from '@/lib/share';
 import { Alert } from '@/ui/Alert';
 import { Loading } from '@/ui/WaveLoader';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Logo } from '@/ui/Logo';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { FlashcardDeck } from './Flashcards';
@@ -47,14 +46,14 @@ export default function SharedLecturePage() {
           <>
             <header className="space-y-1">
               <p className="text-sm font-medium text-link">{t.lectures.share.madeWith}</p>
-              <h1 className="text-3xl font-bold" dir="auto">{lectureTitle(lecture, t.lectures.untitled, locale)}</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{lectureTitle(lecture, t.lectures.untitled, locale)}</h1>
             </header>
             <ReadingTools id={`shared.${token}`} parts={parts}><NotesView notes={lecture.notes} /></ReadingTools>
             {lecture.flashcards && lecture.flashcards.cards.length > 0 && (
-              <Card className="space-y-3 p-6 print:hidden">
-                <h2 className="text-lg font-semibold">{t.lectures.tabsView.cards}</h2>
+              <section className="space-y-4 border-t-2 border-fg pt-5 print:hidden">
+                <h2 className="text-xl font-extrabold tracking-tight">{t.lectures.tabsView.cards}</h2>
                 <FlashcardDeck deck={lecture.flashcards} />
-              </Card>
+              </section>
             )}
             <div className="flex flex-wrap gap-2 print:hidden">
               <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => printPage()}>{t.lectures.share.print}</Button>

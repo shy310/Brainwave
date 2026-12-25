@@ -11,7 +11,6 @@ import { useAiError } from '@/lib/useAiError';
 import { useHideTabBar } from '@/app/chrome';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
@@ -76,12 +75,12 @@ export default function ConceptMapPage() {
       <UnsavedNote id={id} />
 
       {!map && (
-        <Card className="flex flex-col items-center gap-6 p-4 py-8 text-center sm:p-8">
+        <div className="flex flex-col items-start gap-6 border-t-2 border-fg pt-6">
           <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
             : <p className="text-muted">{tm.needsText}</p>}
-        </Card>
+        </div>
       )}
 
       {map && (
@@ -165,7 +164,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
 
   return (
     <div className="space-y-3">
-      <div className={cn('relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface', busy && 'opacity-60')}>
+      <div className={cn('relative overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface', busy && 'opacity-60')}>
         <svg ref={svg} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} className="block h-[min(70dvh,640px)] w-full cursor-grab touch-none select-none active:cursor-grabbing"
           role="img" aria-label={tm.diagram(title)} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
           onClick={(e) => { if (!moved.current && e.target === e.currentTarget) onSelect(null); }}>
@@ -193,11 +192,11 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
               return (
                 <foreignObject key={n.id} x={p.x - w / 2} y={p.y - h / 2} width={w} height={h} className={cn('overflow-visible transition-opacity duration-200', !on && 'opacity-25')}>
                   <button type="button" onClick={() => { if (!moved.current) onSelect(selected === n.id ? null : n.id); }} aria-pressed={selected === n.id}
-                    className={cn('flex size-full items-center justify-center rounded-2xl border-2 px-2 text-center leading-tight transition-transform active:scale-95',
+                    className={cn('press flex size-full items-center justify-center rounded-xl border-2 px-2 text-center leading-tight',
                       n.kind === 'main' ? 'border-brand-700 bg-brand-600 text-base font-bold text-white'
                         : n.kind === 'detail' ? 'border-line bg-surface-2 text-xs font-medium'
                           : 'border-brand-300 bg-surface text-sm font-semibold dark:border-brand-700',
-                      selected === n.id && 'ring-4 ring-accent-400')}>
+                      selected === n.id && 'ring-4 ring-brand-300')}>
                     <span className="line-clamp-2" dir="auto"><RichInline text={n.label} /></span>
                   </button>
                 </foreignObject>
@@ -208,18 +207,18 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
         <div className="absolute bottom-3 end-3 flex flex-col gap-1.5">
           {[{ icon: Plus, label: tm.zoomIn, act: () => zoom(1.25) }, { icon: Minus, label: tm.zoomOut, act: () => zoom(0.8) }, { icon: Maximize, label: tm.reset, act: () => setView({ scale: 1, x: 0, y: 0 }) }].map((b) => (
             <button key={b.label} type="button" onClick={b.act} aria-label={b.label} title={b.label}
-              className="flex size-10 items-center justify-center rounded-full border border-line bg-surface/95 hover:bg-surface-2">
+              className="press flex size-11 items-center justify-center rounded-xl bg-navy text-white hover:bg-brand-800">
               <b.icon className="size-4" aria-hidden="true" />
             </button>
           ))}
         </div>
       </div>
       {node && (
-        <Card className="space-y-2 p-4 animate-pop-in" aria-live="polite">
-          <h2 className="font-semibold" dir="auto"><RichInline text={node.label} /></h2>
-          {node.note && <p className="text-sm text-muted" dir="auto"><RichInline text={node.note} /></p>}
+        <section className="space-y-2 border-t-2 border-fg pt-4 animate-fade-in" aria-live="polite">
+          <h2 className="text-xl font-extrabold tracking-tight" dir="auto"><RichInline text={node.label} /></h2>
+          {node.note && <p className="text-[17px]" dir="auto"><RichInline text={node.note} /></p>}
           <LinkChips map={map} id={node.id} onSelect={onSelect} />
-        </Card>
+        </section>
       )}
     </div>
   );
@@ -249,7 +248,7 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
 const MapList = ({ map }: { map: ConceptMap }) => {
   const order = { main: 0, concept: 1, detail: 2 } as const;
   return (
-    <Card className="p-4">
+    <div className="border-t-2 border-fg pt-4">
       <ul className="space-y-3">
         {[...map.nodes].sort((a, b) => order[a.kind] - order[b.kind]).map((n) => (
           <li key={n.id} className="space-y-1">
@@ -259,6 +258,6 @@ const MapList = ({ map }: { map: ConceptMap }) => {
           </li>
         ))}
       </ul>
-    </Card>
+    </div>
   );
 };

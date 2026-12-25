@@ -35,7 +35,7 @@ const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
   checked: boolean; onClick: () => void; icon: typeof Send; label: string; hint: string; role?: 'radio' | 'checkbox';
 }) => (
   <button type="button" role={role} aria-checked={checked} onClick={onClick}
-    className="pressable flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start hover:bg-surface-2 focus-visible:-outline-offset-2">
+    className="press flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start hover:bg-surface-2 focus-visible:-outline-offset-2">
     <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-surface-2 text-link">
       <Icon className="size-[18px]" aria-hidden="true" />
     </span>
@@ -116,18 +116,18 @@ export default function GamesPage() {
       {/* Always there, also for a student without a single lecture. */}
       <section className="space-y-3" aria-labelledby="front">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 id="front" className="me-auto font-display text-xl font-bold">{before.length ? tx.again : young ? YOUNG_TEXTS[locale].startHere : tg.quick}</h2>
+          <h2 id="front" className="me-auto text-xl font-extrabold tracking-tight">{before.length ? tx.again : young ? YOUNG_TEXTS[locale].startHere : tg.quick}</h2>
           {options && options.all > 0
             ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-link hover:underline ">{tg.fromLectures}</button>
             : <p className="text-sm text-muted">{tg.needNothing}</p>}
         </div>
         <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4">
           {front.map((g) => (
-            <Link key={g} to={`/play/${g}`} className="pressable lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line/70">
+            <Link key={g} to={`/play/${g}`} className="press lift flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line/70">
               <GameArt game={g} className="h-20 w-full bg-[#0b2559] sm:h-32" />
               <span className="flex-1 p-3 sm:p-4">
                 {g === before[0] && <span className="mb-1 inline-block rounded-xl bg-accent-200 px-2 py-0.5 text-xs font-semibold text-brand-950">{tx.last}</span>}
-                <span className="block font-display text-lg font-bold leading-snug sm:text-xl">{tg[g].name}</span>
+                <span className="block text-lg font-extrabold tracking-tight leading-snug sm:text-xl">{tg[g].name}</span>
                 <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
               </span>
             </Link>
@@ -137,14 +137,14 @@ export default function GamesPage() {
 
       {rest.map(({ shelf, games }) => (
         <section key={shelf} className="space-y-3" aria-labelledby={`shelf-${shelf}`}>
-          <h2 id={`shelf-${shelf}`} className="font-display text-xl font-bold">{tx[shelf]}</h2>
+          <h2 id={`shelf-${shelf}`} className="text-xl font-extrabold tracking-tight">{tx[shelf]}</h2>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             {games.map((g) => (
               <li key={g} className="grid">
-                <Link to={`/play/${g}`} className="pressable flex min-h-20 items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-line/70 hover:bg-surface-2">
+                <Link to={`/play/${g}`} className="press flex min-h-20 items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-line/70 hover:bg-surface-2">
                   <GameArt game={g} className="h-[3.75rem] w-24 shrink-0 rounded-xl bg-[#0b2559]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display font-bold leading-snug">{tg[g].name}</span>
+                    <span className="block font-bold leading-snug">{tg[g].name}</span>
                     <span className="mt-0.5 block text-sm leading-snug text-muted">{tg[g].body}</span>
                   </span>
                 </Link>
@@ -165,7 +165,7 @@ export default function GamesPage() {
 
       {options && options.all > 0 && (
         <div ref={own} className="scroll-mt-20 space-y-6">
-          <h2 className="font-display text-xl font-bold">{tg.fromLectures}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{tg.fromLectures}</h2>
           <ListSection title={tg.source}>
             <div role="radiogroup" aria-label={tg.source} className="divide-y divide-line">
               <Row checked={folder === 'all'} onClick={() => set({ folder: 'all' })} icon={Library} label={tg.allLectures} hint={tg.questions(options.all)} />
@@ -202,7 +202,7 @@ export default function GamesPage() {
                         <Icon className="relative size-7" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-xl font-bold">{tg[g].name}</span>
+                        <span className="block text-xl font-extrabold tracking-tight">{tg[g].name}</span>
                         <span className="block text-sm text-muted">{tg[g].body}</span>
                         {best > 0 && <span className="mt-1.5 inline-flex rounded-xl bg-accent-200 px-2 py-0.5 text-xs font-semibold text-accent-600 dark:bg-accent-600/20 dark:text-accent-300">{g === 'dive' ? tg.dive.best(best) : tg.best(best)}</span>}
                       </span>
@@ -212,17 +212,17 @@ export default function GamesPage() {
                 );
                 const cls = cn('group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface', g === 'dive' && 'sm:col-span-2');
                 return ready
-                  ? <Link key={g} to={`/play/${g}?${query}`} className={cn(cls, 'pressable lift')}>{body}</Link>
+                  ? <Link key={g} to={`/play/${g}?${query}`} className={cn(cls, 'press lift')}>{body}</Link>
                   : <div key={g} className={cn(cls, 'opacity-50 grayscale-[40%]')} aria-disabled="true">{body}</div>;
               })}
             </div>
           </section>
 
           <section className="space-y-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
-            <h2 className="font-display text-base font-bold">{tg.glide.name} · {tg.rush.name}</h2>
+            <h2 className="text-base font-extrabold tracking-tight">{tg.glide.name} · {tg.rush.name}</h2>
             <ol className="space-y-2">
             {tg.how.map((h, i) => (
-              <li key={i} className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-50 font-display text-xs font-bold text-accent-700 dark:bg-accent-900/30 dark:text-accent-200" aria-hidden="true">{i + 1}</span><span className="pt-0.5">{h}</span></li>
+              <li key={i} className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-50 text-xs font-extrabold tracking-tight text-accent-700 dark:bg-accent-900/30 dark:text-accent-200" aria-hidden="true">{i + 1}</span><span className="pt-0.5">{h}</span></li>
             ))}
             </ol>
           </section>

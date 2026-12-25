@@ -25,7 +25,7 @@ export const RouteError = () => {
       <div className="space-y-5 border-t-2 border-fg pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
-          <p className="font-display text-3xl leading-tight">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>
+          <p className="text-3xl leading-tight">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>
           {updated && <p className="mt-2 text-muted">{t.errors.updatedHint}</p>}
         </div>
         <div className="flex flex-wrap gap-2">

@@ -83,7 +83,7 @@ export default function GroupPage() {
           </form>
         ) : (
           <div className="flex items-start gap-3">
-            <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight sm:text-4xl" dir="auto">{group.name}</h1>
+            <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight leading-tight sm:text-4xl" dir="auto">{group.name}</h1>
             {isOwner && <Button variant="ghost" size="icon" aria-label={tg.rename} onClick={() => { setName(group.name); setRenaming(true); }}><Pencil className="size-4" aria-hidden="true" /></Button>}
           </div>
         )}
@@ -94,7 +94,7 @@ export default function GroupPage() {
       {me && <GroupChallenges groupId={id} shares={shares} members={members} me={me} />}
 
       <Card className="space-y-3 p-5">
-        <h2 className="font-semibold">{tg.invite}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{tg.invite}</h2>
         <p className="text-sm text-muted">{tg.inviteHint}</p>
         <Input readOnly aria-label={tg.invite} value={link} dir="ltr" onFocus={(e) => e.target.select()} />
         <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ export default function GroupPage() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{tg.shared}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{tg.shared}</h2>
           {!sharing && <Button size="sm" icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>{tg.shareLecture}</Button>}
         </div>
         {sharing && (
@@ -145,7 +145,7 @@ export default function GroupPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{tg.members(members.length)}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{tg.members(members.length)}</h2>
         <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-4 py-3 text-sm">

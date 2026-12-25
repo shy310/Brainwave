@@ -68,7 +68,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
         <div className={cn('h-full rounded-full transition-[width] duration-100 ease-linear motion-reduce:transition-none', left < 4 ? 'bg-rose-500' : 'bg-brand-500')}
           style={{ width: `${(left / SECONDS) * 100}%` }} />
       </div>
-      <h2 id="game-q" className="mt-3 text-lg font-semibold leading-snug" dir="auto"><RichInline text={q.prompt} /></h2>
+      <h2 id="game-q" className="mt-3 text-xl font-extrabold tracking-tight leading-snug" dir="auto"><RichInline text={q.prompt} /></h2>
       <p className="mt-0.5 text-xs text-muted" dir="auto">{tg.from(q.from)}</p>
       <div className="mt-3 grid gap-2">
         {q.options.map((o, i) => {
@@ -76,7 +76,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
           const isWrongPick = answered && !right && i === picked;
           return (
             <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
-              className={cn('pressable flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
+              className={cn('press flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors',
                 !answered && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                 isRight && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
                 isWrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',

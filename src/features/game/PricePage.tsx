@@ -48,7 +48,7 @@ const Done = ({ tx, title, onAgain }: { tx: PriceTexts; title: string; onAgain: 
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">
@@ -108,7 +108,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
       <div className="space-y-3 short:space-y-2">
         <div>
           <p className="text-sm text-muted">{tx.step(n + 1, PRICE_ROUNDS)} · {tx.goods[round.good]}</p>
-          <h2 ref={head} tabIndex={-1} className="text-pretty font-display text-xl font-bold outline-none short:text-lg">{same ? tx.same[round.good](old, next) : tx.story[round.good][effect]}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{same ? tx.same[round.good](old, next) : tx.story[round.good][effect]}</h2>
         </div>
         <div ref={top} className={board}>
           <div className="relative aspect-[2/1] [container-type:inline-size]" role="img" aria-label={`${tx.picture}: ${words.told(moved ? round.after : round.before)}`}>
@@ -120,7 +120,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
       <div className="space-y-3 short:space-y-2">
         {step === 'why' && (
           <>
-            <h3 className="font-display text-lg font-bold">{tx.ask}</h3>
+            <h3 className="text-lg font-extrabold tracking-tight">{tx.ask}</h3>
             {wrong && <p role="status" className={cn(card, 'animate-fade-in')}>{tx.mix[mixUp(effect, wrong)]}</p>}
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">{SIDES.flat().map(option)}<div className="col-span-full">{option('same')}</div></div>
           </>
@@ -131,7 +131,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
               {judged ? <p>{tx.off(price, gap(round.after, price))}</p> : tried.length === 0 && <><p>{shown ? tx.shown : tx.yes} {tx.right[effect]}</p><p>{tx.now(old, gap(round.after, old))}</p></>}
               {!judged && tried.length > 0 && <p className="font-semibold">{tx.coins(price)}</p>}
             </div>
-            <h3 className="font-display text-lg font-bold">{tx.set}</h3>
+            <h3 className="text-lg font-extrabold tracking-tight">{tx.set}</h3>
             <div className="flex items-center gap-2" dir="ltr">
               <Button size="icon" variant="secondary" aria-label={tx.lower} disabled={price <= 0} onClick={() => move(price - 1)}><Minus className="size-5" /></Button>
               <input ref={slide} type="range" min={0} max={DEAREST_HERE} step={1} value={price} onChange={(e) => move(Number(e.target.value))} aria-label={tx.price} aria-valuetext={tx.coins(price)} className="h-11 min-w-0 flex-1 cursor-pointer accent-brand-600" />

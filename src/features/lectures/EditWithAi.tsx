@@ -100,7 +100,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
                 {ACTIONS.map(({ value, icon: Icon }) => (
                   <button key={value} type="button" role="radio" aria-checked={action === value && !instruction.trim()}
                     onClick={() => { setAction(value); setInstruction(''); }}
-                    className={cn('pressable flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-sm font-medium transition-colors',
+                    className={cn('press flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-sm font-medium transition-colors',
                       action === value && !instruction.trim() ? 'border-brand-500 bg-surface-2 text-link' : 'border-line hover:bg-surface-2')}>
                     <Icon className="size-5" aria-hidden="true" />{te.actions[value]}
                   </button>

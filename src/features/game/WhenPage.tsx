@@ -102,7 +102,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
       <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-brand-950 p-4 text-white ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
         <h2 ref={asked} tabIndex={-1} className="outline-none">
           {!answer && <span className="block text-sm font-semibold text-accent-300">{tx.place}</span>}
-          <span className="block text-balance font-display text-lg font-bold leading-snug sm:text-xl">{name(card)}</span>
+          <span className="block text-balance text-lg font-extrabold tracking-tight leading-snug sm:text-xl">{name(card)}</span>
         </h2>
         <div role="status">
           {answer && (
@@ -149,7 +149,7 @@ const Event = ({ tx, id, fresh, ok, fact, className }: { tx: WhenTexts; id: Even
       <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-rose-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
       <div className="flex items-center gap-3">
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-          <bdi className="font-display font-bold tabular-nums text-link">{yearText(tx, id, locale)}</bdi>
+          <bdi className="font-bold tabular-nums text-link">{yearText(tx, id, locale)}</bdi>
           <span className="min-w-0 font-medium">{tx.events[id][0]}</span>
         </p>
         {ok !== undefined && <span className="shrink-0">{ok ? <Check className="size-4 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="size-4 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}</span>}
@@ -169,7 +169,7 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
         <WaveHere />
         <div className="min-w-0 flex-[1_1_14rem] space-y-3">
           <div>
-            <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.over(got, of)}</h2>
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.over(got, of)}</h2>
             <p className="text-muted">{got === of ? tx.allRight : tx.comesBack}</p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -49,7 +49,7 @@ export default function TenPage() {
       {over ? (
         <section className="animate-fade-in space-y-4 rounded-[var(--radius-card)] bg-surface p-6 text-center">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -134,7 +134,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="me-auto font-display text-2xl font-bold leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, ROUNDS)}. </span>{ask}</h2>
+        <h2 ref={heading} tabIndex={-1} className="me-auto text-2xl font-extrabold tracking-tight leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, ROUNDS)}. </span>{ask}</h2>
         {voice.can && (
           <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press([aloud]); }} className="shrink-0">
             {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}
@@ -160,7 +160,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
             const number = away ? 0 : right || told ? (part === 'ten' ? (free ? i - a + 1 : 0) : i + 1) : mark + 1;
             const solid = !away && (!free || mark >= 0 || right || told);
             const fixed = part === 'ten' && !free;
-            const look = cn('flex size-[78%] items-center justify-center rounded-full font-display text-lg font-bold tabular-nums transition-[background-color,scale] duration-200 sm:text-2xl motion-reduce:transition-none',
+            const look = cn('flex size-[78%] items-center justify-center rounded-full text-lg font-extrabold tracking-tight tabular-nums transition-[background-color,scale] duration-200 sm:text-2xl motion-reduce:transition-none',
               !solid ? 'border-2 border-dashed border-white/45' : free || (part === 'add' && i >= a) ? 'bg-accent-400 text-brand-950' : 'bg-[#3d98ff] text-[#0b2559]', mark >= 0 && 'scale-110');
             const spot = {
               transform: `translate(${(place % 5) * 100}%, calc(${(Math.floor(place / 5) + frame * 2) * 100}% + ${frame * 16}px))`,
@@ -178,7 +178,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
 
       {right ? (
         <div className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4" role="status">
-          <p className="flex items-start gap-3 font-display text-xl font-bold">
+          <p className="flex items-start gap-3 text-xl font-extrabold tracking-tight">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Check className="size-5" weight="bold" aria-hidden="true" /></span>{yes}
           </p>
           {why && <p className="text-lg">{why}</p>}
@@ -193,7 +193,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
           <div dir="ltr" role="group" aria-label={tx.choose} className="grid grid-cols-5 gap-2">
             {choicesOf(task).map((n) => (
               <button key={n} type="button" aria-disabled={wrong.includes(n) || undefined} onClick={() => choose(n)} data-answer={n}
-                className={cn('relative flex h-14 items-center sm:h-16 short:h-12 justify-center rounded-2xl font-display text-2xl font-bold tabular-nums transition-[background-color,scale] duration-150',
+                className={cn('relative flex h-14 items-center sm:h-16 short:h-12 justify-center rounded-2xl text-2xl font-extrabold tracking-tight tabular-nums transition-[background-color,scale] duration-150',
                   wrong.includes(n) ? 'bg-surface-2 text-muted line-through' : 'bg-surface text-fg shadow-[0_3px_0_var(--color-line)] ring-1 ring-line hover:bg-surface-2 active:scale-95')}>
                 {n}
               </button>

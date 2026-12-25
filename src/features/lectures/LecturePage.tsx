@@ -19,7 +19,6 @@ import { Alert } from '@/ui/Alert';
 import { NoConnection } from '@/ui/NoConnection';
 import { isConnectionError } from '@/lib/connection';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Input } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
 import { BackLink } from '@/features/learn/CoursePage';
@@ -393,7 +392,7 @@ export default function LecturePage() {
               <Input data-after-sheet aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
               <Button type="submit">{t.lectures.save}</Button>
             </form>
-          ) : <h1 className={cn('mt-0.5 leading-[1.05] [overflow-wrap:anywhere] sm:text-[2.7rem]', titleSize(title))} dir="auto">{title}</h1>}
+          ) : <h1 className={cn('mt-0.5 leading-[1.05] [overflow-wrap:anywhere] ', tab === 'quiz' || tab === 'cards' ? 'text-2xl' : cn('sm:text-[2.7rem]', titleSize(title)))} dir="auto">{title}</h1>}
           <p className="mt-2.5 text-muted">
             {t.lectures.sources[lecture.source]}
             {lecture.duration_sec > 0 && <> · {t.lectures.minutes(Math.max(1, Math.round(lecture.duration_sec / 60)))}</>}
@@ -655,8 +654,8 @@ const SharePanel = ({ lectureId, token, demo, note, onChange }: {
   };
 
   return (
-    <Card className="space-y-3 p-5">
-      <h2 className="text-lg font-extrabold">{ts.title}</h2>
+    <section className="space-y-3">
+      <h2 className="text-xl font-extrabold tracking-tight">{ts.title}</h2>
       {demo ? <p className="text-sm text-muted">{ts.needsAccount}</p> : (
         <>
           <p className="text-sm text-muted">{ts.body}</p>
@@ -677,6 +676,6 @@ const SharePanel = ({ lectureId, token, demo, note, onChange }: {
         </>
       )}
       {note && <p className="text-sm" role="status">{note}</p>}
-    </Card>
+    </section>
   );
 };

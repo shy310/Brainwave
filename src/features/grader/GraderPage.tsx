@@ -188,13 +188,13 @@ export default function GraderPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {result.strengths.length > 0 && (
                 <Card className="p-4">
-                  <h2 className="mb-2 font-semibold">{tg.strengths}</h2>
+                  <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.strengths}</h2>
                   <ul className="list-disc space-y-1 ps-5 text-sm">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </Card>
               )}
               {result.improvements.length > 0 && (
                 <Card className="p-4">
-                  <h2 className="mb-2 font-semibold">{tg.improvements}</h2>
+                  <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improvements}</h2>
                   <ul className="list-disc space-y-1 ps-5 text-sm">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </Card>
               )}
@@ -206,7 +206,7 @@ export default function GraderPage() {
               <Button variant="secondary" size="sm" aria-expanded={showImproved} onClick={() => setShowImproved((v) => !v)}>
                 {showImproved ? tg.hideImproved : tg.showImproved}
               </Button>
-              {showImproved && <div><h2 className="mb-2 font-semibold">{tg.improved}</h2><Rich text={result.improved} /></div>}
+              {showImproved && <div><h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improved}</h2><Rich text={result.improved} /></div>}
             </Card>
           )}
 

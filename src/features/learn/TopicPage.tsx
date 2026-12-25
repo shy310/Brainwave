@@ -139,7 +139,7 @@ export default function TopicPage() {
                   <ol className="space-y-2">
                     {lesson.data.example.steps.map((s, i) => (
                       <li key={i} className="flex gap-3">
-                        <span className="read-mark mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-xs font-bold text-white">{i + 1}</span>
+                        <span className="read-mark mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-extrabold tracking-tight text-white">{i + 1}</span>
                         <Rich text={s} readAs={`x${i}`} className="min-w-0 flex-1" />
                       </li>
                     ))}
@@ -164,11 +164,11 @@ export default function TopicPage() {
             </div>
           </ReadingTools>
 
-          <Card className="p-6">
-            <h2 className="mb-4 text-lg font-semibold">{t.learn.checkpoint}</h2>
+          <section>
+            <h2 className="mb-4 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.learn.checkpoint}</h2>
             <QuestionCard key={lesson.data.checkpoint.prompt} question={lesson.data.checkpoint} topicId={topicId}
               onAnswered={() => markLesson(topicId)} onPractice={() => recordPractice(topicId)} />
-          </Card>
+          </section>
 
           <div className="flex flex-wrap items-center gap-2">
             {p?.lesson_done ? (

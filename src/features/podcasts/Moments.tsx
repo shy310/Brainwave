@@ -44,7 +44,7 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
       {marks.length === 0 ? <p role="status" className="flex items-center gap-2.5 font-semibold"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><Check className="size-3.5" weight="bold" /></span>{tx.gone}</p> : (
         <>
           <div>
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Star className="size-5 shrink-0 text-accent-500" weight="fill" aria-hidden="true" />{tx.title(marks.length)}</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight"><Star className="size-5 shrink-0 text-accent-500" weight="fill" aria-hidden="true" />{tx.title(marks.length)}</h2>
             <p className="mt-0.5 text-sm text-muted">{tx.body}</p>
           </div>
           <ol className="divide-y divide-line">

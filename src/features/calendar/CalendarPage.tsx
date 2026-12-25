@@ -128,7 +128,7 @@ export default function CalendarPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card className="p-3 sm:p-4">
           <div className="mb-2 flex items-center gap-1 max-[359px]:flex-wrap max-[359px]:justify-between">
-            <h2 className="flex-1 px-2 text-lg font-semibold first-letter:uppercase max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
+            <h2 className="flex-1 px-2 text-xl font-extrabold tracking-tight first-letter:uppercase max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
             <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
             <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
@@ -146,7 +146,7 @@ export default function CalendarPage() {
                 <button key={d} type="button" role="gridcell" data-day={d} tabIndex={d === tabStop ? 0 : -1} aria-selected={d === day} aria-current={d === today ? 'date' : undefined}
                   aria-label={dots.length ? `${label}: ${dots.map((x) => tc.kinds[x]).join(', ')}` : label}
                   onClick={() => setDay(d)}
-                  className={cn('pressable flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
+                  className={cn('press flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors sm:aspect-[4/3]',
                     d.slice(0, 7) !== month && 'text-muted',
                     d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-link ring-2 ring-brand-500/40 ' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
@@ -169,7 +169,7 @@ export default function CalendarPage() {
           <Card key={day} className="space-y-0.5 p-2 animate-tab-in">
             {nothing && <p className="px-3 py-6 text-center text-sm text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
             {selected.exams.map((e) => (
-              <Link key={e.id} to={`/exams/${e.id}`} className={cn(row, 'pressable hover:bg-surface-2')}>
+              <Link key={e.id} to={`/exams/${e.id}`} className={cn(row, 'press hover:bg-surface-2')}>
                 <span className={cn(icon, 'bg-rose-500/12 text-rose-600 dark:text-rose-300')}><GraduationCap className="size-4" aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1 text-sm font-semibold" dir="auto">{e.title}</span>
               </Link>
@@ -195,7 +195,7 @@ export default function CalendarPage() {
               </div>
             ))}
             {selected.plan.map((p, i) => (
-              <Link key={i} to={`/exams/${p.exam.id}`} className={cn(row, 'pressable hover:bg-surface-2')}>
+              <Link key={i} to={`/exams/${p.exam.id}`} className={cn(row, 'press hover:bg-surface-2')}>
                 <span className={cn(icon, 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300')}>
                   {p.task.kind === 'learn' ? <BookOpen className="size-4" aria-hidden="true" /> : p.task.kind === 'review' ? <Layers className="size-4" aria-hidden="true" /> : <ClipboardList className="size-4" aria-hidden="true" />}
                 </span>

@@ -32,7 +32,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
   if (!rows.length && !off) return null;
   return (
     <section aria-labelledby="got-away" className="space-y-3">
-      {rows.length > 0 && <h2 id="got-away" ref={title} tabIndex={-1} className="font-display text-xl font-bold outline-none">{tx.list}</h2>}
+      {rows.length > 0 && <h2 id="got-away" ref={title} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.list}</h2>}
       {off && (
         <p className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 rounded-2xl bg-surface-2 px-3.5" role="status">
           <span>{tx.offDone}</span>

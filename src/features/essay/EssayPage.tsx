@@ -90,7 +90,7 @@ export default function EssayPage() {
     <div className="@container"><div className={cn('mx-auto grid grid-cols-1 gap-5', chat ? '@5xl:grid-cols-[minmax(0,1fr)_20rem]' : writing ? 'max-w-3xl' : 'max-w-5xl')}>
       <div className="min-w-0 space-y-4">
         <BackLink to={writing ? `/essays/${id}` : '/essays'} label={writing ? tx.toPlan : tx.back} />
-        <h1 ref={heading} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{writing ? tx.writeTitle : tx.title}</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{writing ? tx.writeTitle : tx.title}</h1>
         {full && <Alert tone="error">{tx.notSaved}</Alert>}
         {writing ? <WriteView tx={tx} essay={essay} change={change} keep={keep} wave={wave} />
           : <PlanView tx={tx} essay={essay} change={change} beside={!chat} wave={wave} onWrite={() => setParams({ write: '1' })} />}
@@ -107,7 +107,7 @@ export default function EssayPage() {
       </div>
       {chat && (
         <aside ref={chatBox} aria-label={tx.chatTitle} className="min-w-0 self-start rounded-[var(--radius-card)] bg-surface p-4 @5xl:sticky @5xl:top-24 @5xl:mt-13 @5xl:max-h-[calc(100dvh-8rem)] @5xl:overflow-y-auto">
-          <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-lg font-bold">{tx.chatTitle}</h2>
+          <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold tracking-tight">{tx.chatTitle}</h2>
             <Button variant="ghost" size="icon" aria-label={tx.close} onClick={() => setChat(false)}><X className="size-4" aria-hidden="true" /></Button></div>
           <ChatPanel inPanel inline sessionKey={`bw.essayChat.${id}`} context={context} emptyTitle={tx.chatEmpty} starters={tx.starters} />
         </aside>

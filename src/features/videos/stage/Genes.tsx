@@ -84,7 +84,7 @@ export const Genes = ({ scene, stage }: { scene: LessonScene; stage: Stage }) =>
           <li key={l.key} className="flex items-center gap-[1.4cqw] text-[max(0.6875rem,3.3cqw)]" data-testid="look">
             <svg viewBox="-1.1 -1.1 2.2 2.2" className="size-[5.4cqw] shrink-0" aria-hidden="true"><Body cross={c} look={l.key} r={1} /></svg>
             <span className="min-w-0 flex-1 text-left"><bdi className="block">{l.name}</bdi>
-              {has('ratio') && <span className={cn('block font-display leading-[1.1] text-[max(0.8125rem,4.4cqw)] font-bold tabular-nums text-accent-400', !isStill('ratio') && 'stage-pop')} dir="ltr">{shareOf(c, l.key)}/4</span>}
+              {has('ratio') && <span className={cn('block leading-[1.1] text-[max(0.8125rem,4.4cqw)] font-bold tabular-nums text-accent-400', !isStill('ratio') && 'stage-pop')} dir="ltr">{shareOf(c, l.key)}/4</span>}
             </span>
           </li>
         ))}

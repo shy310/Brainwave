@@ -146,12 +146,12 @@ const Steps = ({ mode, tx, go }: { mode: Mode; tx: VoiceTexts; go: (m: Mode) => 
     <section className="space-y-3 short:space-y-2">
       <div>
         <p className="text-sm text-muted">{tx.step(n + 1, STEPS.length)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-balance font-display text-xl font-bold outline-none sm:text-2xl">{tx.task[step]}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{tx.task[step]}</h2>
         <p className="mt-1 text-muted short:text-sm">{mode === 'dials' && step === 'hold' ? tx.dialHold : tx.body[step]}</p>
       </div>
       <div ref={top} className={cn(board, 'space-y-1')}>
         <div className="flex min-h-9 items-baseline justify-between gap-3">
-          <p className="font-display text-2xl font-bold tabular-nums text-[#febf46]" data-testid="now">{heard ? tx.hz(String(Math.round(heard))) : <span className="text-base font-semibold text-white/80">{tx.noTone}</span>}</p>
+          <p className="text-2xl font-extrabold tracking-tight tabular-nums text-[#febf46]" data-testid="now">{heard ? tx.hz(String(Math.round(heard))) : <span className="text-base font-semibold text-white/80">{tx.noTone}</span>}</p>
           {base && step !== 'hold' && <p className="text-sm font-semibold tabular-nums text-[#80b8ff]">{tx.first}: {tx.hz(String(Math.round(base.hz)))}</p>}
         </div>
         <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block w-full low:max-w-md" aria-hidden="true" direction="ltr">
@@ -207,7 +207,7 @@ const Done = ({ tx, mode, go, count }: { tx: VoiceTexts; mode: Mode; go: (m: Mod
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tx.done}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">

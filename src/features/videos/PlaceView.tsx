@@ -52,7 +52,7 @@ export const PlaceView = ({ scene, stage, picked, onPick, onGo }: { scene: Lesso
 
   return (
     <div className="my-auto grid grid-cols-1 gap-3 @2xl:grid-cols-[1.75fr_1fr] @2xl:items-center @2xl:gap-5" onClick={(e) => e.stopPropagation()}>
-      <p className="font-display text-xl font-bold leading-snug @2xl:col-start-2 @2xl:self-end @2xl:text-[1.375rem]" dir="auto"><RichInline text={q.prompt} /></p>
+      <p className="text-xl font-extrabold tracking-tight leading-snug @2xl:col-start-2 @2xl:self-end @2xl:text-[1.375rem]" dir="auto"><RichInline text={q.prompt} /></p>
       <div ref={pad} data-testid="place" dir="ltr"
         className={cn('relative aspect-[2/1] w-full touch-pan-y select-none rounded-xl [container-type:inline-size] @2xl:col-start-1 @2xl:row-span-2 @2xl:row-start-1', right ? '' : 'cursor-ew-resize', focus && 'outline-2 outline-offset-4 outline-accent-400')}
         onPointerDown={(e) => { if (right || e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); drag(e); }}
@@ -75,11 +75,11 @@ export const PlaceView = ({ scene, stage, picked, onPick, onGo }: { scene: Lesso
           ) : <span className="text-white/80">{t.videos.place.hint}</span>}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          {right ? <button type="button" onClick={onGo} className="pressable h-11 rounded-xl bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{t.videos.goOn}</button> : (
+          {right ? <button type="button" onClick={onGo} className="press h-11 rounded-xl bg-white px-5 font-bold text-brand-950 hover:bg-brand-100">{t.videos.goOn}</button> : (
             <>
-              <button type="button" onClick={check} disabled={!moved || judged} className="pressable h-11 rounded-xl bg-accent-400 px-6 font-bold text-brand-950 hover:bg-accent-300 disabled:bg-white/12 disabled:text-white/65">{t.videos.place.check}</button>
-              {misses >= 2 && <button type="button" onClick={show} className="pressable h-11 rounded-xl bg-white/15 px-5 font-bold hover:bg-white/25">{t.videos.place.showMe}</button>}
-              <button type="button" onClick={onGo} className="pressable h-11 rounded-xl px-3 font-bold text-white/80 underline-offset-4 hover:underline">{misses ? t.videos.goOn : t.videos.skipQuestion}</button>
+              <button type="button" onClick={check} disabled={!moved || judged} className="press h-11 rounded-xl bg-accent-400 px-6 font-bold text-brand-950 hover:bg-accent-300 disabled:bg-white/12 disabled:text-white/65">{t.videos.place.check}</button>
+              {misses >= 2 && <button type="button" onClick={show} className="press h-11 rounded-xl bg-white/15 px-5 font-bold hover:bg-white/25">{t.videos.place.showMe}</button>}
+              <button type="button" onClick={onGo} className="press h-11 rounded-xl px-3 font-bold text-white/80 underline-offset-4 hover:underline">{misses ? t.videos.goOn : t.videos.skipQuestion}</button>
             </>
           )}
         </div>

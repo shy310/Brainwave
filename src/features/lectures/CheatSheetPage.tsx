@@ -13,7 +13,6 @@ import { useAiError } from '@/lib/useAiError';
 import { useHideTabBar } from '@/app/chrome';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { RichInline } from '@/ui/Rich';
 import { Segmented } from '@/ui/Segmented';
 import { Shimmer } from '@/ui/Feedback';
@@ -112,12 +111,12 @@ export default function CheatSheetPage() {
       </div>
 
       {!sheet && (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center">
+        <div className="flex flex-col items-start gap-6 border-t-2 border-fg pt-6">
           <SheetSketch format={format} busy={busy} />
           {busy ? <Shimmer text={tc.making} /> : canMake
             ? <Button size="lg" onClick={() => void make(format)}>{tc.make}</Button>
             : <p className="text-muted">{t.lectures.map.needsText}</p>}
-        </Card>
+        </div>
       )}
 
       {sheet && <SheetView sheet={sheet} title={title} formulasLabel={tc.formulas} />}
@@ -135,12 +134,12 @@ const SheetView = ({ sheet, title, formulasLabel }: { sheet: CheatSheet; title: 
   const columns = sheet.format === 'columns';
   return (
     <article aria-label={title}
-      className="cheat-sheet rounded-[var(--radius-card)] border border-line bg-surface p-5 text-sm leading-snug animate-fade-up sm:p-7 print:rounded-none print:border-0 print:p-0 print:text-[9.5pt] print:shadow-none">
-      <h2 className="mb-3 border-b-2 border-fg pb-1.5 text-lg font-bold tracking-tight" dir="auto">{title}</h2>
+      className="cheat-sheet rounded-md border-2 border-line bg-surface p-5 text-[15px] leading-snug animate-fade-up sm:p-7 print:rounded-none print:border-0 print:p-0 print:text-[9.5pt] print:shadow-none">
+      <h2 className="mb-3 border-b-2 border-fg pb-1.5 text-xl font-extrabold tracking-tight tracking-tight" dir="auto">{title}</h2>
       <div className={cn(columns ? 'gap-6 sm:columns-2 print:columns-2' : 'grid grid-flow-row-dense gap-x-6 gap-y-4 sm:grid-cols-2 print:grid-cols-2')}>
         {sheet.blocks.map((b, i) => (
           <section key={i} className={cn('break-inside-avoid', columns ? 'mb-3' : '', b.table && !columns && 'sm:col-span-2 print:col-span-2')}>
-            <h3 className="mb-1 text-[13px] font-bold text-link print:text-black" dir="auto">{b.heading}</h3>
+            <h3 className="mb-1 text-[15.5px] font-bold text-link print:text-black" dir="auto">{b.heading}</h3>
             {b.items.length > 0 && (
               <ul className="space-y-0.5 ps-3.5 [list-style:'–_'] marker:text-muted">
                 {b.items.map((it, j) => <li key={j} dir="auto" className="ps-0.5"><RichInline text={it} /></li>)}
@@ -166,8 +165,8 @@ const SheetView = ({ sheet, title, formulasLabel }: { sheet: CheatSheet; title: 
         ))}
       </div>
       {sheet.formulas.length > 0 && (
-        <section className="mt-4 break-inside-avoid rounded-xl bg-surface-2 p-3 print:bg-transparent print:p-0 print:pt-2">
-          <h3 className="mb-1 text-[13px] font-bold text-link print:text-black">{formulasLabel}</h3>
+        <section className="mt-4 break-inside-avoid border-t-2 border-line pt-3 print:bg-transparent print:p-0 print:pt-2">
+          <h3 className="mb-1 text-[15.5px] font-bold text-link print:text-black">{formulasLabel}</h3>
           <ul className="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
             {sheet.formulas.map((f, i) => <li key={i} dir="auto"><RichInline text={f} /></li>)}
           </ul>

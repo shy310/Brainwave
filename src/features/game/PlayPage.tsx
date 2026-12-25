@@ -226,7 +226,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       {/* Kept mounted after the game ends so the canvas and its loop carry on into the next game. */}
       <div className={cn('space-y-3', phase === 'over' && 'hidden')}>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold">{name}</h1>
+            <h1 className="text-xl font-extrabold tracking-tight">{name}</h1>
             <span className="ms-auto text-sm font-semibold tabular-nums" aria-live="off">{tg.score}: <span key={total} className={total ? 'animate-digit' : undefined}>{total}</span></span>
             {run.shield && <ShieldCheck className="size-5 text-accent-600 dark:text-accent-300" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
             <span className="flex items-center gap-0.5" role="img" aria-label={tg.lives(run.lives)}>
@@ -285,14 +285,14 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
         <Card className="space-y-5 p-6 text-center animate-pop-in" aria-live="polite">
           <Trophy className="mx-auto size-12 text-accent-500" aria-hidden="true" />
           <div>
-            <h1 className="text-2xl font-bold">{tg.over}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight">{tg.over}</h1>
             <p className="mt-1 text-4xl font-bold tabular-nums">{total}</p>
             <p className="text-muted">{newBest ? <strong className="text-accent-600 dark:text-accent-300">{tg.newBest}</strong> : tg.best(best)}</p>
             {run.asked > 0 && <p className="mt-1 text-sm text-muted">{tg.answered(run.right, run.asked)}</p>}
           </div>
           {missed.length > 0 && (
             <div className="text-start">
-              <h2 className="mb-2 font-semibold">{tg.missed}</h2>
+              <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.missed}</h2>
               <ul className="space-y-2 text-sm">
                 {missed.map((m, i) => (
                   <li key={i} className="rounded-xl border border-line p-3" dir="auto">

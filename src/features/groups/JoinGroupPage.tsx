@@ -40,7 +40,7 @@ export default function JoinGroupPage() {
   return (
     <Card className="mx-auto max-w-md space-y-4 p-8 text-center">
       <Users className="mx-auto size-10 text-link" aria-hidden="true" />
-      <h1 className="text-2xl font-bold" dir="auto">{tg.joinTitle(preview.name)}</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight" dir="auto">{tg.joinTitle(preview.name)}</h1>
       <p className="text-muted">{tg.joinBody(preview.members)}</p>
       {offline && <Alert tone="error">{t.errors.noConnection}</Alert>}
       <Button size="lg" loading={busy} onClick={() => void join()}>{tg.joinButton}</Button>

@@ -62,7 +62,7 @@ const Heading = ({ n, all, title, body, tx }: { n: number; all: number; title: s
   return (
     <div>
       <p className="text-sm text-muted">{tx.step(n + 1, all)}</p>
-      <h2 ref={head} tabIndex={-1} className="font-display text-xl font-bold outline-none sm:text-2xl">{title}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{title}</h2>
       <p className="mt-1 text-muted">{body}</p>
     </div>
   );
@@ -76,7 +76,7 @@ const Done = ({ tx, mode, title, go }: { tx: PeaTexts; mode: Mode; title: string
     <section className={cn(card, 'animate-fade-in space-y-5 text-center')}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
         <p className="mx-auto mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">
@@ -161,7 +161,7 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
         </>
       ) : (
         <div ref={under} className={cn(card, 'animate-fade-in space-y-3')}>
-          <p role="status" className="font-display text-lg font-bold">{kids ? tx.grown(grown, MANY, (wrinkled * MANY) / 4) : tx.count(wrinkled, 4)}</p>
+          <p role="status" className="text-lg font-extrabold tracking-tight">{kids ? tx.grown(grown, MANY, (wrinkled * MANY) / 4) : tx.count(wrinkled, 4)}</p>
           {kids && <Children kids={kids} />}
           {kids ? <Button ref={onward} size="lg" className="w-full sm:w-auto" onClick={onNext}>{n + 1 === PAIRS.length ? tx.result : tx.next}<Onward /></Button>
             : <Button ref={growing} size="lg" className="w-full sm:w-auto" onClick={() => { play('turn'); setKids(grow(a, b, MANY)); }}>{tx.growMany}</Button>}
@@ -214,9 +214,9 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
       <div ref={top} className={cn(board, 'space-y-3')}>
         <div dir="ltr" className="flex items-center justify-center gap-4">
           <span role="img" aria-label={said ? say(tx, pea) : tx.hidden} data-testid="hidden"><PeaPicture key={said ? 'open' : 'shut'} round text={said ? pea : 'R?'} className={cn('size-24', said && 'stage-pop')} /></span>
-          <span className="font-display text-3xl font-bold" aria-hidden="true">×</span>
+          <span className="text-3xl font-extrabold tracking-tight" aria-hidden="true">×</span>
           <span className="flex size-24 items-center justify-center" aria-hidden="true">
-            {partner ? <PeaPicture key={partner} round={isRound(partner)} text={partner} className="stage-pop size-24" /> : <span className="flex size-20 items-center justify-center rounded-full border-2 border-dashed border-white/70 font-display text-3xl font-bold">?</span>}
+            {partner ? <PeaPicture key={partner} round={isRound(partner)} text={partner} className="stage-pop size-24" /> : <span className="flex size-20 items-center justify-center rounded-full border-2 border-dashed border-white/70 text-3xl font-extrabold tracking-tight">?</span>}
           </span>
         </div>
         {trials.length > 0 && (
@@ -233,7 +233,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
       {said ? (
         <>
           <div role="status" className={cn(card, 'animate-fade-in space-y-2')}>
-            <p className="flex items-center gap-3 font-display text-xl font-bold"><Mark ok={said === pea} />{said === pea ? tx.yes : tx.not} {tx.it(pea)}</p>
+            <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><Mark ok={said === pea} />{said === pea ? tx.yes : tx.not} {tx.it(pea)}</p>
             <p>{reasonFor(tx, pea, said, trials)}</p>
           </div>
           <Button ref={onward} size="lg" className="w-full sm:w-auto" onClick={onNext}>{n + 1 === PEA_ROUNDS ? tx.result : tx.next}<Onward /></Button>
@@ -242,7 +242,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
         <>
           {more && (
             <div className="space-y-2">
-              <h3 className="font-display text-lg font-bold">{tx.partner}</h3>
+              <h3 className="text-lg font-extrabold tracking-tight">{tx.partner}</h3>
               <div className="flex gap-2">
               <div role="radiogroup" aria-label={tx.partner} dir="ltr" className="flex flex-[3] gap-2">
                 {PEAS.map((p) => (
@@ -257,7 +257,7 @@ const Hidden = ({ n, pea, tx, onSay, onNext }: { n: number; pea: Pea; tx: PeaTex
             </div>
           )}
           <div className="space-y-2">
-            <h3 className="font-display text-lg font-bold">{tx.say}</h3>
+            <h3 className="text-lg font-extrabold tracking-tight">{tx.say}</h3>
             <Choices of={['RR', 'Rr']} tx={tx} onPick={decide} />
           </div>
         </>

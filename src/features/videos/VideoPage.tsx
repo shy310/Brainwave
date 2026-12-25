@@ -111,10 +111,10 @@ export default function VideoPage() {
 
       {example && others.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">{t.videos.otherExamples}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{t.videos.otherExamples}</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {others.map((o) => (
-              <Link key={o.to} to={o.to} className="pressable flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
+              <Link key={o.to} to={o.to} className="press flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-line hover:bg-surface-2">
                 <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
                 <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
               </Link>
@@ -126,7 +126,7 @@ export default function VideoPage() {
       {askScene !== null && (
         <Card ref={askRef} className="space-y-3 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">
+            <h2 className="text-xl font-extrabold tracking-tight">
               {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{lesson.scenes[askScene]?.heading}</span>
             </h2>
             <Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setAskScene(null)}>

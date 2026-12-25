@@ -225,7 +225,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
             ) : (
               <div className="absolute inset-0 flex flex-col items-start justify-between gap-3 p-[5cqw]">
                 <div className="min-w-0">
-                  <p className="font-display text-[clamp(1.5rem,6.4cqw,4.25rem)] font-bold leading-[1.08]" dir="auto"><RichInline text={lesson.scenes[0].heading || lesson.title} /></p>
+                  <p className="text-[clamp(1.5rem,6.4cqw,4.25rem)] font-extrabold tracking-tight leading-[1.08]" dir="auto"><RichInline text={lesson.scenes[0].heading || lesson.title} /></p>
                   <p className="mt-[1.6cqw] text-[clamp(0.875rem,2.4cqw,1.375rem)] text-brand-200">{t.videos.about(Math.max(1, Math.round(total / 60_000)))}</p>
                 </div>
                 <div className="flex w-full items-end justify-between gap-3">
@@ -242,7 +242,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
 
         {ended ? (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-2 p-3 text-fg sm:px-4">
-            <p className="me-auto font-display text-lg font-bold">{t.videos.finished}</p>
+            <p className="me-auto text-lg font-extrabold tracking-tight">{t.videos.finished}</p>
             {after}
             <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={start}>{t.videos.replay}</Button>
           </div>
@@ -312,7 +312,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
 
       {/* Everything that is said, to read, search and jump: tap a sentence to hear it. */}
       <details className="group rounded-[var(--radius-card)] bg-surface">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-display text-lg font-bold sm:px-6 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-lg font-extrabold tracking-tight sm:px-6 [&::-webkit-details-marker]:hidden">
           {t.videos.parts}<ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <ol className="space-y-5 px-4 pb-5 sm:px-6">

@@ -75,15 +75,13 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
   }
 
   return (
-    <section aria-label={tw.title} className="space-y-3 rounded-xl border border-brand-200 bg-brand-500/5 p-4 animate-fade-up dark:border-brand-800">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-link">
-        {tw.title}
-      </h3>
+    <section aria-label={tw.title} className="space-y-3 border-t-2 border-line pt-4 animate-fade-in">
+      <h3 className="text-xl font-extrabold tracking-tight">{tw.title}</h3>
       <div className="space-y-3" aria-live="polite" aria-busy={streaming}>
         {turns.map((turn, i) => turn.role === 'user' ? (
-          <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl bg-brand-600 px-3 py-1.5 text-sm text-white" dir="auto">{turn.content}</p>
+          <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl bg-navy px-4 py-2 text-white" dir="auto">{turn.content}</p>
         ) : turn.content ? (
-          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-sm leading-relaxed" />
+          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-[17px] leading-relaxed" />
             {!(streaming && i === turns.length - 1) && <SumCheck text={turn.content} student={[facts.given, ...(facts.options ?? []), ...turns.flatMap((x) => (x.role === 'user' ? [x.content] : []))]} />}</div>
         ) : (
           <p key={i} className="text-sm text-muted"><Shimmer text={tw.thinking} /></p>
@@ -99,8 +97,8 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
       )}
       {!streaming && asked < MAX_FOLLOW_UPS && (
         <form onSubmit={followUp} className="flex gap-2">
-          <Input aria-label={tw.followUp} placeholder={tw.followUp} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} dir="auto" className="h-10" />
-          <Button type="submit" size="icon" aria-label={t.tutor.send} disabled={!draft.trim()}>
+          <Input aria-label={tw.followUp} placeholder={tw.followUp} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} dir="auto" />
+          <Button type="submit" size="icon" className="size-12" aria-label={t.tutor.send} disabled={!draft.trim()}>
             <ArrowUp className="size-5" aria-hidden="true" />
           </Button>
         </form>
