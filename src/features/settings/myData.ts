@@ -65,12 +65,12 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** A lecture as a page that opens in any browser, without the app and without internet. */
 export const lecturePage = (l: Pick<Lecture, 'title' | 'notes' | 'segments' | 'source'>, title: string, transcriptTitle: string, app: Locale): string => {
   const locale = l.notes ? notesLocale(l.notes, app) : app;
-  const said = l.segments.filter((s) => s.text.trim());
+  const said = l.segments.filter((s) => s.text.trim() || s.jots?.length);
   return `<!DOCTYPE html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
 <style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1.25rem;color:#0b2559}h1,h2{line-height:1.25}h2{color:#0064e6;margin-top:2rem}p{white-space:pre-wrap}small{color:#4d6182}</style></head><body>
 ${l.notes ? notesToHtml(title, l.notes, notesLabels(locale), locale) : `<h1 dir="auto">${esc(title)}</h1>`}
-${said.length ? `<h2 dir="auto">${esc(transcriptTitle)}</h2>\n${said.map((s) => `<p dir="auto">${isTimed(l) ? `<small>${formatTime(s.start)}</small> ` : ''}${esc(s.text.trim())}</p>`).join('\n')}` : ''}
+${said.length ? `<h2 dir="auto">${esc(transcriptTitle)}</h2>\n${said.map((s) => `<p dir="auto">${isTimed(l) ? `<small>${formatTime(s.start)}</small> ` : ''}${esc(s.text.trim())}</p>${(s.jots ?? []).map((j) => `<p dir="auto"><b>✎ ${esc(j.text)}</b></p>`).join('')}`).join('\n')}` : ''}
 </body></html>
 `;
 };

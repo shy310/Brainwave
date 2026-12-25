@@ -1249,3 +1249,16 @@ Search summaries, not full papers.
 - [Forest](https://apps.apple.com/us/app/id866450515): loved because it keeps people off the phone; the tree dies when you leave. -> Not for us: nothing dies here.
 - [Studying beside somebody](https://www.npr.org/2024/07/25/nx-s1-4860330/come-study-with-me-how-virtual-buddy-might-help-you-get-things-done), even on video, is popular; no measured effect found. -> An idea for groups.
 - A clock that can be seen [made 44 children less nervous](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12731990/), not more. -> The time stays visible.
+
+## Cycle 113: taking notes when a machine takes notes too
+
+Search summaries, not full papers.
+
+- [30 people, three kinds of AI help](https://arxiv.org/abs/2509.03392) while watching lectures: the more the AI wrote, the less they thought along. They still liked the full help best. -> The student writes too; the AI works it in afterwards.
+- [Schools in England](https://www.microsoft.com/en-us/research/?p=1143413): taking notes helped understanding and memory after days; a chat AI alone was liked more and helped less. -> Same.
+- Students write down [about a third](https://cehs.unl.edu/images/cehs/soar/articles/Note%20This.%20How%20to%20Improve%20Student%20Note%20Taking.pdf) of the important ideas, and miss details more than main points. -> The transcript catches the details; a note only has to say what the student thought.
+- Reviewing [the teacher's notes and one's own](https://researchonline.lse.ac.uk/id/eprint/77034/1/LSE%20International%20Development%20%E2%80%93%20The%20Great%20Lecture%20Notes%20Debate%20%E2%80%93%20The%20Educational%20Research.pdf) went best. -> Both stand together.
+- [Working over notes in a pause](https://link.springer.com/doi/10.1007/s11251-016-9370-4) of the lecture beat doing it afterwards. -> Notes can be written while recording is paused.
+- By hand or typed: [two](https://link.springer.com/content/pdf/10.1007%2Fs10648-019-09468-2.pdf) [repeats](https://www.psychologicalscience.org/news/releases/no-benefit-handwriting-notes.html) of the famous study found no clear winner. -> We don't tell students to write by hand.
+- [Granola](https://www.granola.ai/blog/what-is-an-ai-notepad): rough notes tell the AI what matters, and own words look different from the AI's. -> Own notes are bold, the teacher's words grey.
+- Sound tied to notes is [asked for again and again](https://feedback.goodnotes.com/forums/191274-customer-suggestions-for-goodnotes/suggestions/6481557-audio-recording-that-syncs-with-handwritten-notes?page=17) at Goodnotes, and a reason to pick Notability. -> A note plays its moment.

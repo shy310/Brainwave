@@ -722,6 +722,11 @@ export const en = {
       title: 'Your highlights', hint: 'Select text in your notes to highlight it or add a comment.', missing: 'Not in these notes any more',
       count: (n: number) => (n === 1 ? '1 highlight' : `${n} highlights`), show: 'Show in the notes',
     },
+    jots: {
+      label: 'A word of your own…', add: 'Add your note', title: 'Your notes', hint: 'A question, or what the teacher drew. It stays with this moment of the lecture.',
+      full: 'That’s 100 notes, as many as one lecture holds.', body: 'What you marked and wrote while recording. It gets extra attention in the notes, quiz and flashcards.',
+      change: 'Change your note', empty: 'Leave it empty to delete it.',
+    },
     marks: {
       mark: 'Important', markHint: 'Tap when something matters (or press M). It gets extra attention in your notes, quiz and flashcards.',
       marked: (time: string) => `Marked at ${time}`, count: (n: number) => (n === 1 ? '1 marked' : `${n} marked`),

@@ -18,9 +18,18 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 112 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 113 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 113: own notes while recording
+
+- Helps: a university student in a lecture who wants to write "why?" and not only press a star. Better than one more thing the AI does alone: in the studies, students who write for themselves stay with the lecture.
+- The notes (`jots`) live inside the transcript's parts (`Segment.jots`), so there is **no database file to run**, they go to all devices, and nobody else sees them (no shared link and no group ever gets a transcript). `withJots` puts them back after the transcript is edited.
+- `shared/marks.ts` (`jotsOf`, `withJots`, `momentsOf`, `OWN_NOTE`), `JotBox.tsx`, `ImportantMoments.tsx`. Words of a student's note can't come back as a quote from the lecture (`withoutOwnNotes`).
+- Saved with the draft on the device at once, so a crash doesn't lose them. Text still in the box is saved on Stop.
+- Not tested: what the real AI makes of them.
+- Idea for later: write a note while a YouTube lecture or a kept recording plays.
 
 ### Cycle 112: the focus timer
 

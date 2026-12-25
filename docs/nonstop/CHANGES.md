@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 113: your own words in a recorded lecture
+
+- While recording, type a few words ("why minus?") and press Enter. The note keeps the moment you began to type.
+- In the lecture, under "Important moments", it stands beside what the teacher was saying, with a button to hear it again if you kept the recording. The pencil corrects or deletes it.
+- The AI works your notes into the lecture's notes and answers your questions from the lecture, and is told never to present them as the teacher's words.
+- On a phone the clock, Stop, "Important" and the note now fit on one screen. Before, choices that can't be changed while recording stood above them, and the menu lay over them.
+
 ## Cycle 112: a focus timer that doesn't get in the way
 
 - The clock at the top: write down what you will do, then 25 minutes, 50, or "Until I say stop" (it counts up and ends by itself after 90 minutes).

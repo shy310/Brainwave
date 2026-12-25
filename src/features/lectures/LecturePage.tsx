@@ -62,7 +62,7 @@ import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMar
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
-import { markedSegments } from '@shared/marks';
+import { jotsOf, markedSegments, withJots } from '@shared/marks';
 import { placeInLecture } from '@shared/quotes';
 import { ImportantMoments } from './ImportantMoments';
 import { youtubeId, youtubeUrl } from '@shared/youtube';
@@ -453,7 +453,8 @@ export default function LecturePage() {
                     </button>
                   )}>
                   <ImportantMoments marks={lecture.marks ?? []} segments={lecture.segments} onPlay={lecture.audio_path ? playFrom : openVideoAt}
-                    onShow={(start) => { setTab('transcript'); showPart(start); }} />
+                    onShow={(start) => { setTab('transcript'); showPart(start); }}
+                    onJots={(jots) => void patch({ segments: withJots(lecture.segments, jots) })} />
                   <Highlighter highlights={lecture.highlights ?? []} onChange={(highlights) => void patch({ highlights })}
                     onAsk={(q) => ask.current?.explain(q)} onEdit={setEditing}>
                     <NotesView notes={lecture.notes} />
@@ -499,10 +500,10 @@ export default function LecturePage() {
 
           {tab === 'transcript' && (
             <TranscriptPanel segments={lecture.segments} timed={isTimed(lecture)} fileName={title} said={said}
-              marked={lecture.marks?.length ? markedSegments(lecture.segments, lecture.marks) : undefined}
+              marked={markedSegments(lecture.segments, [...(lecture.marks ?? []), ...jotsOf(lecture.segments).map((j) => j.at)])}
               onPlay={lecture.audio_path ? playFrom : openVideoAt}
               onSave={async (segments: Segment[]) => {
-                await patch({ segments });
+                await patch({ segments: withJots(segments, jotsOf(lecture.segments)) });
                 if (lecture.notes || lecture.quiz || lecture.flashcards) setStale(true);
               }} />
           )}

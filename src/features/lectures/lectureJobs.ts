@@ -5,12 +5,12 @@ import type { Quiz } from '@shared/learn';
 import { transcriptWithMarks } from '@shared/marks';
 import { withNewNotes } from './notesVersions';
 import { saveChange } from './unsaved';
-import { transcriptOf, type Lecture, type LecturePatch } from './repo';
+import type { Lecture, LecturePatch } from './repo';
 
 export type LectureJob = 'notes' | 'quiz' | 'cards';
 
 /** What the AI reads. Marked moments go with a ⭐ in front, so the notes, quiz and cards weigh them more. */
-export const lectureTranscript = (l: Lecture) => (l.marks?.length ? transcriptWithMarks(l.segments, l.marks) : transcriptOf(l));
+export const lectureTranscript = (l: Lecture) => transcriptWithMarks(l.segments, l.marks ?? []);
 
 /**
  * Make notes, a quiz or flashcards for a lecture and save them, as a job: it

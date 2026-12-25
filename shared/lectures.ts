@@ -128,7 +128,10 @@ export const ImageTextInputSchema = z.object({
 
 /** A transcript piece with its start time in seconds. */
 export const SegmentSchema = z.object({ start: z.number().min(0), text: z.string() });
-export type Segment = z.infer<typeof SegmentSchema>;
+/** Something the student typed while recording, and when (seconds). */
+export interface Jot { at: number; text: string }
+/** `jots`: kept inside the part that was being said, so they need no column of their own and go wherever the transcript goes. Nobody but the student can read a transcript. */
+export type Segment = z.infer<typeof SegmentSchema> & { jots?: Jot[] };
 
 export { QuizSchema };
 

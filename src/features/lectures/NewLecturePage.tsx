@@ -17,7 +17,10 @@ import { Spinner } from '@/ui/Spinner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
   BYTES_PER_MINUTE, LECTURE_LANGUAGES, type LectureLanguage, type Segment,
+  type Jot,
 } from '@shared/lectures';
+import { useHideTabBar } from '@/app/chrome';
+import { JotBox, type JotBoxHandle } from './JotBox';
 import { DEFAULT_LIMITS, LiveRecorder, SAMPLE_RATE, decodeFile, formatTime, splitAtQuietPoints, type PieceLimits } from './audio';
 import { audioStore, checkStorage } from './audioStore';
 import { LectureSession } from './session';
@@ -116,6 +119,9 @@ export default function NewLecturePage() {
   // A YouTube lecture is a job that goes on without this page, so leaving then is fine.
   const guarded = busy && phase !== 'checking' && phase !== 'preflight' && !(mode === 'youtube' && phase === 'setup');
   const recordingActive = phase === 'recording' || phase === 'paused';
+  useHideTabBar(recordingActive);
+  // The page gets shorter when recording begins: show it from the top.
+  useEffect(() => { if (recordingActive) window.scrollTo(0, 0); }, [recordingActive]);
   const leaving = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     guarded && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
@@ -327,6 +333,8 @@ export default function NewLecturePage() {
   // "Important": mark this moment of the lecture (button, or the M key).
   const [marks, setMarks] = useState<number[]>([]);
   const [markNote, setMarkNote] = useState('');
+  const [jots, setJots] = useState<Jot[]>([]);
+  const jotBox = useRef<JotBoxHandle>(null);
   const markNow = useCallback(() => {
     const s = session.current, rec = recorder.current;
     if (!s || !rec || !recordingActive) return;
@@ -353,6 +361,7 @@ export default function NewLecturePage() {
     const rec = recorder.current;
     const s = session.current;
     if (!rec || !s) return;
+    await jotBox.current?.flush().catch(() => {});
     recorder.current = null;
     const k = keeper.current;
     keeper.current = null;
@@ -454,10 +463,12 @@ export default function NewLecturePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
-      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={t.lectures.newTitle} />
+      <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={(recordingActive && title.trim()) || t.lectures.newTitle} />
 
       <Card className="space-y-5 p-6 short:space-y-3.5 short:p-4 low:space-y-4 low:p-5">
         {/* Where the lecture comes from: three big choices, each with its source's tile. */}
+        {/* While recording none of this can be changed, and on a phone it would push the clock and the student's notes off the screen. */}
+        {!recordingActive && <>
         <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 sm:gap-3">
           {MODES.map((v) => {
             const on = mode === v;
@@ -489,6 +500,7 @@ export default function NewLecturePage() {
           </Field>
         )}
         </div>
+        </>}
 
         {error && <Alert tone="error">{error}</Alert>}
         {notice && <Alert tone="info">{notice}</Alert>}
@@ -496,7 +508,7 @@ export default function NewLecturePage() {
         {phase === 'recovering' && <p className="flex items-center gap-2 text-muted"><Spinner className="size-5" />{t.lectures.recovering}</p>}
 
         {mode === 'audio' && tab === 'record' && (
-          <div className="space-y-4 border-t border-line pt-5">
+          <div className={cn('space-y-4', !recordingActive && 'border-t border-line pt-5')}>
             {phase === 'setup' && (
               <>
                 <Button size="lg" block icon={<Mic className="size-5" />} onClick={startRecording}>{t.lectures.start}</Button>
@@ -551,6 +563,8 @@ export default function NewLecturePage() {
                   <p id="mark-hint" className="mx-auto max-w-xs text-xs text-muted">{t.lectures.marks.markHint}</p>
                   <p className="min-h-4 text-xs font-medium text-accent-600 dark:text-accent-300" role="status">{markNote}</p>
                 </div>
+                <JotBox ref={jotBox} jots={jots} now={() => recorder.current?.elapsed ?? null}
+                  onAdd={async (at, text) => { const s = session.current; const ok = Boolean(s && await s.addJot(at, text)); if (ok) setJots(s!.draft.jots ?? []); return ok; }} />
                 <div className="space-y-1 text-xs text-muted">
                   <p>{t.lectures.keepOpen}{wakeLockHeld ? ` ${t.lectures.screenOn}` : ''}</p>
                   {native ? <p>{t.lectures.screenOffOk}</p> : coarsePointer() && <p>{t.lectures.backgroundWarning}</p>}

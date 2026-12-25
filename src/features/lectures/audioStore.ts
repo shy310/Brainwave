@@ -7,7 +7,7 @@
 // the recording and transcribe what is left. Audio never leaves this device
 // except to be transcribed.
 
-import type { LectureLanguage, Segment } from '@shared/lectures';
+import type { Jot, LectureLanguage, Segment } from '@shared/lectures';
 
 export type DraftSource = 'record' | 'upload';
 
@@ -36,6 +36,8 @@ export interface Draft {
   keepAudio?: boolean;
   /** Moments marked as important while recording, in seconds. */
   marks?: number[];
+  /** What the student typed while recording. */
+  jots?: Jot[];
   createdAt: number;
   updatedAt: number;
 }

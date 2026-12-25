@@ -6,6 +6,7 @@ import { audience, OPEN_QUESTION_RULES, QUESTION_RULES } from '../prompts.js';
 import { AiError } from '../openrouter.js';
 import { LOCALE_NAME } from '../../../shared/locales.js';
 import { LectureQuizSchema, type Question } from '../../../shared/learn.js';
+import { OWN_NOTE, withoutOwnNotes } from '../../../shared/marks.js';
 import { canQuote, quoteReader } from '../../../shared/quotes.js';
 import { sanitizeQuestions } from '../../../shared/math/validate.js';
 import { cardProblems, tidyCards } from '../../../shared/fairCards.js';
@@ -117,6 +118,9 @@ const lectureBlock = (transcript: string, slides?: string, title?: string) => [
   transcript.includes('⭐')
     ? 'Paragraphs starting with ⭐ are moments the student marked as important during the lecture. Cover every one of them clearly and give them extra weight: in notes, include them prominently; in quizzes and flashcards, make sure each one is asked about. Do not copy the ⭐ symbol into your answer.'
     : '',
+  transcript.includes(OWN_NOTE)
+    ? `Lines starting with "${OWN_NOTE}" were typed by the student during the lecture. They show what they noticed or didn't understand, right after what was being said. In notes, work each one in where it belongs; if it is a question, answer it from the lecture, or say that the lecture doesn't answer it. If one contradicts the lecture, the lecture counts. Never present them as the teacher's words, and don't copy the ✎ symbol.`
+    : '',
   slides ? `Text from the lecture slides:\n"""\n${slides}\n"""` : '',
 ].filter(Boolean).join('\n\n');
 
@@ -220,7 +224,7 @@ ${OPEN_QUESTION_RULES}`,
   ],
   post: (quiz, { count, transcript, slides }) => {
     // Words the lecture never said are left out; what stays is the lecture's own text, not the AI's copy.
-    const read = quoteReader([transcript, slides].filter(Boolean).join('\n\n'));
+    const read = quoteReader([withoutOwnNotes(transcript), slides].filter(Boolean).join('\n\n'));
     const questions = pickQuestions(sanitizeQuestions(quiz.questions), count).map((q): Question => {
       const { from, ...rest } = mixAnswers(q);
       const said = from ? read(from).replace(/\s*⭐\s*/g, ' ').trim() : '';
