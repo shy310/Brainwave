@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price' | 'fingers' | 'moths'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' || game === 'fingers' || game === 'moths' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -69,6 +69,13 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <path d="M118 22h84a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-30l-12 13l-12-13h-30a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z" fill="#80b8ff" />
         <g fill="#0b2559"><circle cx="142" cy="43" r="5" /><circle cx="160" cy="43" r="5" /><circle cx="178" cy="43" r="5" /></g>
         <g transform="translate(66 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-3" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g><g transform="translate(248 86)"><g fill="none" stroke="#febf46" strokeWidth="9" strokeLinecap="round"><path d="M-12 2V-26" /><path d="M-1 2V-32" /><path d="M9 2V-28" /><path d="M19 2V-3" /></g><path d="M-17 -2h41v12a14 14 0 0 1-14 14h-13a14 14 0 0 1-14-14z" fill="#febf46" /></g>
+      </>
+    ) : game === 'moths' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" /><rect x="96" width="66" height="120" fill="#d5ccb7" /><rect x="162" width="66" height="120" fill="#2c2724" />
+        <path d="M108 8q4 24 0 52M140 40q-4 30 2 66M124 74q4 20 0 40" fill="none" stroke="#b9af99" strokeWidth="3" strokeLinecap="round" /><path d="M176 20q4 28 0 56M212 10q-4 24 2 50M196 78q4 18 0 34" fill="none" stroke="#4b443f" strokeWidth="3" strokeLinecap="round" />
+        <path transform="translate(102 14) rotate(-14 30 22) scale(.85)" d="M30 14C24 5 9 3 2 8c0 10 6 16 14 18c-3 5-1 12 5 13c5 0 8-5 9-11c1 6 4 11 9 11c6-1 8-8 5-13c8-2 14-8 14-18c-7-5-22-3-28 6z" fill="#c6bca6" /><path transform="translate(104 68) rotate(12 30 22) scale(.85)" d="M30 14C24 5 9 3 2 8c0 10 6 16 14 18c-3 5-1 12 5 13c5 0 8-5 9-11c1 6 4 11 9 11c6-1 8-8 5-13c8-2 14-8 14-18c-7-5-22-3-28 6z" fill="#2c2724" /><path transform="translate(168 64) rotate(-10 30 22) scale(.85)" d="M30 14C24 5 9 3 2 8c0 10 6 16 14 18c-3 5-1 12 5 13c5 0 8-5 9-11c1 6 4 11 9 11c6-1 8-8 5-13c8-2 14-8 14-18c-7-5-22-3-28 6z" fill="#463f3a" /><path transform="translate(170 12) rotate(16 30 22) scale(.85)" d="M30 14C24 5 9 3 2 8c0 10 6 16 14 18c-3 5-1 12 5 13c5 0 8-5 9-11c1 6 4 11 9 11c6-1 8-8 5-13c8-2 14-8 14-18c-7-5-22-3-28 6z" fill="#e2dac7" />
+        <g transform="translate(262 58)"><path d="M-26 6q-14 4-22 14q16 2 26-4z" fill="#80b8ff" /><ellipse rx="27" ry="22" fill="#80b8ff" /><circle cx="-10" cy="-20" r="16" fill="#80b8ff" /><path d="M-25-22l-15 6l15 5z" fill="#febf46" /><circle cx="-14" cy="-23" r="3" fill="#0b2559" /><path d="M-4 2q16-6 28 6q-14 12-28-6z" fill="#0064e6" /></g>
       </>
     ) : game === 'price' ? (
       <>

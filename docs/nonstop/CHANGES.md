@@ -1,5 +1,10 @@
 # What's new
 
+## Cycle 96: a game about evolution
+
+- New game "Hidden moths": you're a bird that hunts moths on a tree trunk. The seven you don't find have young that look like them. Then the trunk turns black from soot. After four summers the group has changed, although not one moth did. At the end: what really happened near Manchester. Games → Hidden moths (`/play/moths`).
+- Whoever hunts "the wrong way round" gets a different ending and is told why. "Let a bird catch the rest" is there for anyone who can't or doesn't want to tap.
+
 ## Cycle 95: Home starts where you stopped
 
 - Come back to the app and the first thing on Home is the way on: the video or podcast you stopped halfway, or the lecture you opened last, and beside it an exam within a week or the cards that are due. Before, you had to scroll past Wave and all the tools. New students see Home as it was.

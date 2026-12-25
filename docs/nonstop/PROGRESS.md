@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 95 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 96 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 96: a game about evolution
+
+- Student of this cycle: 13 years old, "evolution" at school, sure that animals change because they need to. Better than another improvement of an existing game: the topic had nothing to watch or play, and this wrong idea hardly goes away by reading.
+- `shared/mothGame.ts` (rules, tested with 200 simulated games), `src/features/game/{MothsPage.tsx,MothBark.tsx,mothTexts.ts}`. A test checks that no moth ever changes its shade.
+- Decisions: the guess before the soot isn't marked right or wrong. Many shades instead of two kinds, because then the change can be seen in four summers; the last page says that real peppered moths are mostly light or black.
+- Next for this topic: a video lesson about it. The game's end then links there.
 
 ### Cycle 95: Home starts where you stopped
 
