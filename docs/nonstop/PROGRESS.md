@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 91 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 92 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 92: the wrong keyboard, and the first essay
+
+- Student of this cycle: a Russian tenth-grader, dark tablet, 61 pages walked.
+- Helps everyone who writes in two alphabets. Better than more search features: today such a search ends in "nothing found". It is only tried when the typed words find nothing at all, so a right word is never changed.
+- `shared/keyboard.ts` (Israeli, Arabic 101 and Russian layouts). One Arabic key writes two letters, so there are two guesses for "لا". Not covered: Mac and phone layouts that differ.
+- Full run over cycles 84 to 87 (71bfd8a): accounts 54 passed; demo suite 1,419 passed, 9 skipped, none failed.
 
 ### Cycle 91: take everything with you
 

@@ -92,3 +92,21 @@ test('a very long search word never pushes the page sideways', async ({ page }) 
   await expect(page.getByText('a'.repeat(400)).first()).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
+
+for (const [locale, typed, meant, tool] of [['he', 'jank', 'חשמל', 'lights'], ['ru', "'ktrnhbxtcndj", 'электричество', 'lights'], ['ar', ';ivfhx', 'كهرباء', 'lights'], ['he', 'קךקבארןבןאט', 'electricity', 'lights']] as const) {
+  test(`typed with the keyboard in another language, it is found all the same (${locale}, ${meant})`, async ({ page }) => {
+    await onboard(page, { locale });
+    await page.goto('/search');
+    await page.getByRole('searchbox').fill(typed);
+    const tf = FIND_TEXTS[locale];
+    await expect(page.getByText(tf.keyboard(meant), { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: tf.finds[tool][0] })).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+    if (process.env.SHOTS) await page.waitForTimeout(900);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kb-${locale}-${typed.length}.png` });
+    // Typed right: nothing to explain.
+    await page.getByRole('searchbox').fill(meant);
+    await expect(page.getByRole('link', { name: tf.finds[tool][0] })).toBeVisible();
+    await expect(page.getByText(tf.keyboard(meant), { exact: true })).toHaveCount(0);
+  });
+}

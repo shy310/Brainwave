@@ -6,6 +6,7 @@ import { Loading } from '@/ui/Wave';
 import { Link, useSearchParams } from 'react-router';
 import { FileText, Search, Sparkles } from '@/ui/icons';
 import { ltr } from '@/ui/ltr';
+import { otherKeyboards } from '@shared/keyboard';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { mediaRepo, type Media } from '@/features/media/repo';
@@ -103,22 +104,31 @@ export default function SearchPage() {
     return () => clearTimeout(id);
   }, [deferred, setParams]);
 
-  const hits = useMemo(() => (lectures && deferred.trim() ? search(lectures, deferred) : []), [lectures, deferred]);
-  const asked = deferred.trim();
-  const most = hits.length ? FEW : MOST;
-  const tools = useMemo(() => (asked ? findTools(asked, locale, most) : []), [asked, locale, most]);
-  const topics = useMemo(() => (asked && findTopics ? findTopics(asked).slice(0, most) : []), [asked, findTopics, most]);
-  /** What the student made, by its name. */
-  const mine = useMemo(() => (asked ? [
-    ...(lectures ?? []).map((l) => ({ to: `/lectures/${l.id}`, tool: 'lectures' as Tool, title: l.title, body: tf.kind.lecture })),
-    ...media.map((m) => ({ to: `/${m.kind}s/${m.id}`, tool: `${m.kind}s` as Tool, title: m.title, body: tf.kind[m.kind] })),
-  ].map((x) => ({ ...x, score: x.title ? fit(asked, x.title, '') : 0 })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, MOST) : []), [asked, lectures, media, tf]);
+  const typed = deferred.trim();
+  /** Everything found for some words. */
+  const { asked, hits, tools, topics, mine } = useMemo(() => {
+    const look = (q: string) => {
+      const hits = lectures && q ? search(lectures, q) : [], most = hits.length ? FEW : MOST;
+      /** What the student made, by its name. */
+      const mine = q ? [
+        ...(lectures ?? []).map((l) => ({ to: `/lectures/${l.id}`, tool: 'lectures' as Tool, title: l.title, body: tf.kind.lecture })),
+        ...media.map((m) => ({ to: `/${m.kind}s/${m.id}`, tool: `${m.kind}s` as Tool, title: m.title, body: tf.kind[m.kind] })),
+      ].map((x) => ({ ...x, score: x.title ? fit(q, x.title, '') : 0 })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, MOST) : [];
+      return { asked: q, hits, tools: q ? findTools(q, locale, most) : [], topics: q && findTopics ? findTopics(q).slice(0, most) : [], mine };
+    };
+    const any = (r: ReturnType<typeof look>) => r.hits.length + r.tools.length + r.topics.length + r.mine.length > 0;
+    const first = look(typed);
+    if (any(first)) return first;
+    // Nothing at all: the keyboard may still have been in the other language.
+    for (const q of otherKeyboards(typed, locale)) { const r = look(q); if (any(r)) return r; }
+    return first;
+  }, [typed, lectures, media, findTopics, locale, tf]);
   const others = tools.length + topics.length + mine.length;
   const titles = useMemo(() => new Map(lectures?.map((l) => [l.id, l.title || t.lectures.untitled]) ?? []), [lectures, t]);
 
   const ask = async (e?: FormEvent) => {
     e?.preventDefault();
-    const q = query.trim();
+    const q = asked !== typed ? asked : query.trim();
     if (!q || !hits.length) return;
     const sources = hits.slice(0, ASK_PASSAGES);
     setAsking(true);
@@ -199,7 +209,8 @@ export default function SearchPage() {
         </Card>
       )}
 
-      <p role="status" className="sr-only">{asked ? ts.results(others + hits.length) : ''}</p>
+      <p role="status" className="sr-only">{asked ? `${asked !== typed ? `${tf.keyboard(asked)} ` : ''}${ts.results(others + hits.length)}` : ''}</p>
+      {asked !== typed && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm font-medium">{tf.keyboard(asked)}</p>}
       {!query.trim() && <Rows title={tf.missed}>{easyToMiss(locale).map((x) => <Row key={x.id} {...x} />)}</Rows>}
       {mine.length > 0 && <Rows title={tf.mine}>{mine.map((x) => <Row key={x.to} {...x} />)}</Rows>}
       {tools.length > 0 && <Rows title={tf.tools}>{tools.map((x) => <Row key={x.id} {...x} />)}</Rows>}
@@ -224,7 +235,7 @@ export default function SearchPage() {
       {asked && lectures && lectures.length > 0 && (hits.length > 0 || others > 0) && (
         <section className="space-y-2">
           <h2 className="px-1 font-display text-lg font-bold">{tf.lectures}</h2>
-          <p className="px-1 text-sm text-muted">{hits.length ? ts.results(hits.length) : ts.none(deferred.trim())}</p>
+          <p className="px-1 text-sm text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
           <ul className="space-y-2">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
@@ -236,7 +247,7 @@ export default function SearchPage() {
                       ? <span className="shrink-0 tabular-nums text-brand-700 dark:text-brand-300">{ts.at(formatTime(h.start))}</span>
                       : <span className="flex shrink-0 items-center gap-1"><FileText className="size-3" aria-hidden="true" />{ts.inNotes}</span>}
                   </span>
-                  <span className="mt-1 line-clamp-3 block text-sm leading-relaxed" dir="auto"><Marked text={h.text} query={deferred} /></span>
+                  <span className="mt-1 line-clamp-3 block text-sm leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>
                 </Link>
               </li>
             ))}

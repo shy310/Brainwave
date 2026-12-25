@@ -1008,3 +1008,13 @@ Read as search summaries, not whole pages.
 - **There is a small market of browser add-ons only to get cards out of Quizlet** ([one of them](https://addons.mozilla.org/firefox/addon/quizlet-export@lakesideapps/)), most of them into Anki. -> Our file has cards ready for Anki.
 - **The law in the EU**: people may get what they gave an app in a [structured, common, machine-readable form](https://dataprotection.ie/en/individuals/know-your-rights/right-data-portability-article-20-gdpr), without harming [the rights of others](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-data-portability). -> `everything.json`, without what others wrote in groups. I'm not a lawyer.
 - **The first minutes**: articles say new users leave when the first lesson comes late, but [a thesis found that a better start didn't make people stay longer](https://www.diva-portal.org/smash/get/diva2:1985428/FULLTEXT01.pdf). -> No new onboarding from this.
+
+## Cycle 92: searches that find nothing, and empty pages
+
+Read as search summaries, not whole pages.
+
+- **Wrong keyboard**: eBay's researchers describe [searches in the wrong character set](https://aclanthology.org/D14-1068/) and that people leave after empty results. [Google has a patent](https://patents.google.com/patent/US8676824) for mapping the keys; [Yandex](https://yandex.com/support/search/en/troubleshooting/replace) corrects queries by itself and says so. A seller of search software says [3 to 8% of searches](https://spefix.com/en/blog/guides/zero-search-results) in such countries; that is advertising, not a study. -> Built, and the app says what it did.
+- **"Nothing found" as a dead end**: Baymard found it on [about half of the shops](https://baymard.com/blog/no-results-page) it tested. -> Ours offers the tutor.
+- **Empty pages**: guides agree on [one first action](https://carbondesignsystem.com/patterns/empty-states-pattern/) and on [showing what it will look like](https://smashingmagazine.com/2017/02/user-onboarding-empty-states-mobile-apps). -> The essay page.
+- **Motion**: a [Duolingo designer](https://co.linkedin.com/in/felipe-quintero-a3487b167) names a purpose for every movement and getting to the point. Nothing new for us.
+- What students wish for before exams: only shop pages and advice came up, no students. Not used.

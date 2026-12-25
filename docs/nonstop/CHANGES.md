@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 92: the wrong keyboard, and the first essay
+
+- Search understands a word typed with the keyboard in another language: "jank" finds חשמל, "ghbdtn" finds привет, and the other way round. It says so. The search in Lectures does it too. Try: Search → `akuo`.
+- "Plan an essay" no longer opens on an empty page: the question goes in right there, and under it is what a finished plan looks like.
+- Fixed: the calendar wrote "Декабрь 2026 Г." in Russian; "Программирование" was cut in two in Learn.
+
 ## Cycle 91: take everything with you
 
 - Settings → "Download everything": one zip with every lecture as a page that opens in any browser, flashcards for Anki, essays, and all other data in one file for programs.

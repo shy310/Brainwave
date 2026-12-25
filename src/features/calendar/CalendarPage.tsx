@@ -128,7 +128,7 @@ export default function CalendarPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card className="p-3 sm:p-4">
           <div className="mb-2 flex items-center gap-1 max-[359px]:flex-wrap max-[359px]:justify-between">
-            <h2 className="flex-1 px-2 text-lg font-semibold capitalize max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
+            <h2 className="flex-1 px-2 text-lg font-semibold first-letter:uppercase max-[359px]:basis-full" aria-live="polite">{monthName}</h2>
             <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
             <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>

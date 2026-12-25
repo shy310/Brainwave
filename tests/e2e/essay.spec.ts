@@ -1,5 +1,6 @@
 import { expect, hasHorizontalOverflow, onboard, test } from './fixtures';
 import { violations } from './axe';
+import { ESSAY_TEXTS } from '../../src/features/essay/essayTexts';
 
 const QUESTION = 'To what extent should cities ban cars?';
 const graded = { score: 78, verdict: 'partial', feedback: 'Clear.', criteria: [{ name: 'Reasoning', score: 8, comment: 'Good.' }], strengths: [], improvements: [], improved: '' };
@@ -137,5 +138,21 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
     await expect(page.locator('main textarea').first()).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
     expect(await violations(page)).toEqual([]);
+  });
+}
+
+for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
+  test(`the first essay starts on the first page, with the question (${locale})`, async ({ page }) => {
+    await onboard(page, { locale });
+    await page.goto('/essays');
+    const tx = ESSAY_TEXTS[locale];
+    await expect(page.getByText(tx.sample.points[2].text)).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+    if (process.env.SHOTS) await page.waitForTimeout(900);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/es-${locale}.png` });
+    await page.getByLabel(tx.question).fill('Why did Rome fall?');
+    await page.getByRole('button', { name: tx.make }).click();
+    await expect(page).toHaveURL(/\/essays\/.+/);
+    await expect(page.getByText('Why did Rome fall?').first()).toBeVisible();
   });
 }

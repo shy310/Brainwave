@@ -5,7 +5,7 @@ import type { FindId } from './finds';
 export interface FindTexts {
   /** Name, one line about it, and other words a student might type. */
   finds: Record<FindId, [name: string, body: string, more: string]>;
-  tools: string; topics: string; mine: string; lectures: string; missed: string; hint: string; nothing: (q: string) => string; tryTutor: string;
+  tools: string; topics: string; mine: string; lectures: string; missed: string; hint: string; nothing: (q: string) => string; /** Typed with the keyboard in another language: what was meant. */ keyboard: (q: string) => string; tryTutor: string;
   kind: { lecture: string; video: string; podcast: string };
   /** On a topic. */
   tryNow: string; tryBody: string;
@@ -15,7 +15,7 @@ export interface FindTexts {
 
 const en: FindTexts = {
   tools: 'In BrainWave', topics: 'Topics to learn', mine: 'Yours', lectures: 'Said or written in your lectures', missed: 'Easy to miss', hint: 'Try “derivatives”, “spelling” or “dark mode”.',
-  nothing: (q) => `Nothing found for “${q}”.`, tryTutor: 'Ask the tutor about it', kind: { lecture: 'Lecture', video: 'Video lesson', podcast: 'Podcast' },
+  nothing: (q) => `Nothing found for “${q}”.`, keyboard: (q) => `Keyboard in another language? Here’s what we found for “\u2068${q}\u2069”.`, tryTutor: 'Ask the tutor about it', kind: { lecture: 'Lecture', video: 'Video lesson', podcast: 'Podcast' },
   tryNow: 'Try it right away', tryBody: 'No waiting: these are ready.',
   stillMath: 'The exercise you started is still here.', stillCode: 'Your own program is still here.', instead: (n) => `Open “${n}” instead`, keep: 'Keep this one',
   finds: {
@@ -91,7 +91,7 @@ const en: FindTexts = {
 
 const he: FindTexts = {
   tools: 'ב-BrainWave', topics: 'נושאים ללמוד', mine: 'שלך', lectures: 'נאמר או נכתב בהרצאות שלך', missed: 'קל לפספס', hint: 'נסו „נגזרת”, „הכתבה” או „מצב כהה”.',
-  nothing: (q) => `לא נמצא כלום עבור „${q}”.`, tryTutor: 'לשאול את המורה הפרטי', kind: { lecture: 'הרצאה', video: 'שיעור וידאו', podcast: 'פודקאסט' },
+  nothing: (q) => `לא נמצא כלום עבור „${q}”.`, keyboard: (q) => `המקלדת הייתה בשפה אחרת? הנה מה שנמצא עבור „\u2068${q}\u2069”.`, tryTutor: 'לשאול את המורה הפרטי', kind: { lecture: 'הרצאה', video: 'שיעור וידאו', podcast: 'פודקאסט' },
   tryNow: 'אפשר לנסות מיד', tryBody: 'בלי לחכות: אלה כבר מוכנים.',
   stillMath: 'התרגיל שהתחלתם עדיין כאן.', stillCode: 'התוכנית שלכם עדיין כאן.', instead: (n) => `לפתוח במקומו „${n}”`, keep: 'להשאיר',
   finds: {
@@ -167,7 +167,7 @@ const he: FindTexts = {
 
 const ar: FindTexts = {
   tools: 'في BrainWave', topics: 'مواضيع للتعلّم', mine: 'لك', lectures: 'قيل أو كُتب في محاضراتك', missed: 'يسهل ألا تنتبه لها', hint: 'جرّب «المشتقات» أو «الإملاء» أو «الوضع الداكن».',
-  nothing: (q) => `لم نجد شيئًا عن «${q}».`, tryTutor: 'اسأل المعلم عنه', kind: { lecture: 'محاضرة', video: 'درس فيديو', podcast: 'بودكاست' },
+  nothing: (q) => `لم نجد شيئًا عن «${q}».`, keyboard: (q) => `هل كانت لوحة المفاتيح بلغة أخرى؟ هذا ما وجدناه عن «\u2068${q}\u2069».`, tryTutor: 'اسأل المعلم عنه', kind: { lecture: 'محاضرة', video: 'درس فيديو', podcast: 'بودكاست' },
   tryNow: 'جرّبه حالًا', tryBody: 'من دون انتظار: هذه جاهزة.',
   stillMath: 'التمرين الذي بدأته ما زال هنا.', stillCode: 'برنامجك ما زال هنا.', instead: (n) => `افتح «${n}» بدلًا منه`, keep: 'أبقِه',
   finds: {
@@ -243,7 +243,7 @@ const ar: FindTexts = {
 
 const ru: FindTexts = {
   tools: 'В BrainWave', topics: 'Темы для изучения', mine: 'Ваше', lectures: 'Сказано или записано на ваших лекциях', missed: 'Легко не заметить', hint: 'Попробуйте «производная», «диктант» или «тёмная тема».',
-  nothing: (q) => `По запросу «${q}» ничего не нашлось.`, tryTutor: 'Спросить репетитора', kind: { lecture: 'Лекция', video: 'Видеоурок', podcast: 'Подкаст' },
+  nothing: (q) => `По запросу «${q}» ничего не нашлось.`, keyboard: (q) => `Другая раскладка клавиатуры? Вот что нашлось по запросу «\u2068${q}\u2069».`, tryTutor: 'Спросить репетитора', kind: { lecture: 'Лекция', video: 'Видеоурок', podcast: 'Подкаст' },
   tryNow: 'Можно попробовать сразу', tryBody: 'Ждать не нужно: всё уже готово.',
   stillMath: 'Начатый вами пример всё ещё здесь.', stillCode: 'Ваша программа всё ещё здесь.', instead: (n) => `Открыть вместо этого «${n}»`, keep: 'Оставить',
   finds: {
