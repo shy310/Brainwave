@@ -28,10 +28,21 @@ export const deleteRecordings = async (userId: string, key: string) => {
 };
 
 /**
- * Delete the signed-in student's account. Removing the Supabase Auth user
- * cascades to every table (profiles, lectures, folders, reviews, schedule,
- * usage…), and their kept recordings are deleted first, so nothing of theirs is left. Required by Google Play.
+ * Delete an account. Removing the Supabase Auth user cascades to every table (profiles, lectures, folders,
+ * reviews, schedule, usage…), and the kept recordings are deleted first, so nothing is left. Throws when that failed.
  */
+export const removeAccount = async (userId: string) => {
+  const key = env.supabaseServiceKey;
+  await deleteRecordings(userId, key);
+  const upstream = await fetch(`${env.supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+    headers: { apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }) },
+  });
+  if (!upstream.ok && upstream.status !== 404) throw new Error(`deleting the user failed: ${upstream.status} ${await upstream.text().catch(() => '')}`);
+  forgetUser(userId);
+};
+
+/** The signed-in student deletes their account. Required by Google Play. */
 export const deleteAccountHandler = async (req: AuthedRequest, res: Response) => {
   if (req.demo) return res.status(400).json({ error: 'Demo accounts live only in this browser.' });
   if ((req.body as { confirm?: unknown } | undefined)?.confirm !== DELETE_CONFIRMATION) {
@@ -40,21 +51,11 @@ export const deleteAccountHandler = async (req: AuthedRequest, res: Response) =>
   if (!env.supabaseServiceKey) {
     return res.status(503).json({ error: 'Account deletion is not set up on this server yet. Please contact support.' });
   }
-  const key = env.supabaseServiceKey;
   try {
-    await deleteRecordings(req.userId!, key);
+    await removeAccount(req.userId!);
   } catch (err) {
-    console.error('account deletion: recordings', err);
+    console.error('account deletion', err);
     return res.status(502).json({ error: 'Could not delete the account. Please try again or contact support.' });
   }
-  const upstream = await fetch(`${env.supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(req.userId!)}`, {
-    method: 'DELETE',
-    headers: { apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }) },
-  });
-  if (!upstream.ok && upstream.status !== 404) {
-    console.error('account deletion failed', upstream.status, await upstream.text().catch(() => ''));
-    return res.status(502).json({ error: 'Could not delete the account. Please try again or contact support.' });
-  }
-  forgetUser(req.userId!);
   return res.json({ ok: true });
 };

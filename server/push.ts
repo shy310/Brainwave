@@ -85,6 +85,12 @@ export const reminderMessage = (d: Pick<Due, 'kind' | 'locale' | 'class_id' | 'c
   return { ...text.study, url: '/lectures/review', tag: 'bw-study' };
 };
 
+/** Is this the database's own timer calling? It sends the secret only the two know. */
+export const fromTimer = async (req: Request) => {
+  const config = await readConfig();
+  return Boolean(config && sameSecret(String(req.headers['x-cron-secret'] ?? ''), config.cron_secret));
+};
+
 /** A secret compared in constant time. */
 const sameSecret = (a: string, b: string) => {
   if (a.length !== b.length || !a) return false;

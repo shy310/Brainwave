@@ -11,6 +11,15 @@ begin
   begin execute stmt; exception when others then return; end;
   raise exception 'CHECK FAILED (was allowed): %', what;
 end $$;
+-- The same, and for the right reason.
+create function pg_temp.refused_as(stmt text, reason text, what text) returns void language plpgsql as $$
+begin
+  begin execute stmt; exception when others then
+    if sqlerrm not like reason then raise exception 'CHECK FAILED (refused for another reason: %): %', sqlerrm, what; end if;
+    return;
+  end;
+  raise exception 'CHECK FAILED (was allowed): %', what;
+end $$;
 create function pg_temp.as_user(id uuid) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', coalesce(id::text, ''), false); end $$;
 
@@ -311,6 +320,144 @@ select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 select pg_temp.ok((select count(*) from public.ai_reports) = 0, 'students cannot read reports');
 select pg_temp.refused($$insert into public.ai_reports (user_id, kind, reason, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'tutor', 'wrong', 'x')$$, 'writing a report past the server');
 reset role;
+
+-- ── Children under 13 ─────────────────────────────────────────────────────
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('dddddddd-0000-0000-0000-000000000004', 'dana@test', '{"full_name":"Dana Full Name"}'), ('eeeeeeee-0000-0000-0000-000000000005', 'old@test', '{}'), ('ffffffff-0000-0000-0000-000000000006', 'late@test', '{}');
+-- Nobody has said their age yet: the app asks, and everything goes on as before.
+set role authenticated;
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.ok(public.my_age() = '{"asked":false,"child":false,"open":true}', 'an age nobody gave');
+update public.profiles set display_name = 'Dana', onboarded = true where id = auth.uid();
+insert into public.lectures (id, title, source, share_token) values ('40000000-0000-0000-0000-00000000000d', 'Dana lecture', 'text', 'Dana_def-ghijklmnopqrst');
+select public.create_study_group('Dana group', 'Dana');
+select public.create_study_group('Dana alone', 'Dana');
+select set_config('test.code', (select invite_code from public.study_groups where name = 'Dana group'), false);
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
+select public.join_study_group(current_setting('test.code'), 'B');
+select pg_temp.refused_as($$select public.tell_age(auth.uid(), null, null, null)$$, '%permission denied for function%', 'a student telling the database their age past the server');
+select pg_temp.refused_as($$select public.is_child_account('dddddddd-0000-0000-0000-000000000004')$$, '%permission denied for function%', 'asking whether somebody else is a child');
+select pg_temp.refused_as($$select public.parent_link('hash1', true)$$, '%permission denied for function%', 'a student approving past the server');
+select pg_temp.refused_as($$select public.children_to_delete()$$, '%permission denied for function%', 'a student reading who is to be deleted');
+select pg_temp.refused_as($$select public.delete_account_soon('dana@test')$$, '%permission denied for function%', 'a student deleting somebody else');
+select pg_temp.ok((select count(*) from public.account_ages) = 0, 'nobody can read the ages');
+select pg_temp.refused_as($$insert into public.account_ages (user_id, child) values (auth.uid(), false)$$, '%row-level security%', 'a student writing an age');
+
+-- Dana is ten. Her account is locked, and what others could see is taken back.
+set role service_role;
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000004', current_date + 1000, 'Mum@Test.com', 'hash1') = 'mail', 'a child: the parent gets a mail');
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000004', null, null, null) = 'kept', 'a child can''t say later that they are older');
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000004', null, 'dad@test.com', 'hash2') = 'slow', 'not one mail after another');
+select pg_temp.ok(public.tell_age('eeeeeeee-0000-0000-0000-000000000005', null, null, null) = 'grown', '13 or older');
+select pg_temp.ok(public.tell_age('eeeeeeee-0000-0000-0000-000000000005', current_date + 1000, 'x@test.com', 'hash9') = 'kept', 'an age is told once');
+reset role;
+select pg_temp.ok((select turns_13_on is null and parent_email is null from public.account_ages where user_id = 'eeeeeeee-0000-0000-0000-000000000005'), 'no date is kept of somebody of 13 or older');
+select pg_temp.ok((select share_token is null from public.lectures where title = 'Dana lecture'), 'a child''s share link stops, the lecture stays');
+select pg_temp.ok((select owner_id from public.study_groups where name = 'Dana group') = 'bbbbbbbb-0000-0000-0000-000000000002', 'the group goes on with another member');
+select pg_temp.ok((select role from public.group_members m join public.study_groups g on g.id = m.group_id where g.name = 'Dana group') = 'owner', 'who is its owner, and the child is out');
+select pg_temp.ok(not exists (select 1 from public.study_groups where name = 'Dana alone'), 'a group without anybody else ends');
+
+set role authenticated;
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.ok((public.my_age() ->> 'open') = 'false' and (public.my_age() ->> 'parent') = 'mum@test.com' and public.my_age() ? 'until', 'the child sees what it waits for');
+select pg_temp.ok((select count(*) from public.lectures) = 0, 'a waiting account reads nothing');
+select pg_temp.refused_as($$insert into public.lectures (title, source) values ('x', 'text')$$, '%row-level security%', 'a waiting account adding a lecture');
+select pg_temp.refused_as($$insert into public.deadlines (title, due_date) values ('x', current_date)$$, '%row-level security%', 'a waiting account adding a deadline');
+select pg_temp.refused_as($$select public.bump_study_day(current_date, 1, 1, 1, 1)$$, '%waits for a parent%', 'a waiting account saving a study day through the function');
+select pg_temp.refused_as($$select public.save_push_subscription('https://push.example/d', 'p', 'a')$$, '%waits for a parent%', 'a waiting account turning on reminders');
+select pg_temp.refused_as($$insert into storage.objects (bucket_id, name) values ('lecture-audio', auth.uid()::text || '/40000000-0000-0000-0000-00000000000d.webm')$$, '%row-level security%', 'a waiting account keeping a recording');
+update public.profiles set display_name = 'Other' where id = auth.uid();
+reset role;
+select pg_temp.ok((select display_name from public.profiles where id = 'dddddddd-0000-0000-0000-000000000004') = 'Dana', 'a waiting account can''t change its profile');
+
+-- Looking doesn't approve; approving does, once.
+set role service_role;
+select pg_temp.ok(public.parent_link('wrong') is null, 'a made-up link');
+select pg_temp.ok((public.parent_link('hash1') ->> 'approved_at') is null and (public.parent_link('hash1') ->> 'account') = 'dana@test', 'looking at the link approves nothing');
+select pg_temp.ok((public.parent_link('hash1', true) ->> 'new') = 'true', 'the parent says yes');
+select pg_temp.ok((public.parent_link('hash1', true) ->> 'new') = 'false', 'a second yes changes nothing');
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000004', null, 'dad@test.com', 'hash2') = 'kept', 'after that the child can''t change the parent');
+select pg_temp.ok((select count(*) from public.children_to_delete()) = 0, 'an approved child is not deleted');
+
+set role authenticated;
+select pg_temp.ok(public.my_age() = '{"asked":true,"child":true,"open":true}', 'an approved child');
+select pg_temp.ok((select count(*) from public.lectures) = 1, 'an approved child has their lectures back');
+insert into public.lectures (title, source) values ('More', 'text');
+select pg_temp.refused_as($$update public.lectures set share_token = 'Dana_def-ghijklmnopqrst'$$, '%not for accounts of children%', 'a child making a share link');
+select pg_temp.refused_as($$insert into public.lectures (title, source, share_token) values ('x', 'text', 'Dana_def-ghijklmnopqrst')$$, '%not for accounts of children%', 'a child adding a lecture with a share link');
+select pg_temp.refused_as($$select public.create_study_group('x', 'Dana')$$, '%not for accounts of children%', 'a child making a group');
+select pg_temp.refused_as($$select public.join_study_group(current_setting('test.code'), 'Dana')$$, '%not for accounts of children%', 'a child joining a group');
+update public.profiles set display_name = 'Super Dana', grade = '5' where id = auth.uid();
+select pg_temp.ok((select display_name = 'Dana' and grade = '5' from public.profiles where id = auth.uid()), 'a child''s name stays, the rest of the settings change');
+-- Others are as free as before.
+select pg_temp.as_user('eeeeeeee-0000-0000-0000-000000000005');
+select public.join_study_group(current_setting('test.code'), 'Old');
+update public.profiles set display_name = 'New name', onboarded = true where id = auth.uid();
+update public.profiles set display_name = 'Newer name' where id = auth.uid();
+select pg_temp.ok((select display_name from public.profiles where id = auth.uid()) = 'Newer name', 'from 13 on a name can change');
+reset role;
+-- By hand, for a parent who writes to us.
+select pg_temp.as_user(null);
+update public.profiles set display_name = 'D.' where id = 'dddddddd-0000-0000-0000-000000000004';
+select pg_temp.ok((select display_name from public.profiles where id = 'dddddddd-0000-0000-0000-000000000004') = 'D.', 'we can change a child''s name when a parent asks');
+
+-- The age comes along with a new account.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('dddddddd-0000-0000-0000-000000000011', 'new-child@test', jsonb_build_object('turns_13_on', current_date + 500, 'parent_email', 'Pa@Test.com')),
+  ('dddddddd-0000-0000-0000-000000000012', 'new-grown@test', '{"grown":true}'),
+  ('dddddddd-0000-0000-0000-000000000013', 'odd@test', '{"turns_13_on":"rubbish","parent_email":"x"}'),
+  ('dddddddd-0000-0000-0000-000000000014', 'no-parent@test', jsonb_build_object('turns_13_on', current_date + 500, 'grown', true));
+select pg_temp.ok((select child and approved_at is null and parent_email = 'pa@test.com' and mailed_at is null from public.account_ages where user_id = 'dddddddd-0000-0000-0000-000000000011'), 'a child who signs up waits from the first moment');
+select pg_temp.ok((select raw_user_meta_data = '{}' from auth.users where id = 'dddddddd-0000-0000-0000-000000000011'), 'and the parent''s address is kept in one place only');
+select pg_temp.ok((select not child from public.account_ages where user_id = 'dddddddd-0000-0000-0000-000000000012'), 'who is 13 or older is not asked again');
+select pg_temp.ok((select count(*) from auth.users where email in ('odd@test', 'no-parent@test')) = 2 and not exists (select 1 from public.account_ages where user_id in ('dddddddd-0000-0000-0000-000000000013', 'dddddddd-0000-0000-0000-000000000014')), 'an odd answer doesn''t stop signing up, and is asked again');
+set role authenticated;
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000011');
+select pg_temp.ok((public.my_age() ->> 'mailed') = 'false', 'the parent has no mail yet');
+set role service_role;
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000011', null, 'pa@test.com', 'hash4') = 'mail', 'the first mail goes at once');
+select public.parent_mail_failed('dddddddd-0000-0000-0000-000000000011');
+select pg_temp.ok(public.tell_age('dddddddd-0000-0000-0000-000000000011', null, 'pa@test.com', 'hash4') = 'mail', 'after a mail that failed the next one doesn''t have to wait');
+reset role;
+-- By hand: gone with the next run.
+select pg_temp.ok(public.delete_account_soon('nobody@test') = 'no such account', 'deleting an account that isn''t there');
+select public.delete_account_soon('New-Grown@test');
+set role service_role;
+select pg_temp.ok((select array_agg(x) from public.children_to_delete() x) = array['dddddddd-0000-0000-0000-000000000012'::uuid], 'only that account goes');
+reset role;
+delete from auth.users where id::text like 'dddddddd-0000-0000-0000-00000000001_';
+
+-- Seven days without a yes.
+set role service_role;
+select public.tell_age('ffffffff-0000-0000-0000-000000000006', current_date + 10, 'mum@test.com', 'hash3');
+select pg_temp.ok((select count(*) from public.children_to_delete()) = 0, 'not before the seven days are over');
+select pg_temp.ok((select count(*) from public.parents_children('MUM@test.com')) = 0, 'a new link not right after the first mail');
+reset role;
+update public.account_ages set mailed_at = now() - interval '1 hour';
+set role service_role;
+select pg_temp.ok((select count(*) from public.parents_children('MUM@test.com')) = 2, 'a parent gets a new link for each child');
+select pg_temp.ok((select count(*) from public.parents_children('MUM@test.com')) = 0, 'and not again at once');
+reset role;
+update public.account_ages set waits_until = now() - interval '1 minute' where user_id = 'ffffffff-0000-0000-0000-000000000006';
+set role service_role;
+select pg_temp.ok(public.parent_link('hash3', true) is null, 'a yes after seven days comes too late');
+select pg_temp.ok((select array_agg(x) from public.children_to_delete() x) = array['ffffffff-0000-0000-0000-000000000006'::uuid], 'then the account is to be deleted, and only that one');
+-- The thirteenth birthday.
+reset role;
+update public.account_ages set turns_13_on = current_date where child;
+set role authenticated;
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.ok(public.my_age() = '{"asked":true,"child":false,"open":true}', 'thirteen today');
+select public.join_study_group(current_setting('test.code'), 'Dana');
+set role service_role;
+select pg_temp.ok(public.parent_link('hash1') is null, 'the parent''s link ends');
+select pg_temp.ok((select count(*) from public.children_to_delete()) = 0, 'and nobody is deleted who is 13 by now');
+reset role;
+select pg_temp.ok((select count(*) from public.account_ages where parent_email is not null or turns_13_on is not null) = 0, 'the parent''s address and the date are gone');
+delete from auth.users where id in ('dddddddd-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000005', 'ffffffff-0000-0000-0000-000000000006');
+select pg_temp.ok((select count(*) from public.account_ages) = 0, 'deleted account: age gone');
+delete from public.study_groups where name = 'Dana group';
 
 -- ── Deleting an account removes everything ────────────────────────────────
 reset role;

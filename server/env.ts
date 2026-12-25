@@ -54,6 +54,13 @@ export const env = {
   /** Who sends web pushes (a link to the site); push services may contact it. Vercel sets the production host. */
   pushSubject: process.env.PUSH_SUBJECT
     ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://brainwave.example'),
+  /** Emails to the parents of children under 13 go out through AgentMail, from the support inbox. The key needs only the right to send. */
+  agentmailKey: process.env.AGENTMAIL_API_KEY ?? '',
+  mailInbox: (process.env.AGENTMAIL_INBOX ?? process.env.VITE_SUPPORT_EMAIL ?? '').trim(),
+  /** The site a parent's link opens. Never taken from a request, which could name another site. A test deployment links to itself. */
+  siteUrl: (process.env.PUBLIC_URL
+    ?? (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}`
+      : process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:5173')).replace(/\/$/, ''),
 };
 
 const azureReady = () => Boolean(env.azureSpeechKey && /^[a-z0-9]+$/.test(env.azureSpeechRegion));

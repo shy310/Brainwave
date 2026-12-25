@@ -3,7 +3,8 @@ import { env, supabaseConfigured, demoModeActive, ttsConfigured } from './env.js
 import { ttsHandler } from './tts.js';
 import { deleteAccountHandler } from './account.js';
 import { pushKeyHandler, pushTickHandler } from './push.js';
-import { requireUser, type AuthedRequest } from './auth.js';
+import { requireSignedIn, requireUser, type AuthedRequest } from './auth.js';
+import { ageHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from './children.js';
 import { youtubeInfoHandler } from './youtube.js';
 import { webpageHandler } from './webpage.js';
 import { reportHandler } from './report.js';
@@ -63,7 +64,15 @@ const sendError = (res: Response, err: unknown) => {
 };
 
 /** Delete the signed-in student's account and all their data. */
-app.post('/api/account/delete', requireUser, (req: AuthedRequest, res) => { void deleteAccountHandler(req, res).catch((err) => sendError(res, err)); });
+app.post('/api/account/delete', requireSignedIn, (req: AuthedRequest, res) => { void deleteAccountHandler(req, res).catch((err) => sendError(res, err)); });
+
+/** How old a student is, and for a child under 13: asking the parent. The parent's pages work with the secret in their link. */
+app.post('/api/account/age', requireSignedIn, (req: AuthedRequest, res) => { void ageHandler(req, res).catch((err) => sendError(res, err)); });
+for (const [path, handler] of Object.entries({
+  look: parentLookHandler, approve: parentApproveHandler, data: parentDataHandler, recordings: recordingsHandler, delete: parentDeleteHandler, link: parentLinkHandler,
+})) app.post(`/api/parent/${path}`, (req, res) => { void handler(req, res).catch((err) => sendError(res, err)); });
+/** The hourly job: children whose parent never answered. */
+app.post('/api/children/tidy', (req, res) => { void tidyHandler(req, res).catch((err) => sendError(res, err)); });
 
 /** A student reports something the AI made. */
 app.post('/api/report', requireUser, (req: AuthedRequest, res) => { void reportHandler(req, res).catch((err) => sendError(res, err)); });
