@@ -55,7 +55,7 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
   const items: Go[] = [];
   if (last && due) items.push({ key: 'review', to: '/lectures/review', sign: <Pile n={due} />, title: t.home.hero.review(due), sub: inSets(due) ? t.home.hero.reviewSets(Math.ceil(SET_SIZE / 4)) : t.home.hero.reviewBody(Math.max(1, Math.ceil(due / 4))) });
   if (last && exam) items.push({ key: 'exam', to: `/exams/${exam.id}`, sign: <Day date={exam.date} />, title: exam.title, sub: t.exams.inDays(daysTo(exam)),
-    end: status && status.cards > 0 && <span className="w-24 shrink-0 max-[359px]:w-16 space-y-1.5 text-sm font-semibold tabular-nums"><span className="block text-end">{t.exams.ready(status.ready)}</span><Meter value={status.ready / 100} /></span> });
+    end: status && status.cards > 0 && <span className="w-24 shrink-0 max-[359px]:w-14 space-y-1.5 text-sm font-semibold tabular-nums"><span aria-hidden="true" className="block text-end min-[360px]:hidden">{status.ready}%</span><span className="block text-end max-[359px]:sr-only">{t.exams.ready(status.ready)}</span><Meter value={status.ready / 100} /></span> });
   if (open) items.push({ key: 'media', to: `/${open.kind === 'video' ? 'videos' : 'podcasts'}/${open.id}`, sign: <Thumb kind={open.kind === 'video' ? 'video' : 'recording'} />, title: open.title, sub: tx.left(minutesLeft(open.leftMs)) });
   else if (last) items.push({ key: 'lecture', to: `/lectures/${last.id}`, sign: <LectureThumb source={last.source} />, title: lectureTitle(last, t.lectures.untitled, locale), sub: t.home.hero.continueTitle });
   const rows = items.length;
@@ -74,7 +74,7 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
                 <span className="block truncate text-[14.5px] text-muted">{g.sub}</span>
               </span>
               {g.end}
-              <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
+              <ChevronRight className="size-5 shrink-0 text-muted max-[359px]:hidden rtl:rotate-180" aria-hidden="true" />
             </Link>
           </li>
         ))}

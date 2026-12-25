@@ -125,7 +125,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       </div>
 
       {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
-      {!isYoung(profile?.grade) && <nav aria-label={t.tutor.title} className={cn('grid grid-cols-3 gap-2 sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
+      {!isYoung(profile?.grade) && <nav aria-label={t.tutor.title} className={cn('grid grid-cols-3 gap-2 max-[359px]:grid-cols-[1.25fr_1fr_1fr] sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
           <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-center max-[359px]:px-1">
             <span dir="ltr" aria-hidden="true" className="shrink-0 text-2xl font-extrabold text-link">{sign}</span>
