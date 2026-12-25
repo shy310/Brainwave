@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 90 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 91 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 91: take everything with you
+
+- Helps a student who leaves school, changes apps or is afraid to lose a year of notes. Better than another study feature: lost work is what makes students angriest in reviews, and in the EU people may ask for their data (the app must be able to give it).
+- `src/features/settings/myData.ts` (tables, pages of rows, files; pure parts tested), `MyData.tsx`, `myDataTexts.ts`. A new table with a student's own rows must be added to `TABLES` there.
+- Decision: what other people made in a study group is not in the file.
+- Not testable here: the size and time with hundreds of real lectures; saving the zip in the Android app.
 
 ### Cycle 90: a wrong answer shows where the lecture says it
 

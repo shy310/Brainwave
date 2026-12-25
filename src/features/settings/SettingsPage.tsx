@@ -4,7 +4,7 @@ import { useLikes } from '@/features/media/likes';
 import { LIKES_TEXTS } from '@/features/media/likesTexts';
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart } from '@/ui/icons';
+import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
@@ -20,6 +20,8 @@ import { LECTURE_LANGUAGES, SUMMARY_MODES, type LectureLanguage, type SummaryMod
 import { supabase } from '@/lib/supabase';
 import { setSounds, useSounds } from '@/lib/sound';
 import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
+import { MyData } from './MyData';
+import { MY_DATA_TEXTS } from './myDataTexts';
 import { StudyReminderControl, useStudyReminder } from './StudyReminderControl';
 
 /** A list of choices that applies on tap (radio semantics), used inside rows that open in place. */
@@ -176,6 +178,7 @@ export default function SettingsPage() {
               href={`mailto:${support}?subject=${encodeURIComponent('BrainWave')}`}>{t.account.support}</a>
           </ListItem>
         )}
+        <ExpandRow icon={Download} label={MY_DATA_TEXTS[locale].row}><MyData /></ExpandRow>
         <ListRow icon={ShieldCheck} label={t.landing.privacy} to="/privacy" />
         <ListRow icon={LogOut} label={t.nav.signOut} onClick={() => void signOut()} chevron={false} />
       </ListSection>

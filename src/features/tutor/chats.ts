@@ -47,6 +47,8 @@ export const saveChat = (id: string, messages: Message[], place: ChatPlace = {},
   const list = all(), old = list.find((c) => c.id === id), rest = list.filter((c) => c.id !== id);
   store(said.length ? [{ id, title: old?.title || titleOf(said), at, ...place, messages: said.slice(-MAX_MESSAGES) }, ...rest] : rest);
 };
+/** Every chat kept on this device for this student. */
+export const allChats = () => newestFirst(all());
 export const removeChat = (id: string) => store(all().filter((c) => c.id !== id));
 /** Put a deleted chat back where it was. */
 export const restoreChat = (chat: SavedChat) => store([chat, ...all().filter((c) => c.id !== chat.id)]);

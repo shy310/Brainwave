@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 91: take everything with you
+
+- Settings → "Download everything": one zip with every lecture as a page that opens in any browser, flashcards for Anki, essays, and all other data in one file for programs.
+- If one part can't be read (no internet), there is no file at all, and the app says so. Half a copy would look complete.
+- Recordings aren't in it; each can be downloaded on its lecture's page. Chats with the tutor come from this device only.
+- The privacy page says how.
+
 ## Cycle 90: a wrong answer shows where the lecture says it
 
 - Answer wrongly in a lecture's quiz: under the explanation you now see the lecture's own words that hold the answer. Open "Read what comes around it", or play the recording from there. You stay in the quiz.

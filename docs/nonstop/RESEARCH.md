@@ -999,3 +999,12 @@ Read as search summaries, not whole papers.
 - **People go back to the lecture mostly while a question is open** ([Stanford, video quizzes](https://hci.stanford.edu/publications/paper.php?id=314)). -> We show the place only after the answer, so the student still has to remember first.
 - **edX has "Rewatch this part"** for [quizzes inside videos](https://edx.readthedocs.io/projects/edx-partner-course-staff/en/latest/exercises_tools/in_video_quiz.html), set by hand by the teacher. -> Here code finds the place.
 - **A review of Turbo AI** says a wrong answer there [shows only the right one until you ask in the chat](https://www.unite.ai/el/turbolearn-ai-review/).
+
+## Cycle 91: why students get angry, and whose data it is
+
+Read as search summaries, not whole pages.
+
+- **Losing progress makes the angriest reviews** of learning apps, next to paywalls ([a company that analyses reviews](https://unstar.app/blog/education-learning-app-reviews-what-students-teachers-complain-about-2026)); [the same for flashcard apps](https://unstar.app/blog/quizlet-anki-brainscape-knowt-studysmarter-flashcard-study-apps-ranked-2026).
+- **There is a small market of browser add-ons only to get cards out of Quizlet** ([one of them](https://addons.mozilla.org/firefox/addon/quizlet-export@lakesideapps/)), most of them into Anki. -> Our file has cards ready for Anki.
+- **The law in the EU**: people may get what they gave an app in a [structured, common, machine-readable form](https://dataprotection.ie/en/individuals/know-your-rights/right-data-portability-article-20-gdpr), without harming [the rights of others](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-data-portability). -> `everything.json`, without what others wrote in groups. I'm not a lawyer.
+- **The first minutes**: articles say new users leave when the first lesson comes late, but [a thesis found that a better start didn't make people stay longer](https://www.diva-portal.org/smash/get/diva2:1985428/FULLTEXT01.pdf). -> No new onboarding from this.

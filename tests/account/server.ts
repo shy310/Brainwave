@@ -67,6 +67,7 @@ app.all('/rest/v1/*', (req, res) => {
     return true;
   });
   let found = rows.filter(wanted);
+  if (req.method === 'GET' && req.query.offset) found = found.slice(Number(req.query.offset), Number(req.query.offset) + Number(req.query.limit ?? 1000));
   if (req.method === 'POST') {
     found = [req.body as Row | Row[]].flat().map((row) => {
       const key = KEY[name] ?? 'id';

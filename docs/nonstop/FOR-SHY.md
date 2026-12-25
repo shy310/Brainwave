@@ -30,6 +30,7 @@ None of these needs AI or credits.
 - **Word lists** for vocabulary and spelling tests: the grid button at the top → "Word lists". New: "From a photo" (needs AI).
 - **It works without internet and opens much faster.** Sign in on your phone, wait ten seconds, turn on flight mode, reload.
 - **Mistakes can be reported**, and there is a privacy page (`/privacy`).
+- **"Download everything"**: all of a student's notes, cards and results in one file. Settings → Account.
 - Everything else, with how to try it: CHANGES.md.
 
 ## 2. What you must do yourself
