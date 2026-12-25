@@ -200,6 +200,8 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
+  /* An icon is never squeezed by the words next to it. */
+  svg { flex-shrink: 0; }
   /* Scrollbars in the app's colours: thin, rounded, on a clear track (not the browser's grey bar). */
   html { scrollbar-color: var(--scroll-thumb) transparent; }
   * { scrollbar-width: thin; }

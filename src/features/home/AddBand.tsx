@@ -35,7 +35,7 @@ export const AddBand = ({ name, young, first }: { name: string; young: boolean; 
     if (link) void navigate('/lectures/new?tab=youtube', { state: { link: q } });
     else void navigate('/tutor', { state: { ask: q } });
   };
-  const big = 'min-h-14 px-5 text-[17px] sm:px-6';
+  const big = 'max-[359px]:px-2 min-h-14 px-5 text-[17px] sm:px-6';
   return (
     <section aria-labelledby="hello" className="bg-navy px-4 pb-6 pt-6 text-white sm:px-8 sm:pb-8 lg:px-11 lg:pt-9 print:hidden">
       <h1 id="hello" className="text-[1.75rem] leading-[1.1] sm:text-[2.35rem] pe-28 sm:pe-40" dir="auto">{t.home.greeting(name)}</h1>
