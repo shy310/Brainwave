@@ -72,6 +72,7 @@ export const router = createBrowserRouter([{
         { path: 'play/luck', lazy: page(() => import('@/features/game/LuckPage')) },
         { path: 'play/moon', lazy: page(() => import('@/features/game/MoonPage')) },
         { path: 'play/voice', lazy: page(() => import('@/features/game/VoicePage')) },
+        { path: 'play/price', lazy: page(() => import('@/features/game/PricePage')) },
         { path: 'play/trip', lazy: page(() => import('@/features/game/TripPage')) },
         { path: 'play/peas', lazy: page(() => import('@/features/game/PeaPage')) },
         { path: 'play/line', lazy: page(() => import('@/features/game/LinePage')) },

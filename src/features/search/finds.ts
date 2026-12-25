@@ -9,8 +9,8 @@ import type { Tool } from '@/ui/tools';
 import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
-  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum'
+  | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -36,6 +36,7 @@ export const FINDS: Record<FindId, Find> = {
   luck: { to: '/play/luck', tool: 'games', topics: at('math-mid-t7', 'math-h2-t5') },
   ten: { to: '/play/ten', tool: 'games', topics: { ...at('math-k-t1', 'math-k-t3', 'math-e13-t1'), 'math-e13-t2': 'part=take' } },
   trip: { to: '/play/trip', tool: 'games', topics: at('sci-mid-t5', 'sci-h2-t1', 'math-h1-t4') },
+  price: { to: '/play/price', tool: 'games', topics: at('econ-h-t1', 'econ-e46-t2') },
   voice: { to: '/play/voice', tool: 'games', topics: at('sci-mid-t6') },
   peas: { to: '/play/peas', tool: 'games', topics: at('sci-mid-t2') },
   line: { to: '/play/line', tool: 'games', topics: at('math-elem-t4', 'math-elem-t5', 'math-elem-t6', 'math-mid-t1') },
@@ -60,6 +61,7 @@ export const FINDS: Record<FindId, Find> = {
   lessonMoon: { to: '/videos/example-moon', tool: 'videos', topics: at('sci-elem-t4') },
   lessonWalk: { to: '/videos/example-walk', tool: 'videos', topics: at('sci-mid-t5', 'sci-h2-t1') },
   lessonHum: { to: '/videos/example-hum', tool: 'videos', topics: at('sci-mid-t6') },
+  lessonTickets: { to: '/videos/example-tickets', tool: 'videos', topics: at('econ-h-t1', 'econ-e46-t2') },
   lessonNight: { to: '/videos/example-night', tool: 'videos', topics: at('sci-k-t3', 'sci-elem-t4') },
   lessonSeasons: { to: '/videos/example-seasons', tool: 'videos', topics: at('sci-k-t3', 'geo-k-t3', 'geo-e46-t1', 'geo-mid-t2') },
   lessonSix: { to: '/videos/example-six', tool: 'videos', topics: at('math-mid-t7', 'math-h2-t5') },

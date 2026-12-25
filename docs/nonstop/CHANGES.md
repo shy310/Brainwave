@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 93: economics gets a lesson and a game
+
+- New video lesson: "Why are the tickets gone in a minute?" Eight fans, four seats, and a price that moves while the voice speaks. Try: `/videos/example-tickets`.
+- New game: "The right price". A heat wave comes: whose minds does that change? Then find the new price for lemonade. Games → The right price.
+- Video lessons made by AI can use the same picture for supply and demand. The app counts who buys and who goes without, and checks the questions about it.
+
 ## Cycle 92: the wrong keyboard, and the first essay
 
 - Search understands a word typed with the keyboard in another language: "jank" finds חשמל, "ghbdtn" finds привет, and the other way round. It says so. The search in Lectures does it too. Try: Search → `akuo`.

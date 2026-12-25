@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 92 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 93 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 93: economics gets a lesson and a game
+
+- Helps students from about grade 6 to 12. Better than another science lesson: economics was the only subject in Learn with nothing to watch or play.
+- Scene kind `market`: `shared/market.ts` (counts, tested), `stage/MarketDrawing.tsx` (used by the lesson and the game), `shared/examples/tickets.ts`. Game: `shared/priceGame.ts`, `src/features/game/PricePage.tsx`, `priceTexts.ts`.
+- Decisions: neutral "coins"; the price stands on the vertical axis, as in every textbook; the lesson says that a price that fits isn't the same as a fair one. In the game the numbers beside the picture are hidden while the student looks for the price, so the graph has to be read.
+- Not testable here: whether the AI chooses good numbers for its own markets.
 
 ### Cycle 92: the wrong keyboard, and the first essay
 

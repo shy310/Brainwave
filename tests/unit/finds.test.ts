@@ -113,6 +113,7 @@ describe('topics', () => {
     expect(findsFor('sci-h2-t3', 'en').map((x) => x.to)).toEqual(['/play/lights', '/videos/example-lights']);
     expect(findsFor('math-col-t2', 'he').map((x) => x.to)).toEqual(['/tutor/math?give=chain']);
     expect(findsFor('sci-h-t3', 'he').map((x) => x.id)).toEqual(['lessonExample']);
-    expect(findsFor('econ-h-t1', 'en')).toEqual([]);
+    expect(findsFor('econ-h2-t1', 'en')).toEqual([]);
+    expect(findsFor('econ-h-t1', 'en').map((x) => x.to)).toEqual(['/play/price', '/videos/example-tickets']);
   });
 });

@@ -9,6 +9,7 @@ The most important ones are in FOR-SHY.md, part 3. I could only use fake answers
 - Ask for a video about series and parallel circuits. Is there a circuit that really runs, and does the voice say the same as the numbers on it?
 - Ask for a video about Newton's laws or a parachute. Are the forces the right ones, and does the voice say the same as the arrows?
 - Ask for a video about plant and animal cells. Does it show the two pictures side by side, and do the names light up at the right words?
+- Ask for a video about supply and demand. Do buyers and sellers stand on the graph, and does the voice show a price that is too low and one that is too high? When only the price changes, the line must stay.
 - Ask for a video about distance–time graphs. Does somebody walk while the graph grows, and does the voice stop where something changes? It must never call the line a hill or say that higher means faster.
 - Ask for a video about pitch and loudness. Does it say "listen" before a tone, and does it change only one thing at a time?
 - Ask for a video about the phases of the moon, about day and night, and about the seasons. Does it show the sky moving, and does the voice name the place where the Moon or the Earth is right then?

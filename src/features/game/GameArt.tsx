@@ -12,8 +12,8 @@ import { WAVY } from '@/features/videos/stage/wavy';
  * They come alive when the card is hovered (fine pointers, motion allowed).
  * Decorative.
  */
-export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice'; className?: string }) => (
-  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
+export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers' | 'where' | 'sides' | 'lights' | 'luck' | 'parts' | 'push' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'when' | 'voice' | 'price'; className?: string }) => (
+  <svg viewBox="0 0 320 120" preserveAspectRatio={game === 'numbers' || game === 'where' || game === 'sides' || game === 'lights' || game === 'luck' || game === 'parts' || game === 'push' || game === 'ten' || game === 'moon' || game === 'line' || game === 'peas' || game === 'trip' || game === 'when' || game === 'voice' || game === 'price' ? 'xMidYMid meet' : 'xMidYMid slice'} className={cn('game-art block', className)} aria-hidden="true">
     {game === 'dive' ? (
       <>
         <defs><linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d98ff" /><stop offset=".45" stopColor="#0064e6" /><stop offset="1" stopColor="#0b2559" /></linearGradient></defs>
@@ -62,6 +62,15 @@ export const GameArt = ({ game, className }: { game: GameId | 'dive' | 'numbers'
         <g fontFamily="Varela Round, sans-serif" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0b2559"><text x="96" y="35">4</text><text x="180" y="65">7</text><text x="70" y="95">2</text></g>
         <g transform="rotate(-9 246 46)"><rect x="226" y="26" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="237" cy="37" r="4" /><circle cx="255" cy="55" r="4" /><circle cx="246" cy="46" r="4" /></g></g>
         <g transform="rotate(8 272 82)"><rect x="252" y="62" width="40" height="40" rx="9" fill="#fff" /><g fill="#0b2559"><circle cx="263" cy="73" r="4" /><circle cx="281" cy="73" r="4" /><circle cx="263" cy="91" r="4" /><circle cx="281" cy="91" r="4" /></g></g>
+      </>
+    ) : game === 'price' ? (
+      <>
+        <rect width="320" height="120" fill="#0b2559" />
+        <path d="M52 12V106H286" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round" />
+        <path d="M80 26L260 92" stroke="#80b8ff" strokeWidth="4" /><path d="M80 92L260 26" stroke="#febf46" strokeWidth="4" />
+        <path d="M52 59H286" stroke="#fff" strokeWidth="2.5" strokeDasharray="1 7" strokeLinecap="round" />
+        <path d="M68 82h15l10 10l-10 10h-15z" fill="#febf46" stroke="#0b2559" strokeWidth="2" /><path d="M113 65h15l10 10l-10 10h-15z" fill="#febf46" stroke="#0b2559" strokeWidth="2" /><path d="M203 32h15l10 10l-10 10h-15z" fill="#febf46" stroke="#0b2559" strokeWidth="2" /><path d="M248 16h15l10 10l-10 10h-15z" fill="#febf46" stroke="#0b2559" strokeWidth="2" />
+        <g transform="translate(80 26)"><circle r="12" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="-4" cy="-2" r="1.9" fill="#0b2559" /><circle cx="4" cy="-2" r="1.9" fill="#0b2559" /><path d="M-5 3.5q5 4.5 10 0" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g><g transform="translate(125 42)"><circle r="12" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="-4" cy="-2" r="1.9" fill="#0b2559" /><circle cx="4" cy="-2" r="1.9" fill="#0b2559" /><path d="M-5 3.5q5 4.5 10 0" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g><g transform="translate(170 59)"><circle r="12" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="-4" cy="-2" r="1.9" fill="#0b2559" /><circle cx="4" cy="-2" r="1.9" fill="#0b2559" /><path d="M-5 3.5q5 4.5 10 0" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g><g transform="translate(215 75)"><circle r="12" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="-4" cy="-2" r="1.9" fill="#0b2559" /><circle cx="4" cy="-2" r="1.9" fill="#0b2559" /><path d="M-5 3.5q5 4.5 10 0" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g><g transform="translate(260 92)"><circle r="12" fill="#80b8ff" stroke="#fff" strokeWidth="2.5" /><circle cx="-4" cy="-2" r="1.9" fill="#0b2559" /><circle cx="4" cy="-2" r="1.9" fill="#0b2559" /><path d="M-5 3.5q5 4.5 10 0" fill="none" stroke="#0b2559" strokeWidth="2" strokeLinecap="round" /></g>
       </>
     ) : game === 'voice' ? (
       <>

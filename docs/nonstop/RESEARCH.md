@@ -1018,3 +1018,12 @@ Read as search summaries, not whole pages.
 - **Empty pages**: guides agree on [one first action](https://carbondesignsystem.com/patterns/empty-states-pattern/) and on [showing what it will look like](https://smashingmagazine.com/2017/02/user-onboarding-empty-states-mobile-apps). -> The essay page.
 - **Motion**: a [Duolingo designer](https://co.linkedin.com/in/felipe-quintero-a3487b167) names a purpose for every movement and getting to the point. Nothing new for us.
 - What students wish for before exams: only shop pages and advice came up, no students. Not used.
+
+## Cycle 93: what students get wrong about prices
+
+Read as search summaries, not whole pages.
+
+- **The classic mistake is to mix up a new price with new minds**: a price change moves you along the line, only other wishes or costs move the line ([Russ Roberts](https://russroberts.info/classroom-resources/common-mistakes-using-supply-and-demand/), [Albert](https://www.albert.io/blog/demand-ap-microeconomics-review/), [Lumen](https://courses.lumenlearning.com/wm-microeconomics/chapter/changes-in-supply-and-demand/)). -> The middle of the lesson, and a third of the game's rounds.
+- **A surplus or a shortage is no reason for a line to move**, and axes get mixed up ([Fiveable](https://fiveable.me/ap-micro/key-terms/surplus)). -> Said in the instructions for the AI.
+- **Tickets are often sold below the price that fits, on purpose** ([GAO 2018](https://www.gao.gov/products/gao-18-347), [GAO's summary](https://www.gao.gov/blog/what-you-should-know-about-event-ticketing)). -> The lesson's last question: who gets the seats, and is it fair?
+- **Classes play markets with cards** and reach the balancing price by themselves ([EconPort](https://econport.gsu.edu/content/teaching/modules/DemandSupply.html), [a paper from Colorado](https://www.colorado.edu/economics/sites/default/files/attached-files/wp07-07.pdf)). -> People with a highest and a lowest price instead of abstract lines.
