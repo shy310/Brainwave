@@ -117,10 +117,13 @@ export const en = {
   },
   focus: {
     button: 'Focus', title: 'Focus mode', minutes: (n: number) => `${n} min`,
-    body: 'Hide distractions and study for a set time, then take a short break. Focus time counts toward your streak.',
+    body: 'Everything else goes away while you study. Then you take a short break.',
+    what: 'What will you do?', example: 'Exercises 3 to 5', noEnd: 'Until I say stop', toBreak: 'Break', gone: (time: string) => `${time} so far`,
+    next: 'What will you start with after the break?', youSaid: 'You wanted to start with:', more: (n: number) => `${n} more minutes`,
+    breakTip: 'Leave the phone alone. Get up, drink something, look out of the window.',
     focusing: 'Focusing', onBreak: 'Break', paused: 'Paused', left: (time: string) => `${time} left`,
     pause: 'Pause', resume: 'Resume', end: 'End',
-    doneTitle: 'Nice work! Time for a 5-minute break.', startBreak: 'Start break', finish: 'Done',
+    doneTitle: 'Time’s up. How about a 5-minute break?', startBreak: 'Start break', finish: 'Done',
     breakOver: 'Break’s over. Ready for another round?', again: 'Focus again',
   },
   home: {

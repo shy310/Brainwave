@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 112: a focus timer that doesn't get in the way
+
+- The clock at the top: write down what you will do, then 25 minutes, 50, or "Until I say stop" (it counts up and ends by itself after 90 minutes).
+- When it rings: "5 more minutes" if you are in the middle of something. Before the break you write what you'll start with, and it is there when the break is over.
+- Fixed: on a laptop the menu covered the clock during a break.
+
 ## Cycle 111: a podcast about paying later
 
 - New example episode "Fifteen now, the rest later. What's the catch?" (`/podcasts/example-fifteen`), in four languages, for about grades 7 to 12. Max bought sixty-dollar headphones for "fifteen". Nina adds up everything he is still paying for.

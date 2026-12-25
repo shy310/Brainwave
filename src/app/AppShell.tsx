@@ -80,7 +80,8 @@ export const AppShell = () => {
           </div>
         </div>
       </header>
-      <FocusBar />
+      {/* In a break the menu is back: the bar stands beside it, or the menu would cover the clock. */}
+      <FocusBar className={cn(!focusing && 'lg:ms-60 lg:rounded-b-2xl lg:border-x', !focusing && !noTabs && 'xl:me-80')} />
 
       {/* On wide screens the tab bar sits at the start and Wave's corner at the end; the page stays in the middle. */}
       <div className={cn(!focusing && 'lg:ps-60', !focusing && !noTabs && 'xl:pe-80')}>

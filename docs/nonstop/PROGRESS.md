@@ -18,15 +18,23 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 111 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 112 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 112: the focus timer
+
+- Helps: a teenager who sits down and doesn't know where to begin, or gets into the work just as the bell rings. The timer was there since the start and had never been looked at again.
+- `src/features/focus/`. New in the saved state: `task`, `open`, `chosen` (an older running timer still works). `more`, `stop` and `again` in `focusLogic`.
+- Found on a laptop: in a break the menu comes back and lay over the clock. The bar now stands beside it; a test clicks where the clock is.
+- "Focus time counts toward your streak" is gone from its text: that isn't a reason to study.
+- Not tested: the bell and the notice on a real phone. A phone may stop a page in the background, so the bell can come late there.
 
 ### Cycle 111: fifteen now, the rest later
 
 - Helps: a teenager who sees "pay in 4" in every shop. Economics had 4 topics of 24 with something to watch or play; now 6. Better than one more science lesson, where there is already much to choose from.
 - `shared/examples/fifteen.ts`. Prices are made up, a round sum in each language's own money (Arabic without a currency); the sums are checked by a test. Two facts come from studies, named in the file. It judges nobody: Nina says when paying in parts can be fair.
-- Full run on cycle 107's build: see the line below. `story.spec.ts:37` failed on phones because the test looked in the wrong place (there the reason stands in the picture itself); fixed. The two "Glide" tests ran out of time while I ran other tests beside them.
+- Full run on cycle 107's build: 1,728 passed, 5 failed, 9 skipped; accounts 60 passed. `columns.spec.ts:75` (twice) was the test's own bad luck with random numbers, fixed in cycle 108. `story.spec.ts:37` failed on phones because the test looked in the wrong place (there the reason stands in the picture itself); fixed. The two "Glide" tests ran out of time while I ran other tests beside them.
 - Not tested: real voices, and a native speaker reading it.
 
 ### Cycle 110: then and now

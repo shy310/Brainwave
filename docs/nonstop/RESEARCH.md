@@ -1235,3 +1235,17 @@ Search summaries, not full papers.
 - People [underestimate how debts grow](https://personal.lse.ac.uk/levymr/papers/LevyTasoff.pdf) and how long paying back takes. -> A subject for a later lesson with a graph.
 - Planet Money reaches people who don't like economics with [humour and everyday things](https://www.stlouisfed.org/education/teach-economics-podcast-series/how-storytelling-can-demystify-economics-vanek-smith). -> Headphones, a sofa and a sandwich.
 - Interest is [forbidden in Islam](https://www.wikipedia.com/wiki/Riba), and [some Muslim students struggle](https://www.cmi.no/publications/9574-between-morality-and-reality-muslim-students-dilemma-regarding-interest-based-loans-in-norway) with loans. -> The episode explains interest and recommends none.
+
+## Cycle 112: focus timers and breaks
+
+Search summaries, not full papers.
+
+- Fixed breaks or your own? [87 students](https://pubmed.ncbi.nlm.nih.gov/36859717/): with fixed breaks they were in a better mood and did about the same in less time. [94 students, 2025](https://cris.maastrichtuniversity.nl/en/publications/investigating-the-effectiveness-of-self-regulated-pomodoro-and-fl/): with Pomodoro they tired faster, and the results were the same. -> No winner, so both: 25, 50, or until I say stop.
+- The usual complaint about Pomodoro: [the bell rings just as it goes well](https://zapier.com/blog/flowtime-technique/). (Mostly written by people who sell timers.) -> "5 more minutes".
+- [A "ready to resume" plan](https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/): under a minute to write where you stopped and what comes next; the mind lets go of the task. Whether going back is easier wasn't tested. -> "What will you start with after the break?"
+- A break [with the phone](https://www.rutgers.edu/news/need-mental-break-avoid-your-cell-phone-rutgers-researchers-say) helped no more than no break: 19% slower and 22% fewer puzzles solved than after other breaks. -> The one line of advice in the break.
+- [Goals for tasks](https://www.nber.org/papers/w23638.pdf) (how many practice exams) were tried with almost 4,000 students. -> "What will you do?" asks for a thing, not for minutes.
+- More than half of the students in [a thesis](https://dspace.library.uvic.ca/bitstreams/afea8f40-1df9-4be3-a802-216f04848d25/download) guessed wrong how long their goals take. -> The app doesn't ask for a guess.
+- [Forest](https://apps.apple.com/us/app/id866450515): loved because it keeps people off the phone; the tree dies when you leave. -> Not for us: nothing dies here.
+- [Studying beside somebody](https://www.npr.org/2024/07/25/nx-s1-4860330/come-study-with-me-how-virtual-buddy-might-help-you-get-things-done), even on video, is popular; no measured effect found. -> An idea for groups.
+- A clock that can be seen [made 44 children less nervous](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12731990/), not more. -> The time stays visible.
