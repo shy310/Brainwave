@@ -18,16 +18,23 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 96 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 97 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 97: a video lesson about natural selection
+
+- Student of this cycle: 15 years old, biology test about evolution, believes "my body gets used to antibiotics". Better than improving another lesson: this wrong idea has consequences outside school too, and the moth game needed something that explains it.
+- New scene kind `herd`: `shared/herd.ts` (reads and counts the group; `membersAt` keeps every individual the same one), `src/features/videos/stage/Herd.tsx`, checks in `shared/videoLesson.ts` (`prepareHerd`, `checkHerd`, question check `herd R` / `next herd R`), instructions in `server/ai/ops/media.ts`. Lesson: `shared/examples/pill.ts`, the seventeenth.
+- Decisions: moths are drawn as moths, pale and dark, because "dark" as light blue was wrong to look at. The lesson says "exactly as the doctor says" and not "always finish the box", because experts disagree about that sentence (RESEARCH.md). It says that twelve stand for millions.
+- Checked: types, 2,062 unit tests, the browser tests of the lesson, its pictures and the game, pictures in four languages. Not checked: how it sounds with a real voice, and whether a doctor or a biology teacher would change a sentence.
+- Full run on commit 9b836e4 (cycles 93 and 94): account part 57 passed; demo suite with one real failure (`find.spec.ts:51`, on both screens), an outdated test that is fixed since.
 
 ### Cycle 96: a game about evolution
 
 - Student of this cycle: 13 years old, "evolution" at school, sure that animals change because they need to. Better than another improvement of an existing game: the topic had nothing to watch or play, and this wrong idea hardly goes away by reading.
 - `shared/mothGame.ts` (rules, tested with 200 simulated games), `src/features/game/{MothsPage.tsx,MothBark.tsx,mothTexts.ts}`. A test checks that no moth ever changes its shade.
 - Decisions: the guess before the soot isn't marked right or wrong. Many shades instead of two kinds, because then the change can be seen in four summers; the last page says that real peppered moths are mostly light or black.
-- Next for this topic: a video lesson about it. The game's end then links there.
 
 ### Cycle 95: Home starts where you stopped
 

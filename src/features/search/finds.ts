@@ -10,7 +10,7 @@ import { FIND_TEXTS } from './findTexts';
 
 export type FindId =
   | 'equations' | 'fractions' | 'order' | 'quadratics' | 'expand' | 'derivatives' | 'code' | 'sheets' | 'ten' | 'moon' | 'line' | 'peas' | 'trip' | 'price' | 'fingers' | 'moths' | 'voice' | 'lights' | 'luck' | 'parts' | 'push' | 'sides' | 'numbers' | 'where' | 'when' | 'dive' | 'glide'
-  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets'
+  | 'lessonExample' | 'lessonCorner' | 'lessonSummer' | 'lessonFlame' | 'lessonLoop' | 'lessonLights' | 'lessonPush' | 'lessonPeas' | 'lessonSix' | 'lessonHeart' | 'lessonMoon' | 'lessonSeasons' | 'lessonNight' | 'lessonWalk' | 'lessonHum' | 'lessonTickets' | 'lessonPill'
   | 'words' | 'spelling' | 'review' | 'weak' | 'exams' | 'schedule' | 'calendar' | 'groups' | 'tutor' | 'grader' | 'essay' | 'listen' | 'record' | 'upload' | 'youtube' | 'pdf'
   | 'videos' | 'podcasts' | 'episodePump' | 'episodePuddle' | 'episodePositive' | 'guest' | 'ear' | 'quizMe' | 'learn' | 'settings' | 'privacy' | 'deleteAccount';
 
@@ -63,6 +63,7 @@ export const FINDS: Record<FindId, Find> = {
   lessonMoon: { to: '/videos/example-moon', tool: 'videos', topics: at('sci-elem-t4') },
   lessonWalk: { to: '/videos/example-walk', tool: 'videos', topics: at('sci-mid-t5', 'sci-h2-t1') },
   lessonHum: { to: '/videos/example-hum', tool: 'videos', topics: at('sci-mid-t6') },
+  lessonPill: { to: '/videos/example-pill', tool: 'videos', topics: at('sci-mid-t3', 'sci-col-t4') },
   lessonTickets: { to: '/videos/example-tickets', tool: 'videos', topics: at('econ-h-t1', 'econ-e46-t2') },
   lessonNight: { to: '/videos/example-night', tool: 'videos', topics: at('sci-k-t3', 'sci-elem-t4') },
   lessonSeasons: { to: '/videos/example-seasons', tool: 'videos', topics: at('sci-k-t3', 'geo-k-t3', 'geo-e46-t1', 'geo-mid-t2') },

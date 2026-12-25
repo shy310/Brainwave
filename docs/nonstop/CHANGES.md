@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 97: why did the medicine stop working?
+
+- New video lesson: "Why did the medicine stop working?" Twelve bacteria, one of them different by chance. The medicine comes twice, and the app draws and counts who is left. Try: `/videos/example-pill`, and answer the question before the bacteria multiply.
+- It shows the same rule with moths, and how two scientists proved in 1952 that the resistant ones were there before the medicine. "Hidden moths" links to it at the end, and it links to "Hidden moths".
+- Video lessons made by AI can use the same picture for natural selection. The app works out every number, and sends the script back if a number, a question or the order is wrong.
+
 ## Cycle 96: a game about evolution
 
 - New game "Hidden moths": you're a bird that hunts moths on a tree trunk. The seven you don't find have young that look like them. Then the trunk turns black from soot. After four summers the group has changed, although not one moth did. At the end: what really happened near Manchester. Games → Hidden moths (`/play/moths`).

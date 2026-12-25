@@ -39,6 +39,7 @@ export const splitSentences = (text: string): string[] => {
  *   {amps a=0.5}  the numbers of a circuit appear; what the script says about them is
  *                 checked (also {volts …} and {shine c>a}, for how bright bulbs are)
  *   {ratio r=1}  how often each look comes among the children of a cross, and is checked
+ *   {left N=2, R=1}  who of a group is left; {young N=8, R=4} what it is when they have had young; both are checked
  *   {net=40 right}  all forces together appear as one arrow, and are checked
  *   {speed=steady}  the thing starts to move, and what is said about it is checked
  */
@@ -46,7 +47,7 @@ export interface Cue { id: string; do: 'show' | 'move' | 'hide' | 'run'; x?: num
 /** One spoken sentence and what happens during it; `at` is 0–1, how far into the sentence. */
 export interface Beat { text: string; cues: (Cue & { at: number })[] }
 
-const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(amps|volts|shine|ratio|children|chance)\s+([^{}]*[<>=][^{}]*)|(net|speed)\s*=\s*([^{}]+)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
+const CUE = /\{\s*(?:run\s+(?:line\s*|l)?(\d{1,2}|end)\b[\s:,]*([^{}]*)|(amps|volts|shine|ratio|children|chance|left|young)\s+([^{}]*[<>=][^{}]*)|(net|speed)\s*=\s*([^{}]+)|(-?)\s*([\p{L}\p{N}_-]{1,24})\s*(?:>\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?))?)?\s*)\}/giu;
 // A stand-in for a cue while the text is split: one private character per cue.
 const MARK = '\uE000';
 

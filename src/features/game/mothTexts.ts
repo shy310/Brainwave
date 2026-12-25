@@ -11,7 +11,7 @@ export interface MothTexts {
   rows: string; row: (n: number) => string; end: string; told: (light: number, middle: number, dark: number) => string;
   changed: Record<Change, string>; why: string; whys: Record<Why, string>; notWhy: Record<Exclude<Why, 'left'>, string>; whyYes: string;
   alike: string; alikes: Record<Alike, string>; notAlike: Record<Exclude<Alike, 'stuck'>, string>; alikeYes: string;
-  next: string; result: string; done: string; doneBody: string; real: string; again: string; peas: string;
+  next: string; result: string; done: string; doneBody: string; real: string; again: string; lesson: string; peas: string;
 }
 const g = (n: number | string) => `\u2066${n}\u2069`;
 
@@ -36,7 +36,7 @@ export const MOTH_TEXTS: Record<Locale, MothTexts> = {
     alikeYes: 'Right. Selection can only choose from what is there. The first light moth has to be born by chance.',
     next: 'Go on', result: 'What really happened', done: 'This really happened',
     doneBody: 'Around Manchester in England, the first black peppered moth was noted in 1848. By 1895, about 98 of every 100 there were black. Since the air has been cleaner, the light ones have come back.',
-    real: 'Our game makes it simpler: real birds don’t find exactly half, and peppered moths are mostly either light or black, not every shade between.', again: 'Play again', peas: 'How do colours get passed on?',
+    real: 'Our game makes it simpler: real birds don’t find exactly half, and peppered moths are mostly either light or black, not every shade between.', again: 'Play again', lesson: 'Lesson: Why did the medicine stop working?', peas: 'How do colours get passed on?',
   },
   he: {
     summer: (n, all) => `קיץ ${n} מתוך ${all}`,
@@ -58,7 +58,7 @@ export const MOTH_TEXTS: Record<Locale, MothTexts> = {
     alikeYes: 'נכון. הברירה יכולה לבחור רק ממה שיש. העש הבהיר הראשון צריך להיוולד במקרה.',
     next: 'להמשיך', result: 'מה קרה באמת', done: 'זה באמת קרה',
     doneBody: `באזור מנצ׳סטר שבאנגליה תועד העש המנומר השחור הראשון בשנת 1848. ב־1895 כבר היו שם שחורים בערך ${g(98)} מכל ${g(100)}. מאז שהאוויר נקי יותר, הבהירים חזרו.`,
-    real: 'במשחק זה פשוט יותר: ציפורים אמיתיות לא מוצאות בדיוק חצי, ורוב העשים המנומרים הם או בהירים או שחורים, בלי כל הגוונים שביניהם.', again: 'לשחק שוב', peas: 'איך צבע עובר בירושה?',
+    real: 'במשחק זה פשוט יותר: ציפורים אמיתיות לא מוצאות בדיוק חצי, ורוב העשים המנומרים הם או בהירים או שחורים, בלי כל הגוונים שביניהם.', again: 'לשחק שוב', lesson: 'שיעור: למה התרופה הפסיקה לעזור?', peas: 'איך צבע עובר בירושה?',
   },
   ar: {
     summer: (n, all) => `الصيف ${n} من ${all}`,
@@ -80,7 +80,7 @@ export const MOTH_TEXTS: Record<Locale, MothTexts> = {
     alikeYes: 'صحيح. الانتقاء يختار مما هو موجود فقط. أول عثّة فاتحة يجب أن تولد بالمصادفة.',
     next: 'متابعة', result: 'ماذا حدث في الواقع', done: 'هذا حدث فعلًا',
     doneBody: `قرب مانشستر في إنجلترا سُجّلت أول عثّة مفلفلة سوداء عام 1848. وبحلول عام 1895 كان نحو ${g(98)} من كل ${g(100)} منها هناك أسود. ومنذ أن أصبح الهواء أنظف عادت الفاتحة.`,
-    real: 'لعبتنا أبسط من الواقع: الطيور لا تجد النصف تمامًا، ومعظم العثّ المفلفل إمّا فاتح أو أسود، وليس بكل الدرجات بينهما.', again: 'العب مرة أخرى', peas: 'كيف يُورَث اللون؟',
+    real: 'لعبتنا أبسط من الواقع: الطيور لا تجد النصف تمامًا، ومعظم العثّ المفلفل إمّا فاتح أو أسود، وليس بكل الدرجات بينهما.', again: 'العب مرة أخرى', lesson: 'درس: لماذا لم يعد الدواء ينفع؟', peas: 'كيف يُورَث اللون؟',
   },
   ru: {
     summer: (n, all) => `Лето ${n} из ${all}`,
@@ -102,6 +102,6 @@ export const MOTH_TEXTS: Record<Locale, MothTexts> = {
     alikeYes: 'Верно. Отбор выбирает только из того, что есть. Первый светлый мотылёк должен родиться случайно.',
     next: 'Дальше', result: 'Как было на самом деле', done: 'Так было на самом деле',
     doneBody: 'Возле Манчестера в Англии первую чёрную берёзовую пяденицу отметили в 1848 году. К 1895 году чёрными там были примерно 98 из каждых 100. С тех пор как воздух стал чище, светлые вернулись.',
-    real: 'В игре всё проще: настоящие птицы не находят ровно половину, а пяденицы обычно либо светлые, либо чёрные, без всех оттенков между ними.', again: 'Сыграть ещё раз', peas: 'Как цвет передаётся по наследству?',
+    real: 'В игре всё проще: настоящие птицы не находят ровно половину, а пяденицы обычно либо светлые, либо чёрные, без всех оттенков между ними.', again: 'Сыграть ещё раз', lesson: 'Урок: почему лекарство перестало помогать?', peas: 'Как цвет передаётся по наследству?',
   },
 };

@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { DARKEST, LIGHT } from '@shared/mothGame';
 import { seeded } from '@shared/numbers';
+import { WINGS } from './mothWings';
 
 const PALE = [226, 218, 199], BLACK = [44, 39, 36];
 /** The colour of a shade from 0 to 6. The bark is painted with the same scale, so a moth of the bark's shade really is hard to see. */
@@ -12,7 +13,7 @@ export const MothShape = ({ shade, className }: { shade: number; className?: str
   const ink = inkOf(shade), line = inkOf(shade > 3 ? shade - 1.1 : shade + 1.1);
   return (
     <svg viewBox="0 0 60 44" className={cn('block', className)} aria-hidden="true">
-      <path d="M30 14C24 5 9 3 2 8c0 10 6 16 14 18c-3 5-1 12 5 13c5 0 8-5 9-11c1 6 4 11 9 11c6-1 8-8 5-13c8-2 14-8 14-18c-7-5-22-3-28 6z" fill={ink} />
+      <path d={WINGS} fill={ink} />
       <path d="M7 12q9 1 15 9M53 12q-9 1-15 9M19 31q5-1 8-5M41 31q-5-1-8-5M13 9q7 2 11 8M47 9q-7 2-11 8" fill="none" stroke={line} strokeWidth="1.5" strokeLinecap="round" />
       <path d="M30 11v21" stroke={line} strokeWidth="4" strokeLinecap="round" />
       <path d="M29 10q-3-6-8-7M31 10q3-6 8-7" fill="none" stroke={line} strokeWidth="1.2" strokeLinecap="round" />

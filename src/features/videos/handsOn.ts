@@ -28,6 +28,7 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
   if (code) return { kind: 'code', code };
   if (lesson.scenes.some((s) => s.kind === 'chance')) return { kind: 'find', found: found('luck', locale) };
   if (lesson.scenes.some((s) => s.kind === 'genes')) return { kind: 'find', found: found('peas', locale) };
+  if (lesson.scenes.some((s) => s.kind === 'herd')) return { kind: 'find', found: found('moths', locale) };
   // The same picture, now without the names.
   const picture = lesson.scenes.find((s) => s.kind === 'parts')?.items[0]?.text;
   if (picture) return { kind: 'find', found: found('parts', locale, `/play/parts?show=${picture}`) };

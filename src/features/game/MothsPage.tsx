@@ -232,6 +232,7 @@ const Done = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
       </div>
       <div className="mx-auto flex max-w-md flex-col gap-2">
         <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
+        <Link to="/videos/example-pill" className={cn(linkButton, 'h-auto min-h-11 py-2 text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.lesson}</Link>
         <Link to="/play/peas" className={cn(linkButton, 'h-auto min-h-11 py-2 text-brand-700 hover:bg-surface-2 dark:text-brand-300')}>{tx.peas}</Link>
       </div>
     </section>
