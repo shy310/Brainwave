@@ -1,4 +1,5 @@
 import { expect, hasHorizontalOverflow, onboard, test } from './fixtures';
+import { stillBox } from './still';
 import { violations } from './axe';
 import { DAY, digital } from '../../shared/clock';
 import { LOCALES } from '../../shared/locales';
@@ -40,7 +41,7 @@ test('a whole day: set, read, and good night', async ({ page }) => {
 test('dragging the long hand past twelve takes the short one to the next number', async ({ page }) => {
   await onboard(page);
   await page.goto('/play/clock?part=five');
-  const box = (await clock(page).boundingBox())!, c = { x: box.x + box.width / 2, y: box.y + box.height / 2 }, r = box.width * 0.35;
+  const box = await stillBox(clock(page)), c = { x: box.x + box.width / 2, y: box.y + box.height / 2 }, r = box.width * 0.35;
   const to = (deg: number) => page.mouse.move(c.x + Math.sin((deg * Math.PI) / 180) * r, c.y - Math.cos((deg * Math.PI) / 180) * r);
   await to(0);
   await page.mouse.down();

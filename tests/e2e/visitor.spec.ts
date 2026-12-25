@@ -74,6 +74,7 @@ test('an example is sent to a friend: the link is copied where nothing can share
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
   for (const path of ['/videos/example-pill', '/podcasts/example-pump']) {
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
     await page.getByRole('button', { name: 'Send to a friend' }).click();
     await expect(page.getByText('It opens without an account')).toBeInViewport({ ratio: 1 });

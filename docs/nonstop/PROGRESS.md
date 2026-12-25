@@ -18,9 +18,16 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 101 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 102 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 102: a lesson about why there is money
+
+- Helps: children in grades 1 to 3, whose topic "trade and barter" was empty, and who now have something to watch before the shop game.
+- New scene kind `trade`: `shared/trade.ts`, `src/features/videos/stage/Trade.tsx`, `shared/examples/coin.ts`, topic `econ-e13-t2`. Checks: `trade wants fish`, `trade coin`.
+- Decision: the market without money is a "let's imagine", and the lesson says that nobody knows for sure how money began. The usual story (first swapping, then money) isn't supported by what anthropologists found.
+- Tested: types, unit tests, `tests/e2e/trade.spec.ts`, lesson layout in four languages. Not tested: how the lesson sounds with real voices, and whether real AI writes good scenes of this kind.
 
 ### Cycle 101: a shop with coins
 

@@ -15,6 +15,7 @@ import { MOST_ATOMS, imbalance, isBalanced, parseReaction, reactionText, sameSub
 import { TOO_FAR, forcesText, isNewtons, netOf, parseForces, readForcesCheck, scaleFor, shortN, wrongForces, type Pushed } from './forces.js';
 import { PARTS, PICTURE_NAMES, ROUTES, partAfter, partNamed, partOf, pictureOf, readPartsCheck, type PictureId } from './parts.js';
 import { spokenProblems } from './math/claims.js';
+import { playTrade, readTradeCheck, stepTrade, tradeAnswer, tradersText, parseTraders, type Trader } from './trade.js';
 import { countAt, herdOf, herdText, isHerdCount, parseHerd, readHerdCheck, wrongHerd, type Herd } from './herd.js';
 import { crossText, isShare, pairText, parseCross, readGenesCheck, shareOf, wrongCross, type Cross } from './genes.js';
 import { answerTo, chanceText, parseChance, readChanceCheck, thingText, wrongChance, type Chance } from './chance.js';
@@ -37,7 +38,7 @@ import { ROUND, SKY, SKY_VIEWS, SKY_WORDS, stopAfter, skyOf, stopNamed, type Sky
 import { canQuote, checkQuotes, quoteReader } from './quotes.js';
 import { estimateMs, parseBeats, spoken, type Beat } from './speech.js';
 
-export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'sound', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
+export const LESSON_KINDS = ['hook', 'board', 'figure', 'map', 'atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'trade', 'sound', 'graph', 'line', 'math', 'list', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'term', 'question', 'place', 'recap'] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];
 
 export const SHAPES = ['icon', 'circle', 'box', 'text', 'arrow', 'path', 'dots', 'fraction', 'curve', 'point', 'tangent', 'area', 'jump', 'triangle', 'quad', 'polygon', 'segment', 'angle', 'square', 'pin'] as const;
@@ -165,9 +166,9 @@ const cleanSay = (s: string) => clean(plain(formulasInWords(s)).replace(/\*\*|__
 
 const isPicture = (k: LessonKind): k is 'board' | 'figure' | 'map' | 'graph' | 'line' => k === 'board' || k === 'figure' || k === 'map' || k === 'graph' || k === 'line';
 /** A scene that shows rather than lists. */
-const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'sound', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
+const isVisual = (k: LessonKind) => isPicture(k) || ['atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'trade', 'sound', 'math', 'compare', 'timeline', 'bars', 'flow', 'cycle', 'code', 'sentence', 'place'].includes(k);
 /** The least a list-like scene needs to be worth showing. */
-const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, herd: 1, chance: 1, parts: 1, sky: 1, walk: 1, market: 2, sound: 1 };
+const NEEDS: Partial<Record<LessonKind, number>> = { list: 1, compare: 2, timeline: 2, bars: 2, flow: 2, cycle: 3, sentence: 2, recap: 1, math: 1, atoms: 1, circuit: 1, forces: 1, genes: 1, herd: 1, chance: 1, parts: 1, sky: 1, walk: 1, market: 2, trade: 1, sound: 1 };
 
 /** Is "3*4 + 2 = 14" true? null when it isn't something the checker can compute. */
 export const checkEquation = (check: string): boolean | null => {
@@ -365,6 +366,28 @@ const checkParts = (s: LessonScene, where: string, problems: string[], minor: st
   if (named.length > MOST_NAMES) minor.push(`${where}: ${named.length} names in one scene are too many. Take at most ${MOST_NAMES}, or two scenes.`);
 };
 
+/** Who has what, step by step. A scene that starts with a step goes on from the last one like it; here its first line says who is there. */
+const prepareTrade = (items: LessonItem[], before: Trader[] | undefined, where: string, problems: string[]): LessonItem[] => {
+  let people: Trader[] | undefined;
+  const all: LessonItem[] = [];
+  for (const it of items.slice(0, 6)) {
+    const first = !people, start = first ? parseTraders(it.text) : null;
+    if (start && 'people' in start) { people = start.people; all.push({ ...it, text: tradersText(people) }); continue; }
+    const from: Trader[] | undefined = people ?? before;
+    const next = from ? stepTrade(from, it.text) : { error: (start as { error: string }).error };
+    if ('error' in next) { problems.push(`${where}: '${it.text}' can't be drawn: ${next.error}.`); break; }
+    all.push({ ...it, text: first ? `${tradersText(from!)} | ${it.text.trim()}` : it.text.trim() });
+    people = next.people;
+  }
+  return all;
+};
+const tradeEnd = (s: LessonScene): Trader[] => playTrade(s.items.map((it) => it.text)).at(-1)!.people;
+/** Every step has to be told, in its order: each one goes on from the one before. */
+const checkTrade = (s: LessonScene, where: string, problems: string[]) => {
+  const cued = parseBeats(s.say).flatMap((b) => b.cues).map((c) => c.id).filter((id) => s.items.some((it) => it.id === id)), first = [...new Set(cued)];
+  const real = s.items.map((it) => it.id);
+  if (first.join() !== real.join()) problems.push(`${where}: put the cues of all steps into "say", in the order of the items: ${real.map((x) => `{${x}}`).join(' ')}.`);
+};
 /** The groups of a scene. A line that only says who is left goes on from the one before, also from the scene before; here every line is written out. */
 const prepareHerd = (items: LessonItem[], before: Herd | undefined, where: string, problems: string[]): LessonItem[] => {
   let last = before;
@@ -587,7 +610,7 @@ const preparePlace = (s: LessonScene, before: LessonScene | undefined, where: st
 };
 
 /** A question the viewer can answer, or null when its answer can't be trusted. */
-const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: { circuit?: Circuit; pushed?: Pushed; cross?: Cross; chance?: Chance; herd?: Herd }): LessonQuestion | null => {
+const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, problems: string[], before?: LessonScene, ahead?: { circuit?: Circuit; pushed?: Pushed; cross?: Cross; chance?: Chance; herd?: Herd; traders?: Trader[] }): LessonQuestion | null => {
   if (!q) { problems.push(`${where}: a "question" scene needs its "question".`); return null; }
   // About a program: the app runs on from where the lesson stopped, and looks.
   const runs = /^\s*run\b/i.test(q.check);
@@ -629,6 +652,15 @@ const prepareQuestion = (q: LessonQuestion | null | undefined, where: string, pr
     const no = !c ? `there is no cross ${genes.next ? 'after' : 'before'} it` : genes.claim ? wrongCross(c, 'ratio', genes.claim)
       : n === null ? `"${genes.what}" is neither a look nor a pair of letters here`
       : right!.filter(Boolean).length !== 1 || !right![q.correctIndex] ? `the answer is ${n}/4, and exactly that must be the right option, and only one` : null;
+    if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
+    q = { ...q, check: '' };
+  }
+  // About swapping and buying: the app knows who has what.
+  const deal = readTradeCheck(q.check);
+  if (deal) {
+    const people = deal.next ? ahead?.traders : before?.kind === 'trade' ? tradeEnd(before) : undefined, answer = people ? tradeAnswer(people, deal.wants) : null;
+    const no = !people ? `there is no "trade" ${deal.next ? 'after' : 'before'} it` : !answer ? 'not exactly one person is the answer'
+      : q.options.filter((o) => o.trim() === answer).length !== 1 || q.options[q.correctIndex].trim() !== answer ? `the answer is ${answer}, and exactly that name must be the right option` : null;
     if (no) { problems.push(`${where}: "${q.check}" was worked out by a program: ${no}. Fix it.`); return null; }
     q = { ...q, check: '' };
   }
@@ -721,6 +753,11 @@ const nextCross = (rest: LessonScript['scenes'], before?: LessonScene): Cross | 
 const nextHerd = (rest: LessonScript['scenes'], before?: LessonScene): Herd | undefined => {
   const it = rest.find((s) => s.kind === 'herd')?.items[0], r = it && parseHerd(it.text, before?.kind === 'herd' ? herdOf(before.items.at(-1)!.text) : undefined);
   return r && 'herd' in r ? r.herd : undefined;
+};
+/** Who has what when the next scene like it is over. */
+const nextTrade = (rest: LessonScript['scenes'], before?: LessonScene): Trader[] | undefined => {
+  const next = rest.find((s) => s.kind === 'trade'), items = next && prepareTrade((next.items ?? []) as LessonItem[], before?.kind === 'trade' ? tradeEnd(before) : undefined, '', []);
+  return items?.length ? playTrade(items.map((it) => it.text)).at(-1)!.people : undefined;
 };
 /** What is on a picture when its scene ends. */
 const stageEnd = (s: LessonScene): Set<string> => { const beats = sceneBeats(s); return stageAt(s, beats, beats.length - 1, 99).shown; };
@@ -898,16 +935,20 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
     } else if (s.kind === 'market') {
       s = { ...s, items: prepareMarket(s.items, where, serious), shapes: [], keep: false, lang: isLocale(locale) ? locale : 'en' };
       if (s.items.length) checkMarket(s, where, serious, minor);
+    } else if (s.kind === 'trade') {
+      const last = scenes.findLast((x) => x.kind === 'trade');
+      s = { ...s, items: prepareTrade(s.items, last && tradeEnd(last), where, serious), shapes: [], keep: false };
+      if (s.items.length) checkTrade(s, where, serious);
     } else if (s.kind === 'sound') {
       s = { ...s, items: prepareSound(s.items, where, serious), shapes: [], keep: false, lang: isLocale(locale) ? locale : 'en' };
       if (s.items.length) checkSound(s, where, minor);
     } else if (isPicture(s.kind)) s = prepareShapes(s, before, where, serious, figures, inCountry); else s = { ...s, shapes: [], keep: false };
     if (s.kind === 'question') {
-      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)), chance: nextChance(raw.scenes.slice(i + 1), scenes.at(-1)), herd: nextHerd(raw.scenes.slice(i + 1), scenes.at(-1)) });
+      const question = prepareQuestion(s.question, where, serious, scenes.at(-1), { circuit: nextCircuit(raw.scenes.slice(i + 1), scenes.at(-1)), pushed: nextForces(raw.scenes.slice(i + 1), scenes.at(-1)), cross: nextCross(raw.scenes.slice(i + 1), scenes.at(-1)), chance: nextChance(raw.scenes.slice(i + 1), scenes.at(-1)), herd: nextHerd(raw.scenes.slice(i + 1), scenes.at(-1)), traders: nextTrade(raw.scenes.slice(i + 1), scenes.at(-1)) });
       if (!question) return;
       s.question = question;
       // "keep": the drawing from just before stays in sight. Only when there is one.
-      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'sound', 'code'].includes(scenes.at(-1)?.kind ?? ''));
+      s.keep = r.keep && (isPicture(scenes.at(-1)?.kind ?? 'list') || ['atoms', 'circuit', 'forces', 'genes', 'herd', 'chance', 'parts', 'sky', 'walk', 'market', 'trade', 'sound', 'code'].includes(scenes.at(-1)?.kind ?? ''));
     } else if (s.kind !== 'place') s.question = null;
     const empty = (isPicture(s.kind) && s.kind !== 'line' && !s.shapes.length) || (s.kind === 'code' && !s.code) || s.items.length < (NEEDS[s.kind] ?? 0)
       || (s.kind === 'bars' && s.items.some((x) => !(x.value >= 0)));
@@ -945,7 +986,7 @@ export const prepareLesson = (raw: LessonScript, locale?: string, source?: strin
   const first = say[0] ?? '';
   if (DULL_OPENING.test(first)) minor.push('The opening greets or announces. Start with the puzzle itself.');
   if (!scenes.some((s) => s.kind === 'question' || s.kind === 'place')) minor.push('There is no "question" scene in the middle.');
-  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "herd", "chance", "parts", "sky", "walk", "market", "sound", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
+  if (scenes.filter((s) => isVisual(s.kind)).length < scenes.length * 0.4) minor.push('Too many scenes are only words. Show the idea with "board", "figure", "map", "atoms", "circuit", "forces", "genes", "herd", "chance", "parts", "sky", "walk", "market", "trade", "sound", "graph", "math", "compare", "timeline", "bars", "flow" or "cycle".');
   const silent = scenes.filter((s) => sceneIds(s).length > 1 && !/\{/.test(s.say)).length;
   if (silent > scenes.length * 0.3) minor.push('Most scenes have no {id} cues, so nothing appears in time with the voice.');
   if (say.some((x) => x.split(/[.!?؟]/).some((y) => y.trim().split(/\s+/).length > 38))) minor.push('Some spoken sentences are longer than 38 words. Split them.');
@@ -993,7 +1034,7 @@ export const sceneBeats = (s: LessonScene): Beat[] => {
   const beats = parseBeats(s.say).map((b) => ({ ...b, cues: [...b.cues] }));
   if (!beats.length) return [];
   // Molecules come with their equation; a cue for one of them is a bonus.
-  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'walk' ? [...s.items.map((x) => x.id), GO] : s.kind === 'circuit' || s.kind === 'forces' || s.kind === 'herd' || s.kind === 'parts' || s.kind === 'sky' || s.kind === 'sound' || s.kind === 'market' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
+  const ids = s.kind === 'atoms' ? atomsIds(s) : s.kind === 'walk' ? [...s.items.map((x) => x.id), GO] : s.kind === 'circuit' || s.kind === 'forces' || s.kind === 'herd' || s.kind === 'parts' || s.kind === 'sky' || s.kind === 'sound' || s.kind === 'market' || s.kind === 'trade' ? s.items.map((x) => x.id) : s.kind === 'genes' ? [s.items[0].id, 'split', 'square', ...s.items.slice(1).map((x) => x.id)] : s.kind === 'chance' ? [s.items[0].id, 'throw', ...s.items.slice(1).map((x) => x.id)] : sceneIds(s).filter((id) => !s.shapes.some((x) => x.id === id && x.kept));
   const cued = new Set(beats.flatMap((b) => b.cues).filter((c) => c.do !== 'hide').map((c) => c.id));
   // A walk that no cue sets going goes by itself.
   if (s.kind === 'walk' && momentsOf(walkOf(s.items[0])).some((id) => cued.has(id))) ids.splice(ids.indexOf(GO), 1);
@@ -1083,6 +1124,7 @@ export const sceneText = (s: LessonScene): string => {
   const items = s.kind === 'parts' ? s.items.map((x) => { const p = x.text as PictureId; return `${PICTURE_NAMES[lang][p]}: ${PARTS[p].map((y) => y.name[lang]).join(', ')}`; })
     : s.kind === 'walk' ? s.items.map((x) => `${WALK_WORDS[lang].metres}${x.note ? ` (${x.note})` : ''}: ${WALK_WORDS[lang].told(walkOf(x))}`)
     : s.kind === 'herd' ? s.items.map((x) => { const h = herdOf(x.text); return (['start', 'left', 'young'] as const).map((step) => countAt(h, step).map((n, i) => `${h.looks[i].name}: ${n}`).join(', ')).join(' → '); })
+    : s.kind === 'trade' ? [playTrade(s.items.map((x) => x.text))[0].people.map((p) => p.name).join(', ')]
     : s.kind === 'market' ? [MARKET_WORDS[lang].told(marketOf(s))]
     : s.kind === 'sound' ? s.items.map((x) => { const t = parseTone(x.text)!, w = SOUND_WORDS[lang]; return `${x.note ? `${x.note}: ` : ''}${t.hz} ${w.hz}, ${w.loud[t.loud]}`; })
     : s.kind === 'sky' ? s.items.map((x) => `${SKY_WORDS[lang].space}: ${SKY[x.text as SkyView].map((y) => [y.name[lang], SKY_WORDS[lang].seasons[y.id]].filter(Boolean).join(' — ')).join('; ')}`)

@@ -137,6 +137,7 @@ export default function PodcastPage() {
           <h1 className="text-2xl font-bold leading-tight sm:text-3xl" dir="auto">{episode.title}</h1>
           <p className="text-sm text-muted" dir="auto">{episode.origin.label}</p>
         </div>
+        {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
       </header>
 
       {mp3Error && <Alert tone="error">{t.podcasts.mp3Failed}</Alert>}
@@ -176,7 +177,6 @@ export default function PodcastPage() {
       {!visitor && <GuestInvite episode={id} />}
 
       <div className="flex flex-wrap items-center gap-1">
-        {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
         {cloud && (
           <Button variant="secondary" size="sm" icon={<FileAudio className="size-4" />} loading={mp3 !== null} onClick={downloadMp3}>
             {mp3 ? t.podcasts.preparingMp3(mp3.done, mp3.total) : t.podcasts.downloadMp3}

@@ -27,6 +27,7 @@ None of these needs AI or credits.
 - **A new student has something to try at once.** Private window → "Try BrainWave" → "Try an example lecture". In it, try "From memory" and "Read to me".
 - **"See your voice"**, new: hum and watch the waves of your own voice. Games → See your voice.
 - **Economics has its first lesson and game**, new: `/videos/example-tickets`, then Games → The right price.
+- **A lesson about money for young children**, new: "What is money good for?" at `/videos/example-coin`, then Games → Wave's shop.
 - **A lesson about evolution**, new: "Why did the medicine stop working?" at `/videos/example-pill`, then Games → Hidden moths.
 - **Twenty new games.** Games → try "Wave's day" with a young child (setting a clock), "Hidden moths" (you're the bird), "Fingers up!" with a friend, "Draw the walk", "Which came first?", "Light it up" and "Push and pull".
 - **A smarter tutor.** Chats are kept, and there are workspaces for maths, code and essays. AI tutor → "Maths workspace": make a mistake on purpose.

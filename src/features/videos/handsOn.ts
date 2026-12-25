@@ -33,6 +33,7 @@ export const handsOn = (lesson: VideoLesson, about: { topicId?: string; example?
   const picture = lesson.scenes.find((s) => s.kind === 'parts')?.items[0]?.text;
   if (picture) return { kind: 'find', found: found('parts', locale, `/play/parts?show=${picture}`) };
   if (lesson.scenes.some((s) => s.kind === 'sound')) return { kind: 'find', found: found('voice', locale) };
+  if (lesson.scenes.some((s) => s.kind === 'trade')) return { kind: 'find', found: found('coins', locale) };
   if (lesson.scenes.some((s) => s.kind === 'market')) return { kind: 'find', found: found('price', locale) };
   if (lesson.scenes.some((s) => s.kind === 'walk')) return { kind: 'find', found: found('trip', locale) };
   if (lesson.scenes.some((s) => s.kind === 'sky' && s.items[0].text === 'moon')) return { kind: 'find', found: found('moon', locale) };

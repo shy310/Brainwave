@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
+import { stillBox } from './still';
 import { violations } from './axe';
 import { TRIP_TEXTS } from '../../src/features/game/tripTexts';
 import { TRIPS, speedsOf, storyOf, type Trip } from '../../shared/tripGame';
@@ -113,7 +114,7 @@ test('one finger sets several speeds in a row, above and below zero', async ({ p
   await onboard(page, { locale: 'ar' });
   await page.goto('/play/trip?what=speed');
   const bars = page.getByRole('slider');
-  const at = async (i: number) => { const b = (await bars.nth(i).locator('rect').first().boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2, h: b.height }; };
+  const at = async (i: number) => { const b = await stillBox(bars.nth(i).locator('rect').first()); return { x: b.x + b.width / 2, y: b.y + b.height / 2, h: b.height }; };
   const [a, b] = [await at(0), await at(2)], d = await at(5);
   expect(d.x).toBeGreaterThan(a.x);
   await page.mouse.move(a.x, a.y - a.h / 3);

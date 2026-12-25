@@ -1,5 +1,11 @@
 # What's new
 
+## Cycle 102: why is there money?
+
+- New video lesson for young children, "What is money good for?" (`/videos/example-coin`): three people each have what another one wants, and no two of them can swap. One coin goes around, everybody gets what they wanted, and the coin is back where it started. It leads to "Wave's shop".
+- Lessons that AI writes can draw this too (people who swap, buy and sell). The app itself works out who has what, so nobody pays with a coin they don't have, and the answers to questions about it are checked.
+- Fixed: on a phone, "Link copied" on an example episode appeared off the screen. The button now stands beside the title, as on video lessons.
+
 ## Cycle 101: a shop with real coins
 
 - New game "Wave's shop" (`/play/coins`, best for grades 1 to 3): which side has more money, paying exactly, and giving change by counting on from the price. A bigger coin isn't always worth more, so that comes first.

@@ -131,6 +131,7 @@ import { Umbrella } from '@phosphor-icons/react/dist/csr/Umbrella';
 import { Recycle } from '@phosphor-icons/react/dist/csr/Recycle';
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
 import { Door } from '@phosphor-icons/react/dist/csr/Door';
+import { Sneaker } from '@phosphor-icons/react/dist/csr/Sneaker';
 import { Chair } from '@phosphor-icons/react/dist/csr/Chair';
 import { Bed } from '@phosphor-icons/react/dist/csr/Bed';
 
@@ -153,5 +154,5 @@ export const PICTURE: Record<Picture, Icon> = {
   camera: Camera, letter: Envelope, book: Book, scroll: Scroll, map: MapTrifold, flag: Flag, crown: Crown,
   sword: Sword, shield: Shield, gavel: Gavel, megaphone: Megaphone, handshake: Handshake, anchor: Anchor,
   compass: Compass, music: MusicNote, guitar: Guitar, piano: PianoKeys, palette: Palette, brush: PaintBrush,
-  umbrella: Umbrella, recycle: Recycle, trash: Trash, door: Door, chair: Chair, bed: Bed,
+  umbrella: Umbrella, recycle: Recycle, trash: Trash, door: Door, chair: Chair, shoe: Sneaker, bed: Bed,
 };
