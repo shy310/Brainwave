@@ -1,6 +1,7 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { test, expect, type Student } from './fixtures';
 import { en } from '../../src/i18n/en';
+import { SAVE_TEXTS } from '../../src/features/lectures/saveTexts';
 import { localDay } from '../../shared/activity';
 
 const EXAM = 'eeeeeeee-0000-4000-8000-000000000001';
@@ -109,4 +110,25 @@ test('a language picked without internet waits for the connection, and the app s
   await offline(context, student, false);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru', { timeout: 15_000 });
   await expect.poll(async () => (await student.saved()).tables.profiles[0].locale, { timeout: 15_000 }).toBe('ru');
+});
+
+test('an exam change the server refuses stays on the page, says so, and is saved with one tap', async ({ page, student }) => {
+  await start(page, student, `/exams/${EXAM}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Biology final' })).toBeVisible();
+  const { tables } = await student.saved();
+  const lecture: { id?: string; title: string } = { ...tables.lectures[0], title: 'Cells' };
+  const LECTURE = lecture.id!;
+  await student.set({ tables: { ...tables, exams: [{ ...exam, lecture_ids: [LECTURE] }], lectures: [lecture] } });
+  await page.reload();
+  await student.set({ refuse: true });
+  const box = page.getByRole('checkbox', { name: en.exams.tick('Cells') });
+  await box.click();
+  const note = page.getByRole('alert').filter({ hasText: SAVE_TEXTS.en.failed });
+  await expect(note).toBeVisible();
+  await expect(box).toBeChecked();
+
+  await student.set({ refuse: false });
+  await note.getByRole('button', { name: SAVE_TEXTS.en.again }).click();
+  await expect(note).toHaveCount(0);
+  await expect.poll(async () => (await student.saved()).tables.exams[0].learned).toEqual({ [LECTURE]: today });
 });

@@ -22,6 +22,10 @@ Cycles 51 to 81 are built and pushed. Ideas: the Android app, first visit, the s
 
 ## Done (newest first, then from cycle 1 on)
 
+### Cycle 82, second part: the exam page says when something isn't saved
+
+- Found by going through every place in the code that swallows a failure. Recording already told the student; the exam page only wrote to the console. `NotSaved` in `unsaved.tsx`, test in `tests/account/changes.spec.ts`.
+
 ### Cycle 82, first part: a tutor that doesn't just agree
 
 - From cycle 79's research: a law tutor agreed with wrong answers, and Photomath's first advice is to check what was read. `theirSums` in the tutor op, and one sentence for photos. Only the instructions are tested here, not what a real model makes of them.

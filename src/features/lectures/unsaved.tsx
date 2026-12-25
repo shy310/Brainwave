@@ -37,17 +37,21 @@ export const withUnsaved = <T extends Lecture | null>(l: T): T => (l && refused.
 /** The lecture is deleted: nothing is left to save. */
 export const forgetUnsaved = (id: string) => { refused.delete(id); newest.delete(id); listeners.forEach((l) => l()); };
 
-/** Says that something isn't saved, with a button to try again. Nothing while all is saved. */
-export const UnsavedNote = ({ id, className }: { id: string; className?: string }) => {
+/** Says that the last change isn't saved, with a button to try again. */
+export const NotSaved = ({ onAgain, className }: { onAgain: () => void; className?: string }) => {
   const { locale } = useI18n();
-  const left = useSyncExternalStore(subscribe, () => refused.get(id));
-  if (!left) return null;
   return (
     <Alert tone="error" className={className}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>{SAVE_TEXTS[locale].failed}</p>
-        <Button size="sm" onClick={() => void saveChange(id, left)}>{SAVE_TEXTS[locale].again}</Button>
+        <Button size="sm" onClick={onAgain}>{SAVE_TEXTS[locale].again}</Button>
       </div>
     </Alert>
   );
+};
+
+/** The same for a lecture. Nothing while all is saved. */
+export const UnsavedNote = ({ id, className }: { id: string; className?: string }) => {
+  const left = useSyncExternalStore(subscribe, () => refused.get(id));
+  return left ? <NotSaved className={className} onAgain={() => void saveChange(id, left)} /> : null;
 };

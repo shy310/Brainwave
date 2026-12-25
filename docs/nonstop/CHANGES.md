@@ -1,5 +1,9 @@
 # What's new
 
+## Cycle 82, second part: the exam page says when something isn't saved
+
+- If the server refuses a tick, a score or a predicted exam, the page keeps it, says "not saved" and offers one button to try again. Before, it looked saved and was gone the next day.
+
 ## Cycle 82, first part: a tutor that doesn't just agree
 
 - Write "I got 3 x 14 = 44, right?" to the tutor: the app works the sum out first and tells the AI that it's wrong, so it can't answer "Yes, right!". Right sums are named too, so it can't call them wrong.

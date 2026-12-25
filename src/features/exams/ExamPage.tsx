@@ -21,6 +21,7 @@ import { examRepo } from './examRepo';
 import { ExamSheet } from './ExamSheet';
 import { ReadinessRing } from './ReadinessRing';
 import { askedStore, practiceExam, practicePool, standings, type Asked } from './practice';
+import { NotSaved } from '@/features/lectures/unsaved';
 import { StandingList } from './StandingList';
 import { planFor, useExamStatus } from './useExamData';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
@@ -49,6 +50,8 @@ export default function ExamPage() {
   const [round, setRound] = useState(0);
   const [allDays, setAllDays] = useState(false);
   const [showBefore, setShowBefore] = useState(false);
+  /** Changes the server refused: they stay on the page, and the next one takes them along. */
+  const [unsaved, setUnsaved] = useState<Partial<Omit<Exam, 'id'>> | null>(null);
   useEffect(() => { examRepo.get(id).then(setExam).catch(failOr(() => setExam(null))); }, [id, attempt, failOr]);
   const status = useExamStatus(exam);
 
@@ -78,7 +81,11 @@ export default function ExamPage() {
     setRound((r) => r + 1);
   };
   /** Kept on this device until the server has it (outbox). */
-  const save = (patch: Partial<Omit<Exam, 'id'>>) => { examRepo.update(exam.id, patch).catch((err) => console.warn('The server refused this change', err)); };
+  const save = (patch: Partial<Omit<Exam, 'id'>>) => {
+    const all = { ...unsaved, ...patch };
+    examRepo.update(exam.id, all).then(() => setUnsaved(null), (err) => { console.warn('The server refused this change', err); setUnsaved(all); });
+  };
+  const notSaved = unsaved && <NotSaved onAgain={() => save({})} />;
   const savePrediction = (prediction: Prediction) => {
     setExam({ ...exam, prediction });
     save({ prediction });
@@ -142,6 +149,7 @@ export default function ExamPage() {
       <div className="mx-auto max-w-2xl space-y-5">
         <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
         <h1 className="text-2xl font-bold">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
+        {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
           onQuestion={answered} summary={mock ? undefined : standing}
@@ -160,6 +168,7 @@ export default function ExamPage() {
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6 short:space-y-4">
       <BackLink to="/exams" label={te.title} />
+      {notSaved}
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-40">
           <h1 className="text-3xl font-bold" dir="auto">{exam.title}</h1>
