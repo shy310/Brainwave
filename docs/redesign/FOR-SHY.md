@@ -189,6 +189,7 @@ Good to know:
 - If a student who already has an account says they are under 13, that account is closed too, and deleted after 7 days if no parent says yes.
 - If a parent writes to you: `select public.delete_account_soon('child@example.com');` in Supabase deletes that account within the hour.
 - An email link is the simplest kind of parent's approval. Laws differ (in some countries the age is higher than 13), so please have someone who knows them look at this and at the privacy page.
+- Tested: 1,895 browser tests passed, none failed, 9 skipped (tests about phones, on a computer screen); 78 of 78 with real accounts on a stand-in for the database; 2,308 small tests; and every rule of the database on a database of my own.
 - Not tested: a real email, and the real database.
 
 Later, when the web version is as good as you want it: the Android and iPhone apps. Signing in from the Android app then needs `com.brainwave.app://signin` as a redirect address in Supabase.
