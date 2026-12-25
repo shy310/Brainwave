@@ -41,7 +41,7 @@ Cycles 51 to 107 are built and pushed. Ideas: the Android app, first visit, the 
 - Helps: every student who opens Games. Twenty equal cards were 2,800 px of scrolling with no order you could see. Better than a new game: the ones we have weren't being found.
 - `src/features/game/shelf.ts` (order per grade, subject, `bw.played`), `shelfTexts.ts`, `GamesPage.tsx`; `GameHead` writes down which game was opened, on this device only. A new free game goes into `ORDER` and `SHELF` there.
 - Decisions: nothing is counted or praised ("6 of 20 tried" would be a push to collect). The order doesn't change while the page is open.
-- Found by the full run on cycle 103's build: "Play" was one pixel out of sight on a 360 x 640 phone in Russian (fixed), and a test of mine that assumed three columns (fixed). `quiz-me.spec.ts:28` (ru) failed once on contrast and then passed 8 times in a row: not explained yet.
+- Found by the full run on cycle 103's build: "Play" was one pixel out of sight on a 360 x 640 phone in Russian (fixed), and a test of mine that assumed three columns (fixed). `quiz-me.spec.ts:28` failed on contrast in two of eight runs there and never alone (32 of 32): with reduced motion a change is still a transition of 0.01 ms, and on a busy machine axe looked in that one frame. `tests/e2e/axe.ts` now waits until the page stands still.
 - Kept on purpose: the emoji on the landing page's sample notes, because real lecture titles have one too.
 
 ### Cycle 104: take a side
