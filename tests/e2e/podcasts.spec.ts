@@ -71,7 +71,7 @@ test('a lecture can be turned into a podcast', async ({ page }) => {
   await page.getByPlaceholder('Paste the lecture text here…').fill('Stars are born in clouds of gas. They fuse hydrogen into helium for billions of years, and the biggest ones end as black holes.');
   await page.getByRole('button', { name: 'Create lecture' }).click();
   await expect(page.getByText('Stars fuse hydrogen.')).toBeVisible();
-  await page.getByRole('link', { name: 'Podcast', exact: true }).click();
+  await page.locator('a[href^="/podcasts?lecture="]:visible').click();
   await expect(page.getByText('From:')).toBeVisible();
   await page.getByRole('button', { name: 'Make the episode' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes, explained' })).toBeVisible();

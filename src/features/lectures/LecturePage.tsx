@@ -470,10 +470,10 @@ export default function LecturePage() {
                   onDone={(edit) => editing && onEdited(editing, edit)} />
                 {written && (
                   <div role="status" className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 print:hidden">
-                    <div className="flex items-center gap-3 rounded-full bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg animate-pop-in">
+                    <div className="flex items-center gap-3 rounded-xl bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg animate-pop-in">
                       <span>{t.lectures.edit.done}</span>
                       <button type="button" onClick={() => { void patch(written.undo); setWritten(null); }}
-                        className="rounded-xl bg-white/15 px-3 py-1 font-medium hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
+                        className="min-h-10 rounded-[9px] bg-white/15 px-3 font-semibold hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
                     </div>
                   </div>
                 )}
@@ -556,7 +556,7 @@ export default function LecturePage() {
               { label: to.move, icon: FolderInput, onClick: () => setSheet('move') },
             ].map((a) => (
               <button key={a.label} type="button" onClick={a.onClick} disabled={a.disabled}
-                className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl bg-surface-2 px-2 text-center text-sm font-medium hover:bg-line disabled:opacity-40">
+                className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-center text-sm font-medium hover:bg-line disabled:opacity-40">
                 <a.icon className="size-5 text-link" aria-hidden="true" />{a.label}
               </button>
             ))}
@@ -588,7 +588,7 @@ export default function LecturePage() {
             const on = choice === m;
             return (
               <button key={m} type="button" role="radio" aria-checked={on} onClick={() => setChoice(m)}
-                className={cn('flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors',
+                className={cn('flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-start transition-colors',
                   on ? 'border-brand-600 bg-surface-2' : 'border-line hover:bg-surface-2')}>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{t.lectures.summaryModes[m]}</span>

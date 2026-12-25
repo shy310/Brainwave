@@ -40,8 +40,6 @@ export const router = createBrowserRouter([{
   // How to delete an account: public, for the Google Play listing.
   { path: '/privacy', lazy: page(() => import('@/features/settings/PrivacyPage')) },
   { path: '/delete-account', lazy: page(() => import('@/features/settings/DeleteAccountInfoPage')) },
-  // Three designs to choose from (docs/redesign). Temporary.
-  { path: '/design/:n?/:page?', lazy: page(() => import('@/design/DesignPage')) },
   // Notes shared by link: open to anyone, no sign-in.
   { path: '/s/:token', lazy: page(() => import('@/features/lectures/SharedLecturePage')) },
   {

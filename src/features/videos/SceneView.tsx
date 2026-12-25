@@ -61,7 +61,7 @@ const textDir = (text: string) => (/^[^\p{L}]*[\u0590-\u08ff]/u.test(text) ? 'rt
 const show = (on: boolean) => cn('stage-item', on && 'stage-on');
 const Pic = ({ name, className, color }: { name: string; className?: string; color?: string }) => {
   const Icon = PICTURE[name as Picture];
-  return Icon ? <Icon weight="bold" className={className} style={{ color, '--icon-duo': color && `${color}40` } as CSSProperties} aria-hidden="true" /> : null;
+  return Icon ? <Icon weight="bold" data-icon="" className={className} style={{ color }} aria-hidden="true" /> : null;
 };
 const BIG = 'text-[clamp(1rem,4.4cqw,3rem)] leading-snug', MID = 'text-[clamp(0.9375rem,3.5cqw,2.4rem)] leading-snug', NOTE = 'text-[clamp(0.8125rem,2.7cqw,1.75rem)] leading-snug text-white/75';
 
@@ -106,9 +106,9 @@ const Maths = ({ scene, stage }: ViewProps) => {
 const Compare = ({ scene, stage }: ViewProps) => (
   <Fit>
     <div className={cn('grid grid-cols-2 gap-x-[2cqw] gap-y-[1.6cqw]', MID)}>
-      {[0, 1].map((c) => <p key={c} className={cn('rounded-2xl px-[2cqw] py-[1.2cqw] text-center font-bold text-brand-950', c ? 'bg-accent-400' : 'bg-brand-200')} dir="auto"><RichInline text={scene.columns[c] ?? ''} /></p>)}
+      {[0, 1].map((c) => <p key={c} className={cn('rounded-xl px-[2cqw] py-[1.2cqw] text-center font-bold text-brand-950', c ? 'bg-accent-400' : 'bg-brand-200')} dir="auto"><RichInline text={scene.columns[c] ?? ''} /></p>)}
       {scene.items.flatMap((it) => [it.text, it.note].map((text, c) => (
-        <p key={`${it.id}${c}`} className={cn('flex items-center justify-center rounded-2xl bg-white/10 px-[2cqw] py-[1.4cqw] text-center', show(has(stage, it)), stage.focus === it.id && 'bg-white/20')} style={{ transitionDelay: c ? '220ms' : undefined }} aria-hidden={!has(stage, it)} dir="auto">
+        <p key={`${it.id}${c}`} className={cn('flex items-center justify-center rounded-xl bg-white/10 px-[2cqw] py-[1.4cqw] text-center', show(has(stage, it)), stage.focus === it.id && 'bg-white/20')} style={{ transitionDelay: c ? '220ms' : undefined }} aria-hidden={!has(stage, it)} dir="auto">
           <span><RichInline text={text} /></span>
         </p>
       )))}
@@ -166,7 +166,7 @@ const Flow = ({ scene, stage }: ViewProps) => (
       {scene.items.map((it, i) => (
         <li key={it.id} className={cn('flex flex-col items-center @xl:flex-row', show(has(stage, it)))} aria-hidden={!has(stage, it)}>
           {i > 0 && <svg viewBox="0 0 24 12" className="my-[0.25em] w-[1.3em] shrink-0 rotate-90 @xl:my-0 @xl:w-[1.9em] @xl:rotate-0 @xl:px-[0.2em] @xl:rtl:-scale-x-100" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" fill="none" stroke={INK.yellow} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></svg>}
-          <span className={cn('flex w-full items-center gap-[0.6em] rounded-2xl bg-white/10 px-[0.9em] py-[0.45em] text-start font-semibold @xl:h-full @xl:max-w-[11em] @xl:flex-col @xl:justify-center @xl:gap-[0.3em] @xl:py-[0.6em] @xl:text-center transition-colors duration-300', stage.focus === it.id && 'bg-brand-600')} dir="auto">
+          <span className={cn('flex w-full items-center gap-[0.6em] rounded-xl bg-white/10 px-[0.9em] py-[0.45em] text-start font-semibold @xl:h-full @xl:max-w-[11em] @xl:flex-col @xl:justify-center @xl:gap-[0.3em] @xl:py-[0.6em] @xl:text-center transition-colors duration-300', stage.focus === it.id && 'bg-brand-600')} dir="auto">
             {it.icon && <Pic name={it.icon} className="size-[1.5em] shrink-0 @xl:size-[2em]" color={INK.yellow} />}<span><RichInline text={it.text} /></span>
           </span>
         </li>
@@ -217,7 +217,7 @@ const Code = ({ scene, stage }: ViewProps) => {
   const lit = stage.focus ?? (step && `l${step.line}`);
   return (
     <div className="mx-auto flex w-fit flex-col justify-center gap-[0.6em] text-[1.125rem] @2xl:flex-row @2xl:items-center @2xl:gap-[2.5cqw] @2xl:text-[clamp(1rem,2.7cqw,1.75rem)]" dir="ltr">
-      <pre className="rounded-2xl bg-black/35 px-[2.5cqw] py-[1.8cqw] font-mono leading-[1.65]" style={{ minWidth: `calc(${wide + 2}ch + 7.4cqw)` }} data-testid="program">
+      <pre className="rounded-xl bg-black/35 px-[2.5cqw] py-[1.8cqw] font-mono leading-[1.65]" style={{ minWidth: `calc(${wide + 2}ch + 7.4cqw)` }} data-testid="program">
         {lines.map((line, i) => {
           const id = `l${i + 1}`, on = lit === id, here = step?.line === i + 1;
           return (

@@ -36,7 +36,7 @@ export const AccountMenu = () => {
         {initial}
       </button>
       {open && (
-        <div role="menu" className="absolute end-0 top-12 z-50 w-60 rounded-2xl border-[1.5px] border-line bg-surface p-1.5 text-fg shadow-[var(--shadow-float)] animate-pop-in lg:fixed lg:bottom-4 lg:start-[14rem] lg:end-auto lg:top-auto">
+        <div role="menu" className="absolute end-0 top-12 z-50 w-60 rounded-xl border-[1.5px] border-line bg-surface p-1.5 text-fg shadow-[var(--shadow-float)] animate-pop-in lg:fixed lg:bottom-4 lg:start-[14rem] lg:end-auto lg:top-auto">
           <div className="px-3 py-2 text-sm">
             <p className="truncate font-medium">{profile?.display_name}</p>
           </div>

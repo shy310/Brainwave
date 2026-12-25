@@ -255,8 +255,8 @@ const Showcase = () => {
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-14">
       <Feature title={tl.tutor.title} body={tl.tutor.body}>
-        <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-brand-600 px-4 py-2.5 text-white">{tl.tutor.q}</p>
-        <p className="w-fit max-w-[85%] rounded-2xl rounded-es-sm bg-surface-2 px-4 py-2.5">{tl.tutor.a}</p>
+        <p className="ms-auto w-fit max-w-[85%] rounded-xl rounded-ee-sm bg-brand-600 px-4 py-2.5 text-white">{tl.tutor.q}</p>
+        <p className="w-fit max-w-[85%] rounded-xl rounded-es-sm bg-surface-2 px-4 py-2.5">{tl.tutor.a}</p>
         <p className="flex items-center gap-2 pt-1 text-sm font-semibold text-link"><Mic className="size-5" />{tl.tutor.talk}</p>
       </Feature>
       <Feature title={tl.podcast.title} body={tl.podcast.body}>

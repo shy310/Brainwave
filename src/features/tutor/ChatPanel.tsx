@@ -271,7 +271,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-2xl rounded-ee-md bg-navy px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[17px] leading-[1.62]')}>
+            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[17px] leading-[1.62]')}>
               {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (
@@ -312,7 +312,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       {/* "static", not "relative": `bottom` would push a relative box up, over what stands above it. */}
       <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-bg px-2 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]'
         : cn(inline ? 'static @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'static', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
-      <form onSubmit={onSubmit} className="space-y-2 rounded-2xl border-2 border-line bg-surface p-1.5 focus-within:border-brand-600 dark:focus-within:border-brand-400">
+      <form onSubmit={onSubmit} className="space-y-2 rounded-xl border-2 border-line bg-surface p-1.5 focus-within:border-brand-600 dark:focus-within:border-brand-400">
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (
           <p className="flex items-center gap-2 px-2 pt-1 text-sm">

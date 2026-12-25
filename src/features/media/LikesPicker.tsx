@@ -45,11 +45,11 @@ export const LikesPicker = ({ disabled }: { disabled?: boolean }) => {
       {likes.length > 0 && (
         <ul ref={list} className="flex flex-wrap gap-2" aria-label={tl.title}>
           {likes.map((like) => (
-            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-2xl border border-brand-200 bg-surface-2 ps-3.5 text-sm font-semibold text-link dark:border-brand-700 ">
+            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-xl bg-surface-2 ps-3.5 text-sm font-semibold text-link dark:border-brand-700 ">
               <bdi className="min-w-0 [overflow-wrap:anywhere]">{like}</bdi>
               <button type="button" aria-label={tl.remove(like)} disabled={disabled}
                 onClick={() => { setLikes(likes.filter((l) => l !== like)); setTimeout(() => box.current?.focus({ preventScroll: true }), 0); }}
-                className="flex size-11 shrink-0 items-center justify-center rounded-2xl hover:bg-brand-100 disabled:opacity-50 dark:hover:bg-brand-800">
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-brand-100 disabled:opacity-50 dark:hover:bg-brand-800">
                 <X className="size-4" aria-hidden="true" />
               </button>
             </li>

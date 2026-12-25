@@ -265,7 +265,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         {/* The two hosts at their table. Whoever speaks leans in, and what they say comes from their side. */}
         <div className="mt-2 grid min-h-[15.75rem] short:min-h-[13.5rem] content-start gap-3 sm:min-h-[14rem]">
           {ended && takeaways.length > 0 ? (
-            <div className="animate-fade-in space-y-3 rounded-2xl bg-white/12 p-4">
+            <div className="animate-fade-in space-y-3 rounded-xl bg-white/12 p-4">
               <h2 className="text-lg font-extrabold tracking-tight">{recalled ? tp.takeaways : tp.recall.title}</h2>
               {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="white" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
               {recalled && <ul className="space-y-2">
@@ -290,7 +290,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
                   );
                 })}
               </div>
-              <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-2xl bg-white/12 px-4 py-3 text-lg short:text-base font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
+              <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-xl bg-white/12 px-4 py-3 text-lg short:text-base font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
                 {ltr(line.text)}
                 {speaking && (
                   <span className="ms-2 inline-flex h-3 items-end gap-0.5" aria-hidden="true">

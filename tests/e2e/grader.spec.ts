@@ -1,4 +1,4 @@
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, openTool } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -20,8 +20,8 @@ for (const lang of ['en', 'he'] as const) {
       return route.fulfill({ json: { data: grade(scores[sent.length - 1]) } });
     });
     await onboard(page, { hebrew: lang === 'he' });
-    // Grade my answer is on Home's launcher.
-    await page.getByRole('navigation', { name: t.home.quick.title }).getByRole('link', { name: t.home.quick.grade }).click();
+    // Grade my answer is in "Study tools", which is on every page.
+    await openTool(page, t, '/grader');
     await expect(page.getByRole('heading', { level: 1, name: tg.title })).toBeVisible();
 
     await page.getByLabel(tg.question).fill('Was the French Revolution inevitable? Argue your view.');

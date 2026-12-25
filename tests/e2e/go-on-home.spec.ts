@@ -30,15 +30,16 @@ test('a new student has nothing to go on with; one who comes back finds the lect
   await expect(row.getByRole('link', { name: /Newest/ })).toBeVisible();
 });
 
-test('an exam within a week comes before the cards; one that is further away does not', async ({ page }) => {
+test('after the cards comes the next exam, with the days that are left; one that is months away is not there', async ({ page }) => {
   await onboard(page);
   const row = page.getByRole('navigation', { name: GO_ON_TEXTS.en.title });
   const exam = (n: number) => [{ id: 'e1', title: 'Biology final', date: day(n), folderId: null, lectureIds: [], bestScore: null, attempts: 0 }];
   await page.evaluate(([l, e]) => { localStorage.setItem('bw.lectures', JSON.stringify(l)); localStorage.setItem('bw.exams', JSON.stringify(e)); }, [[lecture('a', 'Cells', 0, 4)], exam(3)] as const);
   await page.goto('/');
   await expect(row.getByRole('link', { name: /Biology final/ })).toContainText(en.exams.inDays(3));
-  await expect(row.getByRole('link')).toHaveCount(2);
-  await page.evaluate((e) => localStorage.setItem('bw.exams', JSON.stringify(e)), exam(12));
+  await expect(row.getByRole('link')).toHaveCount(3);
+  await expect(row.getByRole('link').first()).toHaveAttribute('href', '/lectures/review');
+  await page.evaluate((e) => localStorage.setItem('bw.exams', JSON.stringify(e)), exam(75));
   await page.goto('/');
   await expect(row.getByRole('link', { name: new RegExp(en.home.hero.review(4)) })).toBeVisible();
   await expect(row.getByText('Biology final')).toHaveCount(0);
@@ -51,9 +52,9 @@ for (const locale of LOCALES) {
     await page.addInitScript((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, student(locale, 'dark'));
     await page.goto('/');
     const row = page.getByRole('navigation', { name: GO_ON_TEXTS[locale].title });
-    await expect(row.getByRole('link')).toHaveCount(2);
-    // On the first screen, before Wave.
-    await expect(row.getByRole('link').last()).toBeInViewport({ ratio: 1 });
+    await expect(row.getByRole('link')).toHaveCount(3);
+    // The first thing to do is on the first screen, even of a phone this small.
+    await expect(row.getByRole('link').first()).toBeInViewport({ ratio: 1 });
     expect(await hasHorizontalOverflow(page)).toBe(false);
     expect(await violations(page)).toEqual([]);
     if (process.env.SHOTS) { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/g-${locale}.png` }); await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/w-${locale}.png` }); }

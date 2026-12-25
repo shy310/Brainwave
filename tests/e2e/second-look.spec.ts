@@ -64,11 +64,11 @@ test('the answer is one tap away, and a typed answer can be corrected', async ({
   await expect(page.getByText(en.quiz.answerWas)).toBeVisible();
   await page.getByRole('button', { name: en.quiz.next }).click();
 
-  await page.getByRole('textbox').fill('7');
+  await page.getByRole('textbox').first().fill('7');
   await page.getByRole('button', { name: en.quiz.check }).click();
   await expect(page.getByText(typed.hint)).toBeVisible();
   await expect(page.getByRole('button', { name: en.quiz.check })).toBeDisabled(); // the same answer again
-  await page.getByRole('textbox').fill('12');
+  await page.getByRole('textbox').first().fill('12');
   await page.keyboard.press('Enter');
   await expect(page.getByText(tr.fixed)).toBeVisible();
   await page.getByRole('button', { name: en.quiz.next }).click();
@@ -121,7 +121,7 @@ for (const lang of ['en', 'he', 'ar', 'ru'] as const) {
     await open(page, [worded, { ...worded, prompt: 'And what do they give off?', answer: 'oxygen' }, base], lang);
     let calls = 0;
     await page.route('**/api/ai/grade', (route) => { calls += 1; return calls === 2 ? route.fulfill({ status: 503, json: { error: 'down' } }) : route.abort(); });
-    await page.getByRole('textbox').fill('the gas we breathe out');
+    await page.getByRole('textbox').first().fill('the gas we breathe out');
     await page.getByRole('button', { name: t.quiz.check }).click();
     await expect(page.getByRole('alert')).toContainText(t.quiz.gradeFailed);
     await expect(page.getByText(r.oneMore)).toHaveCount(0);
@@ -140,7 +140,7 @@ for (const lang of ['en', 'he', 'ar', 'ru'] as const) {
     await expect(page.getByText(t.quiz.correct, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: t.quiz.next }).click();
 
-    await page.getByRole('textbox').fill('water');
+    await page.getByRole('textbox').first().fill('water');
     await page.getByRole('button', { name: t.quiz.check }).click();
     await page.getByRole('button', { name: r.compare }).click();
     await page.getByRole('button', { name: r.notSame }).click();

@@ -42,7 +42,7 @@ export default function StuckNote() {
           <p className="text-sm text-muted">{ts.oldest(oldest.days)}</p>
           {/* The card itself: tap to check that you still know it. */}
           <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-            className="press w-full rounded-2xl rounded-es-md border border-line bg-surface-2 px-4 py-3 text-start">
+            className="press w-full rounded-xl rounded-es-md border border-line bg-surface-2 px-4 py-3 text-start">
             <span className="block font-semibold" dir="auto"><RichInline text={oldest.card.front} /></span>
             {open
               ? <span className="mt-2 block border-t border-line pt-2 animate-fade-up" dir="auto"><RichInline text={oldest.card.back} /></span>

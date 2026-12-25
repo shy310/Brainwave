@@ -76,7 +76,7 @@ const firstDownload = (): Plugin => ({
         + `var words=${JSON.stringify(files)},fonts=${JSON.stringify(fonts)},pages=${JSON.stringify(pages)};`
         + `try{known=Object.keys(localStorage).some(function(k){return /^(sb-.*-auth-token|bw\\.(demoUser|account)$)/.test(k)})}catch(e){}`
         + `add('modulepreload',words[l]);`
-        + `(!known&&!/^\\/(privacy|delete-account|s\\/|design)/.test(p)?pages.signin:known&&p==='/'?pages.home:[]).forEach(function(f){add('modulepreload',f)});`
+        + `(!known&&!/^\\/(privacy|delete-account|s\\/)/.test(p)?pages.signin:known&&p==='/'?pages.home:[]).forEach(function(f){add('modulepreload',f)});`
         + `fonts[l].forEach(function(f){add('preload',f,'font')})})()`;
       const styles: string[] = [];
       const head = html.replace(/\n\s*<link rel="stylesheet"[^>]*>/g, (tag) => { styles.push(tag.trim()); return ''; });

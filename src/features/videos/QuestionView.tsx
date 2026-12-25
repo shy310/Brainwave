@@ -21,7 +21,7 @@ export const QuestionView = ({ question: q, picture, picked, onPick, onGo }: {
           const mine = picked === i;
           return (
             <button key={i} type="button" onClick={() => onPick(i)} aria-pressed={mine} disabled={right && !mine}
-              className={cn('press flex min-h-11 items-center gap-2.5 rounded-2xl px-4 py-2.5 text-left text-base font-semibold rtl:text-right @2xl:text-lg',
+              className={cn('press flex min-h-11 items-center gap-2.5 rounded-xl px-4 py-2.5 text-left text-base font-semibold rtl:text-right @2xl:text-lg',
                 mine ? (right ? 'bg-accent-400 text-brand-950' : 'bg-white text-brand-950') : 'bg-white/12 hover:bg-white/20 disabled:opacity-60')}>
               <span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>
               {mine && (right ? <Check className="size-5 shrink-0" aria-label={t.videos.right} /> : <X className="size-5 shrink-0" aria-label={t.videos.notYet} />)}

@@ -164,7 +164,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
         <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{start ? tx.edit : tx.check}</h2>
         {!spelling && <Button size="sm" variant="secondary" icon={<Languages className="size-4" />} onClick={() => { const next = turned(rows); setRows(rowsOf(next).map((r, i) => ({ ...r, doubt: rows[i].doubt }))); setLang(guessLanguage(next.map((p) => p.word))); }}>{tx.swap}</Button>}
       </div>
-      {spelling && <p className="rounded-2xl bg-surface-2 px-4 py-3">{tx.spellingNote}</p>}
+      {spelling && <p className="rounded-xl bg-surface-2 px-4 py-3">{tx.spellingNote}</p>}
       {note && <Alert>{note}</Alert>}
       <div className={cn(photos.length > 0 && 'space-y-4 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-5 md:space-y-0')}>
       {photos.length > 0 && <ListPhoto tx={tx} urls={photos.map((p) => p.url)} at={at} className="sticky! top-[4.5rem] z-10 h-[28vh] md:top-20 md:h-[calc(100vh-7rem)] md:max-h-[34rem]" />}

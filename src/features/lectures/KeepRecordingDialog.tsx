@@ -29,7 +29,7 @@ export const KeepRecordingDialog = ({ seconds, bytes, onChoose }: Props) => {
     // Escape doesn't close it: the student has to pick one.
     <dialog ref={ref} aria-labelledby="keep-recording-title" aria-describedby="keep-recording-body" onCancel={(e) => e.preventDefault()}
       // A sheet from the bottom on phones, a card in the middle on bigger screens.
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-surface p-0 text-fg shadow-[var(--shadow-float)] animate-pop-in backdrop:animate-fade-in backdrop:bg-[#06193f]/60 max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up">
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.25rem] bg-surface p-0 text-fg shadow-[var(--shadow-float)] animate-pop-in backdrop:animate-fade-in backdrop:bg-[#06193f]/60 max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:animate-sheet-up">
       <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
       <div className="space-y-4 p-6 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <h2 id="keep-recording-title" className="text-2xl font-extrabold leading-tight">{tk.title}</h2>

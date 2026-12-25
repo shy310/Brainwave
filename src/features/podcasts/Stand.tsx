@@ -13,7 +13,7 @@ export type Side = 0 | 1 | 2;
 export const TakeASide = ({ stand, locale, onPick }: { stand: Stand; locale: Locale; onPick: (side: Side) => void }) => {
   const tx = STAND_TEXTS[locale];
   return (
-    <div className="animate-fade-in space-y-3 rounded-2xl bg-accent-400 p-4 text-brand-950 short:space-y-2 short:px-3 short:py-2.5 sm:p-5">
+    <div className="animate-fade-in space-y-3 rounded-xl bg-accent-400 p-4 text-brand-950 short:space-y-2 short:px-3 short:py-2.5 sm:p-5">
       <div className="space-y-1">
         <h2 className="font-semibold short:text-sm">{tx.before}</h2>
         <p className="text-xl font-extrabold tracking-tight leading-snug short:text-lg short:leading-tight sm:text-2xl" dir="auto">{ltr(stand.question)}</p>
@@ -21,11 +21,11 @@ export const TakeASide = ({ stand, locale, onPick }: { stand: Stand; locale: Loc
       </div>
       <div className="grid grid-cols-1 gap-2 short:gap-1.5 sm:grid-cols-2" role="group" aria-label={tx.before}>
         {stand.sides.map((s, i) => (
-          <button key={i} type="button" onClick={() => onPick(i as Side)} className="press min-h-12 rounded-2xl bg-white px-4 py-2.5 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 short:min-h-11 short:py-1.5 sm:text-lg">
+          <button key={i} type="button" onClick={() => onPick(i as Side)} className="press min-h-12 rounded-xl bg-white px-4 py-2.5 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 short:min-h-11 short:py-1.5 sm:text-lg">
             <span dir="auto">{ltr(s)}</span>
           </button>
         ))}
-        <button type="button" onClick={() => onPick(2)} className="min-h-11 rounded-2xl px-4 text-sm font-semibold underline underline-offset-4 sm:col-span-2">{tx.unsure}</button>
+        <button type="button" onClick={() => onPick(2)} className="min-h-11 rounded-xl px-4 text-sm font-semibold underline underline-offset-4 sm:col-span-2">{tx.unsure}</button>
       </div>
     </div>
   );
@@ -38,7 +38,7 @@ export const StandNow = ({ stand, locale, before }: { stand: Stand; locale: Loca
   const said = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (now !== null) said.current?.focus({ preventScroll: true }); }, [now]);
   const point = (side: 0 | 1, title: string) => (
-    <div className="rounded-2xl bg-surface-2 p-4">
+    <div className="rounded-xl bg-surface-2 p-4">
       <p className="text-sm font-semibold text-muted">{title}: <bdi>{ltr(stand.sides[side])}</bdi></p>
       <p className="mt-1 leading-snug" dir="auto">{ltr(stand.best[side])}</p>
     </div>

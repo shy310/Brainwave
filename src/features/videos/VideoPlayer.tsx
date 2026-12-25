@@ -217,7 +217,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
         <div className={cn(full && 'flex min-h-0 flex-1 items-center justify-center [container-type:size]')}>
           {/* A phone gets a taller picture, so the words on it can be bigger. A question may grow past it. */}
           <div data-testid="stage" data-still={!playing && !held || undefined} onClick={() => { if (started && !asking) press(); }}
-            className={cn('relative grid grid-cols-1 overflow-hidden rounded-2xl bg-navy text-white [container-type:inline-size] [&_:not(pre)>code]:bg-white/15',
+            className={cn('relative grid grid-cols-1 overflow-hidden rounded-xl bg-navy text-white [container-type:inline-size] [&_:not(pre)>code]:bg-white/15',
               full ? 'w-[min(100cqw,133cqh)] sm:w-[min(100cqw,177.7cqh)]' : 'w-full')}>
             <div className="col-start-1 row-start-1 aspect-[4/3] w-full sm:aspect-video" aria-hidden="true" />
             {started ? (
@@ -247,7 +247,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
             <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={start}>{t.videos.replay}</Button>
           </div>
         ) : captions && started && (
-          <p className={cn('flex min-h-[4.5rem] items-center justify-center rounded-2xl px-3 py-2 text-center leading-snug sm:min-h-[3.5rem]', full ? 'text-lg' : 'bg-surface-2 text-base')} dir="auto">{ltr(current.text)}</p>
+          <p className={cn('flex min-h-[4.5rem] items-center justify-center rounded-xl px-3 py-2 text-center leading-snug sm:min-h-[3.5rem]', full ? 'text-lg' : 'bg-surface-2 text-base')} dir="auto">{ltr(current.text)}</p>
         )}
 
         {/* In every language time runs to the right and "play" points there, as in the players students know. */}

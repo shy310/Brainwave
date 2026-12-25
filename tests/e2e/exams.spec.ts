@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, hasHorizontalOverflow, onboard } from './fixtures';
+import { test, expect, hasHorizontalOverflow, onboard, openTool } from './fixtures';
 import { violations } from './axe';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
@@ -37,7 +37,7 @@ for (const lang of ['en', 'he'] as const) {
     const inAWeek = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
 
     await page.goto('/lectures');
-    await page.getByRole('region', { name: t.lectures.tools.title }).getByRole('link', { name: new RegExp(`^${t.lectures.tools.exams}`) }).click();
+    await openTool(page, t, '/exams');
     await expect(page.getByRole('heading', { level: 1, name: te.title })).toBeVisible();
     await expect(page.getByText(te.empty)).toBeVisible();
 

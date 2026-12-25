@@ -8,7 +8,7 @@ import { Rich } from '@/ui/Rich';
 import { QUIZ_ME_TEXTS, startOf } from './quizMeTexts';
 import { useKeepAwake } from './useKeepAwake';
 
-const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150';
+const KEY = 'flex min-h-16 items-center justify-center gap-2 rounded-xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150';
 
 /**
  * Somebody else holds the screen and asks: they see the question and the answer, and judge what the student says out loud.
@@ -58,7 +58,7 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
 
-        <div ref={top} className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl outline-offset-[-2px]" tabIndex={0} role="region" aria-label={card && step !== 'hand' ? tx.read : tx.title}>
+        <div ref={top} className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-xl outline-offset-[-2px]" tabIndex={0} role="region" aria-label={card && step !== 'hand' ? tx.read : tx.title}>
           <div className="my-auto space-y-4 py-2 [overflow-wrap:anywhere]">
             {!card ? (
               <div className="space-y-4 text-center">
@@ -79,7 +79,7 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
                 <p className="mb-1 text-[15px] font-semibold text-[#8fbcff]">{tx.read}</p>
                 <Rich text={card.front} className={cn('font-bold', step === 'tell' ? 'text-lg' : 'text-2xl')} />
               </div>
-              <div className={cn('rounded-2xl px-4 py-3', step === 'tell' ? 'bg-white text-brand-950' : 'bg-white/10')}>
+              <div className={cn('rounded-xl px-4 py-3', step === 'tell' ? 'bg-white text-brand-950' : 'bg-white/10')}>
                 <p role="status" className={cn('mb-1 text-[15px] font-semibold', step === 'tell' ? 'text-brand-700' : 'text-white/80')}>{step === 'tell' ? tx.tell : tx.answer}</p>
                 <Rich text={card.back} className={step === 'tell' ? 'text-xl' : 'text-lg'} />
               </div>

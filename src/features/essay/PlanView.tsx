@@ -74,7 +74,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
             <Line id="f-question" label={tx.question} hint={tx.questionHint} value={essay.question} onChange={(question) => change(() => ({ question }))} />
             <div aria-live="polite" className="space-y-2">
               {tasksIn(essay.question).map(({ task, words }) => (
-                <p key={task} className="rounded-2xl bg-accent-200 px-4 py-3 text-brand-950"><strong className="font-semibold">{tx.asks(words)}</strong> {tx.task[task]}</p>
+                <p key={task} className="rounded-xl bg-accent-200 px-4 py-3 text-brand-950"><strong className="font-semibold">{tx.asks(words)}</strong> {tx.task[task]}</p>
               ))}
             </div>
           </div>

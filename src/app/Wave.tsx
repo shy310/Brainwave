@@ -43,6 +43,6 @@ export const Wave = () => {
   useEffect(() => { if (!since) return; const t = setInterval(() => tellWave({ is: 'working', part: 1 - Math.exp(-(Date.now() - since) / 30_000) }), 1000); return () => clearInterval(t); }, [since]);
   const cut = useRef(false);
   useEffect(() => { if (offline) { cut.current = true; if (!quiet()) tellWave({ is: 'trouble' }); } else if (cut.current) { cut.current = false; tellWave({ is: 'solved' }); } }, [offline]);
-  if (!here || mode === 'off' || pathname.startsWith('/design')) return null;
+  if (!here || mode === 'off') return null;
   return <Suspense fallback={null}><WaveLayer size={small ? 0.66 : 0.8} /></Suspense>;
 };

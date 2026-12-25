@@ -18,7 +18,7 @@ const WAITS = [4, 7, 12] as const;
 const WAIT_KEY = 'bw.earWait';
 /** After the answer: time for one tap. Without it the card is put aside, not guessed. */
 const TAP_MS = 4500;
-const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
+const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
 
 type Phase = 'front' | 'think' | 'back' | 'tap';
 export interface EarCard { front: string; back: string }
@@ -109,7 +109,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
           {card ? <>
             {!shown && <WaveStill feeling="curious" size={120} className="mx-auto [@media(max-height:30rem)]:hidden" />}
             <Rich text={card.front} className={cn('font-bold', shown ? 'text-lg text-white/80' : 'text-2xl')} />
-            {shown && <Rich text={card.back} className="rounded-2xl bg-white/10 px-4 py-4 text-xl" />}
+            {shown && <Rich text={card.back} className="rounded-xl bg-white/10 px-4 py-4 text-xl" />}
           </> : <>
             <p className="text-2xl font-extrabold tracking-tight">{tx.ended}</p>
             <p className="text-lg">{tx.answered(answered)}{aside > 0 && ` ${tx.aside(aside)}`}</p>

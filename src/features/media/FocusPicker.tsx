@@ -25,8 +25,8 @@ export const FocusPicker = ({ value, onChange, parts, wrong, disabled }: { value
   const shown = all || parts.length <= FIRST + 1 ? parts : parts.filter((p, i) => i < FIRST || value.parts.includes(p));
   const chip = (label: string, on: boolean, onClick: () => void) => (
     <button key={label} type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
-      className={cn('press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-start text-sm font-medium leading-snug disabled:opacity-50',
-        on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface hover:border-brand-200 hover:bg-surface-2 dark:hover:border-brand-800')}>
+      className={cn('press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border-2 px-3.5 py-1.5 text-start text-sm font-medium leading-snug disabled:opacity-50',
+        on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface hover:bg-surface-2')}>
       {on && <Check className="size-3.5 shrink-0" aria-hidden="true" />}<span className="min-w-0" dir="auto">{label}</span>
     </button>
   );

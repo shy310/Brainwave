@@ -61,7 +61,7 @@ export const ClockFace = ({ t, one, step = 5, label, says, between, fives, onTur
       <g stroke="#0b2559" strokeLinecap="round">
         {Array.from({ length: 60 }, (_, i) => { const big = i % 5 === 0; if (one && !big) return null; const [x1, y1] = at(i * 6, 93), [x2, y2] = at(i * 6, big ? 87 : 90.5); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={big ? 2.4 : 1} strokeOpacity={big ? 1 : 0.45} />; })}
       </g>
-      <g fill="#0b2559" fontFamily="Varela Round, sans-serif" fontWeight="700" textAnchor="middle">
+      <g fill="#0b2559" fontFamily="Rubik Variable, sans-serif" fontWeight="700" textAnchor="middle">
         {Array.from({ length: 12 }, (_, i) => { const [x, y] = at(i * 30 + 30, 78); return <text key={i} x={x} y={y + (fives ? 5 : 6)} fontSize={fives ? 14 : 18}>{i + 1}</text>; })}
         {fives && Array.from({ length: 12 }, (_, i) => { const [x, y] = at(i * 30 + 30, 60); return <text key={i} x={x} y={y + 3} fontSize="9" fill="#0052be">{(i * 5 + 5) % 60 || 0}</text>; })}
       </g>

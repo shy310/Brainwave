@@ -10,7 +10,7 @@ import './wave.css';
  * holds the page (that element needs `position: relative`), mark places with `data-wave="name"`, and use `tellWave`.
  */
 const WaveLayer = ({ size = 1, speed = 1 }: { size?: number; speed?: number }) => {
-  const root = useRef<HTMLDivElement>(null), bubble = useRef<HTMLParagraphElement>(null), parts = useRef<{ w: Actor; d: Director } | null>(null);
+  const root = useRef<HTMLDivElement>(null), bubble = useRef<HTMLDivElement>(null), parts = useRef<{ w: Actor; d: Director } | null>(null);
   const mode = useSyncExternalStore(onWaveMode, waveMode), { locale } = useI18n(), [line, setLine] = useState<string | null>(null);
   const off = mode === 'off';
   useEffect(() => {
@@ -30,6 +30,6 @@ const WaveLayer = ({ size = 1, speed = 1 }: { size?: number; speed?: number }) =
   }, [off]);
   useEffect(() => { const p = parts.current; if (p) { p.d.locale = locale; p.d.setMode(mode); p.w.k = size; p.w.speed = speed; } }, [locale, mode, size, speed, off]);
   if (off) return null;
-  return <div className="wave-layer" ref={root}><p ref={bubble} className="wave-says" role="status" hidden={!line}>{line}</p></div>;
+  return <div className="wave-layer" ref={root}><div ref={bubble} className="wave-says" role="status" hidden={!line}>{line}</div></div>;
 };
 export default WaveLayer;

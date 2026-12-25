@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, onboard, test } from './fixtures';
+import { en } from '../../src/i18n/en';
+import { ru } from '../../src/i18n/ru';
+import { ar } from '../../src/i18n/ar';
 
 // A small laptop has 1366 x 768 pixels; with the browser's own bars about 640 are left for a page.
 test.use({ viewport: { width: 1366, height: 640 }, isMobile: false, hasTouch: false });
@@ -26,7 +29,7 @@ for (const locale of ['en', 'ru', 'ar'] as const) {
     await page.goto('/play/where');
     await inSight(page, page.locator('main button').last());
     await page.goto('/lectures/new');
-    await inSight(page, page.locator('main button.btn-lip').first());
+    await inSight(page, page.getByRole('button', { name: { en, ru, ar }[locale].lectures.start }));
     // The tutor's first question and all its ideas stand above the message box, not behind it.
     await page.goto('/tutor');
     const ideas = page.locator('section[aria-live="polite"]');

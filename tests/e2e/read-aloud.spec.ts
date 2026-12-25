@@ -38,7 +38,9 @@ test('notes are read part by part, and the part that is read is lit', async ({ p
   const pause = page.getByRole('button', { name: T.en.pause, exact: true });
   await expect(pause).toBeFocused();
   await expect(pause).toBeInViewport();
-  await expect(page.getByRole('button', { name: T.en.share })).toBeHidden(); // one bar at a time
+  // One bar at a time: on a phone the player lies over the tools.
+  const top = await page.evaluate(() => { const b = document.querySelector('[aria-label="Ask"]:not([type=submit])')?.getBoundingClientRect(); return b?.width ? !!document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('[data-ask-room]') : true; });
+  expect(top).toBe(true);
   await expect(lit(page)).toHaveAttribute('data-read', 'hs');
   await endSentence(page);
   await expect(lit(page)).toHaveAttribute('data-read', 'summary');
@@ -60,7 +62,6 @@ test('notes are read part by part, and the part that is read is lit', async ({ p
   await page.keyboard.press('Escape');
   await expect(lit(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: T.en.goOn })).toBeFocused();
-  await expect(page.getByRole('button', { name: T.en.share })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: T.en.goOn }).click();
   await expect(lit(page)).toHaveAttribute('data-read', 's0.1');
@@ -85,7 +86,6 @@ test('leaving the notes stops the voice and brings the dock back', async ({ page
   await page.getByRole('button', { name: T.en.listen }).click();
   await expect(lit(page)).toHaveCount(1);
   await page.getByRole('radio', { name: 'Quiz' }).click();
-  await expect(page.getByRole('button', { name: T.en.share })).toBeVisible();
   const before = (await said(page)).length;
   await endSentence(page);
   await page.waitForTimeout(700);

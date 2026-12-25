@@ -7,7 +7,7 @@ import { useKeepAwake } from '@/features/lectures/useKeepAwake';
 import type { MomentTexts } from './momentTexts';
 
 /** A button that can be hit without looking. */
-const BIG = 'flex flex-col items-center justify-center press rounded-2xl text-center font-bold leading-tight transition-transform duration-150';
+const BIG = 'flex flex-col items-center justify-center press rounded-xl text-center font-bold leading-tight transition-transform duration-150';
 
 /** The player for walking, the bus and the gym: three big buttons, and the screen stays on. */
 export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, asking, marks, justMarked, onPress, onAgain, onMark, onClose, children }: {

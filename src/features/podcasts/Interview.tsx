@@ -158,7 +158,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
         {heading}
         <div className="flex items-end gap-3">
           <HostFace host={0} tone="excited" talks speaking={speaking} className="size-20 shrink-0" />
-          <p dir="auto" className="min-w-0 flex-1 rounded-2xl rounded-es-sm bg-brand-600 px-4 py-3 text-lg font-semibold leading-snug text-white">{end.goodbye}</p>
+          <p dir="auto" className="min-w-0 flex-1 rounded-xl rounded-es-sm bg-brand-600 px-4 py-3 text-lg font-semibold leading-snug text-white">{end.goodbye}</p>
         </div>
         {end.mend.length > 0 && (
           <section className="space-y-4 border-t-2 border-fg pt-5">
@@ -237,7 +237,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
             );
           })}
         </div>
-        <div aria-live="polite" className="min-h-24 rounded-2xl bg-white/12 px-4 py-3 text-lg font-semibold leading-snug sm:text-xl">
+        <div aria-live="polite" className="min-h-24 rounded-xl bg-white/12 px-4 py-3 text-lg font-semibold leading-snug sm:text-xl">
           {busy ? <Shimmer text={busy === 'end' ? tx.ending : tx.thinking(host)} />
             : talk.now && <p key={talk.now.ask} className="animate-fade-in" dir="auto">{talk.now.react && <span className="block font-normal">{talk.now.react}</span>}{talk.now.ask}</p>}
         </div>
@@ -272,8 +272,8 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           </div>
           <ol className="space-y-3">{talk.said.map((s, i) => (
             <li key={i} className="space-y-1.5">
-              <p className="w-fit max-w-[90%] rounded-2xl bg-surface-2 px-3.5 py-2" dir="auto">{ltr(s.ask)}</p>
-              <p className={cn('ms-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 [overflow-wrap:anywhere]', s.answer ? 'bg-brand-600 text-white' : 'text-muted ring-1 ring-inset ring-line')} dir="auto">{ltr(s.answer || tx.passed)}</p>
+              <p className="w-fit max-w-[90%] rounded-xl bg-surface-2 px-3.5 py-2" dir="auto">{ltr(s.ask)}</p>
+              <p className={cn('ms-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl px-3.5 py-2 [overflow-wrap:anywhere]', s.answer ? 'bg-brand-600 text-white' : 'text-muted ring-1 ring-inset ring-line')} dir="auto">{ltr(s.answer || tx.passed)}</p>
             </li>
           ))}</ol>
         </section>

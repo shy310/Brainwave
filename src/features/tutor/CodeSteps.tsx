@@ -24,7 +24,7 @@ export const Listing = ({ tx, lines, steps, at, next, asking }: { tx: CodeTexts;
   return (
     <div className="@container bg-navy p-3 text-white sm:p-5">
       <div className="flex flex-col gap-4 text-[0.9375rem] @2xl:flex-row @2xl:items-start @2xl:gap-6 @2xl:text-base" dir="ltr">
-        <pre ref={box} tabIndex={0} role="region" aria-label={tx.program} className="max-h-[46dvh] min-w-0 overflow-auto rounded-2xl bg-black/35 py-3 font-mono leading-7 @2xl:max-h-[60dvh] @2xl:flex-1" data-testid="program">
+        <pre ref={box} tabIndex={0} role="region" aria-label={tx.program} className="max-h-[46dvh] min-w-0 overflow-auto rounded-xl bg-black/35 py-3 font-mono leading-7 @2xl:max-h-[60dvh] @2xl:flex-1" data-testid="program">
           {lines.map((line, i) => {
             const n = i + 1, on = step?.line === n, coming = next === n;
             return (

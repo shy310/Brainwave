@@ -26,7 +26,7 @@ test('long names without spaces never make a 320px screen scroll sideways', asyn
 
   for (const path of ['/lectures', '/lectures/lec1', '/lectures/review', '/lectures/study?folder=f1', '/groups', '/videos']) {
     await page.goto(path);
-    await expect(page.getByText(/Thermodynamics_and/).first()).toBeVisible();
+    await expect(page.getByText(/Thermodynamics_and/).filter({ visible: true }).first()).toBeVisible();
     expect(await hasHorizontalOverflow(page), path).toBe(false);
   }
 });

@@ -28,16 +28,16 @@ for (const locale of ['en', 'he', 'ar'] as const) {
 }
 
 for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
-  test(`the name of the open place stays on its blue (${locale})`, async ({ page }) => {
+  test(`the name of the open place stays in its place in the bar (${locale})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await onboard(page, { locale });
     for (const path of ['/', '/learn', '/lectures', '/videos', '/podcasts']) {
       await page.goto(path);
-      await expect(page.locator('.tab-item[aria-current] span')).toBeVisible();
+      await expect(page.locator('.tab-bar a[aria-current] span')).toBeVisible();
       const out = await page.evaluate(() => {
         const range = document.createRange();
-        range.selectNodeContents(document.querySelector('.tab-item[aria-current] span')!);
-        const pill = document.querySelector('.tab-item[aria-current]')!, b = pill.getBoundingClientRect(), r = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
+        range.selectNodeContents(document.querySelector('.tab-bar a[aria-current] span')!);
+        const pill = document.querySelector('.tab-bar a[aria-current]')!, b = pill.getBoundingClientRect(), r = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
         return [...range.getClientRects()].map((t) => {
           // Where the lowest letters end: how far the corner comes in at that height.
           const low = Math.max(0, r - (b.bottom - (t.bottom - t.height * 0.25))), corner = r - Math.sqrt(r * r - Math.min(r, low) ** 2);

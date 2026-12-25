@@ -7,7 +7,8 @@ const lecture = { id: 'l1', title: 'Lecture', source: 'text', language: 'auto', 
   slides_text: null, notes: null, quiz: null, flashcards: null, folder_id: null, created_at: '2026-11-03T10:00:00.000Z', updated_at: '' };
 const folders = ['Math', 'Physics', 'History'].map((name, position) => ({ id: name.toLowerCase(), name, position, created_at: String(position) }));
 
-const setup = async (page: Page, hebrew: boolean) => {
+const setup = async (page: Page, hebrew: boolean, phone = false) => {
+  if (phone) await page.setViewportSize({ width: 700, height: 844 });
   await onboard(page, { hebrew });
   await page.evaluate(([l, f]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.lectureFolders', JSON.stringify(f)); }, [lecture, folders] as const);
   await page.goto('/lectures');
@@ -19,17 +20,18 @@ const center = async (l: Locator) => { const b = (await l.boundingBox())!; retur
 const savedOrder = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('bw.lectureFolders')!) as { name: string; position: number }[])
   .sort((a, b) => a.position - b.position).map((f) => f.name));
 
-for (const lang of ['en', 'he'] as const) {
+// A row of chips on a phone or tablet, a list on a computer.
+for (const phone of [false, true]) for (const lang of ['en', 'he'] as const) {
   const t = lang === 'he' ? he : en;
 
-  test(`drag a folder to a new place with the mouse (${lang})`, async ({ page }) => {
-    await setup(page, lang === 'he');
+  test(`drag a folder to a new place with the mouse (${lang}, ${phone ? 'row' : 'list'})`, async ({ page }) => {
+    await setup(page, lang === 'he', phone);
     const nav = page.getByRole('navigation', { name: t.lectures.library.folders });
     const from = await center(nav.getByRole('button', { name: /Math/ }));
     const to = await center(nav.getByRole('button', { name: /History/ }));
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
-    await page.mouse.move(from.x + (to.x - from.x) / 2, from.y, { steps: 5 });
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
     await page.mouse.move(to.x, to.y, { steps: 5 });
     await page.mouse.up();
     await expect.poll(() => savedOrder(page)).toEqual(['Physics', 'History', 'Math']);
@@ -40,13 +42,13 @@ for (const lang of ['en', 'he'] as const) {
     await expect(nav.getByRole('button').nth(3)).toContainText('Math');
   });
 
-  test(`long-press and drag on touch; a quick swipe doesn't reorder (${lang})`, async ({ page }) => {
-    await setup(page, lang === 'he');
+  test(`long-press and drag on touch; a quick swipe doesn't reorder (${lang}, ${phone ? 'row' : 'list'})`, async ({ page }) => {
+    await setup(page, lang === 'he', phone);
     const nav = page.getByRole('navigation', { name: t.lectures.library.folders });
     const chip = nav.getByRole('button', { name: /History/ });
     const from = await center(chip);
     const to = await center(nav.getByRole('button', { name: /Math/ }));
-    const touch = (type: string, x: number) => chip.dispatchEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: from.y, bubbles: true });
+    const touch = (type: string, x: number, y = from.y) => chip.dispatchEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y, bubbles: true });
 
     // A quick swipe: no reordering.
     await touch('pointerdown', from.x);
@@ -57,9 +59,9 @@ for (const lang of ['en', 'he'] as const) {
     // Long press, then drag onto Math.
     await touch('pointerdown', from.x);
     await page.waitForTimeout(450);
-    await touch('pointermove', (from.x + to.x) / 2);
-    await touch('pointermove', to.x);
-    await touch('pointerup', to.x);
+    await touch('pointermove', (from.x + to.x) / 2, (from.y + to.y) / 2);
+    await touch('pointermove', to.x, to.y);
+    await touch('pointerup', to.x, to.y);
     await expect.poll(() => savedOrder(page)).toEqual(['History', 'Math', 'Physics']);
   });
 }

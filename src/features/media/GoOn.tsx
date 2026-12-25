@@ -20,7 +20,7 @@ export const GoOnCard = ({ kind, item, to }: { kind: MediaKind; item: { id: stri
   const tx = GO_ON_TEXTS[locale];
   return (
     <Link to={to} data-testid="go-on" className="press group mx-auto flex max-w-3xl items-center gap-4 rounded-[var(--radius-card)] bg-surface p-3 sm:p-4">
-      <Cover kind={kind} seed={item.id} plain className={cn('shrink-0 rounded-2xl', kind === 'video' ? 'w-24 sm:w-36' : 'w-16 sm:w-20')} />
+      <Cover kind={kind} seed={item.id} plain className={cn('shrink-0 rounded-xl', kind === 'video' ? 'w-24 sm:w-36' : 'w-16 sm:w-20')} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-link">{tx.title}</span>
         <span className="line-clamp-2 text-lg font-extrabold tracking-tight leading-snug [overflow-wrap:anywhere]" dir="auto">{item.title}</span>

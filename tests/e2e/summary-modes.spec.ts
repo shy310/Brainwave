@@ -26,7 +26,7 @@ for (const lang of ['en', 'he'] as const) {
     await onboard(page, { hebrew: lang === 'he' });
     // A new style is chosen in the Customize sheet and applied with Apply.
     const pickStyle = async (name: string) => {
-      await page.getByRole('toolbar').getByRole('button', { name: t.lectures.options.customize }).click();
+      await page.getByRole('button', { name: new RegExp(`^${t.lectures.options.customize}: `) }).click();
       const sheet = page.getByRole('dialog', { name: t.lectures.options.customizeTitle });
       await sheet.getByRole('radio', { name: new RegExp(`^${name}`) }).click();
       await sheet.getByRole('button', { name: t.lectures.options.apply }).click();

@@ -181,7 +181,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                 <input ref={input} aria-label={tx.answer} aria-describedby={hint ? 'word-hint' : undefined} value={text} readOnly={Boolean(tiles)} lang={lang} dir={dir} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done" maxLength={160}
                   onChange={(e) => setText(e.target.value)}
                   className="h-16 w-full rounded-xl border-2 border-line bg-surface px-4 text-2xl font-semibold text-fg transition-[border-color,box-shadow] duration-200 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15" />
-                <p id="word-hint" role="status" className={cn('rounded-2xl font-medium', !hint && 'sr-only', hint && 'bg-surface-2 px-4 py-3')}>{hint && `${tx.almost[hint]} ${tx.once}`}</p>
+                <p id="word-hint" role="status" className={cn('rounded-xl font-medium', !hint && 'sr-only', hint && 'bg-surface-2 px-4 py-3')}>{hint && `${tx.almost[hint]} ${tx.once}`}</p>
                 {tiles ? (
                   <div dir={dir} className="flex flex-wrap gap-2">
                     {tiles.letters.map((l, i) => <button key={i} type="button" lang={lang} disabled={tiles.used.includes(i)} onClick={() => tap([...tiles.used, i])} className="flex size-12 items-center justify-center rounded-xl bg-surface-2 text-xl font-bold ring-1 ring-inset ring-line disabled:opacity-25">{l}</button>)}

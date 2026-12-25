@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { useHideTabBar } from '@/app/chrome';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Segmented } from '@/ui/Segmented';
 import { reducedMotion } from '@/ui/motion';
 import { VOICE_PAIRS } from '@shared/tts';
@@ -153,14 +152,14 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
         </div>
       </div>
       {showLook && (
-        <Card className="space-y-4 p-4 animate-rise print:hidden">
+        <div className="animate-rise space-y-4 border-y-[1.5px] border-line py-5 print:hidden">
           <div className="space-y-2">
             <p className="text-sm font-semibold" id="read-size">{tr.size}</p>
             <div role="radiogroup" aria-labelledby="read-size" className="flex gap-2">
               {SIZES.map((s, i) => (
                 <button key={s} type="button" role="radio" aria-checked={look.size === i} aria-label={tr.sizes[i]} title={tr.sizes[i]} onClick={() => change({ size: i })}
                   style={{ fontSize: `${s}rem` }}
-                  className={cn('flex h-12 flex-1 items-center justify-center rounded-2xl font-bold transition-colors', look.size === i ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800')}>
+                  className={cn('flex h-12 flex-1 items-center justify-center rounded-xl font-bold transition-colors', look.size === i ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800')}>
                   <span aria-hidden="true">{{ en: 'Aa', ru: 'Аа', he: 'אב', ar: 'أب' }[locale]}</span>
                 </button>
               ))}
@@ -171,7 +170,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
             <Segmented fill label={tr.spacing} value={String(look.spacing)} onChange={(v) => change({ spacing: Number(v) })} options={tr.spacings.map((label, i) => ({ value: String(i), label }))} />
             {lang === 'ar' && <p className="text-sm text-muted">{tr.joined}</p>}
           </div>
-        </Card>
+        </div>
       )}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the player's buttons do the same from the keyboard */}
       <div ref={root} onClickCapture={onTap} data-spacing={look.spacing || undefined} data-joined={lang === 'ar' || undefined}
@@ -189,8 +188,8 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
                 <p className="min-w-0 truncate font-semibold" dir="auto">{ended ? tr.done : parts[at].under || tr.player}</p>
                 <p className="shrink-0 tabular-nums text-muted">{tr.part(ended ? parts.length : at + 1, parts.length)}</p>
               </div>
-              <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                <div className="h-full origin-left rounded-full bg-brand-600 transition-transform duration-300 ease-out" style={{ transform: `scaleX(${ended ? 1 : at / parts.length})` }} />
+              <div aria-hidden="true" className="h-2 overflow-hidden rounded bg-line">
+                <div className="h-full origin-left bg-brand-600 transition-transform duration-300 ease-out" style={{ transform: `scaleX(${ended ? 1 : at / parts.length})` }} />
               </div>
               <div className="flex items-center gap-1">
                 {/* In every language "play" points to the right, as in the players students know. */}

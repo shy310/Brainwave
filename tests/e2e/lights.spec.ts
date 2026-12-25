@@ -103,7 +103,7 @@ for (const [mode, theme] of [['guess', 'light'], ['build', 'dark']] as const) te
     const [number, unit] = await page.locator('p[role="status"]').evaluate((p) => ['0.6', 'A'].map((x) => { const node = p.firstChild!, at = node.textContent!.indexOf(x), r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + x.length); return r.getBoundingClientRect().left; }));
     expect(unit).toBeGreaterThan(number);
     for (const a of [words.acts.side, words.acts.row, words.acts.switch]) await page.getByRole('button', { name: a, exact: true }).click();
-  } else await page.locator('.grid button').first().click();
+  } else await page.locator('main .grid button').first().click();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect(await violations(page)).toEqual([]);
 });

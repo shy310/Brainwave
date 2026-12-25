@@ -74,7 +74,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
 test('in a lecture’s own deck, with the keyboard, and closed half way', async ({ page }) => {
   const tx = QUIZ_ME_TEXTS.en;
   await open(page, 'en', '/lectures/deck');
-  await page.getByRole('radio', { name: 'Cards', exact: true }).click();
+  await page.getByRole('radio', { name: /^Cards/ }).click();
   await page.getByRole('button', { name: tx.title }).click();
   const d = page.getByRole('dialog', { name: tx.title });
   await expect(d.getByRole('button', { name: tx.start })).toBeFocused();

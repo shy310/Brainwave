@@ -18,11 +18,13 @@ test('home: today\'s path, the launcher straight to the task, recent lectures', 
   // The latest lecture is the next step after it.
   await expect(next.getByRole('link', { name: /Newest/ })).toHaveAttribute('href', '/lectures/a');
   const quick = page.getByRole('navigation', { name: en.home.quick.title });
-  await expect(quick.getByRole('link', { name: en.home.record })).toHaveAttribute('href', '/lectures/new');
+  await expect(quick.getByRole('link', { name: en.home.quick.record })).toHaveAttribute('href', '/lectures/new');
   await expect(quick.getByRole('link', { name: en.home.quick.upload })).toHaveAttribute('href', '/lectures/new?tab=upload');
-  // Every other tool is one tap away on the launcher.
-  await expect(quick.getByRole('link', { name: en.home.quick.grade })).toHaveAttribute('href', '/grader');
-  await expect(quick.getByRole('link', { name: en.home.quick.groups })).toHaveAttribute('href', '/groups');
+  // Every other tool is in "Study tools", on every page.
+  await page.getByRole('button', { name: en.shell.studyTitle }).click();
+  const tools = page.getByRole('dialog', { name: en.shell.studyTitle });
+  for (const to of ['/grader', '/groups', '/words', '/practice', '/exams', '/calendar', '/play', '/videos', '/podcasts', '/tutor', '/search']) await expect(tools.locator(`a[href="${to}"]`)).toBeVisible();
+  await page.keyboard.press('Escape');
 
   // Recent lectures, newest first.
   const recent = page.getByRole('region', { name: en.home.recent });

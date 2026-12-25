@@ -80,7 +80,7 @@ test('paste a lecture, get notes, transcript, quiz, flashcards and answers', asy
   await expect(page.getByText('Card 2 of 2')).toBeVisible();
 
   // Ask opens the tutor about this lecture.
-  await page.getByRole('toolbar').getByRole('button', { name: 'Ask', exact: true }).click();
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'What were the main points?' }).click();
   await expect(page.getByText('In the lecture, the derivative was the slope.')).toBeVisible();
   const tutorInput = calls.tutor[0].input as { lecture: { text: string } };

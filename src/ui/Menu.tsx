@@ -53,7 +53,7 @@ export const Menu = ({ label, icon, items, align = 'start', above, trigger }: {
         )}
       {open && (
         <div ref={list} id={id} role="menu" aria-label={label}
-          className={cn('absolute z-50 min-w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-[1.5px] border-line bg-surface p-1.5 text-fg shadow-[var(--shadow-float)] animate-pop-in',
+          className={cn('absolute z-50 min-w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border-[1.5px] border-line bg-surface p-1.5 text-fg shadow-[var(--shadow-float)] animate-pop-in',
             above ? 'bottom-full mb-2' : 'top-11', align === 'end' ? 'end-0' : 'start-0',
             // Grow out of the button that opened it.
             above

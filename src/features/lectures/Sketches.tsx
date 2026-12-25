@@ -60,7 +60,7 @@ export const MapSketch = ({ headings, busy }: { headings: string[]; busy?: boole
     {CORNERS.map(([x, y], i) => (
       <span key={i} style={{ left: `${(x / 300) * 100}%`, top: `${(y / 170) * 100}%` }}
         className={cn('absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center text-brand-950', i % 2 ? 'bg-accent-400' : 'bg-brand-100',
-          headings[i] ? 'min-h-9 w-max max-w-[42%] rounded-2xl px-3 py-1.5' : 'size-5 rounded-full')}>
+          headings[i] ? 'min-h-9 w-max max-w-[42%] rounded-xl px-3 py-1.5' : 'size-5 rounded-full')}>
         {headings[i] && <span className="line-clamp-3" dir="auto"><RichInline text={headings[i]} /></span>}
       </span>
     ))}

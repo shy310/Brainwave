@@ -208,7 +208,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const floating = (x: number, y: number, below: boolean, body: ReactNode, label: string) => createPortal(
     <div role="toolbar" aria-label={label} onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }}
       style={{ left: x, top: y }}
-      className={cn('fixed z-[60] -translate-x-1/2 rounded-2xl border border-line bg-surface p-1.5 animate-pop-in',
+      className={cn('fixed z-[60] -translate-x-1/2 rounded-xl border border-line bg-surface p-1.5 animate-pop-in',
         below ? 'origin-top' : '-translate-y-full origin-bottom')}>
       {body}
     </div>, document.body);

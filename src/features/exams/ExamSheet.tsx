@@ -68,7 +68,7 @@ export const ExamSheet = ({ open, onClose, onSave, exam, pool, title }: {
         {failed && <PartFailed onRetry={retry} />}
         {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
         {source === PICK && (
-          <div role="group" aria-label={te.pickLectures} className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+          <div role="group" aria-label={te.pickLectures} className="divide-y divide-line overflow-hidden rounded-xl border border-line">
             {pool.map((l) => {
               const on = picked.has(l.id);
               return (

@@ -214,7 +214,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
       <div className="max-h-[32vh] overflow-y-auto border-t border-line px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <ol className="mx-auto max-w-xl space-y-2 text-sm">
           {turns.map((x, i) => x.content && (
-            <li key={i} className={cn('rounded-2xl px-3 py-2', x.role === 'user' ? 'ms-auto w-fit max-w-[85%] bg-brand-600 text-white' : 'bg-surface-2')} dir="auto">
+            <li key={i} className={cn('rounded-xl px-3 py-2', x.role === 'user' ? 'ms-auto w-fit max-w-[85%] bg-brand-600 text-white' : 'bg-surface-2')} dir="auto">
               <span className="sr-only">{x.role === 'user' ? t.tutor.you : t.tutor.name}: </span>{x.role === 'user' ? ltr(x.content) : <RichInline text={x.content} />}
               {x.role === 'assistant' && (whole || i < turns.length - 1) && <SumCheck text={x.content} student={saidBy(turns)} />}
             </li>

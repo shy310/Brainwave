@@ -39,6 +39,12 @@ export const onboard = async (page: Page, opts: { name?: string; hebrew?: boolea
   await expect(page).toHaveURL(/\/$/);
 };
 
+/** Any tool, from any page: it is in "Study tools". */
+export const openTool = async (page: Page, t: typeof en, path: string) => {
+  await page.getByRole('button', { name: t.shell.studyTitle }).click();
+  await page.getByRole('dialog', { name: t.shell.studyTitle }).locator(`a[href="${path}"]`).click();
+};
+
 /** True when the page scrolls sideways (a layout bug on phones). */
 export const hasHorizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);

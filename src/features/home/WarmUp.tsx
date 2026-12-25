@@ -16,7 +16,7 @@ import { localDay } from '@shared/activity';
 import { WARM_UP, pickWarmUp, saveWarmUp, warmUpToday, type WarmUpQuestion } from './warmUp';
 
 /** Shown while the questions load, the size of a question, so the page doesn't jump. */
-const WarmUpLoading = () => <div className="h-56 animate-pulse rounded-2xl bg-line/40 motion-reduce:animate-none" aria-hidden="true" />;
+const WarmUpLoading = () => <div className="h-56 animate-pulse rounded-xl bg-line/40 motion-reduce:animate-none" aria-hidden="true" />;
 
 /**
  * Three questions from the student's own cards and quizzes, answered right on Home.

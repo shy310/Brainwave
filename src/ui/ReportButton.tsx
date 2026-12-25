@@ -59,7 +59,7 @@ export const ReportSheet = ({ kind, text, open, onClose }: Props & { open: boole
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-medium">{tr.what}</legend>
             {REASONS.map((r) => (
-              <label key={r} className={cn('flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 has-focus-visible:ring-4 has-focus-visible:ring-brand-500/30', reason === r ? 'border-brand-600 bg-surface-2 font-medium' : 'border-line hover:bg-surface-2')}>
+              <label key={r} className={cn('flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 has-focus-visible:ring-4 has-focus-visible:ring-brand-500/30', reason === r ? 'border-brand-600 bg-surface-2 font-medium' : 'border-line hover:bg-surface-2')}>
                 <input type="radio" name={group} value={r} checked={reason === r} onChange={() => setReason(r)} className="size-5 shrink-0 appearance-none rounded-full border-2 border-muted bg-surface outline-none checked:border-[6px] checked:border-brand-600 dark:checked:border-brand-300" />
                 {tr.reasons[r]}
               </label>

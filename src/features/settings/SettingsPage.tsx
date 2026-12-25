@@ -192,7 +192,7 @@ export default function SettingsPage() {
         </ExpandRow>
       </ListSection>
       {/* Out of the page: its parts come in one after another, and this would wait its turn. */}
-      {unsaved && createPortal(<div className="animate-fade-in fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-2xl bg-surface shadow-[var(--shadow-float)] lg:bottom-6"><Alert tone="error">{t.auth.errors.generic}</Alert></div>, document.body)}
+      {unsaved && createPortal(<div className="animate-fade-in fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-surface shadow-[var(--shadow-float)] lg:bottom-6"><Alert tone="error">{t.auth.errors.generic}</Alert></div>, document.body)}
     </div>
   );
 }

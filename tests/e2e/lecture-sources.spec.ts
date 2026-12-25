@@ -93,16 +93,14 @@ for (const lang of ['en', 'he'] as const) {
     await page.getByRole('button', { name: tl.yt.go }).click();
     await expect(page.getByText(tl.yt.reading)).toBeVisible();
 
-    // Leave without being asked to stay: it goes on in the side panel (a chip on smaller screens).
+    // Leave without being asked to stay: it goes on behind a chip in the corner, and Wave works on it.
     await page.getByRole('link', { name: t.nav.learn }).first().click();
     await expect(page).toHaveURL(/\/learn$/);
-    const wide = (page.viewportSize()?.width ?? 0) >= 1280;
-    if (wide) {
-      // Wave says what it's doing and works on it with a magnifying glass; the job is listed under it.
-      await expect(page.getByRole('region', { name: t.jobs.title }).getByText(t.jobs.doing.youtube)).toBeVisible();
-      await expect(page.locator('aside image[href*="magnifier"]')).toBeAttached();
-    }
-    else await expect(page.getByRole('button', { name: t.jobs.count(1) })).toBeVisible();
+    const chip = page.getByRole('button', { name: t.jobs.count(1) });
+    await expect(page.locator('.wave-self')).toBeVisible();
+    await chip.click();
+    await expect(page.getByText(t.jobs.doing.youtube)).toBeVisible();
+    await chip.click();
 
     // Done (with its notes written too): open it from there.
     release();

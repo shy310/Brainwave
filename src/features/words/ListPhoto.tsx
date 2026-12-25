@@ -16,8 +16,8 @@ export const ListPhoto = ({ tx, urls, at, className }: {
     if (v && at !== undefined) v.scrollTo({ top: at * v.scrollHeight - v.clientHeight / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [at, big]);
   return (
-    <div className={cn('relative overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line', className)}>
-      <div ref={view} dir="ltr" tabIndex={0} role="group" aria-label={tx.photoOf} className="size-full overflow-auto overscroll-contain rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600">
+    <div className={cn('relative overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line', className)}>
+      <div ref={view} dir="ltr" tabIndex={0} role="group" aria-label={tx.photoOf} className="size-full overflow-auto overscroll-contain rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600">
         {urls.map((u) => <img key={u} src={u} alt="" className={cn('block h-auto max-w-none', big ? 'w-[220%]' : 'w-full')} />)}
       </div>
       <div className="absolute bottom-2 end-2"><Button size="icon" variant="secondary" aria-label={big ? tx.smaller : tx.bigger} onClick={() => setBig(!big)}>

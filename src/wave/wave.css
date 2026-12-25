@@ -12,5 +12,5 @@
 .wave-item .snd { stroke: #0064e6; } .wave-item .lnk { stroke: #0064e6; }
 .wave-item .done .h { stroke: #0b2559; stroke-width: 5; } .wave-item .done .b { stroke: #9db9e2; } .wave-item .done .c { stroke: #0064e6; } .wave-item .done .ax { stroke: #9db9e2; stroke-width: 1.600; }
 .wave-layer .wave-says { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(220px, 52vw); padding: 8px 13px; border-radius: 14px; background: #fff; color: #0b2559; box-shadow: 0 0 0 1.500px #b7d0f3; font: 600 15px/1.300 'Rubik Variable', sans-serif; unicode-bidi: plaintext; text-align: start; }
-.wave-says[data-side=left] { border-end-end-radius: 3px; } .wave-says[data-side=right] { border-end-start-radius: 3px; }
+.wave-says[data-from=left] { border-end-end-radius: 3px; } .wave-says[data-from=right] { border-end-start-radius: 3px; }
 .wave-says[hidden] { display: none; }

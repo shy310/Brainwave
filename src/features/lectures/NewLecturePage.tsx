@@ -510,7 +510,7 @@ export default function NewLecturePage() {
 
         {mode === 'audio' && tab === 'record' && (
           // The stage: the same dark place before and while recording, so pressing "record" changes what is on it and not the page.
-          <div className={cn('rounded-[var(--radius-card)] bg-navy px-5 pb-6 text-white short:pb-4', recordingActive ? 'pt-24 short:pt-16' : 'pt-6')}>
+          <div className={cn('rounded-[var(--radius-card)] bg-navy px-5 pb-6 text-white short:pb-4', recordingActive ? 'pt-20 sm:pt-24 short:pt-16' : 'pt-6')}>
             {phase === 'setup' && (
               <>
                 <Button size="xl" block icon={<Mic className="size-6" weight="fill" />} onClick={startRecording}>{t.lectures.start}</Button>
@@ -554,7 +554,7 @@ export default function NewLecturePage() {
                   </button>
                 </div>
                 {/* Mark what matters: it gets extra weight in the notes, quiz and flashcards. */}
-                <div className="mt-6 space-y-1.5 short:mt-4">
+                <div className="mt-4 space-y-1.5 sm:mt-6 short:mt-4">
                   <button type="button" onClick={markNow} aria-describedby="mark-hint"
                     className="press mx-auto inline-flex h-12 items-center gap-2 rounded-xl bg-accent-400 px-5 font-semibold text-brand-950 hover:bg-accent-300">
                     <Star className="size-5" weight="fill" />{t.lectures.marks.mark}

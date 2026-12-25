@@ -191,7 +191,7 @@ export default function LecturesPage() {
             )}
             {shownFolders.map((f) => (
               <button key={f.id} type="button" {...drag.itemProps(f.id)}
-                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
+                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none lg:touch-pan-y', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
                 aria-pressed={activeFolder === f.id} onClick={() => { setFolder(f.id); setRenaming(false); }}>
                 <i aria-hidden="true" className="h-4 w-[5px] shrink-0 rounded-[3px]" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
               </button>

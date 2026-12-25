@@ -12,12 +12,13 @@ export const moveItem = <T,>(list: T[], from: number, to: number): T[] => {
 /**
  * Where a dragged item lands: the place of the item under the pointer, or of
  * the nearest one. Uses the items' real boxes, so it works left-to-right and
- * right-to-left alike. Pure.
+ * right-to-left alike, and with `y` also for a list from top to bottom. Pure.
  */
-export const dropIndex = (x: number, boxes: { left: number; right: number }[]): number => {
+export const dropIndex = (x: number, boxes: { left: number; right: number; top?: number; bottom?: number }[], y = 0): number => {
   let best = 0, bestDist = Infinity;
   boxes.forEach((b, i) => {
-    const dist = x < b.left ? b.left - x : x > b.right ? x - b.right : 0;
+    const { top = y, bottom = y } = b;
+    const dist = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(top - y, 0, y - bottom));
     if (dist < bestDist) { best = i; bestDist = dist; }
   });
   return best;
@@ -27,7 +28,7 @@ const LONG_PRESS_MS = 350;
 const MOVE_PX = 5;
 
 /**
- * Drag to reorder a horizontal row of chips, with mouse (after a small move)
+ * Drag to reorder a row of chips (phone) or a list (computer), with mouse (after a small move)
  * or touch (after a long press, so ordinary swipes still scroll). The order
  * changes live; `onDrop` gets the final ids. A drag never counts as a click.
  */
@@ -73,8 +74,8 @@ export const useDragReorder = (ids: string[], onDrop: (ids: string[]) => void) =
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     }
     const list = current.current;
-    const boxes = list.map((id) => items.current.get(id)?.getBoundingClientRect() ?? { left: 0, right: 0 });
-    const to = dropIndex(e.clientX, boxes);
+    const boxes = list.map((id) => items.current.get(id)?.getBoundingClientRect() ?? { left: 0, right: 0, top: 0, bottom: 0 });
+    const to = dropIndex(e.clientX, boxes, e.clientY);
     const from = list.indexOf(s.id);
     if (to !== from) setOrder(moveItem(list, from, to));
   };

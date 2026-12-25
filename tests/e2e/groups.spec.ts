@@ -1,4 +1,4 @@
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, openTool } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -16,7 +16,7 @@ for (const lang of ['en', 'he'] as const) {
     await onboard(page, { hebrew: lang === 'he' });
     await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
     await page.goto('/');
-    await page.getByRole('navigation', { name: t.home.quick.title }).getByRole('link', { name: t.home.quick.groups }).click();
+    await openTool(page, t, '/groups');
     await expect(page.getByText(tg.empty)).toBeVisible();
     await page.getByRole('button', { name: tg.create }).click();
     await page.getByRole('textbox', { name: tg.name }).fill('Calculus study group');
@@ -118,13 +118,12 @@ for (const lang of ['en', 'he'] as const) {
   });
 }
 
-test('the Lectures page has the study tools: review, games, study groups and the class schedule', async ({ page }) => {
+test('every page has the study tools: review, games, study groups, exams and the calendar', async ({ page }) => {
   await onboard(page);
   await page.goto('/lectures');
-  const tools = page.getByRole('region', { name: en.lectures.tools.title });
-  for (const [name, path] of [[en.lectures.tools.review, '/lectures/review'], [en.lectures.tools.weak, '/practice'], [en.lectures.tools.exams, '/exams'], [en.lectures.tools.games, '/play'], [en.lectures.tools.groups, '/groups'], [en.lectures.tools.calendar, '/calendar']]) {
-    await expect(tools.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', path);
+  for (const [name, path] of [[en.lectures.tools.weak, '/practice'], [en.lectures.tools.words, '/words'], [en.lectures.tools.exams, '/exams'], [en.lectures.tools.calendar, '/calendar'], [en.lectures.tools.games, '/play'], [en.lectures.tools.groups, '/groups']] as const) {
+    await openTool(page, en, path);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole('heading', { level: 1 }), name).toBeVisible();
   }
-  await tools.getByRole('link', { name: new RegExp(en.lectures.tools.games) }).click();
-  await expect(page.getByRole('heading', { level: 1, name: en.game.title })).toBeVisible();
 });

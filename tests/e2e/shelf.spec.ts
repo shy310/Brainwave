@@ -15,7 +15,7 @@ test('the game played last stands in front the next time, beside new ones', asyn
   // From a row further down.
   await page.getByRole('region', { name: SHELF_TEXTS.en.nature }).getByRole('link', { name: new RegExp(en.game.moon.name.replace('?', '\\?')) }).click();
   await expect(page.getByRole('heading', { level: 1, name: en.game.moon.name })).toBeVisible();
-  await page.getByRole('link', { name: en.game.title, exact: true }).click();
+  await page.locator('#main').getByRole('link', { name: en.game.title, exact: true }).click();
   const again = page.getByRole('region', { name: SHELF_TEXTS.en.again });
   await expect(again.getByRole('link').first()).toContainText(en.game.moon.name);
   await expect(again.getByRole('link').first()).toContainText(SHELF_TEXTS.en.last);

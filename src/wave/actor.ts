@@ -60,12 +60,12 @@ export class Actor {
   private sp = {} as Record<Key, Spring>; private nudges: { on: Partial<Pose>; until: number }[] = [];
   private timers: { at: number; ok: () => void; no: (r: unknown) => void; run: number }[] = [];
   private flight: Flight | null = null; private drops: Drop[] = []; private blink = 0; private nextBlink = 1.5; private blinkAt = -1;
-  private p: Record<string, SVGElement> = {}; private was: Record<string, string> = {}; private root: HTMLElement; private self: SVGSVGElement; private itemEl: SVGSVGElement; private dropEls: SVGCircleElement[]; private raf = 0; private last = 0; private slow = 0; private frame = 0; private fade = 1; private els = new Map<string, Element>();
+  private p: Record<string, SVGElement> = {}; private was: Record<string, string> = {}; private root: HTMLElement; private self: SVGSVGElement; private itemEl: SVGSVGElement; private dropEls: SVGCircleElement[]; private raf = 0; private nap = 0; private last = 0; private slow = 0; private frame = 0; private fade = 1; private els = new Map<string, Element>();
   private box: DOMRect;
 
   constructor(root: HTMLElement) {
     this.root = root; const id = `w${Math.random().toString(36).slice(2, 7)}`;
-    const holder = document.createElement('div'); holder.className = 'wave-parts'; holder.innerHTML = HTML(id); root.prepend(holder);
+    const holder = document.createElement('div'); holder.className = 'wave-parts'; holder.setAttribute('aria-hidden', 'true'); holder.innerHTML = HTML(id); root.prepend(holder);
     this.self = holder.querySelector('.wave-self')!; this.itemEl = holder.querySelector('.wave-item')!; this.dropEls = [...holder.querySelectorAll<SVGCircleElement>('.wave-drops circle')];
     holder.querySelectorAll<SVGElement>('[data-p]').forEach((e) => { this.p[e.dataset.p!] = e; });
     this.p.cut.setAttribute('clip-path', `url(#${id}e)`);
@@ -73,11 +73,11 @@ export class Actor {
     this.box = root.getBoundingClientRect();
     this.raf = requestAnimationFrame(this.tick);
   }
-  destroy() { cancelAnimationFrame(this.raf); this.run++; this.timers.forEach((x) => x.no(STOPPED)); this.timers = []; this.root.querySelector('.wave-parts')?.remove(); }
+  destroy() { cancelAnimationFrame(this.raf); clearTimeout(this.nap); this.run++; this.timers.forEach((x) => x.no(STOPPED)); this.timers = []; this.root.querySelector('.wave-parts')?.remove(); }
 
   // ---- what a moment can ask of him
   /** Ends what he was doing; his body goes on from where it is. */
-  begin() { this.run++; const old = this.timers; this.timers = []; old.forEach((x) => x.no(STOPPED)); (Object.keys(FEEL) as Key[]).forEach((key) => this.tune(key)); this.act = {}; this.nudges = []; this.look = this.touch = null; return this.run; }
+  begin() { if (this.nap) this.next(); this.run++; const old = this.timers; this.timers = []; old.forEach((x) => x.no(STOPPED)); (Object.keys(FEEL) as Key[]).forEach((key) => this.tune(key)); this.act = {}; this.nudges = []; this.look = this.touch = null; return this.run; }
   wait(s: number) { const run = this.run; return new Promise<void>((ok, no) => this.timers.push({ at: this.t + s, ok, no, run })); }
   feel(name: Feeling | null) { this.feeling = name ? FEELINGS[name] : {}; return this; }
   do(act: Partial<Pose>) { Object.assign(this.act, act); return this; }
@@ -180,8 +180,11 @@ export class Actor {
   /** Where his ground is now: on the edge, or behind it. */
   private at(): Point | null { const e = this.spot && this.where(this.spot); if (!e) return null; const d = this.sp.d.v; return e.side ? { x: e.x + e.side * (56 - d) * this.k, y: e.y } : { x: e.x, y: e.y + d * this.k }; }
   private pose(): Pose { const q = {} as Pose; (Object.keys(REST) as (keyof Pose)[]).forEach((key) => { q[key] = this.sp[key].v; }); return q; }
+  /** The next picture. Away he costs almost nothing, and asleep he breathes in slow steps: a phone's battery counts too. */
+  private next(ms = 0) { cancelAnimationFrame(this.raf); clearTimeout(this.nap); this.nap = 0; if (ms) this.nap = window.setTimeout(() => this.tick(performance.now()), ms); else this.raf = requestAnimationFrame(this.tick); }
+  private get gone() { return !this.here && !this.flight && !this.timers.length && !this.drops.length && !this.item.on && this.item.s < 0.02; }
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick);
+    this.next(this.gone ? 250 : this.feeling === FEELINGS.sleepy && !this.flight && this.fade === 1 && this.sp.openA.v < 0.05 ? 66 : 0);
     const real = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
     // A weak phone: draw every second frame, keep the timing.
     this.slow = this.slow * 0.96 + (real > 0.026 ? 0.04 : 0); this.frame++;
@@ -257,7 +260,7 @@ export class Actor {
     const it = this.item, io = this.itemEl.style, seen = it.s > 0.02; if ((io.display === 'none') === seen) io.display = seen ? '' : 'none';
     if (seen) { const s = k * it.s; io.transform = `translate(${(it.x - 30).toFixed(1)}px,${(it.y - 38).toFixed(1)}px) rotate(${it.r.toFixed(1)}deg) scale(${s.toFixed(3)})`; if (this.itemEl.dataset.kind !== it.kind) this.itemEl.dataset.kind = it.kind; const part = it.part.toFixed(2); if (this.was.part !== part) { this.was.part = part; io.setProperty('--part', part); } }
     this.dropEls.forEach((c, i) => { const d = this.drops[i]; const r = d ? (d.r * Math.min(1, (0.75 - d.t) * 5)).toFixed(1) : '0'; if (this.was[`d${i}`] !== r || d) { this.was[`d${i}`] = r; c.setAttribute('r', r); if (d) { c.setAttribute('cx', d.x.toFixed(1)); c.setAttribute('cy', d.y.toFixed(1)); } } });
-    if (this.bubble) { const b = this.bubble, w = b.offsetWidth, hgt = b.offsetHeight, e = this.spot && this.where(this.spot), rtl = document.documentElement.dir === 'rtl', room = 62 * k, start = rtl && !this.item.on ? this.g.x + room : this.g.x - room - w, other = rtl ? this.g.x - room - w : this.g.x + room, right = this.box.left + start, ok = right > 8 && right + w < window.innerWidth - 8, x = ok ? start : other; b.style.transform = `translate(${clamp(x, 8 - this.box.left, window.innerWidth - w - 8 - this.box.left).toFixed(0)}px,${((e?.y ?? this.g.y) - hgt - 14 * k).toFixed(0)}px)`; b.dataset.side = x < this.g.x ? 'left' : 'right'; }
+    if (this.bubble) { const b = this.bubble, w = b.offsetWidth, hgt = b.offsetHeight, e = this.spot && this.where(this.spot), rtl = document.documentElement.dir === 'rtl', room = 62 * k, start = rtl && !this.item.on ? this.g.x + room : this.g.x - room - w, other = rtl ? this.g.x - room - w : this.g.x + room, right = this.box.left + start, ok = right > 8 && right + w < window.innerWidth - 8, x = ok ? start : other; b.style.transform = `translate(${clamp(x, 8 - this.box.left, window.innerWidth - w - 8 - this.box.left).toFixed(0)}px,${((e?.y ?? this.g.y) - hgt - 14 * k).toFixed(0)}px)`; b.dataset.from = x < this.g.x ? 'left' : 'right'; }
   }
   private props(q: Pose) {
     const on = q.phones, w = 49 * q.sq ** -0.55;

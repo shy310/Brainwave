@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, openTool } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -26,7 +26,7 @@ for (const lang of ['en', 'he'] as const) {
     });
 
     await page.goto('/lectures');
-    await page.getByRole('region', { name: t.lectures.tools.title }).getByRole('link', { name: new RegExp(t.lectures.tools.calendar) }).click();
+    await openTool(page, t, '/calendar');
     await expect(page.getByRole('heading', { level: 1, name: tc.title })).toBeVisible();
     await expect(page.getByText(tc.empty)).toBeVisible();
 

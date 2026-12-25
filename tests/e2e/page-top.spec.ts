@@ -3,7 +3,7 @@ import { expect, onboard, test } from './fixtures';
 const y = (page: import('@playwright/test').Page) => page.evaluate(() => Math.round(window.scrollY));
 
 test('a new page starts at its top, going back returns to the place, and so does a reload', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
+  await page.setViewportSize({ width: 390, height: 500 });
   await onboard(page);
   await page.goto('/learn');
   const link = page.locator('main a[href^="/learn/course/"]').last();

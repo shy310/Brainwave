@@ -64,7 +64,7 @@ export const CodeInput = ({ tx, value, onChange, bad, describedBy, boxRef }: {
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-semibold">{tx.label}</label>
-      <div dir="ltr" className="flex overflow-hidden rounded-2xl bg-navy font-mono text-base leading-7 text-white focus-within:ring-4 focus-within:ring-brand-500/40">
+      <div dir="ltr" className="flex overflow-hidden rounded-xl bg-navy font-mono text-base leading-7 text-white focus-within:ring-4 focus-within:ring-brand-500/40">
         <div aria-hidden="true" className="shrink-0 select-none py-3 ps-3 text-end text-white/60">
           {Array.from({ length: Math.max(lines.length, 5) }, (_, i) => <div key={i} className={cn('rounded-s-md px-2', bad === i + 1 && 'bg-rose-600 text-white')}>{i < lines.length ? i + 1 : '\u00a0'}</div>)}
         </div>
