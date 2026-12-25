@@ -1,3 +1,5 @@
+import { QUOTE_MARKS } from '../../../shared/lectureQuotes.js';
+import { canQuote } from '../../../shared/quotes.js';
 import { defineOp } from '../ops.js';
 import { audience, likesPrompt } from '../prompts.js';
 import type { ChatMessage, ContentPart } from '../openrouter.js';
@@ -109,7 +111,7 @@ export const tutorOp = defineOp({
       input.program ? `The student is running this Python program one line at a time and is looking at one step of it. The values come from really running it, not from AI: trust them over your own tracing.\n"""\n${programFacts(input.program)}\n"""\nTalk about the step they are at, by its line number. Don't rewrite the program for them and don't tell them values of steps that haven't run yet: ask what they expect, or say which value to watch.` : '',
       input.essay ? essayRules(input.essay) : '',
       input.exercise ? exerciseFacts(input.exercise) : '',
-      input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
+      input.lecture ? `The student is asking about a lecture they attended, "${input.lecture.title}". Answer from the lecture first; quote or point to the part you are using. If the lecture doesn't cover something, say so, then explain it anyway.${!input.spoken && canQuote(input.lecture.text) ? `\n\n${QUOTE_MARKS}` : ''}\n\nLecture:\n"""\n${input.lecture.text}\n"""` : '',
       input.material
         ? `The student is ${input.material.kind === 'video' ? 'watching a video lesson' : 'listening to a podcast'} called "${input.material.title}" and paused to ask about this moment:\n"""\n${input.material.focus}\n"""\nAnswer about that moment first, in a few sentences, then offer to go deeper.\n\nFull script for context:\n"""\n${input.material.text}\n"""`
         : '',

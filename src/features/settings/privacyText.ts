@@ -22,6 +22,10 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Afterwards you choose: keep the recording or delete it. A kept recording is private to you.',
         'Before you record a class, ask your teacher if that’s okay.',
       ] },
+      { q: 'What happens when I speak to the app?', a: [
+        'When you ask something out loud, your browser or phone turns your voice into words. It may send the sound to the company that makes it, for example Google, Microsoft or Apple. We only get the words.',
+        'In the game “See your voice” the sound doesn’t leave your device.',
+      ] },
       { q: 'What does the AI see?', a: [
         'What it needs for the job: your question, the photo or file you send, or the text of your lecture. Also your grade and language, and what you like, if you told Wave. We don’t send your email address, and your first name only when you ask the podcast hosts something, so they can answer you by name.',
         'We ask for AI services that don’t train on your work and don’t keep it. If a safety check flags a text, Google may keep it for up to 90 days.',
@@ -63,6 +67,10 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'הקול נשלח לשירות AI שהופך אותו לטקסט.',
         'אחר כך בוחרים: לשמור את ההקלטה או למחוק אותה. הקלטה שנשמרה פתוחה רק לך.',
         'לפני שמקליטים שיעור, כדאי לשאול את המורה אם זה בסדר.',
+      ] },
+      { q: 'מה קורה כשמדברים אל האפליקציה?', a: [
+        'כששואלים בקול, הדפדפן או הטלפון הופכים את הקול למילים. ייתכן שהם שולחים את הקול לחברה שמייצרת אותם, למשל Google, Microsoft או Apple. אלינו מגיעות רק המילים.',
+        'במשחק ”לראות את הקול“ הקול לא יוצא מהמכשיר.',
       ] },
       { q: 'מה ה-AI רואה?', a: [
         'מה שצריך למשימה: השאלה, התמונה או הקובץ ששלחת, או הטקסט של ההרצאה. וגם הכיתה, השפה, ומה שאתם אוהבים, אם סיפרתם ל־Wave. את כתובת המייל אנחנו לא שולחים, ואת השם הפרטי רק כששואלים משהו את מגישי הפודקאסט, כדי שיוכלו לפנות אליך בשם.',
@@ -106,6 +114,10 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'بعد ذلك تختار: الاحتفاظ بالتسجيل أو حذفه. التسجيل المحفوظ خاص بك وحدك.',
         'قبل تسجيل حصة، اسأل معلمك إن كان ذلك مسموحًا.',
       ] },
+      { q: 'ماذا يحدث عندما أتحدث إلى التطبيق؟', a: [
+        'عندما تسأل بصوتك، يحوّل المتصفح أو الهاتف صوتك إلى كلمات. وقد يرسل الصوت إلى الشركة التي تصنعه، مثل Google أو Microsoft أو Apple. لا يصلنا إلا الكلمات.',
+        'في لعبة «انظر إلى صوتك» لا يغادر الصوت جهازك.',
+      ] },
       { q: 'ماذا يرى الذكاء الاصطناعي؟', a: [
         'ما يحتاجه للمهمة: سؤالك، أو الصورة أو الملف الذي ترسله، أو نص محاضرتك. وكذلك صفك ولغتك وما تحبه، إن أخبرت Wave به. لا نرسل بريدك الإلكتروني، ونرسل اسمك الأول فقط عندما تسأل مقدمي البودكاست، ليجيبوك باسمك.',
         'نطلب خدمات ذكاء اصطناعي لا تتدرب على عملك ولا تحتفظ به. إذا أوقف فحص الأمان نصًا ما، فقد تحتفظ به Google مدة تصل إلى 90 يومًا.',
@@ -147,6 +159,10 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Звук отправляется в сервис ИИ, который превращает его в текст.',
         'Потом вы решаете: сохранить запись или удалить. Сохранённая запись доступна только вам.',
         'Прежде чем записывать урок, спросите разрешения у учителя.',
+      ] },
+      { q: 'Что происходит, когда я говорю с приложением?', a: [
+        'Когда вы спрашиваете вслух, браузер или телефон превращает голос в слова. При этом он может отправить звук своему производителю, например Google, Microsoft или Apple. К нам попадают только слова.',
+        'В игре «Увидеть свой голос» звук не покидает устройство.',
       ] },
       { q: 'Что видит ИИ?', a: [
         'То, что нужно для задачи: ваш вопрос, присланное фото или файл либо текст лекции. А ещё класс, язык и то, что вам нравится, если вы рассказали об этом Wave. Адрес почты мы не отправляем, а имя — только когда вы задаёте вопрос ведущим подкаста, чтобы они ответили вам по имени.',

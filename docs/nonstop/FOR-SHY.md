@@ -42,7 +42,7 @@ None of these needs AI or credits.
 - Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
 - Turn on two-step sign-in for your GitHub, Vercel, Supabase, OpenRouter and Google accounts, if it isn't on yet. The biggest school data theft came through one account without it.
 - In Supabase → Advisors → Security, press "Rerun" and look for red ones. I checked the files, but I can't see the real database.
-- In Google Play, the privacy link is `https://brainwave-kappa-livid.vercel.app/privacy` once this is live.
+- In Google Play, the privacy link is `https://brainwave-kappa-livid.vercel.app/privacy` once this is live. In the "Data safety" form, also declare audio: recordings are stored if the student keeps them, and speech may be sent to Google by the phone.
 
 ## 3. What to try with real AI (I only used fake answers and voices)
 
@@ -55,6 +55,7 @@ None of these needs AI or credits.
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
+- **Ask the tutor about a real lecture.** Under the answer there should be "In your lecture at …". Tap it: are these the right words? If you often read "couldn't find those words", tell me.
 - **Write a wrong sum to the tutor** ("I got 3 x 14 = 44, right?"). It must not agree. Then send a photo of an exercise: does it first write down what it read, and is that right?
 - **Make flashcards from a real lecture.** Would you understand each question a month from now? Are the answers short?
 - **Try to get the answer out of Wave.** Start a quiz, use the hints, tap "I'm stuck" and ask for the answer. Wave should help without telling you.

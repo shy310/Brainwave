@@ -18,9 +18,17 @@ Draft pull request (test link in its Vercel comment): https://github.com/shy310/
 
 ## Now
 
-Cycles 51 to 88 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
+Cycles 51 to 89 are built and pushed. Ideas: the Android app, first visit, the small things listed below.
 
 ## Done (newest first, then from cycle 1 on)
+
+### Cycle 89: the tutor shows where the lecture says it
+
+- Helps a university student who doesn't want to believe an AI blindly before an exam. Better than a new feature: the tutor was already told to quote the lecture, but nobody checked the quotes.
+- `shared/lectureQuotes.ts` (marks in the answer, taken out while it streams; the words are looked up with `shared/quotes.ts`), `src/features/lectures/ReplyQuotes.tsx`, prop `sources` of `ChatPanel`, prompt in `server/ai/ops/tutor.ts` (not in Talk mode, not for very short lectures).
+- Decision: a found quote proves only that the lecture has these words, not that the answer follows from them. So it is shown as "In your lecture at …", never as "checked".
+- `LecturePage` jumped to a moment only once per visit; now every tapped quote jumps.
+- Not testable here: how often real AI copies the words exactly enough. When it doesn't, the note "couldn't find those words" would show too often; then soften `ENOUGH` in `shared/quotes.ts` or drop the note.
 
 ### Cycle 88: a podcast episode for older students
 

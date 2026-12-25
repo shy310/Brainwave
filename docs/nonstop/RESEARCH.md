@@ -978,3 +978,13 @@ Read as search summaries, not whole papers.
 - **The complaint about NotebookLM's episodes** is that they are [polished and thin](https://maxread.substack.com/p/five-qualities-of-ai-apps). It now offers [a debate and a critique](https://www.androidcentral.com/apps-software/notebooklm-now-lets-audio-overview-ai-analyze-your-work-and-stage-a-debate). -> One idea, all the way down, with a host who objects.
 - **The study in the episode:** 60 doctors and students at Harvard in 1978, [11 right, the most common answer 95 %](https://link.springer.com/article/10.3758/s13421-016-0658-z/fulltext.html); again in Boston, published in 2014: [14 of 61](https://www.sciencenews.org/blog/context/doctors-flunk-quiz-screening-test-math).
 - **Counting people helps:** in a meta-analysis (McDowell and Jacobs, 2017), as [others report it](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6194348/), 24 % solved such tasks with counted people and 4 % with percentages. Three of four still failed. -> The hosts count slowly, hall by hall, and say each number.
+
+## Cycle 89: can I believe this answer?
+
+Read as search summaries, not whole papers.
+
+- **Students want sources more than anything else from an AI tool.** In a survey of about 500 students [links to the original and lists of sources were the features that built most trust](https://about.proquest.com/es/blog/2026/students-dont-want-ai-to-think-for-them/) (the company sells such tools). Of 441 students at one university, [44 % felt confident using AI, but most insisted on checking what it says](https://www.timeshighereducation.com/campus/what-your-students-are-actually-doing-genai). Computer science students [asked for sources and signs of doubt](https://arxiv.org/html/2601.08697v1).
+- **NotebookLM's most praised idea** is [the number that opens the passage](https://www.carleton.edu/its/blog/a-beginners-guide-to-notebooklm/). -> The same promise, on the lecture page itself, next to the transcript.
+- **AI invents quotes, or changes a number or a "not" in a real one**; [code can look each one up](https://aijourn.com/a-citation-verification-framework-for-llms-in-sensitive-domains/). -> The app never shows the AI's copy, only the lecture's own text at that place.
+- **A real quote doesn't always support the sentence it stands under** ([a study of medical answers](https://arxiv.org/abs/2605.28565v1)). -> The app says where the words are, not that the answer is right.
+- **Speech and app stores:** sound that leaves the device [has to be declared in Google Play's data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), even when nobody keeps it. -> In FOR-SHY, and the privacy page now explains it.

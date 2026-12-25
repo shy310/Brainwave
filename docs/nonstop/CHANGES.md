@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 89: the tutor shows where your lecture says it
+
+- Ask about a lecture (needs AI): under the answer stand the lecture's own words with their time. Tap them and the transcript opens there, with the words marked. On a computer the chat stays open beside it.
+- The app looks every quote up by itself. Words the lecture never said are not shown, and if the tutor quoted only such words, the answer says so.
+- The panel "Ask about this lecture" now reaches the bottom of the screen. It ended a finger's width too early.
+- The privacy page now says what happens when you speak to the app: the browser or the phone may send the sound to its maker; we only get the words.
+
 ## Cycle 88: a podcast episode for older students
 
 - New example episode: "The test says yes. So are you ill?" Why a positive result for a rare illness is usually a false alarm, and what changes when you already have symptoms. Two hosts who really disagree, and one question for you.

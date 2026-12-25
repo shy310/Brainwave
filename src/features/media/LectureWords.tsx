@@ -35,7 +35,7 @@ export const useLectureQuotes = (origin: MediaOrigin | undefined, quotes: string
 };
 
 /** "In your lecture at 12:40: …" A tap opens the lecture there. */
-export const LectureWords = ({ quote, className }: { quote: LectureQuote; className?: string }) => {
+export const LectureWords = ({ quote, className, replace, onGo }: { quote: LectureQuote; className?: string; replace?: boolean; onGo?: () => void }) => {
   const t = useT().lectureWords;
   const body = (
     <>
@@ -47,5 +47,5 @@ export const LectureWords = ({ quote, className }: { quote: LectureQuote; classN
     </>
   );
   const look = cn('group/said flex min-h-11 items-center gap-3 rounded-xl bg-surface-2 px-3 py-2 text-start text-sm leading-snug', className);
-  return quote.to ? <Link to={quote.to} className={cn(look, 'transition-colors hover:bg-brand-500/10')}>{body}</Link> : <div className={look}>{body}</div>;
+  return quote.to ? <Link to={quote.to} replace={replace} onClick={onGo} className={cn(look, 'transition-colors hover:bg-brand-500/10')}>{body}</Link> : <div className={look}>{body}</div>;
 };

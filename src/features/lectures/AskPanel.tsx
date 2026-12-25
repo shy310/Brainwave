@@ -6,8 +6,11 @@ import { Button } from '@/ui/Button';
 import { ChatPanel, type ChatPanelHandle } from '@/features/tutor/ChatPanel';
 import { TalkMode } from '@/features/tutor/TalkMode';
 import type { TutorInput } from '@shared/learn';
+import { ReplyQuotes } from './ReplyQuotes';
+import type { Lecture } from './repo';
 
 interface Props {
+  lecture: Lecture;
   sessionKey: string;
   context: () => Omit<TutorInput, 'messages' | 'attachment'>;
   /** Text in here can be selected and asked about. */
@@ -44,7 +47,7 @@ const useWide = () => {
  * button opens the tutor in a panel, and selecting text in the notes or
  * transcript offers "Ask about this" with the selection quoted.
  */
-export const AskPanel = ({ sessionKey, context, within, hidden, handle }: Props) => {
+export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle }: Props) => {
   const t = useT();
   const ta = t.lectures.askPanel;
   const [open, setOpen] = useState(false);
@@ -129,7 +132,7 @@ export const AskPanel = ({ sessionKey, context, within, hidden, handle }: Props)
 
       {open && (
         // On a phone it covers the page; on a wide screen it docks beside the notes, which stay readable and selectable.
-        <div className={cn('fixed inset-0 z-50 flex justify-end print:hidden', docked ? 'pointer-events-none' : 'bg-black/30')}
+        <div className={cn('fixed inset-0 z-50 m-0! flex justify-end print:hidden', docked ? 'pointer-events-none' : 'bg-black/30')}
           onClick={(e) => { if (!docked && e.target === e.currentTarget) setOpen(false); }}>
           <div ref={panel} role="dialog" aria-modal={!docked} aria-label={ta.title}
             className="pointer-events-auto flex h-full w-full flex-col bg-bg shadow-2xl animate-panel-in sm:max-w-md sm:border-s sm:border-line">
@@ -142,7 +145,7 @@ export const AskPanel = ({ sessionKey, context, within, hidden, handle }: Props)
               </Button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4">
-              <ChatPanel ref={chat} inPanel keep quick={t.tutor.quick.explain} onMessagesChange={setCount} sessionKey={sessionKey} context={context} emptyTitle={t.lectures.askEmpty} starters={t.lectures.askStarters} />
+              <ChatPanel ref={chat} inPanel keep sources={(quotes) => <ReplyQuotes quotes={quotes} lecture={lecture} onGo={() => { if (!docked) setOpen(false); }} />} quick={t.tutor.quick.explain} onMessagesChange={setCount} sessionKey={sessionKey} context={context} emptyTitle={t.lectures.askEmpty} starters={t.lectures.askStarters} />
             </div>
           </div>
         </div>

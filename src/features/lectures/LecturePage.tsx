@@ -105,7 +105,9 @@ export default function LecturePage() {
   const jumpTo = params.get('t');
   const quoted = params.get('say') ?? '';
   const said = useMemo(() => (lecture && quoted ? placeInLecture(lecture.segments, quoted) : null), [lecture, quoted]);
-  const [jumped, setJumped] = useState(false);
+  /** The visit (a link or a quote that was tapped) whose moment is already shown. */
+  const visit = useLocation().key;
+  const [jumped, setJumped] = useState('');
   const ask = useRef<AskPanelHandle>(null);
   // The lecture has its own bar at the bottom (actions and player) instead of the app's tabs.
   useHideTabBar();
@@ -283,16 +285,16 @@ export default function LecturePage() {
   }), [lecture, transcript, t]);
 
   useEffect(() => {
-    if (!lecture || jumped || jumpTo === null) return;
+    if (!lecture || jumped === visit || jumpTo === null) return;
     const at = Number(jumpTo);
     if (!Number.isFinite(at)) return;
-    setJumped(true);
+    setJumped(visit);
     setTab('transcript');
     // Quoted words are looked up again: the transcript may have been edited since.
     const seg = said ? lecture.segments.find((s) => s.start === said.start) : [...lecture.segments].reverse().find((s) => s.start <= at) ?? lecture.segments[0];
     if (seg) showPart(seg.start, Boolean(said));
     requestAnimationFrame(() => requestAnimationFrame(() => { if (audio.current) audio.current.currentTime = seg?.start ?? at; }));
-  }, [lecture, jumpTo, jumped, said]);
+  }, [lecture, jumpTo, jumped, said, visit]);
 
   // A lecture made from a YouTube video: times open the video there.
   const videoId = lecture?.source === 'youtube' && lecture.source_url ? youtubeId(lecture.source_url) : null;
@@ -415,7 +417,7 @@ export default function LecturePage() {
           </div>
 
           {error && <Alert tone="error">{error}</Alert>}
-          <AskPanel sessionKey={lectureChat(id)} context={chatContext} within={content} handle={ask} />
+          <AskPanel lecture={lecture} sessionKey={lectureChat(id)} context={chatContext} within={content} handle={ask} />
 
           {stale && (
             <Alert>

@@ -1,5 +1,5 @@
 import { ltr } from '@/ui/ltr';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { SumCheck } from '@/features/learn/SumCheck';
 import { ReportButton } from '@/ui/ReportButton';
 import { ArrowUp, FileText, ImageIcon, Paperclip, Square, X } from '@/ui/icons';
@@ -19,6 +19,7 @@ import { WaveLoader } from '@/ui/Wave';
 import { Rich } from '@/ui/Rich';
 import { Spinner } from '@/ui/Spinner';
 import type { Attachment, TutorInput } from '@shared/learn';
+import { splitQuotes } from '@shared/lectureQuotes';
 import { openMistakes } from '@shared/mistakes';
 import { loadMistakes } from '@/features/weak/mistakeRepo';
 import { chatFiles, loadChat, saveChat, type ChatPlace, type Message } from './chats';
@@ -75,13 +76,30 @@ interface Props {
   inline?: boolean;
   /** The chat is the page (the tutor): its box stays at the bottom of the screen, whatever stands above the chat. */
   page?: boolean;
+  /** Under a finished answer: the places in the lecture it quoted. */
+  sources?: (quotes: string[]) => ReactNode;
 }
+
+/** One answer. The marks around the lecture's words are for the app, never for the eye. */
+const Answer = ({ content, writing, asked, sources }: { content: string; writing: boolean; asked: string[]; sources?: Props['sources'] }) => {
+  const t = useT();
+  const { text, quotes } = useMemo(() => splitQuotes(content), [content]);
+  if (!text && writing) return <WaveLoader className="my-2" label={t.common.loading} />;
+  return (
+    <div className={cn(writing && 'ai-streaming')}>
+      <Rich text={text} underCode={writing ? undefined : slowly} />
+      {!writing && <SumCheck text={text} student={asked} />}
+      {!writing && quotes.length > 0 && sources?.(quotes)}
+      {!writing && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => text} />}
+    </div>
+  );
+};
 
 /** Streaming tutor chat: message list, attachments and composer. */
 export const ChatPanel = forwardRef<ChatPanelHandle, Props>((props, ref) => <Chat key={props.sessionKey} {...props} ref={ref} />);
 ChatPanel.displayName = 'ChatPanel';
 
-const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline, page }, ref) => {
+const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline, page, sources }, ref) => {
   const t = useT();
   const { progress } = useProgress();
   const toMessage = useAiError();
@@ -252,12 +270,8 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
               )}
               {m.role === 'user'
                 ? <p className="whitespace-pre-wrap" dir="auto">{ltr(m.content)}</p>
-                : m.content ? <div className={cn(streaming && i === messages.length - 1 && 'ai-streaming')}><Rich text={m.content} underCode={streaming && i === messages.length - 1 ? undefined : slowly} />
-                  {!(streaming && i === messages.length - 1) && <SumCheck text={m.content} student={asked} />}
-                  {!(streaming && i === messages.length - 1) && <ReportButton kind="tutor" iconOnly className="-mb-2 -ms-2 mt-1" text={() => m.content} />}
-                </div> : (
-                  <WaveLoader className="my-2" label={t.common.loading} />
-                )}
+                : m.content ? <Answer content={m.content} writing={streaming && i === messages.length - 1} asked={asked} sources={sources} />
+                  : <WaveLoader className="my-2" label={t.common.loading} />}
             </div>
           </div>
         ))}
