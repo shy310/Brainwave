@@ -28,6 +28,11 @@ Cycles 51 to 83 are built and pushed. Ideas: the Android app, first visit, the s
 - `shared/fairCards.ts`: `tidyCards` leaves out second copies (progress is kept by the question, so two copies shared it) and questions that hold their answer; `cardProblems` asks the AI once more for a deck where more than a fifth is weak, or with a wrong sum. Decks that students already have are not touched.
 - Only fake AI answers here: whether real decks get better must be looked at with real AI (FOR-SHY, part 3).
 
+### Full test run on cycle 78 (a47b790)
+
+- Accounts: 51 passed. Demo: 1,358 passed, 9 skipped, 1 failed: `weak.spec.ts` made its "now" before midnight and looked after it. The test makes its list when it runs now.
+- Packages updated within their versions (Supabase, Tailwind, React Router, jose, mathjs, axe and types); 1,935 unit tests and the build pass. Capacitor waits: the Android app can't be tried here. `npm audit`: 0 problems.
+
 ### Cycle 82, second part: the exam page says when something isn't saved
 
 - Found by going through every place in the code that swallows a failure. Recording already told the student; the exam page only wrote to the console. `NotSaved` in `unsaved.tsx`, test in `tests/account/changes.spec.ts`.

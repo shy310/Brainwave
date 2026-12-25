@@ -89,13 +89,14 @@ for (const lang of ['en', 'he'] as const) {
 }
 
 /** Ten missed questions, two of them resting. */
-const many = Array.from({ length: 10 }, (_, i) => {
+// Made when the test runs: a list made before midnight is from yesterday after it.
+const many = () => Array.from({ length: 10 }, (_, i) => {
   const question = { ...q(`Question number ${i + 1} about a rather long subject that needs more than one line?`, ['Right', 'Wrong', 'Other']) };
   return { key: `k${i}`, lectureId: i ? null : 'calc', question, wrong: 1 + (i % 3), streak: i > 7 ? 1 : 0, lastWrong: 1000 - i, resolved: false, picked: 'Wrong', ...(i > 7 && { rightAt: Date.now() }) };
 });
 test('the list: the first eight, a question can be taken off and put back', async ({ page }) => {
   await onboard(page);
-  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many] as const);
+  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many()] as const);
   await page.goto('/practice');
   const tx = WEAK_TEXTS.en, rows = page.getByTestId('got-away');
   await expect(rows).toHaveCount(8);
@@ -119,7 +120,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`the list fits a sm
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 640 });
   await onboard(page, { locale });
-  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many] as const);
+  await page.evaluate(([l, m]) => { localStorage.setItem('bw.lectures', JSON.stringify([l])); localStorage.setItem('bw.mistakes', JSON.stringify(Object.fromEntries((m as { key: string }[]).map((x) => [x.key, x])))); }, [lecture, many()] as const);
   await page.goto('/practice');
   const row = page.getByTestId('got-away').first();
   await row.locator('summary').click();
