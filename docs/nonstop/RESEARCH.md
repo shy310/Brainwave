@@ -1275,3 +1275,17 @@ Search summaries, not full papers.
 - Warnings on card bills about paying the minimum [hardly change what people do](https://phys.org/news/2014-06-minimum-payment-nudge-credit-card.pdf). -> We show why instead: twenty comes, twenty goes.
 - The tablet AO 6770 ([Louvre](https://collections.louvre.fr/en/ark:/53355/cl010167452), [Lewin's paper](https://www.cambridge.org/core/product/799CB1D40CDD46F3010767BFC60F24DB/core-reader)): about 2000 to 1700 BC, asks when a loan has doubled; the rate isn't written, 20% was usual.
 - [A lesson from Nottingham](https://map.mathshell.org/lessons.php?taskid=683) lets pupils match simple and compound interest to lines and curves. -> Same idea, but the student finds the moment.
+
+## Cycle 115: can I do it alone?
+
+Search summaries, not full papers.
+
+- [26,811 Chinese pupils](https://www.aljazeera.com/economy/2026/9/2/faster-homework-poor-exam-results-what-ai-is-doing-to-students-learning) (working paper, not an experiment): with AI better homework, but worse exams within months. The loss was in those who let it do the work. -> After the help, a moment without it.
+- [Questions that need a written answer](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288371) still helped weeks later in a lecture course; multiple choice didn't. -> The three questions are mostly typed.
+- [Less similar pairs](https://journals.sagepub.com/doi/full/10.1177/0735633118822103) of example and exercise led to more learning in a tutoring system. -> The later questions look different but need the same idea.
+- [Learners stick to the surface](https://reasoninglab.psych.ucla.edu/wp-content/uploads/sites/273/2021/04/Bassok_Holyoak1.1989.pdf): the same structure in another subject is rarely noticed. -> Not too far away either: same kind of task first.
+- [Practice spread over later quizzes](https://link.springer.com/content/pdf/10.1007/s10648-022-09677-2.pdf) in a calculus course looked worse at first and lasted longer. -> Misses come back in Weak spots; "open this chat again in a few days".
+- [Edutopia on ChatGPT's study mode](https://www.edutopia.org/article/putting-chatgpts-study-mode-through-its-paces/): it didn't move on to harder questions unless asked. [Tom's Guide](https://www.tomsguide.com/ai/i-put-chatgpt-study-mode-to-the-test-with-7-prompts-heres-my-grade) had to ask for a round with the wrong ones. -> A button, not something you have to think of.
+- [Gemini's guided learning](https://www.androidauthority.com/gemini-guided-learning-hands-on-3597246) goes on until the topic is covered; I found no part in it that takes the help away.
+- [AI-written quiz questions](https://arxiv.org/pdf/2505.06591) are often fine, but rarely fit what this student just did. -> Written from the chat, and checked by code against it.
+- Not found: a study of exactly this (a tutor chat, a guess, then questions alone). It is our own conclusion from the ones above.

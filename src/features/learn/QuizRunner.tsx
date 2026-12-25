@@ -24,6 +24,8 @@ interface Props {
   onPractice?: () => void;
   /** Buttons shown on the results card: how many were missed at first, and how many are still wrong. */
   resultActions?: ReactNode | ((missed: number, left: number) => ReactNode);
+  /** Said about the first score in place of the usual sentence. */
+  verdict?: ReactNode;
   /** Shown on the results card under the score, e.g. how each lecture went. */
   summary?: ReactNode;
   /** An exam: Wave doesn't help in the middle of a question. */
@@ -40,7 +42,7 @@ interface Props {
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, summary, context, onQuestion, alone, source }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, verdict, summary, context, onQuestion, alone, source }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -94,7 +96,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
       <div className="mx-auto flex max-w-xs justify-center gap-1" aria-hidden="true">
         {first.map((a, i) => <span key={i} className={cn('h-3 flex-1 rounded-full', a.ok ? 'bg-emerald-400' : later[i]?.ok ? 'bg-accent-400' : 'bg-coral-400')} />)}
       </div>
-      <p aria-live="polite">{retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
+      <p aria-live="polite">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
       {left.length > 0 && (
         <Button size="lg" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
       )}

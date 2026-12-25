@@ -10,7 +10,7 @@ None of these needs AI or credits. Everything else, with how to try it, is in CH
 2. **Video lessons that draw while they talk.** `/videos/example` (stop at "You drive" and drag the point), `/videos/example-pill`, `/videos/example-hum` (sound on). New: `/videos/example-debt` (how fast a debt doubles) and `/videos/example-half` (percentages). For young children: `/videos/example-coin`.
 3. **Podcasts that wait for your answer.** Podcasts → "Listen to an example". New: "Fifteen now, the rest later" (paying in parts) and "Can you study with music on?" (you take a side).
 4. **22 new games**, sorted by subject. Games → try "Lines in order" (new, coding without typing), "Story in bars" (word problems), "Column by column" (make mistakes on purpose) and "Hidden moths".
-5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept.
+5. **A tutor that helps instead of answering.** AI tutor → "Maths workspace": make a mistake on purpose. Chats are kept. New: after a chat, "Now without help" shows whether you can do it alone.
 6. **A wrong answer gets a second look** and comes back later: answer something wrong in the example lecture's quiz, then open Lectures → Weak spots.
 7. **Study without a screen or with a friend.** Lectures → Review → "Review by ear", or "Let someone quiz you".
 8. **It fits a first-grader.** Settings → grade 1, then look at Home and play "Make ten".
@@ -20,14 +20,13 @@ None of these needs AI or credits. Everything else, with how to try it, is in CH
 ## 2. What you must do yourself
 
 - Only for the Android app: in Supabase → Authentication → URL Configuration → Redirect URLs, add `com.brainwave.app://signin`. Without it, Google sign-in in the app ends in the browser instead of the app. The website doesn't need it.
-- Database: run `supabase/migrations/0032_ai_reports.sql` (Supabase → SQL Editor → paste → Run). Reports from students then appear in Table Editor → `ai_reports`. Look there often. Without it they only go to the Vercel log ("AI report").
-- Database: also run `supabase/migrations/0033_exam_progress.sql`, so the ticks in an exam's plan appear on all of a student's devices. Without it they stay on the device where they were made.
-- Database: also run `supabase/migrations/0034_essays.sql`, so essays appear on all of a student's devices. Without it they stay on one device.
+- Database: 0032, 0033 and 0034 are **done** (25 December 2026). Reports from students will appear in Supabase → Table Editor → `ai_reports`: look there often.
+- Database: `supabase/migrations/0029_deadlines.sql` was **never run**, so deadlines in the calendar can't be saved to an account, also on today's live site. It only adds one table. Supabase → SQL Editor → paste → Run.
 - Database, **after** the new version is live: run `supabase/migrations/0035_daily_privacy.sql`. Then nobody in a study group can find out from the server who got the question of the day wrong.
 - Before launch, read the new privacy page (`/privacy`) and let someone who knows the law check it. I described what the code does; I'm not a lawyer, and it doesn't name you or a company. Two things are yours to decide: may children under 13 use it (parents' permission, stricter Google Play rules), and do you want to add terms of use.
-- Set `VITE_SUPPORT_EMAIL` in Vercel, if it isn't set yet, so students have an address to write to. The privacy page shows it.
+- Set `VITE_SUPPORT_EMAIL` in Vercel (I looked: it isn't set), so students have an address to write to. The privacy page shows it.
 - Turn on two-step sign-in for your GitHub, Vercel, Supabase, OpenRouter and Google accounts, if it isn't on yet. The biggest school data theft came through one account without it.
-- In Supabase → Advisors → Security, press "Rerun" and look for red ones. I checked the files, but I can't see the real database.
+- Supabase's security check (25 December 2026) shows nothing red. One yellow point is worth a click: Authentication → turn on "Leaked password protection", if your plan has it, so nobody can pick a password that is already known to thieves.
 - In Google Play, the privacy link is `https://brainwave-kappa-livid.vercel.app/privacy` once this is live. In the "Data safety" form, also declare audio: recordings are stored if the student keeps them, and speech may be sent to Google by the phone.
 
 ## 3. What to try with real AI (I only used fake answers and voices)
@@ -42,6 +41,7 @@ None of these needs AI or credits. Everything else, with how to try it, is in CH
 - Make a podcast in each style. Do they sound like two people? Are quick replies too quick? The pauses are in `gapBefore` in `shared/podcast.ts`.
 - Ask someone who learned maths in Arabic to look at a quiz in Arabic. All maths runs from left to right; schools in some countries teach it from the right. Is it what they expect?.
 - Ask the tutor a homework question and give a wrong answer. Does it find out why, and does it help instead of only asking back? Only real AI can show this.
+- **New: solve an exercise with the tutor, then tap "Now without help".** Are the three questions about the same thing, but new, and are the right answers right?
 - **Ask the tutor about a real lecture.** Under the answer there should be "In your lecture at …". Tap it: are these the right words? If you often read "couldn't find those words", tell me.
 - **Write a wrong sum to the tutor** ("I got 3 x 14 = 44, right?"). It must not agree. Then send a photo of an exercise: does it first write down what it read, and is that right?
 - **Make flashcards from a real lecture.** Would you understand each question a month from now? Are the answers short?

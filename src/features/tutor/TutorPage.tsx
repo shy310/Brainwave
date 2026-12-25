@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/ui/PageHeader';
 import { cn } from '@/lib/cn';
 import { Link, useSearchParams } from 'react-router';
@@ -18,6 +18,11 @@ import { isYoung } from '@shared/grades';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
 import { EarlierChats } from './EarlierChats';
 import { TalkMode } from './TalkMode';
+import { OWN_TEXTS } from './ownTexts';
+import { OWN_FROM } from '@shared/onMyOwn';
+import { Loading } from '@/ui/Wave';
+
+const OnMyOwn = lazy(() => import('./OnMyOwn'));
 
 /** The conversation this tab is in, for each topic: a refresh stays in it, a new visit starts a new one. */
 const nowKey = (topicId: string) => `bw.chatNow.${topicId}`;
@@ -34,7 +39,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
   const { t, locale } = useI18n();
   const { profile } = useAuth();
   useHideTabBar(); // the message box takes its place
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const topic = findTopic(topicId);
   const [chatId, setChatId] = useState(() => {
     const id = chatNow(topicId) ?? newChatId();
@@ -57,6 +62,17 @@ const Tutor = ({ topicId }: { topicId: string }) => {
   const [count, setCount] = useState(0);
   const chat = useRef<ChatPanelHandle>(null);
 
+  // Its own place in the history, so "back" on a phone leads to the chat and not out of it.
+  const own = params.has('own') && count >= OWN_FROM;
+  const toOwn = useRef<HTMLButtonElement>(null);
+  const wasOwn = useRef(false);
+  useEffect(() => {
+    if (wasOwn.current && !own) requestAnimationFrame(() => { toOwn.current?.focus({ preventScroll: true }); toOwn.current?.scrollIntoView({ block: 'center' }); });
+    wasOwn.current = own;
+  }, [own]);
+  const place = topicId ? { topic: topicId } : undefined;
+  const leaveOwn = () => setParams({ ...place }, { replace: true });
+
   const [talking, setTalking] = useState(false);
   const context = useCallback(() => ({
     mode,
@@ -66,7 +82,15 @@ const Tutor = ({ topicId }: { topicId: string }) => {
 
   // As tall as the screen under the top bar, so the message box stands at the bottom from the start.
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-3xl flex-col gap-4 sm:min-h-[calc(100svh-8rem)] low:gap-3">
+    <>
+    {own && (
+      <Suspense fallback={<Loading label={t.common.loading} />}>
+        <OnMyOwn turns={() => chat.current?.turns() ?? []} topicId={topicId || undefined} onBack={leaveOwn}
+          onAsk={(text) => { leaveOwn(); requestAnimationFrame(() => chat.current?.ask(text)); }} />
+      </Suspense>
+    )}
+    {/* The chat stays as it is meanwhile, with its files and what was typed. */}
+    <div className={cn(own ? 'hidden' : 'flex', 'mx-auto min-h-[calc(100svh-7rem)] max-w-3xl flex-col gap-4 sm:min-h-[calc(100svh-8rem)] low:gap-3')}>
       <PageHeader tool="tutor" title={t.tutor.title} subtitle={t.tutor.subtitle} titleClassName="text-2xl sm:text-3xl" actions={(
         <>
           <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>
@@ -109,10 +133,15 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       </div>}
 
       <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
+        afterQuick={count >= OWN_FROM && (
+          <button ref={toOwn} type="button" onClick={() => setParams({ ...place, own: '1' })}
+            className="min-h-10 rounded-full border-2 border-brand-500 bg-surface px-4 py-1.5 text-sm font-bold text-brand-700 hover:bg-surface-2 dark:text-brand-200">{OWN_TEXTS[locale].open}</button>
+        )}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={!topic && ideasFor(profile?.grade, locale)?.tutor || t.tutor.starters} onMessagesChange={setCount} />
       <EarlierChats open={listing} onClose={() => { setListing(false); setEarlier(tutorChats()); }} current={chatId} onOpen={openChat} />
       <TalkMode open={talking} onClose={() => setTalking(false)} context={context} title={topic ? topic.topic.title[locale] : t.tutor.title} />
     </div>
+    </>
   );
 };

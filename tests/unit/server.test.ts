@@ -117,6 +117,18 @@ describe('learn operations', () => {
     expect(data.questions.some(x => x.prompt.includes('undefined'))).toBe(false);
   });
 
+  it('writes three new questions after a chat, and asks once more when they are the ones just solved', async () => {
+    const turns = [{ role: 'user', content: 'What is 13 + 45?' }, { role: 'assistant', content: 'Start with 3 + 5.' }, { role: 'user', content: '58' }, { role: 'assistant', content: 'Yes.' }];
+    const set = (...p: string[]) => JSON.stringify({ nothing: false, questions: p.map((x) => q(x)) });
+    const spy = mockModel([set('What is 13 + 45?', 'Double 2?', '2 squared?'), set('What is 24 + 31?', 'Double 2?', '2 squared?', 'Half of 8?')]);
+    const res = await post('/api/ai/onMyOwn', { input: { turns } });
+    const { data } = await res.json() as { data: { questions: { prompt: string }[] } };
+    expect(data.questions).toHaveLength(3);
+    expect(modelCalls(spy)).toHaveLength(2);
+    mockModel([JSON.stringify({ nothing: true, questions: [] })]);
+    expect(await (await post('/api/ai/onMyOwn', { input: { turns } })).json()).toMatchObject({ data: { nothing: true, questions: [] } });
+  });
+
   it('sends a solution with a wrong sum back once, and tells the tutor about its own slips', async () => {
     const steps = (body: string) => JSON.stringify({ steps: [{ title: 'Multiply', body }, { title: 'Add', body: 'Then add 2.' }], answer: '44' });
     const spy = mockModel([steps('$3 \\cdot 14 = 44$'), steps('$3 \\cdot 14 = 42$')]);

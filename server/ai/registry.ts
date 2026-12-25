@@ -1,6 +1,7 @@
 // Importing this module registers every AI operation with the gateway.
 import './ops/learn.js';
 import './ops/tutor.js';
+import './ops/onMyOwn.js';
 import './ops/lectures.js';
 import './ops/media.js';
 import './ops/podcast.js';

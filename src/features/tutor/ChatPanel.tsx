@@ -55,6 +55,8 @@ export interface ChatPanelHandle {
   hasMessages: () => boolean;
   /** Put text in the message box (e.g. a quote to ask about) and focus it. */
   prefill: (text: string) => void;
+  /** What was said so far, as the tutor gets it. */
+  turns: () => TutorInput['messages'];
   /** Send a question straight away. */
   ask: (text: string) => void;
 }
@@ -65,6 +67,8 @@ interface Props {
   keep?: ChatPlace | true;
   /** Ready-made replies under the newest answer. */
   quick?: string[];
+  /** Stands after them: something else to do with this chat. */
+  afterQuick?: ReactNode;
   /** Everything the tutor needs besides the messages (mode, topic, lecture…). */
   context: () => Omit<TutorInput, 'messages' | 'attachment'>;
   emptyTitle: string;
@@ -99,7 +103,7 @@ const Answer = ({ content, writing, asked, sources }: { content: string; writing
 export const ChatPanel = forwardRef<ChatPanelHandle, Props>((props, ref) => <Chat key={props.sessionKey} {...props} ref={ref} />);
 ChatPanel.displayName = 'ChatPanel';
 
-const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, context, emptyTitle, starters, onMessagesChange, inPanel, inline, page, sources }, ref) => {
+const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afterQuick, context, emptyTitle, starters, onMessagesChange, inPanel, inline, page, sources }, ref) => {
   const t = useT();
   const { progress } = useProgress();
   const toMessage = useAiError();
@@ -130,8 +134,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
         el.setSelectionRange(el.value.length, el.value.length);
       });
     },
+    turns: () => toTurns(messages, new Map()).messages,
     ask: (text: string) => { void sendRef.current(text); },
-  }), [messages.length, files]);
+  }), [messages, files]);
 
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => { onMessagesChange?.(messages.length); }, [messages.length, onMessagesChange]);
@@ -283,6 +288,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, cont
             <button key={q} type="button" onClick={() => void send(q, null)}
               className="min-h-10 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-surface-2 dark:text-brand-200">{q}</button>
           ))}
+          {afterQuick}
         </div>
       )}
       </div>

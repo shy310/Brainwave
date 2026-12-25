@@ -56,7 +56,7 @@ const exerciseFacts = (x: NonNullable<TutorCall['exercise']>) => [
 ].filter(Boolean).join('\n');
 
 /** The sums in the tutor's own earlier replies, worked out by code. The student saw the same correction under the reply. */
-const slipFacts = (messages: TutorCall['messages']) => {
+export const slipFacts = (messages: TutorCall['messages']) => {
   const asked = messages.filter((m) => m.role === 'user').map((m) => m.content);
   const wrong = messages.flatMap((m) => (m.role === 'assistant' ? wrongClaims(m.content, asked) : [])).slice(-4);
   return wrong.length ? `A calculator checked your earlier replies, and the student has seen this:\n${wrong.map((c) => `- ${claimLine(c)}.`).join('\n')}\nUse the right numbers from now on. If the slip changes something you told them, say so in one plain sentence and put it right.` : '';

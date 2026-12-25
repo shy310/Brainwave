@@ -1,5 +1,12 @@
 # What's new
 
+## Cycle 115: now without help
+
+- After a chat with the AI tutor there is a new button under the answer: "Now without help". You guess how many of three new questions you will get right, then answer them with no hints and no tutor.
+- At the end your guess stands beside the result. What went wrong goes to Weak spots, and "Go through it with the tutor" takes it back into the chat.
+- The three questions are never the exercise you just solved together: the app compares them with the chat and asks the AI again if they repeat it.
+- To try it without AI you need a stand-in, so this one is best tried with real AI: talk to the tutor twice, then look under the answer.
+
 ## Cycle 114: a lesson about a debt that doubles by itself
 
 - `/videos/example-debt`, in four languages: "How fast does a debt double?", a question from a 4,000-year-old clay tablet. You guess first, then see interest on the interest, then slide a point along the curve to the moment it happens. At the end: pay 20 a year on 100 at 20%, and after ten years you still owe 100.
