@@ -116,7 +116,7 @@ export default function CalendarPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <ToolHero tool="calendar" back={{ to: '/lectures', label: t.lectures.title }} title={tc.title} subtitle={tc.subtitle} actions={(
+      <ToolHero tool="calendar" back={{ to: '/study', label: t.nav.study }} title={tc.title} subtitle={tc.subtitle} actions={(
         <>
           <button type="button" className={heroAction('calendar')} onClick={() => setSheet('import')}><FileUp className="size-4" aria-hidden="true" />{tc.syllabus.open}</button>
           <button type="button" className={heroAction('calendar', 'secondary')} onClick={() => setSheet('deadline')}><Plus className="size-4" aria-hidden="true" />{tc.addDeadline}</button>
@@ -162,7 +162,7 @@ export default function CalendarPage() {
         </section>
 
         <section aria-labelledby="calendar-day">
-          <h2 id="calendar-day" className="flex min-h-10 items-center border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">
+          <h2 id="calendar-day" className="flex min-h-10 items-center text-xl font-extrabold tracking-tight">
             {day === today ? tc.today : new Date(`${day}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
           <div key={day} className="animate-fade-in">

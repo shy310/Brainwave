@@ -50,12 +50,12 @@ export default function GroupsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <ToolHero tool="groups" back={{ to: '/lectures', label: t.lectures.title }} title={tg.title} subtitle={tg.subtitle} />
+      <ToolHero tool="groups" back={{ to: '/study', label: t.nav.study }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
       {groups?.length === 0 && <EmptyState body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
-        <ul className="border-t-[1.5px] border-line">
+        <ul className="cards">
           {groups.map((g) => (
             <li key={g.id} className="border-b-[1.5px] border-line">
               <Link to={`/groups/${g.id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-3">

@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
-import { test, expect, onboard, hasHorizontalOverflow } from './fixtures';
+import { test, expect, onboard, openTool, hasHorizontalOverflow } from './fixtures';
+import { en } from '../../src/i18n/en';
 
 const q = (over: Record<string, unknown>) => ({
   kind: 'choice', prompt: 'Q', options: [], correctIndex: -1, answer: '', accepted: [], check: '', hint: '', explanation: 'Because.', ...over,
@@ -49,7 +50,7 @@ const mockAi = async (page: Page, overrides: Record<string, (route: Route) => un
 test('browse, take a lesson and a quiz, and see progress saved', async ({ page }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
+  await openTool(page, en, '/learn');
   await page.getByRole('radio', { name: 'Kindergarten' }).click();
   await page.getByRole('link', { name: /^Math/ }).click();
   await page.getByRole('link', { name: /Adding and Taking Away/ }).click();

@@ -40,7 +40,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
         </p>
       )}
       {rows.length > 0 && (
-        <ul className="border-t-2 border-fg">
+        <ul className="cards">
           {(all ? rows : rows.slice(0, FIRST)).map((r) => (
             <li key={r.key}>
               <details className="group border-b-[1.5px] border-line" data-testid="got-away">

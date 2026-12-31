@@ -20,7 +20,7 @@ const CardForm = ({ initial, onSave, onCancel }: { initial: Card; onSave: (c: Ca
   const card = cleanCard({ front, back });
   const submit = (e: FormEvent) => { e.preventDefault(); if (card) onSave(card); };
   return (
-    <form onSubmit={submit} className="space-y-2 border-y-2 border-fg py-4 animate-fade-in">
+    <form onSubmit={submit} className="space-y-2 border-y-[1.5px] border-line py-4 animate-fade-in">
       <Textarea aria-label={tc.front} placeholder={tc.front} value={front} onChange={(e) => setFront(e.target.value)} rows={2} maxLength={MAX_FRONT} dir="auto" autoFocus />
       <Textarea aria-label={tc.back} placeholder={tc.back} value={back} onChange={(e) => setBack(e.target.value)} rows={3} maxLength={MAX_BACK} dir="auto" />
       <div className="flex justify-end gap-2">

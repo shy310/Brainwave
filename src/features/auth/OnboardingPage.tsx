@@ -1,4 +1,5 @@
 import { WaveHere } from '@/wave/Here';
+import { Paper } from '@/ui/Paper';
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider';
@@ -46,10 +47,9 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
-      <Logo className="self-start" />
-      
-      <div className="border-t-2 border-fg pt-6">
+    <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-10">
+      <Logo className="self-start max-sm:ms-2" />
+      <Paper className="mt-20">
         <WaveHere at="ledge" tell="hello" />
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>
@@ -88,7 +88,7 @@ export default function OnboardingPage() {
           </div>
           <Button type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>
         </form>
-      </div>
-    </div>
+      </Paper>
+    </div></div>
   );
 }

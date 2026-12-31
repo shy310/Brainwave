@@ -1,10 +1,13 @@
 import { WaveHere } from '@/wave/Here';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useI18n, useT } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { ChevronDown, Repeat, X } from '@/ui/icons';
+import { askConfirm } from '@/ui/Confirm';
+import { useStudying } from '@/app/chrome';
+import { DOCK_TEXTS } from './dockTexts';
 import { DrawCheck } from '@/ui/Feedback';
 import { Rich, RichInline } from '@/ui/Rich';
 import { SoundToggle } from '@/ui/SoundToggle';
@@ -35,13 +38,15 @@ interface Props {
   onQuestion?: (question: Question, correct: boolean, given: string) => void;
   /** Where a question comes from (its lecture), shown when it went wrong. */
   source?: (question: Question) => ReactNode;
+  /** Stop in the middle and go back to where the round was started. */
+  onLeave: () => void;
 }
 
 /** One question's answer: what the student said and whether it was right. */
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, verdict, summary, context, onQuestion, alone, source }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, verdict, summary, context, onQuestion, alone, source, onLeave }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -53,12 +58,13 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   const [retried, setRetried] = useState<{ of: number; fixed: number } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const finished = first.length > 0;
+  useStudying(!!playing);
   useEffect(() => { if (finished && !playing) heading.current?.focus({ preventScroll: true }); }, [finished, playing]);
 
   if (playing) {
     return (
       <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} alone={alone && !finished} label={finished ? tr.secondTry : undefined}
-        topicId={topicId} context={context} onPractice={onPractice} source={source}
+        topicId={topicId} context={context} onPractice={onPractice} source={source} onLeave={finished ? () => setPlaying(null) : onLeave}
         // Right a minute after reading the answer proves little, so only the first try counts for the score and the weak spots.
         onQuestion={finished ? undefined : (i, ok, given) => onQuestion?.(questions[i], ok, given)}
         onDone={(answers) => {
@@ -119,7 +125,7 @@ const percent = (answers: Answer[]) => (answers.length ? Math.round((answers.fil
 
 /** One bar for each question: yellow when it was right at once, green when it was put right later, red when it is still wrong. */
 const Steps = ({ answers, fixed, of = answers.length, className }: { answers: Answer[]; fixed?: (i: number) => boolean; of?: number; className?: string }) => (
-  <div className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
+  <div data-steps className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
     {Array.from({ length: of }, (_, i) => (
       <span key={i} className={cn('h-3 flex-1 rounded transition-colors duration-300',
         i < answers.length ? (answers[i].ok ? 'bg-accent-400' : fixed?.(i) ? 'bg-emerald-600' : 'bg-rose-500') : i === answers.length ? 'bg-brand-600' : 'bg-line')} />
@@ -156,7 +162,7 @@ const MissedQuestion = ({ question: q, given, fixed, source }: { question: Quest
   );
 };
 
-interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone' | 'source'> {
+interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | 'onPractice' | 'alone' | 'source' | 'onLeave'> {
   /** Shown over the questions, e.g. "Second try". */
   label?: string;
   onQuestion?: (index: number, correct: boolean, given: string) => void;
@@ -164,8 +170,9 @@ interface RoundProps extends Pick<Props, 'questions' | 'topicId' | 'context' | '
 }
 
 /** The questions, one after the other. */
-const Round = ({ questions: given, label, alone, topicId, context, onPractice, source, onQuestion, onDone }: RoundProps) => {
-  const t = useT();
+const Round = ({ questions: given, label, alone, topicId, context, onPractice, source, onQuestion, onDone, onLeave }: RoundProps) => {
+  const { t, locale } = useI18n();
+  const tx = DOCK_TEXTS[locale];
   // The answers stand in another order each time, so a second round tests the idea and not the place. Same questions, same order while playing.
   const questions = useMemo(() => given.map((q) => mixAnswers(q)), [given.map((q) => q.prompt).join('\n')]);
   const [index, setIndex] = useState(0);
@@ -181,18 +188,20 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
     } else onDone(results);
   };
 
+  // Every answer was kept as it was given; only the place in this round is lost.
+  const leave = async () => { if (!results.length || await askConfirm({ message: tx.leaveAsk, action: 'leave' })) onLeave(); };
+
   const question = questions[index];
   if (!question) return null;
-  const answeredCurrent = results.length > index;
 
   return (
-    <section className="mx-auto max-w-[47.5rem]">
-      <div className="flex min-h-11 items-center gap-4">
-        <h2 ref={heading} tabIndex={-1} className="shrink-0 text-[15px] font-semibold tabular-nums text-muted outline-none">{t.quiz.progress(index + 1, questions.length)}</h2>
+    <section data-round className="mx-auto max-w-[47.5rem]">
+      <div className="flex min-h-11 items-center gap-3">
+        <button type="button" onClick={leave} aria-label={tx.leave} title={tx.leave} className="press -ms-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-fg/8"><X className="size-6" weight="bold" aria-hidden="true" /></button>
         <Steps answers={results} of={questions.length} />
         <SoundToggle />
       </div>
-      {label && <p className="font-semibold">{label}</p>}
+      <h2 ref={heading} tabIndex={-1} className="mt-1 text-[15px] font-semibold tabular-nums text-muted outline-none">{label && <span className="me-2 text-fg">{label}</span>}{t.quiz.progress(index + 1, questions.length)}</h2>
       {/* Room between the bar and the card is Wave's: he looks over the card's edge. */}
       <div className="pt-3">
       <QuestionCard
@@ -210,9 +219,7 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
           setResults((r) => (r.length > index ? r : [...r, { ok, given: said }]));
         }}
         onPractice={onPractice}
-        footer={answeredCurrent && (
-          <Button size="lg" className="max-sm:w-full sm:min-w-52" onClick={next}>{index + 1 < questions.length ? t.quiz.next : t.quiz.finish}</Button>
-        )}
+        next={{ label: index + 1 < questions.length ? t.quiz.next : t.quiz.finish, go: next }}
       />
       </div>
     </section>

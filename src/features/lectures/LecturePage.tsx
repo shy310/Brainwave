@@ -418,7 +418,7 @@ export default function LecturePage() {
 
       {!transcript && lecture.status === 'ready' ? <Alert>{t.lectures.emptyTranscript}</Alert> : (
         <>
-          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-2 border-fg print:hidden">
+          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line print:hidden">
             {(['notes', 'transcript'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={tab === v} onClick={() => show(v)}
                 className={cn('relative min-h-12 text-[17px] font-bold', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
@@ -461,7 +461,7 @@ export default function LecturePage() {
                     onShow={(start) => { setTab('transcript'); showPart(start); }}
                     onJots={(jots) => void patch({ segments: withJots(lecture.segments, jots) })} />
                 </ReadingTools>
-                <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t-2 border-fg pt-5 print:hidden">
+                <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t-[1.5px] border-line pt-5 print:hidden">
                   <p className="min-w-0 flex-1 basis-56 text-xl font-extrabold leading-snug tracking-tight">{LECTURE_TEXTS[locale].end}</p>
                   <Button size="lg" onClick={() => show('quiz')}>{LECTURE_TEXTS[locale].test}</Button>
                 </div>
@@ -501,7 +501,7 @@ export default function LecturePage() {
           {tab === 'quiz' && (
             busy === 'quiz' ? <Working text={t.lectures.makingQuiz} />
             : lecture.quiz ? (
-              <QuizRunner key={quizRound} questions={lecture.quiz.questions} context={transcript}
+              <QuizRunner key={quizRound} onLeave={() => show('notes')} questions={lecture.quiz.questions} context={transcript}
                 source={(q) => <InLecture question={q} lecture={lecture} onPlay={lecture.audio_path ? playFrom : openVideoAt} />}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
                 resultActions={(missed, left) => <>
@@ -518,7 +518,6 @@ export default function LecturePage() {
             busy === 'cards' ? <Working text={t.lectures.makingCards} />
             : lecture.flashcards?.cards.length || cardView === 'list' ? (
               <div className="space-y-5">
-                {mastery && <MasteryBar counts={mastery} />}
                 <Segmented fill label={t.lectures.tabsView.cards} value={cardView} onChange={setCardView}
                   options={[{ value: 'study', label: t.lectures.cardEdit.study }, { value: 'list', label: t.lectures.cardEdit.all(lecture.flashcards?.cards.length ?? 0) }]} />
                 {cardView === 'list' ? (
@@ -527,6 +526,7 @@ export default function LecturePage() {
                 ) : lecture.flashcards?.cards.length ? (
                   <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} onUndo={onCardUndo} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
+                {mastery && <MasteryBar counts={mastery} />}
                 {!lecture.flashcards?.words && <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {
                     // A new set replaces this one and its progress, so ask first.

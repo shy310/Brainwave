@@ -66,7 +66,7 @@ export default function RecallPage() {
   const back = <BackLink to={`/lectures/${id}`} label={lectureTitle(lecture, t.lectures.untitled, locale)} />;
   if (!lecture.notes) return (
     <div className="mx-auto max-w-2xl space-y-4">{back}
-      <div className="space-y-4 border-t-2 border-fg pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
+      <div className="space-y-4 border-t-[1.5px] border-line pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
     </div>
   );
   const notes = lecture.notes, there = stillThere(readRecall(id), notes);
@@ -108,7 +108,7 @@ export default function RecallPage() {
       <h1 ref={top} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{tr.title}</h1>
 
       {!round ? (
-        <div className="border-t-2 border-fg pt-5">
+        <div className="border-t-[1.5px] border-line pt-5">
           <div className="space-y-4">
             <p className="text-xl font-extrabold tracking-tight">{tr.lastTime(there.missed.length)}</p>
             <div className="flex flex-wrap gap-2">

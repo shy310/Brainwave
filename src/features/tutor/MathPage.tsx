@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { storage } from '@/lib/storage';
 import { Button } from '@/ui/Button';
 import { useHideTabBar } from '@/app/chrome';
-import { BackLink } from '@/ui/PageHeader';
+import { BackLink, ToolHero } from '@/ui/PageHeader';
 import { RichInline } from '@/ui/Rich';
 import { recordQuizAnswer } from '@/features/weak/mistakeRepo';
 import { checkWork, lineTex, nextMoveFor, proofOf, readLine, solutionsOf, type SlipId, type StepCheck } from '@shared/math/steps';
@@ -129,11 +129,7 @@ export default function MathPage() {
     const rule = named && /x/.test(named) && readLine(named, comma)?.kind === 'expr' ? named : null;
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <BackLink to="/tutor" label={t.tutor.title} />
-        <header className="flex items-center gap-4">
-          
-          <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tb.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tb.subtitle}</p></div>
-        </header>
+        <ToolHero tool="math" back={{ to: '/study', label: t.nav.study }} title={tb.title} subtitle={tb.subtitle} />
         <section className="space-y-4">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
           {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{tb.bad}</p>}
@@ -143,7 +139,7 @@ export default function MathPage() {
           </div>
         </section>
         {habits.length > 0 && (
-          <section className="space-y-3 border-t-2 border-fg pt-5">
+          <section className="space-y-3 border-t-[1.5px] border-line pt-5">
             <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tb.watch}</h2>
             <ul className="space-y-3">
               {habits.map((h) => (
@@ -178,7 +174,7 @@ export default function MathPage() {
   return (
     <div className="@container"><div className={cn('mx-auto grid gap-5', chat ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-2xl')}>
       <div className="min-w-0 space-y-4">
-        <BackLink to="/tutor" label={t.tutor.title} />
+        <BackLink to="/study" label={t.nav.study} />
         {wanted && open && <Suspense fallback={null}><Unfinished kind="math" name={tb.kinds[wanted]} onTake={() => { give(wanted); leave(); }} onKeep={leave} /></Suspense>}
         <section className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
           <header className="flex flex-wrap items-center gap-3 bg-navy p-4 text-white sm:px-6">

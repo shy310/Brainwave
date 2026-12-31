@@ -152,7 +152,7 @@ export default function ExamPage() {
         <h1 className="text-2xl font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
-        <QuizRunner key={round} questions={practice} onFinish={finished} alone={mock}
+        <QuizRunner key={round} onLeave={() => setPractice(null)} questions={practice} onFinish={finished} alone={mock}
           source={(q) => { const from = lectureOf.get(practice.find((p) => p.prompt === q.prompt) ?? q); return from ? <InLectureById question={q} id={from} /> : null; }}
           onQuestion={answered} summary={mock ? undefined : standing}
           resultActions={(_, left) => <>
@@ -230,7 +230,7 @@ export default function ExamPage() {
           <ol className="space-y-6">
             {shown.map((d, i) => (
               <li key={d.date}>
-                <p className={cn('border-b-2 pb-1.5 text-lg font-extrabold', i === 0 ? 'border-fg' : 'border-line text-muted')}>
+                <p className={cn('border-b-[1.5px] border-line pb-1.5 text-lg font-extrabold', i !== 0 && 'text-muted')}>
                   {i === 0 ? te.today : fmt(d.date)}
                 </p>
                 {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}
@@ -277,7 +277,7 @@ const MockTimer = ({ minutes }: { minutes: number }) => {
   const total = minutes * 60;
   const low = left <= total * 0.2;
   return (
-    <div role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-16 z-10 space-y-1.5 rounded-xl border-2 border-line bg-surface px-3.5 py-2.5">
+    <div data-stay role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-2 z-10 space-y-1.5 rounded-xl border-2 border-line bg-surface px-3.5 py-2.5">
       <p className={cn('flex items-center justify-between text-sm font-medium tabular-nums', low ? 'text-amber-700 dark:text-amber-300' : 'text-muted')}>
         <span>{left ? t.exams.predict.timeLeft : t.exams.predict.timeUp}</span>
         <span aria-live={low ? 'polite' : 'off'}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>

@@ -1,9 +1,9 @@
 import { WaveHere } from '@/wave/Here';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { linkButton } from '@/ui/linkButton';
 import { BackLink, ToolHero } from '@/ui/PageHeader';
-import { useHideTabBar } from '@/app/chrome';
+import { useHideTabBar, useStudying } from '@/app/chrome';
 import { Loading } from '@/ui/WaveLoader';
 
 import { useI18n } from '@/i18n';
@@ -15,8 +15,8 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { FlipCard } from '@/ui/FlipCard';
 import { Rich } from '@/ui/Rich';
-import { SoundToggle } from '@/ui/SoundToggle';
 import { useCardKeys } from '@/ui/useCardKeys';
+import { CardRound } from './CardRound';
 import { showKeys, SwipeHint } from './Flashcards';
 import { buildQueue, nextSet, preview, type CardState, type Rating } from '@shared/srs';
 import { lectureTitle } from './title';
@@ -63,7 +63,8 @@ export default function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [added]);
 
-  const card = queue?.[0];
+  const card = queue?.[0], navigate = useNavigate();
+  useStudying(!!card);
   useHideTabBar(Boolean(card));
 
   // By ear: cards heard without a tap wait here, and come back to the front when the student looks again.
@@ -141,10 +142,10 @@ export default function ReviewPage() {
       {card || (!queue && !error) || reviewed > 0 ? (
         // While reviewing, the card is the page: the answer keys fit on a phone without scrolling.
         <div className="space-y-1">
-          <BackLink to="/lectures" label={t.lectures.title} />
+          <BackLink to="/study" label={t.nav.study} />
           <h1 className="text-2xl font-extrabold">{tr.title}</h1>
         </div>
-      ) : <ToolHero tool="review" back={{ to: '/lectures', label: t.lectures.title }} title={tr.title} subtitle={tr.explain} />}
+      ) : <ToolHero tool="review" back={{ to: '/study', label: t.nav.study }} title={tr.title} subtitle={tr.explain} />}
 
       {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
       {!queue && !error && <Loading label={t.common.loading} />}
@@ -174,16 +175,10 @@ export default function ReviewPage() {
       )}
 
       {card && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 text-muted">
-            <span className="font-semibold tabular-nums">{tr.left(queue!.length)}</span>
-            {!states?.has(card.key) && <span className="me-auto rounded-lg bg-surface-2 px-2.5 py-1 text-[14.5px] font-semibold text-link">{tr.isNew}</span>}
-            <span className="flex items-center gap-1">{undoButton}<SoundToggle /></span>
-          </div>
-          <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>
-            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
-          </FlipCard>
-          {flipped && (
+        <CardRound full onLeave={() => void navigate('/study')} done={reviewed / (reviewed + queue!.length)} tools={undoButton}
+          count={<span className="flex items-center gap-3 font-semibold tabular-nums">{tr.left(queue!.length)}{!states?.has(card.key) && <span className="rounded-lg bg-surface px-2.5 py-1 text-[14.5px] text-link">{tr.isNew}</span>}</span>}
+          under={flipped && <SwipeHint keys={3} />}
+          keys={flipped ? (
             <div ref={showKeys} className="grid scroll-mb-6 grid-cols-3 gap-2">
               {RATINGS.map(({ rating, variant }) => (
                 <Button key={rating} variant={variant} aria-label={`${tr[rating]} · ${back(rating)}`} className="h-auto min-h-14 px-2! py-2" onClick={() => void answer(rating)}>
@@ -191,18 +186,19 @@ export default function ReviewPage() {
                 </Button>
               ))}
             </div>
-          )}
-          {flipped && <SwipeHint keys={3} />}
-          {!flipped && <div className="flex flex-wrap items-center justify-center gap-x-2">
+          ) : <div className="flex flex-wrap items-center justify-center gap-x-2">
             <Button variant="ghost" icon={<Users className="size-5" />} onClick={() => setAsked(true)}>{QUIZ_ME_TEXTS[locale].title}</Button>
             {canHear && <Button variant="ghost" icon={<Headphones className="size-5" />} onClick={openEar}>{EAR_TEXTS[locale].title}</Button>}
-          </div>}
-        </div>
+          </div>}>
+          <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>
+            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
+          </FlipCard>
+        </CardRound>
       )}
-      {asked && <QuizMe card={card} turn={`${card?.key}-${reviewed}`} left={tr.left(queue?.length ?? 0)} onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onClose={() => setAsked(false)} />}
+      {asked && <div data-stay><QuizMe card={card} turn={`${card?.key}-${reviewed}`} left={tr.left(queue?.length ?? 0)} onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onClose={() => setAsked(false)} /></div>}
       {ear && (
-        <ByEar card={card} turn={`${card?.key}-${reviewed}-${ear.aside.length}`} left={tr.left(queue!.length)} answered={reviewed - ear.from} aside={ear.aside.length}
-          onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onSkip={skip} onClose={closeEar} />
+        <div data-stay><ByEar card={card} turn={`${card?.key}-${reviewed}-${ear.aside.length}`} left={tr.left(queue!.length)} answered={reviewed - ear.from} aside={ear.aside.length}
+          onAnswer={(knew) => void answer(knew ? 'good' : 'again')} onSkip={skip} onClose={closeEar} /></div>
       )}
     </div>
   );

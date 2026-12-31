@@ -9,6 +9,7 @@ import { cardKey } from '@shared/srs';
 import { lectureRepo, type LectureSummary } from './repo';
 import { reviewRepo } from './reviews';
 import { lectureTitle } from './title';
+import { Cover } from './Cover';
 import { LectureThumb, type Tone } from './LectureThumb';
 
 export const KNOWN: Record<Locale, (n: number, of: number) => string> = {
@@ -44,6 +45,22 @@ export const LectureRow = ({ lecture: l, tone, known, folder, className }: { lec
       </span>
       {l.status !== 'ready' ? <span className={cn('shrink-0 text-sm font-semibold', l.status === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')}>{t.lectures.status[l.status]}</span>
         : !!known?.of && <span className="min-w-36 shrink-0 space-y-1.5 text-sm text-muted max-sm:w-12 max-sm:min-w-0"><span className="block whitespace-nowrap max-sm:sr-only">{KNOWN[locale](known.n, known.of)}</span><Meter value={known.n / known.of} /></span>}
+    </Link>
+  );
+};
+
+/** The same thing as a cover to pick up: its picture, its name under it, and how much of it is in the student's head. */
+export const LectureCard = ({ lecture: l, tone, known, folder }: { lecture: LectureSummary; tone: Tone; known?: Known; folder?: string }) => {
+  const { t, locale } = useI18n();
+  return (
+    <Link to={`/lectures/${l.id}`} className="press group block min-w-0 rounded-[1.1rem] leading-snug focus-visible:outline-offset-4">
+      <Cover id={l.id} source={l.source} tone={tone} />
+      <span className="mt-2.5 flex min-w-0 items-start gap-1.5 text-[1.05rem] font-bold group-hover:text-link"><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <span className="mt-0.5 shrink-0"><StarBurst label={t.lectures.library.starred} /></span>}</span>
+      <span className="mt-0.5 block truncate text-[14.5px] text-muted">
+        {folder ? <span dir="auto">{folder}</span> : t.lectures.sources[l.source]}{' · '}{new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}
+      </span>
+      {l.status !== 'ready' ? <span className={cn('block text-sm font-semibold', l.status === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')}>{t.lectures.status[l.status]}</span>
+        : !!known?.of && <><Meter value={known.n / known.of} className="mt-2" /><span className="mt-1 block text-sm text-muted">{KNOWN[locale](known.n, known.of)}</span></>}
     </Link>
   );
 };

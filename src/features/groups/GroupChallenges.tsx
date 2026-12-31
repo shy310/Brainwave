@@ -122,7 +122,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         {scores.failed && <PartFailed onRetry={scores.retry} />}
         {!scores.failed && board && !ranked.length && <p className="text-sm text-muted">{tc.noScores}</p>}
         {ranked.length > 0 && (
-          <ol className="border-t-2 border-fg" aria-label={`${tc.board}: ${t.game[game].name}`}>
+          <ol className="rows" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
               <li key={r.userId} className={cn('flex items-center gap-3 border-b-[1.5px] border-line px-2 py-2.5', r.you && 'bg-surface-2 font-bold')}>
                 <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold tracking-tight tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>

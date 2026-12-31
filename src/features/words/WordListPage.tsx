@@ -112,7 +112,7 @@ export default function WordListPage() {
             : <p className="text-muted">{tx.noVoice(language)}</p>}
         <Button size="lg" icon={<Play className="size-5" weight="fill" />} onClick={() => setParams({ go: '1' })}>{tx.practise}</Button>
       </section>
-      <ul className="border-t-2 border-fg">
+      <ul className="rows">
         {pairs.map((p, i) => (
           <li key={p.word} className="flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-[17px]">
             <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', canWrite(stateOf(i)) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{canWrite(stateOf(i)) ? <Check className="size-3.5" weight="bold" aria-label={tx.canWrite} /> : <span className="sr-only">{tx.remember}</span>}</span>

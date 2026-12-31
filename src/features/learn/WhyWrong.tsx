@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Field';
 import { Rich } from '@/ui/Rich';
 import { Shimmer } from '@/ui/Feedback';
+import { reducedMotion } from '@/ui/motion';
 import { SumCheck } from './SumCheck';
 import type { ChatTurn } from '@shared/learn';
 import type { WhyWrongInput } from '@shared/whyWrong';
@@ -20,7 +21,7 @@ const MAX_FOLLOW_UPS = 5;
  * in the student's own answer (from the lecture, when there is one), and they
  * can ask a few follow-up questions.
  */
-export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> }) => {
+export const WhyWrong = ({ facts, now }: { facts: Omit<WhyWrongInput, 'followUps'>; /** Asked for already: it starts by itself and takes the focus. */ now?: boolean }) => {
   const t = useT();
   const tw = t.quiz.whyWrong;
   const toMessage = useAiError();
@@ -55,6 +56,17 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
     } finally { setStreaming(false); }
   };
 
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!now) return;
+    const start = setTimeout(() => {
+      void ask([]);
+      requestAnimationFrame(() => { title.current?.focus({ preventScroll: true }); title.current?.parentElement?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); });
+    });
+    return () => clearTimeout(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now]);
+
   const followUp = (e: FormEvent) => {
     e.preventDefault();
     const q = draft.trim();
@@ -76,7 +88,7 @@ export const WhyWrong = ({ facts }: { facts: Omit<WhyWrongInput, 'followUps'> })
 
   return (
     <section aria-label={tw.title} className="space-y-3 border-t-2 border-line pt-4 animate-fade-in">
-      <h3 className="text-xl font-extrabold tracking-tight">{tw.title}</h3>
+      <h3 ref={title} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tw.title}</h3>
       <div className="space-y-3" aria-live="polite" aria-busy={streaming}>
         {turns.map((turn, i) => turn.role === 'user' ? (
           <p key={i} className="ms-auto w-fit max-w-[85%] rounded-xl bg-navy px-4 py-2 text-white" dir="auto">{turn.content}</p>

@@ -29,16 +29,16 @@ export default function SharedLecturePage() {
   useEffect(() => { lectureRepo.getShared(token).then(setLecture).catch(failOr(() => setLecture(null))); }, [token, attempt, failOr]);
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh bg-ground pb-6 print:bg-white print:pb-0">
       {/* For whoever got the link, not for a search engine. The same is said in vercel.json, for engines that run no code. */}
       <meta name="robots" content="noindex" />
-      <header className="border-b border-line bg-bg/80 print:hidden">
+      <header className="bg-bg/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <Link to="/" aria-label="BrainWave"><Logo /></Link>
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-3xl space-y-6 px-4 py-6 print:p-0">
+      <main id="main" className="mx-auto max-w-3xl rounded-[1.75rem] bg-surface p-5 sm:p-9 space-y-6 print:p-0 max-sm:mx-3">
         {failed && <NoConnection onRetry={retry} hint={t.errors.noConnectionShared} />}
         {!failed && lecture === undefined && <Loading label={t.common.loading} />}
         {lecture === null && <Alert tone="error">{t.lectures.share.notFound}</Alert>}
@@ -50,7 +50,7 @@ export default function SharedLecturePage() {
             </header>
             <ReadingTools id={`shared.${token}`} parts={parts}><NotesView notes={lecture.notes} /></ReadingTools>
             {lecture.flashcards && lecture.flashcards.cards.length > 0 && (
-              <section className="space-y-4 border-t-2 border-fg pt-5 print:hidden">
+              <section className="space-y-4 border-t-[1.5px] border-line pt-5 print:hidden">
                 <h2 className="text-xl font-extrabold tracking-tight">{t.lectures.tabsView.cards}</h2>
                 <FlashcardDeck deck={lecture.flashcards} />
               </section>

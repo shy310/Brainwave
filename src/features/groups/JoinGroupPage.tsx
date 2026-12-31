@@ -39,7 +39,7 @@ export default function JoinGroupPage() {
   return (
     <div className="mx-auto max-w-xl space-y-5 pt-10">
       <WaveHere at="ledge" tell="hello" />
-      <h1 className="border-t-2 border-fg pt-6 text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{tg.joinTitle(preview.name)}</h1>
+      <h1 className="border-t-[1.5px] border-line pt-6 text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{tg.joinTitle(preview.name)}</h1>
       <p className="text-lg text-muted">{tg.joinBody(preview.members)}</p>
       {offline && <Alert tone="error">{t.errors.noConnection}</Alert>}
       <Button size="lg" loading={busy} onClick={() => void join()}>{tg.joinButton}</Button>

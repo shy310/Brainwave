@@ -58,10 +58,10 @@ export default function WeakSpotsPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="practice" back={{ to: '/lectures', label: t.lectures.title }} title={tw.title} subtitle={tw.subtitle} />
+      <ToolHero tool="practice" back={{ to: '/study', label: t.nav.study }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (
-        <QuizRunner key={n} questions={round.map((it) => it.q)} onQuestion={answered}
+        <QuizRunner key={n} onLeave={() => setRound(null)} questions={round.map((it) => it.q)} onQuestion={answered}
           source={(q) => {
             const from = round.find((it) => it.q.prompt === q.prompt);
             return from?.kind === 'mistake' && from.m.lectureId ? <InLectureById question={q} id={from.m.lectureId} /> : null;
@@ -79,7 +79,7 @@ export default function WeakSpotsPage() {
       ) : total === 0 ? (
         <EmptyState body={tw.empty} />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-fg py-5 short:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-surface-2 p-5 short:py-3">
           <div className="space-y-1">
             <p className="text-2xl font-extrabold tracking-tight">{tw.count(total)}</p>
             <ul className="text-muted">

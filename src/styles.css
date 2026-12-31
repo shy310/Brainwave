@@ -45,6 +45,12 @@
   --color-amber-900: #573700;
   --color-amber-950: #3a2400;
 
+  /* The strong side of the tools' colours. */
+  --color-teal-deep: #0a7488;
+  --color-grape-deep: #5b48d0;
+  --color-rose-deep: #b93379;
+  --color-mint-deep: #0b7a4b;
+
   /* Greys lean toward the navy. */
   --color-slate-50: #f5f9ff;
   --color-slate-100: #e8f0fb;
@@ -123,6 +129,10 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #edf5ff;
+  /* What the white pages lie on: the menu, and the whole screen while a question is open. */
+  --ground: #e3eefe;
+  /* Tools and subjects have a colour each, the same everywhere: a pale field, and a strong one for its sign (white on it 4.5:1 or more). */
+  --t-blue: #dbe9fd; --t-teal: #d2f0f4; --t-grape: #e7e2ff; --t-rose: #ffe1ee; --t-mint: #d6f3e4;
   --line: #d3e2f7;
   --edge: #cfe0f7;
   --fg: #0b2559;
@@ -141,6 +151,8 @@
   --bg: #0b2559;
   --surface: #12326f;
   --surface-2: #143675;
+  --ground: #081c48;
+  --t-blue: #17418c; --t-teal: #0f4a60; --t-grape: #35307f; --t-rose: #5c2654; --t-mint: #0e5049;
   --line: #28498c;
   --edge: #071a44;
   --fg: #edf4ff;
@@ -159,6 +171,8 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-ground: var(--ground);
+  --color-tint-blue: var(--t-blue); --color-tint-teal: var(--t-teal); --color-tint-grape: var(--t-grape); --color-tint-rose: var(--t-rose); --color-tint-mint: var(--t-mint);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-link: var(--link);
@@ -486,6 +500,16 @@ html[data-swiping] #root { overflow-x: clip; }
   .stage-on { transition: none; }
 }
 
+/* Studying (QuizRunner, FlashcardDeck): the round has the screen, everything else on the page steps aside. */
+html.studying body { background: var(--ground); }
+html.studying [data-aside], html.studying #main .page-in :not(:has(h1, [data-round], [data-stay], [role="alert"]), h1, [data-round], [data-round] *, [data-stay], [data-stay] *, [role="alert"], [role="alert"] *) { display: none; }
+/* The page keeps its name for who listens to it. */
+html.studying #main .page-in h1:not([data-round] h1) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.studying #main .page-in :has(h1):not(:has([data-round], [data-stay], [role="alert"])) { display: contents; }
+html.studying .lec { display: block; }
+html.studying .lec-page { max-width: none; padding: 0; }
+html.studying #main .page-in :has([data-round]) { margin-block: 0; padding: 0; }
+
 /* Room above a card for Wave, who stands on its edge (src/wave/Here.tsx). */
 :has(> .wave-here) { position: relative; margin-top: 5.75rem; }
 .wave-here { position: absolute; inset: 0 0 auto; height: 1.5rem; pointer-events: none; }
@@ -503,3 +527,12 @@ html[data-swiping] #root { overflow-x: clip; }
   .talk-bars > i:nth-child(2) { animation-delay: -.22s; } .talk-bars > i:nth-child(3) { animation-delay: -.48s; } .talk-bars > i:nth-child(4) { animation-delay: -.1s; }
   .talk[data-phase="thinking"] .talk-bars > i { animation-duration: 1.5s; }
 }
+
+/* A list of things to open: each one is a card. Rows that belong together lie on one card. What stands on a card is a step lighter than it. */
+.cards { display: grid; gap: 0.625rem; }
+.cards > li { min-width: 0; border: 0; border-radius: 1.25rem; background: var(--surface-2); padding-inline: 1.125rem; }
+.cards > li:has(> :is(a, div, details):only-child) { padding-inline: 0; }
+.cards > li > :is(a, div, details):only-child { border: 0; border-radius: inherit; padding-inline: 1.125rem; }
+.cards > li > *, .rows > li { --surface-2: var(--surface); }
+.rows { border-radius: 1.4rem; background: var(--surface-2); padding: 0.25rem 1.125rem; }
+.rows > li:last-child, .rows > li:last-child > a:only-child { border-bottom-width: 0; }

@@ -42,12 +42,13 @@ export const onboard = async (page: Page, opts: { name?: string; hebrew?: boolea
 /** For tests that play many minutes with a fake clock: it would draw Wave sixty times for each of those seconds. */
 export const withoutWave = (page: Page) => page.addInitScript(() => localStorage.setItem('bw.wave', 'off'));
 
-/** Any tool, from any page: it is in "Study tools". */
+const EXPLORE = ['/learn', '/videos', '/podcasts', '/play'];
+/** Any tool, from any page: it is in Practice, or in Explore. */
 export const openTool = async (page: Page, t: typeof en, path: string) => {
-  await page.getByRole('button', { name: t.shell.studyTitle }).click();
-  const tools = page.getByRole('dialog', { name: t.shell.studyTitle });
-  await tools.locator(`a[href="${path}"]`).click();
-  await expect(tools).toBeHidden(); // while it slides away the page under it can't be typed in
+  const place = EXPLORE.includes(path) ? { name: t.nav.explore, to: '/explore' } : { name: t.nav.study, to: '/study' };
+  await page.getByRole('navigation', { name: t.nav.main }).getByRole('link', { name: place.name, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${place.to}$`));
+  await page.locator('main').locator(`a[href="${path}"]`).first().click();
 };
 
 /** True when the page scrolls sideways (a layout bug on phones). */

@@ -53,14 +53,14 @@ export default function ParentPage() {
   else body = <TheirData view={found} token={token} onGone={() => setGone(true)} />;
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-line">
+    <div className="min-h-dvh bg-ground pb-6 print:bg-white print:pb-0">
+      <header>
         <div className="mx-auto flex h-16 max-w-2xl items-center px-4">
           <Link to="/" aria-label="BrainWave"><Logo /></Link>
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+      <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 max-sm:mx-3">
         {body}
         <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t-[1.5px] border-line pt-5 text-muted">
           <Link to="/privacy" className="font-medium text-link underline underline-offset-4">{tx.privacy}</Link>
@@ -184,7 +184,7 @@ const Remove = ({ label, token, onGone }: { label: string; token: string; onGone
   };
   if (step === 'closed') return <div><Button variant="secondary" onClick={() => setStep('asking')}>{label}</Button></div>;
   return (
-    <section className="space-y-3 border-t-2 border-fg pt-5">
+    <section className="space-y-3 border-t-[1.5px] border-line pt-5">
       <h2 className="text-xl font-extrabold tracking-tight">{tx.remove}</h2>
       <p>{tx.removeBody}</p>
       {step === 'failed' && <Alert tone="error">{tx.failed}</Alert>}

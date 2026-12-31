@@ -18,7 +18,7 @@ export const NoConnection = ({ message, hint, onRetry, onBack }: { message?: str
   const t = useT();
   return (
     <div role="alert" className="mx-auto max-w-xl px-4 pt-16">
-      <div className="space-y-5 border-t-2 border-fg pt-6">
+      <div className="space-y-5 border-t-[1.5px] border-line pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
           <p className="text-3xl leading-tight">{message ?? t.errors.noConnection}</p>

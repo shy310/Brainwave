@@ -43,7 +43,7 @@ test('new notes and a map that could not be saved are kept, said, and saved agai
   await expect(note).toBeVisible();
   await expect(page.getByText('Every living thing is made of cells.').first()).toBeVisible();
   // Elsewhere and back: still there, and still said.
-  await page.getByRole('link', { name: en.lectures.title }).first().click();
+  await page.getByRole('link', { name: en.nav.lectures, exact: true }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/lectures$/);
   await page.goBack();
   await expect(note).toBeVisible();

@@ -2,7 +2,7 @@
 export const en = {
   app: { name: 'BrainWave', tagline: 'Your AI study partner' },
   nav: {
-    home: 'Home', learn: 'Learn', lectures: 'Lectures', videos: 'Video lessons',
+    home: 'Home', learn: 'Learn', lectures: 'Library', study: 'Practice', explore: 'Explore', ask: 'Ask Wave', find: 'Find anything', videos: 'Video lessons',
     podcasts: 'Podcasts', settings: 'Settings', signOut: 'Sign out', menu: 'Menu', account: 'Account',
     skip: 'Skip to content', main: 'Main menu',
   },
@@ -362,7 +362,7 @@ export const en = {
     remindOption: (m: number) => (m === 0 ? 'No reminder' : `${m} min before`),
     save: 'Save', empty: 'No classes yet. Add your timetable to get reminders.', endBeforeStart: 'The class must end after it starts.',
     enable: 'Turn on reminders', enableWhy: 'Get a reminder before each class.', enabled: 'Reminders are on.', blocked: 'Notifications are blocked. Allow them in your browser or phone settings.',
-    webNote: 'On the web, reminders appear while BrainWave is open in a tab. In the Android app they arrive even when it’s closed.',
+    webNote: 'On the web, reminders appear while BrainWave is open in a tab.',
     reminderTitle: (n: string) => `${n} starts soon`, reminderBody: (m: number) => `In ${m} minutes. Tap to start recording.`,
     soon: (n: string, time: string) => `${n} starts at ${time}`, on: (n: string) => `${n} is on now`, record: 'Record it',
   },
@@ -570,7 +570,7 @@ export const en = {
     styleLabel: 'How I like to learn', styleHint: 'The tutor uses this in Custom mode. Example: “Short answers with real-life examples.”',
   },
   lectures: {
-    title: 'Lectures', subtitle: 'Record or upload a class and get a transcript, notes, a quiz and flashcards.',
+    title: 'Library', subtitle: 'Record or upload a class and get a transcript, notes, a quiz and flashcards.',
     example: { add: 'Try an example lecture', title: 'See what a lecture turns into', body: 'A short lecture about memory, with notes, a quiz and flashcards ready. Delete it whenever you like.' },
     newLecture: 'New lecture', empty: 'No lectures yet', emptyBody: 'Record your next class, upload a recording, or paste notes from a lecture.',
     untitled: 'Untitled lecture', minutes: (m: number) => `${m} min`,

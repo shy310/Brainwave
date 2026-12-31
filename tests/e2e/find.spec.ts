@@ -12,12 +12,11 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
   test(`a student without a single lecture finds the tool and the topic (${locale})`, async ({ page }) => {
     await onboard(page, { locale });
     const t = DICT[locale], tf = FIND_TEXTS[locale], [word, tool, topic] = ASK[locale];
-    // From anywhere: the study tools open with the search on top.
-    await page.getByRole('button', { name: t.shell.studyTitle }).click();
-    await page.getByRole('dialog').getByRole('link', { name: t.shell.findAnything }).click();
+    // From anywhere: the search is one tap away.
+    await page.locator('header').getByRole('link', { name: t.nav.find }).filter({ visible: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: t.search.title })).toBeVisible();
     await expect(page.getByRole('heading', { name: tf.missed })).toBeVisible();
-    // The sheet is gone and the cursor is in the box: a student just types.
+    // The cursor is in the box: a student just types.
     await expect(page.getByRole('searchbox')).toBeFocused();
     await page.keyboard.type(word);
     await expect(page.getByRole('link', { name: topic })).toHaveAttribute('href', '/learn/topic/sci-h2-t3');

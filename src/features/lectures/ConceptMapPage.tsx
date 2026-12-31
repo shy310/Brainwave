@@ -75,7 +75,7 @@ export default function ConceptMapPage() {
       <UnsavedNote id={id} />
 
       {!map && (
-        <div className="flex flex-col items-start gap-6 border-t-2 border-fg pt-6">
+        <div className="flex flex-col items-start gap-6 border-t-[1.5px] border-line pt-6">
           <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
@@ -214,7 +214,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
         </div>
       </div>
       {node && (
-        <section className="space-y-2 border-t-2 border-fg pt-4 animate-fade-in" aria-live="polite">
+        <section className="space-y-2 border-t-[1.5px] border-line pt-4 animate-fade-in" aria-live="polite">
           <h2 className="text-xl font-extrabold tracking-tight" dir="auto"><RichInline text={node.label} /></h2>
           {node.note && <p className="text-[17px]" dir="auto"><RichInline text={node.note} /></p>}
           <LinkChips map={map} id={node.id} onSelect={onSelect} />
@@ -248,7 +248,7 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
 const MapList = ({ map }: { map: ConceptMap }) => {
   const order = { main: 0, concept: 1, detail: 2 } as const;
   return (
-    <div className="border-t-2 border-fg pt-4">
+    <div className="border-t-[1.5px] border-line pt-4">
       <ul className="space-y-3">
         {[...map.nodes].sort((a, b) => order[a.kind] - order[b.kind]).map((n) => (
           <li key={n.id} className="space-y-1">

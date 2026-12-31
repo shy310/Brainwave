@@ -163,3 +163,5 @@ export { TextAa as TextAa } from '@phosphor-icons/react/dist/csr/TextAa';
 export { SpeakerHigh as Volume2 } from '@phosphor-icons/react/dist/csr/SpeakerHigh';
 export { SpeakerX as VolumeX } from '@phosphor-icons/react/dist/csr/SpeakerX';
 export { X as X } from '@phosphor-icons/react/dist/csr/X';
+export { Compass } from '@phosphor-icons/react/dist/csr/Compass';
+export { Barbell as Dumbbell } from '@phosphor-icons/react/dist/csr/Barbell';

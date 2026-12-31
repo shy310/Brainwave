@@ -53,6 +53,8 @@ export const router = createBrowserRouter([{
       element: <Frame />,
       children: [
         { index: true, lazy: page(() => import('@/features/home/HomePage')) },
+        { path: 'study', lazy: page(() => import('@/features/hub/PracticePage')) },
+        { path: 'explore', lazy: page(() => import('@/features/hub/ExplorePage')) },
         { path: 'learn', lazy: page(() => import('@/features/learn/LearnPage')) },
         { path: 'learn/course/:courseId', lazy: page(() => import('@/features/learn/CoursePage')) },
         { path: 'learn/topic/:topicId', lazy: page(() => import('@/features/learn/TopicPage')) },
@@ -122,10 +124,10 @@ export const router = createBrowserRouter([{
   },
 ]}]);
 
-// The five tabs are a tap away on every screen: fetch their code once the app is idle, so switching tabs never waits on the network.
+// The five places are a tap away on every screen: fetch their code once the app is idle, so switching tabs never waits on the network.
 const warm = () => {
-  for (const load of [() => import('@/features/home/HomePage'), () => import('@/features/learn/LearnPage'), () => import('@/features/lectures/LecturesPage'),
-    () => import('@/features/videos/VideosPage'), () => import('@/features/podcasts/PodcastsPage')]) load().catch(() => {});
+  for (const load of [() => import('@/features/home/HomePage'), () => import('@/features/lectures/LecturesPage'), () => import('@/features/hub/PracticePage'),
+    () => import('@/features/tutor/TutorPage'), () => import('@/features/hub/ExplorePage')]) load().catch(() => {});
 };
 if (typeof window !== 'undefined') {
   if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 4000 });

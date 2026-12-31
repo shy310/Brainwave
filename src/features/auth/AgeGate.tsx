@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Paper } from '@/ui/Paper';
 import { useI18n } from '@/i18n';
 import { LanguageToggle } from '@/app/LanguageToggle';
 import { ApiError, postApi } from '@/lib/api';
@@ -19,10 +20,10 @@ type Answer = { age: MyAge; mailed: boolean; slow: boolean; later: boolean };
 const LOOK_MS = 20_000;
 
 const Frame = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
-    <div className="mb-2 flex items-center"><Logo /><div className="ms-auto"><LanguageToggle /></div></div>
-    <main id="main" className="border-t-2 border-fg pt-6"><WaveHere at="ledge" tell="hello" />{children}</main>
-  </div>
+  <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-10">
+    <div className="flex items-center max-sm:ps-2"><Logo /><div className="ms-auto"><LanguageToggle /></div></div>
+    <main id="main" className="mt-20"><Paper><WaveHere at="ledge" tell="hello" />{children}</Paper></main>
+  </div></div>
 );
 const TITLE = 'text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]';
 

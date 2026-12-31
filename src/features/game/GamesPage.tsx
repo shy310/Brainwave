@@ -106,7 +106,7 @@ export default function GamesPage() {
 
   return (
     <div className="stagger mx-auto max-w-3xl space-y-10">
-      <ToolHero tool="games" back={{ to: visitor ? '/signin' : '/', label: t.nav.home }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
+      <ToolHero tool="games" back={visitor ? { to: '/signin', label: t.nav.home } : { to: '/explore', label: t.nav.explore }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
       <section className="space-y-3" aria-labelledby="front">
@@ -132,11 +132,11 @@ export default function GamesPage() {
       {rest.map(({ shelf, games }) => (
         <section key={shelf} className="space-y-3" aria-labelledby={`shelf-${shelf}`}>
           <h2 id={`shelf-${shelf}`} className="text-xl font-extrabold tracking-tight">{tx[shelf]}</h2>
-          <ul className="border-t-2 border-fg">
+          <ul className="cards sm:grid-cols-2">
             {games.map((g) => (
               <li key={g} className="border-b-[1.5px] border-line">
-                <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3">
-                  <span className="block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl sm:w-28"><Scene game={g} still /></span>
+                <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3 max-[359px]:gap-3">
+                  <span className="block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl max-[359px]:w-16 sm:w-28"><Scene game={g} still /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold leading-snug group-hover:text-link">{tg[g].name}</span>
                     <span className="mt-0.5 block text-sm leading-snug text-muted">{tg[g].body}</span>
@@ -159,7 +159,7 @@ export default function GamesPage() {
       )}
 
       {options && options.all > 0 && (
-        <div ref={own} className="scroll-mt-20 space-y-6 border-t-2 border-fg pt-5">
+        <div ref={own} className="scroll-mt-20 space-y-6 border-t-[1.5px] border-line pt-5">
           <h2 className={LARGE}>{tg.fromLectures}</h2>
           <ListSection title={tg.source}>
             <div role="radiogroup" aria-label={tg.source} className="divide-y divide-line">

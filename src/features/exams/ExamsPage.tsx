@@ -32,7 +32,7 @@ export default function ExamsPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="exams" back={{ to: '/lectures', label: t.lectures.title }} title={te.title} subtitle={te.subtitle}
+      <ToolHero tool="exams" back={{ to: '/study', label: t.nav.study }} title={te.title} subtitle={te.subtitle}
         actions={rows?.length !== 0 && <button type="button" className={heroAction('exams')} onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden="true" />{te.add}</button>} />
 
       {!rows && (failed || noPool
@@ -42,7 +42,7 @@ export default function ExamsPage() {
         action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
-        <ul key={i} className={cn('border-t-2 border-fg', i === 1 && 'border-line')}>
+        <ul key={i} className={cn('cards', i === 1 && 'mt-8')}>
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}

@@ -53,7 +53,7 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
     <div className="mx-auto w-full max-w-2xl space-y-5 short:space-y-3">
       <Button variant="ghost" size="sm" className="-ms-3" icon={<ArrowLeft className="size-4 rtl:-scale-x-100" />} onClick={onBack}>{tx.back}</Button>
       {(!played.length || task.loading) ? (
-        <section className="space-y-5 border-t-2 border-fg pt-6 short:space-y-3" data-wave="work" aria-busy={task.loading}>
+        <section className="space-y-5 border-t-[1.5px] border-line pt-6 short:space-y-3" data-wave="work" aria-busy={task.loading}>
           <h1 ref={heading} tabIndex={-1} className="text-[2rem] font-extrabold leading-[1.08] tracking-tight outline-none">{tx.title}</h1>
           {task.loading ? <p role="status" className="flex items-center gap-3 font-medium text-muted">{tx.writing}<WaveLoader /></p>
             : task.data ? <><p role="status" className="max-w-md">{tx.nothing}</p><Button size="lg" onClick={onBack}>{tx.back}</Button></>
@@ -76,7 +76,7 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
       ) : (
         <>
           <h1 className="sr-only">{tx.title}</h1>
-          <QuizRunner questions={played} alone onQuestion={answered}
+          <QuizRunner onLeave={onBack} questions={played} alone onQuestion={answered}
             verdict={guess !== null && <span className="block max-w-[58ch] font-semibold">{got === guess ? tx.as(got) : got > guess ? tx.more(guess, got) : tx.fewer(guess, got)}</span>}
             summary={<p className="max-w-[58ch] text-muted">{missed.length ? tx.some : tx.all}</p>}
             resultActions={(wrong) => <>

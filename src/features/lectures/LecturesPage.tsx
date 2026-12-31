@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
-import { useAuth } from '@/features/auth/AuthProvider';
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
 import { folderTone } from './LectureThumb';
-import { LectureRow, useKnown } from './LectureRow';
-import { TOOL_META, type Tool } from '@/ui/tools';
+import { LectureCard, useKnown } from './LectureRow';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Input, Select } from '@/ui/Field';
@@ -19,7 +17,6 @@ import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
 import { useDragReorder } from './useDragReorder';
-import { useDueCount } from './reviews';
 import { UpNextBanner } from '@/features/schedule/UpNext';
 import { EmptyState } from '@/ui/EmptyState';
 import { ContextMenu, useContextTriggers, type ContextMenuState } from '@/ui/ContextMenu';
@@ -29,12 +26,9 @@ import { askConfirm } from '@/ui/Confirm';
 
 const VIEW_KEY = 'bw.lectures.view';
 
-/** A folder in the list beside the lectures; on a phone a row of them above. */
-const chip = (active: boolean) => cn(
-  'inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 font-semibold lg:w-full',
-  active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line lg:bg-transparent lg:hover:bg-surface-2',
-);
-const Count = ({ n }: { n: number }) => <span className="ms-auto text-sm font-medium tabular-nums opacity-75">{n}</span>;
+/** A folder, as a pill in a row. The chosen one is filled. */
+const chip = (active: boolean) => cn('press inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-full px-3.5 sm:gap-2 sm:px-4 font-semibold', active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line');
+const Count = ({ n }: { n: number }) => <span className="text-sm font-medium tabular-nums">{n}</span>;
 
 export default function LecturesPage() {
   const { t, locale } = useI18n();
@@ -63,7 +57,7 @@ export default function LecturesPage() {
       .catch((err) => { console.error(err); setError(true); });
   }, []);
 
-  const due = useDueCount() ?? 0, known = useKnown();
+  const known = useKnown();
 
   useEffect(() => { storage.set(VIEW_KEY, JSON.stringify({ sort, folder })); }, [sort, folder]);
   // A remembered folder that no longer exists falls back to All.
@@ -161,7 +155,7 @@ export default function LecturesPage() {
           {items?.length !== 0 && <Link to="/lectures/new" className={heroAction('lectures')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
           </Link>}
-          <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'secondary')}>
+          <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'pale')}>
             <Search className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t.home.quick.search}</span>
           </Link>
         </>
@@ -182,8 +176,8 @@ export default function LecturesPage() {
       )}
 
       {hasAny && (
-        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
-          <nav aria-label={tl.folders} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0">
+        <div className="space-y-6">
+          <nav aria-label={tl.folders} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <button type="button" className={chip(activeFolder === 'all')} aria-pressed={activeFolder === 'all'} onClick={() => setFolder('all')}>{tl.all}<Count n={items!.length} /></button>
             {hasFavorites && (
               <button type="button" className={chip(activeFolder === 'favorites')} aria-pressed={activeFolder === 'favorites'} onClick={() => setFolder('favorites')}>
@@ -192,9 +186,9 @@ export default function LecturesPage() {
             )}
             {shownFolders.map((f) => (
               <button key={f.id} type="button" {...drag.itemProps(f.id)}
-                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none lg:touch-pan-y', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
+                className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
                 aria-pressed={activeFolder === f.id} onClick={() => { setFolder(f.id); setRenaming(false); }}>
-                <i aria-hidden="true" className="h-4 w-[5px] shrink-0 rounded-[3px]" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
+                <i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
               </button>
             ))}
             {folders.length > 0 && count('none') > 0 && (
@@ -262,14 +256,14 @@ export default function LecturesPage() {
           )}
 
           {shown.length > 0 && (
-            <ul className="border-t-[1.5px] border-line">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 max-[339px]:grid-cols-1 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
               {shown.map((l) => (
                 // Right-click, long-press or the ⋯ button for Rename, Favorite, Move and Delete.
-                <li key={l.id} className="flex min-w-0 select-none items-center gap-1 border-b-[1.5px] border-line [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
-                  <LectureRow lecture={l} tone={folderTone(folders, l.folder_id)} known={known.get(l.id)} folder={activeFolder === 'all' ? folders.find((f) => f.id === l.folder_id)?.name : undefined} className="flex-1" />
+                <li key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
+                  <LectureCard lecture={l} tone={folderTone(folders, l.folder_id)} known={known.get(l.id)} folder={activeFolder === 'all' ? folders.find((f) => f.id === l.folder_id)?.name : undefined} />
                   <button type="button" aria-label={tl.options(untitled(l))} aria-haspopup="menu"
                     onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(l)(r.left, r.bottom + 4); }}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
+                    className="absolute end-2 top-2 flex size-11 items-center justify-center rounded-full bg-white text-brand-950 hover:bg-brand-100">
                     <MoreHorizontal className="size-6" aria-hidden="true" />
                   </button>
                 </li>
@@ -307,40 +301,6 @@ export default function LecturesPage() {
           </Sheet>
         </div>
       )}
-      <StudyTools due={due} />
     </div>
   );
 }
-
-/** Everything for studying the lectures, in one place: review, exams, games, study groups and the calendar. */
-const StudyTools = ({ due }: { due: number }) => {
-  const { t } = useI18n();
-  const tt = t.lectures.tools;
-  const { child } = useAuth();
-  const tools: { to: string; tool: Tool; title: string; body: string; highlight?: boolean }[] = [
-    { to: '/lectures/review', tool: 'review', title: tt.review, body: due > 0 ? t.lectures.review.due(due) : tt.reviewBody, highlight: due > 0 },
-    { to: '/practice', tool: 'practice', title: tt.weak, body: tt.weakBody },
-    { to: '/exams', tool: 'exams', title: tt.exams, body: tt.examsBody },
-    { to: '/play', tool: 'games', title: tt.games, body: tt.gamesBody },
-    { to: '/groups', tool: 'groups', title: tt.groups, body: tt.groupsBody },
-    { to: '/calendar', tool: 'calendar', title: tt.calendar, body: tt.calendarBody },
-  ];
-  return (
-    <section aria-labelledby="study-tools" className="pt-4">
-      <h2 id="study-tools" className="text-xl font-extrabold">{tt.title}</h2>
-      <ul className="mt-3 grid gap-x-10 border-t-[1.5px] border-line sm:grid-cols-2">
-        {tools.filter((x) => !child || x.to !== '/groups').map((x) => {
-          const Icon = TOOL_META[x.tool].icon;
-          return (
-            <li key={x.to} className="border-b-[1.5px] border-line">
-              <Link to={x.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
-                <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
-                <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link">{x.title}</span><span className={cn('block text-[14.5px]', x.highlight ? 'font-semibold' : 'text-muted')}>{x.body}</span></span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-};

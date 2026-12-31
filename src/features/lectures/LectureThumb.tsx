@@ -4,12 +4,12 @@ import { cn } from '@/lib/cn';
 /** Small colours of their own for the student's subjects (their folders). They stand next to Wave's blue, and only on covers and labels. */
 const TONES = [['#6d5ce8', '#4a3bc0', '#d9d4ff'], ['#1a9be8', '#0b6fc0', '#c9eaff'], ['#e0589a', '#b23374', '#ffd6e8']] as const;
 /** What is in no folder is Wave's own blue. */
-const PLAIN = ['#0064e6', '#16397d', '#cfe4ff'] as const;
+export const PLAIN = ['#0064e6', '#16397d', '#cfe4ff'] as const;
 export const folderTone = (folders: { id: string }[], id: string | null | undefined) => { const i = folders.findIndex((f) => f.id === id); return i < 0 ? PLAIN : TONES[i % TONES.length]; };
 export type Tone = ReturnType<typeof folderTone>;
 
 export type ThingKind = 'recording' | 'video' | 'document' | 'folder';
-const KIND: Record<LectureSource, ThingKind> = { record: 'recording', upload: 'recording', youtube: 'video', text: 'document', pdf: 'document', document: 'document', image: 'document' };
+export const KIND: Record<LectureSource, ThingKind> = { record: 'recording', upload: 'recording', youtube: 'video', text: 'document', pdf: 'document', document: 'document', image: 'document' };
 
 /** Everything looks like what it is: a sound, a film, a page, a folder. Decorative, the kind is also written out. */
 export const Thumb = ({ kind, tone = PLAIN, className }: { kind: ThingKind; tone?: Tone; className?: string }) => {

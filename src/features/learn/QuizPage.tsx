@@ -81,7 +81,7 @@ export default function QuizPage() {
       )}
 
       {quiz.loading && (
-        <div className="flex items-center gap-4 border-t-2 border-fg pt-5" data-wave="work" aria-busy="true">
+        <div className="flex items-center gap-4 border-t-[1.5px] border-line pt-5" data-wave="work" aria-busy="true">
           
           <span className="flex items-center gap-3 font-medium text-muted">{t.quiz.writing}<WaveLoader /></span>
         </div>
@@ -90,6 +90,7 @@ export default function QuizPage() {
       {quiz.data && !quiz.loading && (
         <QuizRunner
           key={round}
+          onLeave={() => quiz.reset()}
           questions={quiz.data.questions}
           topicId={topicId}
           onFinish={(score) => recordQuiz(topicId, score)}

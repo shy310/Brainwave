@@ -1,31 +1,33 @@
 import type { Dict } from '@/i18n/en';
 import type { Tool } from '@/ui/tools';
 
-export interface NavItem { to: string; tool: Tool; label: (t: Dict) => string }
+export interface NavItem {
+  to: string; tool: Tool; label: (t: Dict) => string;
+  /** Other paths that belong to this place, so the menu always shows where you are. */
+  holds: string[];
+}
 
-const item = (to: string, tool: Tool, label: NavItem['label']): NavItem => ({ to, tool, label });
-const HOME = item('/', 'home', (t) => t.nav.home), LECTURES = item('/lectures', 'lectures', (t) => t.nav.lectures), LEARN = item('/learn', 'learn', (t) => t.nav.learn);
-const TUTOR = item('/tutor', 'tutor', (t) => t.tutor.title), REVIEW = item('/lectures/review', 'review', (t) => t.home.quick.review);
-const EXAMS = item('/exams', 'exams', (t) => t.lectures.tools.exams), CALENDAR = item('/calendar', 'calendar', (t) => t.lectures.tools.calendar);
-const VIDEOS = item('/videos', 'videos', (t) => t.nav.videos), PODCASTS = item('/podcasts', 'podcasts', (t) => t.nav.podcasts), GAMES = item('/play', 'games', (t) => t.lectures.tools.games);
+const item = (to: string, tool: Tool, label: NavItem['label'], holds: string[] = []): NavItem => ({ to, tool, label, holds });
 
-/** The menu, in the order a student needs it: my material, practising it, more ways to take it in, a break. On a phone the first three stand in the bar and "Study tools" has the rest. */
-export const NAV: NavItem[][] = [[HOME, LECTURES, LEARN, TUTOR], [REVIEW, EXAMS, CALENDAR], [VIDEOS, PODCASTS, GAMES]];
-export const IN_BAR = new Set([HOME, LECTURES, LEARN]);
-
-/** Tools for studying what you already have. */
-export const STUDY_NAV: NavItem[] = [
-  REVIEW, item('/words', 'words', (t) => t.lectures.tools.words), item('/practice', 'practice', (t) => t.lectures.tools.weak), EXAMS, CALENDAR,
-  item('/groups', 'groups', (t) => t.lectures.tools.groups), VIDEOS, PODCASTS, GAMES,
+/**
+ * The menu: five places, each in one word. What a student has, what makes it stick, someone to ask, something new.
+ * Everything else lives inside one of them: a tool is on the page of its place, never in a list of its own.
+ */
+export const NAV: NavItem[] = [
+  item('/', 'home', (t) => t.nav.home),
+  item('/lectures', 'lectures', (t) => t.nav.lectures),
+  item('/study', 'study', (t) => t.nav.study, ['/practice', '/lectures/review', '/lectures/study', '/lectures/schedule', '/exams', '/calendar', '/words', '/grader', '/essays', '/tutor/math', '/tutor/code', '/groups', '/join']),
+  item('/tutor', 'tutor', (t) => t.nav.ask),
+  item('/explore', 'explore', (t) => t.nav.explore, ['/learn', '/videos', '/podcasts', '/play']),
 ];
+/** On a phone Wave is asked from the line on top; the bar has the other four around "New". */
+export const ASK = NAV[3];
 
-/** Help when you're stuck. */
-export const HELP_NAV: NavItem[] = [TUTOR, item('/search', 'search', (t) => t.home.quick.search), item('/grader', 'grader', (t) => t.grader.title)];
-
-export const ALL_NAV = [HOME, LEARN, LECTURES, ...STUDY_NAV, ...HELP_NAV];
-
-/** The item a path belongs to: the deepest match, so /lectures/review is Review, not Lectures. */
-export const activeItem = (items: NavItem[], pathname: string) => items.reduce<NavItem | null>((best, item) => {
-  const match = item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(`${item.to}/`);
-  return match && (!best || item.to.length > best.to.length) ? item : best;
-}, null);
+/** The place a path belongs to: the deepest match, so /lectures/review is Practice, not Library. */
+export const activeItem = (pathname: string) => {
+  let best: NavItem | null = null, deep = 0;
+  for (const it of NAV) for (const to of [it.to, ...it.holds]) {
+    if ((to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)) && to.length > deep) { best = it; deep = to.length; }
+  }
+  return best;
+};

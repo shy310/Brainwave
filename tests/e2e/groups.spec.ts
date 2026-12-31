@@ -118,7 +118,7 @@ for (const lang of ['en', 'he'] as const) {
   });
 }
 
-test('every page has the study tools: review, games, study groups, exams and the calendar', async ({ page }) => {
+test('from every page the tools are two taps away: weak spots, words, exams, the calendar, games and study groups', async ({ page }) => {
   await onboard(page);
   await page.goto('/lectures');
   for (const [name, path] of [[en.lectures.tools.weak, '/practice'], [en.lectures.tools.words, '/words'], [en.lectures.tools.exams, '/exams'], [en.lectures.tools.calendar, '/calendar'], [en.lectures.tools.games, '/play'], [en.lectures.tools.groups, '/groups']] as const) {

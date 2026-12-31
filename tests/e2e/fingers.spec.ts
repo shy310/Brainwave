@@ -52,7 +52,7 @@ test('a child in grade 2 gets questions for children', async ({ page }) => {
 const quiz = (options: string[]) => ({ questions: Array.from({ length: 4 }, (_, i) => ({ kind: 'choice', prompt: `Fact number ${i + 1}?`, options, correctIndex: 1, answer: options[1], accepted: [], check: '', hint: 'Think.', explanation: 'It says so in the lecture.' })) });
 const lecture = (options = ['red', 'blue', 'green', 'white']) => ({ id: 'fin1', title: 'Colours', source: 'text', status: 'ready', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), folder_id: null, audio_path: null, error: null, segments: [{ id: 0, start: 0, end: 1, text: 'Colours.' }], notes: null, flashcards: null, quiz: quiz(options), audio_seconds: null });
 
-test('it plays with the quiz of a lecture, from the quiz itself and from the game', async ({ page }) => {
+test('it plays with the quiz of a lecture, from the lecture itself and from the game', async ({ page }) => {
   const en = FINGER_TEXTS.en;
   await onboard(page);
   await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture());
@@ -61,8 +61,8 @@ test('it plays with the quiz of a lecture, from the quiz itself and from the gam
   await expect(page).toHaveURL(/lecture=fin1/);
   await page.getByRole('button', { name: en.start, exact: true }).click();
   await expect(page.getByText(en.step(1, 4))).toBeVisible();
-  await page.goto('/lectures/fin1?tab=quiz');
-  await page.getByRole('radio', { name: 'Quiz' }).click().catch(() => {});
+  // Beside the notes, with the other tools: once the quiz begins it has the screen for itself.
+  await page.goto('/lectures/fin1');
   await page.getByRole('link', { name: en.link }).click();
   await expect(page).toHaveURL(/play\/fingers\?lecture=fin1/);
   await page.goto('/play/fingers?lecture=gone');

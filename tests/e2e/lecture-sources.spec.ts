@@ -1,5 +1,5 @@
 import { deflateRawSync } from 'node:zlib';
-import { test, expect, onboard } from './fixtures';
+import { test, expect, onboard, openTool } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 
@@ -94,7 +94,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText(tl.yt.reading)).toBeVisible();
 
     // Leave without being asked to stay: it goes on behind a chip in the corner, and Wave works on it.
-    await page.getByRole('link', { name: t.nav.learn }).first().click();
+    await openTool(page, t, '/learn');
     await expect(page).toHaveURL(/\/learn$/);
     const chip = page.getByRole('button', { name: t.jobs.count(1) });
     await expect(page.locator('.wave-self')).toBeVisible();

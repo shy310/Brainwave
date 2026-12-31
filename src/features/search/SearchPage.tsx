@@ -183,9 +183,9 @@ export default function SearchPage() {
       </form>
 
       {error && <Alert tone="error">{error}</Alert>}
-      {asking && <p className="border-t-2 border-fg pt-5 text-muted" data-wave="work"><Shimmer text={ts.asking} /></p>}
+      {asking && <p className="border-t-[1.5px] border-line pt-5 text-muted" data-wave="work"><Shimmer text={ts.asking} /></p>}
       {answer && !asking && (
-        <section className="animate-fade-in space-y-4 border-t-2 border-fg pt-5" aria-live="polite">
+        <section className="animate-fade-in space-y-4 border-t-[1.5px] border-line pt-5" aria-live="polite">
           <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.answer}</h2>
           {!answer.out.found && <p className="text-sm font-medium text-muted">{ts.notFound}</p>}
           <p className="max-w-[65ch] whitespace-pre-wrap text-[17px] leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
@@ -218,7 +218,7 @@ export default function SearchPage() {
       {topics.length > 0 && <Rows title={tf.topics}>{topics.map((x) => <Row key={x.id} to={`/learn/topic/${x.id}`} tool="learn" title={x.title} body={`${t.subjects[x.subject]} · ${t.bands[x.band]}`} />)}</Rows>}
       {asked && saved.failed && !failed && <PartFailed onRetry={saved.retry} />}
       {asked && lectures && !saved.failed && !others && !hits.length && (
-        <div className="space-y-3 border-t-2 border-fg pt-5">
+        <div className="space-y-3 border-t-[1.5px] border-line pt-5">
           <p className="font-semibold">{tf.nothing(asked)}</p>
           <Link to="/tutor" className={`${linkButton} press bg-surface-2 hover:bg-line`}>{tf.tryTutor}</Link>
         </div>
@@ -237,7 +237,7 @@ export default function SearchPage() {
         <section className="space-y-2">
           <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tf.lectures}</h2>
           <p className="text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
-          <ul className="border-t-2 border-fg">
+          <ul className="cards">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
                 <Link to={hitLink(h)} className="press block rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">

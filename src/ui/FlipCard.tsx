@@ -36,14 +36,14 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className, swi
   }, [cardId]);
 
   return (
-    <div className={cn('relative pb-4 [perspective:1400px]', className)}>
+    <div className={cn('relative grid min-w-0 pb-4 [perspective:1400px]', className)}>
       {/* The rest of the deck lies straight under it: two more edges below. */}
       <span aria-hidden="true" className="absolute inset-x-5 bottom-0 top-8 rounded-[var(--radius-card)] bg-brand-300 dark:bg-brand-800" />
       <span aria-hidden="true" className="absolute inset-x-2.5 bottom-2 top-4 rounded-[var(--radius-card)] bg-brand-500" />
       <button ref={button} type="button" onClick={flip} aria-pressed={flipped} {...(swipe ? drag : {})}
-        className={cn('group relative block w-full rounded-[var(--radius-card)] text-center focus-visible:outline-offset-4', swipe && 'touch-pan-y select-none')}>
+        className={cn('group relative grid w-full min-w-0 rounded-[var(--radius-card)] text-center focus-visible:outline-offset-4', swipe && 'touch-pan-y select-none')}>
         <span key={`${cardId ?? ''}${flipped ? 'back' : 'front'}`}
-          className={cn('flip-in flex min-h-68 w-full flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] p-6 sm:min-h-80 sm:p-10',
+          className={cn('flip-in flex min-h-68 w-full min-w-0 flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] p-6 sm:min-h-80 sm:p-10',
             // Front: a white card. Back: solid blue, so turning it over is a clear reveal.
             flipped ? 'bg-brand-600 text-white [&_.text-muted]:text-white/75' : 'border-2 border-line bg-surface')}>
           {children}

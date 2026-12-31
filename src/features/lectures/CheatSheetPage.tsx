@@ -111,7 +111,7 @@ export default function CheatSheetPage() {
       </div>
 
       {!sheet && (
-        <div className="flex flex-col items-start gap-6 border-t-2 border-fg pt-6">
+        <div className="flex flex-col items-start gap-6 border-t-[1.5px] border-line pt-6">
           <SheetSketch format={format} busy={busy} />
           {busy ? <Shimmer text={tc.making} /> : canMake
             ? <Button size="lg" onClick={() => void make(format)}>{tc.make}</Button>
@@ -135,7 +135,7 @@ const SheetView = ({ sheet, title, formulasLabel }: { sheet: CheatSheet; title: 
   return (
     <article aria-label={title}
       className="cheat-sheet rounded-md border-2 border-line bg-surface p-5 text-[15px] leading-snug animate-fade-up sm:p-7 print:rounded-none print:border-0 print:p-0 print:text-[9.5pt] print:shadow-none">
-      <h2 className="mb-3 border-b-2 border-fg pb-1.5 text-xl font-extrabold tracking-tight tracking-tight" dir="auto">{title}</h2>
+      <h2 className="mb-3 border-b-2 border-fg pb-1.5 text-xl font-extrabold tracking-tight" dir="auto">{title}</h2>
       <div className={cn(columns ? 'gap-6 sm:columns-2 print:columns-2' : 'grid grid-flow-row-dense gap-x-6 gap-y-4 sm:grid-cols-2 print:grid-cols-2')}>
         {sheet.blocks.map((b, i) => (
           <section key={i} className={cn('break-inside-avoid', columns ? 'mb-3' : '', b.table && !columns && 'sm:col-span-2 print:col-span-2')}>
