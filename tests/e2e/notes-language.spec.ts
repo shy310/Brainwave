@@ -23,7 +23,7 @@ test('notes can be written in another language than the app', async ({ page }) =
 
   await page.goto('/lectures/new');
   await page.getByRole('radio', { name: en.lectures.modes.document }).click();
-  await page.getByRole('button', { name: en.lectures.doc.paste }).click();
+  await page.getByRole('button', { name: en.lectures.pasteText }).click();
   await page.getByPlaceholder(en.lectures.textPlaceholder).fill('Today we start derivatives. The derivative of a function at a point tells us how fast it is changing. '
     + 'Geometrically it is the slope of the tangent line. Problem set three is due on Sunday.');
   await page.getByRole('button', { name: en.lectures.create }).click();
