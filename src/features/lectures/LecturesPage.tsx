@@ -27,7 +27,7 @@ import { askConfirm } from '@/ui/Confirm';
 const VIEW_KEY = 'bw.lectures.view';
 
 /** A folder, as a pill in a row. The chosen one is filled. */
-const chip = (active: boolean) => cn('press inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-full px-4 font-semibold', active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line');
+const chip = (active: boolean) => cn('press inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-full px-3.5 sm:gap-2 sm:px-4 font-semibold', active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line');
 const Count = ({ n }: { n: number }) => <span className="text-sm font-medium tabular-nums">{n}</span>;
 
 export default function LecturesPage() {
