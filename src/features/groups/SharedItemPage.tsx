@@ -1,7 +1,7 @@
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useMemo, useState } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { cn } from '@/lib/cn';
 import { Users } from '@/ui/icons';
 import { linkButton } from '@/ui/linkButton';
@@ -25,6 +25,7 @@ type Tab = 'notes' | 'cards' | 'quiz';
 /** Notes, flashcards and a quiz a group member shared. */
 export default function SharedItemPage() {
   const { id = '', shareId = '' } = useParams();
+  const navigate = useNavigate();
   const { t, locale } = useI18n();
   const tg = t.groups;
   const [item, setItem] = useState<{ group: Group; share: Share } | null | undefined>(undefined);
@@ -58,7 +59,7 @@ export default function SharedItemPage() {
       {tabs.length > 1 && <Segmented<Tab> label={share.title} value={tab} onChange={setTab} options={tabs.map((x) => ({ value: x, label: tg.tabs[x] }))} />}
       {tab === 'notes' && share.notes && <div className="space-y-4"><ReadingTools key={shareId} id={`group.${shareId}`} parts={parts}><NotesView notes={share.notes} /></ReadingTools></div>}
       {tab === 'cards' && share.flashcards && <FlashcardDeck deck={share.flashcards} />}
-      {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} />}
+      {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} onLeave={() => (tabs[0] === 'quiz' ? void navigate(`/groups/${id}`) : setTab(tabs[0]))} />}
       {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit press bg-surface-2 text-fg hover:bg-line')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
       <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>

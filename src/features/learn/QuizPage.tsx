@@ -90,6 +90,7 @@ export default function QuizPage() {
       {quiz.data && !quiz.loading && (
         <QuizRunner
           key={round}
+          onLeave={() => quiz.reset()}
           questions={quiz.data.questions}
           topicId={topicId}
           onFinish={(score) => recordQuiz(topicId, score)}

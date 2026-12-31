@@ -1,8 +1,8 @@
-import { WaveHere } from '@/wave/Here';
+import { WaveHere, useWaveMode } from '@/wave/Here';
 import { tellWave } from '@/wave/bus';
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { ReportButton } from '@/ui/ReportButton';
-import { Lightbulb, ListOrdered, Square, Volume2, Repeat, TrendingDown, X } from '@/ui/icons';
+import { Lightbulb, ListOrdered, MessageCircle, Square, Volume2, Repeat, TrendingDown, X } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { play } from '@/lib/sound';
 import { callAi } from '@/lib/api';
@@ -24,10 +24,16 @@ import { WhyWrong } from './WhyWrong';
 import { Stuck } from './Stuck';
 import { HINT_TEXTS } from './hintTexts';
 import { useSayQuestion } from './useSayQuestion';
+import { AnswerDock, type DockHandle } from './AnswerDock';
 import { reducedMotion } from '@/ui/motion';
 
 /** How long a question is open before Wave brings a hint. */
 const STUCK_AFTER = 25_000;
+
+/** What was asked for comes to the top of the sheet. */
+const intoView = (el: HTMLElement | null) => { el?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); };
+/** The same place and size, whatever it says. */
+const DOCK_BUTTON = 'min-h-13 w-[52%] shrink-0 sm:w-60';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
 
@@ -38,6 +44,8 @@ interface Props {
   onAnswered?: (correct: boolean, given: string) => void;
   /** Rendered after answering (e.g. a Next button). */
   footer?: ReactNode;
+  /** The question has the screen to itself: its one button stands at the bottom and never moves, the answer rises from behind it. */
+  next?: { label: string; go: () => void };
   /** Offer worked steps and practice questions after answering. */
   extras?: boolean;
   /** An exam: no "I'm stuck", and no second look. */
@@ -57,7 +65,7 @@ interface Props {
   nested?: boolean;
 }
 
-export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = true, alone, seen, onPractice, context, main, source, row = 0, nested }: Props) => {
+export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extras = true, alone, seen, onPractice, context, main, source, row = 0, nested }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   const inputId = useId();
@@ -68,10 +76,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   /** The first answer, when it was wrong and the right one hasn't been shown yet. */
   const [miss, setMiss] = useState<{ choice: number | null; typed: string; feedback?: string; help: string; hintAt?: number } | null>(null);
   const missNote = useRef<HTMLParagraphElement>(null);
+  const docked = !!next, dock = useRef<DockHandle>(null), asked = useRef<HTMLDivElement>(null), formId = useId();
+  /** When the button changed its word. The second half of a double tap still means the word before. */
+  const turned = useRef(0), leaving = useRef(false);
+  const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
   useEffect(() => { if (miss) {
     missNote.current?.focus({ preventScroll: true });
-    missNote.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
-  } }, [miss]);
+    if (!docked) missNote.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  } }, [miss, docked]);
   /** How many hints are showing; each one gives a little more away. */
   const [hintsShown, setHintsShown] = useState(0);
   const [gradeError, setGradeError] = useState('');
@@ -80,7 +92,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   const ask = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (comparing) {
     ask.current?.focus({ preventScroll: true });
-    ask.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    ask.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: smooth() });
   } }, [comparing]);
   const hints = [question.hint, ...(question.moreHints ?? [])].filter(Boolean);
   const wave = !nested && !alone;
@@ -97,6 +109,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   useEffect(() => { if (offer === 'ask') tellWave({ is: 'stuck', push }); }, [offer, push]);
   const steps = useAiTask<Steps>();
   const practice = useAiTask<Question>();
+  const [talking, setTalking] = useState(false);
+  const waveOn = useWaveMode() !== 'off';
 
   const voice = useSayQuestion(question, !!main);
 
@@ -105,10 +119,22 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   const others = question.options.flatMap((_, i) => (i !== question.correctIndex && i !== choice && question.whyNot?.[i] ? [i] : []));
 
   const after = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (answered) after.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); }, [answered]);
+  const right = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!answered) return;
+    // Beside the sheet: the right answer comes into sight above it.
+    (docked ? right : after).current?.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  }, [answered, docked]);
+  const goOn = async (e: { detail: number }) => {
+    if (leaving.current || (e.detail > 1 && performance.now() - turned.current < 600)) return;
+    leaving.current = true;
+    await dock.current?.leave();
+    next?.go();
+  };
 
   const finish = (v: Verdict, last = false) => {
     setOffer('closed');
+    turned.current = performance.now();
     if (wave) window.setTimeout(() => tellWave(v.correct ? { is: 'right', inARow: miss ? 1 : row + 1 } : { is: 'wrong' }), 30);
     setGradeError('');
     setComparing(false);
@@ -135,6 +161,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
   /** Enough thought: the right answer, and what was wrong with the first one. */
   const show = () => {
     if (!miss) return;
+    turned.current = performance.now();
     setChoice(miss.choice);
     setTyped(miss.typed);
     setVerdict({ correct: false, feedback: miss.feedback });
@@ -180,16 +207,153 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
     }
   };
 
+  /** Arrows walk through the answers, as in any group of choices; the letter or number of an answer picks it. */
+  const pick = (i: number, group: Element) => {
+    setChoice(i); voice.sayOption(i);
+    group.querySelectorAll<HTMLElement>('[role=radio]')[i]?.focus();
+  };
+  const onKeys = (e: KeyboardEvent) => {
+    if (answered || e.ctrlKey || e.metaKey || e.altKey) return;
+    const can = question.options.map((_, i) => i).filter((i) => i !== miss?.choice), all = e.currentTarget.querySelectorAll('[role=radio]');
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    const at = can.indexOf([...all].indexOf(document.activeElement as Element));
+    if (by) { e.preventDefault(); pick(can[(at + (at < 0 && by < 0 ? 0 : by) + can.length) % can.length], e.currentTarget); return; }
+    const i = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : /^[a-i]$/i.test(e.key) ? e.key.toLowerCase().charCodeAt(0) - 97 : -1;
+    if (can.includes(i)) { e.preventDefault(); pick(i, e.currentTarget); }
+  };
   const loadSteps = () => steps.run((signal) =>
     callAi<Steps>('steps', { problem: question.prompt, answer: question.answer, topicId }, signal));
 
   const loadPractice = (mode: 'similar' | 'easier') => practice.run(async (signal) =>
     (await callAi<{ question: Question }>('practice', { question, mode, topicId }, signal)).question);
 
-  return (
+  // The pieces of what came of the answer: under the question, or in the sheet at the bottom.
+  const partial = verdict?.grade?.verdict === 'partial';
+  const outcome = verdict && (
+    <p className={cn('flex items-center gap-3 text-[1.35rem] font-extrabold tracking-tight', verdict.correct ? 'text-emerald-600 dark:text-emerald-300' : partial ? 'text-amber-700 dark:text-accent-300' : 'text-rose-600 dark:text-rose-300')}>
+      <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full text-white', verdict.correct ? 'bg-emerald-600' : partial ? 'bg-amber-700' : 'bg-rose-600')}>
+        {verdict.correct ? <DrawCheck className="size-5" /> : <X className="size-5" aria-hidden="true" />}
+      </span>
+      {verdict.correct ? (miss ? tr.fixed : t.quiz.correct) : partial ? t.quiz.partial : t.quiz.incorrect}
+      {verdict.grade && <span className="ms-auto tabular-nums">{t.quiz.outOf100(verdict.grade.score)}</span>}
+    </p>
+  );
+  const reason = verdict && (
+    <>
+      {verdict.feedback && <p dir="auto">{ltr(verdict.feedback)}</p>}
+      {verdict.grade && (
+        <ul className="mt-2 space-y-1">
+          {verdict.grade.criteria.map((c, i) => (
+            <li key={i} dir="auto"><span className="font-medium">{c.name} {c.score}/10</span> — {c.comment}</li>
+          ))}
+        </ul>
+      )}
+      {/* What was wrong with this very answer comes first; it's there at once, without asking the AI. */}
+      {!verdict.correct && choice !== null && question.whyNot?.[choice] && <p className="mt-2" dir="auto"><RichInline text={question.whyNot[choice]} /></p>}
+      {question.kind === 'open' ? (
+        <div className="mt-2"><p className="font-semibold">{t.quiz.modelAnswer}:</p><Rich text={question.answer} /></div>
+      ) : !verdict.correct && (
+        <p className="mt-2"><span className="font-semibold">{t.quiz.answerWas}: </span><RichInline text={question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer} /></p>
+      )}
+      <div data-wave="whytext" className="mt-2">
+        <Rich text={question.explanation} />
+        <SumCheck text={question.explanation} student={[typed]} />
+      </div>
+      {!verdict.correct && source && <div className="mt-3">{source}</div>}
+      {others.length > 0 && (
+        <details className="mt-3">
+          <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold">{t.quiz.others}</summary>
+          <dl className="mt-1 space-y-2">
+            {others.map((i) => (
+              <div key={i}><dt className="font-medium" dir="auto"><RichInline text={question.options[i]} /></dt><dd dir="auto"><RichInline text={question.whyNot![i]} /></dd></div>
+            ))}
+          </dl>
+        </details>
+      )}
+      <ReportButton kind="question" className="-ms-2.5 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
+    </>
+  );
+  /** In the sheet the talk starts from the button at the bottom, and the sheet makes room for it. */
+  const mayAsk = !!verdict && !verdict.correct && (question.kind === 'choice' ? choice !== null : !!typed.trim());
+  const more = verdict && (
+    <>
+      {mayAsk && (!docked || talking) && (
+        <WhyWrong now={docked} facts={{
+          question: question.prompt.slice(0, 4000),
+          options: question.kind === 'choice' ? question.options.slice(0, 8).map((o) => o.slice(0, 1000)) : undefined,
+          correct: (question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer).slice(0, 4000),
+          given: (question.kind === 'choice' ? question.options[choice!] : typed.trim()).slice(0, 4000),
+          explanation: question.explanation?.slice(0, 4000) || undefined,
+          context: context?.slice(0, 20_000) || undefined,
+        }} />
+      )}
+
+      {extras && (
+        <div className="flex flex-wrap gap-2 border-t-[1.5px] border-line pt-4">
+          {!steps.data && (
+            <Button variant="secondary" size="sm" icon={<ListOrdered className="size-4" />} loading={steps.loading} onClick={() => { dock.current?.grow(); void loadSteps(); }}>
+              {t.quiz.showSteps}
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" icon={<Repeat className="size-4" />} disabled={practice.loading} onClick={() => { dock.current?.grow(); void loadPractice('similar'); }}>
+            {t.quiz.practiceSimilar}
+          </Button>
+          {!verdict.correct && (
+            <Button variant="secondary" size="sm" icon={<TrendingDown className="size-4" />} disabled={practice.loading} onClick={() => { dock.current?.grow(); void loadPractice('easier'); }}>
+              {t.quiz.practiceEasier}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {steps.error && <Alert tone="error">{steps.error}</Alert>}
+      {steps.data && (
+        <section ref={docked ? intoView : undefined} className="border-t-2 border-line pt-4" aria-label={t.quiz.steps}>
+          <h3 className="mb-3 text-xl font-extrabold tracking-tight">{t.quiz.steps}</h3>
+          <ol className="space-y-3">
+            {steps.data.steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="w-6 shrink-0 text-xl font-extrabold leading-tight tabular-nums text-link">{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{s.title}</p>
+                  <Rich text={s.body} />
+                  <SumCheck text={s.body} />
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 font-medium">{t.learn.answer}: <RichInline text={steps.data.answer} /></p>
+        </section>
+      )}
+
+      {practice.loading && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{t.quiz.makingPractice}</p>}
+      {practice.error && <Alert tone="error">{practice.error}</Alert>}
+      {practice.data && (
+        <section ref={docked ? intoView : undefined} className="border-t-2 border-line pt-5" aria-label={t.quiz.practiceTitle}>
+          <p className="mb-3 font-semibold text-link">{t.quiz.practiceTitle}</p>
+          <QuestionCard main nested key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
+            onAnswered={() => onPractice?.()} />
+        </section>
+      )}
+    </>
+  );
+  const check = (
+    <Button type="submit" form={formId} size="lg" loading={checking} className={docked ? DOCK_BUTTON : 'min-w-36'}
+      disabled={question.kind === 'choice' ? choice === null : !typed.trim() || typed.trim() === miss?.typed}>
+      {checking ? (question.kind === 'open' ? t.quiz.grading : t.quiz.checking) : t.quiz.check}
+    </Button>
+  );
+  const showIt = miss && <Button variant="secondary" size={docked ? 'sm' : 'md'} disabled={checking} onClick={show}>{tr.show}</Button>;
+  const hint = hintsShown < hints.length && (
+    <Button variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
+      {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
+    </Button>
+  );
+
+  const card = (
     <div className={cn('space-y-5', !nested && 'rounded-[1.25rem] border-2 border-line bg-surface p-4 sm:p-7')}>
       {wave && <WaveHere at="card" tell="question" />}
-      <div className="flex items-start gap-3">
+      <div ref={asked} className="flex items-start gap-3">
         <div className={cn('min-w-0 flex-1 rounded-lg', voice.at === 'q' && 'saying')}>
           <Rich text={question.prompt} className="text-[1.45rem] font-extrabold leading-tight tracking-tight sm:text-[1.9rem]" />
         </div>
@@ -202,9 +366,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
         )}
       </div>
 
-      <form onSubmit={submit} className="space-y-3">
+      <form id={formId} onSubmit={submit} className="space-y-3">
         {question.kind === 'choice' ? (
-          <div role="radiogroup" aria-label={t.quiz.yourAnswer}
+          <div role="radiogroup" aria-label={t.quiz.yourAnswer} onKeyDown={onKeys}
             // Short answers sit two by two, like answer tiles; anything longer (or with maths) gets a full row.
             // On a narrow phone they only do so when the longest word fits next to its letter.
             className="grid gap-2.5" style={{ gridTemplateColumns: question.options.every((o) => o.length <= 24 && !o.includes('$'))
@@ -215,9 +379,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
               /** Tried already: still there to compare with, but not to pick. */
               const tried = i === miss?.choice && !isWrongPick;
               return (
-                <button key={i} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
+                <button key={i} ref={i === question.correctIndex ? right : undefined} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
                   onClick={() => { setChoice(i); voice.sayOption(i); }}
-                  className={cn(
+                  className={cn(docked && 'scroll-mb-[calc(var(--dock,0px)+1rem)]',
                     'press flex min-h-[3.75rem] items-center gap-3.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[17px] font-medium leading-snug sm:px-3.5',
                     // Tried and wrong: still there to compare with, but not to pick.
                     tried && !answered && 'border-dashed border-rose-500 text-muted',
@@ -254,27 +418,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
           </div>
         )}
 
-        {miss && !answered && (
+        {miss && !answered && !docked && (
           <div data-wave="why" className="scroll-mb-48 scroll-mt-40 border-t-2 border-line pt-4 animate-fade-in">
             <p ref={missNote} tabIndex={-1} className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-rose-600 outline-none dark:text-rose-300"><span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white"><X className="size-5" aria-hidden="true" /></span>{tr.oneMore}</p>
             {miss.help && <p data-wave="whytext" className="mt-2 text-[17px]" dir="auto"><RichInline text={miss.help} /></p>}
           </div>
         )}
 
-        {!answered && !comparing && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" size="lg" loading={checking} className="min-w-36"
-              disabled={question.kind === 'choice' ? choice === null : !typed.trim() || typed.trim() === miss?.typed}>
-              {checking ? (question.kind === 'open' ? t.quiz.grading : t.quiz.checking) : t.quiz.check}
-            </Button>
-            {miss && <Button variant="secondary" disabled={checking} onClick={show}>{tr.show}</Button>}
-            {hintsShown < hints.length && (
-              <Button variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
-                {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
-              </Button>
-            )}
-          </div>
-        )}
+        {!answered && !comparing && !docked && <div className="flex flex-wrap items-center gap-2">{check}{showIt}{hint}</div>}
       </form>
 
       {/* Room above for Wave, who leans on the slip and pushes it in. */}
@@ -318,113 +469,33 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, extras = t
       {/* The hints come first; they are there at once and cost nothing. */}
       {!alone && !answered && !comparing && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
 
-      {answered && (
+      {answered && !docked && (
         <div ref={after} className="scroll-mb-24 space-y-5 animate-fade-in" aria-live="polite">
           <div>
-            <p className={cn('flex items-center gap-3 text-[1.35rem] font-extrabold tracking-tight', verdict.correct ? 'text-emerald-600 dark:text-emerald-300' : verdict.grade?.verdict === 'partial' ? 'text-amber-700 dark:text-accent-300' : 'text-rose-600 dark:text-rose-300')}>
-              <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full text-white', verdict.correct ? 'bg-emerald-600' : verdict.grade?.verdict === 'partial' ? 'bg-amber-700' : 'bg-rose-600')}>
-                {verdict.correct ? <DrawCheck className="size-5" /> : <X className="size-5" aria-hidden="true" />}
-              </span>
-              {verdict.correct ? (miss ? tr.fixed : t.quiz.correct) : verdict.grade?.verdict === 'partial' ? t.quiz.partial : t.quiz.incorrect}
-              {verdict.grade && <span className="ms-auto tabular-nums">{t.quiz.outOf100(verdict.grade.score)}</span>}
-            </p>
-            <div data-wave="why" className={cn('border-t-2 border-line pt-4 text-[17px]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>
-            {verdict.feedback && <p dir="auto">{ltr(verdict.feedback)}</p>}
-            {verdict.grade && (
-              <ul className="mt-2 space-y-1">
-                {verdict.grade.criteria.map((c, i) => (
-                  <li key={i} dir="auto"><span className="font-medium">{c.name} {c.score}/10</span> — {c.comment}</li>
-                ))}
-              </ul>
-            )}
-            {/* What was wrong with this very answer comes first; it's there at once, without asking the AI. */}
-            {!verdict.correct && choice !== null && question.whyNot?.[choice] && <p className="mt-2" dir="auto"><RichInline text={question.whyNot[choice]} /></p>}
-            {question.kind === 'open' ? (
-              <div className="mt-2"><p className="font-semibold">{t.quiz.modelAnswer}:</p><Rich text={question.answer} /></div>
-            ) : !verdict.correct && (
-              <p className="mt-2"><span className="font-semibold">{t.quiz.answerWas}: </span><RichInline text={question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer} /></p>
-            )}
-            <div data-wave="whytext" className="mt-2">
-              <Rich text={question.explanation} />
-              <SumCheck text={question.explanation} student={[typed]} />
-            </div>
-            {!verdict.correct && source && <div className="mt-3">{source}</div>}
-            {others.length > 0 && (
-              <details className="mt-3">
-                <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold">{t.quiz.others}</summary>
-                <dl className="mt-1 space-y-2">
-                  {others.map((i) => (
-                    <div key={i}><dt className="font-medium" dir="auto"><RichInline text={question.options[i]} /></dt><dd dir="auto"><RichInline text={question.whyNot![i]} /></dd></div>
-                  ))}
-                </dl>
-              </details>
-            )}
-            <ReportButton kind="question" className="-ms-2.5 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
-            </div>
+            {outcome}
+            <div data-wave="why" className={cn('border-t-2 border-line pt-4 text-[17px]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>{reason}</div>
           </div>
-
           {footer}
-
-          {!verdict.correct && (question.kind === 'choice' ? choice !== null : typed.trim()) && (
-            <WhyWrong facts={{
-              question: question.prompt.slice(0, 4000),
-              options: question.kind === 'choice' ? question.options.slice(0, 8).map((o) => o.slice(0, 1000)) : undefined,
-              correct: (question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer).slice(0, 4000),
-              given: (question.kind === 'choice' ? question.options[choice!] : typed.trim()).slice(0, 4000),
-              explanation: question.explanation?.slice(0, 4000) || undefined,
-              context: context?.slice(0, 20_000) || undefined,
-            }} />
-          )}
-
-          {extras && (
-            <div className="flex flex-wrap gap-2 border-t-[1.5px] border-line pt-4">
-              {!steps.data && (
-                <Button variant="secondary" size="sm" icon={<ListOrdered className="size-4" />} loading={steps.loading} onClick={loadSteps}>
-                  {t.quiz.showSteps}
-                </Button>
-              )}
-              <Button variant="secondary" size="sm" icon={<Repeat className="size-4" />} disabled={practice.loading} onClick={() => loadPractice('similar')}>
-                {t.quiz.practiceSimilar}
-              </Button>
-              {!verdict.correct && (
-                <Button variant="secondary" size="sm" icon={<TrendingDown className="size-4" />} disabled={practice.loading} onClick={() => loadPractice('easier')}>
-                  {t.quiz.practiceEasier}
-                </Button>
-              )}
-            </div>
-          )}
-
-          {steps.error && <Alert tone="error">{steps.error}</Alert>}
-          {steps.data && (
-            <section className="border-t-2 border-line pt-4" aria-label={t.quiz.steps}>
-              <h3 className="mb-3 text-xl font-extrabold tracking-tight">{t.quiz.steps}</h3>
-              <ol className="space-y-3">
-                {steps.data.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="w-6 shrink-0 text-xl font-extrabold leading-tight tabular-nums text-link">{i + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{s.title}</p>
-                      <Rich text={s.body} />
-                      <SumCheck text={s.body} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-3 font-medium">{t.learn.answer}: <RichInline text={steps.data.answer} /></p>
-            </section>
-          )}
-
-          {practice.loading && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{t.quiz.makingPractice}</p>}
-          {practice.error && <Alert tone="error">{practice.error}</Alert>}
-          {practice.data && (
-            <section className="border-t-2 border-line pt-5" aria-label={t.quiz.practiceTitle}>
-              <p className="mb-3 font-semibold text-link">{t.quiz.practiceTitle}</p>
-              <QuestionCard main nested key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
-                onAnswered={() => onPractice?.()} />
-            </section>
-          )}
+          {more}
         </div>
       )}
     </div>
+  );
+  if (!next) return card;
+  return (
+    <>
+      {card}
+      <AnswerDock handle={dock} question={() => asked.current} wave={wave && waveOn && !verdict?.correct}
+        tone={verdict ? (verdict.correct ? 'right' : partial ? 'almost' : 'wrong') : miss ? 'almost' : undefined}
+        title={outcome || (miss && (
+          <p ref={missNote} tabIndex={-1} className="flex items-center gap-3 text-[1.35rem] font-extrabold leading-tight tracking-tight text-amber-700 outline-none dark:text-accent-300">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-700 text-white"><Repeat className="size-5" aria-hidden="true" /></span>{tr.oneMore}
+          </p>
+        ))}
+        beside={verdict ? mayAsk && !talking && <Button variant="ghost" size="sm" icon={<MessageCircle className="size-5" />} className="-ms-2 text-start" onClick={() => { setTalking(true); dock.current?.grow(); }}>{t.quiz.whyWrong.ask}</Button> : comparing ? null : hint}
+        button={verdict ? <Button size="lg" className={DOCK_BUTTON} onKeyDown={(e) => { if (e.repeat) e.preventDefault(); }} onClick={goOn}>{next.label}</Button> : check}>
+        {verdict ? <><div className="text-[17px]">{reason}</div>{more}</> : <>{miss?.help && <p data-wave="whytext" className="text-[17px]" dir="auto"><RichInline text={miss.help} /></p>}{showIt}</>}
+      </AnswerDock>
+    </>
   );
 };

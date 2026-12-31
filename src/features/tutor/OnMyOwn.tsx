@@ -76,7 +76,7 @@ export default function OnMyOwn({ turns, topicId, onBack, onAsk }: Props) {
       ) : (
         <>
           <h1 className="sr-only">{tx.title}</h1>
-          <QuizRunner questions={played} alone onQuestion={answered}
+          <QuizRunner onLeave={onBack} questions={played} alone onQuestion={answered}
             verdict={guess !== null && <span className="block max-w-[58ch] font-semibold">{got === guess ? tx.as(got) : got > guess ? tx.more(guess, got) : tx.fewer(guess, got)}</span>}
             summary={<p className="max-w-[58ch] text-muted">{missed.length ? tx.some : tx.all}</p>}
             resultActions={(wrong) => <>

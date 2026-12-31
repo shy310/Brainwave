@@ -61,7 +61,7 @@ export default function WeakSpotsPage() {
       <ToolHero tool="practice" back={{ to: '/lectures', label: t.lectures.title }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (
-        <QuizRunner key={n} questions={round.map((it) => it.q)} onQuestion={answered}
+        <QuizRunner key={n} onLeave={() => setRound(null)} questions={round.map((it) => it.q)} onQuestion={answered}
           source={(q) => {
             const from = round.find((it) => it.q.prompt === q.prompt);
             return from?.kind === 'mistake' && from.m.lectureId ? <InLectureById question={q} id={from.m.lectureId} /> : null;

@@ -16,7 +16,7 @@ import { useStudyTimer } from '@/features/stats/activity';
 import { ClassReminders } from '@/features/schedule/UpNext';
 import { FocusBar, FocusButton } from '@/features/focus/FocusBar';
 import { useFocus } from '@/features/focus/focus';
-import { useIsFullPage, useIsSmallMenu, useTabBarHidden } from './chrome';
+import { useIsFullPage, useIsSmallMenu, useIsStudying, useTabBarHidden } from './chrome';
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 import { JobsChip } from './JobsTray';
 import { OfflineBar } from './OfflineBar';
@@ -35,7 +35,7 @@ export const AppShell = () => {
   const t = useT();
   useStudyTimer();
   // While focusing, the navigation is hidden so the page has nothing else to offer.
-  const focusing = useFocus()?.phase === 'focus';
+  const focusing = useFocus()?.phase === 'focus', studying = useIsStudying();
   const noTabs = useTabBarHidden(), full = useIsFullPage(), small = useIsSmallMenu();
   useEnsurePush();
   useEffect(() => {
@@ -56,12 +56,12 @@ export const AppShell = () => {
   const [sheet, setSheet] = useState<'create' | 'study' | null>(null);
 
   return (
-    <div className={cn('min-h-dvh lg:grid', focusing ? 'lg:grid-cols-1' : small ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[13.5rem_minmax(0,1fr)]',
-      focusing || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0')}>
+    <div className={cn('min-h-dvh lg:grid', focusing || studying ? 'lg:grid-cols-1' : small ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[13.5rem_minmax(0,1fr)]',
+      focusing || noTabs || studying ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t.nav.skip}
       </a>
-      <header data-small={small || undefined} className={cn('app-menu group/menu sticky top-0 z-30 print:hidden max-lg:border-b max-lg:border-line max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
+      <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-30 print:hidden max-lg:border-b max-lg:border-line max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
         <div className={cn('flex h-14 items-center gap-1 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:bg-navy lg:px-3 lg:py-4 lg:text-white',
           !focusing && (small ? 'lg:w-[4.5rem]' : 'lg:w-[13.5rem]'))}>
           <Link to="/" aria-label={t.nav.home} dir="ltr" className="flex shrink-0 items-center gap-2 lg:mb-3 lg:px-2.5 lg:rtl:justify-end">
@@ -108,7 +108,7 @@ export const AppShell = () => {
       </header>
       <div className="min-w-0">
         <FocusBar />
-        <main id="main" className={cn(full ? 'print:p-0' : 'mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-9 low:pt-6 print:max-w-none print:p-0')}>
+        <main id="main" className={cn(studying ? 'px-4 pb-4 pt-2 sm:px-6 sm:pt-4' : full ? 'print:p-0' : 'mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-9 low:pt-6 print:max-w-none print:p-0')}>
           <div className={cn(full && 'has-[p]:px-4 has-[p]:pt-4 sm:has-[p]:px-8')}>
             <ClassReminders />
             <RecoveryBanner />
@@ -119,7 +119,7 @@ export const AppShell = () => {
           </div>
         </main>
       </div>
-      {!focusing && <JobsChip above={!noTabs} />}
+      {!focusing && !studying && <JobsChip above={!noTabs} />}
 
       <CreateSheet open={sheet === 'create'} onClose={() => setSheet(null)} />
       <StudySheet open={sheet === 'study'} onClose={() => setSheet(null)} />

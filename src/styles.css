@@ -123,6 +123,8 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #edf5ff;
+  /* What the white pages lie on: the menu, and the whole screen while a question is open. */
+  --ground: #e3eefe;
   --line: #d3e2f7;
   --edge: #cfe0f7;
   --fg: #0b2559;
@@ -141,6 +143,7 @@
   --bg: #0b2559;
   --surface: #12326f;
   --surface-2: #143675;
+  --ground: #081c48;
   --line: #28498c;
   --edge: #071a44;
   --fg: #edf4ff;
@@ -159,6 +162,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-ground: var(--ground);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-link: var(--link);
@@ -485,6 +489,13 @@ html[data-swiping] #root { overflow-x: clip; }
   .stage-pen { display: none; }
   .stage-on { transition: none; }
 }
+
+/* Studying (QuizRunner, FlashcardDeck): the round has the screen, everything else on the page steps aside. */
+html.studying body { background: var(--ground); }
+html.studying [data-aside], html.studying #main .page-in :not(:has([data-round], [data-stay], [role="alert"]), [data-round], [data-round] *, [data-stay], [data-stay] *, [role="alert"], [role="alert"] *) { display: none; }
+html.studying .lec { display: block; }
+html.studying .lec-page { max-width: none; padding: 0; }
+html.studying #main .page-in :has([data-round]) { margin-top: 0; }
 
 /* Room above a card for Wave, who stands on its edge (src/wave/Here.tsx). */
 :has(> .wave-here) { position: relative; margin-top: 5.75rem; }

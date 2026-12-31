@@ -20,7 +20,7 @@ export default function VisitorShell() {
   return (
     <div className="min-h-dvh pb-[env(safe-area-inset-bottom)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">{t.nav.skip}</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-bg print:hidden">
+      <header data-aside className="sticky top-0 z-30 border-b border-line bg-bg print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-4 sm:gap-2 sm:px-6">
           <Link to="/signin" aria-label="BrainWave" className="me-auto inline-flex min-h-11 items-center">
             {/* On a phone the name leaves its room to the button: next to both it broke into two lines. */}
@@ -33,7 +33,7 @@ export default function VisitorShell() {
       </header>
       <main id="main" className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6 sm:pt-9 low:pt-4">
         <div key={pathname} className="page-in"><Outlet /></div>
-        <section aria-labelledby="with-account" className="mx-auto mt-12 max-w-2xl border-t-2 border-fg pt-6 print:hidden">
+        <section data-aside aria-labelledby="with-account" className="mx-auto mt-12 max-w-2xl border-t-2 border-fg pt-6 print:hidden">
           <h2 id="with-account" className="text-2xl font-extrabold">{tx.next}</h2>
           <p className="mt-1 text-muted">{tx.nextBody}</p>
           <Link to="/signin#start" onClick={join} className={cn(linkButton, 'mt-4 bg-surface-2 text-fg hover:bg-line')}>{t.landing.start}</Link>

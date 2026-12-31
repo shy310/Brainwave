@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useSearchParams, useNavigate } from 'react-router';
 import { Gamepad2 } from '@/ui/icons';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
@@ -36,6 +36,7 @@ const QUIZ_ROUND = 12;
 
 /** Flashcards and a quiz drawn from every lecture in a folder. */
 export default function StudyFolderPage() {
+  const navigate = useNavigate();
   const { t, locale } = useI18n();
   const ts = t.lectures.study;
   const toMessage = useAiError();
@@ -169,7 +170,7 @@ export default function StudyFolderPage() {
           {tab === 'quiz' && !making && quiz.questions.length > 0 && (
             <div className="space-y-3">
               <p className="text-muted">{ts.questionsFrom(Math.min(QUIZ_ROUND, quiz.total), quiz.lectures)}</p>
-              <QuizRunner key={round} questions={quiz.questions} onFinish={(score) => remember({ quiz: { score } })}
+              <QuizRunner key={round} onLeave={() => void navigate('/lectures')} questions={quiz.questions} onFinish={(score) => remember({ quiz: { score } })}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, null, ok, given)}
                 resultActions={(_, left) => <Button variant={left ? 'secondary' : 'primary'} onClick={() => setRound((r) => r + 1)}>{ts.newRound}</Button>} />
             </div>
