@@ -10,6 +10,7 @@ export const useAiError = () => {
     if (err instanceof TypeError) return t.errors.offline;
     if (err instanceof ApiError) {
       if (err.message === CUT) return t.errors.cut;
+      if (err.code === 'everybody') return t.errors.everybody;
       if (err.status === 429) return t.errors.rateLimit;
       if (err.status === 401) return t.errors.signedOut;
       if (err.status === 503) return t.errors.unavailable;

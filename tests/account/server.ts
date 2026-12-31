@@ -37,21 +37,29 @@ const jwt = (id: string) => [{ alg: 'HS256', typ: 'JWT' }, { sub: id, exp: Math.
 const cut = (req: Request, res: Response) => { req.socket.destroy(); res.destroy(); };
 
 app.post('/auth/v1/token', (req, res) => {
-  const body = req.body as { refresh_token?: string; auth_code?: string; code_verifier?: string };
+  const body = req.body as { refresh_token?: string; auth_code?: string; /** With a password: the student is the first part of the address. */ email?: string; code_verifier?: string };
   // Back from Google: the one-time code only works together with the secret of the app that asked.
   if (req.query.grant_type === 'pkce' && (body.auth_code === 'bad' || !body.code_verifier)) return res.status(400).json({ code: 'bad_code_verifier', message: 'code challenge does not match' });
-  const id = String(body.refresh_token ?? body.auth_code ?? '');
+  const id = String(body.refresh_token ?? body.auth_code ?? body.email?.split('@')[0] ?? '');
   if (student(id).down) return cut(req, res);
   res.json(req.query.grant_type === 'pkce' ? { ...session(id), access_token: jwt(id) } : session(id));
 });
 app.get('/auth/v1/settings', (_req, res) => { res.json({ external: { google: true } }); });
 app.get('/auth/v1/user', (req, res) => { res.json(session(who(req)).user); });
+/** A new password: the first eight letters of the student's id are the old one. */
+app.put('/auth/v1/user', (req, res) => {
+  const id = who(req), { password } = req.body as { password?: string };
+  student(id).writes.push({ method: 'PUT', path: 'user', body: req.body });
+  if (password === id.slice(0, 8)) return res.status(422).json({ error_code: 'same_password', msg: 'New password should be different from the old password.' });
+  res.json(session(id).user);
+});
+app.post('/auth/v1/recover', (req, res) => { const { email } = req.body as { email: string }; student(email).writes.push({ method: 'POST', path: 'recover', body: { to: req.query.redirect_to } }); res.json({}); });
 app.post('/auth/v1/signup', (req, res) => {
   const { email, data } = req.body as { email: string; data: unknown };
   student(email).writes.push({ method: 'POST', path: 'signup', body: data });
   res.json({ ...session(crypto.randomUUID()).user, email, identities: [{ provider: 'email' }], confirmation_sent_at: '2026-01-01T00:00:00Z' });
 });
-app.post('/auth/v1/logout', (_req, res) => { res.status(204).end(); });
+app.post('/auth/v1/logout', (req, res) => { if (student(who(req)).down) return cut(req, res); student(who(req)).writes.push({ method: 'POST', path: 'logout', body: { scope: req.query.scope } }); res.status(204).end(); });
 export const session = (id: string, expiresIn = 3600) => ({
   access_token: id, refresh_token: id, token_type: 'bearer', expires_in: expiresIn,
   expires_at: Math.floor(Date.now() / 1000) + expiresIn,

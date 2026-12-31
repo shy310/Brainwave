@@ -1,5 +1,6 @@
 import type { Response } from 'express';
 import type { AuthedRequest } from './auth.js';
+import { roomForAll, spent } from './ceiling.js';
 import { env, ttsService } from './env.js';
 import { TONE_SHIFT, directed, type Tone } from '../shared/tone.js';
 import { TtsInputSchema, VOICE_PAIRS, type CloudVoice } from '../shared/tts.js';
@@ -18,7 +19,8 @@ export const ssml = (text: string, voice: string, tone: Tone = '') => {
 
 /** Per-student daily narration budget in characters, kept apart from the AI budget. */
 const consumeTts = async (userId: string, chars: number): Promise<boolean> => {
-  if (!env.supabaseServiceKey) return true;
+  if (!env.supabaseServiceKey) return !env.isProduction;
+  if (!(await roomForAll('tts_usage', chars))) return false;
   const res = await fetch(`${env.supabaseUrl}/rest/v1/rpc/consume_tts`, {
     method: 'POST',
     headers: {
@@ -28,7 +30,8 @@ const consumeTts = async (userId: string, chars: number): Promise<boolean> => {
     },
     body: JSON.stringify({ p_user: userId, p_chars: chars, p_daily_chars: env.ttsDailyChars }),
     signal: AbortSignal.timeout(6_000),
-  }).then((r) => (r.ok ? r.json() : true)).catch(() => true); // fail open (e.g. migration 0005 not run yet)
+  }).then((r) => (r.ok ? r.json() : false)).catch(() => false); // Nobody counts: the device's own voice reads on, which costs nothing.
+  if (res === true) spent('tts_usage', chars);
   return res === true;
 };
 

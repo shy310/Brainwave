@@ -34,6 +34,11 @@ export const env = {
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
   dailyLimit: num(process.env.AI_DAILY_LIMIT, 200),
   perMinuteLimit: num(process.env.AI_PER_MINUTE_LIMIT, 20),
+  /** All students together, a day: the most the AI may do, whatever happens. 0: no ceiling. */
+  appDailyLimit: num(process.env.AI_APP_DAILY_LIMIT, 4_000),
+  appTtsDailyChars: num(process.env.TTS_APP_DAILY_CHARS, 600_000),
+  /** While the database that counts can't be reached: this much for one student an hour, and ten times this for everybody. */
+  backupHourlyLimit: num(process.env.AI_BACKUP_HOURLY_LIMIT, 30),
   allowDemo: process.env.ALLOW_DEMO_MODE === 'true',
   // Natural narration voices (Microsoft Azure AI Speech). Optional: without them
   // the app falls back to the device's built-in voices.

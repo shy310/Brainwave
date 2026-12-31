@@ -20,6 +20,9 @@ import { saidBirth } from './saidBirth';
 import { isEmail, isUnder13 } from '@shared/age';
 import { LandingHero } from './LandingHero';
 import { TRY_TEXTS } from './tryTexts';
+import { PASSWORD_TEXTS } from './passwordTexts';
+import { recovery } from './recovery';
+import { isConnectionError } from '@/lib/connection';
 
 /** Below the first screen, so its pictures don't hold the first screen up. */
 const TryNow = lazy(() => import('./TryNow'));
@@ -63,7 +66,10 @@ export default function SignInPage() {
   const [wrong, setWrong] = useState(false);
   const asking = mode === 'signup' && !born, child = mode === 'signup' && born !== null && isUnder13(born);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const px = PASSWORD_TEXTS[locale];
+  const [error, setError] = useState<string | null>(() => (recovery.takeBad() ? px.badLink : null));
+  /** What is wrong with the two fields, said under them. */
+  const [bad, setBad] = useState<{ email?: string; password?: string }>({});
   // After deleting an account, say it worked.
   const [notice, setNotice] = useState<string | null>(() => {
     try {
@@ -74,6 +80,12 @@ export default function SignInPage() {
   });
 
   const friendly = (err: unknown) => {
+    const { code = '' } = (err ?? {}) as { code?: string };
+    if (isConnectionError(err)) return t.errors.offline;
+    if (code === 'email_not_confirmed') return px.notConfirmed;
+    if (/rate_limit/.test(code)) return px.tooOften;
+    if (code === 'weak_password') return px.weak;
+    if (code === 'email_address_invalid') return px.emailCheck;
     const msg = (err as { message?: string })?.message?.toLowerCase() ?? '';
     if (msg.includes('invalid login')) return t.auth.errors.invalid;
     if (msg.includes('already registered') || msg.includes('already exists')) return t.auth.errors.emailTaken;
@@ -90,10 +102,15 @@ export default function SignInPage() {
       if (day) { saidBirth.set(day); setBorn(day); }
       return;
     }
+    const no = {
+      email: isEmail(email) ? undefined : email.trim() ? px.emailCheck : px.emailFirst,
+      password: !password ? px.passwordFirst : mode !== 'signup' ? undefined : !password.trim() ? px.notSpaces : password.length < 8 ? t.auth.errors.weakPassword : undefined,
+    };
+    setBad(no);
+    if (no.email || no.password) { panel.current?.querySelector<HTMLElement>(`input[type="${no.email ? 'email' : 'password'}"]`)?.focus(); return; }
     if (child && !isEmail(parent)) { setWrong(true); return; }
     if (child && parent.trim().toLowerCase() === email.trim().toLowerCase()) { setError(ax.own); return; }
     setWrong(false);
-    if (mode === 'signup' && password.length < 8) { setError(t.auth.errors.weakPassword); return; }
     setBusy(true);
     try {
       if (mode === 'signin') await auth.signIn(email.trim(), password);
@@ -111,8 +128,10 @@ export default function SignInPage() {
   };
 
   const forgot = async () => {
-    if (!email.trim()) return;
-    setError(null);
+    setError(null); setNotice(null);
+    const no = isEmail(email) ? undefined : email.trim() ? px.emailCheck : px.emailFirst;
+    setBad({ email: no });
+    if (no) { panel.current?.querySelector<HTMLElement>('input[type="email"]')?.focus(); return; }
     try { await auth.resetPassword(email.trim()); setNotice(t.auth.resetSent); } catch (err) { setError(friendly(err)); }
   };
 
@@ -120,7 +139,7 @@ export default function SignInPage() {
   // "Create an account" / "Sign in" in the hero open the form in that mode.
   const goTo = (m: 'signin' | 'signup') => {
     setMode(m);
-    setError(null);
+    setError(null); setBad({});
     panel.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     window.setTimeout(() => panel.current?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }), 450);
   };
@@ -216,23 +235,23 @@ export default function SignInPage() {
                     {notice && <Alert tone="success">{notice}</Alert>}
                     {asking && <BirthDate value={birth} onChange={setBirth} wrong={wrong} />}
                     {!asking && <>
-                    <Field label={t.auth.email}>
-                      {id => <Input id={id} type="email" autoComplete="email" required dir="ltr" value={email} onChange={e => setEmail(e.target.value)} />}
+                    <Field label={t.auth.email} error={bad.email}>
+                      {(id, d) => <Input id={id} aria-describedby={d} aria-invalid={Boolean(bad.email)} type="email" autoComplete="email" required dir="ltr" value={email} onChange={e => { setEmail(e.target.value); setBad(b => ({ ...b, email: undefined })); }} />}
                     </Field>
-                    <Field label={t.auth.password} hint={mode === 'signup' ? t.auth.passwordHint : undefined}>
-                      {(id, d) => <Input id={id} aria-describedby={d} type="password" required dir="ltr" minLength={mode === 'signup' ? 8 : undefined}
-                        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} />}
+                    <Field label={t.auth.password} hint={mode === 'signup' ? t.auth.passwordHint : undefined} error={bad.password}>
+                      {(id, d) => <Input id={id} aria-describedby={d} aria-invalid={Boolean(bad.password)} type="password" required dir="ltr" minLength={mode === 'signup' ? 8 : undefined}
+                        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => { setPassword(e.target.value); setBad(b => ({ ...b, password: undefined })); }} />}
                     </Field>
                     {child && <div className="space-y-2 border-t-[1.5px] border-line pt-4"><p className="text-[0.9375rem] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
                     </>}
                     {mode === 'signin' && (
-                      <button type="button" onClick={forgot} className="text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
+                      <button type="button" onClick={forgot} className="min-h-11 text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
                     )}
                     <Button type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : asking ? t.common.continue : t.auth.signUp}</Button>
                     <p className="text-center text-sm text-muted">
                       {mode === 'signin' ? t.auth.noAccount : t.auth.haveAccount}{' '}
                       <button type="button" className="font-medium text-link hover:underline "
-                        onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setWrong(false); }}>
+                        onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setWrong(false); setBad({}); }}>
                         {mode === 'signin' ? t.auth.switchToSignUp : t.auth.switchToSignIn}
                       </button>
                     </p>

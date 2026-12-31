@@ -4,7 +4,7 @@ import { useLikes } from '@/features/media/likes';
 import { LIKES_TEXTS } from '@/features/media/likesTexts';
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
+import { Bell, BookOpenText, KeyRound, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { AGE_TEXTS } from '@/features/auth/ageTexts';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -20,7 +20,8 @@ import { NATIVE_NAME, LOCALES, type Locale } from '@shared/locales';
 import { LECTURE_LANGUAGES, SUMMARY_MODES, type LectureLanguage, type SummaryMode } from '@shared/lectures';
 import { supabase } from '@/lib/supabase';
 import { setSounds, useSounds } from '@/lib/sound';
-import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
+import { PASSWORD_TEXTS } from '@/features/auth/passwordTexts';
+import { ChangeEmail, ChangePassword, DeleteAccount, supportEmail } from './AccountSection';
 import { MyData } from './MyData';
 import { MY_DATA_TEXTS } from './myDataTexts';
 import { WaveRow } from './WaveRow';
@@ -175,6 +176,7 @@ export default function SettingsPage() {
             <ChangeEmail />
           </ExpandRow>
         )}
+        {!demo && supabase && user?.email && <ExpandRow icon={KeyRound} label={PASSWORD_TEXTS[locale].row}><ChangePassword /></ExpandRow>}
         {support && (
           <ListItem icon={LifeBuoy} label={ts.support} hint={t.account.supportHint}>
             <a className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line shrink-0"

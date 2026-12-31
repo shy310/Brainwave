@@ -34,10 +34,11 @@ export const runJob = <T>(key: string, meta: Pick<Job, 'kind' | 'title' | 'href'
   const busy = running.get(key);
   if (busy) return busy as Promise<T>;
   put({ key, ...meta, state: 'running', startedAt: Date.now() });
+  const mine = owner;
   const p = work().then(
-    (result) => { put({ ...current(key, meta), state: 'done', href: hrefOf?.(result) ?? meta.href }); return result; },
-    (err: unknown) => { put({ ...current(key, meta), state: 'error', error: err instanceof Error ? err.message : String(err) }); throw err; },
-  ).finally(() => running.delete(key));
+    (result) => { if (mine === owner) put({ ...current(key, meta), state: 'done', href: hrefOf?.(result) ?? meta.href }); return result; },
+    (err: unknown) => { if (mine === owner) put({ ...current(key, meta), state: 'error', error: err instanceof Error ? err.message : String(err) }); throw err; },
+  ).finally(() => { if (running.get(key) === p) running.delete(key); });
   running.set(key, p);
   return p;
 };
@@ -47,6 +48,10 @@ const current = (key: string, meta: Pick<Job, 'kind' | 'title' | 'href'>): Job =
 
 /** Forget a finished job (it was opened or dismissed). */
 export const dismissJob = (key: string) => { jobs = jobs.filter((j) => j.key !== key || j.state === 'running'); emit(); };
+
+/** Signing out: the list belongs to whoever started them. Work on its way ends without a word. */
+let owner = 0;
+export const forgetJobs = () => { owner++; jobs = []; running.clear(); emit(); };
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const useJobs = () => useSyncExternalStore(subscribe, () => jobs, () => jobs);

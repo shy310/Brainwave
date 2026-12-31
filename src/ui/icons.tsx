@@ -136,6 +136,7 @@ export { CloudSlash as CloudOff } from '@phosphor-icons/react/dist/csr/CloudSlas
 export { ArrowUUpLeft as Undo2 } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
 export { Waves } from '@phosphor-icons/react/dist/csr/Waves';
 export { ShareNetwork as Share2 } from '@phosphor-icons/react/dist/csr/ShareNetwork';
+export { Key as KeyRound } from '@phosphor-icons/react/dist/csr/Key';
 export { ShieldCheck as ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 export { Shuffle as Shuffle } from '@phosphor-icons/react/dist/csr/Shuffle';
 export { Siren as Siren } from '@phosphor-icons/react/dist/csr/Siren';

@@ -7,13 +7,14 @@ import { setAiContext } from '@/lib/api';
 import { isConnectionError, isOffline } from '@/lib/connection';
 import { useI18n } from '@/i18n';
 import { pasteDraft } from '@/features/lectures/pasteDraft';
-import { forgetAccount, knownAccount, rememberAccount } from '@/lib/account';
-import { clearCopies } from '@/lib/copies';
+import { knownAccount, rememberAccount } from '@/lib/account';
+import { leaveDevice, welcomeBack } from '@/lib/wipe';
 import { forgetChats } from '@/features/tutor/chats';
 import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
 import { setVisitor } from './visitor';
 import { ageRepo } from './ageRepo';
+import { recovery } from './recovery';
 import { AGE_NEWS, postApi } from '@/lib/api';
 import { ageForSignUp, GROWN, type MyAge } from '@shared/age';
 import type { Profile, ProfileUpdate } from '@shared/profile';
@@ -56,6 +57,8 @@ const Ctx = createContext<AuthState | null>(null);
 export const alreadyRegistered = (user: { identities?: unknown[] | null } | null | undefined) =>
   !!user && Array.isArray(user.identities) && user.identities.length === 0;
 const DEMO_USER_KEY = 'bw.demoUser';
+/** Signing out goes on without an answer after this long. */
+const soon = <T,>(work: Promise<T>): Promise<T | undefined> => Promise.race([work.catch(() => undefined), new Promise<undefined>((resolve) => { setTimeout(resolve, 4_000); })]);
 /** How long the start of the app waits for the server: short for a student this device knows. */
 const KNOWN_WAIT_MS = 1_500, UNKNOWN_WAIT_MS = 10_000;
 
@@ -74,6 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const same = current.current !== null && current.current === u?.id;
     current.current = u?.id ?? null;
     if (!u) { setProfile(null); setAgeState(null); return; }
+    if (supabase) welcomeBack(u.id);
     const known = supabase ? knownAccount() : null;
     /** Kept on this device, so it's also known without a connection. */
     const fetchAge = async () => {
@@ -140,8 +144,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session ? { id: session.user.id, email: session.user.email ?? null } : null;
       if (!u && _event !== 'SIGNED_OUT') return; // no answer yet, or no connection (handled above)
+      if (_event === 'PASSWORD_RECOVERY') recovery.start();
       setUser(prev => (prev?.id === u?.id ? prev : u));
-      if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') loadProfile(u);
+      if (_event === 'SIGNED_IN' || _event === 'PASSWORD_RECOVERY' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') loadProfile(u);
     });
     return () => { active = false; clearTimeout(waited); sub.subscription.unsubscribe(); };
   }, [loadProfile, attempt, setLocale]);
@@ -220,15 +225,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       loadProfile(u);
     },
     async signOut() {
-      // This device shouldn't keep getting this student's reminders.
-      if (supabase) await unsubscribePush().catch(() => {});
-      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); pasteDraft.set(''); forgetAccount(); ageRepo.forget(); }
-      forgetChats();
-      pasteDraft.set('');
-      storage.remove('bw.examTicks');
-      storage.remove('bw.likes');
-      if (supabase) await supabase.auth.signOut();
-      else storage.remove(DEMO_USER_KEY);
+      if (!supabase) {
+        forgetChats();
+        pasteDraft.set('');
+        storage.remove('bw.examTicks');
+        storage.remove('bw.likes');
+        storage.remove(DEMO_USER_KEY);
+      } else {
+        recovery.end();
+        // This device shouldn't keep getting this student's reminders. What isn't sent yet gets a moment, and stays for next time if that isn't enough.
+        await soon(unsubscribePush());
+        await soon(flush());
+        await soon(import('@/features/essay/plans').then((m) => m.essays.leave()));
+        forgetChats();
+        await leaveDevice(user?.id ?? knownAccount()?.id ?? null);
+        // Without an answer from the server the sign-in would stay on this device, and a reload would open the account again.
+        const { error } = await soon(supabase.auth.signOut()) ?? { error: true };
+        if (error) await soon(supabase.auth.signOut({ scope: 'local' }));
+      }
       setUser(null);
       setProfile(null);
     },
