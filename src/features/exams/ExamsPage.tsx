@@ -23,7 +23,7 @@ export default function ExamsPage() {
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [adding, setAdding] = useState(false);
   const { pool, states, title, failed: noPool, retry: loadPool } = useStudyPool();
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => { examRepo.list().then(setExams).catch(fail); }, [attempt, fail]);
 
   const rows = exams && pool ? exams.map((e) => ({ e, s: examStatus(e, pool, states, title) })) : null;

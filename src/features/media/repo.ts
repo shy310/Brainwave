@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { allRows } from '@/lib/allRows';
 import { withCopy } from '@/lib/copies';
 import { storage } from '@/lib/storage';
 import type { Locale } from '@shared/locales';
@@ -25,10 +26,10 @@ export const mediaRepo = {
     if (!supabase) return readDemo().filter((m) => m.kind === kind).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const db = supabase;
     return withCopy(`media:${kind}`, async () => {
-      const { data, error } = await db.from('media').select('id, kind, title, origin, locale, created_at')
-        .eq('kind', kind).order('created_at', { ascending: false });
+      const { data, error } = await allRows<Omit<Media, 'script'>>((from, to) => db.from('media').select('id, kind, title, origin, locale, created_at')
+        .eq('kind', kind).order('created_at', { ascending: false }).order('id').range(from, to));
       if (error) throw error;
-      return data as Omit<Media, 'script'>[];
+      return data!;
     });
   },
 

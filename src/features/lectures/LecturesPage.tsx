@@ -15,6 +15,8 @@ import { linkButton } from '@/ui/linkButton';
 import { lectureTitle } from './title';
 import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
 import { useDragReorder } from './useDragReorder';
 import { UpNextBanner } from '@/features/schedule/UpNext';
@@ -51,11 +53,12 @@ export default function LecturesPage() {
   const [editing, setEditing] = useState<{ lecture: LectureSummary; mode: 'rename' | 'move' } | null>(null);
   const [lectureName, setLectureName] = useState('');
 
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => {
     Promise.all([lectureRepo.list(), folderRepo.list()])
       .then(([l, f]) => { setItems(l); setFolders(f); })
-      .catch((err) => { console.error(err); setError(true); });
-  }, []);
+      .catch(fail);
+  }, [attempt, fail]);
 
   const known = useKnown();
 
@@ -164,7 +167,7 @@ export default function LecturesPage() {
       <UpNextBanner />
 
       {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
-      {!items && !error && <Loading label={t.common.loading} />}
+      {!items && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
 
       {items?.length === 0 && (
         <EmptyState title={t.lectures.empty} body={<>{t.lectures.emptyBody} {t.lectures.example.body}</>} action={(

@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { apiUrl } from './platform';
+import { NoAnswer, patientFetch, within } from './patience';
 import { AGE_CODE } from '@shared/age';
 import type { Locale } from '@shared/locales';
 import type { Grade } from '@shared/grades';
@@ -22,13 +23,18 @@ const authHeaders = async (): Promise<Record<string, string>> => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-const post = async (path: string, body: unknown, signal?: AbortSignal) =>
-  fetch(apiUrl(path), {
+/** Our server stops the AI after 285 seconds and says so; after this it is gone itself. */
+const AI_WAIT = 295_000;
+/** Between two pieces of an answer that is being written. The server gives up sooner and says so. */
+const BETWEEN = 90_000;
+
+const post = async (path: string, body: unknown, signal?: AbortSignal, ms = 60_000, bodyMs: number | null = 60_000) =>
+  patientFetch(apiUrl(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify(body),
     signal,
-  });
+  }, ms, bodyMs);
 
 /** Said on the window when the server refuses because of the student's age (AuthProvider then asks again). */
 export const AGE_NEWS = 'bw:age';
@@ -49,7 +55,7 @@ export const postApi = async <T,>(path: string, body: unknown): Promise<T> => {
 
 /** GET a non-AI API route (signed in), returning its JSON. */
 export const getApi = async <T,>(path: string, signal?: AbortSignal): Promise<T> => {
-  const res = await fetch(apiUrl(path), { headers: await authHeaders(), signal });
+  const res = await patientFetch(apiUrl(path), { headers: await authHeaders(), signal }, 45_000);
   if (!res.ok) throw await failure(res);
   return (await res.json()) as T;
 };
@@ -57,7 +63,7 @@ export const getApi = async <T,>(path: string, signal?: AbortSignal): Promise<T>
 /** Run a named AI operation that returns structured data. */
 export const callAi = async <T,>(op: string, input: unknown, signal?: AbortSignal, opts: { locale?: Locale } = {}): Promise<T> => {
   // `locale` overrides the language the AI writes in (e.g. an English podcast while the app is in Hebrew).
-  const res = await post(`/api/ai/${op}`, { input, ...aiContext, ...(opts.locale ? { locale: opts.locale } : {}) }, signal);
+  const res = await post(`/api/ai/${op}`, { input, ...aiContext, ...(opts.locale ? { locale: opts.locale } : {}) }, signal, AI_WAIT);
   if (!res.ok) throw await failure(res);
   return ((await res.json()) as { data: T }).data;
 };
@@ -66,7 +72,7 @@ export const callAi = async <T,>(op: string, input: unknown, signal?: AbortSigna
 export const streamAi = async (
   op: string, input: unknown, onText: (chunk: string) => void, signal?: AbortSignal,
 ): Promise<string> => {
-  const res = await post(`/api/ai/${op}`, { input, ...aiContext }, signal);
+  const res = await post(`/api/ai/${op}`, { input, ...aiContext }, signal, AI_WAIT, null);
   if (!res.ok || !res.body) throw await failure(res);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -76,7 +82,7 @@ export const streamAi = async (
   const finish = () => { if (!full && !signal?.aborted) throw new ApiError('empty_reply', 502); return full; };
   for (;;) {
     // The connection broke off: with half an answer on the screen, "you seem to be offline" would explain the wrong thing.
-    const { done, value } = await reader.read().catch((err: unknown) => { throw full && !signal?.aborted ? cut() : err; });
+    const { done, value } = await within(reader.read(), BETWEEN).catch((err: unknown) => { if (err instanceof NoAnswer) void reader.cancel().catch(() => {}); throw full && !signal?.aborted ? cut() : err; });
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const events = buffer.split('\n\n');
@@ -98,7 +104,7 @@ export const streamAi = async (
 
 /** Natural-voice narration for one sentence, as MP3. */
 export const fetchSpeech = async (text: string, voice: string, tone = ''): Promise<Blob> => {
-  const res = await post('/api/tts', { text, voice, ...(tone && { tone }) });
+  const res = await post('/api/tts', { text, voice, ...(tone && { tone }) }, undefined, 25_000);
   if (!res.ok) throw await failure(res);
   return res.blob();
 };

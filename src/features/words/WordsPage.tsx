@@ -19,7 +19,7 @@ export default function WordsPage() {
   const tx = WORD_TEXTS[locale];
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   const [lists, setLists] = useState<StudyLecture[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
   const [making, setMaking] = useState(() => params.get('new') === '1');
@@ -30,7 +30,7 @@ export default function WordsPage() {
     }).catch(fail);
   }, [attempt, fail]);
 
-  if (failed) return <NoConnection onRetry={retry} />;
+  if (failed && !lists) return <NoConnection onRetry={retry} />;
   const open = making || lists?.length === 0;
   return (
     <div className="mx-auto max-w-3xl space-y-5">

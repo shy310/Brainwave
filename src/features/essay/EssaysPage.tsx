@@ -17,7 +17,7 @@ export default function EssaysPage() {
   const { t, locale } = useI18n();
   const tx = ESSAY_TEXTS[locale];
   const navigate = useNavigate();
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   const [list, setList] = useState<Essay[] | null>(null);
   useEffect(() => { essays.list().then(setList).catch(fail); }, [attempt, fail]);
 
@@ -32,7 +32,7 @@ export default function EssaysPage() {
     open(newEssay(crypto.randomUUID(), { ...rest, points: points.map(newPoint), example: true }));
   };
 
-  if (failed) return <NoConnection onRetry={retry} />;
+  if (failed && !list) return <NoConnection onRetry={retry} />;
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <ToolHero tool="essays" back={{ to: '/study', label: t.nav.study }} title={tx.title} subtitle={tx.subtitle} />

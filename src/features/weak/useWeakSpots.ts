@@ -7,7 +7,7 @@ import { reviewRepo } from '@/features/lectures/reviews';
 import { buildGame, type GameQuestion } from '@/features/game/game';
 import { cardRests, fixedMistakes, isResting, isWeakCard, openMistakes, type Mistake } from '@shared/mistakes';
 import type { CardState } from '@shared/srs';
-import { loadMistakes } from './mistakeRepo';
+import { loadMistakes, resetMistakes } from './mistakeRepo';
 
 export interface WeakSpots {
   /** To practise now. */
@@ -25,7 +25,7 @@ export interface WeakSpots {
 export const useWeakSpots = () => {
   const { t, locale } = useI18n();
   const [data, setData] = useState<WeakSpots | null>(null);
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   const load = useCallback(() => {
     Promise.all([loadMistakes(), lectureRepo.studyMaterial('all'), reviewRepo.list()]).then(([ms, pool, states]) => {
       const title = (l: StudyLecture) => lectureTitle(l, t.lectures.untitled, locale);
@@ -39,6 +39,7 @@ export const useWeakSpots = () => {
     }).catch(fail);
   }, [t, locale, fail]);
   useEffect(() => {
+    if (attempt) resetMistakes(); // another device may have changed them
     load();
     window.addEventListener('bw-mistakes', load);
     return () => window.removeEventListener('bw-mistakes', load);

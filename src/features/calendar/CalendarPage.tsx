@@ -43,7 +43,7 @@ export default function CalendarPage() {
   const [sheet, setSheet] = useState<'' | 'import' | 'deadline'>('');
   const { pool, states, title } = useStudyPool();
 
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   const load = useCallback(() => {
     void scheduleRepo.list().then(setClasses).catch(fail);
     void examRepo.list().then(setExams).catch(fail);

@@ -10,7 +10,7 @@ import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 
 type Row = Record<string, unknown>;
-interface Student { tables: Record<string, Row[]>; down: boolean; refuse?: boolean; age?: Row | null; /** What our own server answers about the age and to a parent, by path. */ api?: Record<string, { status?: number; body: unknown }>; writes: { method: string; path: string; body: unknown }[] }
+interface Student { tables: Record<string, Row[]>; down: boolean; /** Requests arrive and never get an answer. */ silent?: boolean; refuse?: boolean; age?: Row | null; /** What our own server answers about the age and to a parent, by path. */ api?: Record<string, { status?: number; body: unknown }>; writes: { method: string; path: string; body: unknown }[] }
 const students = new Map<string, Student>();
 const student = (id: string) => {
   let s = students.get(id);
@@ -69,6 +69,7 @@ export const session = (id: string, expiresIn = 3600) => ({
 app.all('/rest/v1/*', (req, res) => {
   const s = student(who(req));
   if (s.down) return cut(req, res);
+  if (s.silent) return;
   const name = req.path.replace('/rest/v1/', '');
   if (req.method !== 'GET') s.writes.push({ method: req.method, path: name, body: req.body });
   if (name === 'rpc/group_daily_today') {
@@ -98,6 +99,8 @@ app.all('/rest/v1/*', (req, res) => {
   });
   let found = rows.filter(wanted);
   if (req.method === 'GET' && req.query.offset) found = found.slice(Number(req.query.offset), Number(req.query.offset) + Number(req.query.limit ?? 1000));
+  // Like the real one: never more than a thousand rows, and no word about the rest.
+  if (req.method === 'GET') found = found.slice(0, 1000);
   if (req.method === 'POST') {
     found = [req.body as Row | Row[]].flat().map((row) => {
       const key = KEY[name] ?? 'id';

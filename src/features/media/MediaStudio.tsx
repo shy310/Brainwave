@@ -82,7 +82,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   const [saved, setSaved] = useState<Omit<Media, 'script'>[] | null>(null);
   const base = kind === 'video' ? '/videos' : '/podcasts';
 
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => { mediaRepo.list(kind).then(setSaved).catch(fail); }, [kind, attempt, fail]);
   const here = useRef(true);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
@@ -183,7 +183,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
 
       <section className="space-y-4" aria-labelledby="saved-media">
         <h2 id="saved-media" className="border-t-[1.5px] border-line pt-5 text-[1.6rem] font-extrabold leading-tight tracking-tight">{s.saved}</h2>
-        {failed ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
+        {failed && !saved ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 ">
               <p className="flex-[1_1_8rem] text-muted">{s.none}</p>

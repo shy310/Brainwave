@@ -15,7 +15,7 @@ export const useStudyPool = () => {
   const { t, locale } = useI18n();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()])
       .then(([p, s]) => { setPool(p); setStates(s); })

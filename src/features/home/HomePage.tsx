@@ -40,7 +40,7 @@ export default function HomePage() {
   /** The lecture opened last; null when there is none. */
   const [last, setLast] = useState<LectureSummary | null>();
   const [days, setDays] = useState<DayActivity[] | null>(null);
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => { lectureRepo.list().then((l) => { setAll(l); setLast(lastOpened.of(l) ?? null); }).catch(fail); }, [attempt, fail]);
   useEffect(() => { activityRepo.list().then(setDays).catch(fail); }, [attempt, fail]);
 
@@ -78,7 +78,7 @@ export default function HomePage() {
       {all && !(young && first) && <MyMaterial lectures={all} />}
       <div className="grid grid-cols-1 items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <div className="min-w-0 empty:hidden">
-          {!first && warm && !failed && (
+          {!first && warm && !(failed && !all) && (
             <Suspense fallback={<div className="h-56" />}>
               {all ? <WarmUp onDone={(right) => { setWarm(false); setScore(right); }} /> : <div className="h-56" />}
             </Suspense>

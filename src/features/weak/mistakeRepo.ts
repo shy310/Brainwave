@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { allRows } from '@/lib/allRows';
 import { withCopy } from '@/lib/copies';
 import { isConnectionError } from '@/lib/connection';
 import { saveRow, waiting } from '@/lib/outbox';
@@ -21,10 +22,10 @@ export const mistakeRepo = {
     if (!supabase) return Object.values(readDemo());
     const db = supabase;
     const rows = await withCopy('mistakes', async () => {
-      const { data, error } = await db.from('mistakes').select('key, lecture_id, question, wrong, streak, last_wrong, resolved');
+      const { data, error } = await allRows<Row>((from, to) => db.from('mistakes').select('key, lecture_id, question, wrong, streak, last_wrong, resolved').order('key').range(from, to));
       if (error && isConnectionError(error)) throw error;
       if (error) console.warn('Weak spots unavailable (migration 0022 not run?)', error.message);
-      return (data ?? []) as Row[];
+      return data ?? [];
     });
     const all = new Map(rows.map((r) => [r.key, r]));
     for (const { table, row } of Object.values(waiting().rows)) if (table === 'mistakes') all.set(String(row.key), row as unknown as Row);
