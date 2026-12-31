@@ -4,7 +4,7 @@ import type { Mail } from './mail.js';
 
 /** ask: please say yes. approved: thank you, and here is your page. link: a new link, because the old one was lost. */
 export type ParentMailKind = 'ask' | 'approved' | 'link';
-interface Facts { /** Partly hidden. */ account: string; link: string; privacy: string; until: string | null }
+interface Facts { /** Partly hidden. */ account: string; link: string; /** Where a reply goes. */ inbox: string; privacy: string; until: string | null }
 interface Texts { subject: string; lines: string[]; button: string; end: string[] }
 
 const day = (iso: string | null, locale: Locale) =>
@@ -22,17 +22,17 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         `The account stays locked until you say yes. Without a yes by ${f.day} (${WAIT_DAYS} days after the account was set up), we delete it.`,
       ],
       button: 'Look at it and decide',
-      end: ['Not your child, or you don’t want this? Do nothing, or delete the account behind the same link.', 'The link is only for you. Please don’t pass it on.'],
+      end: [`Do you want to see your child’s data, or have it deleted? Reply to this email, or write to ${f.inbox}, at any time.`, 'Not your child, or you don’t want this? Do nothing, or say no behind the link: then we delete the account.', `The link works once and for ${WAIT_DAYS} days. It is only for you. Please don’t pass it on.`],
     }),
     approved: (f) => ({
       subject: 'Your child can now use BrainWave',
-      lines: ['Hello,', `you said yes to the BrainWave account ${f.account}. Your child can start studying.`, 'Keep this email. Behind the link you can see and download everything we keep about your child, or delete the account, at any time.'],
+      lines: ['Hello,', `you said yes to the BrainWave account ${f.account}. Your child can start studying.`, `Behind the link you can see and download everything we keep about your child, or delete the account. It works for ${WAIT_DAYS} days; the page for parents sends you a new one at any time. You can also simply reply to this email, or write to ${f.inbox}.`],
       button: 'Your child’s data',
       end: ['That wasn’t you? Then please delete the account behind the link, or reply to this email.', 'The link is only for you. Please don’t pass it on.'],
     }),
     link: (f) => ({
       subject: 'Your BrainWave link for parents',
-      lines: ['Hello,', `here is a new link for your child’s BrainWave account ${f.account}. Older links don’t work any more.`],
+      lines: ['Hello,', `here is a new link for your child’s BrainWave account ${f.account}. It works for ${WAIT_DAYS} days, and older links don’t work any more. You can also reply to this email, or write to ${f.inbox}, to see or delete the data.`],
       button: 'Open the page for parents',
       end: ['You didn’t ask for this? Then you don’t need to do anything.', 'The link is only for you. Please don’t pass it on.'],
     }),
@@ -48,17 +48,17 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         `החשבון נעול עד שיגיע אישור ממך. אם לא יגיע אישור עד ${f.day} (${WAIT_DAYS} ימים מפתיחת החשבון), נמחק אותו.`,
       ],
       button: 'לראות ולהחליט',
-      end: ['זה לא הילד שלך, או שלא מתאים לך? אפשר לא לעשות כלום, או למחוק את החשבון באותו קישור.', 'הקישור מיועד רק לך. בבקשה לא להעביר אותו הלאה.'],
+      end: [`רוצים לראות את המידע של הילד או הילדה, או למחוק אותו? אפשר בכל רגע להשיב למייל הזה או לכתוב אל \u2066${f.inbox}\u2069.`, 'זה לא הילד שלך, או שלא מתאים לך? אפשר לא לעשות כלום, או לסרב בקישור, ואז נמחק את החשבון.', `הקישור עובד פעם אחת, ובמשך ${WAIT_DAYS} ימים. הוא מיועד רק לך. בבקשה לא להעביר אותו הלאה.`],
     }),
     approved: (f) => ({
       subject: 'אפשר להתחיל ללמוד ב־BrainWave',
-      lines: ['שלום,', `אישרת את החשבון ${f.account} ב־BrainWave. אפשר להתחיל ללמוד.`, 'כדאי לשמור את המייל הזה. בקישור אפשר בכל רגע לראות ולהוריד את כל מה שאנחנו שומרים, או למחוק את החשבון.'],
+      lines: ['שלום,', `אישרת את החשבון ${f.account} ב־BrainWave. אפשר להתחיל ללמוד.`, `בקישור אפשר לראות ולהוריד את כל מה שאנחנו שומרים, או למחוק את החשבון. הוא עובד ${WAIT_DAYS} ימים, ובעמוד להורים אפשר בכל רגע לקבל חדש. אפשר גם פשוט להשיב למייל הזה או לכתוב אל \u2066${f.inbox}\u2069.`],
       button: 'המידע של הילד שלי',
       end: ['האישור לא הגיע ממך? אפשר למחוק את החשבון בקישור, או להשיב למייל הזה.', 'הקישור מיועד רק לך. בבקשה לא להעביר אותו הלאה.'],
     }),
     link: (f) => ({
       subject: 'הקישור שלך להורים ב־BrainWave',
-      lines: ['שלום,', `הנה קישור חדש לחשבון ${f.account} ב־BrainWave. קישורים קודמים כבר לא עובדים.`],
+      lines: ['שלום,', `הנה קישור חדש לחשבון ${f.account} ב־BrainWave. הוא עובד ${WAIT_DAYS} ימים, וקישורים קודמים כבר לא עובדים. אפשר גם להשיב למייל הזה, או לכתוב אל \u2066${f.inbox}\u2069, כדי לראות את המידע או למחוק אותו.`],
       button: 'לעמוד להורים',
       end: ['לא ביקשת את זה? לא צריך לעשות כלום.', 'הקישור מיועד רק לך. בבקשה לא להעביר אותו הלאה.'],
     }),
@@ -74,17 +74,17 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         `يبقى الحساب مقفلًا حتى توافق. إن لم تصلنا موافقتك حتى ${f.day} (${WAIT_DAYS} أيام من فتح الحساب)، نحذفه.`,
       ],
       button: 'اطّلع ثم قرّر',
-      end: ['ليس طفلك، أو لا تريد ذلك؟ لا تفعل شيئًا، أو احذف الحساب من الرابط نفسه.', 'هذا الرابط لك وحدك. من فضلك لا ترسله إلى أحد.'],
+      end: [`هل تريد أن ترى بيانات طفلك أو أن تُحذف؟ ردّ على هذه الرسالة أو اكتب إلى \u2066${f.inbox}\u2069 في أي وقت.`, 'ليس طفلك، أو لا تريد ذلك؟ لا تفعل شيئًا، أو ارفض من الرابط، وعندها نحذف الحساب.', `يعمل الرابط مرة واحدة ولمدة ${WAIT_DAYS} أيام. هو لك وحدك. من فضلك لا ترسله إلى أحد.`],
     }),
     approved: (f) => ({
       subject: 'يمكن لطفلك الآن استخدام BrainWave',
-      lines: ['مرحبًا،', `وافقت على حساب BrainWave ‏${f.account}. يمكن لطفلك أن يبدأ الدراسة.`, 'احتفظ بهذه الرسالة. من الرابط يمكنك في أي وقت أن ترى وتنزّل كل ما نحفظه عن طفلك، أو أن تحذف الحساب.'],
+      lines: ['مرحبًا،', `وافقت على حساب BrainWave ‏${f.account}. يمكن لطفلك أن يبدأ الدراسة.`, `من الرابط يمكنك أن ترى وتنزّل كل ما نحفظه عن طفلك، أو أن تحذف الحساب. يعمل ${WAIT_DAYS} أيام، وترسل لك صفحة الوالدين رابطًا جديدًا في أي وقت. ويمكنك أيضًا أن تردّ على هذه الرسالة أو تكتب إلى \u2066${f.inbox}\u2069.`],
       button: 'بيانات طفلي',
       end: ['لم تكن أنت من وافق؟ احذف الحساب من الرابط، أو ردّ على هذه الرسالة.', 'هذا الرابط لك وحدك. من فضلك لا ترسله إلى أحد.'],
     }),
     link: (f) => ({
       subject: 'رابطك الخاص بالوالدين في BrainWave',
-      lines: ['مرحبًا،', `إليك رابطًا جديدًا لحساب طفلك في BrainWave ‏${f.account}. الروابط السابقة لم تعد تعمل.`],
+      lines: ['مرحبًا،', `إليك رابطًا جديدًا لحساب طفلك في BrainWave ‏${f.account}. يعمل ${WAIT_DAYS} أيام، والروابط السابقة لم تعد تعمل. ويمكنك أيضًا أن تردّ على هذه الرسالة أو تكتب إلى \u2066${f.inbox}\u2069 لترى البيانات أو لتُحذف.`],
       button: 'افتح صفحة الوالدين',
       end: ['لم تطلب هذا؟ لا داعي لفعل أي شيء.', 'هذا الرابط لك وحدك. من فضلك لا ترسله إلى أحد.'],
     }),
@@ -100,17 +100,17 @@ const TEXTS: Record<Locale, Record<ParentMailKind, (f: Facts & { day: string }) 
         `Аккаунт закрыт, пока вы не разрешите. Если разрешения не будет до ${f.day} (${WAIT_DAYS} дней с создания аккаунта), мы его удалим.`,
       ],
       button: 'Посмотреть и решить',
-      end: ['Это не ваш ребёнок или вы против? Ничего не делайте или удалите аккаунт по этой же ссылке.', 'Ссылка только для вас. Пожалуйста, не передавайте её.'],
+      end: [`Хотите посмотреть данные ребёнка или удалить их? В любой момент ответьте на это письмо или напишите на ${f.inbox}.`, 'Это не ваш ребёнок или вы против? Ничего не делайте или откажитесь по ссылке: тогда мы удалим аккаунт.', `Ссылка работает один раз и ${WAIT_DAYS} дней. Она только для вас. Пожалуйста, не передавайте её.`],
     }),
     approved: (f) => ({
       subject: 'Ваш ребёнок может заниматься в BrainWave',
-      lines: ['Здравствуйте!', `Вы разрешили аккаунт ${f.account} в BrainWave. Ребёнок может начинать учиться.`, 'Сохраните это письмо. По ссылке можно в любой момент посмотреть и скачать всё, что мы храним о ребёнке, или удалить аккаунт.'],
+      lines: ['Здравствуйте!', `Вы разрешили аккаунт ${f.account} в BrainWave. Ребёнок может начинать учиться.`, `По ссылке можно посмотреть и скачать всё, что мы храним о ребёнке, или удалить аккаунт. Она работает ${WAIT_DAYS} дней; на странице для родителей всегда можно получить новую. Можно и просто ответить на это письмо или написать на ${f.inbox}.`],
       button: 'Данные моего ребёнка',
       end: ['Это были не вы? Удалите аккаунт по ссылке или ответьте на это письмо.', 'Ссылка только для вас. Пожалуйста, не передавайте её.'],
     }),
     link: (f) => ({
       subject: 'Ваша ссылка BrainWave для родителей',
-      lines: ['Здравствуйте!', `Вот новая ссылка для аккаунта вашего ребёнка в BrainWave: ${f.account}. Прежние ссылки больше не работают.`],
+      lines: ['Здравствуйте!', `Вот новая ссылка для аккаунта вашего ребёнка в BrainWave: ${f.account}. Она работает ${WAIT_DAYS} дней, а прежние ссылки больше не работают. Чтобы посмотреть или удалить данные, можно и просто ответить на это письмо или написать на ${f.inbox}.`],
       button: 'Открыть страницу для родителей',
       end: ['Вы этого не просили? Ничего делать не нужно.', 'Ссылка только для вас. Пожалуйста, не передавайте её.'],
     }),

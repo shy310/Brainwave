@@ -172,14 +172,16 @@ Still for you:
 What happens now:
 
 - Everybody gives their date of birth before making an account. Accounts from before are asked once.
-- Under 13 we ask for a parent's email. The account stays closed until the parent opens the link in our email and presses "I'm the parent, and I say yes". Opening the link alone is not a yes. After 7 days without a yes the account is deleted.
+- Under 13 we ask for a parent's email. The account is "pending_parent_approval": the child only sees "Waiting for your parent to approve", with a button to send the email again (one a minute, six a day). Everything else is closed, in the app, on the server and in the database.
+- The parent gets an email from brainwave-team@agentmail.to right after the child signs up. They open the link and press "I'm the parent, and I say yes". Opening the link alone is not a yes. After a "no", or 7 days without a yes, the account and everything in it is deleted.
+- The link works once and for 7 days. After the yes the parent gets a new link, to see the data; that one works 7 days too.
 - A child's account has no sharing, no study groups, no results that others see, and a name that can't be changed. The database refuses these things too, not only the buttons. There are no profile pictures anywhere in BrainWave.
-- With the link from the email a parent can see everything, download it, and delete the account. If the link is lost, brainwave-kappa-livid.vercel.app/parent sends a new one.
+- A parent can see everything, download it and delete the account: with their link, or by replying to our email. brainwave-kappa-livid.vercel.app/parent sends a new link at any time.
 - From 13 on we keep only "13 or older", not the date. On the 13th birthday a child's account becomes a normal one, and the date and the parent's address are deleted.
 
 Before it can go live:
 
-1. Make a key in AgentMail that may only send, and put it in Vercel as `AGENTMAIL_API_KEY`. Never paste it into a chat.
+1. Done: `AGENTMAIL_API_KEY` is in Vercel.
 2. Run `0036_children.sql` on the real database, before the new version goes live.
 3. Run `select public.schedule_children_tidy('https://brainwave-kappa-livid.vercel.app/api/children/tidy');` once. Without it nothing is deleted after 7 days.
 4. Try it once with your own address as the parent.
@@ -187,9 +189,10 @@ Before it can go live:
 Good to know:
 
 - If a student who already has an account says they are under 13, that account is closed too, and deleted after 7 days if no parent says yes.
-- If a parent writes to you: `select public.delete_account_soon('child@example.com');` in Supabase deletes that account within the hour.
+- Parents may reply to the email, so please look into the brainwave-team@agentmail.to inbox often. To delete: `select public.delete_account_soon('child@example.com');` in Supabase deletes that account within the hour. To show the data: tell them to open brainwave-kappa-livid.vercel.app/parent and type their address.
+- Don't make a child's account on a test link before step 2: the test links use the real database, which doesn't know the rules yet.
 - An email link is the simplest kind of parent's approval. Laws differ (in some countries the age is higher than 13), so please have someone who knows them look at this and at the privacy page.
-- Tested: 1,895 browser tests passed, none failed, 9 skipped (tests about phones, on a computer screen); 78 of 78 with real accounts on a stand-in for the database; 2,308 small tests; and every rule of the database on a database of my own.
+- Tested: the whole way (signing up under 13, the email, a yes, a no, an old link, sending again, and 13 or older as before) through the real server code with a database of my own and a stand-in for AgentMail (`supabase/tests/children_flow.ts`); 80 of 80 browser tests with real accounts on a stand-in for the database; every rule of the database.
 - Not tested: a real email, and the real database.
 
 Later, when the web version is as good as you want it: the Android and iPhone apps. Signing in from the Android app then needs `com.brainwave.app://signin` as a redirect address in Supabase.

@@ -79,7 +79,7 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `TTS_TONES` | server | Optional. `off`: podcast hosts say every line the same way. Use it if a voice model reads a direction such as "[laughing]" out loud. |
 | `TTS_DAILY_CHARS` | server | Optional per-student daily narration limit in characters (default 60000) |
 
-Children under 13 (`0036_children.sql`) wait for a parent, and accounts nobody approved are deleted after 7 days.
+Children under 13 (`0036_children.sql`) wait for a parent, and accounts nobody approved are deleted after 7 days. `supabase/tests/children_flow.ts` (part of `npm run test:db`) goes the whole way through the real server and a local database.
 For the deleting, run this once in the SQL Editor after the migration, with your own address:
 
 ```sql

@@ -16,3 +16,5 @@ $PSQL -v ON_ERROR_STOP=1 -q -d "$DB" -c "grant select, insert, update, delete on
 echo "checks: tests/rls_test.sql"
 PGOPTIONS='-c client_min_messages=warning' $PSQL -v ON_ERROR_STOP=1 -q -o /dev/null -d "$DB" -f tests/rls_test.sql
 echo "All migrations ran and every access check passed."
+echo "checks: tests/children_flow.ts"
+PSQL="$PSQL" DB="$DB" npx tsx tests/children_flow.ts

@@ -109,6 +109,7 @@ app.all('/rest/v1/*', (req, res) => {
   }
   res.json(found);
 });
+app.post('/api/account/ask-parent', (req, res) => { const s = student((req.body as { user: string }).user); s.writes.push({ method: 'POST', path: 'account/ask-parent', body: req.body }); res.json({ mailed: true }); });
 app.post(['/api/account/age', '/api/parent/*'], (req, res) => {
   // A parent has no account: the test's student stands in the link.
   const { token } = req.body as { token?: string }, s = student(token ?? who(req)), path = req.path.replace('/api/', '');

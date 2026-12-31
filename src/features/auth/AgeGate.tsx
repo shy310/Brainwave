@@ -14,7 +14,7 @@ import { BirthDate, birthOf, NO_BIRTH, ParentEmail } from './BirthDate';
 import { AGE_TEXTS } from './ageTexts';
 import { saidBirth } from './saidBirth';
 
-type Answer = { age: MyAge; mailed: boolean; slow: boolean };
+type Answer = { age: MyAge; mailed: boolean; slow: boolean; later: boolean };
 /** How often the page looks by itself whether the parent said yes. */
 const LOOK_MS = 20_000;
 
@@ -96,12 +96,13 @@ const Waiting = ({ age }: { age: MyAge }) => {
   const [more, setMore] = useState<'mail' | 'delete' | null>(null);
   const support = supportEmail();
 
-  const send = useCallback(async (to: string) => {
+  const send = useCallback(async (to: string, again = false) => {
     setState('sending'); setSays(null);
     try {
       const a = await postApi<Answer>('/api/account/age', { parent: to, locale });
       setAge(a.age);
-      if (a.slow) setSays({ tone: 'info', text: tx.slow });
+      if (a.slow || a.later) setSays({ tone: 'info', text: a.later ? tx.later : tx.slow });
+      else if (a.mailed && again) setSays({ tone: 'info', text: tx.sentAgain });
       if (a.mailed) setMore(null);
     } catch (err) {
       setSays({ tone: 'error', text: err instanceof ApiError && err.code === 'own' ? tx.own : tx.failed });
@@ -134,7 +135,7 @@ const Waiting = ({ age }: { age: MyAge }) => {
     e.preventDefault();
     if (!isEmail(parent)) { setWrong(true); return; }
     setWrong(false);
-    void send(parent.trim());
+    void send(parent.trim(), true);
   };
   const address = `\u2066${age.parent ?? ''}\u2069`;
   const day = age.until ? new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long' }).format(new Date(age.until)) : '';
@@ -150,10 +151,9 @@ const Waiting = ({ age }: { age: MyAge }) => {
         </div>
         {says && <Alert tone={says.tone}>{says.text}</Alert>}
         <div className="flex flex-wrap gap-2">
-          {age.mailed || !age.parent
-            ? <Button size="lg" loading={state === 'looking'} onClick={() => void look()}>{tx.look}</Button>
-            : <Button size="lg" loading={state === 'sending'} onClick={() => void send(age.parent!)}>{t.common.tryAgain}</Button>}
-          <Button size="lg" variant="secondary" aria-expanded={more === 'mail'} onClick={() => setMore(more === 'mail' ? null : 'mail')}>{tx.again}</Button>
+          {age.parent && <Button size="lg" loading={state === 'sending'} onClick={() => void send(age.parent!, true)}>{age.mailed ? tx.again : t.common.tryAgain}</Button>}
+          <Button size="lg" variant="secondary" loading={state === 'looking'} onClick={() => void look()}>{tx.look}</Button>
+          <Button size="lg" variant="ghost" aria-expanded={more === 'mail'} onClick={() => setMore(more === 'mail' ? null : 'mail')}>{tx.other}</Button>
         </div>
         {more === 'mail' && (
           <form onSubmit={again} noValidate className="space-y-3 border-t-[1.5px] border-line pt-5">

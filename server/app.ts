@@ -4,7 +4,7 @@ import { ttsHandler } from './tts.js';
 import { deleteAccountHandler } from './account.js';
 import { pushKeyHandler, pushTickHandler } from './push.js';
 import { requireSignedIn, requireUser, type AuthedRequest } from './auth.js';
-import { ageHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from './children.js';
+import { ageHandler, askParentHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from './children.js';
 import { youtubeInfoHandler } from './youtube.js';
 import { webpageHandler } from './webpage.js';
 import { reportHandler } from './report.js';
@@ -68,6 +68,7 @@ app.post('/api/account/delete', requireSignedIn, (req: AuthedRequest, res) => { 
 
 /** How old a student is, and for a child under 13: asking the parent. The parent's pages work with the secret in their link. */
 app.post('/api/account/age', requireSignedIn, (req: AuthedRequest, res) => { void ageHandler(req, res).catch((err) => sendError(res, err)); });
+app.post('/api/account/ask-parent', (req, res) => { void askParentHandler(req, res).catch((err) => sendError(res, err)); });
 for (const [path, handler] of Object.entries({
   look: parentLookHandler, approve: parentApproveHandler, data: parentDataHandler, recordings: recordingsHandler, delete: parentDeleteHandler, link: parentLinkHandler,
 })) app.post(`/api/parent/${path}`, (req, res) => { void handler(req, res).catch((err) => sendError(res, err)); });

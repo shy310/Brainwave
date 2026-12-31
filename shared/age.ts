@@ -47,7 +47,7 @@ export const readAge = (raw: unknown): MyAge | null => {
 export const AGE_CODE = 4513;
 
 /** What a parent sees behind their link. */
-export interface ParentView { status: 'waiting' | 'open'; /** The child's address, partly hidden. */ account: string; name: string; until: string | null; approvedAt: string | null }
+export interface ParentView { status: 'waiting' | 'open'; /** The child's address, partly hidden. */ account: string; name: string; until: string | null; approvedAt: string | null; /** After the yes: the link that takes the place of the used one. */ token?: string; /** And whether the email with that link went out. */ mailed?: boolean }
 
 /** "m•••@gmail.com": enough for a parent to know which account it is. */
 export const hideEmail = (email: string) => email.replace(/^(.)[^@]*/, '$1•••');

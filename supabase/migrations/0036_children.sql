@@ -14,13 +14,16 @@ create table if not exists public.account_ages (
   parent_email text check (char_length(parent_email) <= 254),
   -- Only a hash of the secret in the parent's link, so nobody who reads this table can use it.
   link_hash    text unique,
+  -- A link works for seven days at most. The one that asks for approval works once: the yes puts another one in its place.
+  link_until   timestamptz,
   waits_until  timestamptz,
   approved_at  timestamptz,
+  status       text not null generated always as (case when child and approved_at is null then 'pending_parent_approval' else 'active' end) stored,
   mails        integer not null default 0,
   mailed_at    timestamptz,
   created_at   timestamptz not null default now(),
   check (not child or (turns_13_on is not null and parent_email is not null)),
-  check (child or (turns_13_on is null and parent_email is null and link_hash is null and waits_until is null))
+  check (child or (turns_13_on is null and parent_email is null and link_hash is null and link_until is null and waits_until is null))
 );
 create index if not exists account_ages_waiting on public.account_ages (waits_until) where waits_until is not null;
 create index if not exists account_ages_parent on public.account_ages (parent_email) where parent_email is not null;
@@ -151,14 +154,14 @@ begin
 end $$;
 
 -- A student said how old they are. Said once, it stays; a waiting child can only give another parent's address.
--- `p_turns_13`: null for 13 or older. Answers 'kept' (already known), 'grown', 'mail' (write to the parent) or 'slow' (not so many mails).
+-- `p_turns_13`: null for 13 or older. Answers 'kept' (already known), 'grown', 'mail' (write to the parent), 'slow' (one mail a minute) or 'later' (six a day).
 create or replace function public.tell_age(p_user uuid, p_turns_13 date, p_parent text, p_link_hash text) returns text
 language plpgsql security definer set search_path = public as $$
 declare a public.account_ages;
 begin
-  insert into public.account_ages (user_id, child, turns_13_on, parent_email, link_hash, waits_until, mails, mailed_at)
+  insert into public.account_ages (user_id, child, turns_13_on, parent_email, link_hash, link_until, waits_until, mails, mailed_at)
   values (p_user, p_turns_13 is not null, p_turns_13, case when p_turns_13 is not null then lower(p_parent) end, case when p_turns_13 is not null then p_link_hash end,
-    case when p_turns_13 is not null then now() + interval '7 days' end, case when p_turns_13 is not null then 1 else 0 end, case when p_turns_13 is not null then now() end)
+    case when p_turns_13 is not null then now() + interval '7 days' end, case when p_turns_13 is not null then now() + interval '7 days' end, case when p_turns_13 is not null then 1 else 0 end, case when p_turns_13 is not null then now() end)
   on conflict (user_id) do nothing;
   if found then
     if p_turns_13 is null then return 'grown'; end if;
@@ -167,11 +170,23 @@ begin
   end if;
   select * into a from public.account_ages where user_id = p_user for update;
   if not a.child or a.approved_at is not null or a.turns_13_on <= current_date or p_parent is null then return 'kept'; end if;
-  if a.mails >= 6 or a.mailed_at > now() - interval '1 minute' then return 'slow'; end if;
+  if a.mailed_at > now() - interval '1 minute' then return 'slow'; end if;
+  if a.mails >= 6 and a.mailed_at > now() - interval '1 day' then return 'later'; end if;
   -- The seven days don't start again: otherwise an account could wait for ever.
-  update public.account_ages set parent_email = lower(p_parent), link_hash = p_link_hash, mails = mails + 1, mailed_at = now() where user_id = p_user;
+  update public.account_ages set parent_email = lower(p_parent), link_hash = p_link_hash, link_until = waits_until,
+    mails = case when a.mailed_at < now() - interval '1 day' then 1 else mails + 1 end, mailed_at = now() where user_id = p_user;
   return 'mail';
 end $$;
+
+-- The first email to the parent, right after signing up, when the child can't be signed in yet (they confirm their own address first).
+-- Only once, only for an account that was just made, and only to the address given then.
+create or replace function public.first_parent_mail(p_user uuid, p_link_hash text) returns jsonb
+language sql security definer set search_path = public as $$
+  update public.account_ages a set link_hash = p_link_hash, link_until = a.waits_until, mails = 1, mailed_at = now() from auth.users u
+  where a.user_id = p_user and u.id = a.user_id and a.child and a.approved_at is null and a.waits_until > now() and a.mails = 0 and a.created_at > now() - interval '1 hour'
+    and a.parent_email <> lower(coalesce(u.email, '')) -- nobody asks themselves
+  returning jsonb_build_object('parent', a.parent_email, 'until', a.waits_until, 'account', u.email);
+$$;
 
 -- The email was not accepted: it doesn't count, and the child can try again at once.
 create or replace function public.parent_mail_failed(p_user uuid) returns void
@@ -216,20 +231,22 @@ begin
   select id into v_user from auth.users where lower(email) = lower(trim(p_email));
   if v_user is null then return 'no such account'; end if;
   insert into public.account_ages (user_id, child, turns_13_on, parent_email, waits_until) values (v_user, true, current_date + 7, 'asked by email', now())
-  on conflict (user_id) do update set child = true, turns_13_on = current_date + 7, parent_email = coalesce(account_ages.parent_email, 'asked by email'), link_hash = null, approved_at = null, waits_until = now();
+  on conflict (user_id) do update set child = true, turns_13_on = current_date + 7, parent_email = coalesce(account_ages.parent_email, 'asked by email'), link_hash = null, link_until = null, approved_at = null, waits_until = now();
   return 'locked now, deleted within the hour';
 end $$;
 revoke all on function public.delete_account_soon(text) from public, anon, authenticated;
 
 -- The parent's link: which child it belongs to. Nothing once the child is 13, or when the seven days are over.
-create or replace function public.parent_link(p_link_hash text, p_approve boolean default false) returns jsonb
+-- A yes uses the link up: `p_next_hash` takes its place, for the page the parent is on and the email that confirms it.
+create or replace function public.parent_link(p_link_hash text, p_approve boolean default false, p_next_hash text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare a public.account_ages; v_new boolean := false;
 begin
-  select * into a from public.account_ages where link_hash = p_link_hash and child and turns_13_on > current_date for update;
+  select * into a from public.account_ages where link_hash = p_link_hash and link_until > now() and child and turns_13_on > current_date for update;
   if a.user_id is null or (a.approved_at is null and a.waits_until <= now()) then return null; end if;
   if p_approve and a.approved_at is null then
-    update public.account_ages set approved_at = now(), waits_until = null where user_id = a.user_id returning * into a;
+    if p_next_hash is null or p_next_hash = p_link_hash then raise exception 'a yes needs a new link'; end if;
+    update public.account_ages set approved_at = now(), waits_until = null, link_hash = p_next_hash, link_until = now() + interval '7 days' where user_id = a.user_id returning * into a;
     v_new := true;
   end if;
   return jsonb_build_object('user_id', a.user_id, 'parent', a.parent_email, 'until', a.waits_until, 'approved_at', a.approved_at, 'new', v_new,
@@ -247,17 +264,22 @@ language sql security definer set search_path = public as $$
   returning a.user_id, u.email, p.locale, a.approved_at is null;
 $$;
 
+create or replace function public.renew_parent_link(p_user uuid, p_link_hash text) returns void
+language sql security definer set search_path = public as $$
+  update public.account_ages set link_hash = p_link_hash, link_until = coalesce(waits_until, now() + interval '7 days') where user_id = p_user and child;
+$$;
+
 -- For the hourly job. Who turned 13 is no longer a child here: the date and the parent's address go. The rest waited too long.
 create or replace function public.children_to_delete() returns setof uuid
 language plpgsql security definer set search_path = public as $$
 begin
-  update public.account_ages set child = false, turns_13_on = null, parent_email = null, link_hash = null, waits_until = null
+  update public.account_ages set child = false, turns_13_on = null, parent_email = null, link_hash = null, link_until = null, waits_until = null
   where child and turns_13_on <= current_date;
   return query select a.user_id from public.account_ages a where a.child and a.approved_at is null and a.waits_until <= now() limit 200;
 end $$;
 
-revoke all on function public.make_private(uuid), public.tell_age(uuid, date, text, text), public.parent_mail_failed(uuid), public.parent_link(text, boolean), public.parents_children(text), public.children_to_delete() from public, anon, authenticated;
-grant execute on function public.tell_age(uuid, date, text, text), public.parent_mail_failed(uuid), public.parent_link(text, boolean), public.parents_children(text), public.children_to_delete() to service_role;
+revoke all on function public.make_private(uuid), public.tell_age(uuid, date, text, text), public.parent_mail_failed(uuid), public.parent_link(text, boolean, text), public.first_parent_mail(uuid, text), public.renew_parent_link(uuid, text), public.parents_children(text), public.children_to_delete() from public, anon, authenticated;
+grant execute on function public.tell_age(uuid, date, text, text), public.parent_mail_failed(uuid), public.parent_link(text, boolean, text), public.first_parent_mail(uuid, text), public.renew_parent_link(uuid, text), public.parents_children(text), public.children_to_delete() to service_role;
 
 -- ── The hourly job (as in 0017: pg_cron calls the server with the secret only the two know) ──
 create or replace function public.schedule_children_tidy(p_url text) returns void

@@ -21,7 +21,7 @@ const linkFor = (secret: string) => `${env.siteUrl}/parent#${secret}`;
 
 const write = async (kind: ParentMailKind, to: string, o: { account: string; secret: string; until?: string | null; locale: unknown }) => {
   try {
-    await sendMail({ to, ...parentMail(kind, isLocale(o.locale) ? o.locale as Locale : 'en', { account: hideEmail(o.account), link: linkFor(o.secret), privacy: `${env.siteUrl}/privacy`, until: o.until ?? null }) });
+    await sendMail({ to, ...parentMail(kind, isLocale(o.locale) ? o.locale as Locale : 'en', { account: hideEmail(o.account), link: linkFor(o.secret), inbox: env.mailInbox, privacy: `${env.siteUrl}/privacy`, until: o.until ?? null }) });
     return true;
   } catch (err) {
     console.error('parent email', err);
@@ -44,20 +44,36 @@ export const ageHandler = async (req: AuthedRequest, res: Response) => {
   // A child who writes their own address would be asking themselves.
   if (child && parent === req.email?.trim().toLowerCase()) return res.status(400).json({ error: 'That is the address of this account.', code: 'own' });
   const secret = newSecret();
-  const said = await serviceRpc<'kept' | 'grown' | 'mail' | 'slow'>('tell_age', {
+  const said = await serviceRpc<'kept' | 'grown' | 'mail' | 'slow' | 'later'>('tell_age', {
     p_user: req.userId, p_turns_13: child && birth ? turns13(birth) : null, p_parent: child ? parent : null, p_link_hash: child ? hashOf(secret) : null,
   });
   const mailed = said === 'mail' && await write('ask', parent!, { account: req.email ?? '', secret, until: (await ageOf(tokenOf(req))).until, locale });
   if (said === 'mail' && !mailed) await serviceRpc('parent_mail_failed', { p_user: req.userId });
-  return res.json({ age: await ageOf(tokenOf(req)), mailed, slow: said === 'slow' });
+  return res.json({ age: await ageOf(tokenOf(req)), mailed, slow: said === 'slow', later: said === 'later' });
+};
+
+/**
+ * POST /api/account/ask-parent: right after signing up with an email address, before the child can sign in. The new account's id is
+ * all it takes; the database allows it once, for an account made within the last hour, and knows whom to write to.
+ */
+export const askParentHandler = async (req: Request, res: Response) => {
+  const { user, locale } = (req.body ?? {}) as { user?: unknown; locale?: unknown };
+  if (typeof user !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(user)) return void res.status(400).json({ error: 'Invalid request.' });
+  if (!env.supabaseServiceKey) return void res.status(503).json({ error: 'Not set up on this server yet.' });
+  const secret = newSecret();
+  const ask = await serviceRpc<{ parent: string; until: string; account: string } | null>('first_parent_mail', { p_user: user, p_link_hash: hashOf(secret) });
+  const mailed = ask !== null && await write('ask', ask.parent, { account: ask.account, secret, until: ask.until, locale });
+  // Not sent: the app tries again when the child signs in.
+  if (ask && !mailed) await serviceRpc('parent_mail_failed', { p_user: user });
+  res.json({ mailed });
 };
 
 interface Link { user_id: string; parent: string; until: string | null; approved_at: string | null; new: boolean; account: string; name: string; locale: string | null }
 /** The child behind the link in this request, or an answer that there is none. */
-const linked = async (req: Request, res: Response, approve = false): Promise<{ link: Link; secret: string } | null> => {
+const linked = async (req: Request, res: Response, nextHash: string | null = null): Promise<{ link: Link; secret: string } | null> => {
   const secret = String((req.body as { token?: unknown } | undefined)?.token ?? '');
   if (!env.supabaseServiceKey) { res.status(503).json({ error: 'Not set up on this server yet.' }); return null; }
-  const link = /^[\w-]{43}$/.test(secret) ? await serviceRpc<Link | null>('parent_link', { p_link_hash: hashOf(secret), p_approve: approve }) : null;
+  const link = /^[\w-]{43}$/.test(secret) ? await serviceRpc<Link | null>('parent_link', { p_link_hash: hashOf(secret), p_approve: nextHash !== null, p_next_hash: nextHash }) : null;
   if (!link) { res.status(404).json({ error: 'This link doesn’t work any more.' }); return null; }
   return { link, secret };
 };
@@ -68,13 +84,13 @@ export const parentLookHandler = async (req: Request, res: Response) => {
   if (found) res.json(view(found.link));
 };
 
-/** The yes. A second email confirms it, so a parent whose address was misused notices and can delete the account. */
+/** The yes, which the link in the email can give once. A second email, with a new link, confirms it, so a parent whose address was misused notices and can delete the account. */
 export const parentApproveHandler = async (req: Request, res: Response) => {
-  const found = await linked(req, res, true);
+  const next = newSecret(), found = await linked(req, res, hashOf(next));
   if (!found) return;
-  const { link, secret } = found;
-  if (link.new) await write('approved', link.parent, { account: link.account, secret, locale: (req.body as { locale?: unknown }).locale ?? link.locale });
-  res.json(view(link));
+  const { link } = found;
+  const mailed = link.new && await write('approved', link.parent, { account: link.account, secret: next, locale: (req.body as { locale?: unknown }).locale ?? link.locale });
+  res.json({ ...view(link), ...(link.new && { token: next, mailed }) });
 };
 
 /** What a parent may read: what the student could download themselves, and what they reported. A lecture is big, and one answer may be 4.5 MB. */
@@ -130,8 +146,7 @@ export const parentLinkHandler = async (req: Request, res: Response) => {
   const children = await serviceRpc<{ user_id: string; account: string; locale: string; waiting: boolean }[]>('parents_children', { p_parent: to });
   for (const c of children) {
     const secret = newSecret();
-    const saved = await service(`/rest/v1/account_ages?user_id=eq.${c.user_id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ link_hash: hashOf(secret) }) });
-    if (!saved.ok) throw new Error(`saving a link failed: ${saved.status}`);
+    await serviceRpc('renew_parent_link', { p_user: c.user_id, p_link_hash: hashOf(secret) });
     await write('link', to, { account: c.account, secret, locale: locale ?? c.locale });
   }
   res.json({ ok: true });

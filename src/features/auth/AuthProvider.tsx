@@ -13,7 +13,7 @@ import { flush } from '@/lib/outbox';
 import { profileRepo } from './profileRepo';
 import { setVisitor } from './visitor';
 import { ageRepo } from './ageRepo';
-import { AGE_NEWS } from '@/lib/api';
+import { AGE_NEWS, postApi } from '@/lib/api';
 import { ageForSignUp, GROWN, type MyAge } from '@shared/age';
 import type { Profile, ProfileUpdate } from '@shared/profile';
 import type { Locale } from '@shared/locales';
@@ -36,7 +36,7 @@ interface AuthState {
   refreshAge: () => Promise<void>;
   setAge: (age: MyAge) => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, birth: string, parent: string) => Promise<{ needsConfirmation: boolean }>;
+  signUp: (email: string, password: string, birth: string, parent: string) => Promise<{ needsConfirmation: boolean; /** The parent of a child has been written to. */ asked?: boolean }>;
   signInWithGoogle: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   startDemo: () => void;
@@ -59,7 +59,7 @@ const DEMO_USER_KEY = 'bw.demoUser';
 const KNOWN_WAIT_MS = 1_500, UNKNOWN_WAIT_MS = 10_000;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { setLocale } = useI18n();
+  const { locale, setLocale } = useI18n();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [age, setAgeState] = useState<MyAge | null>(null);
@@ -191,6 +191,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       if (error) throw error;
       if (alreadyRegistered(data.user)) throw new Error('User already registered');
+      // A child can't be signed in before they confirm their own address, but the parent can already be asked. When this fails, the app asks after signing in.
+      if (parent && !data.session && data.user) {
+        const { mailed } = await postApi<{ mailed: boolean }>('/api/account/ask-parent', { user: data.user.id, locale }).catch(() => ({ mailed: false }));
+        return { needsConfirmation: true, asked: mailed };
+      }
       return { needsConfirmation: !data.session };
     },
     async signInWithGoogle() {
@@ -238,7 +243,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       use({ ...profile, ...patch }, patch.locale);
       try { await profileRepo.change(user.id, patch); } catch (err) { use(profile, patch.locale && profile.locale); throw err; }
     },
-  }), [user, profile, age, loading, unreachable, retry, refreshAge, setAge, loadProfile, setLocale]);
+  }), [user, profile, age, loading, unreachable, retry, refreshAge, setAge, loadProfile, locale, setLocale]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };

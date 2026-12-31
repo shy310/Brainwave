@@ -5,7 +5,7 @@ import { AgeSchema } from '../../shared/ageSchema';
 import { LOCALES } from '../../shared/locales';
 import { PARENTS, PRIVACY } from '../../src/features/settings/privacyText';
 import { requireSignedIn, requireUser } from '../../server/auth';
-import { ageHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from '../../server/children';
+import { ageHandler, askParentHandler, parentApproveHandler, parentDataHandler, parentDeleteHandler, parentLinkHandler, parentLookHandler, recordingsHandler, tidyHandler } from '../../server/children';
 import { env } from '../../server/env';
 import { parentMail } from '../../server/parentMail';
 
@@ -46,11 +46,12 @@ describe('how old somebody is', () => {
 describe('the emails to a parent', () => {
   it('say what the parent needs, in every language', () => {
     for (const locale of LOCALES) for (const kind of ['ask', 'approved', 'link'] as const) {
-      const m = parentMail(kind, locale, { account: 'm•••@x.com', link: 'https://site/parent#abc', privacy: 'https://site/privacy', until: '2027-01-01T00:00:00Z' });
+      const m = parentMail(kind, locale, { account: 'm•••@x.com', link: 'https://site/parent#abc', inbox: 'team@inbox.test', privacy: 'https://site/privacy', until: '2027-01-01T00:00:00Z' });
       for (const body of [m.text, m.html]) {
         expect(body).toContain('https://site/parent#abc');
         expect(body).toContain('https://site/privacy');
         expect(body).toContain('m•••@x.com');
+        expect(body).toContain('team@inbox.test'); // replying there is enough to see or delete the data
         expect(body).not.toContain('undefined');
       }
       expect(m.html).toContain(`dir="${locale === 'he' || locale === 'ar' ? 'rtl' : 'ltr'}"`);
@@ -58,7 +59,7 @@ describe('the emails to a parent', () => {
     }
   });
   it('can’t be used to slip in code', () => {
-    expect(parentMail('link', 'en', { account: '<b>@x', link: 'https://s', privacy: 'https://p', until: null }).html).not.toContain('<b>@x');
+    expect(parentMail('link', 'en', { account: '<b>@x', link: 'https://s', inbox: 'i@x', privacy: 'https://p', until: null }).html).not.toContain('<b>@x');
   });
 });
 
@@ -74,7 +75,7 @@ const mails = () => to('api.agentmail.to').map((c) => c.body as unknown as { to:
 beforeEach(() => {
   Object.assign(env, { supabaseUrl: 'https://proj.supabase.co', supabaseAnonKey: 'anon', supabaseServiceKey: 'sb_secret_x', agentmailKey: 'am_test', mailInbox: 'team@inbox.test', siteUrl: 'https://site.test' });
   calls = []; mailStatus = 200;
-  answers = { tell_age: 'mail', my_age: { asked: true, child: true, open: false, parent: 'mum@test.com', until: '2027-01-01T00:00:00Z', mailed: true }, parent_link: LINK, parents_children: [], children_to_delete: [], parent_mail_failed: '' };
+  answers = { tell_age: 'mail', my_age: { asked: true, child: true, open: false, parent: 'mum@test.com', until: '2027-01-01T00:00:00Z', mailed: true }, parent_link: LINK, parents_children: [], children_to_delete: [], parent_mail_failed: '', renew_parent_link: '', first_parent_mail: { parent: 'mum@test.com', until: '2027-01-01T00:00:00Z', account: 'maya@test.com' } };
   globalThis.fetch = vi.fn(async (u: string, init: RequestInit = {}) => {
     const url = String(u);
     calls.push({ url, method: init.method ?? 'GET', body: init.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {}, headers: init.headers as Record<string, string> });
@@ -141,10 +142,30 @@ describe('telling one’s age', () => {
   });
 });
 
+describe('right after signing up', () => {
+  const NEW = 'aaaaaaaa-0000-4000-8000-000000000001';
+  it('writes to the address the database knows, and gives nothing away', async () => {
+    const r = await call(askParentHandler, { user: NEW, parent: 'stranger@test.com', locale: 'ru' });
+    expect(r.body).toEqual({ mailed: true });
+    expect(mails().map((m) => m.to)).toEqual(['mum@test.com']);
+    expect(to('first_parent_mail')[0].body.p_link_hash).toBe(createHash('sha256').update(/parent#([\w-]{43})/.exec(mails()[0].text)![1]).digest('hex'));
+  });
+  it('writes nothing for anybody else, and counts no mail that failed', async () => {
+    answers.first_parent_mail = null;
+    expect((await call(askParentHandler, { user: NEW })).body).toEqual({ mailed: false });
+    expect((await call(askParentHandler, { user: 'x' })).code).toBe(400);
+    expect((await call(askParentHandler, undefined)).code).toBe(400);
+    expect(mails()).toEqual([]);
+    answers.first_parent_mail = { parent: 'mum@test.com', until: null, account: 'maya@test.com' }; mailStatus = 500;
+    expect((await call(askParentHandler, { user: NEW })).body).toEqual({ mailed: false });
+    expect(to('parent_mail_failed')).toHaveLength(1);
+  });
+});
+
 describe('the parent’s page', () => {
   it('looking doesn’t approve, and tells only what a parent needs', async () => {
     const r = await call(parentLookHandler, { token: SECRET });
-    expect(to('parent_link')[0].body).toEqual({ p_link_hash: hash, p_approve: false });
+    expect(to('parent_link')[0].body).toEqual({ p_link_hash: hash, p_approve: false, p_next_hash: null });
     expect(r.body).toEqual({ status: 'waiting', account: 'm•••@test.com', name: 'Maya', until: LINK.until, approvedAt: null });
   });
   it('a wrong link opens nothing, and a broken one doesn’t even ask', async () => {
@@ -160,11 +181,16 @@ describe('the parent’s page', () => {
   });
   it('the yes is confirmed by one mail, also when the button is pressed twice', async () => {
     answers.parent_link = { ...LINK, new: true, approved_at: '2026-12-25T10:00:00Z', until: null };
-    expect((await call(parentApproveHandler, { token: SECRET, locale: 'en' })).body.status).toBe('open');
+    const first = (await call(parentApproveHandler, { token: SECRET, locale: 'en' })).body;
+    expect(first.status).toBe('open');
     answers.parent_link = { ...LINK, new: false, approved_at: '2026-12-25T10:00:00Z', until: null };
-    await call(parentApproveHandler, { token: SECRET, locale: 'en' });
+    expect((await call(parentApproveHandler, { token: SECRET, locale: 'en' })).body.token).toBeUndefined();
     expect(mails()).toHaveLength(1);
-    expect(mails()[0].text).toContain(SECRET);
+    // The link in the first email is used up: the database gets the hash of another one, which this email has.
+    const next = /parent#([\w-]{43})/.exec(mails()[0].text)![1];
+    expect(next).not.toBe(SECRET);
+    expect(to('parent_link')[0].body).toEqual({ p_link_hash: hash, p_approve: true, p_next_hash: createHash('sha256').update(next).digest('hex') });
+    expect(first).toMatchObject({ token: next, mailed: true });
   });
   it('shows rows of that child only, from known tables only', async () => {
     expect((await call(parentDataHandler, { token: SECRET, table: 'lectures', from: 4 })).body).toEqual({ rows: [{ id: 'l1' }], more: false });
@@ -184,7 +210,7 @@ describe('the parent’s page', () => {
     answers.parents_children = [{ user_id: 'u1', account: 'maya@test.com', locale: 'en', waiting: false }];
     expect((await call(parentLinkHandler, { email: 'Mum@test.com', locale: 'en' })).body).toEqual({ ok: true });
     expect(mails()[0].to).toBe('mum@test.com');
-    expect(to('account_ages')[0]).toMatchObject({ method: 'PATCH', url: expect.stringContaining('user_id=eq.u1') });
+    expect(to('renew_parent_link')[0].body.p_user).toBe('u1');
     expect((await call(parentLinkHandler, { email: 'nonsense' })).code).toBe(400);
   });
 });

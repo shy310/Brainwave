@@ -27,23 +27,29 @@ const COUNTED = ['lectures', 'media', 'essays', 'card_reviews', 'mistakes', 'top
 export default function ParentPage() {
   const { t, locale } = useI18n();
   const tx = PARENT_TEXTS[locale], support = supportEmail();
-  const [token] = useState(() => window.location.hash.slice(1));
+  const [first] = useState(() => window.location.hash.slice(1));
+  const [token, setToken] = useState(first);
   const [found, setFound] = useState<ParentView | 'lost' | 'offline' | null>(null);
   const [gone, setGone] = useState(false);
   const look = useCallback(() => {
-    if (!token) return;
+    if (!first) return;
     setFound(null);
-    postApi<ParentView>('/api/parent/look', { token }).then(setFound).catch((err) => setFound(err instanceof ApiError && err.status === 404 ? 'lost' : 'offline'));
-  }, [token]);
+    postApi<ParentView>('/api/parent/look', { token: first }).then(setFound).catch((err) => setFound(err instanceof ApiError && err.status === 404 ? 'lost' : 'offline'));
+  }, [first]);
   useEffect(look, [look]);
+  // The yes used up the link of the email: another one takes its place, here and in the address bar.
+  const approved = (v: ParentView) => {
+    if (v.token) { window.history.replaceState(null, '', `#${v.token}`); setToken(v.token); }
+    setFound(v);
+  };
 
   let body: ReactNode;
   if (gone) body = <div className="space-y-3"><h1 className={H1}>{tx.removed}</h1><p className="text-[17px] text-muted">{tx.removedBody}</p></div>;
-  else if (!token) body = <NewLink title={tx.noLink} text={tx.noLinkBody} />;
+  else if (!first) body = <NewLink title={tx.noLink} text={tx.noLinkBody} />;
   else if (found === 'lost') body = <NewLink title={tx.lost} text={tx.lostBody} />;
   else if (found === 'offline') body = <NoConnection onRetry={look} />;
   else if (!found) body = <Loading label={t.common.loading} />;
-  else if (found.status === 'waiting') body = <Decide view={found} token={token} onYes={setFound} onGone={() => setGone(true)} />;
+  else if (found.status === 'waiting') body = <Decide view={found} token={token} onYes={approved} onLost={() => setFound('lost')} onGone={() => setGone(true)} />;
   else body = <TheirData view={found} token={token} onGone={() => setGone(true)} />;
 
   return (
@@ -74,14 +80,17 @@ const Account = ({ view }: { view: ParentView }) => {
   return <p className="mt-2 text-[17px] text-muted">{tx.account}: <bdi dir="ltr" className="font-semibold text-fg">{view.account}</bdi>{view.name && <> · <bdi>{view.name}</bdi></>}</p>;
 };
 
-const Decide = ({ view, token, onYes, onGone }: { view: ParentView; token: string; onYes: (v: ParentView) => void; onGone: () => void }) => {
+const Decide = ({ view, token, onYes, onLost, onGone }: { view: ParentView; token: string; onYes: (v: ParentView) => void; onLost: () => void; onGone: () => void }) => {
   const { locale } = useI18n();
   const tx = PARENT_TEXTS[locale], day = useDay();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const yes = async () => {
     setBusy(true); setFailed(false);
-    try { onYes(await postApi<ParentView>('/api/parent/approve', { token, locale })); window.scrollTo({ top: 0 }); } catch { setFailed(true); setBusy(false); }
+    try { onYes(await postApi<ParentView>('/api/parent/approve', { token, locale })); window.scrollTo({ top: 0 }); } catch (err) {
+      if (err instanceof ApiError && err.status === 404) onLost(); // used or too old by now
+      else { setFailed(true); setBusy(false); }
+    }
   };
   return (
     <div className="space-y-6">
@@ -128,7 +137,7 @@ const TheirData = ({ view, token, onGone }: { view: ParentView; token: string; o
   return (
     <div className="space-y-6">
       <div><h1 className={H1}>{tx.openTitle}</h1><Account view={view} /></div>
-      {fresh ? <Alert tone="success">{tx.thanks}</Alert> : view.approvedAt && <p className="text-muted">{tx.saidYes(day(view.approvedAt))}</p>}
+      {fresh ? <Alert tone="success">{tx.thanks}{view.mailed && ` ${tx.mailed}`}</Alert> : view.approvedAt && <p className="text-muted">{tx.saidYes(day(view.approvedAt))}</p>}
       {state === 'failed' && <Alert tone="error">{tx.failed}</Alert>}
       {!data && <Button size="lg" loading={state === 'busy'} onClick={() => void show()}>{state === 'busy' ? tx.loading : tx.show}</Button>}
       {data && (
@@ -173,7 +182,7 @@ const Remove = ({ label, token, onGone }: { label: string; token: string; onGone
     setStep('busy');
     try { await postApi('/api/parent/delete', { token, confirm: 'DELETE' }); onGone(); window.scrollTo({ top: 0 }); } catch { setStep('failed'); }
   };
-  if (step === 'closed') return <Button variant="secondary" onClick={() => setStep('asking')}>{label}</Button>;
+  if (step === 'closed') return <div><Button variant="secondary" onClick={() => setStep('asking')}>{label}</Button></div>;
   return (
     <section className="space-y-3 border-t-2 border-fg pt-5">
       <h2 className="text-xl font-extrabold tracking-tight">{tx.remove}</h2>

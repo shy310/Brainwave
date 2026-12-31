@@ -97,9 +97,9 @@ export default function SignInPage() {
     try {
       if (mode === 'signin') await auth.signIn(email.trim(), password);
       else {
-        const { needsConfirmation } = await auth.signUp(email.trim(), password, born!, parent.trim());
+        const { needsConfirmation, asked } = await auth.signUp(email.trim(), password, born!, parent.trim());
         saidBirth.clear(); setBorn(null); setBirth(NO_BIRTH); setParent('');
-        if (needsConfirmation) { setNotice(t.auth.checkEmail); setMode('signin'); }
+        if (needsConfirmation) { setNotice(asked ? `${t.auth.checkEmail} ${ax.asked}` : t.auth.checkEmail); setMode('signin'); }
       }
     } catch (err) {
       const message = friendly(err);

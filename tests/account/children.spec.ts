@@ -39,11 +39,15 @@ test.describe('a new account', () => {
     await expect(page.getByText(tx.age(YEAR - 1990))).toBeVisible();
     await page.getByRole('button', { name: t.common.continue }).click();
     await expect(page.getByLabel(tx.parentEmail)).toHaveCount(0);
+    let toParent = 0;
+    page.on('request', (r) => { if (r.url().includes('/api/account/')) toParent++; });
     const email = `${crypto.randomUUID()}@example.com`;
     await page.getByLabel(t.auth.email, { exact: true }).fill(email);
     await page.getByLabel(t.auth.password).fill('longenough');
     await page.locator('form').getByRole('button', { name: t.auth.signUp, exact: true }).click();
     await expect(page.getByText(t.auth.checkEmail)).toBeVisible();
+    await expect(page.getByText(tx.asked)).toHaveCount(0);
+    expect(toParent).toBe(0);
     // Only that they are 13 or older leaves the device.
     const { writes } = await (await request.get(`/__test/${email}`)).json() as { writes: { body: unknown }[] };
     expect(writes[0].body).toEqual({ grown: true });
@@ -66,8 +70,12 @@ test.describe('a new account', () => {
     await make.click();
     await expect(page.getByText(tx.own)).toBeVisible();
     await page.getByLabel(tx.parentEmail).fill('Mum@example.com');
+    const mail = page.waitForRequest('**/api/account/ask-parent');
     await make.click();
     await expect(page.getByText(t.auth.checkEmail)).toBeVisible();
+    // The parent is written to right away; only the new account's id goes along.
+    expect((await mail).postDataJSON()).toEqual({ user: expect.stringMatching(/^[0-9a-f-]{36}$/), locale: 'en' });
+    await expect(page.getByText(tx.asked)).toBeVisible();
     const { writes } = await (await request.get(`/__test/${email}`)).json() as { writes: { body: unknown }[] };
     expect(writes.map((w) => w.body)).toEqual([{ turns_13_on: `${YEAR + 3}-01-01`, parent_email: 'mum@example.com' }]);
   });
@@ -128,11 +136,28 @@ test.describe('before the app opens', () => {
     await expect(page.getByText('couldn’t be sent')).toBeVisible();
     await expect(page.getByText('We wrote to')).toHaveCount(0);
     await student.set({ api: { 'account/age': { body: { age: { ...WAITS, parent: 'dad@example.com' }, mailed: true, slow: false } } } });
-    await page.getByRole('button', { name: tx.again }).click();
+    await page.getByRole('button', { name: tx.other }).click();
     await page.getByLabel(tx.parentEmail).fill('dad@example.com');
     await page.getByRole('button', { name: tx.send }).click();
     await expect(page.getByText('dad@example.com')).toBeVisible();
     await expect(page.getByText(tx.spam)).toBeVisible();
+  });
+
+  test('the email can be sent again with one tap, but not one after another', async ({ page, student }) => {
+    await student.set({ age: WAITS, api: { 'account/age': { body: { age: WAITS, mailed: true, slow: false, later: false } } } });
+    await student.signIn(page);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Waiting for your parent to approve' })).toBeVisible();
+    await page.getByRole('button', { name: tx.again }).click();
+    await expect(page.getByText(tx.sentAgain)).toBeVisible();
+    expect(await asked(student, 'account/age')).toEqual([{ parent: 'mum@example.com', locale: 'en' }]);
+    await student.set({ api: { 'account/age': { body: { age: WAITS, mailed: false, slow: true, later: false } } } });
+    await page.getByRole('button', { name: tx.again }).click();
+    await expect(page.getByText(tx.slow)).toBeVisible();
+    await expect(page.getByText(tx.sentAgain)).toHaveCount(0);
+    await student.set({ api: { 'account/age': { body: { age: WAITS, mailed: false, slow: false, later: true } } } });
+    await page.getByRole('button', { name: tx.again }).click();
+    await expect(page.getByText(tx.later)).toBeVisible();
   });
 
   test('without an answer from the server nobody is told a wrong thing', async ({ page, student }) => {
@@ -197,14 +222,27 @@ const OPEN = { ...LOOK, status: 'open', until: null, approvedAt: '2026-12-01T10:
 
 test.describe('the parent’s page', () => {
   test('opening the link doesn’t say yes; the button does', async ({ page, student }) => {
-    await student.set({ api: { 'parent/look': { body: LOOK }, 'parent/approve': { body: { ...OPEN, approvedAt: new Date().toISOString() } } } });
+    await student.set({ api: { 'parent/look': { body: LOOK }, 'parent/approve': { body: { ...OPEN, approvedAt: new Date().toISOString(), token: 'another-link', mailed: true } } } });
     await page.goto(`/parent#${student.id}`);
     await expect(page.getByRole('heading', { name: px.askTitle })).toBeVisible();
     for (const line of px.what) await expect(page.getByText(line)).toBeVisible();
     expect(await asked(student, 'parent/approve')).toEqual([]);
     await page.getByRole('button', { name: px.yes }).click();
-    await expect(page.getByText(px.thanks)).toBeVisible();
+    await expect(page.getByText(`${px.thanks} ${px.mailed}`)).toBeVisible();
     expect(await asked(student, 'parent/approve')).toHaveLength(1);
+    // The used link is replaced, also for whoever loads the page again.
+    expect(new URL(page.url()).hash).toBe('#another-link');
+    const next = page.waitForRequest('**/api/parent/recordings');
+    await page.getByRole('button', { name: px.show }).click();
+    expect((await next).postDataJSON()).toEqual({ token: 'another-link' });
+  });
+
+  test('a yes that was already given with this link leads to a new one', async ({ page, student }) => {
+    await student.set({ api: { 'parent/look': { body: LOOK }, 'parent/approve': { status: 404, body: { error: 'x' } } } });
+    await page.goto(`/parent#${student.id}`);
+    await page.getByRole('button', { name: px.yes }).click();
+    await expect(page.getByRole('heading', { name: px.lost })).toBeVisible();
+    await expect(page.getByRole('button', { name: px.sendLink })).toBeVisible();
   });
 
   test('a parent sees and downloads the data, and deletes the account in two steps', async ({ page, student }) => {
