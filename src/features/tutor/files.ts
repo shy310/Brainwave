@@ -54,10 +54,10 @@ const SENT_AS_IS = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
 /** A file ready to send. It goes by what is inside, not by its name: a PDF called "photo.jpg" would only fail at the AI, every time. */
 export const toAttachment = async (file: File): Promise<Attachment | FileProblem> => {
-  const inside = await fileContent(file);
+  const inside = await fileContent(file), saysPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if ((inside === 'application/pdf' || saysPdf) && file.size > MAX_PDF_BYTES) return 'size';
   if (inside === 'application/pdf') {
     if (file.size <= MAX_FILE_BYTES) return { kind: 'pdf', name: file.name, dataUrl: await readAsDataUrl(new Blob([file], { type: inside })) };
-    if (file.size > MAX_PDF_BYTES) return 'size';
     return bigPdf(file);
   }
   if (inside?.startsWith('image/')) {
@@ -69,5 +69,5 @@ export const toAttachment = async (file: File): Promise<Attachment | FileProblem
     return { kind: 'image', name: file.name, dataUrl: await readAsDataUrl(blob === file ? new Blob([file], { type: inside }) : blob) };
   }
   // It says it is one of them, but it isn't.
-  return file.type === 'application/pdf' || file.type.startsWith('image/') || /\.pdf$/i.test(file.name) ? 'unreadable' : 'type';
+  return saysPdf || file.type.startsWith('image/') ? 'unreadable' : 'type';
 };
