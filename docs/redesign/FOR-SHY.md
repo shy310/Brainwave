@@ -20,6 +20,8 @@ You asked for a full redesign with Mobbin and open-ui as help. This is it. The l
 
 ### The answer sheet
 
+![The answer sheet on a phone](design6/answer-sheet.webp)
+
 - It starts when you press "Check".
 - The question and the button stay where they are. "Check" and "Next" are one button in one place, so your thumb never has to look for it.
 - The sheet comes in about a quarter of a second and leaves twice as fast. The next question is there at once, even while the old sheet is still leaving.
@@ -68,6 +70,7 @@ The two examples: [Duolingo Chess](https://github.com/21ar/open-ui/blob/main/gui
 
 ### Mistakes I found and fixed on the way
 
+- On Home, the big card first showed your last lecture and then turned into "cards to review". Pressing it at that moment opened the wrong thing. Now it waits until it knows, and never changes under your finger.
 - The menu didn't tell a screen reader where you were on the page of a tool.
 - On very small phones two words were cut in the middle.
 - The schedule said there is an Android app. There isn't one yet, so that sentence is gone.
