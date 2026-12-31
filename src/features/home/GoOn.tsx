@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SET_SIZE, inSets } from '@shared/srs';
 import { dateLocale } from '@shared/locales';
@@ -54,7 +54,7 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
   // A part that never arrives (no connection) doesn't hold its place for ever.
   const [late, setLate] = useState(false);
   useEffect(() => { const id = setTimeout(() => setLate(true), 4000); return () => clearTimeout(id); }, []);
-  const waiting = !late && last !== null && (!last || exam === undefined || due === null);
+  const waiting = !late && last !== null && (!last || exam === undefined || due === null || open === undefined);
   const [kept] = useState(() => Math.min(3, Number(storage.get(ROWS)) || 0));
   const items: Go[] = [], th = t.home.hero, tn = HOME_TEXTS[locale].next;
   if (last && due) items.push({ key: 'review', to: '/lectures/review', sign: <Pile n={due} className="size-12 shrink-0" />, art: <Pile n={due} className="size-full" />, title: th.review(due), go: th.reviewCta,
@@ -63,9 +63,15 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
   if (open) items.push({ key: 'media', to: `/${open.kind === 'video' ? 'videos' : 'podcasts'}/${open.id}`, title: open.title, sub: tx.left(minutesLeft(open.leftMs)), go: tn.media,
     ...art(open.id, open.kind === 'video' ? 'youtube' : 'record') });
   else if (last) items.push({ key: 'lecture', to: `/lectures/${last.id}`, title: lectureTitle(last, t.lectures.untitled, locale), sub: th.continueTitle, go: tn.go, ...art(last.id, last.source) });
+  // Nothing is shown before it is known what comes first, and what is shown keeps its place: a card that changed under
+  // the finger would open something else than what was pressed. What comes later stands behind it.
+  const order = useRef<string[]>([]), at = (g: Go) => { const i = order.current.indexOf(g.key); return i < 0 ? 9 : i; };
+  if (waiting) items.length = 0; else items.sort((a, b) => at(a) - at(b));
+  const keys = items.map((g) => g.key).join();
+  useEffect(() => { order.current = keys ? keys.split(',') : []; }, [keys]);
   const rows = items.length;
   useEffect(() => { if (!waiting && !late) storage.set(ROWS, String(rows)); }, [waiting, late, rows]);
-  const places = waiting ? Math.max(0, kept - rows) : 0;
+  const places = waiting ? Math.max(last ? 1 : 0, kept) : 0;
   if (!rows && !places) return null;
   const [now, ...rest] = items;
   return (

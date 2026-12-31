@@ -6,17 +6,17 @@ import { went } from '@/features/media/place';
 
 export interface OpenMedia { kind: 'video' | 'podcast'; id: string; title: string; leftMs: number }
 
-/** A video or podcast that was stopped halfway in the last days. */
-export const useOpenMedia = (): OpenMedia | null => {
-  const [open, setOpen] = useState<OpenMedia | null>(null);
+/** A video or podcast that was stopped halfway in the last days; undefined while that isn't known yet. */
+export const useOpenMedia = (): OpenMedia | null | undefined => {
+  const [open, setOpen] = useState<OpenMedia | null>();
   useEffect(() => {
     const found = went.open()[0];
-    if (!found || Date.now() - found.went.when > 5 * 86_400_000) return;
+    if (!found || Date.now() - found.went.when > 5 * 86_400_000) { setOpen(null); return; }
     let on = true;
     import('@/features/media/repo').then(({ mediaRepo }) => mediaRepo.list(found.went.kind)).then((all) => {
       const m = all.find((x) => x.id === found.id);
-      if (on && m) setOpen({ kind: m.kind, id: m.id, title: m.title, leftMs: found.went.leftMs });
-    }).catch(() => { /* one step less */ });
+      if (on) setOpen(m ? { kind: m.kind, id: m.id, title: m.title, leftMs: found.went.leftMs } : null);
+    }).catch(() => { if (on) setOpen(null); /* one step less */ });
     return () => { on = false; };
   }, []);
   return open;
