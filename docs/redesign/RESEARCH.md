@@ -21,10 +21,10 @@
 | **Quizlet** | Andrew Sutherland, 15 | Built it for his own French test. For two years he fixed it with what friends told him, before the public launch in 2007 | More than 60 million users a month in 2021 ([Wikipedia](https://en.wikipedia.org/wiki/Quizlet), [Medium](https://medium.com/nova/q-a-with-founder-cto-of-quizlet-remote-students-2db4d26d7d6f)) |
 | **Photomath** | A father helping his three children with maths | One action: point the camera at a sum | Bought by Google, finished in June 2023 ([Photomath](https://photomath.com/about/), [Kinescope](https://kinescope.com/edtech-map/photomath)) |
 | **Anki** | Damien Elmes, alone for 19 years | One thing (spaced repetition), done properly, mostly free | Loved by medical students. He handed it over in February 2026 because he was burned out ([Wikipedia](https://en.wikipedia.org/wiki/Anki_(software)), [byteiota](https://byteiota.com/anki-transferred-to-ankihub-open-source-at-risk/)) |
-| **Duolingo** | Large company | Measured everything and found one number that mattered: do today's students also come tomorrow? Two earlier ideas copied from games failed | Daily users grew 4.5 times in four years ([Lenny's Newsletter](https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth)) |
+| **Duolingo** | Large company | Measured everything and found one number that mattered: do today's students also come tomorrow? Two earlier ideas (a limit on moves, and rewards for inviting friends) failed first | Daily users grew 4.5 times in four years ([Lenny's Newsletter](https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth)) |
 | **Brilliant** | Large company | You learn by doing: a question from the first screen, with things to drag | Worked with a design studio for ten weeks only on how it feels in week one ([ustwo](https://ustwo.com/work/brilliant/)) |
 | **NotebookLM** | Google | Every answer points to the place in your own material | The podcast is what people talk about; cards and quizzes explain with a source ([Google](https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-student-features/)) |
-| **Cal AI** (not a study app) | Two 17-year-olds | Several failed apps before it. Moving sign-up to the end was their biggest fix. A stranger must understand it in three seconds of video | Sold after about two years; the money numbers are estimates ([Founderpath](https://founderpath.com/resources/zach-yadegari-cal-ai-onboarding-tests-and-influencer-marketing), [Net Influencer](https://www.netinfluencer.com/cal-ai-founder-zach-yadegari-breaks-down-the-influencer-playbook-behind-his-apps-growth/)) |
+| **Cal AI** (not a study app) | Two 17-year-olds | Several failed apps before it. Moving sign-up to the end was their biggest fix. A stranger must understand it in three seconds of video | Sold (December 2025 or March 2026, sources differ); the money numbers are estimates ([Founderpath](https://founderpath.com/resources/zach-yadegari-cal-ai-onboarding-tests-and-influencer-marketing), [Net Influencer](https://www.netinfluencer.com/cal-ai-founder-zach-yadegari-breaks-down-the-influencer-playbook-behind-his-apps-growth/)) |
 
 **Don't forget the ones who didn't make it.** Of 676,287 small apps with an estimate, only 3.3% make $1,000 a month ([Indie Hackers](https://www.indiehackers.com/post/the-real-odds-for-a-solo-app-developer-3-3-of-indie-apps-clear-1k-a-month-est-weVRT11ocf8PTSeG0wEs)). Copying a winner does not make you one.
 
@@ -50,7 +50,7 @@ Several of these come from blogs of competing products, so read them with care.
 
 **Next, my advice in this order**
 1. **Pick one group first**: Israeli high school and college students, in Hebrew. The big apps are weak there.
-2. **Make a ten-second video** of the real app: a file goes in, Wave catches it, a quiz comes out. Post it yourself. Every winner above grew this way.
+2. **Make a ten-second video** of the real app: a file goes in, Wave catches it, a quiz comes out. Post it yourself. Turbo, Knowt, Coconote and Cal AI all grew this way.
 3. **Let people try before they sign up.** Move the account to the moment they want to keep something. (Children under 13 still need a parent first.)
 4. **Watch five students use it** and fix only what stops them, as Sutherland did.
 5. **Measure one number**: of the students who studied this week, how many study again next week?
