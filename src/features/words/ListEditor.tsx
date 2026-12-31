@@ -97,7 +97,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   if (!rows && photos.length) return (
-    <section className="space-y-5 border-t-2 border-fg pt-5">
+    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
       <ListPhoto tx={tx} urls={photos.map((p) => p.url)} className="h-[min(22rem,45vh)]" />
       {reading ? <Loading label={tx.reading} /> : <Alert tone="error">{photoError}</Alert>}
       <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
     </section>
   );
   if (!rows) return (
-    <section className="space-y-5 border-t-2 border-fg pt-5">
+    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
       <Field label={tx.paste} hint={tx.pasteHint}>{(id, by) => (
         <Textarea id={id} aria-describedby={by} rows={7} className="short:h-28" dir="auto" value={text} spellCheck={false} placeholder={tx.sample.pairs.slice(0, 3).map((p) => `${p.word} - ${p.meaning}`).join('\n')}
           onChange={(e) => { setText(e.target.value); setNote(''); }} />
@@ -159,7 +159,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   return (
-    <section className="space-y-5 border-t-2 border-fg pt-5">
+    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{start ? tx.edit : tx.check}</h2>
         {!spelling && <Button size="sm" variant="secondary" icon={<Languages className="size-4" />} onClick={() => { const next = turned(rows); setRows(rowsOf(next).map((r, i) => ({ ...r, doubt: rows[i].doubt }))); setLang(guessLanguage(next.map((p) => p.word))); }}>{tx.swap}</Button>}

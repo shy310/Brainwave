@@ -243,7 +243,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
       </Board>
       <p role="status" className={cn('text-balance', solved.short ? 'rounded-xl border-2 border-accent-400 bg-surface p-4 font-semibold' : 'text-muted')}>{report}{news && <span className="sr-only"> {tx.dareDone}: {tx.dare[news]}. {tx.done[news]}</span>}</p>
 
-      <section className="space-y-3 border-t-2 border-fg pt-5">
+      <section className="space-y-3 border-t-[1.5px] border-line pt-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="text-xl font-extrabold tracking-tight" data-testid="chosen">{nameOf(tx, part)}</h2>
           <span className="flex gap-2">

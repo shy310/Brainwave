@@ -79,7 +79,7 @@ export default function WeakSpotsPage() {
       ) : total === 0 ? (
         <EmptyState body={tw.empty} />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-fg py-5 short:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-surface-2 p-5 short:py-3">
           <div className="space-y-1">
             <p className="text-2xl font-extrabold tracking-tight">{tw.count(total)}</p>
             <ul className="text-muted">

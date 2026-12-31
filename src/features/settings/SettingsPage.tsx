@@ -108,7 +108,7 @@ export default function SettingsPage() {
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 border-y-2 border-fg py-4">
+      <div className="flex items-center gap-4 rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>

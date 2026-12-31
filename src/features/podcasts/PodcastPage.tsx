@@ -143,7 +143,7 @@ export default function PodcastPage() {
       {mp3Error && <Alert tone="error">{t.podcasts.mp3Failed}</Alert>}
 
       {askLine !== null && (
-        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-2 border-fg pt-5">
+        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-[1.5px] border-line pt-5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-xl font-extrabold tracking-tight">{t.podcasts.askTitle}</h2>
@@ -163,7 +163,7 @@ export default function PodcastPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="border-t-2 border-fg pt-5">
+        <section className="border-t-[1.5px] border-line pt-5">
           <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
           {others.map((o) => (
             <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">

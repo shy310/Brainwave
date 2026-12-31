@@ -26,7 +26,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
         <h2 id="then-now" ref={title} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.then}</h2>
         <p className="text-muted">{tx.fixed(fixed.length)}</p>
       </div>
-      <ul className="border-t-2 border-fg">
+      <ul className="cards">
         {(all ? fixed : fixed.slice(0, FIRST)).map((m) => (
           <li key={m.key} data-testid="then-now" className="space-y-2.5 border-b-[1.5px] border-line py-4 [overflow-wrap:anywhere]">
             <p className="text-lg font-bold leading-snug" dir="auto"><RichInline text={m.question.prompt} /></p>

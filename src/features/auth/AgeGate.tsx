@@ -21,7 +21,7 @@ const LOOK_MS = 20_000;
 const Frame = ({ children }: { children: ReactNode }) => (
   <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
     <div className="mb-2 flex items-center"><Logo /><div className="ms-auto"><LanguageToggle /></div></div>
-    <main id="main" className="border-t-2 border-fg pt-6"><WaveHere at="ledge" tell="hello" />{children}</main>
+    <main id="main" className="border-t-[1.5px] border-line pt-6"><WaveHere at="ledge" tell="hello" />{children}</main>
   </div>
 );
 const TITLE = 'text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]';

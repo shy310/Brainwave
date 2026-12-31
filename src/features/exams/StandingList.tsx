@@ -21,7 +21,7 @@ export const StandingList = ({ rows, title, className }: { rows: Standing[]; tit
         <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.title}</h2>
         <p className="text-muted">{ts.hint}</p>
       </div>
-      <ul className="border-t-2 border-fg">
+      <ul className="rows">
         {shown.map((r) => (
           <li key={r.lectureId}>
             <Link to={`/lectures/${r.lectureId}`} className="press flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-3 hover:bg-surface-2 focus-visible:-outline-offset-2">

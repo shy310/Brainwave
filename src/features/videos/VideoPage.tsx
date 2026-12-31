@@ -109,7 +109,7 @@ export default function VideoPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="border-t-2 border-fg pt-5">
+        <section className="border-t-[1.5px] border-line pt-5">
           <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
           <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {others.map((o) => (
@@ -123,7 +123,7 @@ export default function VideoPage() {
       )}
 
       {askScene !== null && (
-        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-2 border-fg pt-5">
+        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-[1.5px] border-line pt-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold tracking-tight">
               {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{lesson.scenes[askScene]?.heading}</span>

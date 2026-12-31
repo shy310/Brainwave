@@ -16,7 +16,7 @@ for (const lang of ['en', 'he'] as const) {
   test(`spaced repetition: review due cards, missed ones come back, then they are spaced out (${lang})`, async ({ page, context }) => {
     await onboard(page, { hebrew: lang === 'he' });
     await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
-    await page.goto('/lectures');
+    await page.goto('/study');
     await page.getByRole('link', { name: new RegExp(tr.due(3)) }).click();
     await expect(page.getByRole('heading', { level: 1, name: tr.title })).toBeVisible();
 

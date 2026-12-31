@@ -87,7 +87,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
         </div>
       ) : (
         <div className="space-y-4">
-          <ol className="border-t-2 border-fg">
+          <ol className="cards">
             {prediction.topics.map((topic, i) => (
               <li key={i} className="border-b-[1.5px] border-line">
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}

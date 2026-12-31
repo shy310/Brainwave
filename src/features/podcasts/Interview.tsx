@@ -161,7 +161,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           <p dir="auto" className="min-w-0 flex-1 rounded-xl rounded-es-sm bg-brand-600 px-4 py-3 text-lg font-semibold leading-snug text-white">{end.goodbye}</p>
         </div>
         {end.mend.length > 0 && (
-          <section className="space-y-4 border-t-2 border-fg pt-5">
+          <section className="space-y-4 border-t-[1.5px] border-line pt-5">
             <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="bg-accent-400 text-brand-950"><PenLine className="size-4" aria-hidden="true" /></Mark>{tx.mend}</h2>
             <ul className="space-y-4">{end.mend.map((m, i) => (
               <li key={i} className="space-y-1.5"><p className="text-muted">{tx.said}: <q dir="auto">{m.said}</q></p><p><strong>{tx.right}:</strong> <bdi>{m.right}</bdi></p></li>
@@ -169,7 +169,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           </section>
         )}
         {end.clear.length > 0 && (
-          <section className="space-y-4 border-t-2 border-fg pt-5">
+          <section className="space-y-4 border-t-[1.5px] border-line pt-5">
             <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="bg-emerald-600 text-white"><Check className="size-4" weight="bold" aria-hidden="true" /></Mark>{tx.clear}</h2>
             <ul className="space-y-4">{end.clear.map((c, i) => (
               <li key={i} className="space-y-1"><p className="font-semibold"><q dir="auto">{ltr(c.said)}</q></p><p className="text-muted" dir="auto">{ltr(c.why)}</p></li>
@@ -177,7 +177,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
           </section>
         )}
         {end.missing.length > 0 && (
-          <section className="space-y-4 border-t-2 border-fg pt-5">
+          <section className="space-y-4 border-t-[1.5px] border-line pt-5">
             <h2 className="flex items-center gap-3 text-[1.6rem] font-extrabold leading-tight tracking-tight"><Mark className="border-2 border-dashed border-muted" />{tx.missing}</h2>
             <ul className="space-y-4">{end.missing.map((m, i) => (
               <li key={i} className="space-y-2"><p dir="auto">{ltr(m.point)}</p>{quotes[i] && <LectureWords quote={quotes[i]} />}</li>
@@ -199,7 +199,7 @@ export const Interview = ({ from }: { from: GuestSource }) => {
   if (!on) return (
     <>
       {heading}
-      <section className="space-y-5 border-t-2 border-fg pt-5">
+      <section className="space-y-5 border-t-[1.5px] border-line pt-5">
         <div className="flex items-start gap-4">
           <HostFace host={0} talks speaking={false} className="size-20 shrink-0 sm:size-24" />
           <div className="min-w-0 space-y-1"><p className="text-sm text-muted">{tx.about}</p><h2 className="text-xl font-extrabold tracking-tight leading-tight [overflow-wrap:anywhere]" dir="auto">{from.title}</h2></div>

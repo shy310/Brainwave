@@ -143,7 +143,7 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
 
   return (
     <section className="space-y-3">
-      <div ref={top} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-2 border-fg pt-4">
+      <div ref={top} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-[1.5px] border-line pt-4">
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
           <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-xl"><StepText text={text} /></h2>

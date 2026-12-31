@@ -38,6 +38,8 @@ test('navigation, deep links and the back button work', async ({ page }) => {
   await openTool(page, en, '/videos');
   await expect(page).toHaveURL(/\/videos/);
   await page.goBack();
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await page.goto('/podcasts');
   await expect(page.getByRole('heading', { level: 1, name: 'Podcasts' })).toBeVisible();

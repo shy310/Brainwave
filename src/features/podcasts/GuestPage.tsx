@@ -50,7 +50,7 @@ const Pick = () => {
       {!list ? <Loading label={t.common.loading} /> : list.length ? (
         <section className="space-y-3">
           <div><h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tx.pick}</h2><p className="text-muted">{tx.pickBody}</p></div>
-          <ul className="border-t-2 border-fg">
+          <ul className="cards">
             {list.slice(0, 30).map((l) => (
               <li key={l.id}>
                 <Link to={`/podcasts/guest?lecture=${l.id}`} className="group press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">

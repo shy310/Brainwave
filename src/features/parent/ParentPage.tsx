@@ -184,7 +184,7 @@ const Remove = ({ label, token, onGone }: { label: string; token: string; onGone
   };
   if (step === 'closed') return <div><Button variant="secondary" onClick={() => setStep('asking')}>{label}</Button></div>;
   return (
-    <section className="space-y-3 border-t-2 border-fg pt-5">
+    <section className="space-y-3 border-t-[1.5px] border-line pt-5">
       <h2 className="text-xl font-extrabold tracking-tight">{tx.remove}</h2>
       <p>{tx.removeBody}</p>
       {step === 'failed' && <Alert tone="error">{tx.failed}</Alert>}

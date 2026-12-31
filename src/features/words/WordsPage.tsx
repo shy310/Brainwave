@@ -44,7 +44,7 @@ export default function WordsPage() {
         }} />
       )}
       {lists && lists.length > 0 && (
-        <ul className="border-t-2 border-fg">
+        <ul className="cards">
           {lists.map((l) => {
             const pairs = wordsOf(l.flashcards), n = knownCount(l.id, pairs, states);
             return (

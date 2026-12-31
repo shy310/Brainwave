@@ -123,7 +123,7 @@ export default function GroupPage() {
           </div>
         )}
         {shares.length === 0 && !sharing && <EmptyState body={tg.noShares} />}
-        <ul className="border-t-2 border-fg">
+        <ul className="cards">
           {shares.map((s) => (
             <li key={s.id}>
               <div className="flex min-h-16 items-center gap-3 border-b-[1.5px] border-line py-2.5">
@@ -145,7 +145,7 @@ export default function GroupPage() {
 
       <section className="space-y-2">
         <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.members(members.length)}</h2>
-        <ul className="border-t-2 border-fg">
+        <ul className="rows">
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 border-b-[1.5px] border-line py-3 font-semibold">
               <span className="min-w-0 flex-1 truncate" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>

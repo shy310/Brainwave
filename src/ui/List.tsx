@@ -3,15 +3,15 @@ import { Link } from 'react-router';
 import { ChevronDown, ChevronRight, type IconType } from '@/ui/icons';
 import { cn } from '@/lib/cn';
 
-/** A group of rows: lines on the page, under a heading. */
+/** A group of rows on one pale card, under a heading. */
 export const ListSection = ({ title, footer, children, className }: { title?: string; footer?: ReactNode; children: ReactNode; className?: string }) => {
   const id = useId();
   return (
     <section aria-labelledby={title ? id : undefined} className={cn('space-y-2', className)}>
       {title && <h2 id={id} className="text-xl font-extrabold">{title}</h2>}
-      <div className="divide-y-[1.5px] divide-line border-y-[1.5px] border-line">
+      <div className="rounded-[1.4rem] bg-surface-2 px-4 sm:px-5"><div className="divide-y-[1.5px] divide-line [--surface-2:var(--surface)]">
         {children}
-      </div>
+      </div></div>
       {footer && <div className="text-sm text-muted">{footer}</div>}
     </section>
   );

@@ -162,7 +162,7 @@ export default function CalendarPage() {
         </section>
 
         <section aria-labelledby="calendar-day">
-          <h2 id="calendar-day" className="flex min-h-10 items-center border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">
+          <h2 id="calendar-day" className="flex min-h-10 items-center text-xl font-extrabold tracking-tight">
             {day === today ? tc.today : new Date(`${day}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
           <div key={day} className="animate-fade-in">

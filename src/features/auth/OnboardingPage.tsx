@@ -49,7 +49,7 @@ export default function OnboardingPage() {
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-8 sm:py-12">
       <Logo className="self-start" />
       
-      <div className="border-t-2 border-fg pt-6">
+      <div className="border-t-[1.5px] border-line pt-6">
         <WaveHere at="ledge" tell="hello" />
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>

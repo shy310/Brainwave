@@ -97,7 +97,7 @@ export default function SchedulePage() {
       {slots.length === 0 && !draft && <EmptyState body={ts.empty} />}
 
       {slots.length > 0 && (
-        <ul className="border-t-2 border-fg">
+        <ul className="cards">
           {slots.map((s) => (
             <li key={s.id}>
               <div className="flex min-h-16 items-center gap-4 border-b-[1.5px] border-line py-3">
@@ -124,7 +124,7 @@ export default function SchedulePage() {
       )}
 
       {draft ? (
-        <section className="border-t-2 border-fg pt-5">
+        <section className="border-t-[1.5px] border-line pt-5">
           <form onSubmit={save} className="space-y-4">
             <Field label={ts.name}>
               {(id) => <Input id={id} value={draft.name} maxLength={80} placeholder={ts.namePlaceholder} dir="auto" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}

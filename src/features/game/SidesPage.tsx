@@ -110,7 +110,7 @@ export default function SidesPage() {
   const [title, fact] = REACTION_TEXTS[locale][id];
 
   const side = (label: string, list: Term[], from: number) => (
-    <fieldset className="min-w-0 border-t-2 border-fg pt-3">
+    <fieldset className="min-w-0 border-t-[1.5px] border-line pt-3">
       <legend className="contents"><span className="mb-2 block text-center text-sm font-semibold text-muted" dir="auto">{label}</span></legend>
       <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
         {list.map((term, k) => {

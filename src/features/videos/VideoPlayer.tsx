@@ -311,7 +311,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       {source && <LectureWords quote={source} className="min-h-[4.5rem]" />}
 
       {/* Everything that is said, to read, search and jump: tap a sentence to hear it. */}
-      <details className="group border-y-2 border-fg">
+      <details className="group border-y-[1.5px] border-line">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-xl font-extrabold tracking-tight [&::-webkit-details-marker]:hidden">
           {t.videos.parts}<ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>

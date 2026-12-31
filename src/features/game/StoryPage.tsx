@@ -135,7 +135,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
 
   return (
     <section className="space-y-3">
-      <div ref={top} className="flex items-start gap-3 border-t-2 border-fg pt-4">
+      <div ref={top} className="flex items-start gap-3 border-t-[1.5px] border-line pt-4">
         <div className="me-auto min-w-0">
           <p className="text-sm text-muted">{at < STORY_ROUNDS ? tx.step(at + 1, STORY_ROUNDS) : tx.again1}</p>
           <p data-testid="story" data-kind={task.kind} data-variant={task.variant} className="mt-1 text-pretty text-lg leading-relaxed sm:text-xl sm:leading-relaxed">

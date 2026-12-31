@@ -158,7 +158,7 @@ export default function GraderPage() {
 
       {result && (
         <section id="grade-result" className="space-y-8 scroll-mt-20" aria-live="polite">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-fg pt-5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-[1.5px] border-line pt-5">
             <p className={cn('text-[4rem] font-extrabold leading-none tracking-tight tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
             <div className="min-w-0 flex-1 basis-64">
               <p className={cn('text-xl font-extrabold tracking-tight', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
@@ -217,7 +217,7 @@ export default function GraderPage() {
 
       {task && task.attempts.length > 1 && (
         <section>
-          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.attempts}</h2>
+          <h2 className="mb-3 text-xl font-extrabold tracking-tight">{tg.attempts}</h2>
           <ol className="space-y-1.5">
             {task.attempts.map((a, i) => {
               const delta = i > 0 ? a.grade.score - task.attempts[i - 1].grade.score : 0;
@@ -236,7 +236,7 @@ export default function GraderPage() {
 
       {tasks.filter((x) => x.id !== task?.id).length > 0 && (
         <section>
-          <h2 className="mb-3 border-b-2 border-fg pb-2 text-xl font-extrabold tracking-tight">{tg.pastTasks}</h2>
+          <h2 className="mb-3 text-xl font-extrabold tracking-tight">{tg.pastTasks}</h2>
           <ul className="divide-y divide-line">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-3">

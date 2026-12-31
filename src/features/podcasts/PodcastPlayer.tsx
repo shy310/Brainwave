@@ -416,7 +416,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         </nav>
       )}
 
-      <section aria-labelledby="podcast-transcript" className="border-t-2 border-fg pt-5">
+      <section aria-labelledby="podcast-transcript" className="border-t-[1.5px] border-line pt-5">
         <h2 id="podcast-transcript" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tp.transcript}</h2>
         {sources?.some(Boolean) && <p className="pt-1 text-muted">{t.lectureWords.podcastHint}</p>}
         <ol ref={box} className="relative mt-2 max-h-[min(70vh,34rem)] space-y-1 overflow-y-auto overscroll-contain pb-4">

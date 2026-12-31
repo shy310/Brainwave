@@ -7,7 +7,7 @@ import { storage } from '@/lib/storage';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { useHideTabBar } from '@/app/chrome';
-import { BackLink } from '@/ui/PageHeader';
+import { BackLink, ToolHero } from '@/ui/PageHeader';
 import { guessesFor, SAMPLES, type SampleId } from '@shared/codeBoard';
 import { runTyped, type Typed } from '@shared/python';
 import { ChatPanel } from './ChatPanel';
@@ -66,11 +66,11 @@ export default function CodePage() {
 
   const run = useMemo(() => (board.running ? runTyped(board.code, board.typed) : null), [board.running, board.code, board.typed]);
   if (run && (run.steps.length || run.asks !== undefined)) return <>{waiting}<Runner tx={tx} board={board} setBoard={setBoard} run={run} /></>;
-  return <>{waiting}<Writer tx={tx} board={board} setBoard={setBoard} back={t.tutor.title} /></>;
+  return <>{waiting}<Writer tx={tx} board={board} setBoard={setBoard} home={t.nav.study} /></>;
 }
 
 /** Writing the program, or taking one. */
-const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; setBoard: React.Dispatch<React.SetStateAction<Board>>; back: string }) => {
+const Writer = ({ tx, board, setBoard, home }: { tx: CodeTexts; board: Board; setBoard: React.Dispatch<React.SetStateAction<Board>>; home: string }) => {
   const box = useRef<HTMLTextAreaElement>(null);
   const [stop, setStop] = useState<Typed['stop']>();
   const start = (raw: string) => {
@@ -88,11 +88,7 @@ const Writer = ({ tx, board, setBoard, back }: { tx: CodeTexts; board: Board; se
   };
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <BackLink to="/tutor" label={back} />
-      <header className="flex items-center gap-4">
-        
-        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>
-      </header>
+      <ToolHero tool="code" back={{ to: '/study', label: home }} title={tx.title} subtitle={tx.subtitle} />
       <section className="space-y-4">
         <CodeInput tx={tx} boxRef={box} value={board.code} onChange={(code) => { setBoard((b) => ({ ...b, code })); setStop(undefined); }} bad={stop?.line} describedBy={stop ? 'code-stop' : undefined} />
         {stop && (
@@ -175,7 +171,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
   return (
     <div className="@container"><div className={cn('mx-auto grid gap-5', chat ? '@5xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-4xl')}>
       <div className="min-w-0 space-y-4">
-        <BackLink to="/tutor" label={t.tutor.title} />
+        <BackLink to="/study" label={t.nav.study} />
         <div className="flex min-h-9 items-center justify-between gap-4">
           <h1 className="min-w-0 text-xl font-extrabold tracking-tight">{sample ? tx.samples[sample].title : tx.title}</h1>
           {!done && <Button size="sm" variant="secondary" className="shrink-0" onClick={rewrite}>{tx.change}</Button>}

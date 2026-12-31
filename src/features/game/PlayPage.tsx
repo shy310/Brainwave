@@ -295,7 +295,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
           {missed.length > 0 && (
             <div>
               <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.missed}</h2>
-              <ul className="border-t-2 border-fg">
+              <ul className="rows">
                 {missed.map((m, i) => (
                   <li key={i} className="border-b-[1.5px] border-line py-3" dir="auto">
                     <RichInline text={m.prompt} /><br />

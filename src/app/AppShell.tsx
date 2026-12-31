@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { MessageCircle, Plus, Search } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Drop } from '@/ui/Logo';
@@ -76,12 +76,12 @@ export const AppShell = () => {
                 const Icon = TOOL_META[item.tool].icon, on = item === here;
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
-                    <NavLink to={item.to} end={item.to === '/'} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                    <Link to={item.to} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
                       className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[12px] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[16.5px]',
                         small && 'lg:justify-center', on ? 'text-link lg:bg-surface lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
                       <span className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', on && 'max-lg:bg-surface-2')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
                       <span className={cn('line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
-                    </NavLink>
+                    </Link>
                   </li>
                 );
               })}

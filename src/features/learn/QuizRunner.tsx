@@ -125,7 +125,7 @@ const percent = (answers: Answer[]) => (answers.length ? Math.round((answers.fil
 
 /** One bar for each question: yellow when it was right at once, green when it was put right later, red when it is still wrong. */
 const Steps = ({ answers, fixed, of = answers.length, className }: { answers: Answer[]; fixed?: (i: number) => boolean; of?: number; className?: string }) => (
-  <div className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
+  <div data-steps className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
     {Array.from({ length: of }, (_, i) => (
       <span key={i} className={cn('h-3 flex-1 rounded transition-colors duration-300',
         i < answers.length ? (answers[i].ok ? 'bg-accent-400' : fixed?.(i) ? 'bg-emerald-600' : 'bg-rose-500') : i === answers.length ? 'bg-brand-600' : 'bg-line')} />

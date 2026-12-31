@@ -73,7 +73,7 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
   };
 
   return (
-    <section id={SECTION} className="scroll-mt-20 space-y-4 border-t-2 border-fg pt-5">
+    <section id={SECTION} className="scroll-mt-20 space-y-4 border-t-[1.5px] border-line pt-5">
       <div>
         <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.keep.title}</h2>
         <p className="text-muted">{t.keep.body}</p>

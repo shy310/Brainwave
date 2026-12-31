@@ -1,3 +1,4 @@
+import { DOCK_TEXTS } from '../../src/features/learn/dockTexts';
 import type { Page } from '@playwright/test';
 import { test, expect, onboard, hasHorizontalOverflow, wavFile } from './fixtures';
 
@@ -73,7 +74,7 @@ test('paste a lecture, get notes, transcript, quiz, flashcards and answers', asy
   await expect(page.getByText('Correct!')).toBeVisible();
 
   // The round has the screen; leaving it asks first, and then the lecture is there again.
-  await page.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('button', { name: DOCK_TEXTS.en.leave }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
   await page.getByRole('radio', { name: 'Cards' }).click();
   await page.getByRole('button', { name: 'Make flashcards' }).click();

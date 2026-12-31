@@ -16,7 +16,7 @@ const item = (to: string, tool: Tool, label: NavItem['label'], holds: string[] =
 export const NAV: NavItem[] = [
   item('/', 'home', (t) => t.nav.home),
   item('/lectures', 'lectures', (t) => t.nav.lectures),
-  item('/study', 'study', (t) => t.nav.study, ['/practice', '/lectures/review', '/lectures/study', '/lectures/schedule', '/exams', '/calendar', '/words', '/grader', '/essays', '/groups', '/join']),
+  item('/study', 'study', (t) => t.nav.study, ['/practice', '/lectures/review', '/lectures/study', '/lectures/schedule', '/exams', '/calendar', '/words', '/grader', '/essays', '/tutor/math', '/tutor/code', '/groups', '/join']),
   item('/tutor', 'tutor', (t) => t.nav.ask),
   item('/explore', 'explore', (t) => t.nav.explore, ['/learn', '/videos', '/podcasts', '/play']),
 ];

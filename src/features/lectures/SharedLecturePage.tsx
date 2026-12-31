@@ -50,7 +50,7 @@ export default function SharedLecturePage() {
             </header>
             <ReadingTools id={`shared.${token}`} parts={parts}><NotesView notes={lecture.notes} /></ReadingTools>
             {lecture.flashcards && lecture.flashcards.cards.length > 0 && (
-              <section className="space-y-4 border-t-2 border-fg pt-5 print:hidden">
+              <section className="space-y-4 border-t-[1.5px] border-line pt-5 print:hidden">
                 <h2 className="text-xl font-extrabold tracking-tight">{t.lectures.tabsView.cards}</h2>
                 <FlashcardDeck deck={lecture.flashcards} />
               </section>

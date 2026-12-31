@@ -115,7 +115,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
 
   return (
     <div className="space-y-8">
-      <ToolHero tool={tool} title={s.title} subtitle={s.subtitle} />
+      <ToolHero tool={tool} back={{ to: '/explore', label: t.nav.explore }} title={s.title} subtitle={s.subtitle} />
 
       {open?.item && <GoOnCard kind={kind} item={{ id: open.id, title: open.item.title, went: open.went }} to={`${base}/${open.id}`} />}
 
@@ -182,7 +182,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
       </section>
 
       <section className="space-y-4" aria-labelledby="saved-media">
-        <h2 id="saved-media" className="border-t-2 border-fg pt-5 text-[1.6rem] font-extrabold leading-tight tracking-tight">{s.saved}</h2>
+        <h2 id="saved-media" className="border-t-[1.5px] border-line pt-5 text-[1.6rem] font-extrabold leading-tight tracking-tight">{s.saved}</h2>
         {failed ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 ">

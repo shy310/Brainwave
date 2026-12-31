@@ -22,7 +22,7 @@ export const RouteError = () => {
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (
     <div role="alert" data-route-error className="relative mx-auto min-h-dvh max-w-xl px-4 pt-16">
-      <div className="space-y-5 border-t-2 border-fg pt-6">
+      <div className="space-y-5 border-t-[1.5px] border-line pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
           <p className="text-3xl leading-tight">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>

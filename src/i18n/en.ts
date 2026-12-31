@@ -362,7 +362,7 @@ export const en = {
     remindOption: (m: number) => (m === 0 ? 'No reminder' : `${m} min before`),
     save: 'Save', empty: 'No classes yet. Add your timetable to get reminders.', endBeforeStart: 'The class must end after it starts.',
     enable: 'Turn on reminders', enableWhy: 'Get a reminder before each class.', enabled: 'Reminders are on.', blocked: 'Notifications are blocked. Allow them in your browser or phone settings.',
-    webNote: 'On the web, reminders appear while BrainWave is open in a tab. In the Android app they arrive even when it’s closed.',
+    webNote: 'On the web, reminders appear while BrainWave is open in a tab.',
     reminderTitle: (n: string) => `${n} starts soon`, reminderBody: (m: number) => `In ${m} minutes. Tap to start recording.`,
     soon: (n: string, time: string) => `${n} starts at ${time}`, on: (n: string) => `${n} is on now`, record: 'Record it',
   },

@@ -6,7 +6,7 @@ import { useFailed } from '@/lib/useFailed';
 import { Button } from '@/ui/Button';
 import { Field, Textarea } from '@/ui/Field';
 import { NoConnection } from '@/ui/NoConnection';
-import { BackLink } from '@/ui/PageHeader';
+import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
 import { countWords, MOST_FIELD, newEssay, newPoint, textOf, type Essay } from '@shared/essay';
 import { ESSAY_TEXTS } from './essayTexts';
@@ -35,11 +35,7 @@ export default function EssaysPage() {
   if (failed) return <NoConnection onRetry={retry} />;
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <BackLink to="/study" label={t.nav.study} />
-      <header className="flex items-center gap-4">
-        
-        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>
-      </header>
+      <ToolHero tool="essays" back={{ to: '/study', label: t.nav.study }} title={tx.title} subtitle={tx.subtitle} />
       {!list ? <Loading label={t.common.loading} /> : (
         <>
           {list.length > 0 && (
@@ -51,7 +47,7 @@ export default function EssaysPage() {
           {list.length === 0 ? (
             <>
               {/* The first one starts right here, with the question. */}
-              <form className="space-y-4 border-t-2 border-fg pt-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
+              <form className="space-y-4 border-t-[1.5px] border-line pt-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
                 <Field label={tx.question} hint={tx.empty}>
                   {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
                 </Field>
@@ -74,7 +70,7 @@ export default function EssaysPage() {
               </section>
             </>
           ) : (
-            <ul className="border-t-2 border-fg">
+            <ul className="cards">
               {list.map((e) => {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (

@@ -67,10 +67,10 @@ export default function FingersPage() {
             {lectures.length > 0 && (
               <section className="space-y-2">
                 <h2 className="text-lg font-extrabold tracking-tight">{tx.fromLecture}</h2>
-                <ul className="divide-y-[1.5px] divide-line border-t-2 border-fg">
+                <ul className="rows divide-y-[1.5px] divide-line">
                   {lectures.map((l) => (
                     <li key={l.id}>
-                      <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 font-medium hover:bg-surface-2">
+                      <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 py-2.5 font-medium hover:bg-surface-2">
                         <BookOpen className="size-5 shrink-0 text-link" aria-hidden="true" /><span className="min-w-0 flex-1 truncate" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span><ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
                       </Link>
                     </li>

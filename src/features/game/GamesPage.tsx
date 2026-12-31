@@ -132,7 +132,7 @@ export default function GamesPage() {
       {rest.map(({ shelf, games }) => (
         <section key={shelf} className="space-y-3" aria-labelledby={`shelf-${shelf}`}>
           <h2 id={`shelf-${shelf}`} className="text-xl font-extrabold tracking-tight">{tx[shelf]}</h2>
-          <ul className="border-t-2 border-fg">
+          <ul className="cards sm:grid-cols-2">
             {games.map((g) => (
               <li key={g} className="border-b-[1.5px] border-line">
                 <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3">
@@ -159,7 +159,7 @@ export default function GamesPage() {
       )}
 
       {options && options.all > 0 && (
-        <div ref={own} className="scroll-mt-20 space-y-6 border-t-2 border-fg pt-5">
+        <div ref={own} className="scroll-mt-20 space-y-6 border-t-[1.5px] border-line pt-5">
           <h2 className={LARGE}>{tg.fromLectures}</h2>
           <ListSection title={tg.source}>
             <div role="radiogroup" aria-label={tg.source} className="divide-y divide-line">

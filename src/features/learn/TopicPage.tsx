@@ -97,7 +97,7 @@ export default function TopicPage() {
       </nav>
 
       {!lesson.data && !lesson.loading && (
-        <section className="space-y-4 border-t-2 border-fg pt-5">
+        <section className="space-y-4 border-t-[1.5px] border-line pt-5">
           <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
           <Button size="lg" onClick={generate}>
@@ -107,7 +107,7 @@ export default function TopicPage() {
       )}
 
       {lesson.loading && (
-        <section className="space-y-4 border-t-2 border-fg pt-5" data-wave="work" aria-busy="true">
+        <section className="space-y-4 border-t-[1.5px] border-line pt-5" data-wave="work" aria-busy="true">
           <div className="flex items-center gap-3">
             
             <p className="flex flex-col gap-1.5 font-medium text-muted" role="status">{t.learn.writingLesson}<WaveLoader /></p>

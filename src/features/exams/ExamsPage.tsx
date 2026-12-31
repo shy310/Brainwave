@@ -42,7 +42,7 @@ export default function ExamsPage() {
         action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
-        <ul key={i} className={cn('border-t-2 border-fg', i === 1 && 'border-line')}>
+        <ul key={i} className={cn('cards', i === 1 && 'mt-8')}>
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}

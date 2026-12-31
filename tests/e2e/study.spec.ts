@@ -58,7 +58,9 @@ for (const lang of ['en', 'he'] as const) {
     await page.getByRole('radio', { name: ts.quiz }).click();
     await expect(page.getByText(ts.missingQuiz(2))).toBeVisible();
     await page.getByRole('button', { name: ts.makeMissing }).click();
-    await expect(page.getByText(ts.questionsFrom(3, 3))).toBeVisible();
+    // The quiz has the screen: three questions from three lectures, one bar for each.
+    await expect(page.locator('[data-round] [data-steps] > span')).toHaveCount(3);
+    await expect(page.getByText(ts.questionsFrom(3, 3))).toBeAttached();
     for (let i = 0; i < 3; i++) {
       await page.getByRole('radio').filter({ hasText: 'Right' }).click();
       await page.getByRole('button', { name: t.quiz.check }).click();

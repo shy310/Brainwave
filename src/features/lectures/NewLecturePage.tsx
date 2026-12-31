@@ -657,7 +657,7 @@ export default function NewLecturePage() {
       </div>
 
       {mode === 'audio' && (recordingActive || phase === 'transcribing' || live.length > 0) && (
-        <section className="border-t-2 border-fg pt-4">
+        <section className="border-t-[1.5px] border-line pt-4">
           <h2 className="mb-2 text-xl font-extrabold tracking-tight">{t.lectures.liveTranscript}</h2>
           {live.length === 0
             ? <p className="text-muted">{t.lectures.waitingFirst}</p>

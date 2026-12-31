@@ -33,7 +33,7 @@ export default function VisitorShell() {
       </header>
       <main id="main" className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6 sm:pt-9 low:pt-4">
         <div key={pathname} className="page-in"><Outlet /></div>
-        <section data-aside aria-labelledby="with-account" className="mx-auto mt-12 max-w-2xl border-t-2 border-fg pt-6 print:hidden">
+        <section data-aside aria-labelledby="with-account" className="mx-auto mt-12 max-w-2xl border-t-[1.5px] border-line pt-6 print:hidden">
           <h2 id="with-account" className="text-2xl font-extrabold">{tx.next}</h2>
           <p className="mt-1 text-muted">{tx.nextBody}</p>
           <Link to="/signin#start" onClick={join} className={cn(linkButton, 'mt-4 bg-surface-2 text-fg hover:bg-line')}>{t.landing.start}</Link>

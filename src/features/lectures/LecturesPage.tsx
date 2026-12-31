@@ -155,7 +155,7 @@ export default function LecturesPage() {
           {items?.length !== 0 && <Link to="/lectures/new" className={heroAction('lectures')}>
             <Plus className="size-4" aria-hidden="true" />{t.lectures.newLecture}
           </Link>}
-          <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'secondary')}>
+          <Link to="/search" aria-label={t.search.open} title={t.search.open} className={heroAction('lectures', 'pale')}>
             <Search className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t.home.quick.search}</span>
           </Link>
         </>
