@@ -11,7 +11,7 @@ export const he: Dict = {
     create: 'חדש', createTitle: 'מה תרצו ליצור?', study: 'תרגול', studyTitle: 'כלי תרגול', findAnything: 'למצוא כלי, נושא או הרצאה',
     sections: { learn: 'ללמוד וליצור', study: 'תרגול', help: 'עזרה' },
     make: {
-      record: { title: 'הקלטתם הרצאה', body: 'בזמן אמת, מהמיקרופון' },
+      record: { title: 'הקלטת הרצאה', body: 'בזמן אמת, מהמיקרופון' },
       upload: { title: 'העלאת הקלטה', body: 'קובץ שמע או וידאו' },
       youtube: { title: 'מיוטיוב', body: 'הדביקו קישור לסרטון' },
       document: { title: 'ממסמך', body: 'PDF, תמונות, טקסט או דף אינטרנט' },

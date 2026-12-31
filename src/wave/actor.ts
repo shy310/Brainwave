@@ -234,7 +234,7 @@ export class Actor {
     this.drops = this.drops.filter((d) => { d.t += dt; d.vy += 1150 * this.k * dt; d.x += d.vx * dt; d.y += d.vy * dt; return d.t < 0.75; });
   }
   private moveItem(dt: number) {
-    const it = this.item; it.s += ((it.on ? 1 : 0) - it.s) * Math.min(1, dt * (it.on ? 12 : 16));
+    const it = this.item, shown = it.on && (this.here || !!it.fly); it.s += ((shown ? 1 : 0) - it.s) * Math.min(1, dt * (shown ? 12 : 16));
     const aim = it.to?.();
     if (it.fly && aim) { const f = it.fly; f.t += dt; const s = Math.min(1, f.t / f.T); it.x = mix(f.x0, aim.x, s); it.y = mix(f.y0, aim.y, s) - f.h * 4 * s * (1 - s); it.r = mix(-20, 0, s) + Math.sin(s * 9) * 12 * (1 - s); if (s >= 1) { it.fly = null; it.vx = it.vy = it.vr = 0; f.ok(); } return; }
     if (!aim) return;

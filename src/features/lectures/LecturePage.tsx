@@ -418,10 +418,10 @@ export default function LecturePage() {
 
       {!transcript && lecture.status === 'ready' ? <Alert>{t.lectures.emptyTranscript}</Alert> : (
         <>
-          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line print:hidden">
+          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line big:gap-5 print:hidden">
             {(['notes', 'transcript'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={tab === v} onClick={() => show(v)}
-                className={cn('relative min-h-12 text-[1.0625rem] font-bold', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
+                className={cn('relative min-h-12 text-[1.0625rem] font-bold big:text-[min(1.0625rem,6vw)]', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
             ))}
           </div>
           <UnsavedNote id={id} />

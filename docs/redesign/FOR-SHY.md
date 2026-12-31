@@ -1,10 +1,12 @@
 # The redesigns, for Shy
 
-## Design 6: the whole app again (waiting for you, not live)
+## The testers' fixes (waiting for you, not live)
 
-Try it: https://brainwave-git-redesign-6-shys-projects-ab3f1500.vercel.app (the test link, not the live website; it uses the real database, so an account you make there is a real one)
+Four AI testers used the app like students: one in Hebrew, one in Arabic on the smallest phone, one in Russian with the text at 200%, one with an exam in five days. All 20 problems they found are fixed on the branch `testers-fixes`, then the same four tested again. What you'll notice most: large text works everywhere, pasted text is kept, Wave stays out of the way, and Hebrew always says "you" in one way.
 
-You asked for a full redesign with Mobbin and open-ui as help. This is it. The live site still has design 5.
+## Design 6: the whole app again (live since the end of December 2026)
+
+You asked for a full redesign with Mobbin and open-ui as help. This is it.
 
 ### What changed
 
@@ -263,7 +265,7 @@ Still for you:
 
 1. Sign in on your phone, open a lecture and save a deadline.
 
-## Children under 13 (built, not live yet)
+## Children under 13 (live since 31 December 2026)
 
 What happens now:
 
@@ -275,7 +277,7 @@ What happens now:
 - A parent can see everything, download it and delete the account: with their link, or by replying to our email. brainwave-kappa-livid.vercel.app/parent sends a new link at any time.
 - From 13 on we keep only "13 or older", not the date. On the 13th birthday a child's account becomes a normal one, and the date and the parent's address are deleted.
 
-Before it can go live:
+To finish it (3 and 4 are still open):
 
 1. Done: `AGENTMAIL_API_KEY` is in Vercel.
 2. Done on 31 December 2026: `0036_children.sql` on the real database.

@@ -196,8 +196,8 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
 
   return (
     <section data-round className="mx-auto max-w-[47.5rem]">
-      {/* The way out and how far you are stay in sight, whatever the page scrolls to. */}
-      <div data-round-top className="sticky top-0 z-10 -mx-4 -mt-2 flex min-h-11 items-center gap-3 bg-ground px-4 pt-2 sm:-mx-6 sm:px-6">
+      {/* The way out and how far you are stay in sight, whatever the page scrolls to. Wave (30) goes under it. */}
+      <div data-round-top className="sticky top-0 z-[31] -mx-4 -mt-2 flex min-h-11 items-center gap-3 bg-ground px-4 pt-2 sm:-mx-6 sm:px-6">
         <button type="button" onClick={leave} aria-label={tx.leave} title={tx.leave} className="press -ms-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-fg/8"><X className="size-6" weight="bold" aria-hidden="true" /></button>
         <Steps answers={results} of={questions.length} at={index} />
         <SoundToggle />

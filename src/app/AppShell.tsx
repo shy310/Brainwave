@@ -56,7 +56,7 @@ export const AppShell = () => {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t.nav.skip}
       </a>
-      <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-30 print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
+      <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-[31] print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
         <div className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
           <Link to="/" aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>

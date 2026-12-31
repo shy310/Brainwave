@@ -84,6 +84,7 @@ In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy 
 - Corners: 12 px on buttons and fields, 18 to 20 px on cards, 26 px on bands. Only real circles are round.
 - No blur, no glow, no gradient, no shadow on the page. Only windows and menus that float have one.
 - Everything you press is at least 44 px high.
+- Text sizes are in rem, so they follow the size a student sets on the phone. For text at 150% to 200% there is the variant `big:`: one column, whole words, nothing cut (`tests/e2e/large-text.spec.ts`).
 
 ## Buttons
 One blue button on a screen: the next thing to do. The others are quiet (`bg-surface-2`, `hover:bg-line`) or plain blue text. A chosen filter is ink on the page (`bg-fg text-bg`); a chosen answer has a blue edge.

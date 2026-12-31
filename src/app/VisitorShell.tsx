@@ -20,7 +20,7 @@ export default function VisitorShell() {
   return (
     <div className="min-h-dvh bg-ground pb-[env(safe-area-inset-bottom)] sm:pb-6">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">{t.nav.skip}</a>
-      <header data-aside className="sticky top-0 z-30 bg-ground print:hidden">
+      <header data-aside className="sticky top-0 z-[31] bg-ground print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-4 sm:gap-2 sm:px-6">
           <Link to="/signin" aria-label="BrainWave" className="me-auto inline-flex min-h-11 items-center">
             {/* On a phone the name leaves its room to the button: next to both it broke into two lines. */}

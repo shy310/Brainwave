@@ -81,7 +81,8 @@ export class Director {
     const holds = HOLDS.includes(news.is), work: Spot = { name: 'work', at: 0.8 };
     if ((holds || SHOWS.includes(news.is)) && this.crowded(holds, ...(holds ? [work] : []))) {
       this.keep(); if (news.is === 'upload') news.placed?.(); if (news.is === 'ready') news.put?.();
-      if (this.w.here) this.go(this.leaves, 'none'); this.scene = 'none'; return false;
+      // His place can be gone from the page already, and he with it: what he held must not stay behind.
+      if (this.w.here) this.go(this.leaves, 'none'); else this.w.dropItem(); this.scene = 'none'; return false;
     }
     const w = this.w; if (news.is !== 'voice' && news.is !== 'working') this.quietFrom = w.t;
     if (!['voice', 'working', 'upload', 'ready', 'recording', 'recorded', 'poke'].includes(news.is)) w.dropItem();

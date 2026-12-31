@@ -8,7 +8,7 @@ import { ru } from '../../src/i18n/ru';
 const T = { en, he, ru };
 const q = (prompt: string, options: string[]) => ({ kind: 'choice', prompt, options, correctIndex: 0, answer: options[0], accepted: [], check: '', hint: 'Подумайте о хлорофилле.', explanation: 'Там находится хлорофилл.' });
 const lecture = { id: 'w', title: 'Фотосинтез', source: 'record', language: 'auto', status: 'ready', duration_sec: 60, folder_id: null, segments: [{ start: 0, text: 'x' }], slides_text: null,
-  notes: { title: 'Фотосинтез', summary: 'Свет превращается в энергию.', sections: [{ heading: 'Где', points: ['В хлоропластах.'] }], keyTerms: [], reminders: [] }, flashcards: null, created_at: new Date().toISOString(), updated_at: '',
+  notes: { title: 'Фотосинтез', summary: 'Свет превращается в энергию.', sections: [{ heading: 'Общее определение фотосинтеза', points: ['В хлоропластах.'] }], keyTerms: [], reminders: [] }, flashcards: null, created_at: new Date().toISOString(), updated_at: '',
   quiz: { questions: [q('Где идёт фотосинтез?', ['В хлоропластах', 'В рибосомах', 'В ядре']), q('Что поглощает свет?', ['Хлорофилл', 'Крахмал', 'Вода'])] } };
 
 /** What on this page has a word broken in two, or text wider than its button. */
@@ -38,7 +38,7 @@ for (const [locale, px, width] of [['ru', 32, 390], ['ru', 24, 430], ['ru', 24, 
       const page = await browser.newPage({ baseURL, viewport: { width, height: 844 }, hasTouch: true, isMobile: true }), t = T[locale];
       await onboard(page, { locale }); await page.evaluate((l) => localStorage.setItem('bw.lectures', JSON.stringify([l])), lecture);
       const small: string[] = [];
-      for (const path of ['/', '/lectures', '/study', '/lectures/new?tab=document', '/settings']) {
+      for (const path of ['/', '/lectures', '/lectures/w', '/study', '/lectures/new?tab=document', '/settings']) {
         await page.goto(path); await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached(); await page.waitForTimeout(300);
         expect.soft(await outside(page), `top bar on ${path}`).toEqual([]);
         expect.soft(await hasHorizontalOverflow(page), `${path} scrolls sideways`).toBe(false);

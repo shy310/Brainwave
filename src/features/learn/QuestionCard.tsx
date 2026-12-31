@@ -82,8 +82,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
   const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
   useEffect(() => { if (miss) {
     missNote.current?.focus({ preventScroll: true });
-    if (!docked) missNote.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: smooth() });
-  } }, [miss, docked]);
+    // Beside the sheet: another try needs every answer in sight, so the last one comes to stand above it.
+    (docked ? document.getElementById(formId)?.querySelector('[role=radiogroup] > :last-child') : missNote.current?.parentElement)?.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  } }, [miss, docked, formId]);
   /** How many hints are showing; each one gives a little more away. */
   const [hintsShown, setHintsShown] = useState(0);
   const [gradeError, setGradeError] = useState('');

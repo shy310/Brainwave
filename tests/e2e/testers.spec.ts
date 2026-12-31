@@ -3,6 +3,7 @@ import { test, expect, onboard } from './fixtures';
 import { en } from '../../src/i18n/en';
 import { he } from '../../src/i18n/he';
 import { DOCK_TEXTS } from '../../src/features/learn/dockTexts';
+import { RETRY_TEXTS } from '../../src/features/learn/retryTexts';
 
 // What the AI testers ran into, each as it happened to them.
 const card = (n: number) => ({ front: `Question ${n}?`, back: `Answer ${n}` });
@@ -78,4 +79,28 @@ test('a session without an end can be ended, and ending early never says that th
   await expect(bar.getByRole('button', { name: he.focus.end, exact: true })).toBeVisible(); expect(await bar.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   await bar.getByRole('button', { name: he.focus.toBreak }).click();
   await expect(bar.getByText(he.focus.doneTitle)).toHaveCount(0); await expect(bar.getByText(he.focus.stopped('X').split('X')[0].trim())).toBeVisible();
+});
+
+test('asked to look again, every answer is in sight above the sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const long = (n: string) => `${n} because it takes the blood all the way round the body, and that needs a higher pressure`;
+  await onboard(page); await seed(page, [lecture({ quiz: { questions: [{ ...q('Why is the left wall of the heart thicker than the right wall?'), options: ['One', 'Two', 'Three', 'Four'].map(long), answer: long('One'), whyNot: ['', 'Look at where the blood goes from there, and how far it has to travel.', '', ''] }, q('Two?')] } })]);
+  await page.goto('/lectures/w'); await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click();
+  await page.getByRole('radio', { name: /Two because/ }).click(); await page.getByRole('button', { name: en.quiz.check, exact: true }).click();
+  const sheet = page.locator('[data-round] ~ *, section').filter({ hasText: RETRY_TEXTS.en.oneMore }).last(); await expect(sheet).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const all = [...document.querySelectorAll('[data-round] [role=radio]')];
+    return all.filter((e) => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4)); }).length;
+  })).toBe(0);
+});
+
+test('when Wave leaves, the sheet of paper he worked on leaves with him', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.setViewportSize({ width: 320, height: 568 });
+  await page.route('**/api/ai/**', async (r) => { await new Promise((x) => setTimeout(x, 2000)); await r.fulfill({ json: { data: { cards: [1, 2, 3, 4, 5, 6, 7].map(card) } } }); });
+  await onboard(page); await seed(page, [lecture({ source: 'text', flashcards: null, segments: [{ start: 0, text: 'There are eight planets. Jupiter is the largest of them.' }] })]);
+  await page.goto('/lectures/w'); await page.getByRole('radio', { name: en.lectures.tabsView.cards }).click();
+  await page.getByRole('button', { name: en.lectures.makeCards }).click();
+  const paper = page.locator('.wave-item'); await expect(paper).toBeVisible();
+  await expect(page.getByRole('button', { name: /Question 1\?/ })).toBeVisible();
+  await expect(paper).toBeHidden({ timeout: 4000 });
 });

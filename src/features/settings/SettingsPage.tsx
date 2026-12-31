@@ -114,7 +114,7 @@ export default function SettingsPage() {
         </span>
         <div className="min-w-0 flex-1 big:basis-[55%]">
           <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
-          <p className="truncate text-sm text-muted">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
+          <p className="text-sm text-muted [overflow-wrap:anywhere]">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-label={ts.editProfile}>{ts.edit}</Button>
       </div>
