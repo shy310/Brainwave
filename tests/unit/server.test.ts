@@ -693,6 +693,8 @@ describe('AI quota refunds', () => {
       if (u === 'https://quota.supabase.test/auth/v1/user') return Response.json({ id: '00000000-0000-0000-0000-000000000001' });
       if (u.startsWith('https://quota.supabase.test/rest/v1/rpc/')) {
         const fn = u.split('/').pop()!;
+        // Asked before anything else, and nothing to do with the quota.
+        if (fn === 'my_age') return Response.json({ asked: true, child: false, open: true });
         const body = JSON.parse(String(init?.body ?? '{}')) as { p_cost: number };
         usage.rpc.push(fn);
         if (fn === 'consume_quota') { usage.minute += 1; usage.daily += body.p_cost; return Response.json(true); }

@@ -5,6 +5,7 @@ import { useT } from '@/i18n';
 import { Sheet } from '@/ui/Sheet';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { HELP_NAV, STUDY_NAV, type NavItem } from './nav';
 
 type MakeId = 'record' | 'upload' | 'youtube' | 'document' | 'video' | 'podcast' | 'words' | 'tutor';
@@ -61,7 +62,8 @@ const StudyTip = () => {
 /** "Study tools": every tool there is, with a way to find anything on top. */
 export const StudySheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const t = useT();
-  const sections: [string, NavItem[]][] = [[t.shell.sections.study, STUDY_NAV], [t.shell.sections.help, HELP_NAV.filter((x) => x.to !== '/search')]];
+  const { child } = useAuth();
+  const sections: [string, NavItem[]][] = [[t.shell.sections.study, STUDY_NAV.filter((x) => !child || x.to !== '/groups')], [t.shell.sections.help, HELP_NAV.filter((x) => x.to !== '/search')]];
   return (
     <Sheet open={open} onClose={onClose} title={t.shell.studyTitle} className="sm:max-w-lg">
       <Link to="/search" onClick={onClose} aria-keyshortcuts="Control+K Meta+K" className="mb-5 flex min-h-12 items-center gap-3 rounded-xl border-2 border-line px-4 text-muted hover:border-brand-300">

@@ -38,7 +38,16 @@ export class Director {
   /** The student did something: a sleeping Wave notices. */
   stirred() { const was = this.quietFrom; this.quietFrom = this.w.t; if (this.scene === 'asleep' && !this.busy && this.w.t - was > 0.6) this.hear({ is: 'wake' }); else if (this.scene === 'sits' && this.bored) this.go(this.sits, 'sits'); }
   private bored = false;
-  private watch = () => { if (this.stop) return; this.raf = window.setTimeout(this.watch, 500); if (this.scene === 'sits' && !this.busy && !this.bored && this.w.t - this.quietFrom > IDLE_AFTER) this.go(this.boredom, 'sits'); };
+  /** A greeting that has to wait until there is a place for it. */
+  private greeting: WaveNews | null = null;
+  /** The bottom of the window is his last choice, and only while nothing there can be read or pressed. */
+  private get crowded() { const s = this.spot(); return s.name === 'floor' && !this.w.fits(s); }
+  private watch = () => {
+    if (this.stop) return; this.raf = window.setTimeout(this.watch, 500); const w = this.w;
+    if (this.greeting && !this.crowded) { this.hear(this.greeting); return; }
+    if (this.scene === 'sits' && !this.busy && w.here && !w.hidden && w.spot?.name === 'floor' && !w.fits(w.spot)) { this.go(this.leaves, 'none'); return; }
+    if (this.scene === 'sits' && !this.busy && !this.bored && this.w.t - this.quietFrom > IDLE_AFTER) this.go(this.boredom, 'sits');
+  };
 
   private spot(...more: Spot[]): Spot { return [...more, ...HOME].find((s) => this.w.seen(s)) ?? { name: 'floor', at: 0.8 }; }
   private say(what: Saying, sure = false) {
@@ -60,6 +69,7 @@ export class Director {
     if (this.mode === 'off') return false;
     // A page without a place for this has nothing to show him: he stays away.
     const needs = NEEDS[news.is]; if (needs && !this.w.el(needs)) return false;
+    this.greeting = null; if ((news.is === 'hello' || news.is === 'back') && this.crowded) { this.greeting = news; return false; }
     const w = this.w; if (news.is !== 'voice' && news.is !== 'working') this.quietFrom = w.t;
     if (!['voice', 'working', 'upload', 'ready', 'recording', 'recorded', 'poke'].includes(news.is)) w.dropItem();
     switch (news.is) {

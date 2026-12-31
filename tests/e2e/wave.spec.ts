@@ -43,6 +43,13 @@ for (const size of [LAPTOP, PHONE]) {
   });
 }
 
+test('on the way to an account he covers no words of the form, and greets when there is room', async ({ page }) => {
+  await page.setViewportSize(PHONE); await page.goto('/signin#start');
+  await page.waitForTimeout(3500); expect(await covered(page)).toEqual([]);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await expect(wave(page)).toBeVisible(); await page.waitForTimeout(2500); expect(await covered(page)).toEqual([]);
+  await page.evaluate(() => scrollTo({ top: document.querySelector('#start')!.getBoundingClientRect().top + scrollY, behavior: 'instant' })); await page.waitForTimeout(3500); expect(await covered(page)).toEqual([]);
+});
+
 test('he leaves while the student reads', async ({ page }) => {
   await withLecture(page); await page.goto('/lectures/w'); await expect(page.getByText('Eight of them.')).toBeVisible();
   await page.waitForTimeout(1500); await expect(wave(page)).toBeHidden();

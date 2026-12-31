@@ -5,7 +5,7 @@ interface Saved { tables: Record<string, Record<string, unknown>[]>; writes: { m
 export interface Student {
   id: string;
   /** Change what the fake database holds, or make every request of this student fail (down). */
-  set(patch: { tables?: Record<string, unknown[]>; down?: boolean; /** Every change to a row gets a "no". */ refuse?: boolean }): Promise<void>;
+  set(patch: { tables?: Record<string, unknown[]>; down?: boolean; /** Every change to a row gets a "no". */ refuse?: boolean; /** What the database knows about the age; null: it doesn't have migration 0036. */ age?: Record<string, unknown> | null; api?: Record<string, { status?: number; body: unknown }> }): Promise<void>;
   saved(): Promise<Saved>;
   /** Sign in without the form. `expired`: the sign-in ran out and must be renewed over the internet. */
   signIn(page: Page, opts?: { expired?: boolean }): Promise<void>;

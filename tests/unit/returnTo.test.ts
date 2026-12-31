@@ -29,7 +29,7 @@ describe('where a visit starts', () => {
   it.each(['/?code=abc', '/#access_token=abc&type=recovery', '/?error=access_denied', '/#error_code=otp_expired'])('a link that carries a session is left alone: %s', async (path) => {
     expect((await visit(path)).moved).toBe(false);
   });
-  it.each(['/signin', '/privacy', '/delete-account', '/s/token'])('%s is open to everyone', async (path) => {
+  it.each(['/signin', '/privacy', '/parent', '/delete-account', '/s/token'])('%s is open to everyone', async (path) => {
     expect((await visit(path)).moved).toBe(false);
   });
 });

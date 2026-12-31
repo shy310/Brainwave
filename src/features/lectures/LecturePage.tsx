@@ -87,7 +87,7 @@ export default function LecturePage() {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const toMessage = useAiError();
-  const { profile, demo } = useAuth();
+  const { profile, demo, child } = useAuth();
   const [sharing, setSharing] = useState(false);
   const [groupSharing, setGroupSharing] = useState(false);
   const [shareNote, setShareNote] = useState('');
@@ -372,10 +372,10 @@ export default function LecturePage() {
         <div className="flex items-center gap-1">
           <BackLink to="/lectures" label={t.lectures.title} />
           <div role="toolbar" aria-label={t.lectures.actions.toolbar} className="-me-2 ms-auto flex items-center">
-            <Menu label={t.lectures.share.share} align="end" items={[
+            {!child && <Menu label={t.lectures.share.share} align="end" items={[
               { label: t.lectures.actions.link, icon: <Link2 />, onSelect: () => openShare('link') },
               { label: t.lectures.shareGroup.button, icon: <Users />, onSelect: () => openShare('group') },
-            ]} trigger={({ ref, props }) => <button ref={ref} type="button" disabled={!lecture.notes} className={key} {...props} {...icon(t.lectures.share.share, <Share2 aria-hidden="true" />)} />} />
+            ]} trigger={({ ref, props }) => <button ref={ref} type="button" disabled={!lecture.notes} className={key} {...props} {...icon(t.lectures.share.share, <Share2 aria-hidden="true" />)} />} />}
             <button type="button" disabled={!lecture.notes} onClick={() => void copyNotes()} className={key} {...icon(copied ? t.lectures.actions.copied : t.lectures.actions.copy, copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />)} />
             <button type="button" onClick={() => setSheet('options')} className={key} {...icon(to.title, <MoreHorizontal aria-hidden="true" />)} />
           </div>

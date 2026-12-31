@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
 import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
 import { useI18n } from '@/i18n';
+import { AGE_TEXTS } from '@/features/auth/ageTexts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme, type Theme } from '@/app/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -41,8 +42,8 @@ const Choices = <T extends string>({ label, value, options, onChange }: { label:
 
 /** Name, grade and learning style: the one place with a Save button. */
 const ProfileSheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { t } = useI18n();
-  const { profile, updateProfile } = useAuth();
+  const { t, locale } = useI18n();
+  const { profile, updateProfile, child } = useAuth();
   const [name, setName] = useState(profile?.display_name ?? '');
   const [grade, setGrade] = useState<Grade>(profile?.grade ?? '9');
   const [style, setStyle] = useState(profile?.tutor_style ?? '');
@@ -52,7 +53,7 @@ const ProfileSheet = ({ open, onClose }: { open: boolean; onClose: () => void })
     e?.preventDefault();
     setStatus('saving');
     try {
-      await updateProfile({ display_name: name.trim() || profile?.display_name, grade, tutor_style: style.trim() || null });
+      await updateProfile({ ...(!child && { display_name: name.trim() || profile?.display_name }), grade, tutor_style: style.trim() || null });
       setStatus('idle');
       onClose();
     } catch { setStatus('error'); }
@@ -62,8 +63,8 @@ const ProfileSheet = ({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={onClose} title={t.settings.editProfile}
       footer={<Button block size="lg" loading={status === 'saving'} onClick={() => void save()}>{t.common.save}</Button>}>
       <form onSubmit={save} className="space-y-4">
-        <Field label={t.onboarding.name}>
-          {(id) => <Input id={id} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />}
+        <Field label={t.onboarding.name} hint={child ? AGE_TEXTS[locale].nameStays : undefined}>
+          {(id, by) => <Input id={id} aria-describedby={by} disabled={child} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
         <Field label={t.onboarding.grade}>
           {(id) => (

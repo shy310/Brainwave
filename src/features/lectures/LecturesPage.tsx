@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
 import { cn } from '@/lib/cn';
@@ -315,6 +316,7 @@ export default function LecturesPage() {
 const StudyTools = ({ due }: { due: number }) => {
   const { t } = useI18n();
   const tt = t.lectures.tools;
+  const { child } = useAuth();
   const tools: { to: string; tool: Tool; title: string; body: string; highlight?: boolean }[] = [
     { to: '/lectures/review', tool: 'review', title: tt.review, body: due > 0 ? t.lectures.review.due(due) : tt.reviewBody, highlight: due > 0 },
     { to: '/practice', tool: 'practice', title: tt.weak, body: tt.weakBody },
@@ -327,7 +329,7 @@ const StudyTools = ({ due }: { due: number }) => {
     <section aria-labelledby="study-tools" className="pt-4">
       <h2 id="study-tools" className="text-xl font-extrabold">{tt.title}</h2>
       <ul className="mt-3 grid gap-x-10 border-t-[1.5px] border-line sm:grid-cols-2">
-        {tools.map((x) => {
+        {tools.filter((x) => !child || x.to !== '/groups').map((x) => {
           const Icon = TOOL_META[x.tool].icon;
           return (
             <li key={x.to} className="border-b-[1.5px] border-line">

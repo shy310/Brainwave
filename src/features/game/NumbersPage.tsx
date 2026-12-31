@@ -36,7 +36,7 @@ interface Turn { tiles: Tile[]; move: Move }
 export default function NumbersPage() {
   const { t, locale } = useI18n();
   const tn = t.game.numbers;
-  const { profile } = useAuth();
+  const { profile, child } = useAuth();
   // The game needs the whole screen on a phone.
   useHideTabBar();
   const [day] = useState(() => localDay());
@@ -99,7 +99,7 @@ export default function NumbersPage() {
             <p className="text-muted">{tn.allDoneBody}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setFree(makePuzzle(level, 1))}>{tn.more}</Button>
-              <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? tn.copied : tn.share}</Button>
+              {!child && <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? tn.copied : tn.share}</Button>}
             </div>
           </div>
         </section>

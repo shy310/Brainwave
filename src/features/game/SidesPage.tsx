@@ -45,7 +45,7 @@ const nameOf = (t: Term) => reactionText({ left: [{ ...t, n: 1 }], right: [], bo
 export default function SidesPage() {
   const { t, locale } = useI18n();
   const ts = t.game.sides;
-  const { profile } = useAuth();
+  const { profile, child } = useAuth();
   // On a small phone the picture and the numbers must fit on one screen.
   useHideTabBar();
   const [day] = useState(() => localDay());
@@ -204,7 +204,7 @@ export default function SidesPage() {
           <div className="flex flex-wrap gap-2">
             {again.length > 0 && <Button icon={<RotateCcw className="size-4" />} onClick={() => begin({ kind: 'again', ids: again, done: [] }, level)}>{ts.tryAgain}</Button>}
             <Button variant={again.length ? 'secondary' : 'primary'} onClick={() => begin({ kind: 'more', ids: moreReactions(level, saved.helped, round.ids), done: [] }, level)}>{ts.playMore}</Button>
-            {round.kind === 'day' && <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? t.game.numbers.copied : t.game.numbers.share}</Button>}
+            {round.kind === 'day' && !child && <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void shareResult()}>{copied ? t.game.numbers.copied : t.game.numbers.share}</Button>}
           </div>
         </section>
       )}

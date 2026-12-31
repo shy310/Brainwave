@@ -20,6 +20,7 @@ import { recoverRush, startRush, steer, stepRush, CAR_Y, type Rush } from './rus
 import { drawGlide, drawRush, drawShield, type Look } from './draw';
 import { QuestionCard } from './QuestionCard';
 import { useDeck } from './useDeck';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { submitGameScore } from '@/features/groups/challenges';
 
 /** The screen's height without the phone's own bars, where the browser knows it (Chrome 108, Safari 15.4). */
@@ -48,6 +49,7 @@ export default function PlayPage() {
 
 const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lectures?: string[]; back: string }) => {
   const { t } = useI18n();
+  const { child } = useAuth();
   const tg = t.game;
   const name = tg[id].name;
   const { loading, failed, retry, deck, next, reset } = useDeck(folder, lectures);
@@ -155,7 +157,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
   const finish = (r: Run) => {
     setPhase('over');
     if (r.asked > 0) track({ quizzes: 1 });
-    void submitGameScore(id, score(r));
+    if (!child) void submitGameScore(id, score(r));
     const total = score(r);
     if (total > best) { setBest(total); setNewBest(true); storage.set(bestKey(id), String(total)); }
   };
