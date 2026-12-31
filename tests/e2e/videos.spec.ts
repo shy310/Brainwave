@@ -25,11 +25,10 @@ const mockAi = async (page: Page) => {
   return calls;
 };
 
-test('make a video from a request, play it, jump scenes and ask about a moment', async ({ page, isMobile }) => {
+test('make a video from a request, play it, jump scenes and ask about a moment', async ({ page }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  if (isMobile) await openTool(page, en, '/videos');
-  else await page.getByRole('link', { name: 'Video lessons', exact: true }).first().click();
+  await openTool(page, en, '/videos');
   await page.getByLabel('What do you want to learn?').fill('parabolas');
   await page.getByRole('radio', { name: /Longer/ }).click();
   await page.getByRole('button', { name: 'Make the video' }).click();

@@ -184,9 +184,12 @@ test('a child’s account has no sharing, no groups and a name that stays', asyn
   await page.goto('/lectures/aaaaaaaa-0000-4000-8000-000000000001');
   await expect(page.getByRole('button', { name: t.lectures.actions.copy })).toBeVisible();
   await expect(page.getByRole('button', { name: t.lectures.share.share })).toHaveCount(0);
-  await page.goto('/lectures');
-  await expect(page.getByRole('link', { name: t.lectures.tools.exams }).first()).toBeVisible();
-  await expect(page.locator('a[href="/groups"]')).toHaveCount(0);
+  // Every page that leads to the tools, once it is there: none of them leads to groups.
+  for (const [path, there] of [['/lectures', '/lectures/new'], ['/study', '/exams'], ['/explore', '/learn']]) {
+    await page.goto(path);
+    await expect(page.locator(`main a[href="${there}"]`).first()).toBeVisible();
+    await expect(page.locator('a[href="/groups"]')).toHaveCount(0);
+  }
   for (const path of ['/groups', '/groups/x', '/groups/x/s/y', '/join/ABCDEFGHIJKL']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: tx.groupsTitle })).toBeVisible();
@@ -211,7 +214,7 @@ test('from 13 on everything is there as before', async ({ page, student }) => {
   await student.signIn(page);
   await page.goto('/lectures/aaaaaaaa-0000-4000-8000-000000000001');
   await expect(page.getByRole('button', { name: t.lectures.share.share })).toBeVisible();
-  await page.goto('/lectures');
+  await page.goto('/study');
   await expect(page.locator('a[href="/groups"]').first()).toBeVisible();
   await page.goto('/groups');
   await expect(page.getByRole('heading', { name: tx.groupsTitle })).toHaveCount(0);

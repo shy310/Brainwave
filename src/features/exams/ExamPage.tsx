@@ -230,7 +230,7 @@ export default function ExamPage() {
           <ol className="space-y-6">
             {shown.map((d, i) => (
               <li key={d.date}>
-                <p className={cn('border-b-2 pb-1.5 text-lg font-extrabold', i === 0 ? 'border-fg' : 'border-line text-muted')}>
+                <p className={cn('border-b-[1.5px] border-line pb-1.5 text-lg font-extrabold', i !== 0 && 'text-muted')}>
                   {i === 0 ? te.today : fmt(d.date)}
                 </p>
                 {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}
