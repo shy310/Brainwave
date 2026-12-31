@@ -38,7 +38,7 @@ export const LectureRow = ({ lecture: l, tone, known, folder, className }: { lec
       <LectureThumb source={l.source} tone={tone} />
       <span className="min-w-0 flex-1 leading-snug">
         <span className="flex min-w-0 items-center gap-1.5 font-semibold group-hover:text-link"><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <StarBurst label={t.lectures.library.starred} />}</span>
-        <span className="block truncate text-[14.5px] text-muted">
+        <span className="block truncate text-[0.90625rem] text-muted">
           {t.lectures.sources[l.source]}{l.duration_sec > 0 && ` · ${t.lectures.minutes(Math.max(1, Math.round(l.duration_sec / 60)))}`}{' · '}
           {new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}{folder && <> · <span dir="auto">{folder}</span></>}
         </span>
@@ -56,7 +56,7 @@ export const LectureCard = ({ lecture: l, tone, known, folder }: { lecture: Lect
     <Link to={`/lectures/${l.id}`} className="press group block min-w-0 rounded-[1.1rem] leading-snug focus-visible:outline-offset-4">
       <Cover id={l.id} source={l.source} tone={tone} />
       <span className="mt-2.5 flex min-w-0 items-start gap-1.5 text-[1.05rem] font-bold group-hover:text-link"><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <span className="mt-0.5 shrink-0"><StarBurst label={t.lectures.library.starred} /></span>}</span>
-      <span className="mt-0.5 block truncate text-[14.5px] text-muted">
+      <span className="mt-0.5 block truncate text-[0.90625rem] text-muted">
         {folder ? <span dir="auto">{folder}</span> : t.lectures.sources[l.source]}{' · '}{new Date(l.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' })}
       </span>
       {l.status !== 'ready' ? <span className={cn('block text-sm font-semibold', l.status === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')}>{t.lectures.status[l.status]}</span>

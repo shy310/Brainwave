@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Gamepad2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { optionLetter } from '@/lib/optionLetter';
 import { Segmented } from '@/ui/Segmented';
 import { Rich, RichInline } from '@/ui/Rich';
 import { DrawCheck } from '@/ui/Feedback';
@@ -19,7 +20,7 @@ const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; ret
 
 /** The group's question of the day and this week's game leaderboard. */
 export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: string; shares: Share[]; members: Member[]; me: { id: string; name: string } }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tc = t.groups.challenge;
   const [board, setBoard] = useState<Record<Game, BoardRow[]> | null>(null);
   const [daily, setDaily] = useState<Daily | null>(null);
@@ -78,13 +79,13 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 const wrongPick = done && picked === i && i !== question.correct;
                 return (
                   <button key={i} type="button" disabled={done} onClick={() => void answer(i)}
-                    className={cn('press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start text-[17px]',
+                    className={cn('press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start text-[1.0625rem]',
                       !done && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                       right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
                       wrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',
                       done && !right && !wrongPick && 'border-line opacity-50')}>
                     <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold', right ? 'bg-emerald-500 text-white' : 'bg-surface-2')}>
-                      {right ? <DrawCheck className="size-3.5" /> : String.fromCharCode(65 + i)}
+                      {right ? <DrawCheck className="size-3.5" /> : optionLetter(i, locale)}
                     </span>
                     <span className="min-w-0 flex-1" dir="auto"><RichInline text={o} /></span>
                   </button>

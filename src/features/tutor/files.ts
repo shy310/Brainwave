@@ -1,3 +1,4 @@
+import { fileContent } from '@/lib/fileContent';
 import { drawPicture } from '@/lib/picture';
 import { MAX_ATTACHMENT_PAGE_CHARS, MAX_ATTACHMENT_PAGES, MAX_ATTACHMENT_TEXT, type Attachment } from '@shared/learn';
 import { MAX_PDF_PAGES } from '@shared/lectures';
@@ -15,9 +16,9 @@ const readAsDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
 });
 
 /** Shrink big photos (phone cameras) so they fit the request limit and upload fast. */
-const downscale = async (file: File, maxSide = 1600): Promise<Blob> => {
+const downscale = async (file: File, asIs: boolean, maxSide = 1600): Promise<Blob> => {
   const { canvas, scale } = await drawPicture(file, maxSide);
-  if (scale === 1 && file.size <= MAX_FILE_BYTES) return file;
+  if (asIs && scale === 1 && file.size <= MAX_FILE_BYTES) return file;
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.85));
 };
 
@@ -46,19 +47,27 @@ const bigPdf = async (file: File): Promise<Attachment> => {
   }
 };
 
-export type FileProblem = 'type' | 'size';
+export type FileProblem = 'type' | 'size' | 'unreadable';
 
+/** Pictures the AI takes as they are; any other one the browser can open is sent as a JPEG. */
+const SENT_AS_IS = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+/** A file ready to send. It goes by what is inside, not by its name: a PDF called "photo.jpg" would only fail at the AI, every time. */
 export const toAttachment = async (file: File): Promise<Attachment | FileProblem> => {
-  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-    if (file.size <= MAX_FILE_BYTES) return { kind: 'pdf', name: file.name, dataUrl: await readAsDataUrl(file) };
-    if (file.size > MAX_PDF_BYTES) return 'size';
+  const inside = await fileContent(file), saysPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if ((inside === 'application/pdf' || saysPdf) && file.size > MAX_PDF_BYTES) return 'size';
+  if (inside === 'application/pdf') {
+    if (file.size <= MAX_FILE_BYTES) return { kind: 'pdf', name: file.name, dataUrl: await readAsDataUrl(new Blob([file], { type: inside })) };
     return bigPdf(file);
   }
-  if (/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
+  if (inside?.startsWith('image/')) {
+    const picture = await downscale(file, SENT_AS_IS.includes(inside)).catch(() => null);
+    if (!picture) return 'unreadable';
     // A big GIF is sent as a still picture of its first frame.
-    const blob = file.type === 'image/gif' && file.size <= MAX_FILE_BYTES ? file : await downscale(file).catch(() => file);
+    const blob = inside === 'image/gif' && file.size <= MAX_FILE_BYTES ? file : picture;
     if (blob.size > MAX_FILE_BYTES) return 'size';
-    return { kind: 'image', name: file.name, dataUrl: await readAsDataUrl(blob) };
+    return { kind: 'image', name: file.name, dataUrl: await readAsDataUrl(blob === file ? new Blob([file], { type: inside }) : blob) };
   }
-  return 'type';
+  // It says it is one of them, but it isn't.
+  return saysPdf || file.type.startsWith('image/') ? 'unreadable' : 'type';
 };

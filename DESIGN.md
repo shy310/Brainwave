@@ -84,6 +84,7 @@ In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy 
 - Corners: 12 px on buttons and fields, 18 to 20 px on cards, 26 px on bands. Only real circles are round.
 - No blur, no glow, no gradient, no shadow on the page. Only windows and menus that float have one.
 - Everything you press is at least 44 px high.
+- Text sizes are in rem, so they follow the size a student sets on the phone. For text at 150% to 200% there is the variant `big:`: one column, whole words, nothing cut (`tests/e2e/large-text.spec.ts`).
 
 ## Buttons
 One blue button on a screen: the next thing to do. The others are quiet (`bg-surface-2`, `hover:bg-line`) or plain blue text. A chosen filter is ink on the page (`bg-fg text-bg`); a chosen answer has a blue edge.
@@ -109,6 +110,8 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 - By touch it can be pulled up and down; with the keyboard Enter goes on, Escape makes it small again; with "less movement" it only fades.
 
 **Flashcards** (`src/features/lectures/CardRound.tsx`): the first turn of a card starts the round. The card is as big as fits, the answer keys are always at the bottom.
+
+**The back button** leaves the round first and the page second (`BackLeaves`). Something that would be lost asks before it goes (`AskBeforeLeaving`). The letters in front of answers are those of the language (`optionLetter`).
 
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.

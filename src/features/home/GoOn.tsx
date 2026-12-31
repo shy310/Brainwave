@@ -34,7 +34,7 @@ const Day = ({ date, big }: { date: string; big?: boolean }) => {
   const { locale } = useI18n(), d = new Date(`${date}T12:00:00`);
   return (
     <span aria-hidden="true" className={cn('flex shrink-0 flex-col overflow-hidden bg-white text-center leading-none text-brand-950', big ? 'h-28 w-24 -rotate-3 rounded-2xl' : 'size-12 rounded-xl')}>
-      <span className={cn('bg-brand-950 font-bold text-white', big ? 'py-2 text-base' : 'py-[3px] text-[11px]')}>{d.toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
+      <span className={cn('bg-brand-950 font-bold text-white', big ? 'py-2 text-base' : 'py-[3px] text-[0.6875rem]')}>{d.toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
       <span className={cn('flex flex-1 items-center justify-center font-extrabold', big ? 'text-5xl' : 'text-xl')}>{d.getDate()}</span>
     </span>
   );
@@ -84,20 +84,20 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
               <svg aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-3/5 w-full text-brand-700 rtl:-scale-x-100"><path fill="currentColor" d="M0 150c60-46 118-46 176-8s112 26 150-34 60-66 74-70v162H0z" /></svg>
               <span className="relative flex min-w-0 flex-1 flex-col items-start leading-snug">
                 <span className="line-clamp-3 [overflow-wrap:anywhere] text-[1.65rem] font-extrabold leading-[1.12] tracking-tight sm:text-[2.1rem]" dir="auto">{now.title}</span>
-                <span className="mt-1.5 text-[15.5px] font-medium sm:text-[17px]">{now.sub}{now.ready !== undefined && <> · {t.exams.ready(now.ready)}</>}</span>
-                <span className="mt-auto pt-4"><span className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 text-[17px] font-bold text-brand-950 group-hover:bg-brand-100">{now.go}<ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></span></span>
+                <span className="mt-1.5 text-[0.96875rem] font-medium sm:text-[1.0625rem]">{now.sub}{now.ready !== undefined && <> · {t.exams.ready(now.ready)}</>}</span>
+                <span className="mt-auto pt-4"><span className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 text-[1.0625rem] font-bold text-brand-950 group-hover:bg-brand-100">{now.go}<ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></span></span>
               </span>
-              <span className="relative ms-3 flex w-24 shrink-0 items-center justify-center self-end pb-1 max-[359px]:hidden sm:w-44 sm:self-center">{now.art}</span>
+              <span className="relative ms-3 flex w-24 shrink-0 items-center justify-center self-end pb-1 max-[22.4375rem]:hidden sm:w-44 sm:self-center">{now.art}</span>
             </Link>
           </li>
         ) : <li aria-hidden="true" className="col-span-2 min-h-44 rounded-[1.5rem] bg-surface-2 sm:min-h-56" />}
         {rest.map((g) => (
-          <li key={g.key} className={cn('min-w-0 max-[359px]:col-span-2', rest.length === 1 && !places && 'col-span-2')}>
+          <li key={g.key} className={cn('min-w-0 max-[22.4375rem]:col-span-2', rest.length === 1 && !places && 'col-span-2')}>
             <Link to={g.to} className="press group flex h-full min-h-20 items-center gap-3 rounded-[1.25rem] bg-surface-2 p-3.5 focus-visible:outline-offset-4 hover:bg-line sm:p-4">
               <span className={cn('flex shrink-0', rest.length > 1 && 'max-sm:hidden')}>{g.sign}</span>
               <span className="min-w-0 flex-1 leading-snug">
-                <span className="line-clamp-2 [overflow-wrap:anywhere] text-[15.5px] font-bold leading-snug sm:text-[17px]" dir="auto">{g.title}</span>
-                <span className="line-clamp-2 text-sm text-fg/80 sm:text-[14.5px]">{g.sub}</span>
+                <span className="line-clamp-2 [overflow-wrap:anywhere] text-[0.96875rem] font-bold leading-snug sm:text-[1.0625rem]" dir="auto">{g.title}</span>
+                <span className="line-clamp-2 text-sm text-fg/80 sm:text-[0.90625rem]">{g.sub}</span>
                 {g.ready !== undefined && <span className="mt-1 block text-sm font-semibold tabular-nums"><span className="max-sm:hidden">{t.exams.ready(g.ready)}</span><Meter value={g.ready / 100} className="mt-1 bg-ground" /></span>}
               </span>
             </Link>

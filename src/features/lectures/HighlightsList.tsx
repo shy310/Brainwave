@@ -46,7 +46,7 @@ export const HighlightsList = ({ highlights, onChange }: { highlights: NoteHighl
                     <Button type="submit" size="sm">{th.save}</Button>
                   </form>
                 ) : h.comment && <p className="whitespace-pre-wrap text-muted" dir="auto">{h.comment}</p>}
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14.5px] font-semibold">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.90625rem] font-semibold">
                   {here && <button type="button" onClick={() => show(h)} className="text-link hover:underline">{th.show}</button>}
                   {writing !== h.id && (
                     <button type="button" onClick={() => { setDraft(h.comment ?? ''); setWriting(h.id); }} className="text-link hover:underline">

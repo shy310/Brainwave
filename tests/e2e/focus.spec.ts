@@ -67,7 +67,8 @@ for (const [locale, t] of Object.entries({ en, he, ar, ru })) test(`a round begi
   await expect(bar.getByRole('timer')).toHaveText(/^12:0/);
   await shot('2');
   await bar.getByRole('button', { name: tf.toBreak }).click();
-  await expect(bar.getByRole('status')).toHaveText(tf.doneTitle);
+  // Nothing rang: the student stopped, so it says how long it was, not that the time is up.
+  await expect(bar.getByRole('status')).toHaveText(tf.stopped('12:01'));
   // Not yet: five more, and the bell rings again.
   await bar.getByRole('button', { name: tf.more(5) }).click();
   await page.clock.fastForward(5 * 60_000 + 1000);

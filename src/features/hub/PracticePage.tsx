@@ -8,6 +8,7 @@ import { folderTone } from '@/features/lectures/LectureThumb';
 import { useDueCount } from '@/features/lectures/reviews';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
+import { Gamepad2 } from '@/ui/icons';
 import { ToolHero } from '@/ui/PageHeader';
 import { HUB_TEXTS } from './hubTexts';
 import { StudyTip } from './StudyTip';
@@ -16,7 +17,7 @@ import { Tile } from './Tile';
 const Part = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
   <section aria-labelledby={id}>
     <h2 id={id} className="text-xl font-extrabold tracking-tight">{title}</h2>
-    <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4 max-md:[&>:last-child:nth-child(odd)]:col-span-full md:grid-cols-3">{children}</div>
+    <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-3 max-[21.1875rem]:grid-cols-1 sm:gap-4 max-md:[&>:last-child:nth-child(odd)]:col-span-full md:grid-cols-3">{children}</div>
   </section>
 );
 
@@ -57,6 +58,8 @@ export default function PracticePage() {
       </Part>
       {!child && <Part id="together" title={tp.together}><Tile to="/groups" tool="groups" title={tt.groups} body={tt.groupsBody} /></Part>}
       <StudyTip />
+      {/* A break, small and last: games never lead. */}
+      <Link to="/play" className="inline-flex min-h-11 items-center gap-2 font-semibold text-link hover:underline"><Gamepad2 className="size-5" aria-hidden="true" />{tp.games}</Link>
     </div>
   );
 }

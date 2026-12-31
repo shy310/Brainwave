@@ -2,6 +2,7 @@ import type { NextFunction, Response } from 'express';
 import type { AuthedRequest } from './auth.js';
 import { env } from './env.js';
 import { AiError } from './ai/openrouter.js';
+import { backupAllows, roomForAll, spent } from './ceiling.js';
 
 /** Call one of the quota SQL functions with the service-role key. */
 const rpc = (fn: 'consume_quota' | 'refund_quota', body: Record<string, unknown>) =>
@@ -24,19 +25,24 @@ const rpc = (fn: 'consume_quota' | 'refund_quota', body: Record<string, unknown>
  * instances). Calls the `consume_quota` SQL function with the service-role key.
  */
 export const consumeQuota = async (userId: string, op: string, cost: number): Promise<boolean> => {
-  if (!env.supabaseServiceKey) return true; // quota disabled until the key is set
-  // Fail open on infra errors, a lost connection too, so students aren't blocked by an outage.
+  // Nobody counts without the key. On the live site the small backup limit holds then; locally there's none.
+  if (!env.supabaseServiceKey) return !env.isProduction || backupAllows(userId, cost);
+  // An outage of the counter doesn't lock students out, but it doesn't open the AI for good either (ceiling.ts).
   try {
     const res = await rpc('consume_quota', {
       p_user: userId, p_op: op, p_cost: cost,
       p_daily_limit: env.dailyLimit, p_rpm: env.perMinuteLimit,
     });
-    if (res.ok) return (await res.json()) === true;
+    if (res.ok) {
+      const ok = (await res.json()) === true;
+      if (ok) spent('ai_usage', cost);
+      return ok;
+    }
     console.error('quota check failed', res.status, await res.text().catch(() => ''));
   } catch (err) {
     console.error('quota check failed', err);
   }
-  return true;
+  return backupAllows(userId, cost);
 };
 
 /**
@@ -48,7 +54,8 @@ export const refundQuota = async (userId: string, op: string, cost: number): Pro
   if (!env.supabaseServiceKey || cost <= 0) return;
   try {
     const res = await rpc('refund_quota', { p_user: userId, p_op: op, p_cost: cost });
-    if (!res.ok) console.error('quota refund failed', res.status, await res.text().catch(() => ''));
+    if (res.ok) spent('ai_usage', -cost);
+    else console.error('quota refund failed', res.status, await res.text().catch(() => ''));
   } catch (err) {
     console.error('quota refund failed', err);
   }
@@ -75,6 +82,7 @@ export const refundIfCharged = async (req: AuthedRequest, err: unknown): Promise
 export const quota = (op: string, cost = 1) =>
   async (req: AuthedRequest, res: Response, next: NextFunction) => {
     if (req.demo) return next();
+    if (!(await roomForAll('ai_usage', cost))) return res.status(429).json({ error: 'The AI has reached its limit for today, for everybody together. It is back tomorrow.', code: 'everybody' });
     const ok = await consumeQuota(req.userId!, op, cost);
     if (!ok) return res.status(429).json({ error: 'You have reached your AI limit for now. Please try again later.' });
     req.quotaCharge = { op, cost };

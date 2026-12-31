@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { audioStore } from './audioStore';
 import { storage } from '@/lib/storage';
 import { knownAccount } from '@/lib/account';
+import { allRows } from '@/lib/allRows';
 import { withCopy } from '@/lib/copies';
 import { isConnectionError } from '@/lib/connection';
 import { lectureSaved, saveLectureLater, waiting } from '@/lib/outbox';
@@ -83,6 +84,8 @@ const readDemo = (): Lecture[] => {
 };
 const writeDemo = (all: Lecture[]) => storage.set(DEMO_KEY, JSON.stringify(all));
 
+/** Lectures with their text or cards are big: this many at once. */
+const WHOLE = 100;
 const LIST_COLUMNS = 'id, title, source, status, duration_sec, created_at';
 /** True when a query failed because a column (from a migration not run yet) doesn't exist. */
 const missingColumn = (error: { code?: string } | null) => error?.code === '42703' || error?.code === 'PGRST204';
@@ -103,10 +106,10 @@ export const lectureRepo = {
     return (await withCopy('lectures', async () => {
       // Newest columns first; fall back when a migration hasn't been run yet.
       for (const cols of [`${LIST_COLUMNS}, folder_id, favorite`, `${LIST_COLUMNS}, folder_id`, LIST_COLUMNS]) {
-        const { data, error } = await db.from('lectures').select(cols).order('created_at', { ascending: false });
+        const { data, error } = await allRows<LectureSummary>((from, to) => db.from('lectures').select(cols).order('created_at', { ascending: false }).order('id').range(from, to));
         if (missingColumn(error)) continue;
         if (error) throw error;
-        return data as unknown as LectureSummary[];
+        return data!;
       }
       return [];
     })).map(withWaiting);
@@ -115,9 +118,10 @@ export const lectureRepo = {
   /** Every lecture's transcript and notes, for searching across all of them. */
   async searchable(): Promise<SearchableLecture[]> {
     if (!supabase) return readDemo().map((l) => ({ id: l.id, title: l.title, segments: l.segments, notes: l.notes, created_at: l.created_at }));
-    const { data, error } = await supabase.from('lectures').select('id, title, segments, notes, created_at').order('created_at', { ascending: false });
+    const db = supabase;
+    const { data, error } = await allRows<SearchableLecture>((from, to) => db.from('lectures').select('id, title, segments, notes, created_at').order('created_at', { ascending: false }).order('id').range(from, to), WHOLE);
     if (error) throw error;
-    return data as SearchableLecture[];
+    return data!;
   },
 
   /** Lectures in a folder ('all', 'none' or a folder id) with what's needed to study them. */
@@ -133,12 +137,14 @@ export const lectureRepo = {
     let loading = studying.get(key);
     if (!loading) {
       loading = withCopy(`study:${folder}`, async () => {
-        let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
-        if (folder === 'none') q = q.is('folder_id', null);
-        else if (folder !== 'all') q = q.eq('folder_id', folder);
-        const { data, error } = await q.order('created_at');
+        const { data, error } = await allRows<StudyLecture>((from, to) => {
+          let q = db.from('lectures').select('id, title, created_at, status, folder_id, flashcards, quiz').eq('status', 'ready');
+          if (folder === 'none') q = q.is('folder_id', null);
+          else if (folder !== 'all') q = q.eq('folder_id', folder);
+          return q.order('created_at').order('id').range(from, to);
+        }, WHOLE);
         if (error) throw error;
-        return data as StudyLecture[];
+        return data!;
       }).finally(() => studying.delete(key));
       studying.set(key, loading);
     }

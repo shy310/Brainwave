@@ -475,6 +475,31 @@ delete from auth.users where id in ('dddddddd-0000-0000-0000-000000000004', 'eee
 select pg_temp.ok((select count(*) from public.account_ages) = 0, 'deleted account: age gone');
 delete from public.study_groups where name = 'Dana group';
 
+-- ── Texts far longer than the app makes ─────────────────────────────────────
+reset role;
+create function pg_temp.too_long(q text, rule text) returns void language plpgsql as $$
+declare c text;
+begin
+  begin execute q; exception when check_violation then get stacked diagnostics c = constraint_name; end;
+  if c is distinct from rule then raise exception 'FAILED: % should stop this, but got %', rule, coalesce(c, 'no refusal'); end if;
+end $$;
+insert into auth.users (id, email, raw_user_meta_data) values ('abababab-0000-0000-0000-000000000009', 'long@x.test', jsonb_build_object('full_name', repeat('Name ', 5000)));
+select pg_temp.ok((select char_length(display_name) from public.profiles where id = 'abababab-0000-0000-0000-000000000009') = 60, 'a very long name at sign-up is cut, and the account is made');
+set role authenticated;
+select pg_temp.as_user('abababab-0000-0000-0000-000000000009');
+select pg_temp.too_long($q$update public.profiles set display_name = repeat('a', 5000) where id = auth.uid()$q$, 'profiles_name_length');
+select pg_temp.too_long($q$update public.profiles set tutor_style = repeat('a', 5000) where id = auth.uid()$q$, 'profiles_style_length');
+-- The longest lecture the app can make, in Hebrew, with notes and marks, still fits and can be changed.
+insert into public.lectures (id, user_id, title, source, segments, notes, marks) values ('abababab-0000-0000-0000-0000000000aa', auth.uid(), 'Long', 'text',
+  (select jsonb_agg(jsonb_build_object('start', i, 'text', repeat('שלום ', 60))) from generate_series(1, 1000) i), jsonb_build_object('summary', repeat('סיכום ', 20000)), array_fill(1.5::real, array[200]));
+update public.lectures set title = 'Longer' where id = 'abababab-0000-0000-0000-0000000000aa';
+select pg_temp.too_long($q$update public.lectures set segments = jsonb_build_array(jsonb_build_object('start', 0, 'text', repeat('a', 5000000))) where user_id = auth.uid()$q$, 'lectures_segments_size');
+select pg_temp.too_long($q$update public.lectures set notes = jsonb_build_object('summary', repeat('a', 5000000)) where user_id = auth.uid()$q$, 'lectures_notes_size');
+select pg_temp.too_long($q$insert into public.lectures (user_id, title, source, flashcards) values (auth.uid(), 'x', 'text', jsonb_build_object('cards', repeat('a', 5000000)))$q$, 'lectures_cards_size');
+select pg_temp.ok((select title from public.lectures where user_id = auth.uid()) = 'Longer', 'a refused text changes nothing');
+reset role;
+delete from auth.users where id = 'abababab-0000-0000-0000-000000000009';
+
 -- ── Deleting an account removes everything ────────────────────────────────
 reset role;
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';

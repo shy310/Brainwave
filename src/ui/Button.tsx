@@ -16,7 +16,7 @@ const VARIANTS: Record<Variant, string> = {
   onColor: 'text-white ring-2 ring-inset ring-white/60 hover:bg-white/12',
 };
 const SIZES: Record<Size, string> = {
-  sm: 'min-h-10 px-3.5 text-[15px] gap-1.5',
+  sm: 'min-h-10 px-3.5 text-[0.9375rem] gap-1.5',
   md: 'min-h-12 px-5 text-base gap-2',
   lg: 'min-h-12 px-6 text-base gap-2',
   xl: 'min-h-14 px-7 text-lg gap-2.5',

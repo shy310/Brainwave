@@ -38,12 +38,12 @@ const RowInner = ({ icon: Icon, label, value, danger, hint, trailing }: RowBase 
       <span className={cn('block font-semibold', danger && 'text-rose-600 dark:text-rose-300')}>{label}</span>
       {hint && <span className="mt-0.5 block text-sm text-muted">{hint}</span>}
     </span>
-    {value != null && <span className="min-w-0 max-w-[45%] truncate text-end text-sm text-muted">{value}</span>}
+    {value != null && <span className="min-w-0 max-w-[45%] truncate text-end text-sm text-muted big:order-last big:w-full big:max-w-none big:whitespace-normal big:text-start">{value}</span>}
     {trailing}
   </>
 );
 
-const rowClass = 'flex min-h-14 w-full items-center gap-3.5 py-2.5 text-start hover:text-link focus-visible:-outline-offset-2';
+const rowClass = 'flex big:flex-wrap min-h-14 w-full items-center gap-3.5 py-2.5 text-start hover:text-link focus-visible:-outline-offset-2';
 
 /** A row that opens something (a link or an action), with a chevron. */
 export const ListRow = (props: RowBase & ({ to: string; onClick?: never } | { onClick: () => void; to?: never }) & { chevron?: boolean }) => {
@@ -56,7 +56,7 @@ export const ListRow = (props: RowBase & ({ to: string; onClick?: never } | { on
 
 /** A row with no action: a label and whatever control or value sits at its end. */
 export const ListItem = ({ children, ...base }: RowBase & { children?: ReactNode }) => (
-  <div className="flex min-h-14 items-center gap-3.5 py-2.5"><RowInner {...base} trailing={children} /></div>
+  <div className="flex min-h-14 items-center gap-3.5 py-2.5 big:flex-wrap"><RowInner {...base} trailing={children} /></div>
 );
 
 /** A row that opens in place to show its editor ("the list is the editor"). */

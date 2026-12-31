@@ -18,7 +18,7 @@ export const TryNow = ({ topicId }: { topicId: string }) => {
             <li key={x.id} className="border-b-[1.5px] border-line">
               <Link to={x.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
                 <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
-                <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link">{x.title}</span><span className="block text-[14.5px] text-muted">{x.body}</span></span>
+                <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link">{x.title}</span><span className="block text-[0.90625rem] text-muted">{x.body}</span></span>
               </Link>
             </li>
           );

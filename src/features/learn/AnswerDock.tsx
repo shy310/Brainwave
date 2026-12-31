@@ -45,6 +45,12 @@ export const AnswerDock = ({ handle, tone, title, children, button, beside, wave
   const { locale } = useI18n(), tx = DOCK_TEXTS[locale];
   const sheet = useRef<HTMLElement>(null), bar = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement>(null);
   const [tall, setTall] = useState(false);
+  // With large text what stands beside the button gets a line of its own, so the bar is higher: the sheet must know.
+  useLayoutEffect(() => {
+    const b = bar.current; if (!b || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => b.parentElement?.style.setProperty('--bar', `${b.offsetHeight}px`)); watch.observe(b);
+    return () => watch.disconnect();
+  }, []);
   const [top, setTop] = useState(0);
   /** Where the sheet's upper edge was before it changed, so it goes on from there. */
   const from = useRef<number | null>(null);
@@ -149,8 +155,9 @@ export const AnswerDock = ({ handle, tone, title, children, button, beside, wave
           </section>
         )}
         <div ref={bar} className="relative pb-[env(safe-area-inset-bottom)]">
-          <div className={cn(inner, 'flex h-20 items-center gap-2 short:h-[4.5rem]')}>
-            <div className="flex min-w-0 flex-1 items-center gap-2">{beside}</div>
+          <div className={cn(inner, 'flex min-h-20 flex-wrap items-center gap-2 py-2 short:min-h-[4.5rem]')}>
+            {/* Takes the room the button leaves. Too narrow for its longest word, it stands above the button. */}
+            <div className="flex min-w-min flex-[1000_1_0] items-center gap-2">{beside}</div>
             {button}
           </div>
         </div>

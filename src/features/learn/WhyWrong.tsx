@@ -93,7 +93,7 @@ export const WhyWrong = ({ facts, now }: { facts: Omit<WhyWrongInput, 'followUps
         {turns.map((turn, i) => turn.role === 'user' ? (
           <p key={i} className="ms-auto w-fit max-w-[85%] rounded-xl bg-navy px-4 py-2 text-white" dir="auto">{turn.content}</p>
         ) : turn.content ? (
-          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-[17px] leading-relaxed" />
+          <div key={i} className={cn(streaming && i === turns.length - 1 && 'ai-streaming')}><Rich text={turn.content} className="text-[1.0625rem] leading-relaxed" />
             {!(streaming && i === turns.length - 1) && <SumCheck text={turn.content} student={[facts.given, ...(facts.options ?? []), ...turns.flatMap((x) => (x.role === 'user' ? [x.content] : []))]} />}</div>
         ) : (
           <p key={i} className="text-sm text-muted"><Shimmer text={tw.thinking} /></p>

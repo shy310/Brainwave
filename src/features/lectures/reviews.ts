@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
+import { allRows } from '@/lib/allRows';
+import { useReturns } from '@/lib/useReturns';
 import { withCopy } from '@/lib/copies';
 import { isConnectionError } from '@/lib/connection';
 import { saveRow, waiting } from '@/lib/outbox';
@@ -29,11 +31,11 @@ export const reviewRepo = {
     if (!supabase) return new Map(Object.entries(readDemo()));
     const db = supabase;
     const rows = await withCopy('reviews', async () => {
-      const { data, error } = await db.from('card_reviews').select('card_key, lecture_id, box, due_at, reviews, lapses, last_at, first_at');
+      const { data, error } = await allRows<Row>((from, to) => db.from('card_reviews').select('card_key, lecture_id, box, due_at, reviews, lapses, last_at, first_at').order('card_key').range(from, to));
       // No connection isn't "nothing reviewed yet": treating every card as new would overwrite real progress.
       if (error && isConnectionError(error)) throw error;
       if (error) console.warn('Card reviews unavailable (migration 0010 not run?)', error.message);
-      return (data ?? []) as Row[];
+      return data ?? [];
     });
     const all = new Map(rows.map((r) => [r.card_key, fromRow(r)]));
     // Answers the server doesn't have yet.
@@ -117,12 +119,13 @@ export const unrateFrom = (states: { current: Promise<Map<string, CardState>> | 
 /** How many flashcards are due for review now, across all lectures. Null while that isn't known: loading, or the list couldn't be loaded. */
 export const useDueCount = () => {
   const [due, setDue] = useState<number | null>(null);
+  const returns = useReturns();
   useEffect(() => {
     let alive = true;
     void import('./repo').then(({ lectureRepo }) => Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()]))
       .then(([lectures, states]) => { if (alive) setDue(dueCount(reviewCards(lectures, (l) => l.title), states, Date.now())); })
       .catch(() => { if (alive) setDue(null); });
     return () => { alive = false; };
-  }, []);
+  }, [returns]);
   return due;
 };

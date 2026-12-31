@@ -35,7 +35,8 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText('Card two?')).toBeVisible();
     await flip(); await rateAs(tr.good);
     await expect(page.getByText(tr.done)).toBeVisible();
-    await expect(page.getByText(tr.doneBody(4))).toBeVisible();
+    // Four answers, but three cards.
+    await expect(page.getByText(tr.doneBody(3))).toBeVisible();
     await expect(page.getByText(new RegExp(tr.next('').trim()))).toBeVisible();
 
     // Nothing is due until tomorrow.

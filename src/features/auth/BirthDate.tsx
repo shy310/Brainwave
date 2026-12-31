@@ -31,7 +31,7 @@ export const BirthDate = ({ value, onChange, wrong }: { value: Birth; onChange: 
   const note = `${id}-note`;
   return (
     <fieldset className="space-y-1.5" aria-describedby={note}>
-      <legend className="mb-1.5 block text-[15px] font-semibold text-fg">{tx.born}</legend>
+      <legend className="mb-1.5 block text-[0.9375rem] font-semibold text-fg">{tx.born}</legend>
       <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_5.5rem] gap-2">
         <Input inputMode="numeric" autoComplete="bday-day" aria-label={tx.day} placeholder={tx.day} aria-invalid={wrong && !birth} value={value.day} onChange={(e) => onChange({ ...value, day: digits(e.target.value, 2) })} />
         <Select autoComplete="bday-month" aria-label={tx.month} aria-invalid={wrong && !birth} value={value.month} onChange={(e) => onChange({ ...value, month: e.target.value })}>

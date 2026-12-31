@@ -93,11 +93,12 @@ for (const lang of ['en', 'he'] as const) {
     await page.getByRole('button', { name: tl.yt.go }).click();
     await expect(page.getByText(tl.yt.reading)).toBeVisible();
 
-    // Leave without being asked to stay: it goes on behind a chip in the corner, and Wave works on it.
+    // Leave without being asked to stay: it goes on behind a chip. Wave would hide a subject here, so he stays away.
     await openTool(page, t, '/learn');
     await expect(page).toHaveURL(/\/learn$/);
     const chip = page.getByRole('button', { name: t.jobs.count(1) });
-    await expect(page.locator('.wave-self')).toBeVisible();
+    await expect(chip).toBeVisible();
+    await expect(page.locator('.wave-self')).toBeHidden();
     await chip.click();
     await expect(page.getByText(t.jobs.doing.youtube)).toBeVisible();
     await chip.click();
@@ -136,7 +137,7 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByRole('alert')).toHaveText(tl.doc.legacy);
 
     // Or paste the text.
-    await page.getByRole('button', { name: tl.doc.paste }).click();
+    await page.getByRole('button', { name: tl.pasteText }).click();
     await page.getByLabel(tl.textPlaceholder).fill('Today we covered limits, continuity and the definition of the derivative in detail.');
     await page.getByRole('button', { name: tl.create }).click();
     await expect(page).toHaveURL(/\/lectures\/(?!new)[\w-]+$/, { timeout: 20_000 });

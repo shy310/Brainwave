@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { MessageCircle, Plus, Search } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Drop } from '@/ui/Logo';
+import { reducedMotion } from '@/ui/motion';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
 import { ASK, NAV, activeItem } from './nav';
@@ -20,6 +21,9 @@ import { useIsFullPage, useIsSmallMenu, useIsStudying, useTabBarHidden } from '.
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 import { JobsChip } from './JobsTray';
 import { OfflineBar } from './OfflineBar';
+
+/** On its own page already: the same tap goes to the top, as in other apps. A link to where one is does nothing by itself. */
+const toTop = (to: string) => () => { if (window.location.pathname === to) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' }); };
 
 /**
  * The app's frame. The pages are white sheets on Wave's pale blue; the menu stands on the blue beside them, with
@@ -56,18 +60,18 @@ export const AppShell = () => {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t.nav.skip}
       </a>
-      <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-30 print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
+      <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-[31] print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
         <div className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
-          <Link to="/" aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
+          <Link to="/" onClick={toTop('/')} aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
             <Drop className="h-8 w-7 shrink-0" />
-            <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[419px]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
+            <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
           <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t-[1.5px] max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
             <ul className="grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
               <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3 low:mb-2">
                 <button type="button" onClick={() => setMaking(true)} aria-label={t.shell.create} title={t.shell.create}
-                  className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[17px] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
+                  className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[1.0625rem] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
                   <Plus className="size-6 lg:size-5" weight="bold" aria-hidden="true" />
                   <span aria-hidden="true" className={cn('max-lg:hidden', small && 'lg:hidden')}>{t.shell.create}</span>
                 </button>
@@ -76,8 +80,8 @@ export const AppShell = () => {
                 const Icon = TOOL_META[item.tool].icon, on = item === here;
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
-                    <Link to={item.to} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
-                      className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[12px] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[16.5px]',
+                    <Link to={item.to} onClick={toTop(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                      className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
                         small && 'lg:justify-center', on ? 'text-link lg:bg-surface lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
                       <span className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', on && 'max-lg:bg-surface-2')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
                       <span className={cn('line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
@@ -91,7 +95,7 @@ export const AppShell = () => {
             <Streak />
             {!focusing && <>
               <Link to={ASK.to} aria-label={ASK.label(t)} title={ASK.label(t)} aria-current={here === ASK ? 'page' : undefined} className={cn('menu-key flex size-10 items-center justify-center rounded-xl lg:hidden', here === ASK && 'bg-surface-2 text-link')}>
-                <MessageCircle className="size-[1.4rem]" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" />
+                <MessageCircle className="size-5.5" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" />
               </Link>
               <Link to="/search" aria-label={t.nav.find} title={t.nav.find} aria-keyshortcuts="Control+K Meta+K" className="menu-key flex size-10 items-center justify-center rounded-xl"><Search className="size-5" aria-hidden="true" /></Link>
             </>}
@@ -103,6 +107,7 @@ export const AppShell = () => {
       </header>
       <div className={cn('min-w-0', !bare && 'lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[1.75rem] lg:bg-bg lg:my-3 lg:me-3 lg:overflow-x-clip print:m-0')}>
         <FocusBar />
+        {!bare && <JobsChip line />}
         <main id="main" className={cn(studying ? 'px-4 pb-4 pt-2 sm:px-6 sm:pt-4' : full ? 'print:p-0' : 'mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-9 low:pt-6 print:max-w-none print:p-0')}>
           <div className={cn(full && 'has-[p]:px-4 has-[p]:pt-4 sm:has-[p]:px-8')}>
             <ClassReminders />
@@ -114,7 +119,7 @@ export const AppShell = () => {
           </div>
         </main>
       </div>
-      {!bare && <JobsChip above={!noTabs} />}
+      {!bare && <JobsChip />}
 
       <CreateSheet open={making} onClose={() => setMaking(false)} />
     </div>

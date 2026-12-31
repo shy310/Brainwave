@@ -9,7 +9,7 @@ import type { Notes } from '@shared/lectures';
 import { cn } from '@/lib/cn';
 import { NoteVisual } from './NoteVisual';
 
-const HEAD = 'text-[1.5em] font-extrabold leading-[1.18] tracking-tight';
+const HEAD = 'text-[1.5em] big:text-[min(1.6rem,8.5vw)] font-extrabold leading-[1.18] tracking-tight';
 
 /**
  * Lecture notes as one document: a lead summary, sections, key terms, practice
@@ -25,7 +25,7 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
       <article className="notes-doc min-w-0 max-w-[42.5rem] space-y-11 text-[1.125em] leading-[1.68] [overflow-wrap:anywhere] print:max-w-none print:space-y-6 print:text-[1em]">
           <section className="break-inside-avoid">
             <h2 data-read="hs" className="sr-only print:not-sr-only print:mb-1 print:font-bold">{t.lectures.summary}</h2>
-            <div data-block="summary" data-read="summary" className="text-[1.14em] font-medium leading-[1.52] text-fg"><Rich text={notes.summary} /></div>
+            <div data-block="summary" data-read="summary" className="text-[1.14em] font-medium leading-[1.52] text-fg big:text-[1em]"><Rich text={notes.summary} /></div>
           </section>
           {notes.sections.map((s, i) => (
             <section key={i} className="break-inside-avoid">

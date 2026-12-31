@@ -26,7 +26,7 @@ const Sign = ({ icon: Icon, hue, className }: { icon: IconType; hue: Hue; classN
 );
 const Row = ({ icon, hue, name, what }: { icon: IconType; hue: Hue; name: string; what: string }) => <>
   <Sign icon={icon} hue={hue} className="size-11 rounded-[0.85rem]" />
-  <span className="min-w-0 flex-1 text-start"><span className="block font-bold leading-snug">{name}</span><span className="block text-[14.5px] leading-snug text-fg/80">{what}</span></span>
+  <span className="min-w-0 flex-1 text-start"><span className="block font-bold leading-snug">{name}</span><span className="block text-[0.90625rem] leading-snug text-fg/80">{what}</span></span>
 </>;
 const row = 'press group flex min-h-16 w-full items-center gap-3 rounded-2xl p-2.5';
 
@@ -95,7 +95,7 @@ export const LectureTools = ({ lecture, view, onView, onAsk }: Props) => {
 /** The phone's bar on a lecture: the five tools, always one tap away. */
 export const LectureDock = ({ lecture, view, onView, onAsk }: Props) => {
   const { t, locale } = useI18n(), x = LECTURE_TEXTS[locale], id = lecture.id;
-  const cell = 'group flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[12.5px] font-semibold leading-tight';
+  const cell = 'group flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[min(0.78125rem,3.5vw)] font-semibold leading-tight';
   const icon = (Icon: IconType, hue: Hue) => <Sign icon={Icon} hue={hue} className="h-8 w-11 rounded-xl" />;
   return (
     <nav aria-label={x.tools} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-[1.5px] border-line bg-surface pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden">

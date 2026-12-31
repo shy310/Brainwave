@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClipboardPaste, FileUp, Link2 } from '@/ui/icons';
 import { useLocation } from 'react-router';
 import { useT } from '@/i18n';
@@ -9,9 +9,10 @@ import { Input, Textarea } from '@/ui/Field';
 import { ApiError, getApi } from '@/lib/api';
 import { Spinner } from '@/ui/Spinner';
 import { MAX_TRANSCRIPT_CHARS, type LectureLanguage } from '@shared/lectures';
-import { DOC_ACCEPT, DocumentError, docKind, documentText } from './documentText';
+import { DOC_ACCEPT, DocumentError, documentText, realKind } from './documentText';
 import { PdfSource, type SourceProps } from './PdfSource';
 import { PhotoSource } from './PhotoSource';
+import { pasteDraft } from './pasteDraft';
 import { lectureRepo } from './repo';
 import { SlidesPicker, type Slides } from './SlidesPicker';
 
@@ -31,8 +32,10 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
   const toMessage = useAiError();
   const input = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<Picked>(null);
-  const [pasting, setPasting] = useState(false);
-  const [text, setText] = useState('');
+  // Text that was pasted and not used yet comes back, also after leaving the page or closing the browser.
+  const [text, setText] = useState(pasteDraft.get);
+  const [pasting, setPasting] = useState(() => text.trim() !== '');
+  const keepText = (next: string) => { setText(next); pasteDraft.set(next); };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { state } = useLocation() as { state: { link?: string } | null };
@@ -52,9 +55,8 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
     if (!files.length) return;
     setError('');
     const first = files[0];
-    const kind = docKind(first.name, first.type);
-    if (kind === 'pdf') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'pdf') }); return; }
-    if (kind === 'image') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'image') }); return; }
+    const kinds = await Promise.all(files.map(realKind)), kind = kinds[0];
+    if (kind === 'pdf' || kind === 'image') { setPicked({ kind, files: files.filter((_, i) => kinds[i] === kind) }); return; }
     if (first.size > MAX_DOC_BYTES) { setError(t.lectures.fileTooBig); return; }
     setBusy(true);
     onBusy(true);
@@ -69,6 +71,10 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
       onBusy(false);
     }
   };
+
+  // Opened by the button at the bottom: the box comes up from behind the menu bar.
+  const box = useRef<HTMLDivElement>(null), opened = useRef(pasting);
+  useEffect(() => { if (pasting && !opened.current) box.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); opened.current = pasting; }, [pasting]);
 
   // A web page: the server fetches it and keeps the article's text.
   const fromLink = async (e: React.FormEvent) => {
@@ -98,7 +104,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
     setError('');
     setBusy(true);
     onBusy(true);
-    try { await save(body, 'text', '', language); } catch (err) { setError(toMessage(err) || t.auth.errors.generic); } finally { setBusy(false); onBusy(false); }
+    try { await save(body, 'text', '', language); pasteDraft.set(''); } catch (err) { setError(toMessage(err) || t.auth.errors.generic); } finally { setBusy(false); onBusy(false); }
   };
 
   if (picked) {
@@ -112,14 +118,14 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
         onChange={(e) => { void choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
       {error && <Alert tone="error">{error}</Alert>}
       {pasting ? (
-        <div className="space-y-3">
+        <div ref={box} className="scroll-mt-20 space-y-3">
           <p className="text-sm text-muted">{t.lectures.textHint}</p>
           {/* Slides from the class can go with pasted notes too. */}
           <SlidesPicker value={slides} onChange={onSlides} />
           <Textarea aria-label={t.lectures.textPlaceholder} placeholder={t.lectures.textPlaceholder} rows={10} dir="auto"
-            value={text} onChange={(e) => { setText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus data-first-field />
+            value={text} onChange={(e) => { keepText(e.target.value); setError(''); }} maxLength={MAX_TRANSCRIPT_CHARS} disabled={busy} autoFocus data-first-field />
           <Button size="lg" block loading={busy} onClick={() => void fromText()}>{t.lectures.create}</Button>
-          <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto block text-sm font-medium text-link hover:underline ">{td.file}</button>
+          <button type="button" onClick={() => { setPasting(false); setError(''); }} className="mx-auto flex min-h-11 items-center px-3 font-semibold text-link hover:underline">{td.file}</button>
         </div>
       ) : busy ? (
         <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{td.reading}</p>
@@ -127,18 +133,15 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
         <div className="space-y-3">
           <p className="text-muted">{td.hint}</p>
           <Button size="lg" block icon={<FileUp className="size-5" />} onClick={() => input.current?.click()}>{td.choose}</Button>
-          <form onSubmit={(e) => void fromLink(e)} className="flex gap-2">
-            <div className="relative min-w-0 flex-1">
+          <Button size="lg" block variant="secondary" icon={<ClipboardPaste className="size-5" />} onClick={() => { setPasting(true); setError(''); }}>{t.lectures.pasteText}</Button>
+          <form onSubmit={(e) => void fromLink(e)} className="flex flex-wrap gap-2">
+            <div className="relative min-w-0 flex-[1_1_11rem]">
               <Link2 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <Input type="text" inputMode="url" aria-label={td.link} placeholder={td.linkPlaceholder} value={link} onChange={(e) => { setLink(e.target.value); setError(''); }}
                 className="ps-9" dir="ltr" autoComplete="off" />
             </div>
-            <Button type="submit" variant="secondary" disabled={!link.trim()}>{td.read}</Button>
+            <Button type="submit" variant="secondary" className="big:grow" disabled={!link.trim()}>{td.read}</Button>
           </form>
-          <button type="button" onClick={() => { setPasting(true); setError(''); }}
-            className="mx-auto flex items-center gap-1.5 text-sm font-medium text-link hover:underline ">
-            <ClipboardPaste className="size-4" aria-hidden="true" />{td.paste}
-          </button>
         </div>
       )}
     </div>

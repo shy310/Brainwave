@@ -26,6 +26,8 @@ export interface FocusState {
   task?: string;
   /** Counts up and rings only at the very end: the student decides when to stop. */
   open?: boolean;
+  /** Ended by the student before the time was up. */
+  stopped?: boolean;
   /** The length that was chosen (minutes): „five more” and stopping early change `focusMs`, not this. */
   chosen?: number;
 }
@@ -38,9 +40,9 @@ export const focusLogic = {
   /** The same kind of round again. */
   again: (s: FocusState, now: number): FocusState => focusLogic.start(s.chosen ?? s.focusMs / MIN, now, { task: s.task, open: s.open }),
   /** Not now, I'm in the middle of something: the round goes on for a few minutes. */
-  more: (s: FocusState, now: number): FocusState => ({ ...s, phase: 'focus', focusMs: s.focusMs + MORE_MINUTES * MIN, endsAt: now + MORE_MINUTES * MIN, pausedLeft: null }),
+  more: (s: FocusState, now: number): FocusState => ({ ...s, stopped: undefined, phase: 'focus', focusMs: s.focusMs + MORE_MINUTES * MIN, endsAt: now + MORE_MINUTES * MIN, pausedLeft: null }),
   /** Enough for now: the round ends here, with the time that was really spent. */
-  stop: (s: FocusState, now: number): FocusState => ({ ...s, phase: 'focusDone', focusMs: focusLogic.focused(s, now), endsAt: now, pausedLeft: null }),
+  stop: (s: FocusState, now: number): FocusState => ({ ...s, phase: 'focusDone', focusMs: focusLogic.focused(s, now), endsAt: now, pausedLeft: null, stopped: true }),
   left: (s: FocusState, now: number) => (s.pausedLeft ?? Math.max(0, s.endsAt - now)),
   pause: (s: FocusState, now: number): FocusState => (s.pausedLeft !== null ? s : { ...s, pausedLeft: Math.max(0, s.endsAt - now) }),
   resume: (s: FocusState, now: number): FocusState => (s.pausedLeft === null ? s : { ...s, endsAt: now + s.pausedLeft, pausedLeft: null }),

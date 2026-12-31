@@ -8,13 +8,14 @@ import { lectureTitle } from '@/features/lectures/title';
 import { lectureRepo, type StudyLecture } from '@/features/lectures/repo';
 import { reviewCards, reviewRepo } from '@/features/lectures/reviews';
 import { examLectures } from './examRepo';
+import { askedStore, weakLectures } from './asked';
 
 /** Everything an exam needs from the study data: its lectures, flashcard knowledge, readiness. */
 export const useStudyPool = () => {
   const { t, locale } = useI18n();
   const [pool, setPool] = useState<StudyLecture[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => {
     Promise.all([lectureRepo.studyMaterial('all'), reviewRepo.list()])
       .then(([p, s]) => { setPool(p); setStates(s); })
@@ -25,13 +26,14 @@ export const useStudyPool = () => {
 };
 
 /** An exam's lectures (the likely topics first, when there's a prediction), what was gone over, and the plan for the days left. */
-export const planFor = (exam: Exam, lectures: StudyLecture[], states: Map<string, CardState>, title: (l: StudyLecture) => string, today = localDay()) => {
+export const planFor = (exam: Exam, lectures: StudyLecture[], states: Map<string, CardState>, title: (l: StudyLecture) => string, today = localDay(), asked = askedStore.of(exam.id)) => {
   const all = lectures.map((l) => l.id);
   const ids = exam.prediction ? rankLectures(all, exam.prediction.topics) : all;
   const seen = new Map<string, (number | undefined)[]>();
-  for (const c of reviewCards(lectures, title)) seen.set(c.lectureId, [...(seen.get(c.lectureId) ?? []), states.get(c.key)?.first]);
+  const cards = reviewCards(lectures, title), now = Date.now();
+  for (const c of cards) seen.set(c.lectureId, [...(seen.get(c.lectureId) ?? []), states.get(c.key)?.first]);
   const learned = learnedSoFar(ids.map((id) => ({ id, firstSeen: seen.get(id) ?? [] })), exam.learned, (ms) => localDay(new Date(ms)));
-  return { ids, learned, days: ids.length ? examPlan(ids, today, exam.date, learned) : [] };
+  return { ids, learned, days: ids.length ? examPlan(ids, today, exam.date, learned, { weak: weakLectures(ids, asked), due: cards.filter((c) => (states.get(c.key)?.due ?? Infinity) <= now).length }) : [] };
 };
 
 export const examStatus = (exam: Exam, pool: StudyLecture[], states: Map<string, CardState>, title: (l: StudyLecture) => string, today = localDay()) => {

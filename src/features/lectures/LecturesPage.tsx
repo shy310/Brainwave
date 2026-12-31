@@ -15,6 +15,8 @@ import { linkButton } from '@/ui/linkButton';
 import { lectureTitle } from './title';
 import { storage } from '@/lib/storage';
 import { lectureRepo, type LectureSummary } from './repo';
+import { useFailed } from '@/lib/useFailed';
+import { NoConnection } from '@/ui/NoConnection';
 import { arrangeLectures, folderRepo, type Folder, type SortKey } from './folders';
 import { useDragReorder } from './useDragReorder';
 import { UpNextBanner } from '@/features/schedule/UpNext';
@@ -51,11 +53,12 @@ export default function LecturesPage() {
   const [editing, setEditing] = useState<{ lecture: LectureSummary; mode: 'rename' | 'move' } | null>(null);
   const [lectureName, setLectureName] = useState('');
 
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => {
     Promise.all([lectureRepo.list(), folderRepo.list()])
       .then(([l, f]) => { setItems(l); setFolders(f); })
-      .catch((err) => { console.error(err); setError(true); });
-  }, []);
+      .catch(fail);
+  }, [attempt, fail]);
 
   const known = useKnown();
 
@@ -164,7 +167,7 @@ export default function LecturesPage() {
       <UpNextBanner />
 
       {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
-      {!items && !error && <Loading label={t.common.loading} />}
+      {!items && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
 
       {items?.length === 0 && (
         <EmptyState title={t.lectures.empty} body={<>{t.lectures.emptyBody} {t.lectures.example.body}</>} action={(
@@ -200,18 +203,18 @@ export default function LecturesPage() {
           </nav>
 
           <div className="min-w-0 space-y-5">
-          <div className="flex gap-2">
+          <div className="flex gap-2 big:flex-col">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11" dir="auto" />
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
+              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11 big:ps-7 big:pe-2" dir="auto" />
             </div>
-            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[359px]:max-w-36 sm:max-w-48">
+            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[22.4375rem]:max-w-36 big:max-w-none! sm:max-w-48">
               {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
             </Select>
           </div>
 
           {creating && (
-            <form onSubmit={createFolder} className="flex gap-2">
+            <form onSubmit={createFolder} className="flex gap-2 big:flex-wrap">
               <Input aria-label={tl.folderName} placeholder={tl.folderName} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} autoFocus dir="auto" />
               <Button type="submit">{tl.create}</Button>
               <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>
@@ -241,10 +244,10 @@ export default function LecturesPage() {
 
           {activeFolder !== 'none' && activeFolder !== 'favorites' && (activeFolder === 'all' ? items!.length : count(activeFolder)) > 0 && (
             <div className="flex flex-wrap gap-2">
-              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem] sm:flex-none')}>
                 <BookOpenCheck className="size-5 shrink-0" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
               </Link>
-              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[15px] sm:flex-none')}>
+              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem] sm:flex-none')}>
                 <Gamepad2 className="size-5 shrink-0" aria-hidden="true" />{t.game.play}
               </Link>
             </div>
@@ -256,7 +259,7 @@ export default function LecturesPage() {
           )}
 
           {shown.length > 0 && (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 max-[339px]:grid-cols-1 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 max-[21.1875rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
               {shown.map((l) => (
                 // Right-click, long-press or the ⋯ button for Rename, Favorite, Move and Delete.
                 <li key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>

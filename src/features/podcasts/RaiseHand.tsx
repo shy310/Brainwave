@@ -143,7 +143,7 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
               l.speaker === 0 ? 'bg-brand-600 text-white' : 'bg-brand-200 text-brand-950')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>
-            <p className="min-w-0 flex-1 text-[17px] leading-snug" dir="auto"><span className="font-bold">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
+            <p className="min-w-0 flex-1 text-[1.0625rem] leading-snug" dir="auto"><span className="font-bold">{hosts[l.speaker]}: </span>{ltr(l.text)}</p>
           </li>
         ))}
       </ol>

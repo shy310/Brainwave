@@ -129,7 +129,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
               <button type="button" onClick={() => answer(true)} className={cn(BIG, 'bg-accent-400 text-brand-950')}><Check className="size-7" weight="bold" aria-hidden="true" />{t.lectures.knewIt}</button>
             </> : <button type="button" onClick={reveal} className={cn(BIG, 'col-span-2 bg-white/15')}>{tx.now}</button>}
           </div>
-          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
+          <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[0.9375rem] font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>
           {natural && <p className="text-center text-xs text-white/75">{tx.phones}</p>}
         </>}
       </div>

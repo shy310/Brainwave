@@ -26,7 +26,7 @@ export const Wave = () => {
   const seen = useRef(new Map<string, string>());
   /** He is busy with the student: a question, a recording, a talk (unless the page has a place where the work is shown). */
   const there = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-wave~=${name}]`)].some((e) => e.getClientRects().length > 0);
-  const quiet = () => there('card') || there('rec') || (there('ask') && !there('work'));
+  const quiet = () => document.documentElement.classList.contains('studying') || there('card') || there('rec') || (there('ask') && !there('work'));
   useEffect(() => {
     for (const j of jobs) {
       const was = seen.current.get(j.key); if (was === j.state) continue;

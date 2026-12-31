@@ -74,7 +74,7 @@ export const FocusBar = ({ className }: { className?: string }) => {
   const running = s.phase === 'focus' || s.phase === 'break';
   const left = focusLogic.left(s, now);
   const total = s.phase === 'break' ? 5 * 60_000 : s.focusMs;
-  const message = s.phase === 'focusDone' ? tf.doneTitle : s.phase === 'breakDone' ? tf.breakOver : '';
+  const message = s.phase === 'focusDone' ? (s.stopped ? tf.stopped(clock(s.focusMs)) : tf.doneTitle) : s.phase === 'breakDone' ? tf.breakOver : '';
   const shown = s.phase === 'focus' && s.open ? Math.floor(focusLogic.focused(s, now) / 1000) * 1000 : left;
   const task = s.task?.trim();
 
@@ -97,10 +97,9 @@ export const FocusBar = ({ className }: { className?: string }) => {
             <div className="ms-auto flex flex-wrap justify-end gap-1.5">
               {s.pausedLeft !== null
                 ? <Button size="sm" variant="secondary" icon={<Play className="size-4" />} onClick={() => focusStore.set(focusLogic.resume(s, Date.now()))}>{tf.resume}</Button>
-                : <Button size="sm" variant="secondary" icon={<Pause className="size-4" />} onClick={() => focusStore.set(focusLogic.pause(s, Date.now()))}>{tf.pause}</Button>}
+                : <Button size="sm" variant="secondary" aria-label={tf.pause} title={tf.pause} icon={<Pause className="size-4" />} onClick={() => focusStore.set(focusLogic.pause(s, Date.now()))}><span className={cn(s.open && 'max-sm:hidden')}>{tf.pause}</span></Button>}
               {s.phase === 'focus' && s.open && <Button size="sm" variant="secondary" icon={<Coffee className="size-4" />} onClick={() => focusStore.set(focusLogic.stop(s, Date.now()))}>{tf.toBreak}</Button>}
-              {/* Without an end there is „Break”, and „Done” after it: three buttons don't fit on a phone. */}
-              {!(s.phase === 'focus' && s.open) && <Button size="sm" variant="ghost" icon={<Square className="size-3.5" />} onClick={() => focusStore.set(null)}>{tf.end}</Button>}
+              <Button size="sm" variant="ghost" icon={<Square className="size-3.5" />} onClick={() => focusStore.set(null)}>{tf.end}</Button>
             </div>
           </>
         ) : (

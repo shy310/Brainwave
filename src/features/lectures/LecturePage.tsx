@@ -76,7 +76,7 @@ import { forgetUnsaved, saveChange, UnsavedNote, withUnsaved } from './unsaved';
 /** Long words get smaller letters on a phone, so "Фотосинтез" stays in one piece. */
 const titleSize = (title: string) => {
   const longest = Math.max(0, ...title.split(/[\s-]+/).map((w) => w.length));
-  return longest > 15 ? 'text-2xl min-[400px]:text-[1.7rem]' : longest > 12 ? 'text-[1.7rem] min-[400px]:text-3xl' : 'text-[2.1rem]';
+  return longest > 15 ? 'text-2xl min-[25rem]:text-[1.7rem]' : longest > 12 ? 'text-[1.7rem] min-[25rem]:text-3xl' : 'text-[2.1rem]';
 };
 
 type Tab = 'notes' | 'transcript' | 'quiz' | 'cards';
@@ -366,7 +366,7 @@ export default function LecturePage() {
 
   return (
     <div className="lec" data-view={tab}>
-      {tab === 'notes' && lecture.notes && !busy ? <LectureContents notes={lecture.notes} /> : <span className="lec-contents hidden min-[1240px]:block" />}
+      {tab === 'notes' && lecture.notes && !busy ? <LectureContents notes={lecture.notes} /> : <span className="lec-contents hidden min-[77.5rem]:block" />}
       {/* Room at the bottom so the phone's bar never covers the end of the page. */}
       <div className="lec-page mx-auto w-full max-w-[46rem] px-5 pb-10 pt-5 sm:px-8 lg:pb-20 lg:pt-8">
         <div className="flex items-center gap-1">
@@ -402,7 +402,7 @@ export default function LecturePage() {
         </header>
 
         {/* The recording: under the title, and once it was started it stays in reach while you read. */}
-        {lecture.audio_path && <div hidden={reading} className={cn('mt-3', heard && 'sticky top-14 z-20 -mx-3 border-b-[1.5px] border-line bg-bg px-3 lg:top-0')}>
+        {lecture.audio_path && <div hidden={reading} className={cn('mt-3', heard && 'sticky top-[calc(3.5rem+var(--jobs,0px))] z-20 -mx-3 border-b-[1.5px] border-line bg-bg px-3 lg:top-0')}>
           <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} onStart={() => setHeard(true)} />
         </div>}
 
@@ -418,10 +418,10 @@ export default function LecturePage() {
 
       {!transcript && lecture.status === 'ready' ? <Alert>{t.lectures.emptyTranscript}</Alert> : (
         <>
-          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line print:hidden">
+          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line big:gap-5 print:hidden">
             {(['notes', 'transcript'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={tab === v} onClick={() => show(v)}
-                className={cn('relative min-h-12 text-[17px] font-bold', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
+                className={cn('relative min-h-12 text-[1.0625rem] font-bold big:text-[min(1.0625rem,6vw)]', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
             ))}
           </div>
           <UnsavedNote id={id} />
@@ -501,7 +501,7 @@ export default function LecturePage() {
           {tab === 'quiz' && (
             busy === 'quiz' ? <Working text={t.lectures.makingQuiz} />
             : lecture.quiz ? (
-              <QuizRunner key={quizRound} onLeave={() => show('notes')} questions={lecture.quiz.questions} context={transcript}
+              <QuizRunner key={quizRound} inPage onLeave={() => show('notes')} questions={lecture.quiz.questions} context={transcript}
                 source={(q) => <InLecture question={q} lecture={lecture} onPlay={lecture.audio_path ? playFrom : openVideoAt} />}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
                 resultActions={(missed, left) => <>

@@ -11,6 +11,8 @@ import { isConnectionError } from '@/lib/connection';
 import type { StudyReminder } from './notify';
 
 const ACTIVE = 'bw.pushActive';
+/** The time zone the server knows, as this device last told it. */
+const ZONE = 'bw.pushZone';
 
 export const pushSupported = () =>
   Boolean(supabase) && !isNativeApp() && typeof window !== 'undefined'
@@ -65,6 +67,15 @@ export const saveReminderSettings = async (study: StudyReminder) => {
     user_id: data.user.id, timezone: timeZone(), study_enabled: study.enabled, study_time: study.time, updated_at: new Date().toISOString(),
   });
   if (error) throw error;
+  storage.set(ZONE, timeZone());
+};
+
+/** After a journey: the reminders come at the student's new time. Only the zone, so the times set on another device stay. */
+export const followTimeZone = async (user: string) => {
+  const zone = timeZone();
+  if (!supabase || !pushActive() || storage.get(ZONE) === zone) return;
+  const { error } = await supabase.from('reminder_settings').update({ timezone: zone, updated_at: new Date().toISOString() }).eq('user_id', user);
+  if (error) console.warn('Could not save the time zone', error.message); else storage.set(ZONE, zone);
 };
 
 /**
@@ -99,6 +110,7 @@ export const subscribePush = async (study: StudyReminder): Promise<boolean> => {
 /** Stop pushes to this device (signing out, or the student turned reminders off everywhere). */
 export const unsubscribePush = async () => {
   storage.remove?.(ACTIVE);
+  storage.remove?.(ZONE);
   if (!pushSupported()) return;
   const reg = await navigator.serviceWorker.getRegistration('/sw.js').catch(() => undefined);
   const sub = await reg?.pushManager.getSubscription().catch(() => null);

@@ -135,7 +135,7 @@ export class Actor {
 
   /** Puts him somewhere while nobody sees him. */
   /** Would he hide words or buttons there? */
-  fits(spot: Spot) { const p = this.where(spot); if (!p) return false; const x = p.x + this.box.left, y = p.y + this.box.top, k = this.k; return isFree({ l: x - 54 * k, t: y - 128 * k, r: x + 54 * k, b: y - 5 }, this.root); }
+  fits(spot: Spot, holds = false) { const p = this.where(spot); if (!p) return false; const x = p.x + this.box.left, y = p.y + this.box.top, k = this.k; return isFree({ l: x - 54 * k, t: y - 128 * k, r: x + (holds ? 112 : 54) * k, b: y - 5 }, this.root); }
   place(spot: Spot, d = 140) { this.spot = spot; this.flight = null; this.here = true; this.depth = d; this.set('d', d); const p = this.at(); if (p) { this.g = p; } this.v = { x: 0, y: 0 }; return this; }
   /** Goes behind the edge he is at, then comes up at another one. */
   async hide(s = 0.55) { if (this.hidden) { this.here = false; return; } this.sparkIn(); if (this.still) { await this.cross(() => { this.here = false; }); return; } if (this.flight) await this.landed(); this.sink(140); this.tune('d', 1.9, 1); await this.wait(s); this.tune('d'); this.here = false; }
@@ -234,7 +234,7 @@ export class Actor {
     this.drops = this.drops.filter((d) => { d.t += dt; d.vy += 1150 * this.k * dt; d.x += d.vx * dt; d.y += d.vy * dt; return d.t < 0.75; });
   }
   private moveItem(dt: number) {
-    const it = this.item; it.s += ((it.on ? 1 : 0) - it.s) * Math.min(1, dt * (it.on ? 12 : 16));
+    const it = this.item, shown = it.on && (this.here || !!it.fly); it.s += ((shown ? 1 : 0) - it.s) * Math.min(1, dt * (shown ? 12 : 16));
     const aim = it.to?.();
     if (it.fly && aim) { const f = it.fly; f.t += dt; const s = Math.min(1, f.t / f.T); it.x = mix(f.x0, aim.x, s); it.y = mix(f.y0, aim.y, s) - f.h * 4 * s * (1 - s); it.r = mix(-20, 0, s) + Math.sin(s * 9) * 12 * (1 - s); if (s >= 1) { it.fly = null; it.vx = it.vy = it.vr = 0; f.ok(); } return; }
     if (!aim) return;

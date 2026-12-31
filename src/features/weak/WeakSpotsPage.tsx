@@ -61,7 +61,7 @@ export default function WeakSpotsPage() {
       <ToolHero tool="practice" back={{ to: '/study', label: t.nav.study }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (
-        <QuizRunner key={n} onLeave={() => setRound(null)} questions={round.map((it) => it.q)} onQuestion={answered}
+        <QuizRunner key={n} inPage onLeave={() => setRound(null)} questions={round.map((it) => it.q)} onQuestion={answered}
           source={(q) => {
             const from = round.find((it) => it.q.prompt === q.prompt);
             return from?.kind === 'mistake' && from.m.lectureId ? <InLectureById question={q} id={from.m.lectureId} /> : null;
@@ -74,7 +74,7 @@ export default function WeakSpotsPage() {
         <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
           <WaveHere />
           <p className="text-2xl font-extrabold tracking-tight">{tx.enough}</p>
-          <p className="mt-1.5 text-[17px] text-muted">{tx.why}</p>
+          <p className="mt-1.5 text-[1.0625rem] text-muted">{tx.why}</p>
         </div>
       ) : total === 0 ? (
         <EmptyState body={tw.empty} />

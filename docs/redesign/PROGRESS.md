@@ -1,13 +1,14 @@
 # Redesign: where it stands
 
-Branch `redesign-6`, made from `parental-approval` (pull request 110). Never push or merge to `main`. The nonstop cycles are stopped.
+Branch `testers-fixes`, made from `main` (31 December 2026). Never push or merge to `main`. The nonstop cycles are stopped.
 A new session: read this file, then DESIGN.md, and go on from "Next".
 
 ## Now
-- **Design 6: the whole app again** (end of December 2026), asked for by Shy with Mobbin and open-ui as help. The white sheet on the pale ground, five places, a colour for every tool, covers, studying on the whole screen, the answer sheet. Rules: DESIGN.md. Where it came from: INSPIRATION.md. It waits in its own pull request; the live site still has design 5.
-- **Design 5** is live. Shy said "Do the whole app" on 25 December 2026. Every page is done, the old styles, unused pictures, old fonts and all `/design` pages are deleted. Rules: DESIGN.md. For Shy: FOR-SHY.md.
+- **What the AI testers found** (31 December 2026): 20 fixes on this branch, with tests in `tests/e2e/testers.spec.ts`, `tests/e2e/large-text.spec.ts` or `tests/unit`. A report on 40 everyday tests went to Shy directly (this repository is public); nothing from its plan is built before Shy says go.
+- **Design 6: the whole app again** (live since the end of December 2026), asked for by Shy with Mobbin and open-ui as help. The white sheet on the pale ground, five places, a colour for every tool, covers, studying on the whole screen, the answer sheet. Rules: DESIGN.md. Where it came from: INSPIRATION.md. It waits in its own pull request; the live site still has design 5.
+- **Design 5** was live before it. Shy said "Do the whole app" on 25 December 2026. Every page is done, the old styles, unused pictures, old fonts and all `/design` pages are deleted. Rules: DESIGN.md. For Shy: FOR-SHY.md.
 - https://github.com/shy310/Brainwave/pull/109 is merged and live since 25 December 2026. Later work goes on this branch again; only Shy decides when it goes live.
-- **Children under 13** (pull request 110, also in this branch, not live; the database part is on the real database): `0036_children.sql`, `server/children.ts`, `src/features/auth/AgeGate.tsx`, `src/features/parent/`. What Shy has to do first stands at the end of FOR-SHY.md.
+- **Children under 13** (pull request 110, live, with its database part): `0036_children.sql`, `server/children.ts`, `src/features/auth/AgeGate.tsx`, `src/features/parent/`. What Shy has to do first stands at the end of FOR-SHY.md.
 - Shy's corrections of Wave always win: "dont make him human!", "he doesnt need to have pupils!", "no mouth!", "he doesnt have hands!".
 
 ## How it is made

@@ -40,7 +40,7 @@ An AI study partner for students from kindergarten to college, in **English, Heb
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run each file in `supabase/migrations/` in order
-   (`0001_foundation.sql` … `0036_children.sql`). Files that say "Safe to re-run" are.
+   (`0001_foundation.sql` … `0037_length_limits.sql`). Files that say "Safe to re-run" are.
 3. **Authentication → URL Configuration**: set the Site URL to your Vercel URL and add
    `http://localhost:5173` to the redirect URLs.
 4. Optional — **Authentication → Providers → Google**: enable it and add your Google OAuth client.
@@ -77,6 +77,8 @@ Copy `.env.example` to `.env.local` for local development. On Vercel, add the sa
 | `TTS_MODEL`, `TTS_VOICES` | server | Optional OpenRouter voice model (default `elevenlabs/eleven-v4-turbo`; it must speak Hebrew) and its two voices, narrator first (default `sarah,brian`). |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | server | Optional: natural voices from Azure AI Speech instead (free F0 tier works). |
 | `TTS_TONES` | server | Optional. `off`: podcast hosts say every line the same way. Use it if a voice model reads a direction such as "[laughing]" out loud. |
+| `AI_APP_DAILY_LIMIT`, `TTS_APP_DAILY_CHARS` | server | Optional ceilings for all students together, a day (defaults 4000 units / 600000 characters; 0 turns one off) |
+| `AI_BACKUP_HOURLY_LIMIT` | server | Optional limit per student and hour while the counting database can't be reached (default 30) |
 | `TTS_DAILY_CHARS` | server | Optional per-student daily narration limit in characters (default 60000) |
 
 Children under 13 (`0036_children.sql`) wait for a parent, and accounts nobody approved are deleted after 7 days. `supabase/tests/children_flow.ts` (part of `npm run test:db`) goes the whole way through the real server and a local database.

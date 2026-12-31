@@ -271,7 +271,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[17px] leading-[1.62]')}>
+            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
               {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (
@@ -321,7 +321,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
             <button type="button" onClick={() => setAttachment(null)} aria-label={t.tutor.remove} className="rounded p-0.5 hover:bg-surface-2"><X className="size-4" aria-hidden="true" /></button>
           </p>
         )}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 big:flex-wrap big:justify-between">
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" className="hidden"
             onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = ''; }} />
           <Button variant="ghost" size="icon" aria-label={t.tutor.attach} title={t.tutor.attach}
@@ -330,7 +330,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
           </Button>
           <textarea ref={box} value={draft} onChange={(e) => { setDraft(e.target.value); if (!messages.length) tellWave({ is: 'asking' }); }} onFocus={() => { if (!messages.length) tellWave({ is: 'asking' }); }} onKeyDown={onKeyDown} rows={1} dir="auto"
             aria-label={t.tutor.placeholder} placeholder={t.tutor.placeholder} maxLength={8000}
-            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-fg placeholder:text-muted focus:outline-none [field-sizing:content]" />
+            className="max-h-40 min-h-10 flex-1 big:order-first big:basis-full resize-none bg-transparent px-1 py-2 text-fg placeholder:text-muted focus:outline-none [field-sizing:content]" />
           {streaming ? (
             <Button type="button" variant="secondary" size="icon" aria-label={t.tutor.stop} onClick={() => abort.current?.abort()}>
               <Square className="size-4" aria-hidden="true" />

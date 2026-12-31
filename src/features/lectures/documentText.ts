@@ -2,6 +2,8 @@
 // OpenDocument (.odt, .odp) and plain text (.txt, .md). Office files are zip
 // archives of XML; this reads them with the browser's own decompression.
 
+import { fileContent } from '@/lib/fileContent';
+
 export type DocKind = 'pdf' | 'image' | 'docx' | 'pptx' | 'odt' | 'odp' | 'text' | 'legacy' | 'unknown';
 
 /** What kind of document a file is, from its name (and type for images). */
@@ -16,6 +18,12 @@ export const docKind = (name: string, type = ''): DocKind => {
   if (['txt', 'md', 'markdown', 'text', 'csv', 'srt', 'vtt'].includes(ext) || type.startsWith('text/')) return 'text';
   if (['doc', 'ppt', 'rtf', 'pages', 'key'].includes(ext)) return 'legacy';
   return 'unknown';
+};
+
+/** The same, but a PDF or a picture goes by what is inside, whatever it is called. */
+export const realKind = async (file: File): Promise<DocKind> => {
+  const inside = await fileContent(file).catch(() => null);
+  return inside === 'application/pdf' ? 'pdf' : inside?.startsWith('image/') ? 'image' : docKind(file.name, file.type);
 };
 
 /** The file types the document picker offers. */

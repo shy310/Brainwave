@@ -16,7 +16,7 @@ const lecture = (id: string, title: string, cards: Record<string, string>) => ({
 /** Answer every practice question right. */
 const answerAll = async (page: Page, t: typeof en) => {
   for (let i = 0; i < 20; i++) {
-    const done = page.getByRole('heading', { name: t.quiz.resultTitle });
+    const done = page.getByRole('heading', { name: t.exams.practiceDone });
     if (await done.isVisible()) return;
     const shown = await page.locator('main').innerText();
     const asked = Object.keys(CARDS).find((p) => shown.includes(p))!;

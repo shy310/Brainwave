@@ -11,7 +11,7 @@ export const Tile = ({ to, tool, title, body, now, wide }: { to: string; tool: T
       <span aria-hidden="true" className={cn('flex size-12 shrink-0 items-center justify-center rounded-2xl text-white', c.sign)}><Icon className="size-6" weight="fill" /></span>
       <span className={cn('min-w-0 leading-snug', !wide && 'mt-auto pt-2')}>
         <span className="block text-[1.15rem] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{title}</span>
-        {body && <span className={cn('mt-1 line-clamp-2 block text-[15px]', now ? 'font-bold' : 'text-fg/80')} dir="auto">{body}</span>}
+        {body && <span className={cn('mt-1 line-clamp-2 block text-[0.9375rem]', now ? 'font-bold' : 'text-fg/80')} dir="auto">{body}</span>}
       </span>
     </Link>
   );

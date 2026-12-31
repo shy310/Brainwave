@@ -4,7 +4,7 @@ import { useLikes } from '@/features/media/likes';
 import { LIKES_TEXTS } from '@/features/media/likesTexts';
 import { useState, type FormEvent } from 'react';
 import { ToolHero } from '@/ui/PageHeader';
-import { Bell, BookOpenText, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
+import { Bell, BookOpenText, KeyRound, Languages, LifeBuoy, LogOut, ShieldCheck, Mail, Mic, Palette, Trash2, Volume2, Heart, Download } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { AGE_TEXTS } from '@/features/auth/ageTexts';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -20,7 +20,8 @@ import { NATIVE_NAME, LOCALES, type Locale } from '@shared/locales';
 import { LECTURE_LANGUAGES, SUMMARY_MODES, type LectureLanguage, type SummaryMode } from '@shared/lectures';
 import { supabase } from '@/lib/supabase';
 import { setSounds, useSounds } from '@/lib/sound';
-import { ChangeEmail, DeleteAccount, supportEmail } from './AccountSection';
+import { PASSWORD_TEXTS } from '@/features/auth/passwordTexts';
+import { ChangeEmail, ChangePassword, DeleteAccount, supportEmail } from './AccountSection';
 import { MyData } from './MyData';
 import { MY_DATA_TEXTS } from './myDataTexts';
 import { WaveRow } from './WaveRow';
@@ -108,13 +109,13 @@ export default function SettingsPage() {
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
+      <div className="flex items-center gap-4 big:flex-wrap rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 big:basis-[55%]">
           <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
-          <p className="truncate text-sm text-muted">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
+          <p className="text-sm text-muted [overflow-wrap:anywhere]">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-label={ts.editProfile}>{ts.edit}</Button>
       </div>
@@ -175,6 +176,7 @@ export default function SettingsPage() {
             <ChangeEmail />
           </ExpandRow>
         )}
+        {!demo && supabase && user?.email && <ExpandRow icon={KeyRound} label={PASSWORD_TEXTS[locale].row}><ChangePassword /></ExpandRow>}
         {support && (
           <ListItem icon={LifeBuoy} label={ts.support} hint={t.account.supportHint}>
             <a className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line shrink-0"

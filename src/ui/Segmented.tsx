@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 interface Option<T extends string> { value: T; label: string; icon?: IconType; /** A sign made of lines (plus, minus): two tones would turn it into a block. */ sign?: boolean }
 
 /** Accessible single-choice toggle group (radio semantics). The highlight slides to the chosen option. */
-export const Segmented = <T extends string>({ value, options, onChange, label, scroll, fill, even = true }: {
+export const Segmented = <T extends string>({ value, options, onChange, label, scroll, fill, even = true, pairs }: {
   value: T; options: Option<T>[]; onChange: (v: T) => void; label: string;
   /** Stay on one line (inside a container that scrolls sideways) instead of wrapping. */
   scroll?: boolean;
@@ -13,6 +13,8 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   fill?: boolean;
   /** `false`: segments as wide as their words need, so a long one doesn't break. */
   even?: boolean;
+  /** Two in a row on a phone, so the last of four doesn't stand alone. */
+  pairs?: boolean;
 }) => {
   /** With icons on a phone, each word stands under its icon: next to it there is no room for it. */
   const stacked = Boolean(fill && options.every((o) => o.icon));
@@ -32,7 +34,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-0.5 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
+    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-0.5 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
       {pill && (
         <span aria-hidden="true" className={cn('pointer-events-none absolute rounded-[9px] bg-fg transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }} />
@@ -45,8 +47,8 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'relative inline-flex min-h-10 items-center gap-1.5 rounded-[9px] text-[15px] font-semibold transition-colors duration-200',
-            fill ? 'min-w-0 justify-center px-1.5' : 'px-3',
+            'relative inline-flex min-h-10 items-center gap-1.5 rounded-[9px] text-[0.9375rem] font-semibold transition-colors duration-200',
+            fill ? 'min-w-0 justify-center px-1.5' : 'px-3', pairs && 'justify-center',
             stacked && 'max-sm:min-h-12 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:text-xs',
             value === o.value ? 'text-bg' : 'text-muted hover:text-fg',
             !pill && value === o.value && 'bg-fg',

@@ -58,3 +58,12 @@ describe('focus timer', () => {
     expect(f.left(f.again(f.tick(old, 50 * MIN), 60 * MIN), 60 * MIN)).toBe(50 * MIN);
   });
 });
+
+describe('ending early', () => {
+  it('knows that the student stopped, so nobody says the time is up', () => {
+    const s = f.stop(f.start(25, 0), 6 * MIN);
+    expect(s).toMatchObject({ phase: 'focusDone', stopped: true, focusMs: 6 * MIN });
+    expect(f.more(s, 6 * MIN).stopped).toBeUndefined();
+    expect(f.tick(f.start(25, 0), 25 * MIN).stopped).toBeUndefined();
+  });
+});

@@ -10,6 +10,8 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Field, Input } from '@/ui/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { PASSWORD_TEXTS } from '@/features/auth/passwordTexts';
+import { isConnectionError } from '@/lib/connection';
 
 export const supportEmail = () => import.meta.env.VITE_SUPPORT_EMAIL?.trim() || '';
 
@@ -34,6 +36,28 @@ export const ChangeEmail = () => {
       </div>
       {note && <p className="text-sm" role="status">{note}</p>}
     </form>
+  );
+};
+
+/** A new password goes by email, so somebody at an open computer can't take the account over. */
+export const ChangePassword = () => {
+  const { t, locale } = useI18n();
+  const tx = PASSWORD_TEXTS[locale];
+  const { user, resetPassword } = useAuth();
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try { await resetPassword(user!.email!); setNote(tx.sent(user!.email!)); } catch (err) {
+      setNote(isConnectionError(err) ? t.errors.offline : /rate_limit/.test((err as { code?: string }).code ?? '') ? tx.tooOften : t.auth.errors.generic);
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{tx.rowBody}</p>
+      <Button variant="secondary" loading={busy} onClick={() => void send()}>{tx.send}</Button>
+      {note && <p className="text-sm" role="status">{note}</p>}
+    </div>
   );
 };
 

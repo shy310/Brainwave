@@ -1,10 +1,46 @@
 # The redesigns, for Shy
 
-## Design 6: the whole app again (waiting for you, not live)
+## The 40 tests and the testers' second visit (waiting for you, not live)
 
-Try it: https://brainwave-git-redesign-6-shys-projects-ab3f1500.vercel.app (the test link, not the live website; it uses the real database, so an account you make there is a real one)
+Everything the 40 tests and the second visit of the testers found is fixed on the branch `forty-tests`. It includes the testers' first 20 fixes.
 
-You asked for a full redesign with Mobbin and open-ui as help. This is it. The live site still has design 5.
+**Accounts**
+- A page for the new password after "Forgot password?". A used or old link says so.
+- After signing out nothing private stays on the device for the next person. What wasn't sent yet waits for its owner.
+- Clear messages for an empty or wrong email. A password of only spaces is refused.
+
+**Money**
+- A daily ceiling for the whole app, next to the limit for each student. You can change both numbers in Vercel (`AI_APP_DAILY_LIMIT`, `TTS_APP_DAILY_CHARS`).
+
+**Bad connections**
+- When the server doesn't answer, the page says so after a while and offers "Try again". Before, it loaded for ever.
+- Without internet the message is about the internet, not about the AI.
+- Students with more than 1,000 learned cards get all of them back.
+- Two quick taps make one group, not two.
+- When you come back to a list after half a minute or more, it shows what you did on your other device.
+- Reminders follow you to another time zone.
+
+**Files**
+- A PDF called "photo.jpg" is read as a PDF. Something that is no photo is refused at once, with a clear message.
+
+**Smaller things**
+- The phone's back button leaves the cards or the quiz first, then the lecture.
+- Leaving a dive asks first. A practice exam says "Practice exam done". A lecture that ticked itself in the plan says why.
+- Hebrew answers have א, ב, ג, ד. Arabic and Russian have their own letters too.
+- With text at 200% the hints inside the fields fit, in all four languages.
+- Home pressed on Home goes to the top. Practice has one small link to the games, at the very end.
+
+**Needs you**
+- `supabase/migrations/0037_length_limits.sql` is written and tested, and has not run on the real database. It makes the database refuse texts far longer than the app can make. Nothing stored is changed. The app works without it.
+- To try by hand: a real password email, signing up with Google and with email on the same address, and a real phone.
+
+## The testers' fixes (part of the above)
+
+Four AI testers used the app like students: one in Hebrew, one in Arabic on the smallest phone, one in Russian with the text at 200%, one with an exam in five days. All 20 problems they found are fixed on the branch `testers-fixes`, then the same four tested again. What you'll notice most: large text works everywhere, pasted text is kept, Wave stays out of the way, and Hebrew always says "you" in one way.
+
+## Design 6: the whole app again (live since the end of December 2026)
+
+You asked for a full redesign with Mobbin and open-ui as help. This is it.
 
 ### What changed
 
@@ -263,7 +299,7 @@ Still for you:
 
 1. Sign in on your phone, open a lecture and save a deadline.
 
-## Children under 13 (built, not live yet)
+## Children under 13 (live since 31 December 2026)
 
 What happens now:
 
@@ -275,7 +311,7 @@ What happens now:
 - A parent can see everything, download it and delete the account: with their link, or by replying to our email. brainwave-kappa-livid.vercel.app/parent sends a new link at any time.
 - From 13 on we keep only "13 or older", not the date. On the 13th birthday a child's account becomes a normal one, and the date and the parent's address are deleted.
 
-Before it can go live:
+To finish it (3 and 4 are still open):
 
 1. Done: `AGENTMAIL_API_KEY` is in Vercel.
 2. Done on 31 December 2026: `0036_children.sql` on the real database.

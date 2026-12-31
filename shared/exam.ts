@@ -31,7 +31,7 @@ export const addDays = (d: string, n: number) => new Date(toUtc(d) + n * DAY).to
 export const daysUntil = (date: string, today: string) => Math.round((toUtc(date) - toUtc(today)) / DAY);
 
 /** `done`: which of the lectures were gone over today. */
-export type PlanTask = { kind: 'learn'; lectureIds: string[]; done?: string[] } | { kind: 'review' } | { kind: 'practice' };
+export type PlanTask = { kind: 'learn'; lectureIds: string[]; done?: string[] } | /** Gone over, and still weak in the practice exams. */ { kind: 'again'; lectureIds: string[] } | { kind: 'review' } | { kind: 'practice' };
 export interface PlanDay { date: string; tasks: PlanTask[] }
 
 /**
@@ -57,9 +57,11 @@ export const learnedSoFar = (lectures: { id: string; firstSeen: (number | undefi
  *  - from the second day on, review the flashcards that are due;
  *  - the last day (last two days when there are four or more) is for practice exams, and so is today once
  *    every lecture is done.
+ *  - what was gone over but went badly in the practice exams (`weak`) comes back, one a day, from tomorrow on;
+ *  - today has the flashcards too when some are due (`due`).
  * Nothing on the exam day itself or after it.
  */
-export const examPlan = (lectureIds: string[], today: string, examDate: string, learned: Learned = {}): PlanDay[] => {
+export const examPlan = (lectureIds: string[], today: string, examDate: string, learned: Learned = {}, { weak = [], due = 0 }: { weak?: string[]; due?: number } = {}): PlanDay[] => {
   const n = daysUntil(examDate, today);
   if (n <= 0) return [];
   const practiceDays = n >= 4 ? 2 : 1;
@@ -74,12 +76,15 @@ export const examPlan = (lectureIds: string[], today: string, examDate: string, 
     const at = (k: number) => Math.ceil((k * later.length) / Math.max(1, learnDays - 1));
     return d === 0 ? lectureIds.filter((id) => done.includes(id) || now.includes(id)) : later.slice(at(d - 1), at(d));
   };
+  const back = weak.filter((id) => learned[id]), freeDays = Math.max(1, learnDays - 1);
   return Array.from({ length: n }, (_, d) => {
     const tasks: PlanTask[] = [];
     const ids = d < learnDays ? chunk(d) : [];
     if (ids.length) tasks.push({ kind: 'learn', lectureIds: ids, ...(d === 0 && done.length && { done }) });
+    const again = back.filter((_id, i) => d === (learnDays > 1 ? 1 + (i % freeDays) : 0));
+    if (again.length) tasks.push({ kind: 'again', lectureIds: again });
     if (d >= n - practiceDays || (d === 0 && lectureIds.length > 0 && !open.length)) tasks.push({ kind: 'practice' });
-    if (d > 0 || tasks[0]?.kind !== 'learn') tasks.splice(tasks[0]?.kind === 'learn' ? 1 : 0, 0, { kind: 'review' });
+    if (d > 0 || due > 0 || tasks[0]?.kind !== 'learn') tasks.splice(tasks.filter((t) => t.kind === 'learn' || t.kind === 'again').length, 0, { kind: 'review' });
     return { date: addDays(today, d), tasks };
   });
 };

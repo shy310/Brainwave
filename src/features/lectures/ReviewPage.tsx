@@ -45,7 +45,9 @@ export default function ReviewPage() {
   const [rest, setRest] = useState<ReviewCard[]>([]);
   const [total, setTotal] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [reviewed, setReviewed] = useState(0);
+  /** The answers of this visit, by card. One that comes back is answered twice, and still is one card. */
+  const [answers, setAnswers] = useState<string[]>([]);
+  const reviewed = answers.length, cards = new Set(answers).size;
   const [error, setError] = useState(false);
   const [before, setBefore] = useState<ReviewCard[] | null>(null);
 
@@ -99,7 +101,7 @@ export default function ReviewPage() {
     const next = await rate(states, card, rating);
     play(next.box !== 0 && queue!.length === 1 ? 'done' : next.box ? 'right' : 'wrong');
     setStates(new Map(states));
-    setReviewed((n) => n + 1);
+    setAnswers((a) => [...a, card.key]);
     setFlipped(false);
     // A missed card comes back at the end of this session.
     setQueue((q) => (q ? [...q.slice(1), ...(next.box === 0 ? [card] : [])] : q));
@@ -108,7 +110,7 @@ export default function ReviewPage() {
   const undo = before && states ? () => {
     void unrate(states, before[0]);
     setStates(new Map(states));
-    setReviewed((n) => n - 1);
+    setAnswers((a) => a.slice(0, -1));
     setQueue(before);
     setBefore(null);
     setFlipped(true); // back to the answer, to choose again
@@ -154,7 +156,7 @@ export default function ReviewPage() {
         <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
           <WaveHere />
           <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tr.setDone}</p>
-          <p className="mt-1.5 text-[17px] text-muted">{tr.doneBody(reviewed)} {tr.setRest(rest.length)}</p>
+          <p className="mt-1.5 text-[1.0625rem] text-muted">{tr.doneBody(cards)} {tr.setRest(rest.length)}</p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Button size="lg" onClick={anotherSet}>{tr.setMore(nextSet(rest).set.length)}</Button>
             <Link to="/" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tr.setStop}</Link>
@@ -167,7 +169,7 @@ export default function ReviewPage() {
         <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
           {reviewed ? <WaveHere /> : <WaveHere at="ledge" tell="hello" />}
           <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
-          {reviewed > 0 && <p className="mt-1.5 text-[17px] text-muted">{tr.doneBody(reviewed)}</p>}
+          {reviewed > 0 && <p className="mt-1.5 text-[1.0625rem] text-muted">{tr.doneBody(cards)}</p>}
           {total > 0 && nextDue() && <p className="mt-1 text-muted">{tr.next(nextDue())}</p>}
           {total === 0 && !reviewed && <div className="mt-4"><ExampleLectureButton variant="primary" onAdded={() => setAdded((n) => n + 1)} /></div>}
           {undoButton}
@@ -176,7 +178,7 @@ export default function ReviewPage() {
 
       {card && (
         <CardRound full onLeave={() => void navigate('/study')} done={reviewed / (reviewed + queue!.length)} tools={undoButton}
-          count={<span className="flex items-center gap-3 font-semibold tabular-nums">{tr.left(queue!.length)}{!states?.has(card.key) && <span className="rounded-lg bg-surface px-2.5 py-1 text-[14.5px] text-link">{tr.isNew}</span>}</span>}
+          count={<span className="flex items-center gap-3 font-semibold tabular-nums">{tr.left(queue!.length)}{!states?.has(card.key) && <span className="rounded-lg bg-surface px-2.5 py-1 text-[0.90625rem] text-link">{tr.isNew}</span>}</span>}
           under={flipped && <SwipeHint keys={3} />}
           keys={flipped ? (
             <div ref={showKeys} className="grid scroll-mb-6 grid-cols-3 gap-2">

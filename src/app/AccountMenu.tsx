@@ -12,7 +12,9 @@ export const AccountMenu = () => {
   const { profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const initial = (profile?.display_name || '?').trim().charAt(0).toUpperCase();
+  const name = (profile?.display_name || '?').trim();
+  // A letter that is only a small line, like י or ا, looks like a mark by itself: then the first two.
+  const initial = [...name].slice(0, /^[יוןاأإآ]/.test(name) ? 2 : 1).join('').toUpperCase();
 
   useEffect(() => {
     if (!open) return;
@@ -31,7 +33,7 @@ export const AccountMenu = () => {
         aria-expanded={open}
         aria-label={t.nav.account}
         onClick={() => setOpen(o => !o)}
-        className="flex size-10 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-500"
+        className="account-key flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-500"
       >
         {initial}
       </button>

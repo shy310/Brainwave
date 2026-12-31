@@ -34,7 +34,7 @@ export default function LuckPage() {
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const Die = ({ face }: { face: number }) => (
-  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white ring-1 ring-line max-[360px]:size-9">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
+  <svg viewBox="0 0 30 30" className="size-12 rounded-xl bg-white ring-1 ring-line max-[22.5rem]:size-9">{PIPS[face].map((p) => <circle key={p} cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.9" fill="#0b2559" />)}</svg>
 );
 
 const Race = ({ tx }: { tx: LuckTexts }) => {
@@ -108,8 +108,8 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       ) : (
         /* On a phone the board is taller than what is left of the screen: the throw stays at hand while the runners are watched. */
         <div className="max-sm:contents sm:flex sm:min-h-14 sm:flex-wrap sm:items-center sm:gap-3">
-          <div data-testid="throw" className={cn('flex items-center gap-3 max-[360px]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:')}>
-            <Button size="lg" className="max-[360px]:min-w-0 max-[360px]:px-4 max-[360px]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
+          <div data-testid="throw" className={cn('flex items-center gap-3 max-[22.5rem]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:')}>
+            <Button size="lg" className="max-[22.5rem]:min-w-0 max-[22.5rem]:px-4 max-[22.5rem]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
             {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="text-2xl font-extrabold tracking-tight tabular-nums">{thrown}</span></span>}
           </div>
           <Button size="lg" variant="secondary" disabled={!mine} onClick={() => setGoing((g) => !g)}>{going ? tx.stop : tx.go}</Button>

@@ -10,6 +10,8 @@ type Scene = 'none' | 'sits' | 'works' | 'records' | 'thinks' | 'listens' | 'pon
 const IDLE_AFTER = 16;
 /** News that only means something at one place on the page. */
 const NEEDS: Partial<Record<WaveNews['is'], string>> = { question: 'card', right: 'card', wrong: 'card', stuck: 'hint', asking: 'ask', pondering: 'ask', explaining: 'ask', recording: 'rec', hello: 'ledge', back: 'ledge', upload: 'work', ready: 'work' };
+/** News for which he comes with something in his hands, and news for which he only shows himself: both need a free place. */
+const HOLDS: WaveNews['is'][] = ['upload', 'ready', 'recorded'], SHOWS: WaveNews['is'][] = ['finished', 'bored', 'sleep', 'wake', 'trouble', 'solved', 'feel'];
 /** Four parties. All of them come by before one comes back, also on another day. */
 export const nextParty = (): number => {
   let left: number[] = []; try { left = [...(localStorage.getItem('bw.wave.parties') ?? '')].map(Number).filter((n) => n < 4); } catch { /* private window */ }
@@ -40,16 +42,21 @@ export class Director {
   private bored = false;
   /** A greeting that has to wait until there is a place for it. */
   private greeting: WaveNews | null = null;
-  /** The bottom of the window is his last choice, and only while nothing there can be read or pressed. */
-  private get crowded() { const s = this.spot(); return s.name === 'floor' && !this.w.fits(s); }
+  /** The bottom of the window, or something that floats over the page: what is behind him there can be anything. */
+  private floats(s: Spot) { return s.name === 'floor' || !!this.w.el(s.name)?.closest('[data-floats]'); }
+  /** May he stand there: is there nothing to read or press behind him? */
+  private free(s: Spot, holds = false) { return !this.floats(s) || this.w.fits(s, holds); }
+  /** No place for him on this page now. */
+  private crowded(holds = false, ...more: Spot[]) { return !this.free(this.spot(...more), holds); }
   private watch = () => {
     if (this.stop) return; this.raf = window.setTimeout(this.watch, 500); const w = this.w;
-    if (this.greeting && !this.crowded) { this.hear(this.greeting); return; }
-    if (this.scene === 'sits' && !this.busy && w.here && !w.hidden && w.spot?.name === 'floor' && !w.fits(w.spot)) { this.go(this.leaves, 'none'); return; }
+    if (this.greeting && !this.crowded()) { this.hear(this.greeting); return; }
+    // The page moved under him, or a button came up where he stands: he makes room, whatever he was doing.
+    if (this.scene !== 'none' && w.here && !w.hidden && !w.flying && w.spot && !this.free(w.spot, w.item.on)) { this.go(this.leaves, 'none'); return; }
     if (this.scene === 'sits' && !this.busy && !this.bored && this.w.t - this.quietFrom > IDLE_AFTER) this.go(this.boredom, 'sits');
   };
 
-  private spot(...more: Spot[]): Spot { return [...more, ...HOME].find((s) => this.w.seen(s)) ?? { name: 'floor', at: 0.8 }; }
+  private spot(...more: Spot[]): Spot { return [...more, ...HOME].find((s) => this.w.seen(s) && this.free(s)) ?? { name: 'floor', at: 0.8 }; }
   private say(what: Saying, sure = false) {
     if (this.mode === 'calm' && !sure) return; if (!sure && (this.w.t - this.saidAt < 14 || Math.random() < 0.35)) return;
     const all = LINES[this.locale][what], last = this.said.get(what) ?? Math.floor(Math.random() * all.length), i = (last + 1) % all.length;
@@ -69,12 +76,19 @@ export class Director {
     if (this.mode === 'off') return false;
     // A page without a place for this has nothing to show him: he stays away.
     const needs = NEEDS[news.is]; if (needs && !this.w.el(needs)) return false;
-    this.greeting = null; if ((news.is === 'hello' || news.is === 'back') && this.crowded) { this.greeting = news; return false; }
+    this.greeting = null; if ((news.is === 'hello' || news.is === 'back') && this.crowded()) { this.greeting = news; return false; }
+    // Nowhere to stand without hiding something: what the page waits for happens at once, and he stays away.
+    const holds = HOLDS.includes(news.is), work: Spot = { name: 'work', at: 0.8 };
+    if ((holds || SHOWS.includes(news.is)) && this.crowded(holds, ...(holds ? [work] : []))) {
+      this.keep(); if (news.is === 'upload') news.placed?.(); if (news.is === 'ready') news.put?.();
+      // His place can be gone from the page already, and he with it: what he held must not stay behind.
+      if (this.w.here) this.go(this.leaves, 'none'); else this.w.dropItem(); this.scene = 'none'; return false;
+    }
     const w = this.w; if (news.is !== 'voice' && news.is !== 'working') this.quietFrom = w.t;
     if (!['voice', 'working', 'upload', 'ready', 'recording', 'recorded', 'poke'].includes(news.is)) w.dropItem();
     switch (news.is) {
       case 'voice': w.level = news.level; return true;
-      case 'working': this.part = news.part; if (news.on && this.scene === 'none' && w.el('work')) this.go(async () => {}, 'works'); return true;
+      case 'working': this.part = news.part; if (news.on && this.scene === 'none' && w.el('work') && this.free(work, true)) this.go(async () => {}, 'works'); return true;
       case 'upload': this.part = 0; this.go(() => this.upload(news), 'works'); this.owe(news.placed, 4); return true;
       case 'ready': this.part = 1; this.go(this.ready, 'sits'); this.owe(news.put, 9); return true;
       case 'recording': this.go(this.startsRecording, 'records'); return true;
@@ -141,7 +155,7 @@ export class Director {
   private nib(at: number, t: number): Point { const w = this.w; return { x: w.item.x + (-14 + (at % 1) * 28 + Math.sin(t * 34) * 1.6) * w.k, y: w.item.y + (-20 + (Math.floor(at) % 4) * 11 + Math.sin(t * 27) * 2) * w.k }; }
   private beside = () => { const w = this.w; const e = w.spot && w.where(w.spot); return e ? { x: w.g.x + 78 * w.k, y: e.y - 36 * w.k, r: 5, s: 1 } : null; };
   private async upload(o: Extract<WaveNews, { is: 'upload' }>) {
-    const w = this.w, from = o.from ? w.local(o.from) : null, start = this.spot({ name: 'ledge', at: 0.95 });
+    const w = this.w, from = o.from ? w.local(o.from) : null, ledge = this.spot({ name: 'ledge', at: 0.95 }), start = this.free(ledge, true) ? ledge : this.spot({ name: 'work', at: 0.8 });
     if (w.hidden) { w.place(start); w.feel('surprised').sink(0).bump('sq', 3); await w.wait(0.3); } else if (w.spot?.name !== start.name) await w.hop(start);
     // He sees it before he moves.
     const src = from ?? { x: w.g.x - 260 * w.k, y: w.g.y + 60 }; w.look = () => ({ x: w.item.x, y: w.item.y });

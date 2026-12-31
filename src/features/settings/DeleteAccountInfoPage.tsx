@@ -19,7 +19,7 @@ export default function DeleteAccountInfoPage() {
       </header>
       <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 space-y-6 max-sm:mx-3">
         <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{ta.publicTitle}</h1>
-        <div className="space-y-4 border-t-[1.5px] border-line pt-5 text-[17px]">
+        <div className="space-y-4 border-t-[1.5px] border-line pt-5 text-[1.0625rem]">
           <ol className="list-decimal space-y-2 ps-6">{ta.publicSteps.map((s, i) => <li key={i}>{s}</li>)}</ol>
           <p className="text-muted">{ta.publicWhat}</p>
           <p className="text-muted">{email ? ta.publicHelp(email) : ta.publicNoEmail}</p>

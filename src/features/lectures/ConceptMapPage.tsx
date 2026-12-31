@@ -178,7 +178,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-brand-300)" strokeWidth={2} />
                   {e.label && (
                     <foreignObject x={(a.x + b.x) / 2 - 60} y={(a.y + b.y) / 2 - 11} width={120} height={22} className="pointer-events-none overflow-visible">
-                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-1.5 text-center text-[11px] leading-[22px] text-muted" dir="auto">{e.label}</div>
+                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-1.5 text-center text-[0.6875rem] leading-[22px] text-muted" dir="auto">{e.label}</div>
                     </foreignObject>
                   )}
                 </g>
@@ -216,7 +216,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
       {node && (
         <section className="space-y-2 border-t-[1.5px] border-line pt-4 animate-fade-in" aria-live="polite">
           <h2 className="text-xl font-extrabold tracking-tight" dir="auto"><RichInline text={node.label} /></h2>
-          {node.note && <p className="text-[17px]" dir="auto"><RichInline text={node.note} /></p>}
+          {node.note && <p className="text-[1.0625rem]" dir="auto"><RichInline text={node.note} /></p>}
           <LinkChips map={map} id={node.id} onSelect={onSelect} />
         </section>
       )}

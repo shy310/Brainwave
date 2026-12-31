@@ -44,7 +44,7 @@ export default function ParentPage() {
   };
 
   let body: ReactNode;
-  if (gone) body = <div className="space-y-3"><h1 className={H1}>{tx.removed}</h1><p className="text-[17px] text-muted">{tx.removedBody}</p></div>;
+  if (gone) body = <div className="space-y-3"><h1 className={H1}>{tx.removed}</h1><p className="text-[1.0625rem] text-muted">{tx.removedBody}</p></div>;
   else if (!first) body = <NewLink title={tx.noLink} text={tx.noLinkBody} />;
   else if (found === 'lost') body = <NewLink title={tx.lost} text={tx.lostBody} />;
   else if (found === 'offline') body = <NoConnection onRetry={look} />;
@@ -77,7 +77,7 @@ const useDay = () => {
 };
 const Account = ({ view }: { view: ParentView }) => {
   const tx = PARENT_TEXTS[useI18n().locale];
-  return <p className="mt-2 text-[17px] text-muted">{tx.account}: <bdi dir="ltr" className="font-semibold text-fg">{view.account}</bdi>{view.name && <> · <bdi>{view.name}</bdi></>}</p>;
+  return <p className="mt-2 text-[1.0625rem] text-muted">{tx.account}: <bdi dir="ltr" className="font-semibold text-fg">{view.account}</bdi>{view.name && <> · <bdi>{view.name}</bdi></>}</p>;
 };
 
 const Decide = ({ view, token, onYes, onLost, onGone }: { view: ParentView; token: string; onYes: (v: ParentView) => void; onLost: () => void; onGone: () => void }) => {
@@ -209,7 +209,7 @@ const NewLink = ({ title, text }: { title: string; text: string }) => {
   };
   return (
     <form onSubmit={send} noValidate className="space-y-5">
-      <div><h1 className={H1}>{title}</h1><p className="mt-2 text-[17px] text-muted">{text}</p></div>
+      <div><h1 className={H1}>{title}</h1><p className="mt-2 text-[1.0625rem] text-muted">{text}</p></div>
       {state === 'sent' ? <Alert tone="success">{tx.linkSent}</Alert> : (
         <>
           {state === 'failed' && <Alert tone="error">{tx.failed}</Alert>}

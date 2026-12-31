@@ -8,6 +8,7 @@ import { play } from '@/lib/sound';
 import { callAi } from '@/lib/api';
 import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
+import { optionLetter } from '@/lib/optionLetter';
 import { Button } from '@/ui/Button';
 import { Input, Textarea } from '@/ui/Field';
 import { Rich, RichInline } from '@/ui/Rich';
@@ -33,7 +34,7 @@ const STUCK_AFTER = 25_000;
 /** What was asked for comes to the top of the sheet. */
 const intoView = (el: HTMLElement | null) => { el?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); };
 /** The same place and size, whatever it says. */
-const DOCK_BUTTON = 'min-h-13 w-[52%] shrink-0 sm:w-60';
+const DOCK_BUTTON = 'min-h-13 w-[52%] min-w-min grow px-4! sm:w-60';
 
 interface Verdict { correct: boolean; feedback?: string; grade?: GradeAnswer }
 
@@ -82,8 +83,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
   const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
   useEffect(() => { if (miss) {
     missNote.current?.focus({ preventScroll: true });
-    if (!docked) missNote.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: smooth() });
-  } }, [miss, docked]);
+    // Beside the sheet: another try needs every answer in sight, so the last one comes to stand above it.
+    (docked ? document.getElementById(formId)?.querySelector('[role=radiogroup] > :last-child') : missNote.current?.parentElement)?.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  } }, [miss, docked, formId]);
   /** How many hints are showing; each one gives a little more away. */
   const [hintsShown, setHintsShown] = useState(0);
   const [gradeError, setGradeError] = useState('');
@@ -164,8 +166,9 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
     turned.current = performance.now();
     setChoice(miss.choice);
     setTyped(miss.typed);
-    setVerdict({ correct: false, feedback: miss.feedback });
-    voice.sayVerdict(t.quiz.incorrect, false, miss.choice, miss.feedback, t.quiz.answerWas);
+    // What was said to help with a second try has done its work: next to the answer, "try again" makes no sense.
+    setVerdict({ correct: false });
+    voice.sayVerdict(t.quiz.incorrect, false, miss.choice, undefined, t.quiz.answerWas);
   };
 
   const submit = async (e?: FormEvent) => {
@@ -345,7 +348,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
   );
   const showIt = miss && <Button variant="secondary" size={docked ? 'sm' : 'md'} disabled={checking} onClick={show}>{tr.show}</Button>;
   const hint = hintsShown < hints.length && (
-    <Button variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
+    <Button variant="ghost" className={docked ? '-ms-2 gap-1.5! px-2!' : undefined} icon={<Lightbulb className="size-5 shrink-0" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
       {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
     </Button>
   );
@@ -382,7 +385,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
                 <button key={i} ref={i === question.correctIndex ? right : undefined} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
                   onClick={() => { setChoice(i); voice.sayOption(i); }}
                   className={cn(docked && 'scroll-mb-[calc(var(--dock,0px)+1rem)]',
-                    'press flex min-h-[3.75rem] items-center gap-3.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[17px] font-medium leading-snug sm:px-3.5',
+                    'press flex min-h-[3.75rem] items-center gap-3.5 big:gap-2.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[min(1.0625rem,7vw)] font-medium leading-snug sm:px-3.5',
                     // Tried and wrong: still there to compare with, but not to pick.
                     tried && !answered && 'border-dashed border-rose-500 text-muted',
                     !answered && !tried && (choice === i ? 'border-brand-600 bg-surface-2 dark:border-brand-400' : 'border-line hover:border-brand-400 hover:bg-surface-2'),
@@ -392,10 +395,10 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
                     isWrongPick && 'border-rose-600 bg-rose-50 dark:border-rose-400 dark:bg-rose-950',
                     answered && !isAnswer && !isWrongPick && 'border-line text-muted',
                   )}>
-                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-[15px] font-extrabold',
+                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-[0.9375rem] font-extrabold',
                     isAnswer ? 'bg-emerald-600 text-white' : isWrongPick || tried ? 'bg-rose-600 text-white' : choice === i ? 'bg-brand-600 text-white' : 'bg-surface-2 text-link')}>
                     {isAnswer ? <DrawCheck className="size-4" />
-                      : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
+                      : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : optionLetter(i, locale)}
                   </span>
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><RichInline text={opt} /></span>
                 </button>
@@ -421,7 +424,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         {miss && !answered && !docked && (
           <div data-wave="why" className="scroll-mb-48 scroll-mt-40 border-t-2 border-line pt-4 animate-fade-in">
             <p ref={missNote} tabIndex={-1} className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-rose-600 outline-none dark:text-rose-300"><span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white"><X className="size-5" aria-hidden="true" /></span>{tr.oneMore}</p>
-            {miss.help && <p data-wave="whytext" className="mt-2 text-[17px]" dir="auto"><RichInline text={miss.help} /></p>}
+            {miss.help && <p data-wave="whytext" className="mt-2 text-[1.0625rem]" dir="auto"><RichInline text={miss.help} /></p>}
           </div>
         )}
 
@@ -458,7 +461,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         </section>
       )}
       {!answered && hints.slice(0, hintsShown).map((h, i) => i !== miss?.hintAt && (
-        <div key={i} role="status" className="flex gap-3 border-t-[1.5px] border-line pt-4 text-[17px] animate-fade-in">
+        <div key={i} role="status" className="flex gap-3 border-t-[1.5px] border-line pt-4 text-[1.0625rem] animate-fade-in">
           <Lightbulb className="mt-0.5 size-6 shrink-0 text-link" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {hints.length > 1 && <p className="font-semibold">{t.quiz.hintOf(i + 1, hints.length)}</p>}
@@ -473,7 +476,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         <div ref={after} className="scroll-mb-24 space-y-5 animate-fade-in" aria-live="polite">
           <div>
             {outcome}
-            <div data-wave="why" className={cn('border-t-2 border-line pt-4 text-[17px]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>{reason}</div>
+            <div data-wave="why" className={cn('border-t-2 border-line pt-4 text-[1.0625rem]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>{reason}</div>
           </div>
           {footer}
           {more}
@@ -494,7 +497,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         ))}
         beside={verdict ? mayAsk && !talking && <Button variant="ghost" size="sm" icon={<MessageCircle className="size-5" />} className="-ms-2 text-start" onClick={() => { setTalking(true); dock.current?.grow(); }}>{t.quiz.whyWrong.ask}</Button> : comparing ? null : hint}
         button={verdict ? <Button size="lg" className={DOCK_BUTTON} onKeyDown={(e) => { if (e.repeat) e.preventDefault(); }} onClick={goOn}>{next.label}</Button> : check}>
-        {verdict ? <><div className="text-[17px]">{reason}</div>{more}</> : <>{miss?.help && <p data-wave="whytext" className="text-[17px]" dir="auto"><RichInline text={miss.help} /></p>}{showIt}</>}
+        {verdict ? <><div className="text-[1.0625rem]">{reason}</div>{more}</> : <>{miss?.help && <p data-wave="whytext" className="text-[1.0625rem]" dir="auto"><RichInline text={miss.help} /></p>}{showIt}</>}
       </AnswerDock>
     </>
   );

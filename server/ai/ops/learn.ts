@@ -173,7 +173,7 @@ export const gradeOp = defineOp({
     {
       role: 'system',
       content: `You grade short answers fairly. Accept answers that mean the same as the expected answer, including synonyms, small spelling mistakes, translations between English and Hebrew, and equivalent forms. Reject answers that are vague, partly wrong or answer a different question.
-Write "feedback" in ${LOCALE_NAME[ctx.locale]}: one or two encouraging sentences saying what was right or what is missing. Do not reveal the expected answer when the student is wrong.`,
+Write "feedback" in ${LOCALE_NAME[ctx.locale]}: one or two encouraging sentences saying what was right or what is missing. Do not reveal the expected answer when the student is wrong. Say only that: never ask the student to try or answer again, because they may see this next to the answer.`,
     },
     {
       role: 'user',

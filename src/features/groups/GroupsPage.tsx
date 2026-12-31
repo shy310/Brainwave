@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { isConnectionError, isOffline } from '@/lib/connection';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
@@ -29,15 +30,19 @@ export default function GroupsPage() {
   const [invite, setInvite] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+  const making = useRef(false);
+  const [busy, setBusy] = useState(false);
 
-  const { failed, fail, attempt, retry } = useFailed();
+  const { failed, fail, attempt, retry } = useFailed({ fresh: true });
   useEffect(() => { groupsRepo.list().then(setGroups).catch(fail); }, [attempt, fail]);
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !user) return;
+    // Two taps are one group.
+    if (!name.trim() || !user || making.current) return;
+    making.current = true; setBusy(true); setError('');
     try { navigate(`/groups/${await groupsRepo.create(name, profile?.display_name ?? '', user.id)}`); }
-    catch { setError(t.auth.errors.generic); }
+    catch (err) { setError(isOffline() || isConnectionError(err) ? t.errors.offline : t.auth.errors.generic); making.current = false; setBusy(false); }
   };
 
   const join = (e: FormEvent) => {
@@ -70,7 +75,7 @@ export default function GroupsPage() {
       {creating ? (
         <form onSubmit={create} className="flex flex-col gap-2 sm:flex-row">
           <Input aria-label={tg.name} placeholder={tg.namePlaceholder} value={name} maxLength={80} autoFocus dir="auto" onChange={(e) => setName(e.target.value)} />
-          <Button type="submit" disabled={!name.trim()}>{tg.make}</Button>
+          <Button type="submit" loading={busy} disabled={!name.trim()}>{tg.make}</Button>
           <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>
         </form>
       ) : (
