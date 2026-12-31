@@ -9,7 +9,7 @@ import { Input, Textarea } from '@/ui/Field';
 import { ApiError, getApi } from '@/lib/api';
 import { Spinner } from '@/ui/Spinner';
 import { MAX_TRANSCRIPT_CHARS, type LectureLanguage } from '@shared/lectures';
-import { DOC_ACCEPT, DocumentError, docKind, documentText } from './documentText';
+import { DOC_ACCEPT, DocumentError, documentText, realKind } from './documentText';
 import { PdfSource, type SourceProps } from './PdfSource';
 import { PhotoSource } from './PhotoSource';
 import { pasteDraft } from './pasteDraft';
@@ -55,9 +55,8 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
     if (!files.length) return;
     setError('');
     const first = files[0];
-    const kind = docKind(first.name, first.type);
-    if (kind === 'pdf') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'pdf') }); return; }
-    if (kind === 'image') { setPicked({ kind, files: files.filter((f) => docKind(f.name, f.type) === 'image') }); return; }
+    const kinds = await Promise.all(files.map(realKind)), kind = kinds[0];
+    if (kind === 'pdf' || kind === 'image') { setPicked({ kind, files: files.filter((_, i) => kinds[i] === kind) }); return; }
     if (first.size > MAX_DOC_BYTES) { setError(t.lectures.fileTooBig); return; }
     setBusy(true);
     onBusy(true);

@@ -11,7 +11,7 @@ import { Shimmer } from '@/ui/Feedback';
 import { localDay } from '@shared/activity';
 import { dateLocale } from '@shared/locales';
 import type { Syllabus } from '@shared/syllabus';
-import { DocumentError, docKind, documentText } from '@/features/lectures/documentText';
+import { DocumentError, documentText, realKind } from '@/features/lectures/documentText';
 import { loadPdf, pageText } from '@/features/lectures/documents';
 import { examRepo } from '@/features/exams/examRepo';
 import { scheduleRepo } from '@/features/schedule/scheduleRepo';
@@ -22,7 +22,7 @@ const MAX_CHARS = 40_000;
 
 /** The text of a syllabus file: PDF pages, or Word, PowerPoint and text files. */
 const fileText = async (file: File, slide: (n: number) => string) => {
-  if (docKind(file.name, file.type) === 'pdf') {
+  if (await realKind(file) === 'pdf') {
     const doc = await loadPdf(file);
     const pages = await Promise.all(Array.from({ length: Math.min(doc.numPages, MAX_PAGES) }, (_, i) => pageText(doc, i + 1)));
     return pages.join('\n\n');
@@ -74,7 +74,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
   const choose = async (file: File | undefined) => {
     if (!file) return;
     setError('');
-    if (docKind(file.name, file.type) === 'image') { setError(ts.noPhotos); return; }
+    if (await realKind(file) === 'image') { setError(ts.noPhotos); return; }
     setBusy('reading');
     try { await read(await fileText(file, t.lectures.doc.slide)); } catch (err) {
       setBusy('');

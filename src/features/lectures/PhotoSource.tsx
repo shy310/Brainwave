@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, X } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { callAi } from '@/lib/api';
+import { fileContent } from '@/lib/fileContent';
 import { useAiError } from '@/lib/useAiError';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -27,16 +28,22 @@ export const PhotoSource = ({ title, language, onBusy, onDone, initialFiles }: S
 
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const add = (files: FileList | File[] | null | undefined) => {
-    if (!files?.length) return;
+  const add = async (all: FileList | File[] | null | undefined) => {
+    // Copied now: the picker is emptied right after.
+    const files = [...(all ?? [])].filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
     setError('');
+    const inside = await Promise.all(files.map((f) => fileContent(f).catch(() => null)));
     const room = MAX_PHOTOS - photos.length;
-    const picked = [...files].filter((f) => f.type.startsWith('image/'));
+    // Called a photo, but a PDF or a document inside.
+    const picked = files.filter((_, i) => !inside[i]?.startsWith('application/'));
+    if (picked.length < files.length) setError(t.lectures.photoFailed);
     if (picked.length > room) setError(t.lectures.tooManyPhotos(MAX_PHOTOS));
-    setPhotos((ps) => [...ps, ...picked.slice(0, room).map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
+    const added = picked.slice(0, room).map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }));
+    setPhotos((ps) => [...ps, ...added].slice(0, MAX_PHOTOS));
   };
 
-  useEffect(() => { if (initialFiles?.length) add(initialFiles); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (initialFiles?.length) void add(initialFiles); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const remove = (id: string) => setPhotos((ps) => {
     const p = ps.find((x) => x.id === id);
@@ -82,8 +89,8 @@ export const PhotoSource = ({ title, language, onBusy, onDone, initialFiles }: S
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{t.lectures.photoHint}</p>
-      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-      <input ref={gallery} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void add(e.target.files); e.target.value = ''; }} />
+      <input ref={gallery} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void add(e.target.files); e.target.value = ''; }} />
       {error && <Alert tone="error">{error}</Alert>}
 
       {photos.length > 0 && (
