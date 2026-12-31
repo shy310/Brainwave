@@ -111,6 +111,8 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 
 **Flashcards** (`src/features/lectures/CardRound.tsx`): the first turn of a card starts the round. The card is as big as fits, the answer keys are always at the bottom.
 
+**The back button** leaves the round first and the page second (`BackLeaves`). Something that would be lost asks before it goes (`AskBeforeLeaving`). The letters in front of answers are those of the language (`optionLetter`).
+
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
 

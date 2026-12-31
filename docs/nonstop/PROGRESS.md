@@ -660,7 +660,7 @@ Cycles 51 to 115 are built and pushed. Shy asked to stop after cycle 115, so don
 - **A mistake of mine from cycle 33**: after choosing search in the study tools, typing did nothing, because the closing sheet gave the cursor back to its button. Fixed in `src/ui/Sheet.tsx` (`data-first-field`). I had seen the test fail in old Chrome and called it a race in the test; it was a real fault.
 - Reminders and the week card no longer talk about losing the streak.
 - Looked at and found sound: rules on every table, functions that run as the owner, invite and share links, account deletion, demo mode, the secret of the reminder job, AI answers (no links or pictures), `npm audit` (0 in what we ship).
-- Decision: `consume_quota` still lets a request through when the database doesn't answer, so students aren't locked out by a fault.
+- Decision: `consume_quota` still lets a request through when the database doesn't answer, so students aren't locked out by a fault. (Changed later: a small backup limit holds then, see "After the 40 tests".)
 - Not tested: the policy on the real Vercel address with real Supabase (sign-in with Google, sound from the server). The preview's own comment toolbar will be refused by it; that's harmless.
 
 ### Cycle 34: old phones, tablets and school laptops
@@ -978,3 +978,11 @@ Cycles 51 to 115 are built and pushed. Shy asked to stop after cycle 115, so don
 - Not testable here: real AI scripts, real voices, a real iPhone or Android phone.
 
 - Cycle 11 test runs: full browser suite 481 passed, 9 skipped, 0 failed; account suite 26 passed (on the cycle 12 code).
+
+### After the 40 tests (branch `forty-tests`)
+- `src/lib/patience.ts`: every request gives up in time; `NoAnswer` counts as no connection. Storage uploads have no limit, because a recording takes as long as it takes. `src/lib/allRows.ts`: the database gives at most 1,000 rows at once, so long lists are asked for in portions.
+- `useFailed({ fresh: true })` asks a list again when the student comes back to the page after 30 seconds (`useReturns`). Such a page shows "no connection" only while it has nothing to show. Not for pages where something is being written or answered.
+- `src/lib/fileContent.ts`: files go by their first bytes, not by their name.
+- `src/app/BackLeaves.tsx`: the back button leaves the open round, not the page. It works for steps inside the app; if the lecture was the first page opened in the tab, the browser leaves the site as always.
+- `server/ceiling.ts`: a ceiling for the whole app, and a small limit that still holds when the database can't be reached. This replaces the earlier choice to let requests through then.
+- `0037_length_limits.sql` uses `pg_column_size`, which is quick for long lectures, and `not valid`, so rows from before are left alone.

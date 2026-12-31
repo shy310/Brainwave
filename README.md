@@ -40,7 +40,7 @@ An AI study partner for students from kindergarten to college, in **English, Heb
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run each file in `supabase/migrations/` in order
-   (`0001_foundation.sql` … `0036_children.sql`). Files that say "Safe to re-run" are.
+   (`0001_foundation.sql` … `0037_length_limits.sql`). Files that say "Safe to re-run" are.
 3. **Authentication → URL Configuration**: set the Site URL to your Vercel URL and add
    `http://localhost:5173` to the redirect URLs.
 4. Optional — **Authentication → Providers → Google**: enable it and add your Google OAuth client.
