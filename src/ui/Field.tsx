@@ -1,7 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-const control = 'w-full rounded-[var(--radius-control)] border-2 border-line bg-surface px-3.5 text-fg placeholder:text-muted transition-[border-color] duration-150 hover:border-brand-300 focus:border-brand-600 focus:outline-none disabled:opacity-60 dark:hover:border-brand-400 dark:focus:border-brand-300';
+const control = 'w-full rounded-[var(--radius-control)] border-2 border-line bg-surface px-3.5 text-fg placeholder:text-muted big:placeholder:text-[0.75em] transition-[border-color] duration-150 hover:border-brand-300 focus:border-brand-600 focus:outline-none disabled:opacity-60 dark:hover:border-brand-400 dark:focus:border-brand-300';
 
 interface FieldProps { label: string; hint?: string; error?: string; children: (id: string, describedBy?: string) => ReactNode }
 

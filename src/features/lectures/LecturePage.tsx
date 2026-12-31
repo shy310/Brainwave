@@ -501,7 +501,7 @@ export default function LecturePage() {
           {tab === 'quiz' && (
             busy === 'quiz' ? <Working text={t.lectures.makingQuiz} />
             : lecture.quiz ? (
-              <QuizRunner key={quizRound} onLeave={() => show('notes')} questions={lecture.quiz.questions} context={transcript}
+              <QuizRunner key={quizRound} inPage onLeave={() => show('notes')} questions={lecture.quiz.questions} context={transcript}
                 source={(q) => <InLecture question={q} lecture={lecture} onPlay={lecture.audio_path ? playFrom : openVideoAt} />}
                 onQuestion={(q, ok, given) => void recordQuizAnswer(q, id, ok, given)}
                 resultActions={(missed, left) => <>

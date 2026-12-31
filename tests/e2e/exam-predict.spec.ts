@@ -66,7 +66,7 @@ for (const lang of ['en', 'he'] as const) {
       await page.getByRole('button', { name: t.quiz.check }).click();
       await page.getByRole('button', { name: new RegExp(`^(${t.quiz.next}|${t.quiz.finish})`) }).click();
     }
-    await expect(page.getByRole('heading', { name: t.quiz.resultTitle })).toBeVisible();
+    await expect(page.getByRole('heading', { name: t.exams.practiceDone })).toBeVisible();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bw.exams')!)[0].attempts)).toBe(1);
   });
 }

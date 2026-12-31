@@ -203,7 +203,7 @@ export const en = {
     onceMore: (title: string) => `“${title}” once more: it was hard last time`,
     learn: (title: string) => `Go over “${title}”`, review: 'Review the flashcards that are due', practice: 'Take a practice exam',
     practiceTitle: 'Practice exam', start: 'Start a practice exam', best: (n: number) => `Best: ${n}%`,
-    attempts: (n: number) => (n === 1 ? '1 practice exam' : `${n} practice exams`), again: 'Try another', back: 'Back to the plan',
+    practiceDone: 'Practice exam done', byCards: 'You’ve seen its flashcards', attempts: (n: number) => (n === 1 ? '1 practice exam' : `${n} practice exams`), again: 'Try another', back: 'Back to the plan',
     tick: (title: string) => `Done: “${title}”`, progress: (n: number, m: number) => `${n} of ${m} lectures done`,
     moves: 'What you don’t get to moves to the days that are left.', todayDone: 'That’s today’s lectures done.',
     tight: 'That’s a lot for the days left. Start at the top. A practice exam helps more than rushing through everything.',
@@ -220,7 +220,7 @@ export const en = {
   },
   search: {
     title: 'Search', subtitle: 'What your teacher said, topics to learn, and every tool in BrainWave.',
-    placeholder: 'Search or ask a question…', open: 'Search all lectures',
+    placeholder: 'Search or ask…', open: 'Search all lectures',
     results: (n: number) => (n === 1 ? '1 match' : `${n} matches`), none: (q: string) => `Nothing in your lectures matches “${q}”.`,
     inNotes: 'In the notes', at: (time: string) => `At ${time}`, jump: (time: string) => `Open at ${time}`,
     ask: 'Ask about this', asking: 'Reading your lectures…', answer: 'Answer from your lectures', sources: 'Sources',
@@ -230,7 +230,7 @@ export const en = {
   game: {
     quick: 'Quick games', fromLectures: 'Games from your lectures',
     needNothing: 'No lectures needed',
-    dive: {
+    dive: { leave: 'Leave the dive? This run will be lost.',
       name: 'Dive', body: 'Say how sure you are, then dive. No clock.',
       intro: 'Read the question and answer it in your head first. Then say how sure you are. The surer you are, the deeper you go if you’re right, and the further you float up if you’re wrong.',
       go: 'Dive in', question: (n: number, of: number) => `Question ${n} of ${of}`, think: 'Answer it in your head. How sure are you?',
@@ -339,7 +339,7 @@ export const en = {
     title: 'Study groups', subtitle: 'Study with classmates: share notes, flashcards and quizzes with your group.',
     empty: 'You’re not in a group yet. Make one and invite your classmates.',
     create: 'New group', name: 'Group name', namePlaceholder: 'e.g. Calculus study group', make: 'Create',
-    join: 'Join with a link or code', joinPlaceholder: 'Paste the invite link or code', joinGo: 'Join',
+    join: 'Join with a link or code', joinPlaceholder: 'Link or code', joinGo: 'Join',
     members: (n: number) => (n === 1 ? '1 member' : `${n} members`), owner: 'Owner', you: 'you',
     invite: 'Invite classmates', inviteHint: 'Anyone with this link can join the group.', copy: 'Copy link', copied: 'Link copied', send: 'Send…',
     newLink: 'Make a new link', newLinkDone: 'New link ready. The old one no longer works.',
@@ -590,7 +590,7 @@ export const en = {
     },
     doc: {
       linkErrors: { bad: 'That isn’t a web link.', notPage: 'That link isn’t a web page. For a PDF or document, download it and choose the file.', noText: 'There isn’t enough text on that page. Copy the text and paste it instead.', tooBig: 'That page is too big to read.', unreachable: 'That page couldn’t be opened. Check the link, or copy the text and paste it.' }, 
-      link: 'Link to an article or web page', linkPlaceholder: 'Or paste a link to an article', read: 'Read it', linkFailed: 'That page couldn’t be read.', 
+      link: 'Link to an article or web page', linkPlaceholder: 'Or paste a link', read: 'Read it', linkFailed: 'That page couldn’t be read.', 
       choose: 'Choose a document', hint: 'PDF, Word, PowerPoint, text files or photos of your notes.', reading: 'Reading the document…',
       legacy: 'Old Word and PowerPoint files (.doc, .ppt) can’t be read here. Save it as .docx, .pptx or PDF and try again.',
       unknown: 'This kind of file can’t be read. Try a PDF, Word, PowerPoint or text file.', empty: 'There’s no text in this file.',
@@ -824,7 +824,7 @@ export const en = {
       },
     },
     transcriptTools: {
-      search: 'Search the transcript', clear: 'Clear search',
+      search: 'Search the text', clear: 'Clear search',
       matches: (n: number) => (n === 1 ? '1 match' : `${n} matches`), noMatches: 'No matches',
       edit: 'Edit', editHint: 'Fix any words that were heard wrong. Your notes, quiz and flashcards can then be made again from your version.',
       saveEdits: 'Save changes', cancel: 'Cancel', part: (time: string) => `Part at ${time}`,

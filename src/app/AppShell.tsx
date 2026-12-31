@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { MessageCircle, Plus, Search } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Drop } from '@/ui/Logo';
+import { reducedMotion } from '@/ui/motion';
 import { TOOL_META } from '@/ui/tools';
 import { cn } from '@/lib/cn';
 import { ASK, NAV, activeItem } from './nav';
@@ -20,6 +21,9 @@ import { useIsFullPage, useIsSmallMenu, useIsStudying, useTabBarHidden } from '.
 import { useEnsurePush } from '@/features/schedule/useEnsurePush';
 import { JobsChip } from './JobsTray';
 import { OfflineBar } from './OfflineBar';
+
+/** On its own page already: the same tap goes to the top, as in other apps. A link to where one is does nothing by itself. */
+const toTop = (to: string) => () => { if (window.location.pathname === to) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' }); };
 
 /**
  * The app's frame. The pages are white sheets on Wave's pale blue; the menu stands on the blue beside them, with
@@ -59,7 +63,7 @@ export const AppShell = () => {
       <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-[31] print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
         <div className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
-          <Link to="/" aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
+          <Link to="/" onClick={toTop('/')} aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
             <Drop className="h-8 w-7 shrink-0" />
             <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
@@ -76,7 +80,7 @@ export const AppShell = () => {
                 const Icon = TOOL_META[item.tool].icon, on = item === here;
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
-                    <Link to={item.to} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                    <Link to={item.to} onClick={toTop(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
                       className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
                         small && 'lg:justify-center', on ? 'text-link lg:bg-surface lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
                       <span className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', on && 'max-lg:bg-surface-2')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>

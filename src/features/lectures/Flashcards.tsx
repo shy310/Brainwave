@@ -5,6 +5,7 @@ import { useI18n, useT } from '@/i18n';
 import { QuizMe } from './QuizMe';
 import { QUIZ_ME_TEXTS } from './quizMeTexts';
 import { cn } from '@/lib/cn';
+import { BackLeaves } from '@/app/BackLeaves';
 import { useStudying } from '@/app/chrome';
 import { CardRound } from './CardRound';
 import { reducedMotion } from '@/ui/motion';
@@ -112,8 +113,10 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   // The same place in the page for the talk while the deck behind it ends.
   if (!card) return <>{end()}{quizMe}</>;
 
+  const leave = () => { setBegun(false); setFlipped(false); };
   return <>
-    <CardRound full={full} onLeave={() => { setBegun(false); setFlipped(false); }} done={seen / round.length}
+    {full && <BackLeaves onLeave={leave} />}
+    <CardRound full={full} onLeave={leave} done={seen / round.length}
       count={<span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{t.lectures.cardOf(seen + 1, round.length)}</span>}
       tools={<>
         {undoButton}

@@ -153,7 +153,7 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input type="search" aria-label={tt.search} placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} className="text-ellipsis ps-9 pe-10 [&::-webkit-search-cancel-button]:appearance-none" dir="auto" />
+          <Input type="search" aria-label={tt.search} placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} className={cn('text-ellipsis ps-9 [&::-webkit-search-cancel-button]:appearance-none', query ? 'pe-10' : 'pe-2.5')} dir="auto" />
           {query && (
             <button type="button" aria-label={tt.clear} onClick={() => setQuery('')}
               className="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface-2">

@@ -8,6 +8,7 @@ import { folderTone } from '@/features/lectures/LectureThumb';
 import { useDueCount } from '@/features/lectures/reviews';
 import { useWeakSpots } from '@/features/weak/useWeakSpots';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
+import { Gamepad2 } from '@/ui/icons';
 import { ToolHero } from '@/ui/PageHeader';
 import { HUB_TEXTS } from './hubTexts';
 import { StudyTip } from './StudyTip';
@@ -57,6 +58,8 @@ export default function PracticePage() {
       </Part>
       {!child && <Part id="together" title={tp.together}><Tile to="/groups" tool="groups" title={tt.groups} body={tt.groupsBody} /></Part>}
       <StudyTip />
+      {/* A break, small and last: games never lead. */}
+      <Link to="/play" className="inline-flex min-h-11 items-center gap-2 font-semibold text-link hover:underline"><Gamepad2 className="size-5" aria-hidden="true" />{tp.games}</Link>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClipboardPaste, FileUp, Link2 } from '@/ui/icons';
 import { useLocation } from 'react-router';
 import { useT } from '@/i18n';
@@ -72,6 +72,10 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
     }
   };
 
+  // Opened by the button at the bottom: the box comes up from behind the menu bar.
+  const box = useRef<HTMLDivElement>(null), opened = useRef(pasting);
+  useEffect(() => { if (pasting && !opened.current) box.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); opened.current = pasting; }, [pasting]);
+
   // A web page: the server fetches it and keeps the article's text.
   const fromLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,7 +118,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
         onChange={(e) => { void choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
       {error && <Alert tone="error">{error}</Alert>}
       {pasting ? (
-        <div className="space-y-3">
+        <div ref={box} className="scroll-mt-20 space-y-3">
           <p className="text-sm text-muted">{t.lectures.textHint}</p>
           {/* Slides from the class can go with pasted notes too. */}
           <SlidesPicker value={slides} onChange={onSlides} />

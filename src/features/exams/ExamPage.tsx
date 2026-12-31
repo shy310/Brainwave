@@ -125,7 +125,7 @@ export default function ExamPage() {
     if (task.kind === 'learn') {
       return (
         <>{task.lectureIds.map((lid) => byId.get(lid) && (
-          <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done={Boolean(learned[lid])} onTick={() => tick(lid)} />
+          <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done={Boolean(learned[lid])} byCards={Boolean(learned[lid]) && exam.learned?.[lid] === undefined} onTick={() => tick(lid)} />
         ))}</>
       );
     }
@@ -158,11 +158,11 @@ export default function ExamPage() {
   if (practice) {
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <button type="button" onClick={() => setPractice(null)} className="text-sm font-medium text-muted hover:text-fg">‹ {te.back}</button>
+        <button type="button" onClick={() => setPractice(null)} className="press -ms-2 inline-flex min-h-11 items-center rounded-xl px-2 font-medium text-muted hover:text-fg"><span aria-hidden="true" className="me-1.5">‹</span>{te.back}</button>
         <h1 className="text-2xl font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
-        <QuizRunner key={round} onLeave={() => setPractice(null)} questions={practice} onFinish={finished} alone={mock}
+        <QuizRunner key={round} inPage doneTitle={te.practiceDone} onLeave={() => setPractice(null)} questions={practice} onFinish={finished} alone={mock}
           source={(q) => { const from = lectureOf.get(practice.find((p) => p.prompt === q.prompt) ?? q); return from ? <InLectureById question={q} id={from} /> : null; }}
           onQuestion={answered} summary={mock ? undefined : standing}
           resultActions={(_, left) => <>
@@ -234,7 +234,7 @@ export default function ExamPage() {
           </div>
           {showBefore && before.length > 0 && (
             <div className="border-t-[1.5px] border-line animate-fade-in">
-              {before.map((lid) => <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done onTick={() => tick(lid)} />)}
+              {before.map((lid) => <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done byCards={exam.learned?.[lid] === undefined} onTick={() => tick(lid)} />)}
             </div>
           )}
           <ol className="space-y-6">
@@ -262,7 +262,8 @@ export default function ExamPage() {
 }
 
 /** A lecture in the plan: open it, or tick it off. */
-const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; done: boolean; onTick: () => void }) => {
+/** `byCards`: it ticked itself, because half of its flashcards were seen. Said, so it is no surprise. */
+const LectureTick = ({ id, title, done, byCards, onTick }: { id: string; title: string; done: boolean; byCards: boolean; onTick: () => void }) => {
   const te = useI18n().t.exams;
   return (
     <div className="flex min-h-14 items-center border-b-[1.5px] border-line hover:bg-surface-2">
@@ -271,7 +272,7 @@ const LectureTick = ({ id, title, done, onTick }: { id: string; title: string; d
           {done && <Check className="size-3.5" weight="bold" />}
         </span>
       </button>
-      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 items-center py-2 ps-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')} dir="auto">{te.learn(title)}</Link>
+      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 ps-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')}><span dir="auto">{te.learn(title)}</span>{byCards && <span className="text-sm font-normal text-muted">{te.byCards}</span>}</Link>
     </div>
   );
 };

@@ -203,18 +203,18 @@ export default function LecturesPage() {
           </nav>
 
           <div className="min-w-0 space-y-5">
-          <div className="flex gap-2">
+          <div className="flex gap-2 big:flex-col">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11" dir="auto" />
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
+              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11 big:ps-7 big:pe-2" dir="auto" />
             </div>
-            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[22.4375rem]:max-w-36 sm:max-w-48">
+            <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[22.4375rem]:max-w-36 big:max-w-none! sm:max-w-48">
               {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
             </Select>
           </div>
 
           {creating && (
-            <form onSubmit={createFolder} className="flex gap-2">
+            <form onSubmit={createFolder} className="flex gap-2 big:flex-wrap">
               <Input aria-label={tl.folderName} placeholder={tl.folderName} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} autoFocus dir="auto" />
               <Button type="submit">{tl.create}</Button>
               <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>

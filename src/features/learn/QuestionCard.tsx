@@ -8,6 +8,7 @@ import { play } from '@/lib/sound';
 import { callAi } from '@/lib/api';
 import { ltr } from '@/ui/ltr';
 import { cn } from '@/lib/cn';
+import { optionLetter } from '@/lib/optionLetter';
 import { Button } from '@/ui/Button';
 import { Input, Textarea } from '@/ui/Field';
 import { Rich, RichInline } from '@/ui/Rich';
@@ -397,7 +398,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-[0.9375rem] font-extrabold',
                     isAnswer ? 'bg-emerald-600 text-white' : isWrongPick || tried ? 'bg-rose-600 text-white' : choice === i ? 'bg-brand-600 text-white' : 'bg-surface-2 text-link')}>
                     {isAnswer ? <DrawCheck className="size-4" />
-                      : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : String.fromCharCode(65 + i)}
+                      : isWrongPick || tried ? <X className="size-4" aria-hidden="true" /> : optionLetter(i, locale)}
                   </span>
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><RichInline text={opt} /></span>
                 </button>

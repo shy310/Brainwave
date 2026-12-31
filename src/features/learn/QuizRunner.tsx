@@ -6,6 +6,7 @@ import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { ChevronDown, Repeat, X } from '@/ui/icons';
 import { askConfirm } from '@/ui/Confirm';
+import { BackLeaves } from '@/app/BackLeaves';
 import { useStudying } from '@/app/chrome';
 import { DOCK_TEXTS } from './dockTexts';
 import { DrawCheck } from '@/ui/Feedback';
@@ -40,13 +41,17 @@ interface Props {
   source?: (question: Question) => ReactNode;
   /** Stop in the middle and go back to where the round was started. */
   onLeave: () => void;
+  /** The round is only a part of its page: the back button leaves the round, and the page stays. */
+  inPage?: boolean;
+  /** What it was, when it isn't called a quiz. */
+  doneTitle?: string;
 }
 
 /** One question's answer: what the student said and whether it was right. */
 interface Answer { ok: boolean; given: string }
 
 /** Plays a list of questions one at a time, shows the score, and lets the student try the missed ones again until they are right. */
-export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, verdict, summary, context, onQuestion, alone, source, onLeave }: Props) => {
+export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultActions, verdict, summary, context, onQuestion, alone, source, onLeave, inPage, doneTitle }: Props) => {
   const { t, locale } = useI18n();
   const tr = RETRY_TEXTS[locale];
   /** The questions being played, by place in the quiz; null while the results show. */
@@ -62,9 +67,11 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   useEffect(() => { if (finished && !playing) heading.current?.focus({ preventScroll: true }); }, [finished, playing]);
 
   if (playing) {
-    return (
+    const leave = finished ? () => setPlaying(null) : onLeave;
+    return <>
+      {inPage && <BackLeaves onLeave={leave} />}
       <Round key={retried ? `again-${playing.join()}` : finished ? 'again' : 'first'} questions={playing.map((i) => questions[i])} alone={alone && !finished} label={finished ? tr.secondTry : undefined}
-        topicId={topicId} context={context} onPractice={onPractice} source={source} onLeave={finished ? () => setPlaying(null) : onLeave}
+        topicId={topicId} context={context} onPractice={onPractice} source={source} onLeave={leave}
         // Right a minute after reading the answer proves little, so only the first try counts for the score and the weak spots.
         onQuestion={finished ? undefined : (i, ok, given) => onQuestion?.(questions[i], ok, given)}
         onDone={(answers) => {
@@ -79,7 +86,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
           setPlaying(null);
           play('done');
         }} />
-    );
+    </>;
   }
   if (!finished) return null;
 
@@ -93,7 +100,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
     <section className="mx-auto max-w-2xl space-y-6 animate-fade-in">
       <div className="rounded-[1.25rem] border-2 border-line bg-surface p-5 sm:p-7">
         {(mastered || allFixed) && <WaveHere />}
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{t.quiz.resultTitle}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{doneTitle ?? t.quiz.resultTitle}</h2>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
           <p className="text-[4rem] font-extrabold leading-none tracking-tight tabular-nums sm:text-[5rem]">{score}%</p>
           <p className="text-lg text-muted">{t.quiz.score(first.length - missed.length, first.length)}</p>

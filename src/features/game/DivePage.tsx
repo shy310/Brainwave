@@ -12,6 +12,7 @@ import { Button } from '@/ui/Button';
 import { linkButton } from '@/ui/linkButton';
 import { Loading } from '@/ui/WaveLoader';
 import { RichInline } from '@/ui/Rich';
+import { AskBeforeLeaving } from '@/app/AskBeforeLeaving';
 import { BackLink } from '@/ui/PageHeader';
 import { rateFrom, type reviewRepo } from '@/features/lectures/reviews';
 import { track } from '@/features/stats/activity';
@@ -93,6 +94,7 @@ export default function DivePage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
+      {order && !over && n > 0 && <AskBeforeLeaving message={td.leave} />}
       <BackLink to={back} label={tg.title} />
       {!deck.length ? <Alert>{tg.notEnough}</Alert> : (
         <>
