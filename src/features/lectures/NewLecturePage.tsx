@@ -471,13 +471,13 @@ export default function NewLecturePage() {
       <div className="space-y-6 short:space-y-3.5 low:space-y-4">
         {/* Where the lecture comes from. While recording none of this can be changed, and on a phone it would push the clock and the student's notes off the screen. */}
         {!recordingActive && <>
-        <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2">
+        <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 big:grid-cols-1">
           {MODES.map((v) => {
             const on = mode === v, Icon = MODE_ICON[v];
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('press flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[0.9375rem] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
+                className={cn('press flex min-w-0 flex-col big:flex-row big:gap-2.5 items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[0.9375rem] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
                   on ? 'border-brand-600 bg-surface-2 text-fg dark:border-brand-400' : 'border-line text-muted hover:border-brand-300 hover:text-fg')}>
                 <Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" />
                 <span className="max-w-full truncate">{t.lectures.modes[v]}</span>

@@ -512,9 +512,10 @@ html.studying .lec { display: block; }
 html.studying .lec-page { max-width: none; padding: 0; }
 html.studying #main .page-in :has([data-round]) { margin-block: 0; padding: 0; }
 
-/* Text made much larger on a phone: titles stop growing where their words would no longer fit on a line. Everything else keeps growing. */
+/* Text made much larger on a phone. The room around the words, and the signs, stay as they are at the normal size: the words need the place.
+   Titles stop growing where their words would no longer fit on a line. */
 @media (max-width: 19.5rem) {
-  :root { --text-2xl: min(1.5rem, 9vw); --text-3xl: min(1.6rem, 9.5vw); --text-4xl: min(1.6rem, 9.5vw); }
+  :root { --spacing: 4.5px; --text-2xl: min(1.5rem, 9vw); --text-3xl: min(1.6rem, 9.5vw); --text-4xl: min(1.6rem, 9.5vw); }
   .app-menu :is(.menu-key, .account-key) { width: 44px; height: 44px; }
   h1, .text-\[1\.45rem\], .text-\[1\.6rem\], .text-\[1\.65rem\], .text-\[1\.7rem\], .text-\[2rem\] { font-size: min(1.6rem, 9.5vw); line-height: 1.15; }
 }

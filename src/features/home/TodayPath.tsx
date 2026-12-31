@@ -122,10 +122,10 @@ export const TodayPath = ({ days, due, latest }: { days: DayActivity[]; due: num
                   {finished ? <Check className="size-5" weight="bold" /> : <Icon className="size-5" weight={s.state === 'now' ? 'fill' : 'bold'} />}
                 </span>
                 <span className="min-w-0 flex-1 leading-snug">
-                  <span className={cn('line-clamp-2 [overflow-wrap:anywhere] font-semibold group-hover:text-link', finished && 'text-muted line-through')} dir="auto">{s.title}</span>
-                  {s.sub && <span className="block truncate text-[0.90625rem] text-muted" dir="auto">{s.sub}</span>}
+                  <span className={cn('line-clamp-2 big:line-clamp-none [overflow-wrap:anywhere] font-semibold group-hover:text-link', finished && 'text-muted line-through')} dir="auto">{s.title}</span>
+                  {s.sub && <span className="block truncate big:whitespace-normal text-[0.90625rem] text-muted" dir="auto">{s.sub}</span>}
                 </span>
-                {s.state === 'now' ? <span className="shrink-0 text-sm font-bold text-link">{s.status}</span> : <span className="sr-only">{s.status}</span>}
+                {s.state === 'now' ? <span className="shrink-0 text-sm font-bold text-link big:sr-only">{s.status}</span> : <span className="sr-only">{s.status}</span>}
               </Link>
             </li>
           );

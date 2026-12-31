@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, daysUntil, examPlan, learnedSoFar, nextExam, readiness, type PlanDay } from '../../shared/exam';
+import { weakLectures, type Asked } from '../../src/features/exams/asked';
 
 describe('exam plan', () => {
   it('counts whole days to the exam', () => {
@@ -92,5 +93,30 @@ describe('readiness', () => {
     const exams = [{ date: '2026-12-10' }, { date: '2026-11-20' }, { date: '2026-11-25' }];
     expect(nextExam(exams, '2026-11-21')).toEqual({ date: '2026-11-25' });
     expect(nextExam(exams, '2026-12-11')).toBeUndefined();
+  });
+});
+
+describe('what comes back in the exam plan', () => {
+  const kinds = (d: PlanDay) => d.tasks.map((t) => t.kind);
+  it('a lecture that went badly is planned again from tomorrow, until it goes well', () => {
+    const learned = { a: '2026-11-21', b: '2026-11-21' };
+    const plan = examPlan(['a', 'b'], '2026-11-21', '2026-11-28', learned, { weak: ['b'] });
+    expect(plan.flatMap((d) => d.tasks.flatMap((t) => (t.kind === 'again' ? [[d.date, ...t.lectureIds]] : [])))).toEqual([['2026-11-22', 'b']]);
+    expect(examPlan(['a', 'b'], '2026-11-21', '2026-11-28', learned).flatMap(kinds)).not.toContain('again');
+  });
+  it('one that was not gone over yet is not planned twice', () => {
+    expect(examPlan(['a', 'b'], '2026-11-21', '2026-11-28', {}, { weak: ['a'] }).flatMap(kinds)).not.toContain('again');
+  });
+  it('also with one day left', () => {
+    expect(kinds(examPlan(['a'], '2026-11-21', '2026-11-22', { a: '2026-11-21' }, { weak: ['a'] })[0])).toContain('again');
+  });
+  it('today has the flashcards when some are due, also next to a new lecture', () => {
+    expect(kinds(examPlan(['a', 'b'], '2026-11-21', '2026-11-28', {}, { due: 3 })[0])).toEqual(['learn', 'review']);
+    expect(kinds(examPlan(['a', 'b'], '2026-11-21', '2026-11-28')[0])).toEqual(['learn']);
+  });
+  it('weak is under seven of ten right, over at least three questions', () => {
+    const went = (lectureId: string, oks: boolean[]) => oks.map((ok, i): Asked => ({ k: `${lectureId}${i}`, l: lectureId, ok }));
+    const asked = [...went('bad', [false, true, false]), ...went('good', [true, true, true, false]), ...went('few', [false, false])];
+    expect(weakLectures(['bad', 'good', 'few', 'none'], asked)).toEqual(['bad']);
   });
 });

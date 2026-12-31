@@ -91,7 +91,7 @@ export const AppShell = () => {
             <Streak />
             {!focusing && <>
               <Link to={ASK.to} aria-label={ASK.label(t)} title={ASK.label(t)} aria-current={here === ASK ? 'page' : undefined} className={cn('menu-key flex size-10 items-center justify-center rounded-xl lg:hidden', here === ASK && 'bg-surface-2 text-link')}>
-                <MessageCircle className="size-[1.4rem]" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" />
+                <MessageCircle className="size-5.5" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" />
               </Link>
               <Link to="/search" aria-label={t.nav.find} title={t.nav.find} aria-keyshortcuts="Control+K Meta+K" className="menu-key flex size-10 items-center justify-center rounded-xl"><Search className="size-5" aria-hidden="true" /></Link>
             </>}

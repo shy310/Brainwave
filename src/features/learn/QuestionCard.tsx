@@ -383,7 +383,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
                 <button key={i} ref={i === question.correctIndex ? right : undefined} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
                   onClick={() => { setChoice(i); voice.sayOption(i); }}
                   className={cn(docked && 'scroll-mb-[calc(var(--dock,0px)+1rem)]',
-                    'press flex min-h-[3.75rem] items-center gap-3.5 big:gap-2.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[1.0625rem] font-medium leading-snug sm:px-3.5',
+                    'press flex min-h-[3.75rem] items-center gap-3.5 big:gap-2.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[min(1.0625rem,7vw)] font-medium leading-snug sm:px-3.5',
                     // Tried and wrong: still there to compare with, but not to pick.
                     tried && !answered && 'border-dashed border-rose-500 text-muted',
                     !answered && !tried && (choice === i ? 'border-brand-600 bg-surface-2 dark:border-brand-400' : 'border-line hover:border-brand-400 hover:bg-surface-2'),

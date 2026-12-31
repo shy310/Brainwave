@@ -108,11 +108,11 @@ export default function SettingsPage() {
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
+      <div className="flex items-center gap-4 big:flex-wrap rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 big:basis-[55%]">
           <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
           <p className="truncate text-sm text-muted">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>

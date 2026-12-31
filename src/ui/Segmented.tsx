@@ -34,7 +34,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-0.5 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
+    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-0.5 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
       {pill && (
         <span aria-hidden="true" className={cn('pointer-events-none absolute rounded-[9px] bg-fg transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }} />

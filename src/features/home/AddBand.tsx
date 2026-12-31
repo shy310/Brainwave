@@ -54,7 +54,7 @@ export const AddBox = ({ young, first }: { young: boolean; first: boolean }) => 
         <h2 className={cn('font-extrabold tracking-tight', first ? 'max-w-[22ch] text-[1.65rem] leading-[1.12] sm:text-[2.1rem]' : 'text-xl')}>{first ? (young ? ty.first.title : tx.lead) : tx.add}</h2>
         {(!first || young) && <p className={cn('mt-1', first ? 'text-[1.0625rem] font-medium' : 'text-fg/80 max-lg:hidden')}>{first ? ty.first.body : young ? t.home.subtitle : tx.lead}</p>}
       </div>
-      <div className="relative grid grid-cols-2 gap-2.5">
+      <div className="relative grid grid-cols-2 gap-2.5 big:grid-cols-1">
         {young ? <>
           <Link to={first ? '/play/ten' : '/learn'} className={one}>{first ? <Play className="size-5" weight="fill" aria-hidden="true" /> : <GraduationCap className="size-5" aria-hidden="true" />}{first ? ty.first.go : ty.topics}</Link>
           <Link to={first ? '/learn' : '/lectures/new'} className={two}>{first ? <GraduationCap className="size-5" aria-hidden="true" /> : <Mic className="size-5" weight="fill" aria-hidden="true" />}{first ? ty.topics : tq.record}</Link>
@@ -62,7 +62,7 @@ export const AddBox = ({ young, first }: { young: boolean; first: boolean }) => 
           <Link to="/lectures/new" className={one}><Mic className="size-5" weight="fill" aria-hidden="true" />{tq.record}</Link>
           <Link to="/lectures/new?tab=upload" className={two}><Upload className="size-5" weight="bold" aria-hidden="true" />{tq.upload}</Link>
         </>}
-        <form onSubmit={go} className="col-span-2 flex min-w-0 rounded-xl bg-white focus-within:ring-[3px] focus-within:ring-accent-400">
+        <form onSubmit={go} className="col-span-full flex min-w-0 rounded-xl bg-white focus-within:ring-[3px] focus-within:ring-accent-400">
           <input value={text} onChange={(e) => setText(e.target.value)} aria-label={tx.field} placeholder={tx.field} autoComplete="off" enterKeyHint="go" dir="auto"
             className="min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[1.0625rem] text-brand-950 outline-none placeholder:text-slate-600" />
           <button type="submit" aria-label={tx.go} title={tx.go} className="m-1.5 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-600"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>

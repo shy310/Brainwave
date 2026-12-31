@@ -76,7 +76,7 @@ export default function HomePage() {
       </div>
       {/* A young child without lectures isn't told that they are missing. */}
       {all && !(young && first) && <MyMaterial lectures={all} />}
-      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <div className="min-w-0 empty:hidden">
           {!first && warm && !failed && (
             <Suspense fallback={<div className="h-56" />}>
