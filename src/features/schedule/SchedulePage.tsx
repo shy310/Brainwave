@@ -78,7 +78,7 @@ export default function SchedulePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="schedule" back={{ to: '/lectures', label: t.lectures.title }} title={ts.title} subtitle={ts.subtitle} />
+      <ToolHero tool="schedule" back={{ to: '/study', label: t.nav.study }} title={ts.title} subtitle={ts.subtitle} />
 
       {notificationsSupported() && (
         <section className="space-y-2 border-y-[1.5px] border-line py-4">

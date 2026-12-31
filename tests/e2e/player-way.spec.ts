@@ -31,14 +31,14 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) {
   test(`the name of the open place stays in its place in the bar (${locale})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await onboard(page, { locale });
-    for (const path of ['/', '/learn', '/lectures', '/videos', '/podcasts']) {
+    for (const path of ['/', '/lectures', '/study', '/explore', '/videos', '/podcasts', '/exams']) {
       await page.goto(path);
-      // Videos and podcasts are behind "Study tools" on a phone, so that one is lit there.
-      await expect(page.locator('.tab-bar :is(a[aria-current], [data-here]) span').filter({ visible: true })).toHaveCount(1);
+      // Every tool lights the place it belongs to.
+      await expect(page.locator('.tab-bar a[aria-current]').filter({ visible: true })).toHaveCount(1);
       const out = await page.evaluate(() => {
-        const pill = [...document.querySelectorAll<HTMLElement>('.tab-bar :is(a[aria-current], [data-here])')].find((e) => e.offsetParent && e.getBoundingClientRect().width)!;
+        const pill = [...document.querySelectorAll<HTMLElement>('.tab-bar a[aria-current]')].find((e) => e.offsetParent && e.getBoundingClientRect().width)!;
         const range = document.createRange();
-        range.selectNodeContents(pill.querySelector('span')!);
+        range.selectNodeContents(pill.querySelector('span:last-child')!);
         const b = pill.getBoundingClientRect(), r = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
         return [...range.getClientRects()].map((t) => {
           // Where the lowest letters end: how far the corner comes in at that height.

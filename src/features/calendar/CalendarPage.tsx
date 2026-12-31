@@ -116,7 +116,7 @@ export default function CalendarPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <ToolHero tool="calendar" back={{ to: '/lectures', label: t.lectures.title }} title={tc.title} subtitle={tc.subtitle} actions={(
+      <ToolHero tool="calendar" back={{ to: '/study', label: t.nav.study }} title={tc.title} subtitle={tc.subtitle} actions={(
         <>
           <button type="button" className={heroAction('calendar')} onClick={() => setSheet('import')}><FileUp className="size-4" aria-hidden="true" />{tc.syllabus.open}</button>
           <button type="button" className={heroAction('calendar', 'secondary')} onClick={() => setSheet('deadline')}><Plus className="size-4" aria-hidden="true" />{tc.addDeadline}</button>

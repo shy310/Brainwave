@@ -7,7 +7,7 @@ const count = (n: number, one: string, two: string, few: string, many: string) =
 export const ar: Dict = {
   app: { name: 'BrainWave', tagline: 'شريكك في الدراسة بالذكاء الاصطناعي' },
   nav: {
-    home: 'الرئيسية', learn: 'تعلّم', lectures: 'المحاضرات', videos: 'دروس الفيديو',
+    home: 'الرئيسية', learn: 'تعلّم', lectures: 'مكتبتي', study: 'تدرّب', explore: 'اكتشف', ask: 'اسأل Wave', find: 'بحث', videos: 'دروس الفيديو',
     podcasts: 'البودكاست', settings: 'الإعدادات', signOut: 'تسجيل الخروج', menu: 'القائمة', account: 'الحساب',
     skip: 'تخطَّ إلى المحتوى', main: 'القائمة الرئيسية',
   },
@@ -575,7 +575,7 @@ export const ar: Dict = {
     styleLabel: 'كيف أحب أن أتعلّم', styleHint: 'يستخدم المعلّم هذا في الأسلوب المخصّص. مثال: «إجابات قصيرة مع أمثلة من الحياة».',
   },
   lectures: {
-    title: 'المحاضرات', subtitle: 'سجّل حصة أو ارفعها واحصل على نص مكتوب وملخصات واختبار وبطاقات.',
+    title: 'مكتبتي', subtitle: 'سجّل حصة أو ارفعها واحصل على نص مكتوب وملخصات واختبار وبطاقات.',
     example: { add: 'جرّب محاضرة نموذجية', title: 'شاهد ما ينتج عن محاضرة واحدة', body: 'محاضرة قصيرة عن الذاكرة، مع ملخص واختبار وبطاقات جاهزة. يمكنك حذفها متى شئت.' },
     newLecture: 'محاضرة جديدة', empty: 'لا توجد محاضرات بعد', emptyBody: 'سجّل حصتك القادمة، أو ارفع تسجيلًا، أو الصق ملاحظات من محاضرة.',
     untitled: 'محاضرة بلا عنوان', minutes: (m: number) => `${m} د`,

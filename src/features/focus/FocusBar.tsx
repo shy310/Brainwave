@@ -164,7 +164,7 @@ export const FocusButton = () => {
       </button>
       {open && (
         <div ref={panel} role="dialog" aria-label={tf.title}
-          className="fixed inset-x-4 top-16 z-50 space-y-4 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-5 text-fg shadow-[var(--shadow-float)] lg:inset-x-auto lg:bottom-4 lg:start-[14rem] lg:top-auto lg:w-80">
+          className="fixed inset-x-4 top-16 z-50 space-y-4 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-5 text-fg shadow-[var(--shadow-float)] lg:inset-x-auto lg:bottom-4 lg:start-[15rem] lg:top-auto lg:w-80">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight">{tf.title}</h2>
             <p className="mt-1 text-sm text-muted">{tf.body}</p>

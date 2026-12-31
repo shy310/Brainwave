@@ -518,7 +518,6 @@ export default function LecturePage() {
             busy === 'cards' ? <Working text={t.lectures.makingCards} />
             : lecture.flashcards?.cards.length || cardView === 'list' ? (
               <div className="space-y-5">
-                {mastery && <MasteryBar counts={mastery} />}
                 <Segmented fill label={t.lectures.tabsView.cards} value={cardView} onChange={setCardView}
                   options={[{ value: 'study', label: t.lectures.cardEdit.study }, { value: 'list', label: t.lectures.cardEdit.all(lecture.flashcards?.cards.length ?? 0) }]} />
                 {cardView === 'list' ? (
@@ -527,6 +526,7 @@ export default function LecturePage() {
                 ) : lecture.flashcards?.cards.length ? (
                   <FlashcardDeck deck={lecture.flashcards} onAnswer={onCardAnswer} onUndo={onCardUndo} />
                 ) : <p className="py-6 text-center text-muted">{t.lectures.cardEdit.empty}</p>}
+                {mastery && <MasteryBar counts={mastery} />}
                 {!lecture.flashcards?.words && <div className="flex justify-center pt-1">
                   <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={async () => {
                     // A new set replaces this one and its progress, so ask first.

@@ -40,7 +40,7 @@ export default function LearnPage() {
 
   return (
     <div className="space-y-8">
-      <ToolHero tool="learn" title={t.learn.title} subtitle={t.learn.subtitle} />
+      <ToolHero tool="learn" back={{ to: '/explore', label: t.nav.explore }} title={t.learn.title} subtitle={t.learn.subtitle} />
 
       {recent.length > 0 && (
         <section aria-labelledby="continue">

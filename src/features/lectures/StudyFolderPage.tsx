@@ -151,12 +151,12 @@ export default function StudyFolderPage() {
           {error && <Alert tone="error">{error}</Alert>}
 
           {missing.length > 0 && (
-            <Alert>
+            <div data-stay><Alert>
               <p>{tab === 'cards' ? ts.missingCards(missing.length) : ts.missingQuiz(missing.length)}</p>
               {making
                 ? <p className="mt-2 flex items-center gap-2"><Spinner className="size-4" />{ts.making(making.done, making.total)}</p>
                 : <Button size="sm" className="mt-2" onClick={() => void makeMissing()}>{ts.makeMissing}</Button>}
-            </Alert>
+            </Alert></div>
           )}
 
           {tab === 'cards' && deck.deck.cards.length > 0 && (

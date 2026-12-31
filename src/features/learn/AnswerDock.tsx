@@ -6,8 +6,8 @@ import { DOCK_TEXTS } from './dockTexts';
 
 export type Tone = 'right' | 'wrong' | 'almost';
 export interface DockHandle {
-  /** The sheet leaves, twice as fast as it came; then the page may go on. */
-  leave: () => Promise<void>;
+  /** The sheet leaves, twice as fast as it came. The page needn't wait: what is seen leaving is only its picture. */
+  leave: () => void;
   /** Room for a talk or for worked steps: the same sheet gets tall. */
   grow: () => void;
 }
@@ -89,11 +89,19 @@ export const AnswerDock = ({ handle, tone, title, children, button, beside, wave
 
   useImperativeHandle(handle, () => ({
     grow: () => { if (!tall) size(true); },
-    leave: async () => {
-      const s = sheet.current; if (!s?.animate) return;
-      const now = getComputedStyle(s).transform;
-      s.getAnimations().forEach((a) => a.cancel());
-      await s.animate(reducedMotion() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: now === 'none' ? 'translateY(0)' : now }, { transform: 'translateY(100%)' }], { duration: GO, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).finished.catch(() => {});
+    leave: () => {
+      const s = sheet.current, b = bar.current; if (!s?.animate || !b) return;
+      const at = s.getBoundingClientRect(), now = getComputedStyle(s).transform, frame = document.createElement('div'), ghost = s.cloneNode(true) as HTMLElement;
+      // It goes down behind the button, as it came.
+      frame.className = 'pointer-events-none fixed inset-x-0 top-0 z-20 overflow-hidden print:hidden';
+      frame.style.height = `${b.getBoundingClientRect().top}px`;
+      frame.setAttribute('aria-hidden', 'true'); frame.inert = true;
+      ghost.querySelectorAll('[id],[data-wave]').forEach((e) => { e.removeAttribute('id'); e.removeAttribute('data-wave'); });
+      ghost.removeAttribute('aria-label'); ghost.querySelectorAll('[aria-live]').forEach((e) => e.removeAttribute('aria-live'));
+      Object.assign(ghost.style, { top: `${at.top - (now === 'none' ? 0 : new DOMMatrix(now).m42)}px`, bottom: 'auto', height: `${at.height}px`, maxHeight: 'none' });
+      frame.append(ghost); document.body.append(frame);
+      const done = () => frame.remove();
+      ghost.animate(reducedMotion() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: now === 'none' ? 'translateY(0)' : now }, { transform: `translateY(${at.height}px)` }], { duration: GO, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).finished.then(done, done);
     },
   }), [tall, size]);
 

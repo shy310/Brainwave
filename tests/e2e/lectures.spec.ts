@@ -44,7 +44,7 @@ const mockAi = async (page: Page) => {
 test('paste a lecture, get notes, transcript, quiz, flashcards and answers', async ({ page }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  await page.getByRole('link', { name: 'Lectures', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Library', exact: true }).first().click();
   await expect(page.getByText('No lectures yet')).toBeVisible();
   await page.getByRole('link', { name: 'New lecture' }).first().click();
 
@@ -72,6 +72,9 @@ test('paste a lecture, get notes, transcript, quiz, flashcards and answers', asy
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByText('Correct!')).toBeVisible();
 
+  // The round has the screen; leaving it asks first, and then the lecture is there again.
+  await page.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
   await page.getByRole('radio', { name: 'Cards' }).click();
   await page.getByRole('button', { name: 'Make flashcards' }).click();
   await page.getByRole('button', { name: /What is a derivative\?/ }).click();
@@ -89,7 +92,7 @@ test('paste a lecture, get notes, transcript, quiz, flashcards and answers', asy
   await page.keyboard.press('Escape'); // close the Ask panel
   // Everything was saved: reopening the lecture from the list uses no AI.
   const notesCalls = calls.lectureNotes.length;
-  await page.getByRole('link', { name: 'Lectures' }).first().click();
+  await page.getByRole('link', { name: 'Library' }).first().click();
   await page.getByRole('link', { name: /Derivatives, week 3/ }).click();
   await expect(page.getByText('Problem set 3 is due Sunday.')).toBeVisible();
   expect(calls.lectureNotes).toHaveLength(notesCalls);

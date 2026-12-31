@@ -9,15 +9,16 @@ test('signed-out visitors are sent to sign-in', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'From lecture to exam-ready.' })).toBeVisible();
 });
 
-test('onboarding → home with what to do next, and the four pillars in the menu', async ({ page, isMobile }) => {
+test('onboarding → home with what to do next, and the five places in the menu', async ({ page, isMobile }) => {
   await onboard(page, { name: 'Maya' });
   await expect(page.getByRole('heading', { name: 'Hi, Maya' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Today’s plan' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true }).first();
-  // A phone's bar has room for five: videos and podcasts are behind the last one there.
-  for (const name of ['Learn', 'Lectures', ...(isMobile ? [] : ['Video lessons', 'Podcasts'])]) {
+  // A phone's bar has room for four around "New": there Wave is asked from the line on top.
+  for (const name of ['Home', 'Library', 'Practice', ...(isMobile ? [] : ['Ask Wave']), 'Explore']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
+  await expect(page.locator('header').getByRole('link', { name: 'Ask Wave', exact: true }).filter({ visible: true })).toHaveCount(1);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
@@ -32,10 +33,9 @@ test('Hebrew switches the whole app to right-to-left', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
-test('navigation, deep links and the back button work', async ({ page, isMobile }) => {
+test('navigation, deep links and the back button work', async ({ page }) => {
   await onboard(page);
-  if (isMobile) await openTool(page, en, '/videos');
-  else await page.getByRole('link', { name: /Video lessons/ }).first().click();
+  await openTool(page, en, '/videos');
   await expect(page).toHaveURL(/\/videos/);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
@@ -93,10 +93,9 @@ test('account menu works with the keyboard and signs out', async ({ page }) => {
   await expect(page).toHaveURL(/\/signin/);
 });
 
-test('the study tools end with a study tip, and another one', async ({ page }) => {
-  await onboard(page); await page.goto('/');
-  await page.getByRole('button', { name: en.shell.studyTitle }).click();
-  const tip = page.getByRole('dialog', { name: en.shell.studyTitle }).locator('section', { hasText: en.buddy.tipTitle }).locator('p');
+test('Practice ends with a study tip, and another one', async ({ page }) => {
+  await onboard(page); await page.goto('/study');
+  const tip = page.locator('main').locator('section', { hasText: en.buddy.tipTitle }).locator('p');
   const first = await tip.textContent(); expect(en.buddy.tips).toContain(first);
   await page.getByRole('button', { name: en.buddy.nextTip }).click();
   await expect(tip).not.toHaveText(first!); expect(en.buddy.tips).toContain(await tip.textContent());

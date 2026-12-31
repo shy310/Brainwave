@@ -1,0 +1,62 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { useI18n } from '@/i18n';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { daysTo, useNextExam } from '@/features/home/goOn';
+import { folderRepo, type Folder } from '@/features/lectures/folders';
+import { folderTone } from '@/features/lectures/LectureThumb';
+import { useDueCount } from '@/features/lectures/reviews';
+import { useWeakSpots } from '@/features/weak/useWeakSpots';
+import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
+import { ToolHero } from '@/ui/PageHeader';
+import { HUB_TEXTS } from './hubTexts';
+import { StudyTip } from './StudyTip';
+import { Tile } from './Tile';
+
+const Part = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
+  <section aria-labelledby={id}>
+    <h2 id={id} className="text-xl font-extrabold tracking-tight">{title}</h2>
+    <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4 max-md:[&>:last-child:nth-child(odd)]:col-span-full md:grid-cols-3">{children}</div>
+  </section>
+);
+
+/** Everything that makes it stick: what is waiting now stands on the tool itself. */
+export default function PracticePage() {
+  const { t, locale } = useI18n(), { child } = useAuth();
+  const tx = HUB_TEXTS[locale], tt = t.lectures.tools, tp = tx.practice;
+  const due = useDueCount() ?? 0, weak = useWeakSpots().data, exam = useNextExam(60);
+  const spots = weak ? weak.mistakes.length + weak.cards.length : 0;
+  const [folders, setFolders] = useState<Folder[]>([]);
+  useEffect(() => { folderRepo.list().then(setFolders).catch(() => { /* the tools are there without them */ }); }, []);
+  const chip = 'press inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-full bg-surface-2 px-4 font-semibold hover:bg-line';
+  return (
+    <div className="space-y-9">
+      <ToolHero tool="study" title={tp.title} subtitle={tp.body} />
+      <nav aria-labelledby="test-on">
+        <h2 id="test-on" className="text-xl font-extrabold tracking-tight">{tp.test}</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          <li className="max-w-full"><Link to="/lectures/study?folder=all" className={chip}>{tp.all}</Link></li>
+          {folders.map((f) => <li key={f.id} className="max-w-full"><Link to={`/lectures/study?folder=${f.id}`} className={chip}><i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="truncate" dir="auto">{f.name}</span></Link></li>)}
+        </ul>
+      </nav>
+      <Part id="remember" title={tp.remember}>
+        <Tile to="/lectures/review" tool="review" title={tt.review} body={due ? t.lectures.review.due(due) : tt.reviewBody} now={due > 0} />
+        <Tile to="/practice" tool="practice" title={tt.weak} body={spots ? tx.weak(spots) : tt.weakBody} now={spots > 0} />
+        <Tile to="/words" tool="words" title={tt.words} body={tt.wordsBody} />
+      </Part>
+      <Part id="ready" title={tp.ready}>
+        <Tile to="/exams" tool="exams" title={tt.exams} body={exam ? tx.exam(exam.title, t.exams.inDays(daysTo(exam))) : tt.examsBody} now={!!exam} />
+        <Tile to="/calendar" tool="calendar" title={tt.calendar} body={tt.calendarBody} />
+        <Tile to="/lectures/schedule" tool="schedule" title={tt.schedule} body={tx.schedule} />
+      </Part>
+      <Part id="write" title={tp.write}>
+        <Tile to="/grader" tool="grader" title={t.grader.title} body={tx.grader} />
+        <Tile to="/essays" tool="essays" title={ESSAY_TEXTS[locale].title} body={ESSAY_TEXTS[locale].subtitle} />
+        <Tile to="/tutor/math" tool="math" title={t.tutor.board.open} body={t.tutor.board.openHint} />
+        <Tile to="/tutor/code" tool="code" title={t.tutor.code.open} body={t.tutor.code.openHint} />
+      </Part>
+      {!child && <Part id="together" title={tp.together}><Tile to="/groups" tool="groups" title={tt.groups} body={tt.groupsBody} /></Part>}
+      <StudyTip />
+    </div>
+  );
+}

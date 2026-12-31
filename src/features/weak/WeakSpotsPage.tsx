@@ -58,7 +58,7 @@ export default function WeakSpotsPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="practice" back={{ to: '/lectures', label: t.lectures.title }} title={tw.title} subtitle={tw.subtitle} />
+      <ToolHero tool="practice" back={{ to: '/study', label: t.nav.study }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (
         <QuizRunner key={n} onLeave={() => setRound(null)} questions={round.map((it) => it.q)} onQuestion={answered}

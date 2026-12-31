@@ -35,7 +35,7 @@ export default function EssaysPage() {
   if (failed) return <NoConnection onRetry={retry} />;
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <BackLink to="/tutor" label={t.tutor.title} />
+      <BackLink to="/study" label={t.nav.study} />
       <header className="flex items-center gap-4">
         
         <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="mt-1.5 text-[17px] text-muted">{tx.subtitle}</p></div>

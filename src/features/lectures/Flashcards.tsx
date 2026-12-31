@@ -5,12 +5,13 @@ import { useI18n, useT } from '@/i18n';
 import { QuizMe } from './QuizMe';
 import { QUIZ_ME_TEXTS } from './quizMeTexts';
 import { cn } from '@/lib/cn';
+import { useStudying } from '@/app/chrome';
+import { CardRound } from './CardRound';
 import { reducedMotion } from '@/ui/motion';
 import { play } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { FlipCard } from '@/ui/FlipCard';
 import { Rich } from '@/ui/Rich';
-import { SoundToggle } from '@/ui/SoundToggle';
 import { useCardKeys } from '@/ui/useCardKeys';
 import type { Flashcards } from '@shared/lectures';
 import { MASTERY_LEVELS, type MasteryLevel } from '@shared/srs';
@@ -48,6 +49,11 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   const [asked, setAsked] = useState(false);
   const [turns, setTurns] = useState(0);
 
+  /** The first turn of a card starts the round, and it takes the screen until it is over or left. */
+  const [begun, setBegun] = useState(false);
+  const full = begun && queue.length > 0;
+  useStudying(full);
+
   const start = (cards: number[]) => { setRound(cards); setQueue(cards); setSeen(0); setFlipped(false); setMissed(new Set()); setBefore(null); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => start(all()), [deck]);
@@ -73,13 +79,13 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
     setFlipped(true); // back to the answer, to choose again
     setBefore(null);
   } : undefined;
-  const flip = () => setFlipped((f) => !f);
+  const flip = () => { setBegun(true); setFlipped((f) => !f); };
   useCardKeys({ flipped: flipped && current !== undefined, flip, answers: [() => answer(false), () => answer(true)], undo });
   const undoButton = undo && (
     <Button variant="ghost" size="sm" icon={<Undo2 className="size-4 rtl:-scale-x-100" />} onClick={undo}>{t.lectures.undoAnswer}</Button>
   );
 
-  const quizMe = asked && <QuizMe card={deck.cards[current]} turn={String(turns)} left={t.lectures.cardOf(Math.min(seen + 1, round.length), round.length)} onAnswer={answer} onClose={() => setAsked(false)} />;
+  const quizMe = asked && <div data-stay><QuizMe card={deck.cards[current]} turn={String(turns)} left={t.lectures.cardOf(Math.min(seen + 1, round.length), round.length)} onAnswer={answer} onClose={() => setAsked(false)} /></div>;
 
   const end = () => {
     const toReview = round.filter((i) => missed.has(i));
@@ -95,8 +101,8 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
           </div>
         )}
         <div className="mt-5 flex flex-wrap gap-2 max-sm:*:flex-1">
-          {toReview.length > 0 && <Button onClick={() => start(toReview)}>{t.lectures.reviewMissed}</Button>}
-          <Button variant={toReview.length ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => start(all())}>{t.lectures.restart}</Button>
+          {toReview.length > 0 && <Button onClick={() => { start(toReview); setBegun(true); }}>{t.lectures.reviewMissed}</Button>}
+          <Button variant={toReview.length ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => { start(all()); setBegun(true); }}>{t.lectures.restart}</Button>
         </div>
         {undoButton}
       </div>
@@ -107,31 +113,27 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   if (!card) return <>{end()}{quizMe}</>;
 
   return <>
-    <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between text-muted">
-        <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{t.lectures.cardOf(seen + 1, round.length)}</span>
-        <div className="flex items-center justify-end gap-1">
-          {undoButton}
-          <Button variant="ghost" size="sm" aria-label={t.lectures.shuffle} icon={<Shuffle className="size-4" />} onClick={() => start(shuffled(deck.cards.length))}>
-            <span className="hidden sm:inline">{t.lectures.shuffle}</span>
-          </Button>
-          <SoundToggle />
+    <CardRound full={full} onLeave={() => { setBegun(false); setFlipped(false); }} done={seen / round.length}
+      count={<span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{t.lectures.cardOf(seen + 1, round.length)}</span>}
+      tools={<>
+        {undoButton}
+        <Button variant="ghost" size="sm" aria-label={t.lectures.shuffle} icon={<Shuffle className="size-4" />} onClick={() => start(shuffled(deck.cards.length))}>
+          <span className="hidden sm:inline">{t.lectures.shuffle}</span>
+        </Button>
+      </>}
+      keys={flipped ? (
+        // Two big answer keys: see it again, or you knew it.
+        <div ref={showKeys} className="grid scroll-mb-28 grid-cols-2 gap-3 animate-fade-in">
+          <Button size="xl" className="max-sm:px-3 max-sm:text-base" variant="secondary" icon={<RotateCcw className="size-5" weight="bold" />} onClick={() => answer(false)}>{t.lectures.again}</Button>
+          <Button size="xl" className="max-sm:px-3 max-sm:text-base" icon={<Check className="size-5" weight="bold" />} onClick={() => answer(true)}>{t.lectures.knewIt}</Button>
         </div>
-      </div>
+      ) : <div className="text-center"><Button variant="ghost" icon={<Users className="size-5" />} onClick={() => setAsked(true)}>{QUIZ_ME_TEXTS[locale].title}</Button></div>}
+      under={flipped && <SwipeHint keys={2} />}>
       <FlipCard flipped={flipped} onFlip={flip} cardId={current} swipe={{ again: t.lectures.again, knew: t.lectures.knewIt, onSwipe: answer }} hint={!flipped && t.lectures.flip}
         meta={labels?.[current] && t.lectures.study.from(labels[current])}>
         <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
       </FlipCard>
-      {flipped && (
-        // Two big answer keys: see it again, or you knew it.
-        <div ref={showKeys} className="grid scroll-mb-28 grid-cols-2 gap-3 animate-fade-up">
-          <Button size="xl" className="max-sm:px-3 max-sm:text-base" variant="secondary" icon={<RotateCcw className="size-5" weight="bold" />} onClick={() => answer(false)}>{t.lectures.again}</Button>
-          <Button size="xl" className="max-sm:px-3 max-sm:text-base" icon={<Check className="size-5" weight="bold" />} onClick={() => answer(true)}>{t.lectures.knewIt}</Button>
-        </div>
-      )}
-      {flipped && <SwipeHint keys={2} />}
-      {!flipped && <div className="text-center"><Button variant="ghost" icon={<Users className="size-5" />} onClick={() => setAsked(true)}>{QUIZ_ME_TEXTS[locale].title}</Button></div>}
-    </div>
+    </CardRound>
     {quizMe}
   </>;
 };

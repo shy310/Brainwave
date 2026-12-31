@@ -120,7 +120,7 @@ export default function GraderPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <ToolHero tool="grader" title={tg.title} subtitle={tg.subtitle} />
+      <ToolHero tool="grader" back={{ to: '/study', label: t.nav.study }} title={tg.title} subtitle={tg.subtitle} />
 
       <section>
         <form onSubmit={grade} className="space-y-4">

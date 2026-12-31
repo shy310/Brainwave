@@ -32,7 +32,7 @@ export default function ExamsPage() {
 
   return (
     <div className="stagger mx-auto max-w-2xl space-y-6">
-      <ToolHero tool="exams" back={{ to: '/lectures', label: t.lectures.title }} title={te.title} subtitle={te.subtitle}
+      <ToolHero tool="exams" back={{ to: '/study', label: t.nav.study }} title={te.title} subtitle={te.subtitle}
         actions={rows?.length !== 0 && <button type="button" className={heroAction('exams')} onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden="true" />{te.add}</button>} />
 
       {!rows && (failed || noPool

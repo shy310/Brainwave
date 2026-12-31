@@ -34,7 +34,7 @@ export default function WordsPage() {
   const open = making || lists?.length === 0;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <ToolHero tool="words" title={tx.title} subtitle={tx.subtitle}
+      <ToolHero tool="words" back={{ to: '/study', label: t.nav.study }} title={tx.title} subtitle={tx.subtitle}
         actions={!open && lists && <button type="button" onClick={() => setMaking(true)} className={heroAction('words')}><Plus className="size-4" aria-hidden="true" />{tx.make}</button>} />
       {!lists && <Loading label={t.common.loading} />}
       {open && (

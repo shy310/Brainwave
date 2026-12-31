@@ -106,7 +106,7 @@ export default function GamesPage() {
 
   return (
     <div className="stagger mx-auto max-w-3xl space-y-10">
-      <ToolHero tool="games" back={{ to: visitor ? '/signin' : '/', label: t.nav.home }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
+      <ToolHero tool="games" back={visitor ? { to: '/signin', label: t.nav.home } : { to: '/explore', label: t.nav.explore }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
       <section className="space-y-3" aria-labelledby="front">

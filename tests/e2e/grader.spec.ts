@@ -20,7 +20,7 @@ for (const lang of ['en', 'he'] as const) {
       return route.fulfill({ json: { data: grade(scores[sent.length - 1]) } });
     });
     await onboard(page, { hebrew: lang === 'he' });
-    // Grade my answer is in "Study tools", which is on every page.
+    // Grade my answer is in Practice, which is on every page.
     await openTool(page, t, '/grader');
     await expect(page.getByRole('heading', { level: 1, name: tg.title })).toBeVisible();
 

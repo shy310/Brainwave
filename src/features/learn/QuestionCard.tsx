@@ -125,10 +125,10 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
     // Beside the sheet: the right answer comes into sight above it.
     (docked ? right : after).current?.scrollIntoView({ block: 'nearest', behavior: smooth() });
   }, [answered, docked]);
-  const goOn = async (e: { detail: number }) => {
+  const goOn = (e: { detail: number }) => {
     if (leaving.current || (e.detail > 1 && performance.now() - turned.current < 600)) return;
     leaving.current = true;
-    await dock.current?.leave();
+    dock.current?.leave();
     next?.go();
   };
 

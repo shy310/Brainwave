@@ -20,11 +20,13 @@ test('home: today\'s path, the launcher straight to the task, recent lectures', 
   const quick = page.getByRole('navigation', { name: en.home.quick.title });
   await expect(quick.getByRole('link', { name: en.home.quick.record })).toHaveAttribute('href', '/lectures/new');
   await expect(quick.getByRole('link', { name: en.home.quick.upload })).toHaveAttribute('href', '/lectures/new?tab=upload');
-  // Every other tool is in "Study tools", on every page.
-  await page.getByRole('button', { name: en.shell.studyTitle }).click();
-  const tools = page.getByRole('dialog', { name: en.shell.studyTitle });
-  for (const to of ['/grader', '/groups', '/words', '/practice', '/exams', '/calendar', '/play', '/videos', '/podcasts', '/tutor', '/search']) await expect(tools.locator(`a[href="${to}"]`)).toBeVisible();
-  await page.keyboard.press('Escape');
+  // Finding things and asking are on every page; every other tool is in Practice or Explore.
+  for (const to of ['/tutor', '/search']) await expect(page.locator(`header a[href="${to}"]`).filter({ visible: true })).toHaveCount(1);
+  for (const [place, tools] of [['/study', ['/lectures/review', '/practice', '/words', '/exams', '/calendar', '/lectures/schedule', '/grader', '/essays', '/tutor/math', '/tutor/code', '/groups', '/lectures/study?folder=all']], ['/explore', ['/learn', '/videos', '/podcasts', '/play']]] as const) {
+    await page.goto(place);
+    for (const to of tools) await expect(page.locator('main').locator(`a[href="${to}"]`)).toBeVisible();
+  }
+  await page.goto('/');
 
   // Recent lectures, newest first.
   const recent = page.getByRole('region', { name: en.home.recent });
