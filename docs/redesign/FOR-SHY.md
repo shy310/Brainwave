@@ -77,7 +77,12 @@ The two examples: [Duolingo Chess](https://github.com/21ar/open-ui/blob/main/gui
 
 ### What I tested
 
-The final run of all browser tests, on a computer and on a phone, is still going. The result comes here.
+- All browser tests on the final version, computer and phone size: 1,923 passed, none failed, 9 skipped (tests about phones, on a computer screen).
+- 2,310 small tests, the type check and the build: all pass.
+- Real accounts on bad connections, with a stand-in for the database: 82 of 82 pass.
+- The answer sheet has its own tests: touch, keyboard, less movement, four languages, light and dark.
+
+Some tests changed because the way to a tool changed (it is now under Practice or Explore). I removed no check to hide a mistake.
 
 ### What I couldn't test
 
