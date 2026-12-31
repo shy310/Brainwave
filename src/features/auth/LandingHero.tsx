@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BookOpenText, Check, Headphones, Layers, Pause, Target } from '@/ui/icons';
+import { BookOpenText, Check, ClipboardCheck, Headphones, Layers, Pause } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { WaveHere } from '@/wave/Here';
 
@@ -12,9 +12,9 @@ const Cell = ({ x, y, r, sets }: { x: number; y: number; r: number; sets: 1 | 2 
   </g>
 );
 
-const Part = ({ icon: Icon, name, children }: { icon: typeof Layers; name: string; children: ReactNode }) => (
-  <div className="min-w-0 border-t-2 border-[#0b2559] pt-2.5">
-    <p className="flex items-center gap-1.5 text-sm font-semibold text-[#4a6190]"><Icon className="size-4 text-[#0064e6]" />{name}</p>
+const Part = ({ icon: Icon, name, field, sign, children }: { icon: typeof Layers; name: string; field: string; sign: string; children: ReactNode }) => (
+  <div className={`min-w-0 rounded-2xl p-3.5 ${field}`}>
+    <p className="flex items-center gap-2 text-sm font-semibold"><span className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-white ${sign}`}><Icon className="size-4" weight="fill" /></span>{name}</p>
     <div className="mt-2">{children}</div>
   </div>
 );
@@ -23,7 +23,7 @@ const Part = ({ icon: Icon, name, children }: { icon: typeof Layers; name: strin
 export const LandingHero = () => {
   const ta = useT().landing.art;
   return (
-    <div className="mx-auto w-full max-w-[34rem] rounded-[1.25rem] bg-white p-5 text-[#0b2559] sm:p-7">
+    <div className="mx-auto w-full max-w-[34rem] rounded-[1.75rem] bg-white p-5 text-[#0b2559] sm:p-7">
       <WaveHere at="ledge" tell="hello" />
       <div aria-hidden="true">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-[#4a6190]"><BookOpenText className="size-4 text-[#0064e6]" />{ta.notes}</p>
@@ -35,17 +35,17 @@ export const LandingHero = () => {
           {[0, 1, 2, 3].map((i) => <Cell key={i} x={180 + i * 38} y={100} r={15} sets={1} />)}
           <g fill="#0b2559" fontSize="19" fontWeight="700" dominantBaseline="middle"><text x="268" y="35">{ta.a2} · 2</text><text x="324" y="101">{ta.a1} · 4</text></g>
         </svg>
-        <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-5">
-          <Part icon={Target} name={ta.quiz}>
+        <div className="mt-4 grid grid-cols-2 gap-3 max-[359px]:grid-cols-1">
+          <Part icon={ClipboardCheck} name={ta.quiz} field="bg-[#e6e0fd]" sign="bg-grape-deep">
             <p className="font-bold leading-snug">{ta.q}</p>
-            <p className="mt-2 flex items-center gap-1.5 rounded-lg border-2 border-[#0b7a4b] bg-[#e9f7ef] px-2.5 py-1.5 text-sm font-semibold"><Check className="size-4 shrink-0 text-[#0b7a4b]" />{ta.a1}</p>
+            <p className="mt-2 flex items-center gap-1.5 rounded-lg border-2 border-[#0b7a4b] bg-white px-2.5 py-1.5 text-sm font-semibold"><Check className="size-4 shrink-0 text-[#0b7a4b]" />{ta.a1}</p>
           </Part>
-          <Part icon={Layers} name={ta.cards}>
+          <Part icon={Layers} name={ta.cards} field="bg-[#d9e8fc]" sign="bg-brand-600">
             <p className="font-bold leading-snug">{ta.front}</p>
             <p className="mt-2 text-sm leading-snug"><span className="bg-[linear-gradient(transparent_62%,#febf46_62%,#febf46_92%,transparent_92%)]">{ta.back}</span></p>
           </Part>
         </div>
-        <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#0b2559] px-3.5 py-2.5 text-white max-lg:short:hidden">
+        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-mint-deep px-3.5 py-3 text-white max-lg:short:hidden">
           <Headphones className="size-5 shrink-0" /><p className="text-sm font-semibold">{ta.podcast}</p>
           <span className="flex h-7 min-w-0 flex-1 items-center justify-between" dir="ltr">
             {[8, 16, 24, 14, 26, 18, 10, 22, 26, 16, 12, 20, 9, 15, 24, 18].map((h, i) => <span key={i} className={i < 7 ? 'w-1 rounded-full bg-[#febf46]' : 'w-1 rounded-full bg-white/40'} style={{ height: h }} />)}

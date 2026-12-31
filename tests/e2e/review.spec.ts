@@ -39,13 +39,14 @@ for (const lang of ['en', 'he'] as const) {
     await expect(page.getByText(new RegExp(tr.next('').trim()))).toBeVisible();
 
     // Nothing is due until tomorrow.
-    await page.goto('/lectures');
-    await expect(page.getByRole('link', { name: new RegExp(tr.start) })).toHaveCount(0);
+    await page.goto('/study');
+    await expect(page.locator('main a[href="/lectures/review"]')).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(tr.due(77).replace('77', '\\d+')) })).toHaveCount(0);
 
     // Two days later, the cards known once are due again; the "easy" one (3 days) is not.
     const later = await context.newPage();
     await later.clock.install({ time: Date.now() + 2 * 86_400_000 + 60_000 });
-    await later.goto('/lectures');
+    await later.goto('/study');
     await expect(later.getByRole('link', { name: new RegExp(tr.due(2)) })).toBeVisible();
   });
 
@@ -58,8 +59,9 @@ for (const lang of ['en', 'he'] as const) {
       await page.getByRole('button', { pressed: false }).filter({ hasText: /Card/ }).click();
       await page.getByRole('button', { name: t.lectures.knewIt }).click();
     }
-    await page.goto('/lectures');
-    await expect(page.getByRole('link', { name: new RegExp(tr.start) })).toHaveCount(0);
+    await page.goto('/study');
+    await expect(page.locator('main a[href="/lectures/review"]')).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(tr.due(77).replace('77', '\\d+')) })).toHaveCount(0);
   });
 }
 

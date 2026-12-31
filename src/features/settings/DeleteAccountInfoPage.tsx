@@ -10,14 +10,14 @@ export default function DeleteAccountInfoPage() {
   const ta = t.account;
   const email = supportEmail();
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-line">
+    <div className="min-h-dvh bg-ground pb-6 print:bg-white print:pb-0">
+      <header>
         <div className="mx-auto flex h-16 max-w-2xl items-center px-4">
           <Link to="/" aria-label="BrainWave"><Logo /></Link>
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+      <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 space-y-6 max-sm:mx-3">
         <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{ta.publicTitle}</h1>
         <div className="space-y-4 border-t-[1.5px] border-line pt-5 text-[17px]">
           <ol className="list-decimal space-y-2 ps-6">{ta.publicSteps.map((s, i) => <li key={i}>{s}</li>)}</ol>

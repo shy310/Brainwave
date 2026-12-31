@@ -30,11 +30,10 @@ const mockAi = async (page: Page) => {
   return calls;
 };
 
-test('make an episode, follow the transcript, jump chapters and ask about a line', async ({ page, isMobile }) => {
+test('make an episode, follow the transcript, jump chapters and ask about a line', async ({ page }) => {
   const calls = await mockAi(page);
   await onboard(page);
-  if (isMobile) await openTool(page, en, '/podcasts');
-  else await page.getByRole('link', { name: 'Podcasts', exact: true }).first().click();
+  await openTool(page, en, '/podcasts');
   await page.getByRole('button', { name: 'How do black holes form?' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes, explained' })).toBeVisible();

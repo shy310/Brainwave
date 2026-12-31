@@ -5,6 +5,7 @@ colors:
   primary: "#0064e6"
   link: "#0058cc"
   navy-ink: "#0b2559"
+  ground: "#e3eefe"
   page: "#ffffff"
   quiet: "#edf5ff"
   line: "#d3e2f7"
@@ -20,40 +21,47 @@ typography:
 rounded:
   control: "12px"
   board: "18px"
-  box: "20px"
+  card: "20px"
+  band: "26px"
+  sheet: "28px"
 ---
 
 # A study app with a living Wave
 
-The rules for every page, from Shy's message of 25 December 2026 and what they corrected while it was being built. Tokens are in `src/styles.css` (`@theme`).
+The rules for every page: design 6 (end of December 2026, "a full redesign of the whole app"), built on design 5 and on what Shy said about Wave. What it took from other apps, with links, is in `docs/redesign/INSPIRATION.md`. Tokens are in `src/styles.css` (`@theme`).
 
 **Two tests.** Cover the name and Wave: it must still be clearly a study app. Take away sound and text: you must still see what Wave feels and wants.
 
 ## What a page is for
 My material goes in; notes, quizzes, flashcards and podcasts come out.
-- **Home**, in this order: add something (record, file, link, question); today (cards, next exam, go on); my material by subject, with progress. On a laptop all three without scrolling, on a phone the first two. The first card can be answered right there: one tap and you are studying.
-- **Lecture**: contents, notes, tools. On a phone the notes first, and the tools in the bar at the bottom, always one tap away.
-- **Quiz**: one question, a clear answer, a kind reason, progress. A wrong one comes back at the end.
+
+**Five places, one word each:** Home, Library (my material), Practice (what makes it stick), Ask Wave, Explore (something new). Every tool lives on the page of one place, never in a list of its own, and the menu always shows which place you are in (`src/app/nav.tsx`). On a phone the bar has four of them around the blue "New"; Ask Wave is in the line on top.
+
+- **Home**: the next thing to do is the one big blue card; beside it, adding something; then today and my newest material as covers.
+- **Library**: covers in a grid, folders as a row of pills.
+- **Practice** and **Explore**: every tool as a tile, each in its own colour, under what it is for.
+- **Lecture**: notes first, the tools beside them (on a phone in the bar at the bottom), each with its own sign and colour.
+- **Quiz, flashcards, review**: studying takes the whole screen. See "While studying".
 - **Games** are a break. They come last and never lead.
-- A recording looks like a recording, a video like a video, a document like a page, a folder like a folder.
 
 ## Colour
-Taken from Wave: his blues, navy, white, and yellow only for what is finished or matters now.
+Wave's colours carry the app: his blues, navy, white, and yellow only for what is finished or matters now. The tools have five colours of their own.
 
 | | Light | Dark | For |
 |---|---|---|---|
-| Page | `#ffffff`, `#edf5ff` | `#0b2559`, `#12326f` | Pages and quiet areas. Dark is navy, never black |
-| Navy | `#0b2559` | `#06163a` | The menu, the "add" band, asking Wave. This is what gives the pages their strong light and dark |
+| Ground (`bg-ground`) | `#e3eefe` | `#081c48` | Behind the sheet: the menu's side, and everything while studying |
+| Sheet and page (`bg-surface`, `bg-bg`) | `#ffffff` | `#12326f`, `#0b2559` | What you read and work on. Dark is navy, never black |
+| Quiet card (`bg-surface-2`) | `#edf5ff` | `#143675` | Lists, rows, settings |
 | Text | `#0b2559`, `#4a6190` | `#edf4ff`, `#a9c0ea` | |
 | Blue | `#0064e6` | `#0a69ea` | The next thing to do, and the flashcard |
 | Yellow | `#febf46` | same | Finished, solid, or a key term. Never decoration, never a background |
 | Right | `#0b7a4b` with ✓ | `#6fe0aa` | Always colour and symbol |
 | Wrong | `#c12a4a` with ✕ | `#ff9db0` | Always colour and symbol |
-| Subjects | `#6d5ce8`, `#1a9be8`, `#e0589a` | same | Only covers and small labels |
+| Navy | `#0b2559` | `#06163a` | Drawings, graphs and players |
 
-In code: `bg-navy` for navy areas (never `bg-brand-950`, which is the page itself in dark mode), `text-link` for links and list icons, `bg-surface-2` for a quiet area, `accent-400` for the yellow. Inside a drawing that explains something, yellow may be the second of two colours that are compared.
+**The tools' colours** (`HUES` and `TOOL_META` in `src/ui/tools.ts`): blue, teal, grape, rose, mint. Each has a pale field (`bg-tint-*`) and a strong colour for the sign (`bg-*-deep`). A tool has the same colour everywhere: its tile, the top of its page, its row on a lecture. So it is found by its look before its name is read. Text on a field is ink (`text-fg`, or `text-fg/80` for the small line), never the tool's colour. These colours mean a tool and nothing else: right and wrong keep their own colours with a symbol.
 
-Wave himself is `#007efd` with `#003ef0` for his shade. No peach, teal, wine-red or green pages.
+In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy (never `bg-brand-950`). Wave himself is `#007efd` with `#003ef0` for his shade.
 
 ## Letters
 **Rubik** for all four languages, served by the app itself (`@fontsource-variable/rubik`, OFL), never from Google.
@@ -67,12 +75,13 @@ Wave himself is `#007efd` with `#003ef0` for his shade. No peach, teal, wine-red
 | Small | 15 px (`text-sm`), 13.5 px (`text-xs`) | Never smaller |
 
 ## Shapes
-- **Lists are lines on the page.** A 2 px ink line on top (`border-t-2 border-fg`), 1.5 px lines between rows, at least 56 px high, a plain blue icon.
-- **A section** starts with that same ink line and some room, not with a box.
-- **A box is only for something you pick up, press or answer**: a question, a flashcard, a choice (`rounded-[1.25rem] border-2 border-line`). Never a box in a box, never around a page's own text or form.
-- **Quiet area:** `rounded-xl bg-surface-2`. What the app says about an answer stands in one.
+- **The sheet.** The app is one white sheet (28 px corners) on the pale ground; the menu lies on the ground beside it. Pages outside the app (start, sign-up, privacy, a parent's page) stand on the same sheet (`src/ui/Paper.tsx`).
+- **A tool's page** opens on a band in its colour with its sign, its name, and what you can do there (`ToolHero` with `back`). The five places, a lecture, a game and settings have no band: words on the page.
+- **Lists:** things you open are cards with a little room between them (`className="cards"`). Rows that belong together lie on one card with thin lines (`className="rows"`, `ListSection`). What stands on a card is one step lighter than the card.
+- **A section** starts with its heading and room; at most a thin line (`border-t-[1.5px] border-line`). No heavy lines.
+- **Covers:** each piece of material has a drawn cover, made from its own id and kind (`src/features/lectures/Cover.tsx`), so it is recognised again.
 - **Navy board:** drawings, graphs and players (`rounded-[var(--radius-card)] bg-navy`, white text).
-- Corners: 12 px on buttons and fields, 18 px on boards, 20 px on boxes. Only real circles are round (a dot, a clock, a die).
+- Corners: 12 px on buttons and fields, 18 to 20 px on cards, 26 px on bands. Only real circles are round.
 - No blur, no glow, no gradient, no shadow on the page. Only windows and menus that float have one.
 - Everything you press is at least 44 px high.
 
@@ -80,14 +89,26 @@ Wave himself is `#007efd` with `#003ef0` for his shade. No peach, teal, wine-red
 One blue button on a screen: the next thing to do. The others are quiet (`bg-surface-2`, `hover:bg-line`) or plain blue text. A chosen filter is ink on the page (`bg-fg text-bg`); a chosen answer has a blue edge.
 
 ## Icons
-Phosphor through `@/ui/icons`, bold or filled. One colour, no coloured square or pale circle behind it. If the word is enough, no icon.
+Phosphor through `@/ui/icons`, bold or filled. A tool's sign is its icon in white on a square of its own colour: on its tile, on its page and on a lecture, nowhere else. Other icons are one colour with nothing behind them. If the word is enough, no icon.
 
 ## Pages have their own shape
-A page to read, a game, a list and a form don't look the same. The page title may come with a line under it; it never sits in a card, and never with an icon and Wave beside it. Every page has one clear main thing.
+A page to read, a game, a list and a form don't look the same; only the tools' own pages share the coloured band. Never the band and Wave side by side. Every page has one clear main thing.
 
 - **Pictures:** the 22 free games have a drawing each (`src/features/game/scenes`); four of them move, the lists don't. Subject drawings are only on covers. No photos.
 - **Progress:** a bar 10 to 12 px high. Yellow is done, blue is now, the line colour is still to come.
 - **Podcast voices** are two speech bubbles, not faces.
+
+## While studying
+A quiz, flashcards and today's review take the whole screen: the menu goes, the ground turns pale, and only this stays: the way out (✕), how far you are, and one card. `useStudying` in `src/app/chrome.ts`; the round is marked `data-round`, and anything beside it that must stay is marked `data-stay`.
+
+**The answer sheet** (`src/features/learn/AnswerDock.tsx`), made after two recordings in open-ui:
+- *What starts it:* checking an answer.
+- *What stays still:* the question, the choices, the progress, and above all the button. "Check" becomes "Next" in the same place, so the thumb never has to look for it.
+- *How it comes:* the sheet rises from behind the button in 280 ms, fast first and soft at the end. "Explain more" makes the same sheet grow to the top (420 ms) while the old words fade; it is not a new window.
+- *How it goes:* in 140 ms, and the next question is already there. Nobody waits for a movement.
+- By touch it can be pulled up and down; with the keyboard Enter goes on, Escape makes it small again; with "less movement" it only fades.
+
+**Flashcards** (`src/features/lectures/CardRound.tsx`): the first turn of a card starts the round. The card is as big as fits, the answer keys are always at the bottom.
 
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
@@ -124,7 +145,7 @@ A page to read, a game, a list and a form don't look the same. The page title ma
 
 **Manners:** he never lies on words the student is reading, never takes a click, and there is never more than one of him. While the student reads he is gone. A line is under 48 letters, funny or useful, and not said again soon. Settings: lively, calm, off. With "less movement" he changes his pose and stays where he is. Every page works the same without him.
 
-**Where he is in the app:** on the edge of Home's add band, a question or an end screen; beside the recording; on the tray while notes are being made; at an error or an empty page. In full-screen windows, and inside a game's drawing, he is a still picture (`WaveStill`), so the living one is away. Settings → Appearance has lively, calm and off, and shows every feeling.
+**Where he is in the app:** on the edge of Home's big blue card, a question or an end screen; beside the recording; on the tray while notes are being made; at an error or an empty page. In full-screen windows, and inside a game's drawing, he is a still picture (`WaveStill`), so the living one is away. Settings → Appearance has lively, calm and off, and shows every feeling.
 
 **In code:** `src/wave/`. A page says what happened with `tellWave({ is: 'right', inARow: 2 })` and marks the things he may stand on with `data-wave="card"`. `shape.ts` draws him, `actor.ts` moves him, `director.ts` decides, `lines.ts` has what he says. No page animates him itself. `<WaveHere />` as the first thing in a box makes room for him on its edge. `room.ts` finds a place for his speech bubble that hides no words and no buttons; if there is none, he says nothing.
 
@@ -136,4 +157,4 @@ A page to read, a game, a list and a form don't look the same. The page title ma
 - A page file loads on its own; the first download stays under 290 kB (`tests/e2e/first-load.spec.ts`).
 
 ## Not allowed
-Other mascots or faces. Hills, waves or scenes behind the content. Pale blobs, sparkles, blue gradients, tilted cards, boxes in boxes, an icon in a pale circle, the same header on two kinds of page, yellow that means nothing, a Wave who only sits there.
+Other mascots or faces. Hills, waves or scenes behind the content. Pale blobs, sparkles, gradients, tilted cards, heavy black lines, a tool in two colours, a colour that means nothing, a second blue button that shouts, a Wave who only sits there.

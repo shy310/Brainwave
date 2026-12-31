@@ -31,14 +31,14 @@ This file is the single source of truth for all AI assistants (Claude, Gemini, A
 
 ## 3. Design System & Product Identity
 * **What it is**: a real study app. My material goes in; notes, quizzes, flashcards and podcasts come out. Tidy and quick, warmer because of Wave. Games are a break and never lead.
-* **Design Spec**: follow `DESIGN.md`. Colours come from Wave (blue `#0064e6`, navy `#0b2559`, white, pale blue `#edf5ff`; yellow `#febf46` only for finished or important). One font, `Rubik`, served by the app via `@fontsource`, never from Google Fonts. Lists are lines on the page; a box is only for something you pick up, press or answer.
+* **Design Spec**: follow `DESIGN.md` (design 6). One white sheet on a pale ground, five places in the menu (Home, Library, Practice, Ask Wave, Explore; `src/app/nav.tsx`). Wave's colours carry the app (blue `#0064e6`, navy `#0b2559`, white, pale blue; yellow `#febf46` only for finished or important); each tool has its own colour, the same everywhere (`src/ui/tools.ts`). One font, `Rubik`, served by the app via `@fontsource`, never from Google Fonts. Quizzes and flashcards take the whole screen (`useStudying`), and the main button keeps its place.
 * **Wave** is the only character: water, a blue drop with a curl, two white eyes and a yellow spark. No mouth, pupils, arms or hands, never human. He lives in `src/wave/`: pages tell him what happened with `tellWave(...)`, he decides. One on a screen, never over words, never takes a click. No other mascots or faces.
 * **Languages**: Full multilingual and RTL support (English, Hebrew, Arabic, Russian). Maintain right-to-left layout integrity for HE and AR.
 
 ---
 
 ## 4. Current Roadmap & Active Focus
-* **Studying first**: home shows adding, today and my material; the lecture page is notes first with the tools one tap away.
+* **Studying first**: home shows the one next thing, adding, today and my material; the lecture page is notes first with the tools one tap away.
 * **Kind, active learning**: one question at a time, hints before answers, wrong ones come back. No streak pressure, no guilt.
 * **Component Modularity**: Refactoring large views into scoped, testable feature directories in `src/`.
 

@@ -1,5 +1,31 @@
 # Inspiration
 
+## Design 6 (end of December 2026)
+What was looked at for the full redesign, on Mobbin and in the open-ui collection. What to learn from each, never what to copy: no screen, logo, picture or text of theirs is used.
+
+### open-ui: the answer sheet
+From [21ar/open-ui](https://github.com/21ar/open-ui) (commit 0893fb62, MIT). Its AI.md and guides/index.json were read, the two recordings were studied frame by frame, and nothing of the collection is in this repository.
+
+| | [1013467536, Duolingo Chess](https://github.com/21ar/open-ui/blob/main/guides/references/1013467536/DESIGN.md) | [1597478255, Elevate](https://github.com/21ar/open-ui/blob/main/guides/references/1597478255/DESIGN.md) |
+|---|---|---|
+| Starts with | A wrong move | An answer; then "Tell me more" |
+| Stays still | The board, the title, the progress, and the place of the button | The question |
+| How it settles | The strip rises from behind the button in about 250 ms and leaves in about 130 ms | The panel rises in about 330 ms, fast first and soft at the end; the same panel then grows to the whole screen in about 420 ms |
+| Taken for BrainWave | "Check" and "Next" are one button in one place; the sheet comes from behind it and goes faster than it came | "Explain more" makes the same sheet grow, with the question still in reach |
+
+**Seen in the recordings:** the order of events, what stays in place, and the times above. **Our own choices:** 280, 140 and 420 ms; the next question is there at once while the old sheet is still leaving; pulling the sheet with a finger; Escape and Enter; only fading with "less movement"; Wave's colours, and a sign with every colour.
+
+### Mobbin: the frame, the pages, studying
+- **Frame:** [Canva](https://mobbin.com/screens/7d8cb379-2f3d-435c-8ce6-b1ebc676142c), [MagicPath](https://mobbin.com/screens/3be60589-9afd-49c1-aad9-ed023afeb7c5) and [SuperHi](https://mobbin.com/screens/d9e3832e-44fa-4f7a-992a-48fd9caafcdb): a white sheet on a pale ground. The menu is quiet and the work is bright.
+- **Few places:** [Babbel](https://mobbin.com/screens/f6180609-7cbb-477e-8dca-bbe67746d958): three words in the menu are enough.
+- **Home:** [Coursera](https://mobbin.com/screens/9d4e3757-062f-4dc1-9b5f-78530741131a) and [Quizlet](https://mobbin.com/screens/15f84fb7-e67c-4483-b5d5-c5650540b051): one way back into what you were doing, larger than everything else. [Uxcel](https://mobbin.com/screens/e2def7c6-f7a3-4d84-81f7-6eae55ac7f07), [Codecademy](https://mobbin.com/screens/6b452ce5-0b98-42e6-84df-7a5f45b42beb).
+- **Library:** [Dropbox](https://mobbin.com/screens/4eb1ef34-b0b6-4772-af2b-60c9f9ff2c74) and [Loom](https://mobbin.com/screens/be1a99df-15d4-4123-8e20-9d00354c9b93): things are recognised by their cover before their name is read.
+- **Lecture:** [Gemini Notebook](https://mobbin.com/screens/c297314d-9abe-4182-85f9-b7aca91a698a) ([a second screen](https://mobbin.com/screens/de1dabb2-78c8-492a-ab34-148e29963552)): what can be made from the text stands beside it, each kind in its own pale colour.
+- **A tool's page and lists:** [Kajabi](https://mobbin.com/screens/62938bd5-b8f0-4810-a70d-8c46a0e8bbd7): the page opens on its colour. [Uxcel's syllabus](https://mobbin.com/screens/02294a41-5e3c-4db8-9234-14e08e8b3dff) and [SchoolAI](https://mobbin.com/screens/214b353e-5737-4e6a-b702-8e07729910f9): each row is something you pick up.
+- **Quiz:** [Duolingo](https://mobbin.com/screens/46846d71-0727-4d42-8d3d-73e2336bb3d0), [Uxcel](https://mobbin.com/screens/5741d712-664a-4362-a0d0-ef51695884ca) and [Brilliant](https://mobbin.com/screens/53d96faf-91a1-4af0-a917-53dc15960836): the answer comes to the bottom, where the thumb is. [Coursera](https://mobbin.com/screens/68b7fc09-fa95-4a51-8ee5-4e2b13257e72): the reason stands with the choice.
+- **Start page:** [Brilliant](https://mobbin.com/sites/sections/163c0503-bd04-4c5f-9556-4553e87e8521) and [Duolingo ABC](https://mobbin.com/sites/sections/c00db791-8543-4431-a2f3-28e13b2dbd82).
+
+## Design 5 (25 December 2026)
 From Mobbin (25 December 2026): 64 screens from 53 apps. What to learn from each, never what to copy. No screen, logo, picture or text of theirs is used.
 
 ## Home and course lists

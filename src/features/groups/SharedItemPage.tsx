@@ -60,7 +60,8 @@ export default function SharedItemPage() {
       {tab === 'notes' && share.notes && <div className="space-y-4"><ReadingTools key={shareId} id={`group.${shareId}`} parts={parts}><NotesView notes={share.notes} /></ReadingTools></div>}
       {tab === 'cards' && share.flashcards && <FlashcardDeck deck={share.flashcards} />}
       {tab === 'quiz' && share.quiz && <QuizRunner questions={share.quiz.questions} onLeave={() => (tabs[0] === 'quiz' ? void navigate(`/groups/${id}`) : setTab(tabs[0]))} />}
-      {tab === 'quiz' && canPlay(share.quiz?.questions) && <Link to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit press bg-surface-2 text-fg hover:bg-line')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
+      {/* A quiz begins at once and has the screen for itself; when it is all that was shared, this stays beside it. */}
+      {canPlay(share.quiz?.questions) && <Link data-stay={tabs.length === 1 || undefined} to={`/play/fingers?group=${id}&share=${shareId}`} className={cn(linkButton, 'mx-auto flex w-fit press bg-surface-2 text-fg hover:bg-line')}><Users className="size-4" aria-hidden="true" />{FINGER_TEXTS[locale].link}</Link>}
       <ReportButton kind="group" text={() => [share.title, JSON.stringify(share.notes ?? share.flashcards ?? share.quiz)].join('\n')} />
     </div>
   );

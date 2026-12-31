@@ -16,7 +16,7 @@ test('switch the app to Arabic (right to left) and Russian from the header', asy
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(ar.home.greeting('Maya'));
-  await expect(page.getByRole('link', { name: ar.nav.learn }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: ar.nav.lectures }).filter({ visible: true }).first()).toBeVisible();
 
   // Courses are translated too.
   await page.goto('/learn');

@@ -86,7 +86,7 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
           </li>
         ) : <li aria-hidden="true" className="col-span-2 min-h-44 rounded-[1.5rem] bg-surface-2 sm:min-h-56" />}
         {rest.map((g) => (
-          <li key={g.key} className={cn('min-w-0', rest.length === 1 && !places && 'col-span-2')}>
+          <li key={g.key} className={cn('min-w-0 max-[359px]:col-span-2', rest.length === 1 && !places && 'col-span-2')}>
             <Link to={g.to} className="press group flex h-full min-h-20 items-center gap-3 rounded-[1.25rem] bg-surface-2 p-3.5 focus-visible:outline-offset-4 hover:bg-line sm:p-4">
               <span className={cn('flex shrink-0', rest.length > 1 && 'max-sm:hidden')}>{g.sign}</span>
               <span className="min-w-0 flex-1 leading-snug">

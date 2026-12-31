@@ -1,16 +1,17 @@
 # Redesign: where it stands
 
-Branch `redesign`, made from `nonstop-upgrade` (3564e8f). Never push or merge to `main`. The nonstop cycles are stopped.
+Branch `redesign-6`, made from `parental-approval` (pull request 110). Never push or merge to `main`. The nonstop cycles are stopped.
 A new session: read this file, then DESIGN.md, and go on from "Next".
 
 ## Now
-- **The whole app has the new design.** Shy said "Do the whole app" on 25 December 2026. Every page is done, the old styles, unused pictures, old fonts and all `/design` pages are deleted. Rules: DESIGN.md. For Shy: FOR-SHY.md.
+- **Design 6: the whole app again** (end of December 2026), asked for by Shy with Mobbin and open-ui as help. The white sheet on the pale ground, five places, a colour for every tool, covers, studying on the whole screen, the answer sheet. Rules: DESIGN.md. Where it came from: INSPIRATION.md. It waits in its own pull request; the live site still has design 5.
+- **Design 5** is live. Shy said "Do the whole app" on 25 December 2026. Every page is done, the old styles, unused pictures, old fonts and all `/design` pages are deleted. Rules: DESIGN.md. For Shy: FOR-SHY.md.
 - https://github.com/shy310/Brainwave/pull/109 is merged and live since 25 December 2026. Later work goes on this branch again; only Shy decides when it goes live.
-- **Children under 13** (on this branch, not live): `0036_children.sql`, `server/children.ts`, `src/features/auth/AgeGate.tsx`, `src/features/parent/`. What Shy has to do first stands at the end of FOR-SHY.md.
+- **Children under 13** (pull request 110, also in this branch, not live; the database part is on the real database): `0036_children.sql`, `server/children.ts`, `src/features/auth/AgeGate.tsx`, `src/features/parent/`. What Shy has to do first stands at the end of FOR-SHY.md.
 - Shy's corrections of Wave always win: "dont make him human!", "he doesnt need to have pupils!", "no mouth!", "he doesnt have hands!".
 
 ## How it is made
-- `src/styles.css`: all colours, sizes and speeds. `src/ui/`: buttons, lists, windows, players. `src/app/`: the menu (navy at the side on a computer, at the bottom on a phone).
+- `src/styles.css`: all colours, sizes and speeds. `src/ui/`: buttons, lists, windows, players. `src/app/`: the sheet and the menu (at the side on a computer, at the bottom on a phone).
 - `src/wave/`: the one Wave. `shape.ts` numbers in, drawing out. `actor.ts` springs, jumps, what he carries. `director.ts` every moment as a small script that can be stopped at any time. `lines.ts` what he says, in four languages. `bus.ts` `tellWave(...)`. `WaveLayer.tsx` the one layer he lives in; it never takes a click. `Here.tsx` a place for him on a box, `Still.tsx` a picture of him for full-screen windows.
 - Things he may stand on carry `data-wave="name"`. He is a separate download of about 20 kB, fetched after the page. Away he costs almost nothing, asleep he moves in slow steps.
 - `src/features/game/scenes/`: the drawings of the games. They were part of design 4 and got the new colours.
