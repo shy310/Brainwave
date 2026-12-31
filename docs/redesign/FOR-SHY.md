@@ -182,7 +182,7 @@ What happens now:
 Before it can go live:
 
 1. Done: `AGENTMAIL_API_KEY` is in Vercel.
-2. Run `0036_children.sql` on the real database, before the new version goes live.
+2. Done on 31 December 2026: `0036_children.sql` on the real database.
 3. Run `select public.schedule_children_tidy('https://brainwave-kappa-livid.vercel.app/api/children/tidy');` once. Without it nothing is deleted after 7 days.
 4. Try it once with your own address as the parent.
 
@@ -190,9 +190,9 @@ Good to know:
 
 - If a student who already has an account says they are under 13, that account is closed too, and deleted after 7 days if no parent says yes.
 - Parents may reply to the email, so please look into the brainwave-team@agentmail.to inbox often. To delete: `select public.delete_account_soon('child@example.com');` in Supabase deletes that account within the hour. To show the data: tell them to open brainwave-kappa-livid.vercel.app/parent and type their address.
-- Don't make a child's account on a test link before step 2: the test links use the real database, which doesn't know the rules yet.
+- The test links use the real database, so an account made there is a real one.
 - An email link is the simplest kind of parent's approval. Laws differ (in some countries the age is higher than 13), so please have someone who knows them look at this and at the privacy page.
 - Tested: the whole way (signing up under 13, the email, a yes, a no, an old link, sending again, and 13 or older as before) through the real server code with a database of my own and a stand-in for AgentMail (`supabase/tests/children_flow.ts`); 80 of 80 browser tests with real accounts on a stand-in for the database; every rule of the database.
-- Not tested: a real email, and the real database.
+- Not tested: a real email, and the whole way on the real database.
 
 Later, when the web version is as good as you want it: the Android and iPhone apps. Signing in from the Android app then needs `com.brainwave.app://signin` as a redirect address in Supabase.
