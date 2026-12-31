@@ -116,7 +116,7 @@ export default function GamesPage() {
             ? <button type="button" onClick={() => own.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })} className="min-h-11 font-semibold text-link hover:underline ">{tg.fromLectures}</button>
             : <p className="text-sm text-muted">{tg.needNothing}</p>}
         </div>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[339px]:grid-cols-1 sm:gap-x-6">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[21.1875rem]:grid-cols-1 sm:gap-x-6">
           {front.map((g) => (
             <li key={g}>
               <Link to={`/play/${g}`} className="press group block">
@@ -135,8 +135,8 @@ export default function GamesPage() {
           <ul className="cards sm:grid-cols-2">
             {games.map((g) => (
               <li key={g} className="border-b-[1.5px] border-line">
-                <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3 max-[359px]:gap-3">
-                  <span className="block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl max-[359px]:w-16 sm:w-28"><Scene game={g} still /></span>
+                <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3 max-[22.4375rem]:gap-3">
+                  <span className="block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl max-[22.4375rem]:w-16 sm:w-28"><Scene game={g} still /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold leading-snug group-hover:text-link">{tg[g].name}</span>
                     <span className="mt-0.5 block text-sm leading-snug text-muted">{tg[g].body}</span>

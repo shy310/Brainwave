@@ -59,7 +59,7 @@ export const ImportantMoments = ({ marks, segments, onPlay, onShow, onJots }: {
                 ))}
                 {seg.text.trim() && <>
                   <p className={n >= 0 ? 'line-clamp-2 text-muted' : 'line-clamp-3'} dir="auto">{ltr(seg.text)}</p>
-                  <button type="button" onClick={() => onShow(seg.start)} className="text-[14.5px] font-semibold text-link hover:underline">{tm.showInTranscript}</button>
+                  <button type="button" onClick={() => onShow(seg.start)} className="text-[0.90625rem] font-semibold text-link hover:underline">{tm.showInTranscript}</button>
                 </>}
               </div>
             </li>

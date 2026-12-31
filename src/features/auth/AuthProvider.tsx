@@ -6,6 +6,7 @@ import { isNativeApp, publicUrl } from '@/lib/platform';
 import { setAiContext } from '@/lib/api';
 import { isConnectionError, isOffline } from '@/lib/connection';
 import { useI18n } from '@/i18n';
+import { pasteDraft } from '@/features/lectures/pasteDraft';
 import { forgetAccount, knownAccount, rememberAccount } from '@/lib/account';
 import { clearCopies } from '@/lib/copies';
 import { forgetChats } from '@/features/tutor/chats';
@@ -221,8 +222,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async signOut() {
       // This device shouldn't keep getting this student's reminders.
       if (supabase) await unsubscribePush().catch(() => {});
-      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); forgetAccount(); ageRepo.forget(); }
+      if (supabase) { await flush(); await import('@/features/essay/plans').then((m) => m.essays.leave()).catch(() => {}); await clearCopies(); pasteDraft.set(''); forgetAccount(); ageRepo.forget(); }
       forgetChats();
+      pasteDraft.set('');
       storage.remove('bw.examTicks');
       storage.remove('bw.likes');
       if (supabase) await supabase.auth.signOut();

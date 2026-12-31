@@ -44,7 +44,7 @@ export default function TryNow() {
   );
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 max-[21.1875rem]:grid-cols-1 sm:gap-4 lg:grid-cols-3">
         {([['pill', tx.pill], ['night', tx.night, true]] as const).map(([id, title, young]) => (
           <li key={id} className="flex"><Link to={`/videos/example-${id}`} className={cn(card, 'w-full')}><Art of={id} />{words(tx.kinds.video, title, young)}</Link></li>
         ))}

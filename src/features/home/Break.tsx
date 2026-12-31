@@ -17,8 +17,8 @@ export const Break = () => {
     <section aria-labelledby="pause" className="grid gap-x-10 gap-y-4 border-t-[1.5px] border-line pt-7 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <div>
         <h2 id="pause" className="text-xl font-extrabold">{tx.pause}</h2>
-        <p className="mt-1 text-[15px] text-muted">{tx.pauseBody}</p>
-        <Link to="/play" className="inline-flex min-h-10 items-center text-[15px] font-semibold text-link hover:underline">{t.home.fun.playTitle}</Link>
+        <p className="mt-1 text-[0.9375rem] text-muted">{tx.pauseBody}</p>
+        <Link to="/play" className="inline-flex min-h-10 items-center text-[0.9375rem] font-semibold text-link hover:underline">{t.home.fun.playTitle}</Link>
       </div>
       <Suspense fallback={<div className="min-h-32" />}><Games games={front} /></Suspense>
     </section>

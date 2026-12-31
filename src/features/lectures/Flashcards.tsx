@@ -93,7 +93,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
       <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
         <WaveHere />
         <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.lectures.cardsDone}</p>
-        <p className="mt-1 text-[17px] text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
+        <p className="mt-1 text-[1.0625rem] text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
         {toReview.length > 0 && (
           <div className="mt-5">
             <p className="font-semibold">{t.lectures.cardsToReview}</p>
@@ -169,7 +169,7 @@ export const MasteryBar = ({ counts }: { counts: Record<MasteryLevel, number> })
       <div className="flex h-3 overflow-hidden rounded bg-line" aria-hidden="true">
         {MASTERY_LEVELS.map((k) => counts[k] > 0 && <div key={k} className={MASTERY_STYLE[k].bar} style={{ width: `${(counts[k] / total) * 100}%` }} />)}
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[15px] sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.9375rem] sm:grid-cols-4">
         {MASTERY_LEVELS.map((k) => (
           <li key={k} className="flex items-center gap-2">
             <span className={cn('size-2.5 shrink-0 rounded-full', MASTERY_STYLE[k].dot)} aria-hidden="true" />

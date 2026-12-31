@@ -195,7 +195,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
                     <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)]" />
-                    <p className="mt-2.5 line-clamp-2 text-[17px] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
+                    <p className="mt-2.5 line-clamp-2 text-[1.0625rem] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
                     <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
                     <HowFar kind={kind} id={m.id} />
                     {badge?.(m.id)}

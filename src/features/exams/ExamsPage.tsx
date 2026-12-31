@@ -49,7 +49,7 @@ export default function ExamsPage() {
                 className="press flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2 sm:gap-5">
                 {/* A tear-off calendar leaf with the exam's day. */}
                 <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border-2 border-navy bg-surface text-center dark:border-brand-800" aria-hidden="true">
-                  <span className="bg-navy py-0.5 text-[13px] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
+                  <span className="bg-navy py-0.5 text-[0.8125rem] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
                   <span className="py-1 text-2xl font-extrabold tracking-tight leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">

@@ -27,7 +27,7 @@ export const StandingList = ({ rows, title, className }: { rows: Standing[]; tit
             <Link to={`/lectures/${r.lectureId}`} className="press flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-3 hover:bg-surface-2 focus-visible:-outline-offset-2">
               <span className="min-w-0 flex-1 space-y-1.5">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <bdi className="min-w-0 text-[17px] font-semibold [overflow-wrap:anywhere]">{title(r.lectureId)}</bdi>
+                  <bdi className="min-w-0 text-[1.0625rem] font-semibold [overflow-wrap:anywhere]">{title(r.lectureId)}</bdi>
                   <span className="text-sm tabular-nums text-muted">{r.asked ? ts.right(r.right, r.asked) : ts.notYet}</span>
                 </span>
                 <span className="flex h-2.5 overflow-hidden rounded bg-line" aria-hidden="true">

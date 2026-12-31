@@ -24,9 +24,9 @@ export default function VisitorShell() {
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-4 sm:gap-2 sm:px-6">
           <Link to="/signin" aria-label="BrainWave" className="me-auto inline-flex min-h-11 items-center">
             {/* On a phone the name leaves its room to the button: next to both it broke into two lines. */}
-            <Drop className="h-8 w-7 min-[440px]:hidden" /><Logo className="max-[439px]:hidden" />
+            <Drop className="h-8 w-7 min-[27.5rem]:hidden" /><Logo className="max-[27.4375rem]:hidden" />
           </Link>
-          <span className="max-[359px]:hidden"><ThemeToggle /></span>
+          <span className="max-[22.4375rem]:hidden"><ThemeToggle /></span>
           <LanguageToggle />
           <Link to="/signin#start" onClick={join} className={cn(linkButton, 'h-11 shrink-0 whitespace-nowrap bg-brand-600 px-4 text-white hover:bg-brand-700')}>{t.auth.signUp}</Link>
         </div>

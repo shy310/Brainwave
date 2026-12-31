@@ -1,7 +1,7 @@
 import { NotThere } from '@/ui/NotThere';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Check, ChevronDown, ClipboardList, Layers, Pencil, Trash2 } from '@/ui/icons';
+import { Check, ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
@@ -58,7 +58,7 @@ export default function ExamPage() {
 
   const today = localDay();
   // With a prediction, the lectures behind the likely topics come first in the plan.
-  const { ids, learned, days: plan } = useMemo(() => (exam && status ? planFor(exam, status.lectures, status.states, status.title, today) : { ids: [], learned: {} as Learned, days: [] }), [exam, status, today]);
+  const { ids, learned, days: plan } = useMemo(() => (exam && status ? planFor(exam, status.lectures, status.states, status.title, today, asked) : { ids: [], learned: {} as Learned, days: [] }), [exam, status, today, asked]);
   const byId = useMemo(() => new Map(status?.lectures.map((l) => [l.id, l]) ?? []), [status]);
 
   if (failed) return <NoConnection onRetry={retry} />;
@@ -126,6 +126,16 @@ export default function ExamPage() {
       return (
         <>{task.lectureIds.map((lid) => byId.get(lid) && (
           <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done={Boolean(learned[lid])} onTick={() => tick(lid)} />
+        ))}</>
+      );
+    }
+    if (task.kind === 'again') {
+      return (
+        <>{task.lectureIds.map((lid) => byId.get(lid) && (
+          <Link key={lid} to={`/lectures/${lid}`} className={row}>
+            <span className={icon}><RotateCcw className="size-6" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]" dir="auto">{te.onceMore(status.title(byId.get(lid)!))}</span>
+          </Link>
         ))}</>
       );
     }

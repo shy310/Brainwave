@@ -477,7 +477,7 @@ export default function NewLecturePage() {
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('press flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[15px] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
+                className={cn('press flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[0.9375rem] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
                   on ? 'border-brand-600 bg-surface-2 text-fg dark:border-brand-400' : 'border-line text-muted hover:border-brand-300 hover:text-fg')}>
                 <Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" />
                 <span className="max-w-full truncate">{t.lectures.modes[v]}</span>
@@ -518,7 +518,7 @@ export default function NewLecturePage() {
                 {/* Or a recording made earlier: an audio or video file. */}
                 <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-[1.5px] border-white/20 pt-5">
                   <Button variant="onColor" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
-                  <p className="min-w-0 flex-1 basis-52 text-[14.5px] text-on-navy">{t.lectures.uploadHint}</p>
+                  <p className="min-w-0 flex-1 basis-52 text-[0.90625rem] text-on-navy">{t.lectures.uploadHint}</p>
                 </div>
               </>
             )}
@@ -560,12 +560,12 @@ export default function NewLecturePage() {
                     <Star className="size-5" weight="fill" />{t.lectures.marks.mark}
                     {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-xl bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
                   </button>
-                  <p id="mark-hint" className="mx-auto max-w-sm text-[14.5px] text-on-navy">{t.lectures.marks.markHint}</p>
-                  <p className="min-h-5 text-[14.5px] font-semibold text-accent-300" role="status">{markNote}</p>
+                  <p id="mark-hint" className="mx-auto max-w-sm text-[0.90625rem] text-on-navy">{t.lectures.marks.markHint}</p>
+                  <p className="min-h-5 text-[0.90625rem] font-semibold text-accent-300" role="status">{markNote}</p>
                 </div>
                 <JotBox ref={jotBox} jots={jots} now={() => recorder.current?.elapsed ?? null}
                   onAdd={async (at, text) => { const s = session.current; const ok = Boolean(s && await s.addJot(at, text)); if (ok) setJots(s!.draft.jots ?? []); return ok; }} />
-                <div className="mt-5 space-y-1 text-[14.5px] text-on-navy">
+                <div className="mt-5 space-y-1 text-[0.90625rem] text-on-navy">
                   <p>{t.lectures.keepOpen}{wakeLockHeld ? ` ${t.lectures.screenOn}` : ''}</p>
                   {native ? <p>{t.lectures.screenOffOk}</p> : coarsePointer() && <p>{t.lectures.backgroundWarning}</p>}
                 </div>
@@ -663,7 +663,7 @@ export default function NewLecturePage() {
             ? <p className="text-muted">{t.lectures.waitingFirst}</p>
             : live.map((s) => (
               <div key={s.start} className="flex gap-3 py-1.5">
-                <span className="w-12 shrink-0 pt-0.5 text-[14.5px] font-semibold tabular-nums text-link">{formatTime(s.start)}</span>
+                <span className="w-12 shrink-0 pt-0.5 text-[0.90625rem] font-semibold tabular-nums text-link">{formatTime(s.start)}</span>
                 <Rich text={s.text} className="min-w-0 flex-1" />
               </div>
             ))}

@@ -16,7 +16,7 @@ import { Tile } from './Tile';
 const Part = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
   <section aria-labelledby={id}>
     <h2 id={id} className="text-xl font-extrabold tracking-tight">{title}</h2>
-    <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:gap-4 max-md:[&>:last-child:nth-child(odd)]:col-span-full md:grid-cols-3">{children}</div>
+    <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-3 max-[21.1875rem]:grid-cols-1 sm:gap-4 max-md:[&>:last-child:nth-child(odd)]:col-span-full md:grid-cols-3">{children}</div>
   </section>
 );
 

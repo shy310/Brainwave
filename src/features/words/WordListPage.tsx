@@ -114,7 +114,7 @@ export default function WordListPage() {
       </section>
       <ul className="rows">
         {pairs.map((p, i) => (
-          <li key={p.word} className="flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-[17px]">
+          <li key={p.word} className="flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-[1.0625rem]">
             <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', canWrite(stateOf(i)) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{canWrite(stateOf(i)) ? <Check className="size-3.5" weight="bold" aria-label={tx.canWrite} /> : <span className="sr-only">{tx.remember}</span>}</span>
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere] sm:flex sm:gap-4"><bdi lang={info.lang} className="block font-semibold sm:flex-1">{p.word}</bdi>{p.meaning && <span className="block text-muted sm:flex-1"><bdi>{p.meaning}</bdi></span>}</span>
             {voice && <Button size="icon" variant="ghost" aria-label={tx.hearOf(p.word)} onClick={() => say(p.word)}><Volume2 className="size-5" aria-hidden="true" /></Button>}

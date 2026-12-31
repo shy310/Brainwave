@@ -134,7 +134,7 @@ export default function RecallPage() {
               <>
                 {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-lg bg-surface-2 px-3 py-1.5 font-semibold" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
                 <div className="space-y-2.5">
-                  <label htmlFor="recall" className="block text-[17px]">{tr.how}</label>
+                  <label htmlFor="recall" className="block text-[1.0625rem]">{tr.how}</label>
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />
                 </div>
                 {hint && <ul className="space-y-1 border-s-4 border-brand-600 ps-4" role="status">{part.items.map((x) => <li key={x.key} dir="auto">{firstWords(x.text)}</li>)}</ul>}
@@ -157,7 +157,7 @@ export default function RecallPage() {
                     const on = ticked.includes(x.key);
                     return (
                       <button key={x.key} type="button" role="checkbox" aria-checked={on} onClick={() => setTicked(on ? ticked.filter((k) => k !== x.key) : [...ticked, x.key])}
-                        className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-3.5 py-3 text-start text-[17px]',
+                        className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-3.5 py-3 text-start text-[1.0625rem]',
                           on ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950' : 'border-line bg-surface hover:border-brand-300')}>
                         <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" dir="auto">{x.term && <strong className="block"><RichInline text={x.term} /></strong>}<RichInline text={x.text} /></span>

@@ -162,7 +162,7 @@ export default function GraderPage() {
             <p className={cn('text-[4rem] font-extrabold leading-none tracking-tight tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
             <div className="min-w-0 flex-1 basis-64">
               <p className={cn('text-xl font-extrabold tracking-tight', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
-              <p className="text-[17px]" dir="auto">{ltr(result.feedback)}</p>
+              <p className="text-[1.0625rem]" dir="auto">{ltr(result.feedback)}</p>
             </div>
           </div>
 
@@ -188,13 +188,13 @@ export default function GraderPage() {
               {result.strengths.length > 0 && (
                 <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.strengths}</h2>
-                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[1.0625rem]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </section>
               )}
               {result.improvements.length > 0 && (
                 <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improvements}</h2>
-                  <ul className="list-disc space-y-1.5 ps-5 text-[17px]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                  <ul className="list-disc space-y-1.5 ps-5 text-[1.0625rem]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </section>
               )}
             </div>

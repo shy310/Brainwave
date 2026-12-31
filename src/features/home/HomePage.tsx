@@ -91,9 +91,9 @@ export default function HomePage() {
                   {(due ?? 0) > 0 && <Link to="/lectures/review" className="inline-flex min-h-10 items-center font-semibold text-link hover:underline">{t.home.warm.more}</Link>}
                 </div>
               )}
-              <p className="text-[15px] text-fg/80">{score !== null ? t.home.warm.fact : fun.title}</p>
+              <p className="text-[0.9375rem] text-fg/80">{score !== null ? t.home.warm.fact : fun.title}</p>
               <p key={fact} aria-live="polite" className="mt-0.5 text-[1.2rem] font-bold leading-snug animate-fade-in" dir="auto">{fun.facts[fact]}</p>
-              <button type="button" onClick={() => setFact((f) => (f + 1) % fun.facts.length)} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-link hover:underline"><RefreshCw className="size-4" aria-hidden="true" />{fun.another}</button>
+              <button type="button" onClick={() => setFact((f) => (f + 1) % fun.facts.length)} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] font-semibold text-link hover:underline"><RefreshCw className="size-4" aria-hidden="true" />{fun.another}</button>
             </div>
           )}
         </div>

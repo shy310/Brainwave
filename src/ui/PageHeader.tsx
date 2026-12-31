@@ -6,7 +6,7 @@ import { HUES, TOOL_META, type Tool } from './tools';
 
 /** Back to the page this one belongs to. */
 export const BackLink = ({ to, label, className }: { to: string; label: string; className?: string }) => (
-  <Link to={to} className={cn('-ms-1 inline-flex h-9 max-w-full items-center gap-1 rounded-lg pe-2 text-[15px] font-semibold text-muted hover:text-link', className)}>
+  <Link to={to} className={cn('-ms-1 inline-flex h-9 max-w-full items-center gap-1 rounded-lg pe-2 text-[0.9375rem] font-semibold text-muted hover:text-link', className)}>
     <ChevronLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
     <span className="truncate" dir="auto">{label}</span>
   </Link>
@@ -34,7 +34,7 @@ export const ToolHero = ({ tool, title, subtitle, actions, stats, back, children
           {own && <span aria-hidden="true" className={cn('flex size-13 shrink-0 items-center justify-center self-start rounded-[1.1rem] text-white sm:size-18 sm:self-center sm:rounded-[1.4rem] short:size-14', HUES[hue].sign)}><Icon className="size-7 sm:size-9 short:size-7" weight="fill" /></span>}
           <div className="min-w-0 flex-1">
             <h1 className={cn('leading-[1.08]', own ? 'text-[1.7rem] sm:text-[2.3rem]' : 'text-[2rem] sm:text-[2.6rem]')} dir="auto">{title}</h1>
-            {subtitle && <p className={cn('mt-1.5 max-w-[58ch]', own ? 'text-fg/80 sm:text-[17px]' : 'text-[17px] text-muted')}>{subtitle}</p>}
+            {subtitle && <p className={cn('mt-1.5 max-w-[58ch]', own ? 'text-fg/80 sm:text-[1.0625rem]' : 'text-[1.0625rem] text-muted')}>{subtitle}</p>}
           </div>
         </div>
         {(actions || stats) && <div className="flex flex-wrap items-center gap-2">{stats}{actions}</div>}

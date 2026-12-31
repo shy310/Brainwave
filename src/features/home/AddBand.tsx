@@ -44,15 +44,15 @@ export const AddBox = ({ young, first }: { young: boolean; first: boolean }) => 
     if (link) void navigate('/lectures/new?tab=youtube', { state: { link: q } });
     else void navigate('/tutor', { state: { ask: q } });
   };
-  const big = 'max-[359px]:px-2 min-h-14 w-full px-4 text-[17px]';
+  const big = 'max-[22.4375rem]:px-2 min-h-14 w-full px-4 text-[1.0625rem]';
   const one = cn(linkButton, big, first ? 'bg-white text-brand-950 hover:bg-brand-100' : 'bg-brand-600 text-white hover:bg-brand-700');
   const two = cn(linkButton, big, first ? 'bg-brand-950 text-white hover:bg-brand-900' : 'bg-surface text-fg hover:bg-line');
   return (
-    <nav aria-label={tq.title} data-wave={first ? 'ledge' : undefined} className={cn('relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] p-4 max-[359px]:p-3 sm:p-6', first ? 'min-h-56 bg-brand-600 text-white sm:p-8' : 'bg-surface-2')}>
+    <nav aria-label={tq.title} data-wave={first ? 'ledge' : undefined} className={cn('relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] p-4 max-[22.4375rem]:p-3 sm:p-6', first ? 'min-h-56 bg-brand-600 text-white sm:p-8' : 'bg-surface-2')}>
       {first && <svg aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-3/5 w-full text-brand-700 rtl:-scale-x-100"><path fill="currentColor" d="M0 150c60-46 118-46 176-8s112 26 150-34 60-66 74-70v162H0z" /></svg>}
       <div className="relative">
         <h2 className={cn('font-extrabold tracking-tight', first ? 'max-w-[22ch] text-[1.65rem] leading-[1.12] sm:text-[2.1rem]' : 'text-xl')}>{first ? (young ? ty.first.title : tx.lead) : tx.add}</h2>
-        {(!first || young) && <p className={cn('mt-1', first ? 'text-[17px] font-medium' : 'text-fg/80 max-lg:hidden')}>{first ? ty.first.body : young ? t.home.subtitle : tx.lead}</p>}
+        {(!first || young) && <p className={cn('mt-1', first ? 'text-[1.0625rem] font-medium' : 'text-fg/80 max-lg:hidden')}>{first ? ty.first.body : young ? t.home.subtitle : tx.lead}</p>}
       </div>
       <div className="relative grid grid-cols-2 gap-2.5">
         {young ? <>
@@ -64,7 +64,7 @@ export const AddBox = ({ young, first }: { young: boolean; first: boolean }) => 
         </>}
         <form onSubmit={go} className="col-span-2 flex min-w-0 rounded-xl bg-white focus-within:ring-[3px] focus-within:ring-accent-400">
           <input value={text} onChange={(e) => setText(e.target.value)} aria-label={tx.field} placeholder={tx.field} autoComplete="off" enterKeyHint="go" dir="auto"
-            className="min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[17px] text-brand-950 outline-none placeholder:text-slate-600" />
+            className="min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[1.0625rem] text-brand-950 outline-none placeholder:text-slate-600" />
           <button type="submit" aria-label={tx.go} title={tx.go} className="m-1.5 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-600"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>
         </form>
       </div>

@@ -76,11 +76,11 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
               </ol>
             </> : <>
               <div className={cn('transition-opacity duration-200', step === 'tell' && 'opacity-80')}>
-                <p className="mb-1 text-[15px] font-semibold text-[#8fbcff]">{tx.read}</p>
+                <p className="mb-1 text-[0.9375rem] font-semibold text-[#8fbcff]">{tx.read}</p>
                 <Rich text={card.front} className={cn('font-bold', step === 'tell' ? 'text-lg' : 'text-2xl')} />
               </div>
               <div className={cn('rounded-xl px-4 py-3', step === 'tell' ? 'bg-white text-brand-950' : 'bg-white/10')}>
-                <p role="status" className={cn('mb-1 text-[15px] font-semibold', step === 'tell' ? 'text-brand-700' : 'text-white/80')}>{step === 'tell' ? tx.tell : tx.answer}</p>
+                <p role="status" className={cn('mb-1 text-[0.9375rem] font-semibold', step === 'tell' ? 'text-brand-700' : 'text-white/80')}>{step === 'tell' ? tx.tell : tx.answer}</p>
                 <Rich text={card.back} className={step === 'tell' ? 'text-xl' : 'text-lg'} />
               </div>
               {step === 'ask' && hint && (hinted

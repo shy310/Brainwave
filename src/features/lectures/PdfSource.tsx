@@ -164,7 +164,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
                   {Array.from({ length: f.pages }, (_, i) => i + 1).map((p) => (
                     <button key={p} type="button" aria-pressed={f.chosen.includes(p)} aria-label={t.lectures.pageN(p)} disabled={!!progress}
                       onClick={() => choose(f.id, f.chosen.includes(p) ? f.chosen.filter((x) => x !== p) : [...f.chosen, p].sort((a, b) => a - b))}
-                      className={cn('h-10 min-w-10 rounded-lg border-2 px-2 text-[15px] font-semibold tabular-nums transition-colors',
+                      className={cn('h-10 min-w-10 rounded-lg border-2 px-2 text-[0.9375rem] font-semibold tabular-nums transition-colors',
                         f.chosen.includes(p) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface hover:bg-surface-2')}>
                       {p}
                     </button>

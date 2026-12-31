@@ -38,12 +38,12 @@ export const JotBox = forwardRef<JotBoxHandle, { jots: Jot[]; now: () => number 
           onChange={(e) => { if (!e.target.value.trim()) began.current = null; else began.current ??= now(); setText(e.target.value); }} />
         <Button type="submit" variant="white" size="icon" className="size-12" aria-label={tj.add} title={tj.add} disabled={!text.trim()}><ArrowUp className="size-5" aria-hidden="true" /></Button>
       </form>
-      {full ? <p role="status" className="text-[14.5px] text-on-navy">{tj.full}</p> : jots.length === 0 && <p className="text-[14.5px] text-on-navy">{tj.hint}</p>}
+      {full ? <p role="status" className="text-[0.90625rem] text-on-navy">{tj.full}</p> : jots.length === 0 && <p className="text-[0.90625rem] text-on-navy">{tj.hint}</p>}
       {jots.length > 0 && (
         <ul aria-label={tj.title} className="space-y-1">
           {jots.slice(-3).reverse().map((j) => (
             <li key={`${j.at}${j.text}`} className="flex gap-2 animate-fade-in">
-              <span className="shrink-0 pt-0.5 text-[14.5px] font-semibold tabular-nums text-on-navy">{formatTime(j.at)}</span>
+              <span className="shrink-0 pt-0.5 text-[0.90625rem] font-semibold tabular-nums text-on-navy">{formatTime(j.at)}</span>
               <bdi className="min-w-0 truncate">{j.text}</bdi>
             </li>
           ))}

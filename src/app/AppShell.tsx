@@ -61,13 +61,13 @@ export const AppShell = () => {
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
           <Link to="/" aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
             <Drop className="h-8 w-7 shrink-0" />
-            <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[419px]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
+            <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
           <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t-[1.5px] max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
             <ul className="grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
               <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3 low:mb-2">
                 <button type="button" onClick={() => setMaking(true)} aria-label={t.shell.create} title={t.shell.create}
-                  className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[17px] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
+                  className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[1.0625rem] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
                   <Plus className="size-6 lg:size-5" weight="bold" aria-hidden="true" />
                   <span aria-hidden="true" className={cn('max-lg:hidden', small && 'lg:hidden')}>{t.shell.create}</span>
                 </button>
@@ -77,7 +77,7 @@ export const AppShell = () => {
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
                     <Link to={item.to} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
-                      className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[12px] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[16.5px]',
+                      className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
                         small && 'lg:justify-center', on ? 'text-link lg:bg-surface lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
                       <span className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', on && 'max-lg:bg-surface-2')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
                       <span className={cn('line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
@@ -103,6 +103,7 @@ export const AppShell = () => {
       </header>
       <div className={cn('min-w-0', !bare && 'lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[1.75rem] lg:bg-bg lg:my-3 lg:me-3 lg:overflow-x-clip print:m-0')}>
         <FocusBar />
+        {!bare && <JobsChip line />}
         <main id="main" className={cn(studying ? 'px-4 pb-4 pt-2 sm:px-6 sm:pt-4' : full ? 'print:p-0' : 'mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-9 low:pt-6 print:max-w-none print:p-0')}>
           <div className={cn(full && 'has-[p]:px-4 has-[p]:pt-4 sm:has-[p]:px-8')}>
             <ClassReminders />
@@ -114,7 +115,7 @@ export const AppShell = () => {
           </div>
         </main>
       </div>
-      {!bare && <JobsChip above={!noTabs} />}
+      {!bare && <JobsChip />}
 
       <CreateSheet open={making} onClose={() => setMaking(false)} />
     </div>

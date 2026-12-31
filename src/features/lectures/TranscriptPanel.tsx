@@ -53,13 +53,13 @@ const Row = memo(({ s, timed, query, marked, onPlay, from, to }: RowProps) => {
   const t = useT();
   const tt = t.lectures.transcriptTools;
   return (
-    <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-2 text-[17px] leading-relaxed', SKIP_FAR, marked && 'border-s-4 border-accent-400')}>
+    <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-2 text-[1.0625rem] leading-relaxed', SKIP_FAR, marked && 'border-s-4 border-accent-400')}>
       {timed && onPlay ? (
         <button type="button" onClick={() => onPlay(s.start)} aria-label={tt.playFrom(formatTime(s.start))}
-          className="group -my-1 inline-flex h-8 w-[4.6rem] shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-[15px] font-semibold tabular-nums text-link hover:bg-surface-2 ">
+          className="group -my-1 inline-flex h-8 w-[4.6rem] shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-[0.9375rem] font-semibold tabular-nums text-link hover:bg-surface-2 ">
           <Play className="size-3 shrink-0" weight="fill" />{formatTime(s.start)}
         </button>
-      ) : timed && <span className="w-14 shrink-0 pt-0.5 text-[15px] tabular-nums text-muted">{formatTime(s.start)}</span>}
+      ) : timed && <span className="w-14 shrink-0 pt-0.5 text-[0.9375rem] tabular-nums text-muted">{formatTime(s.start)}</span>}
       {query ? <Highlighted text={s.text} ranges={findMatches(s.text, query)} />
         : from !== undefined && to !== undefined ? <Highlighted text={s.text} ranges={[[from, to]]} id="said" /> : <Rich text={s.text} className="min-w-0 flex-1" />}
       {marked && <Star className="mt-1 size-4 shrink-0 text-accent-500" weight="fill" role="img" aria-hidden={false} aria-label={t.lectures.marks.badge} />}
@@ -72,7 +72,7 @@ const EditRow = memo(({ index, start, timed, value, onChange }: { index: number;
   const tt = useT().lectures.transcriptTools;
   return (
     <div className={cn('-m-1 flex gap-3 p-1', SKIP_FAR)}>
-      {timed && <span className="w-14 shrink-0 pt-3 text-[15px] tabular-nums text-muted">{formatTime(start)}</span>}
+      {timed && <span className="w-14 shrink-0 pt-3 text-[0.9375rem] tabular-nums text-muted">{formatTime(start)}</span>}
       <Textarea aria-label={tt.part(formatTime(start))} dir="auto" rows={Math.min(12, Math.max(3, Math.ceil(value.length / 70)))}
         value={value} onChange={(e) => onChange(index, e.target.value)} />
     </div>
@@ -168,7 +168,7 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
         </div>
       </div>
       {wanted && <p className="text-sm text-muted" aria-live="polite">{count ? tt.matches(count) : tt.noMatches}</p>}
-      {onPlay && <p className="text-[15px] text-muted">{tt.tapToPlay}</p>}
+      {onPlay && <p className="text-[0.9375rem] text-muted">{tt.tapToPlay}</p>}
       <div className="space-y-2">
         {matching.slice(0, length).map((s) => (
           <Row key={s.start} s={s} timed={timed} query={wanted} marked={markedStarts.has(s.start)} onPlay={onPlay ? play : undefined}

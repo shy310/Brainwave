@@ -78,7 +78,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
                 const wrongPick = done && picked === i && i !== question.correct;
                 return (
                   <button key={i} type="button" disabled={done} onClick={() => void answer(i)}
-                    className={cn('press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start text-[17px]',
+                    className={cn('press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-start text-[1.0625rem]',
                       !done && 'border-line hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30',
                       right && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
                       wrongPick && 'animate-shake border-rose-400 bg-rose-50 dark:bg-rose-950/40',

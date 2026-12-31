@@ -47,8 +47,8 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className, swi
             // Front: a white card. Back: solid blue, so turning it over is a clear reveal.
             flipped ? 'bg-brand-600 text-white [&_.text-muted]:text-white/75' : 'border-2 border-line bg-surface')}>
           {children}
-          {hint && <span className="text-[15px] font-semibold text-link">{hint}</span>}
-          {meta && <span className="max-w-full truncate text-[14.5px] text-muted" dir="auto">{meta}</span>}
+          {hint && <span className="text-[0.9375rem] font-semibold text-link">{hint}</span>}
+          {meta && <span className="max-w-full truncate text-[0.90625rem] text-muted" dir="auto">{meta}</span>}
         </span>
         {swipe && flipped && (
           <>

@@ -22,7 +22,7 @@ export const LanguageToggle = ({ className, named }: { className?: string; /** T
       }))}
       trigger={({ ref, props }) => (
         <button ref={ref} type="button" {...props}
-          className={cn('menu-key inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 text-[15px] font-semibold', className)}>
+          className={cn('menu-key inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 text-[0.9375rem] font-semibold', className)}>
           <Languages className="size-5" aria-hidden="true" />
           {/* Where there is little room only the icon shows; the name stays for screen readers. */}
           <span className={named ? undefined : 'sr-only'} lang={locale}>{NATIVE_NAME[locale]}</span>

@@ -51,7 +51,7 @@ const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string;
     <li className="border-b-[1.5px] border-line">
       <Link to={to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5 text-start">
         <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
-        <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link" dir="auto">{title}</span><span className="block text-[14.5px] text-muted" dir="auto">{body}</span></span>
+        <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link" dir="auto">{title}</span><span className="block text-[0.90625rem] text-muted" dir="auto">{body}</span></span>
       </Link>
     </li>
   );
@@ -188,7 +188,7 @@ export default function SearchPage() {
         <section className="animate-fade-in space-y-4 border-t-[1.5px] border-line pt-5" aria-live="polite">
           <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.answer}</h2>
           {!answer.out.found && <p className="text-sm font-medium text-muted">{ts.notFound}</p>}
-          <p className="max-w-[65ch] whitespace-pre-wrap text-[17px] leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
+          <p className="max-w-[65ch] whitespace-pre-wrap text-[1.0625rem] leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
           {answer.out.cited.length > 0 && (
             <div className="space-y-1.5 border-t border-line pt-3">
               <p className="text-sm font-semibold text-muted">{ts.sources}</p>

@@ -31,7 +31,7 @@ export const AccountMenu = () => {
         aria-expanded={open}
         aria-label={t.nav.account}
         onClick={() => setOpen(o => !o)}
-        className="flex size-10 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-500"
+        className="account-key flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-500"
       >
         {initial}
       </button>

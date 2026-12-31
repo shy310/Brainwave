@@ -35,7 +35,7 @@ export const LandingHero = () => {
           {[0, 1, 2, 3].map((i) => <Cell key={i} x={180 + i * 38} y={100} r={15} sets={1} />)}
           <g fill="#0b2559" fontSize="19" fontWeight="700" dominantBaseline="middle"><text x="268" y="35">{ta.a2} · 2</text><text x="324" y="101">{ta.a1} · 4</text></g>
         </svg>
-        <div className="mt-4 grid grid-cols-2 gap-3 max-[359px]:grid-cols-1">
+        <div className="mt-4 grid grid-cols-2 gap-3 max-[22.4375rem]:grid-cols-1">
           <Part icon={ClipboardCheck} name={ta.quiz} field="bg-[#e6e0fd]" sign="bg-grape-deep">
             <p className="font-bold leading-snug">{ta.q}</p>
             <p className="mt-2 flex items-center gap-1.5 rounded-lg border-2 border-[#0b7a4b] bg-white px-2.5 py-1.5 text-sm font-semibold"><Check className="size-4 shrink-0 text-[#0b7a4b]" />{ta.a1}</p>

@@ -85,7 +85,7 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
             <li key={i}>
               <button type="button" aria-expanded={shown} aria-controls={`${base}${i}`}
                 onClick={() => setOpen((s) => { const next = new Set(s); if (!next.delete(i)) next.add(i); return next; })}
-                className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start text-[17px] font-semibold">
+                className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start text-[1.0625rem] font-semibold">
                 <span className="min-w-0" dir="auto"><RichInline text={c.front} /></span>
                 <ChevronDown className={cn('size-5 shrink-0 text-muted transition-transform duration-200', shown && 'rotate-180')} aria-hidden="true" />
               </button>

@@ -223,7 +223,7 @@ export default function SignInPage() {
                       {(id, d) => <Input id={id} aria-describedby={d} type="password" required dir="ltr" minLength={mode === 'signup' ? 8 : undefined}
                         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} />}
                     </Field>
-                    {child && <div className="space-y-2 border-t-[1.5px] border-line pt-4"><p className="text-[15px] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
+                    {child && <div className="space-y-2 border-t-[1.5px] border-line pt-4"><p className="text-[0.9375rem] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
                     </>}
                     {mode === 'signin' && (
                       <button type="button" onClick={forgot} className="text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
@@ -270,7 +270,7 @@ const HowItWorks = () => {
             <span aria-hidden="true" className={cn("flex size-12 shrink-0 items-center justify-center rounded-[1rem] text-xl font-extrabold text-white lg:mb-5 lg:size-14 lg:text-2xl", HUES[STEP_HUES[i % 4]].sign)}>{i + 1}</span>
             <div>
               <h3 className="text-xl font-extrabold tracking-tight">{step.t}</h3>
-              <p className="mt-1.5 text-[17px] text-fg/80">{step.b}</p>
+              <p className="mt-1.5 text-[1.0625rem] text-fg/80">{step.b}</p>
             </div>
           </li>
         ))}
@@ -308,7 +308,7 @@ const Feature = ({ hue, title, body, children }: { hue: Hue; title: string; body
   <section className={cn('flex min-w-0 flex-col gap-6 rounded-[1.75rem] p-5 sm:p-8', HUES[hue].field)}>
     <div>
       <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight sm:text-3xl">{title}</h2>
-      <p className="mt-2 max-w-[48ch] text-[17px] text-fg/80">{body}</p>
+      <p className="mt-2 max-w-[48ch] text-[1.0625rem] text-fg/80">{body}</p>
     </div>
     <div className="mt-auto min-w-0 space-y-3" aria-hidden="true">{children}</div>
   </section>

@@ -127,7 +127,7 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
     if (empty >= 0) setAt(empty);
   };
   const letter = (x: string, on: boolean) => <span className={cn('flex size-9 items-center justify-center rounded-full font-bold text-brand-950 text-lg transition-colors', on ? 'bg-accent-400 ring-4 ring-accent-400/40' : 'bg-white')}>{x}</span>;
-  const parent = (p: Pea) => <PeaPicture round={isRound(p)} text={p} className="size-16 max-[359px]:size-12" />;
+  const parent = (p: Pea) => <PeaPicture round={isRound(p)} text={p} className="size-16 max-[22.4375rem]:size-12" />;
   const wrinkled = right.filter((p) => !isRound(p)).length, grown = kids?.filter((p) => !isRound(p)).length ?? 0;
 
   return (
@@ -135,7 +135,7 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
       <Heading n={n} all={PAIRS.length} title={tx.ask} body={tx.rule} tx={tx} />
       <div ref={top} dir="ltr" className={board}>
         <p className="sr-only">{tx.parents}: {a} × {b}</p>
-        <div className="mx-auto grid w-fit grid-cols-[4rem_2.25rem_5.25rem_5.25rem] max-[359px]:grid-cols-[3rem_2.25rem_4.25rem_4.25rem] items-center justify-items-center gap-2" data-testid="square">
+        <div className="mx-auto grid w-fit grid-cols-[4rem_2.25rem_5.25rem_5.25rem] max-[22.4375rem]:grid-cols-[3rem_2.25rem_4.25rem_4.25rem] items-center justify-items-center gap-2" data-testid="square">
           <span className="col-span-2" /><span className="col-span-2">{parent(a)}</span>
           <span className="col-span-2" aria-hidden="true" />{[...a].map((x, i) => <span key={i} aria-hidden="true">{letter(x, lit && at % 2 === i)}</span>)}
           <span className="row-span-2">{parent(b)}</span>
@@ -146,8 +146,8 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
               return (
                 <button key={i} type="button" disabled={p !== null} aria-pressed={p ? undefined : at === i} onClick={() => { setAt(i); setMissed(false); }}
                   aria-label={`${tx.field(i + 1)}, ${a[col]} + ${b[row]}${p ? `: ${say(tx, p)}` : ''}`}
-                  className={cn('flex size-[5.25rem] max-[359px]:size-[4.25rem] low:size-[4.25rem] items-center justify-center rounded-xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
-                  {p && <span className="stage-dot"><PeaPicture round={isRound(p)} text={p} className="size-[4.25rem] max-[359px]:size-14 low:size-14" /></span>}
+                  className={cn('flex size-[5.25rem] max-[22.4375rem]:size-[4.25rem] low:size-[4.25rem] items-center justify-center rounded-xl border-2 bg-[#16397f] focus-visible:outline-accent-400', !p && at === i ? 'border-accent-400' : 'border-white/70')}>
+                  {p && <span className="stage-dot"><PeaPicture round={isRound(p)} text={p} className="size-[4.25rem] max-[22.4375rem]:size-14 low:size-14" /></span>}
                 </button>
               );
             }),

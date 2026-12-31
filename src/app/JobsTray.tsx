@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { AlertTriangle, CheckCircle2, Clapperboard, Headphones, Layers, ListChecks, MonitorPlay, NotebookText, X } from '@/ui/icons';
+import { AlertTriangle, CheckCircle2, ChevronDown, Clapperboard, Headphones, Layers, ListChecks, MonitorPlay, NotebookText, X } from '@/ui/icons';
 import { WaveLoader } from '@/ui/WaveLoader';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -37,8 +37,11 @@ const JobList = ({ jobs, onOpen }: { jobs: Job[]; onOpen: () => void }) => {
   );
 };
 
-/** A chip in the corner that opens the list. Wave works on top of it. `above` keeps it clear of the phone's menu bar. */
-export const JobsChip = ({ above }: { above?: boolean }) => {
+/**
+ * Work going on, on every page. On a wide screen a chip in the corner that opens the list, and Wave works on top of it.
+ * On a phone it is a line under the top bar, in the page itself: there is no corner there without words under it.
+ */
+export const JobsChip = ({ line }: { line?: boolean }) => {
   const t = useT();
   const jobs = useJobs();
   const [open, setOpen] = useState(false);
@@ -49,9 +52,28 @@ export const JobsChip = ({ above }: { above?: boolean }) => {
   // Something just finished: show it.
   const done = jobs.filter((j) => j.state !== 'running').length;
   useEffect(() => { setOpen(done > 0); }, [done]);
-  if (!jobs.length) return null;
+  const says = <>
+    {working ? <WaveLoader className="w-7 text-current" /> : <CheckCircle2 className="size-5" weight="fill" aria-hidden="true" />}
+    <span aria-live="polite">{working ? t.jobs.count(working) : t.jobs.ready}</span>
+  </>;
+  // What sticks to the top of a page (the recording's player) stays under the line.
+  const bar = useRef<HTMLDivElement>(null), any = jobs.length > 0;
+  useLayoutEffect(() => {
+    const el = bar.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement.style, watch = new ResizeObserver(() => root.setProperty('--jobs', `${el.offsetHeight}px`)); watch.observe(el);
+    return () => { watch.disconnect(); root.removeProperty('--jobs'); };
+  }, [any]);
+  if (!any) return null;
+  if (line) return (
+    <div ref={bar} className="sticky top-14 z-20 border-b-[1.5px] border-line bg-surface-2 px-4 sm:px-6 lg:hidden print:hidden">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2.5 text-start text-[0.9375rem] font-semibold">
+        {says}<ChevronDown className={cn('ms-auto size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+      </button>
+      {open && <div className="max-h-[50dvh] overflow-y-auto border-t-[1.5px] border-line"><JobList jobs={jobs} onOpen={() => setOpen(false)} /></div>}
+    </div>
+  );
   return (
-    <div className={cn('fixed end-4 z-30 flex w-[min(21rem,calc(100vw-2rem))] flex-col items-end gap-2 lg:bottom-6 print:hidden', above ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))]' : 'bottom-24')}>
+    <div data-floats className="fixed bottom-6 end-4 z-30 flex w-[min(21rem,calc(100vw-2rem))] flex-col items-end gap-2 max-lg:hidden print:hidden">
       {open && (
         <div data-wave="work" className="w-full rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface px-4 py-1 shadow-[var(--shadow-float)] animate-pop-in">
           <JobList jobs={jobs} onOpen={() => setOpen(false)} />
@@ -59,8 +81,7 @@ export const JobsChip = ({ above }: { above?: boolean }) => {
       )}
       <button type="button" data-wave={open ? undefined : 'work'} onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="press flex min-h-12 min-w-44 items-center gap-2.5 rounded-xl bg-fg px-4 font-semibold text-bg shadow-[var(--shadow-float)]">
-        {working ? <WaveLoader className="w-7 text-current" /> : <CheckCircle2 className="size-5" weight="fill" aria-hidden="true" />}
-        <span aria-live="polite">{working ? t.jobs.count(working) : t.jobs.ready}</span>
+        {says}
       </button>
     </div>
   );

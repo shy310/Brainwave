@@ -75,7 +75,7 @@ const Ask = () => {
       <form ref={box} onSubmit={submit} noValidate className="space-y-5">
         <div>
           <h1 className={TITLE}>{child ? tx.parentTitle : tx.title}</h1>
-          {child && <p className="mt-2 text-[17px] text-muted">{tx.parentBody}</p>}
+          {child && <p className="mt-2 text-[1.0625rem] text-muted">{tx.parentBody}</p>}
         </div>
         {error && <Alert tone="error">{error}</Alert>}
         {child ? <ParentEmail value={parent} onChange={setParent} wrong={wrong} /> : <BirthDate value={birth} onChange={setBirth} wrong={wrong} />}
@@ -145,7 +145,7 @@ const Waiting = ({ age }: { age: MyAge }) => {
     <Frame>
       <div className="space-y-5">
         <h1 className={TITLE}>{tx.waitTitle}</h1>
-        <div role="status" className="space-y-2 text-[17px]">
+        <div role="status" className="space-y-2 text-[1.0625rem]">
           {state === 'sending' ? <p>{tx.sending}</p> : age.parent && (age.mailed
             ? <><p className="break-words">{tx.sent(address)}</p><p className="text-muted">{tx.spam}</p></>
             : <p className="break-words">{tx.notSent(address)}</p>)}

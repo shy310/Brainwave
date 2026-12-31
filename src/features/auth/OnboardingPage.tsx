@@ -54,7 +54,7 @@ export default function OnboardingPage() {
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>
             <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.onboarding.title}</h1>
-            <p className="mt-2 text-[17px] text-muted">{t.onboarding.subtitle}</p>
+            <p className="mt-2 text-[1.0625rem] text-muted">{t.onboarding.subtitle}</p>
           </div>
           {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
           <Field label={t.onboarding.name} hint={child ? AGE_TEXTS[locale].nameOnce : undefined} error={noName && !name.trim() ? t.onboarding.nameMissing : undefined}>
@@ -83,7 +83,7 @@ export default function OnboardingPage() {
           </Field>
           <div className="space-y-1.5">
             <span className="block font-semibold">{t.onboarding.language}</span>
-            <Segmented<Locale> label={t.onboarding.language} value={locale} onChange={setLocale}
+            <Segmented<Locale> pairs label={t.onboarding.language} value={locale} onChange={setLocale}
               options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l] }))} />
           </div>
           <Button type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>

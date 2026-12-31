@@ -17,7 +17,7 @@ export const MyMaterial = ({ lectures }: { lectures: LectureSummary[] }) => {
     <section aria-labelledby="recent-title" className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="recent-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.home.recent}</h2>
-        {lectures.length > 0 && <Link to="/lectures" className="py-1.5 text-[15px] font-semibold text-link hover:underline">{t.home.seeAll}</Link>}
+        {lectures.length > 0 && <Link to="/lectures" className="py-1.5 text-[0.9375rem] font-semibold text-link hover:underline">{t.home.seeAll}</Link>}
       </div>
       {!lectures.length && (
         <div className="rounded-[1.25rem] bg-surface-2 p-5">
@@ -25,7 +25,7 @@ export const MyMaterial = ({ lectures }: { lectures: LectureSummary[] }) => {
           <p className="mt-0.5 text-fg/80">{t.home.noRecentBody}</p>
         </div>
       )}
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[339px]:grid-cols-1 sm:gap-x-5 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[21.1875rem]:grid-cols-1 sm:gap-x-5 lg:grid-cols-4">
         {lectures.slice(0, MOST).map((l) => <li key={l.id} className="min-w-0"><LectureCard lecture={l} tone={folderTone(folders, l.folder_id)} known={known.get(l.id)} folder={folders.find((f) => f.id === l.folder_id)?.name} /></li>)}
       </ul>
     </section>

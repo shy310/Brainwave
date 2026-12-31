@@ -99,7 +99,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
           <p className="text-lg text-muted">{t.quiz.score(first.length - missed.length, first.length)}</p>
         </div>
         <Steps answers={first} fixed={(i) => !!later[i]?.ok} className="mt-4" />
-        <p aria-live="polite" className="mt-4 text-[17px]">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
+        <p aria-live="polite" className="mt-4 text-[1.0625rem]">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
         {left.length > 0 && (
           <Button size="lg" className="mt-5 max-sm:w-full" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
         )}
@@ -124,11 +124,11 @@ const rowBefore = (answers: Answer[]) => { let n = 0; while (n < answers.length 
 const percent = (answers: Answer[]) => (answers.length ? Math.round((answers.filter((a) => a.ok).length / answers.length) * 100) : 0);
 
 /** One bar for each question: yellow when it was right at once, green when it was put right later, red when it is still wrong. */
-const Steps = ({ answers, fixed, of = answers.length, className }: { answers: Answer[]; fixed?: (i: number) => boolean; of?: number; className?: string }) => (
+const Steps = ({ answers, fixed, of = answers.length, at, className }: { answers: Answer[]; fixed?: (i: number) => boolean; of?: number; /** The question on the page. */ at?: number; className?: string }) => (
   <div data-steps className={cn('flex flex-1 gap-1', of > 24 && 'gap-px', className)} aria-hidden="true">
     {Array.from({ length: of }, (_, i) => (
       <span key={i} className={cn('h-3 flex-1 rounded transition-colors duration-300',
-        i < answers.length ? (answers[i].ok ? 'bg-accent-400' : fixed?.(i) ? 'bg-emerald-600' : 'bg-rose-500') : i === answers.length ? 'bg-brand-600' : 'bg-line')} />
+        i < answers.length ? (answers[i].ok ? 'bg-accent-400' : fixed?.(i) ? 'bg-emerald-600' : 'bg-rose-500') : i === at ? 'bg-brand-600' : 'bg-line')} />
     ))}
   </div>
 );
@@ -196,12 +196,13 @@ const Round = ({ questions: given, label, alone, topicId, context, onPractice, s
 
   return (
     <section data-round className="mx-auto max-w-[47.5rem]">
-      <div className="flex min-h-11 items-center gap-3">
+      {/* The way out and how far you are stay in sight, whatever the page scrolls to. */}
+      <div data-round-top className="sticky top-0 z-10 -mx-4 -mt-2 flex min-h-11 items-center gap-3 bg-ground px-4 pt-2 sm:-mx-6 sm:px-6">
         <button type="button" onClick={leave} aria-label={tx.leave} title={tx.leave} className="press -ms-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-fg/8"><X className="size-6" weight="bold" aria-hidden="true" /></button>
-        <Steps answers={results} of={questions.length} />
+        <Steps answers={results} of={questions.length} at={index} />
         <SoundToggle />
       </div>
-      <h2 ref={heading} tabIndex={-1} className="mt-1 text-[15px] font-semibold tabular-nums text-muted outline-none">{label && <span className="me-2 text-fg">{label}</span>}{t.quiz.progress(index + 1, questions.length)}</h2>
+      <h2 ref={heading} tabIndex={-1} className="mt-1 scroll-mt-16 text-[0.9375rem] font-semibold tabular-nums text-muted outline-none">{label && <span className="me-2 text-fg">{label}</span>}{t.quiz.progress(index + 1, questions.length)}</h2>
       {/* Room between the bar and the card is Wave's: he looks over the card's edge. */}
       <div className="pt-3">
       <QuestionCard
