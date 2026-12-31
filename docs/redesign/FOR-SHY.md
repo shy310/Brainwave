@@ -1,6 +1,94 @@
-# The redesign, for Shy
+# The redesigns, for Shy
 
-Try it: https://brainwave-git-redesign-shys-projects-ab3f1500.vercel.app (the test link, not the live website)
+## Design 6: the whole app again (waiting for you, not live)
+
+Try it: https://brainwave-git-redesign-6-shys-projects-ab3f1500.vercel.app (the test link, not the live website; it uses the real database, so an account you make there is a real one)
+
+You asked for a full redesign with Mobbin and open-ui as help. This is it. The live site still has design 5.
+
+### What changed
+
+- **The frame.** A white sheet on a pale ground, with a quiet menu. The menu has five places: Home, Library, Practice, Ask Wave, Explore. Before, there were eleven lines.
+- **Home** shows one thing to do next, large. After it: adding something, and your material.
+- **Library** shows your lectures as covers, so you recognise them before you read the name.
+- **Practice and Explore** are new pages with every tool as a coloured tile. The tiles say what is waiting: "4 cards to review".
+- **Every tool has its own colour**, the same everywhere: on its tile, on its page and beside your notes.
+- **Quizzes and flashcards take the whole screen.** The X brings you back. What you answered is kept.
+- **The answer sheet.** The result of an answer comes up from behind the button. This is the part made from two examples of open-ui, see below.
+- **The start page, sign-up, the parent's page and shared lectures** have the same look.
+- Nothing was removed. Lists that were lines are now cards you can press.
+
+### The answer sheet
+
+- It starts when you press "Check".
+- The question and the button stay where they are. "Check" and "Next" are one button in one place, so your thumb never has to look for it.
+- The sheet comes in about a quarter of a second and leaves twice as fast. The next question is there at once, even while the old sheet is still leaving.
+- Pull it up or press the handle to read more. On a keyboard: arrows, Enter, Escape. With "less movement" it only fades.
+
+The two examples: [Duolingo Chess](https://github.com/21ar/open-ui/blob/main/guides/references/1013467536/DESIGN.md) and [Elevate](https://github.com/21ar/open-ui/blob/main/guides/references/1597478255/DESIGN.md). What I took from each, and all the Mobbin screens I looked at, are in [INSPIRATION.md](INSPIRATION.md).
+
+### Home
+| Before | After |
+|---|---|
+| ![Before](design6/home-en-light-laptop-before.webp) | ![After](design6/home-en-light-laptop-after.webp) |
+| ![Before](design6/home-he-dark-phone-before.webp) | ![After](design6/home-he-dark-phone-after.webp) |
+
+### Library
+| Before | After |
+|---|---|
+| ![Before](design6/library-en-light-laptop-before.webp) | ![After](design6/library-en-light-laptop-after.webp) |
+| ![Before](design6/library-he-dark-phone-before.webp) | ![After](design6/library-he-dark-phone-after.webp) |
+
+### A lecture
+| Before | After |
+|---|---|
+| ![Before](design6/lecture-en-light-laptop-before.webp) | ![After](design6/lecture-en-light-laptop-after.webp) |
+| ![Before](design6/lecture-he-dark-phone-before.webp) | ![After](design6/lecture-he-dark-phone-after.webp) |
+
+### A quiz, after a wrong answer
+| Before | After |
+|---|---|
+| ![Before](design6/quiz-en-light-laptop-before.webp) | ![After](design6/quiz-en-light-laptop-after.webp) |
+| ![Before](design6/quiz-he-dark-phone-before.webp) | ![After](design6/quiz-he-dark-phone-after.webp) |
+
+### A tool
+| Before | After |
+|---|---|
+| ![Before](design6/podcasts-en-light-laptop-before.webp) | ![After](design6/podcasts-en-light-laptop-after.webp) |
+| ![Before](design6/podcasts-he-dark-phone-before.webp) | ![After](design6/podcasts-he-dark-phone-after.webp) |
+
+### The start page
+| Before | After |
+|---|---|
+| ![Before](design6/start-en-light-laptop-before.webp) | ![After](design6/start-en-light-laptop-after.webp) |
+| ![Before](design6/start-he-dark-phone-before.webp) | ![After](design6/start-he-dark-phone-after.webp) |
+
+### Practice (new)
+![Practice](design6/practice-en-light-laptop-after.webp)
+
+### Mistakes I found and fixed on the way
+
+- The menu didn't tell a screen reader where you were on the page of a tool.
+- On very small phones two words were cut in the middle.
+- The schedule said there is an Android app. There isn't one yet, so that sentence is gone.
+
+### What I tested
+
+The final run of all browser tests, on a computer and on a phone, is still going. The result comes here.
+
+### What I couldn't test
+
+- A real phone. Everything ran in a browser set to a phone's size.
+- Real AI answers, because I didn't use your OpenRouter credits.
+- Real students. Watch one or two of them use it before you put it live.
+
+### To put it live
+
+This branch also holds the parent's approval for under-13s ([shy310/Brainwave#110](https://github.com/shy310/Brainwave/pull/110)). Merge that one first, then this one.
+
+---
+
+# Design 5 (live since 25 December 2026)
 
 BrainWave is now one tidy study app in Wave's colours. My material goes in; notes, quizzes, flashcards and podcasts come out. Wave comes when there is a reason, does something, and leaves again.
 
