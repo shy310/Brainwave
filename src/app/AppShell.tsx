@@ -10,6 +10,7 @@ import { ASK, NAV, activeItem } from './nav';
 import { Streak } from './Streak';
 import { CreateSheet } from './CreateSheet';
 import { AccountMenu } from './AccountMenu';
+import { PLACE_SIGNS, Sign } from './Sign';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
 import { RecoveryBanner } from '@/features/lectures/RecoveryBanner';
@@ -52,9 +53,6 @@ export const AppShell = () => {
   }, [go]);
   // The menu answers the click at once, also while the page is still on its way.
   const here = activeItem(useNavigation().location?.pathname ?? pathname);
-  /** The last place that was clicked, and how often: its sign gives a little jump each time. */
-  const [picked, setPicked] = useState({ to: '', n: 0 });
-  const pick = (to: string) => { toTop(to)(); setPicked((p) => ({ to, n: p.n + 1 })); };
   // The mark behind the place where one is: it slides from the one to the other. Moved by hand, so it is there before the first paint.
   const list = useRef<HTMLDivElement>(null), mark = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -81,6 +79,8 @@ export const AppShell = () => {
   const [making, setMaking] = useState(false);
   const bare = focusing || studying;
 
+  const AskSign = (here === ASK && PLACE_SIGNS.tutor) || MessageCircle;
+
   return (
     <div className={cn('min-h-dvh lg:grid', !bare && 'lg:bg-ground', bare ? 'lg:grid-cols-1' : small ? 'lg:grid-cols-[5rem_minmax(0,1fr)]' : 'lg:grid-cols-[14.5rem_minmax(0,1fr)]',
       bare || noTabs ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0')}>
@@ -91,7 +91,7 @@ export const AppShell = () => {
         <div data-rail={(small && !focusing) || undefined} className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
           <Link to="/" onClick={toTop('/')} aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 press lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
-            <Drop className="h-8 w-7 shrink-0" />
+            <Sign name="drop"><Drop className="h-8 w-7 shrink-0" /></Sign>
             <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
           <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t-[1.5px] max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
@@ -101,18 +101,18 @@ export const AppShell = () => {
               <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3 low:mb-2">
                 <button type="button" onClick={() => setMaking(true)} aria-label={t.shell.create} title={t.shell.create}
                   className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[1.0625rem] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
-                  <Plus className="size-6 lg:size-5" weight="bold" aria-hidden="true" />
+                  <Sign name="new"><Plus className="size-6 lg:size-5" weight="bold" aria-hidden="true" /></Sign>
                   <span aria-hidden="true" className={cn('max-lg:hidden', small && 'lg:hidden')}>{t.shell.create}</span>
                 </button>
               </li>
               {NAV.map((item, i) => {
-                const Icon = TOOL_META[item.tool].icon, on = item === here;
+                const Icon = TOOL_META[item.tool].icon, on = item === here, Open = (on && PLACE_SIGNS[item.tool]) || Icon;
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
-                    <Link to={item.to} onClick={() => pick(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                    <Link to={item.to} onClick={toTop(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
                       className={cn('press group/key relative flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
                         small && 'lg:justify-center', on ? 'text-link lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
-                      <span data-mark key={picked.to === item.to ? picked.n : 0} className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', picked.to === item.to && 'nav-jump')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
+                      <span data-mark className="flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto"><Sign name={item.tool} still={!on}><Open className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></Sign></span>
                       <span className={cn('line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
                     </Link>
                   </li>
@@ -125,9 +125,9 @@ export const AppShell = () => {
             <Streak />
             {!focusing && <>
               <Link to={ASK.to} aria-label={ASK.label(t)} title={ASK.label(t)} aria-current={here === ASK ? 'page' : undefined} className={cn('menu-key flex size-10 items-center justify-center rounded-xl lg:hidden', here === ASK && 'bg-surface-2 text-link')}>
-                <MessageCircle className="size-5.5" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" />
+                <Sign name="tutor" still={here !== ASK}><AskSign className="size-5.5" weight={here === ASK ? 'fill' : 'bold'} aria-hidden="true" /></Sign>
               </Link>
-              <Link to="/search" aria-label={t.nav.find} title={t.nav.find} aria-keyshortcuts="Control+K Meta+K" className="menu-key flex size-10 items-center justify-center rounded-xl"><Search className="size-5" aria-hidden="true" /></Link>
+              <Link to="/search" aria-label={t.nav.find} title={t.nav.find} aria-keyshortcuts="Control+K Meta+K" className="menu-key flex size-10 items-center justify-center rounded-xl"><Sign name="search"><Search className="size-5" aria-hidden="true" /></Sign></Link>
             </>}
             <FocusButton />
             <span className={cn('flex items-center gap-0.5 max-lg:hidden', small && !focusing && 'lg:flex-col')}><ThemeToggle /><LanguageToggle /></span>

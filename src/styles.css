@@ -274,11 +274,71 @@
 /* What it opened is still there: one sees which key it belongs to. */
 .menu-key[aria-expanded="true"] { background-color: color-mix(in srgb, currentColor 16%, transparent); }
 .account-key[aria-expanded="true"] { outline: 3px solid color-mix(in srgb, var(--color-brand-500) 45%, transparent); outline-offset: 2px; }
-/* The places of the menu: the mark slides to the one that was clicked, and its sign gives a little jump. */
+/* The places of the menu: the mark slides to the one that was clicked. */
 .nav-mark { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur-press) ease; }
-.nav-jump > svg { animation: nav-jump 420ms var(--ease-out); }
-@keyframes nav-jump { 0% { transform: none; } 25% { transform: translateY(2px) scale(0.84); } 60% { transform: translateY(-3px) scale(1.06); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .nav-mark { transition: none; } .nav-jump > svg { animation: none; } :is(.menu-key, .account-key):active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-mark { transition: none; } :is(.menu-key, .account-key):active { transform: none; } }
+
+/* ── Each sign of the menu has a movement of its own, once per click (src/app/Sign.tsx) ──
+   Only transform and opacity; each ends as it began. In a drawing 256 units are the whole sign, so 11 px here are 1 px on the screen. */
+[data-part="door"] { transform: scaleX(0); transform-origin: 99px 192px; }
+[data-part="dot"] { opacity: 0; transform-box: fill-box; transform-origin: center; }
+[data-part="star"] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Home: the door opens. */
+  [data-plays]:not([data-still]) [data-part="house"] { animation: sign-house 620ms var(--ease-out); transform-origin: 128px 224px; }
+  [data-plays]:not([data-still]) [data-part="door"] { animation: sign-door 620ms cubic-bezier(0.5, 0, 0.3, 1); }
+  @keyframes sign-house { 0% { transform: none; } 18% { transform: scale(1.05, 0.9); } 45% { transform: scale(0.97, 1.06); } 70% { transform: scale(1.01, 0.98); } 100% { transform: none; } }
+  @keyframes sign-door { 0%, 28% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  /* Library: the leaning book stands up, falls back and nudges the other one. */
+  [data-plays]:not([data-still]) [data-part="leans"] { animation: sign-leans 760ms ease-in-out; transform-origin: 219px 213px; }
+  [data-plays]:not([data-still]) [data-part="stands"] { animation: sign-stands 760ms ease-in-out; transform-origin: 40px 224px; }
+  @keyframes sign-leans { 0% { transform: none; } 38% { transform: rotate(13deg); } 48% { transform: rotate(12deg); animation-timing-function: ease-in; } 68% { transform: rotate(-3deg); } 84% { transform: rotate(3deg); } 100% { transform: none; } }
+  @keyframes sign-stands { 0%, 60% { transform: none; } 72% { transform: rotate(-7deg); } 90% { transform: rotate(1deg); } 100% { transform: none; } }
+  /* Practice: the bar is lifted, wobbles and comes down; the plates clack. */
+  [data-plays]:not([data-still]) [data-part="bar"] { animation: sign-bar 860ms ease-in-out; transform-origin: 128px 128px; }
+  [data-plays]:not([data-still]) [data-part="left"] { animation: sign-plate 860ms ease-out; --out: -14px; }
+  [data-plays]:not([data-still]) [data-part="right"] { animation: sign-plate 860ms ease-out; --out: 14px; }
+  @keyframes sign-bar { 0% { transform: none; } 16% { transform: translateY(20px); } 42% { transform: translateY(-46px) rotate(-7deg); } 58% { transform: translateY(-46px) rotate(6deg); } 78% { transform: translateY(12px); } 90% { transform: translateY(-6px); } 100% { transform: none; } }
+  @keyframes sign-plate { 0%, 76% { transform: none; } 86% { transform: translateX(var(--out)); } 100% { transform: none; } }
+  /* Ask Wave: three dots, typed one after the other. */
+  [data-plays]:not([data-still]) [data-part="bubble"] { animation: sign-bubble 420ms var(--ease-out); transform-origin: 40px 216px; }
+  [data-plays]:not([data-still]) [data-part="dot"] { animation: sign-dot 240ms var(--ease-out) backwards 200ms; }
+  [data-plays]:not([data-still]) [data-part="dot"]:nth-of-type(2) { animation-delay: 400ms; }
+  [data-plays]:not([data-still]) [data-part="dot"]:nth-of-type(3) { animation-delay: 600ms; }
+  @keyframes sign-bubble { 0% { transform: scale(0.72) rotate(-10deg); } 60% { transform: scale(1.07) rotate(3deg); } 100% { transform: none; } }
+  @keyframes sign-dot { 0% { opacity: 1; transform: none; } 99% { opacity: 1; transform: scale(0); } 100% { opacity: 0; transform: scale(0); } }
+  /* Explore: the needle looks for north. The disc is round, so the whole sign can turn. */
+  [data-sign="explore"][data-plays]:not([data-still]) > svg { animation: sign-needle 980ms ease-in-out; }
+  @keyframes sign-needle { 0% { transform: none; } 45% { transform: rotate(410deg); } 64% { transform: rotate(334deg); } 80% { transform: rotate(374deg); } 91% { transform: rotate(354deg); } 100% { transform: rotate(360deg); } }
+  /* New: half a turn and a pop. */
+  [data-sign="new"][data-plays]:not([data-still]) > svg { animation: sign-new 460ms var(--ease-out); }
+  @keyframes sign-new { 0% { transform: none; } 30% { transform: rotate(60deg) scale(0.7); } 70% { transform: rotate(190deg) scale(1.15); } 100% { transform: rotate(180deg); } }
+  /* Search: the glass looks around. */
+  [data-sign="search"][data-plays]:not([data-still]) > svg { animation: sign-search 720ms ease-in-out; }
+  @keyframes sign-search { 0% { transform: none; } 20% { transform: translate(-3px, -1px) rotate(-10deg); } 42% { transform: translate(0, -4px); } 64% { transform: translate(3px, -1px) rotate(10deg); } 84% { transform: translate(0, 1px); } 100% { transform: none; } }
+  /* Focus: the button goes in, the hand runs round. */
+  [data-plays]:not([data-still]) [data-part="hand"] { animation: sign-hand 760ms cubic-bezier(0.5, 0, 0.2, 1) 90ms; transform-origin: 128px 140px; }
+  [data-plays]:not([data-still]) [data-part="button"] { animation: sign-button 260ms ease-out; }
+  @keyframes sign-hand { from { transform: none; } 82% { transform: rotate(376deg); } to { transform: rotate(360deg); } }
+  @keyframes sign-button { 0%, 100% { transform: none; } 40% { transform: translateY(18px); } }
+  /* Light and dark: the rays come out, or the moon swings in and its stars twinkle. */
+  [data-plays]:not([data-still]) [data-part="core"] { animation: sign-core 420ms var(--ease-out); transform-origin: 128px 128px; }
+  [data-plays]:not([data-still]) [data-part="rays"] { animation: sign-rays 640ms var(--ease-out) backwards 120ms; transform-origin: 128px 128px; }
+  [data-plays]:not([data-still]) [data-part="moon"] { animation: sign-moon 620ms var(--ease-out); transform-origin: 128px 128px; }
+  [data-plays]:not([data-still]) [data-part="star"] { animation: sign-star 460ms ease-in-out 300ms; }
+  [data-plays]:not([data-still]) [data-part="star"]:last-child { animation-delay: 480ms; }
+  @keyframes sign-core { 0% { transform: scale(0.4); } 65% { transform: scale(1.12); } 100% { transform: none; } }
+  @keyframes sign-rays { 0% { opacity: 0; transform: rotate(-70deg) scale(0.45); } 60% { opacity: 1; transform: rotate(6deg) scale(1.08); } 100% { transform: none; } }
+  @keyframes sign-moon { 0% { opacity: 0; transform: rotate(-90deg) scale(0.6); } 55% { opacity: 1; transform: rotate(12deg) scale(1.04); } 100% { transform: none; } }
+  @keyframes sign-star { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(-30deg); } 50% { opacity: 1; transform: none; } }
+  /* Language: one speaks, the other answers. */
+  [data-plays]:not([data-still]) [data-part="one"] { animation: sign-talk 340ms ease-in-out; }
+  [data-plays]:not([data-still]) [data-part="two"] { animation: sign-talk 340ms ease-in-out 260ms; }
+  @keyframes sign-talk { 0%, 100% { transform: none; } 45% { transform: translateY(-34px); } 75% { transform: translateY(8px); } }
+  /* The drop of the logo is water. */
+  [data-sign="drop"][data-plays]:not([data-still]) > svg { animation: sign-drop 640ms ease-in-out; transform-origin: 50% 100%; }
+  @keyframes sign-drop { 0% { transform: none; } 20% { transform: scale(1.16, 0.78); } 44% { transform: scale(0.9, 1.12); } 66% { transform: scale(1.06, 0.95); } 84% { transform: scale(0.98, 1.02); } 100% { transform: none; } }
+}
 
 /* The right answer's check draws itself in. */
 @keyframes check-settle {

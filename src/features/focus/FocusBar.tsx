@@ -4,6 +4,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Pop } from '@/ui/Pop';
+import { Sign, TimerSign } from '@/app/Sign';
 import { Field, Input } from '@/ui/Field';
 import { track } from '@/features/stats/activity';
 import { FOCUS_CHOICES, MORE_MINUTES, OPEN_MINUTES, focusLogic, focusStore, useFocus } from './focus';
@@ -150,7 +151,7 @@ export const FocusButton = () => {
     <>
       <button ref={button} type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)}
         title={tf.title} className="menu-key flex size-10 items-center justify-center rounded-xl">
-        <Timer className="size-5" aria-hidden="true" /><span className="sr-only">{tf.button}: {tf.title}</span>
+        <Sign name="focus"><TimerSign className="size-5" /></Sign><span className="sr-only">{tf.button}: {tf.title}</span>
       </button>
       <Pop anchor={button} open={open} onClose={close} align="end" role="dialog" label={tf.title} focus="[data-first]" className="w-[min(20rem,calc(100vw-1rem))] p-5">
         <div className="space-y-4">

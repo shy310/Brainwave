@@ -117,7 +117,7 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
 
-**The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign gives one small jump. With "less movement" the mark is simply there.
+**The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign plays its own small movement, once, for less than a second (`src/app/Sign.tsx`, "sign-" in `src/styles.css`): the door of Home opens, the leaning book of Library stands up and falls back, the bar of Practice is lifted, Ask Wave types three dots, the needle of Explore finds north; New, search, focus, light/dark, language and the logo's drop have theirs. A new key in the menu gets its own too. Only on a click, never under the pointer, and it ends exactly as the usual sign. With "less movement" the mark is simply there and no sign moves.
 
 ## Wave
 **Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.
