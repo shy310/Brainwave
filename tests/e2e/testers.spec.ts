@@ -25,12 +25,32 @@ test('pasted text is still there after leaving the page, and gone once it is a l
   await page.goto('/lectures/new?tab=document'); await expect(box).toHaveCount(0);
 });
 
-/** Buttons that Wave's body lies on right now. */
-const onButtons = (page: Page) => page.evaluate(() => {
-  const self = document.querySelector<HTMLElement>('.wave-self'), b = self?.querySelector('[data-p=body]')?.getBoundingClientRect();
-  if (!b?.width || !self!.checkVisibility()) return [];
-  return [...document.querySelectorAll<HTMLElement>('main button, nav button, nav a')].filter((e) => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.left < b.right - 8 && r.right > b.left + 8 && r.top < b.bottom - 6 && r.bottom > b.top + 10; }).map((e) => e.textContent || e.getAttribute('aria-label'));
+/**
+ * From now on, looks in every picture at what Wave hides: buttons and words that the part of him one can see lies on.
+ * Each point of his body is asked for what is on top there, so what an edge or a bar hides of him does not count.
+ */
+const watchWave = (page: Page) => page.evaluate(() => {
+  const hidden = new Set<string>(); let pictures = 0;
+  Object.assign(window, { waveHides: () => ({ pictures, hidden: [...hidden] }) });
+  // He lets every click through, so he can only be asked for while he does not. Nobody can click in between.
+  const solid = new CSSStyleSheet(); document.adoptedStyleSheets.push(solid);
+  const look = () => {
+    requestAnimationFrame(look); pictures++;
+    const self = document.querySelector<HTMLElement>('.wave-self'), b = self?.querySelector('[data-p=body]')?.getBoundingClientRect();
+    if (!b?.width || !self!.checkVisibility()) return;
+    solid.replaceSync('.wave-self * { pointer-events: all !important; }');
+    const words = document.createRange();
+    for (let x = b.left + 8; x <= b.right - 8; x += 5) for (let y = Math.max(0, b.top + 10); y <= Math.min(b.bottom - 6, innerHeight - 1); y += 5) {
+      const all = document.elementsFromPoint(x, y), under = all.find((e) => !self!.contains(e));
+      if (!all.length || !self!.contains(all[0]) || !under) continue;
+      const key = under.closest('button, a'); if (key) hidden.add(key.textContent || key.getAttribute('aria-label') || key.tagName);
+      for (const n of under.childNodes) if (n.nodeType === 3 && n.textContent?.trim()) { words.selectNodeContents(n); for (const r of words.getClientRects()) if (x > r.left && x < r.right && y > r.top && y < r.bottom) hidden.add(n.textContent); }
+    }
+    solid.replaceSync('');
+  };
+  look();
 });
+const waveHides = (page: Page) => page.evaluate(() => (window as unknown as { waveHides: () => { pictures: number; hidden: string[] } }).waveHides());
 
 test('while something is being made, Wave stays off the flashcards and the note about it covers nothing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -38,11 +58,12 @@ test('while something is being made, Wave stays off the flashcards and the note 
   await onboard(page); await seed(page, [lecture({ segments: [{ start: 0, text: 'There are eight planets. Jupiter is the largest of them.' }] })]);
   await page.goto('/lectures/w'); await page.getByRole('radio', { name: en.lectures.tabsView.quiz }).click();
   await page.getByRole('button', { name: en.lectures.makeQuiz }).click(); await expect(page.getByText(en.lectures.makingQuiz)).toBeVisible();
+  await watchWave(page);
   await page.getByRole('radio', { name: en.lectures.tabsView.cards }).click();
   const deck = page.getByRole('button', { name: /Question 1\?/ }); await expect(deck).toBeVisible();
-  for (let i = 0; i < 6; i++) { await page.waitForTimeout(500); expect(await onButtons(page)).toEqual([]); }
+  await page.waitForTimeout(3000); expect((await waveHides(page)).hidden).toEqual([]);
   await deck.click(); await expect(page.locator('[data-round]')).toBeVisible();
-  for (let i = 0; i < 8; i++) { await page.waitForTimeout(500); expect(await onButtons(page)).toEqual([]); }
+  await page.waitForTimeout(4000); const seen = await waveHides(page); expect(seen.hidden).toEqual([]); expect(seen.pictures).toBeGreaterThan(50);
   // On the page itself the note is a line above what is read, and does not float over it.
   await page.getByRole('button', { name: DOCK_TEXTS.en.leave }).click();
   const note = page.getByRole('button', { name: en.jobs.count(1) }); await expect(note).toBeVisible();
