@@ -56,17 +56,17 @@ export const AppShell = () => {
   const [picked, setPicked] = useState({ to: '', n: 0 });
   const pick = (to: string) => { toTop(to)(); setPicked((p) => ({ to, n: p.n + 1 })); };
   // The mark behind the place where one is: it slides from the one to the other. Moved by hand, so it is there before the first paint.
-  const list = useRef<HTMLUListElement>(null), mark = useRef<HTMLLIElement>(null);
+  const list = useRef<HTMLDivElement>(null), mark = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const ul = list.current, el = mark.current;
-    if (!ul || !el) return;
+    const box = list.current, el = mark.current;
+    if (!box || !el) return;
     const put = () => {
-      const on = ul.querySelector<HTMLElement>('[aria-current="page"] [data-mark]'), wide = window.matchMedia('(min-width: 64rem)').matches;
+      const on = box.querySelector<HTMLElement>('[aria-current="page"] [data-mark]'), wide = window.matchMedia('(min-width: 64rem)').matches;
       const at = wide ? on?.closest('li') : on;
       if (!at?.offsetParent) { el.style.opacity = '0'; return; }
       // Where it stands in the list, without the 2 px that a pressed key is lower for a moment.
       let x = 0, y = 0;
-      for (let n: HTMLElement | null = at; n && n !== ul; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
+      for (let n: HTMLElement | null = at; n && n !== box; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
       // From nowhere it appears where it belongs; only from a place does it slide.
       const slide = el.style.opacity === '1' && el.dataset.wide === String(wide);
       el.style.transition = slide ? '' : 'none';
@@ -75,7 +75,7 @@ export const AppShell = () => {
     };
     put();
     const watch = new ResizeObserver(put);
-    watch.observe(ul);
+    watch.observe(box);
     return () => watch.disconnect();
   });
   const [making, setMaking] = useState(false);
@@ -95,8 +95,9 @@ export const AppShell = () => {
             <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
           <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t-[1.5px] max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
-            <ul ref={list} className="relative grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
-              <li ref={mark} role="presentation" aria-hidden="true" className="nav-mark pointer-events-none absolute left-0 top-0 rounded-full bg-surface-2 opacity-0 lg:rounded-xl lg:bg-surface" />
+            <div ref={list} className="relative">
+            <span ref={mark} aria-hidden="true" className="nav-mark pointer-events-none absolute left-0 top-0 rounded-full bg-surface-2 opacity-0 lg:rounded-xl lg:bg-surface" />
+            <ul className="grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
               <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3 low:mb-2">
                 <button type="button" onClick={() => setMaking(true)} aria-label={t.shell.create} title={t.shell.create}
                   className="press flex size-13 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[1.0625rem] font-bold text-white hover:bg-brand-700 lg:h-12 lg:w-full lg:rounded-xl">
@@ -118,6 +119,7 @@ export const AppShell = () => {
                 );
               })}
             </ul>
+            </div>
           </nav>
           <div className={cn('ms-auto flex items-center gap-0.5', !focusing && 'lg:ms-0 lg:mt-auto lg:flex-wrap lg:pt-4', small && !focusing && 'lg:flex-col')}>
             <Streak />
