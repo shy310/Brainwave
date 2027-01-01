@@ -3,6 +3,7 @@ import { Coffee, Pause, Play, Square, Timer } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
+import { Pop } from '@/ui/Pop';
 import { Field, Input } from '@/ui/Field';
 import { track } from '@/features/stats/activity';
 import { FOCUS_CHOICES, MORE_MINUTES, OPEN_MINUTES, focusLogic, focusStore, useFocus } from './focus';
@@ -141,29 +142,18 @@ export const FocusButton = () => {
     setOpen(false);
     setTask('');
   };
-  const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
-    const onDown = (e: PointerEvent) => { if (!panel.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(false); };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', onDown);
-    panel.current?.querySelector<HTMLElement>('[data-first]')?.focus();
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown); };
-  }, [open]);
+  const close = (back: boolean) => { setOpen(false); if (back) button.current?.focus(); };
 
   if (s) return null;
   return (
-    <div className="relative">
+    <>
       <button ref={button} type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)}
         title={tf.title} className="menu-key flex size-10 items-center justify-center rounded-xl">
         <Timer className="size-5" aria-hidden="true" /><span className="sr-only">{tf.button}: {tf.title}</span>
       </button>
-      {open && (
-        <div ref={panel} role="dialog" aria-label={tf.title}
-          className="fixed inset-x-4 top-16 z-50 space-y-4 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-5 text-fg shadow-[var(--shadow-float)] lg:inset-x-auto lg:bottom-4 lg:start-[15rem] lg:top-auto lg:w-80">
+      <Pop anchor={button} open={open} onClose={close} align="end" role="dialog" label={tf.title} focus="[data-first]" className="w-[min(20rem,calc(100vw-1rem))] p-5">
+        <div className="space-y-4">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight">{tf.title}</h2>
             <p className="mt-1 text-sm text-muted">{tf.body}</p>
@@ -178,7 +168,7 @@ export const FocusButton = () => {
             <Button variant="ghost" className="col-span-2" onClick={() => begin(OPEN_MINUTES, true)}>{tf.noEnd}</Button>
           </div>
         </div>
-      )}
-    </div>
+      </Pop>
+    </>
   );
 };

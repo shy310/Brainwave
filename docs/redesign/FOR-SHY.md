@@ -33,7 +33,8 @@ Everything the 40 tests and the second visit of the testers found is fixed and l
 **Needs you**
 - Done on 31 December 2026: `0037_length_limits.sql` on the real database. It refuses texts far longer than the app can make.
 - Done on 1 January 2027: Google sign-in is on in Supabase. Google and email on one address are one account, with its lectures.
-- Still open: in Google Auth Platform, fill in Branding and press "Publish app". Until then Google sign-in is only for the test accounts you add there.
+- Done on 1 January 2027: the Google app is "In production", so it is no longer only for test accounts.
+- Still open: sign in once with a Google account that was never on the test list.
 - To try by hand: a real password email, and the keyboard on a real iPhone.
 
 ## The testers' fixes (part of the above)

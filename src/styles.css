@@ -268,8 +268,17 @@
   @media (prefers-reduced-motion: reduce) { .press:active { transform: none; } }
 }
 /* The small round-ish keys of the menu: on the navy rail of a computer and on the light bar of a phone. */
-.menu-key { transition: background-color var(--dur-press) ease; }
+.menu-key, .account-key { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) ease; }
 .menu-key:hover { background-color: color-mix(in srgb, currentColor 12%, transparent); }
+:is(.menu-key, .account-key):active { transform: translateY(2px); transition-duration: 40ms; }
+/* What it opened is still there: one sees which key it belongs to. */
+.menu-key[aria-expanded="true"] { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+.account-key[aria-expanded="true"] { outline: 3px solid color-mix(in srgb, var(--color-brand-500) 45%, transparent); outline-offset: 2px; }
+/* The places of the menu: the mark slides to the one that was clicked, and its sign gives a little jump. */
+.nav-mark { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur-press) ease; }
+.nav-jump > svg { animation: nav-jump 420ms var(--ease-out); }
+@keyframes nav-jump { 0% { transform: none; } 25% { transform: translateY(2px) scale(0.84); } 60% { transform: translateY(-3px) scale(1.06); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-mark { transition: none; } .nav-jump > svg { animation: none; } :is(.menu-key, .account-key):active { transform: none; } }
 
 /* The right answer's check draws itself in. */
 @keyframes check-settle {

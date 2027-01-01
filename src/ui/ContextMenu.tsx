@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
+import { POP_LOOK } from './Pop';
 
 export interface ContextItem { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean }
-export interface ContextMenuState { x: number; y: number; items: ContextItem[]; label: string }
+export interface ContextMenuState { x: number; y: number; /** Opened by a button: its upper edge, so a menu that opens upwards doesn't cover it. */ above?: number; items: ContextItem[]; label: string }
 
 /**
  * A menu that opens where you right-clicked (or long-pressed, or at the card
@@ -16,11 +17,14 @@ export const ContextMenu = ({ menu, onClose }: { menu: ContextMenuState | null; 
 
   useLayoutEffect(() => {
     if (!menu || !ref.current) { setPos(null); return; }
-    const r = ref.current.getBoundingClientRect();
     const pad = 8;
+    // Not its box on the screen: that is still a little small, because it grows while it opens.
+    const w = ref.current.offsetWidth, h = ref.current.offsetHeight;
+    // It opens the way one reads, and upwards where there is no room below, like the menus of the computer itself.
+    const x = document.documentElement.dir === 'rtl' ? menu.x - w : menu.x, y = menu.y + h > window.innerHeight - pad ? (menu.above ?? menu.y) - h : menu.y;
     setPos({
-      left: Math.max(pad, Math.min(menu.x, window.innerWidth - r.width - pad)),
-      top: Math.max(pad, Math.min(menu.y, window.innerHeight - r.height - pad)),
+      left: Math.max(pad, Math.min(x, document.documentElement.clientWidth - w - pad)),
+      top: Math.max(pad, Math.min(y, window.innerHeight - h - pad)),
     });
   }, [menu]);
 
@@ -54,7 +58,7 @@ export const ContextMenu = ({ menu, onClose }: { menu: ContextMenuState | null; 
     <div ref={ref} role="menu" aria-label={menu.label}
       // It grows out of the spot you clicked or pressed.
       style={pos ? { left: pos.left, top: pos.top, transformOrigin: `${menu.x - pos.left}px ${menu.y - pos.top}px` } : { left: -9999, top: -9999 }}
-      className="fixed z-[60] min-w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1 animate-pop-in">
+      className={cn('fixed z-[60] max-h-[calc(100dvh-1rem)] min-w-56 max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5 animate-pop-in', POP_LOOK)}>
       {menu.items.map((it, i) => (
         <button key={i} type="button" role="menuitem" tabIndex={-1}
           onClick={() => { onClose(); it.onSelect(); }}

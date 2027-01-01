@@ -137,8 +137,8 @@ export default function LecturesPage() {
     await patchLecture(editing.lecture.id, { title: lectureName.trim() });
     setEditing(null);
   };
-  const openMenu = (l: LectureSummary) => (x: number, y: number) => setMenu({
-    x, y, label: tl.options(untitled(l)),
+  const openMenu = (l: LectureSummary) => (x: number, y: number, above?: number) => setMenu({
+    x, y, above, label: tl.options(untitled(l)),
     items: [
       { label: tl.open, icon: <ArrowRight className="rtl:rotate-180" />, onSelect: () => navigate(`/lectures/${l.id}`) },
       { label: tl.renameLecture, icon: <Pencil />, onSelect: () => { setLectureName(l.title); setEditing({ lecture: l, mode: 'rename' }); } },
@@ -265,7 +265,7 @@ export default function LecturesPage() {
                 <li key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
                   <LectureCard lecture={l} tone={folderTone(folders, l.folder_id)} known={known.get(l.id)} folder={activeFolder === 'all' ? folders.find((f) => f.id === l.folder_id)?.name : undefined} />
                   <button type="button" aria-label={tl.options(untitled(l))} aria-haspopup="menu"
-                    onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(l)(r.left, r.bottom + 4); }}
+                    onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(l)(document.documentElement.dir === 'rtl' ? r.right : r.left, r.bottom + 4, r.top - 4); }}
                     className="absolute end-2 top-2 flex size-11 items-center justify-center rounded-full bg-white text-brand-950 hover:bg-brand-100">
                     <MoreHorizontal className="size-6" aria-hidden="true" />
                   </button>

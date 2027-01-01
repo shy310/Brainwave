@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from 'react-dom';
 import { MessageSquarePlus, PenLine, Trash2 } from '@/ui/icons';
 import { useT } from '@/i18n';
+import { POP_LOOK } from '@/ui/Pop';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
 import { Textarea } from '@/ui/Field';
@@ -208,7 +209,7 @@ export const Highlighter = ({ highlights, onChange, onAsk, onEdit, children }: {
   const floating = (x: number, y: number, below: boolean, body: ReactNode, label: string) => createPortal(
     <div role="toolbar" aria-label={label} onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }}
       style={{ left: x, top: y }}
-      className={cn('fixed z-[60] -translate-x-1/2 rounded-xl border border-line bg-surface p-1.5 animate-pop-in',
+      className={cn('fixed z-[60] -translate-x-1/2 p-1.5 animate-pop-in', POP_LOOK,
         below ? 'origin-top' : '-translate-y-full origin-bottom')}>
       {body}
     </div>, document.body);
