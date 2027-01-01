@@ -1,8 +1,8 @@
 # The redesigns, for Shy
 
-## The 40 tests and the testers' second visit (waiting for you, not live)
+## The 40 tests and the testers' second visit (live since 31 December 2026)
 
-Everything the 40 tests and the second visit of the testers found is fixed on the branch `forty-tests`. It includes the testers' first 20 fixes.
+Everything the 40 tests and the second visit of the testers found is fixed and live. It includes the testers' first 20 fixes.
 
 **Accounts**
 - A page for the new password after "Forgot password?". A used or old link says so.
@@ -31,8 +31,10 @@ Everything the 40 tests and the second visit of the testers found is fixed on th
 - Home pressed on Home goes to the top. Practice has one small link to the games, at the very end.
 
 **Needs you**
-- `supabase/migrations/0037_length_limits.sql` is written and tested, and has not run on the real database. It makes the database refuse texts far longer than the app can make. Nothing stored is changed. The app works without it.
-- To try by hand: a real password email, signing up with Google and with email on the same address, and a real phone.
+- Done on 31 December 2026: `0037_length_limits.sql` on the real database. It refuses texts far longer than the app can make.
+- Done on 1 January 2027: Google sign-in is on in Supabase. Google and email on one address are one account, with its lectures.
+- Still open: in Google Auth Platform, fill in Branding and press "Publish app". Until then Google sign-in is only for the test accounts you add there.
+- To try by hand: a real password email, and the keyboard on a real iPhone.
 
 ## The testers' fixes (part of the above)
 
@@ -311,11 +313,11 @@ What happens now:
 - A parent can see everything, download it and delete the account: with their link, or by replying to our email. brainwave-kappa-livid.vercel.app/parent sends a new link at any time.
 - From 13 on we keep only "13 or older", not the date. On the 13th birthday a child's account becomes a normal one, and the date and the parent's address are deleted.
 
-To finish it (3 and 4 are still open):
+To finish it (4 is still open):
 
 1. Done: `AGENTMAIL_API_KEY` is in Vercel.
 2. Done on 31 December 2026: `0036_children.sql` on the real database.
-3. Run `select public.schedule_children_tidy('https://brainwave-kappa-livid.vercel.app/api/children/tidy');` once. Without it nothing is deleted after 7 days.
+3. Done on 1 January 2027: the hourly clean-up is on. It deletes a child's account that no parent approved within 7 days.
 4. Try it once with your own address as the parent.
 
 Good to know:
