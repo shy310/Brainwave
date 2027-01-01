@@ -15,6 +15,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'What do we save?', a: [
         'Your email address, the name you typed, your grade and your languages.',
+        'If you continue with Google, Google gives us your email address, your name and a link to your profile picture. We never see your Google password, and the app doesn’t show the picture.',
         'What you study: your lectures, their text, notes, flashcards, quizzes, videos and podcasts, and your essays.',
         'Your progress: answers you got wrong, scores, study days, exams, deadlines and class schedule.',
         'Your date of birth when you sign up: we only keep that you are 13 or older. For a child under 13 we keep the day they turn 13 and a parent’s email address.',
@@ -74,6 +75,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'מה אנחנו שומרים?', a: [
         'כתובת המייל, השם שהקלדתם, הכיתה והשפות שלכם.',
+        'כשממשיכים עם Google, היא מעבירה לנו את כתובת המייל, את השם וקישור לתמונת הפרופיל שלכם. את הסיסמה ל-Google אנחנו אף פעם לא רואים, והתמונה לא מוצגת באפליקציה.',
         'מה שלומדים: ההרצאות, הטקסט שלהן, הסיכומים, הכרטיסיות, החידונים, הסרטונים, הפודקאסטים והחיבורים.',
         'ההתקדמות: תשובות שגויות, ציונים, ימי לימוד, מבחנים, מועדי הגשה ומערכת השעות.',
         'תאריך הלידה בהרשמה: אנחנו שומרים רק שמלאו לכם 13. לילדים מתחת לגיל 13 אנחנו שומרים את היום שבו ימלאו להם 13 ואת כתובת המייל של אחד ההורים.',
@@ -133,6 +135,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'ماذا نحفظ؟', a: [
         'بريدك الإلكتروني، والاسم الذي كتبته، وصفك، ولغاتك.',
+        'إذا تابعت باستخدام Google، فإنها تعطينا بريدك الإلكتروني واسمك ورابط صورة ملفك الشخصي. لا نرى كلمة مرور Google أبدًا، ولا يعرض التطبيق الصورة.',
         'ما تدرسه: محاضراتك ونصوصها، والملخصات، والبطاقات، والاختبارات، والفيديوهات، والبودكاست، ومقالاتك.',
         'تقدمك: الإجابات الخاطئة، والدرجات، وأيام الدراسة، والامتحانات، ومواعيد التسليم، وجدول الحصص.',
         'تاريخ ميلادك عند التسجيل: نحفظ فقط أنك بلغت 13 عامًا. وللأطفال دون 13 عامًا نحفظ يوم بلوغهم 13 عامًا والبريد الإلكتروني لأحد الوالدين.',
@@ -192,6 +195,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
     sections: [
       { q: 'Что мы сохраняем?', a: [
         'Адрес почты, введённое вами имя, класс и языки.',
+        'Если вы входите через Google, он передаёт нам ваш адрес почты, имя и ссылку на фото профиля. Пароль от Google мы никогда не видим, а фото в приложении не показываем.',
         'То, что вы учите: лекции и их текст, конспекты, карточки, тесты, видео, подкасты и сочинения.',
         'Ваши успехи: ошибки, результаты, дни учёбы, экзамены, сроки сдачи и расписание.',
         'Дата рождения при регистрации: мы храним только то, что вам есть 13. Для детей младше 13 — день, когда исполнится 13, и почту одного из родителей.',
