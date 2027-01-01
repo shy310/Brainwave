@@ -84,6 +84,7 @@ In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy 
 - Corners: 12 px on buttons and fields, 18 to 20 px on cards, 26 px on bands. Only real circles are round.
 - No blur, no glow, no gradient, no shadow on the page. Only windows and menus that float have one.
 - Everything you press is at least 44 px high.
+- **What opens from a button stands at that button** (`src/ui/Pop.tsx`): below it, or above it where there is no room, edges in line, whole inside the screen, mirrored in Hebrew and Arabic. Beside the narrow menu of a lecture it stands next to it. Never place one by hand.
 - Text sizes are in rem, so they follow the size a student sets on the phone. For text at 150% to 200% there is the variant `big:`: one column, whole words, nothing cut (`tests/e2e/large-text.spec.ts`).
 
 ## Buttons
@@ -115,6 +116,8 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
+
+**The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign gives one small jump. With "less movement" the mark is simply there.
 
 ## Wave
 **Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.

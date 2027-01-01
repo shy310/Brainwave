@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Outlet, Link, useLocation, useNavigate, useNavigation } from 'react-router';
 import { MessageCircle, Plus, Search } from '@/ui/icons';
 import { useT } from '@/i18n';
 import { Drop } from '@/ui/Logo';
@@ -50,7 +50,34 @@ export const AppShell = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
-  const here = activeItem(pathname);
+  // The menu answers the click at once, also while the page is still on its way.
+  const here = activeItem(useNavigation().location?.pathname ?? pathname);
+  /** The last place that was clicked, and how often: its sign gives a little jump each time. */
+  const [picked, setPicked] = useState({ to: '', n: 0 });
+  const pick = (to: string) => { toTop(to)(); setPicked((p) => ({ to, n: p.n + 1 })); };
+  // The mark behind the place where one is: it slides from the one to the other. Moved by hand, so it is there before the first paint.
+  const list = useRef<HTMLDivElement>(null), mark = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = list.current, el = mark.current;
+    if (!box || !el) return;
+    const put = () => {
+      const on = box.querySelector<HTMLElement>('[aria-current="page"] [data-mark]'), wide = window.matchMedia('(min-width: 64rem)').matches;
+      const at = wide ? on?.closest('li') : on;
+      if (!at?.offsetParent) { el.style.opacity = '0'; return; }
+      // Where it stands in the list, without the 2 px that a pressed key is lower for a moment.
+      let x = 0, y = 0;
+      for (let n: HTMLElement | null = at; n && n !== box; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
+      // From nowhere it appears where it belongs; only from a place does it slide.
+      const slide = el.style.opacity === '1' && el.dataset.wide === String(wide);
+      el.style.transition = slide ? '' : 'none';
+      Object.assign(el.style, { width: `${at.offsetWidth}px`, height: `${at.offsetHeight}px`, transform: `translate(${x}px, ${y}px)`, opacity: '1' });
+      el.dataset.wide = String(wide);
+    };
+    put();
+    const watch = new ResizeObserver(put);
+    watch.observe(box);
+    return () => watch.disconnect();
+  });
   const [making, setMaking] = useState(false);
   const bare = focusing || studying;
 
@@ -61,13 +88,15 @@ export const AppShell = () => {
         {t.nav.skip}
       </a>
       <header data-small={small || undefined} hidden={studying} className={cn('app-menu group/menu sticky top-0 z-[31] print:hidden max-lg:bg-bg', focusing && 'lg:static lg:border-b lg:border-line')}>
-        <div className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
+        <div data-rail={(small && !focusing) || undefined} className={cn('flex h-14 items-center gap-0.5 px-4 sm:px-6', !focusing && 'lg:fixed lg:inset-y-0 lg:start-0 lg:h-auto lg:flex-col lg:items-stretch lg:overflow-y-auto lg:px-3.5 lg:py-5 low:py-3',
           !focusing && (small ? 'lg:w-20' : 'lg:w-[14.5rem]'))}>
-          <Link to="/" onClick={toTop('/')} aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
+          <Link to="/" onClick={toTop('/')} aria-label={t.nav.home} dir="ltr" className={cn('flex shrink-0 items-center gap-2 press lg:mb-4 lg:px-2.5 low:mb-2 lg:rtl:justify-end', small && !focusing && 'lg:justify-center lg:rtl:justify-center')}>
             <Drop className="h-8 w-7 shrink-0" />
             <span aria-hidden="true" className={cn('text-xl font-extrabold tracking-tight max-[26.1875rem]:hidden', small && !focusing && 'lg:hidden')}>BrainWave</span>
           </Link>
           <nav aria-label={t.nav.main} className={cn('tab-bar max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t-[1.5px] max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)]', focusing ? 'hidden' : noTabs && 'max-lg:hidden')}>
+            <div ref={list} className="relative">
+            <span ref={mark} aria-hidden="true" className="nav-mark pointer-events-none absolute left-0 top-0 rounded-full bg-surface-2 opacity-0 lg:rounded-xl lg:bg-surface" />
             <ul className="grid h-[4.25rem] grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
               <li className="order-3 flex items-center justify-center lg:order-none lg:mb-3 low:mb-2">
                 <button type="button" onClick={() => setMaking(true)} aria-label={t.shell.create} title={t.shell.create}
@@ -80,16 +109,17 @@ export const AppShell = () => {
                 const Icon = TOOL_META[item.tool].icon, on = item === here;
                 return (
                   <li key={item.to} className={cn('flex lg:h-12 low:h-11', item === ASK ? 'max-lg:hidden' : i < 2 ? 'order-1' : 'order-4', 'lg:order-none')}>
-                    <Link to={item.to} onClick={toTop(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
-                      className={cn('group/key flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
-                        small && 'lg:justify-center', on ? 'text-link lg:bg-surface lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
-                      <span className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', on && 'max-lg:bg-surface-2')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
+                    <Link to={item.to} onClick={() => pick(item.to)} aria-current={on ? 'page' : undefined} title={small ? item.label(t) : undefined}
+                      className={cn('press group/key relative flex w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[min(0.75rem,3.5vw)] font-semibold leading-[1.15] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-start lg:text-[1.03125rem]',
+                        small && 'lg:justify-center', on ? 'text-link lg:font-bold lg:text-fg' : 'text-muted hover:text-fg lg:text-fg lg:hover:bg-fg/6')}>
+                      <span data-mark key={picked.to === item.to ? picked.n : 0} className={cn('flex h-8 w-14 shrink-0 items-center justify-center rounded-full lg:h-auto lg:w-auto', picked.to === item.to && 'nav-jump')}><Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" /></span>
                       <span className={cn('line-clamp-1', small && 'lg:sr-only')}>{item.label(t)}</span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
+            </div>
           </nav>
           <div className={cn('ms-auto flex items-center gap-0.5', !focusing && 'lg:ms-0 lg:mt-auto lg:flex-wrap lg:pt-4', small && !focusing && 'lg:flex-col')}>
             <Streak />

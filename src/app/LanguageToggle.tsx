@@ -17,7 +17,7 @@ export const LanguageToggle = ({ className, named }: { className?: string; /** T
     <Menu label={t.onboarding.language} align="end"
       items={LOCALES.map((l) => ({
         label: NATIVE_NAME[l],
-        icon: l === locale ? <Check /> : <span className="inline-block size-4" />,
+        icon: l === locale ? <Check /> : <span className="block size-5" />,
         onSelect: () => choose(l),
       }))}
       trigger={({ ref, props }) => (

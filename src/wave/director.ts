@@ -46,6 +46,8 @@ export class Director {
   private floats(s: Spot) { return s.name === 'floor' || !!this.w.el(s.name)?.closest('[data-floats]'); }
   /** May he stand there: is there nothing to read or press behind him? */
   private free(s: Spot, holds = false) { return !this.floats(s) || this.w.fits(s, holds); }
+  /** The page can have changed since he was called: where he would hide something he does not even begin to come up. */
+  private room(s: Spot, holds = false) { if (this.free(s, holds)) return; this.go(this.leaves, 'none'); throw STOPPED; }
   /** No place for him on this page now. */
   private crowded(holds = false, ...more: Spot[]) { return !this.free(this.spot(...more), holds); }
   private watch = () => {
@@ -118,6 +120,7 @@ export class Director {
   // ---- coming, going, sitting
   /** Makes sure he is up on an edge, in the way that fits where he comes from. */
   private async up(spot: Spot) {
+    this.room(spot);
     const w = this.w; if (w.here && !w.hidden && w.spot?.name === spot.name) { if (w.get('d') > 3) { w.sink(0); await w.wait(0.35); } return; }
     if (w.here && !w.hidden && w.seen(spot) && !w.still) { await w.hop(spot); return; }
     // Up over the edge: first the curl, like a periscope, then the eyes, which look around, then the rest.
@@ -156,6 +159,7 @@ export class Director {
   private beside = () => { const w = this.w; const e = w.spot && w.where(w.spot); return e ? { x: w.g.x + 78 * w.k, y: e.y - 36 * w.k, r: 5, s: 1 } : null; };
   private async upload(o: Extract<WaveNews, { is: 'upload' }>) {
     const w = this.w, from = o.from ? w.local(o.from) : null, ledge = this.spot({ name: 'ledge', at: 0.95 }), start = this.free(ledge, true) ? ledge : this.spot({ name: 'work', at: 0.8 });
+    this.room(start, true);
     if (w.hidden) { w.place(start); w.feel('surprised').sink(0).bump('sq', 3); await w.wait(0.3); } else if (w.spot?.name !== start.name) await w.hop(start);
     // He sees it before he moves.
     const src = from ?? { x: w.g.x - 260 * w.k, y: w.g.y + 60 }; w.look = () => ({ x: w.item.x, y: w.item.y });
@@ -306,7 +310,7 @@ export class Director {
 
   // ---- big and small feelings
   private async party() {
-    const w = this.w, at = this.spot({ name: 'result', at: 0.8 }); w.dropItem(); if (w.hidden) { w.place(at); } else if (w.spot?.name !== at.name) await w.hop(at);
+    const w = this.w, at = this.spot({ name: 'result', at: 0.8 }); this.room(at); w.dropItem(); if (w.hidden) { w.place(at); } else if (w.spot?.name !== at.name) await w.hop(at);
     const n = nextParty();
     if (this.mode === 'calm' || w.still) { await this.up(at); w.feel('proud').do({ ss: 1.5, sy: -20 }); this.say('done', true); await w.wait(3); w.let('ss', 'sy').feel(null); return; }
     if (n === 0) { // out like a fountain
@@ -320,7 +324,7 @@ export class Director {
     w.sparkIn().do({ ss: 1.25 }).let('gx', 'gy', 'curl', 'long'); w.feel('proud'); this.say('done', true); await w.wait(1.9); w.do({ ss: 1 }).feel(null);
   }
   private async back() {
-    const w = this.w, at = this.spot(); w.dropItem(); if (!w.hidden) await w.hide(0.4); w.feel(null).do({ eye: 1.15 }); await w.dropIn(at, 0.62); w.do({ sq: 0.46 }); await w.wait(0.22); w.do({ sq: 1, gx: -0.7 }); await w.wait(0.3); w.do({ gx: 0.6 }); await w.wait(0.28); w.let('gx', 'sq');
+    const w = this.w, at = this.spot(); this.room(at); w.dropItem(); if (!w.hidden) await w.hide(0.4); w.feel(null).do({ eye: 1.15 }); await w.dropIn(at, 0.62); w.do({ sq: 0.46 }); await w.wait(0.22); w.do({ sq: 1, gx: -0.7 }); await w.wait(0.3); w.do({ gx: 0.6 }); await w.wait(0.28); w.let('gx', 'sq');
     // He sees who it is.
     w.feel('surprised'); await w.wait(0.45); w.feel('happy').bump('curl', 420); this.say('back', true); await w.hop(at, { h: 66, ready: 0.12 }); await w.hop(at, { h: 34, ready: 0.06 }); if (!w.still) await this.waves(3); await w.wait(1.2); w.feel(null).say(null);
   }

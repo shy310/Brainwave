@@ -98,6 +98,10 @@ export class Actor {
   get flying() { return !!this.flight; }
   /** How long his place has been gone. The page often swaps one thing for another, so he hangs on for a moment. */
   private lost = 0;
+  /** The last edge he was at. While his place is gone it still hides what was behind it. */
+  private brink: (Point & { side: number }) | null = null;
+  /** His place is gone: does what one sees of him lie on words or buttons that came instead? */
+  private covers() { const k = this.k, x = this.g.x + this.box.left, y = this.box.top, t = this.g.y - 128 * k + y, b = Math.min(this.g.y, this.brink && !this.brink.side ? this.brink.y : Infinity) + y - 5; return b > t && !isFree({ l: x - 54 * k, t, r: x + 54 * k, b }, this.root); }
   private depth = 140;
   /** How far he is behind the edge: 0 stands on it, 60 shows his eyes, 140 is hidden. */
   sink(d: number) { this.depth = d; return this; }
@@ -136,7 +140,7 @@ export class Actor {
   /** Puts him somewhere while nobody sees him. */
   /** Would he hide words or buttons there? */
   fits(spot: Spot, holds = false) { const p = this.where(spot); if (!p) return false; const x = p.x + this.box.left, y = p.y + this.box.top, k = this.k; return isFree({ l: x - 54 * k, t: y - 128 * k, r: x + (holds ? 112 : 54) * k, b: y - 5 }, this.root); }
-  place(spot: Spot, d = 140) { this.spot = spot; this.flight = null; this.here = true; this.depth = d; this.set('d', d); const p = this.at(); if (p) { this.g = p; } this.v = { x: 0, y: 0 }; return this; }
+  place(spot: Spot, d = 140) { this.spot = spot; this.flight = null; this.here = true; this.lost = 0; this.brink = this.where(spot); this.depth = d; this.set('d', d); const p = this.at(); if (p) { this.g = p; } this.v = { x: 0, y: 0 }; return this; }
   /** Goes behind the edge he is at, then comes up at another one. */
   async hide(s = 0.55) { if (this.hidden) { this.here = false; return; } this.sparkIn(); if (this.still) { await this.cross(() => { this.here = false; }); return; } if (this.flight) await this.landed(); this.sink(140); this.tune('d', 1.9, 1); await this.wait(s); this.tune('d'); this.here = false; }
   async peek(spot: Spot, d = 0, s = 0.55) {
@@ -212,7 +216,7 @@ export class Actor {
       f.t += dt; const s = Math.min(1, f.t / f.T), to = this.where(f.to) ?? { x: f.x0, y: f.y0, side: 0 }, y1 = to.y + (to.side ? 0 : f.d1 * this.k), fall = f.h ? s : s * s;
       this.g = { x: mix(f.x0, to.x + to.side * (56 - f.d1) * this.k, s), y: mix(f.y0, y1, fall) - f.h * 4 * s * (1 - s) };
       if (s >= 1) { this.flight = null; this.spot = f.to; this.depth = f.d1; this.set('d', f.d1); const hit = Math.min(1100, Math.abs(this.v.y)) / this.k; if (f.d1 < 100) { this.bump('sq', -hit / 75).bump('curl', hit * 0.9 * (Math.random() < 0.5 ? 1 : -1)).bump('wob', hit / 90); this.bump('sy', hit / 3); if (hit > 520) this.splash(Math.round(hit / 110), hit / 900); } if (f.run === this.run) f.ok(); else f.no(STOPPED); }
-    } else if (this.here) { const p = this.at(); if (p) { this.g = p; this.lost = 0; } else if (!this.adopt() && (this.lost += dt) > 0.4) this.here = false; }
+    } else if (this.here) { const p = this.at(); if (p) { this.g = p; this.lost = 0; this.brink = this.spot && this.where(this.spot); } else if (this.adopt()) this.lost = 0; else if ((this.lost += dt) > 0.4 || this.covers()) this.here = false; }
     const vx = (this.g.x - old.x) / dt, vy = (this.g.y - old.y) / dt; this.v = { x: vx, y: vy };
     // Looking and reaching follow things that move.
     const eyes = { x: this.g.x, y: this.g.y - 63 * this.k }, aim = this.look?.();
@@ -251,7 +255,7 @@ export class Actor {
       const q = this.pose(), asleep = this.feeling === FEELINGS.sleepy;
       if (!this.still) { q.sq += Math.sin(this.t * (asleep ? 1.5 : 2.1)) * (asleep ? 0.035 : 0.011); q.curl += Math.sin(this.t * 1.3) * 2.2; q.lean += this.sp.auto.v; q.sy += Math.sin(this.t * 1.7) * 2.2; q.sx += Math.sin(this.t * 1.1) * 1.4; }
       // The edge he is behind. In the air it only counts for as long as part of him is still below it.
-      const f = this.flight, e = f ? (f.from && f.t / f.T < 0.55 ? f.from : f.d1 > 2 ? this.where(f.to) : null) : this.spot && this.sp.d.v > 0.8 ? this.where(this.spot) : null, side = e && !f ? (e as Point & { side: number }).side : 0;
+      const f = this.flight, e = f ? (f.from && f.t / f.T < 0.55 ? f.from : f.d1 > 2 ? this.where(f.to) : null) : this.lost ? this.brink : this.spot && this.sp.d.v > 0.8 ? this.where(this.spot) : null, side = e && !f ? (e as Point & { side: number }).side : 0;
       if (!e) { this.put('edge', 'x', '-3000'); this.put('edge', 'y', '-600'); this.put('edge', 'width', '6000'); this.put('edge', 'height', '1200'); }
       else if (side) { const x = (e.x - this.g.x) / k; this.put('edge', 'x', (side > 0 ? x : x - 6000).toFixed(1)); this.put('edge', 'height', '1200'); }
       else { this.put('edge', 'x', '-3000'); this.put('edge', 'height', Math.max(0, 600 + (e.y - this.g.y) / k).toFixed(1)); }
