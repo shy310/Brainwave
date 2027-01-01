@@ -62,9 +62,9 @@ export default function GroupsPage() {
       {groups && groups.length > 0 && (
         <ul className="cards">
           {groups.map((g) => (
-            <li key={g.id} className="border-b-[1.5px] border-line">
+            <li key={g.id}>
               <Link to={`/groups/${g.id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-3">
-                <span className="min-w-0 flex-1"><span className="block truncate text-lg font-bold group-hover:text-link" dir="auto">{g.name}</span><span className="block text-muted">{tg.members(g.members)}{g.owner_id === user?.id ? ` · ${tg.owner}` : ''}</span></span>
+                <span className="min-w-0 flex-1"><span className="line-clamp-2 [overflow-wrap:anywhere] text-lg font-bold group-hover:text-link" dir="auto">{g.name}</span><span className="block text-muted">{tg.members(g.members)}{g.owner_id === user?.id ? ` · ${tg.owner}` : ''}</span></span>
                 <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
               </Link>
             </li>
@@ -75,18 +75,18 @@ export default function GroupsPage() {
       {creating ? (
         <form onSubmit={create} className="flex flex-col gap-2 sm:flex-row">
           <Input aria-label={tg.name} placeholder={tg.namePlaceholder} value={name} maxLength={80} autoFocus dir="auto" onChange={(e) => setName(e.target.value)} />
-          <Button type="submit" loading={busy} disabled={!name.trim()}>{tg.make}</Button>
+          <Button data-main type="submit" loading={busy} disabled={!name.trim()}>{tg.make}</Button>
           <Button variant="secondary" onClick={() => setCreating(false)}>{t.common.cancel}</Button>
         </form>
       ) : (
         !!groups?.length && newGroup
       )}
 
-      <section aria-labelledby="join-group" className="space-y-3 border-t-[1.5px] border-line pt-6">
+      <section aria-labelledby="join-group" className="space-y-3 pt-6">
         <h2 id="join-group" className="text-xl font-extrabold">{tg.join}</h2>
         <form onSubmit={join} className="flex flex-col gap-2 sm:flex-row">
           <Input aria-label={tg.join} placeholder={tg.joinPlaceholder} value={invite} dir="ltr" onChange={(e) => { setInvite(e.target.value); setError(''); }} />
-          <Button type="submit" variant="secondary" disabled={!invite.trim()}>{tg.joinGo}</Button>
+          <Button data-main type="submit" variant="secondary" disabled={!invite.trim()}>{tg.joinGo}</Button>
         </form>
       </section>
     </div>

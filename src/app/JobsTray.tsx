@@ -16,7 +16,7 @@ const JobList = ({ jobs, onOpen }: { jobs: Job[]; onOpen: () => void }) => {
       {jobs.map((j) => {
         const Icon = j.state === 'error' ? AlertTriangle : ICON[j.kind];
         return (
-          <li key={j.key} className="flex min-h-16 items-center gap-3 py-2.5">
+          <li key={j.key} className="flex min-h-16 items-center gap-3 py-2">
             <Icon className={cn('size-6 shrink-0', j.state === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-link')} weight="bold" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold" dir="auto">{j.title}</p>
@@ -53,7 +53,7 @@ export const JobsChip = ({ line }: { line?: boolean }) => {
   const done = jobs.filter((j) => j.state !== 'running').length;
   useEffect(() => { setOpen(done > 0); }, [done]);
   const says = <>
-    {working ? <WaveLoader className="w-7 text-current" /> : <CheckCircle2 className="size-5" weight="fill" aria-hidden="true" />}
+    {working ? <WaveLoader className="w-7 text-current" /> : <CheckCircle2 className="size-5" aria-hidden="true" />}
     <span aria-live="polite">{working ? t.jobs.count(working) : t.jobs.ready}</span>
   </>;
   // What sticks to the top of a page (the recording's player) stays under the line.
@@ -66,7 +66,7 @@ export const JobsChip = ({ line }: { line?: boolean }) => {
   if (!any) return null;
   if (line) return (
     <div ref={bar} className="sticky top-14 z-20 border-b-[1.5px] border-line bg-surface-2 px-4 sm:px-6 lg:hidden print:hidden">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2.5 text-start text-[0.9375rem] font-semibold">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2 text-start text-[0.9375rem] font-semibold">
         {says}<ChevronDown className={cn('ms-auto size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open && <div className="max-h-[50dvh] overflow-y-auto border-t-[1.5px] border-line"><JobList jobs={jobs} onOpen={() => setOpen(false)} /></div>}
@@ -80,7 +80,7 @@ export const JobsChip = ({ line }: { line?: boolean }) => {
         </div>
       )}
       <button type="button" data-wave={open ? undefined : 'work'} onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="press flex min-h-12 min-w-44 items-center gap-2.5 rounded-xl bg-fg px-4 font-semibold text-bg shadow-[var(--shadow-float)]">
+        className="press flex min-h-12 min-w-44 items-center gap-2 rounded-xl bg-fg px-4 font-semibold text-bg shadow-[var(--shadow-float)]">
         {says}
       </button>
     </div>

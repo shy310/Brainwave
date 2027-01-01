@@ -14,7 +14,7 @@ const PARTS = ['text', 'evidence', 'why'] as const;
 
 /** A field that grows with what is written in it (older browsers: a corner to pull). */
 const Line = ({ id, label, hint, value, rows = 2, onChange }: { id: string; label: string; hint?: string; value: string; rows?: number; onChange: (v: string) => void }) => (
-  <div className="space-y-1.5">
+  <div className="space-y-1">
     <label htmlFor={id} className="block font-semibold">{label}</label>
     <Textarea id={id} dir="auto" rows={rows} maxLength={MOST_FIELD} value={value} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => onChange(e.target.value)} className="min-h-12 [field-sizing:content]" />
     {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
@@ -67,9 +67,9 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
   const left = gaps(essay), tip = answerTip(essay.answer), same = alike(points), opinion = wantsOpinion(essay.question);
   const begun = Boolean(essay.answer.trim()) || points.some((p) => p.text.trim());
   return (
-    <div className="@container"><div className={cn('grid grid-cols-1 items-start gap-5', beside && '@3xl:grid-cols-[minmax(0,1fr)_20rem]')}>
-      <div className="min-w-0 space-y-5">
-        <section className={cn(box, 'space-y-5 p-4 sm:p-6')}>
+    <div className="@container"><div className={cn('grid grid-cols-1 items-start gap-4', beside && '@3xl:grid-cols-[minmax(0,1fr)_20rem]')}>
+      <div className="min-w-0 space-y-4">
+        <section className={cn(box, 'space-y-4 p-4 sm:p-6')}>
           <div className="space-y-2">
             <Line id="f-question" label={tx.question} hint={tx.questionHint} value={essay.question} onChange={(question) => change(() => ({ question }))} />
             <div aria-live="polite" className="space-y-2">
@@ -99,7 +99,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
                       <ChevronDown className={cn('size-5 shrink-0 text-muted transition-transform duration-200', on && '-scale-y-100')} aria-hidden="true" />
                     </button>
                   </h3>
-                  <div id={`c-${p.id}`} hidden={!on} className="space-y-5 px-4 pb-4 sm:px-6 sm:pb-6">
+                  <div id={`c-${p.id}`} hidden={!on} className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
                     <Line id={`f-${p.id}-text`} label={tx.text} value={p.text} onChange={(text) => setPoint(p.id, { text })} />
                     <Line id={`f-${p.id}-evidence`} label={tx.evidence} hint={tx.evidenceHint} value={p.evidence} onChange={(evidence) => setPoint(p.id, { evidence })} />
                     <Line id={`f-${p.id}-why`} label={tx.why} hint={tx.whyHint} value={p.why} onChange={(why) => setPoint(p.id, { why })} />
@@ -114,7 +114,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
           {points.length < MOST_POINTS && <Button variant="secondary" icon={<Plus className="size-4" />} onClick={add}>{tx.add}</Button>}
         </section>
 
-        <section className={cn(box, 'space-y-5 p-4 sm:p-6')} aria-labelledby="other-title">
+        <section className={cn(box, 'space-y-4 p-4 sm:p-6')} aria-labelledby="other-title">
           <div className="space-y-1"><h2 id="other-title" className="text-xl font-extrabold tracking-tight">{tx.otherTitle}</h2>{!opinion && <p className="text-muted">{tx.ifFits}</p>}</div>
           <Line id="f-other" label={tx.other} hint={tx.otherHint} value={essay.other} onChange={(other) => change(() => ({ other }))} />
           <Line id="f-reply" label={tx.reply} hint={tx.replyHint} value={essay.reply} onChange={(reply) => change(() => ({ reply }))} />
@@ -128,7 +128,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
             <InOneGo tx={tx} essay={essay} change={change} />
           </>
         ) : <h2 id="read-title" className="sr-only">{tx.read}</h2>}
-        <div className={cn('space-y-3', begun && 'border-t border-line pt-4')}>
+        <div className={cn('space-y-3', begun && 'pt-4')}>
           {left.length ? (
             <div className="space-y-1">
               <p className="text-sm text-muted">{tx.next}{left.length > 1 && <> ({tx.later(left.length - 1)})</>}</p>
@@ -136,7 +136,7 @@ export const PlanView = ({ tx, essay, change, beside, wave, onWrite }: {
                 <span className="min-w-0 flex-1">{'point' in left[0] ? tx.gap[left[0].kind](left[0].point + 1) : tx.gap[left[0].kind]}</span><ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
               </button>
             </div>
-          ) : <p className="flex items-start gap-2 font-semibold"><Check className="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />{tx.ready}</p>}
+          ) : <p className="flex items-start gap-2 font-semibold"><Check className="mt-1 size-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />{tx.ready}</p>}
           <div className="flex flex-wrap gap-2">
             <Button variant={left.length ? 'secondary' : 'primary'} icon={<PenLine className="size-4" />} onClick={onWrite}>{left.length ? tx.writeAnyway : tx.write}</Button>
             {wave}
@@ -174,8 +174,8 @@ const InOneGo = ({ tx, essay, change }: { tx: EssayTexts; essay: Essay; change: 
       <ol ref={list} className="space-y-1">
         {essay.points.map((p, i) => (
           <li key={p.id} data-id={p.id} className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-1.5 w-5 shrink-0 font-bold text-link">{i + 1}</span>
-            <bdi className={cn('min-w-0 flex-1 py-1.5 [overflow-wrap:anywhere]', !p.text.trim() && 'text-muted')}>{p.text.trim() || tx.point(i + 1)}</bdi>
+            <span aria-hidden="true" className="mt-1 w-5 shrink-0 font-bold text-link">{i + 1}</span>
+            <bdi className={cn('min-w-0 flex-1 py-2 [overflow-wrap:anywhere]', !p.text.trim() && 'text-muted')}>{p.text.trim() || tx.point(i + 1)}</bdi>
             {n > 1 && (
               <span className="flex shrink-0">
                 <button type="button" id={`up-${p.id}`} disabled={!i} aria-label={tx.up(i + 1)} title={tx.up(i + 1)} onClick={() => move(i, -1)} className={arrow}><ArrowUp className="size-4" aria-hidden="true" /></button>

@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { sayDay } from '@/lib/day';
 import { copyText } from '@/lib/copyText';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -18,7 +19,6 @@ import { lectureShare } from './share';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection, PartFailed } from '@/ui/NoConnection';
 import { groupsRepo, type Group, type Member, type Share } from './groupsRepo';
-import { dateLocale } from '@shared/locales';
 import { EmptyState } from '@/ui/EmptyState';
 import { askConfirm } from '@/ui/Confirm';
 import { GroupChallenges } from './GroupChallenges';
@@ -56,7 +56,7 @@ export default function GroupPage() {
   const { group, members, shares } = data;
   const isOwner = group.owner_id === user?.id;
   const link = publicUrl(`/join/${group.invite_code}`);
-  const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' });
+  const date = (iso: string) => sayDay(iso, locale);
   const run = async (fn: () => Promise<void>) => { setError(''); try { await fn(); } catch { setError(t.auth.errors.generic); } };
 
   const share = async (e: FormEvent) => {
@@ -72,7 +72,7 @@ export default function GroupPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-8">
       <BackLink to="/groups" label={tg.title} />
       <header className="space-y-1">
         {renaming ? (
@@ -82,7 +82,7 @@ export default function GroupPage() {
           </form>
         ) : (
           <div className="flex items-start gap-3">
-            <h1 className="min-w-0 flex-1 text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{group.name}</h1>
+            <h1 className="min-w-0 flex-1 text-title font-extrabold tracking-tight" dir="auto">{group.name}</h1>
             {isOwner && <Button variant="ghost" size="icon" aria-label={tg.rename} onClick={() => { setName(group.name); setRenaming(true); }}><Pencil className="size-4" aria-hidden="true" /></Button>}
           </div>
         )}
@@ -92,7 +92,7 @@ export default function GroupPage() {
 
       {me && <GroupChallenges groupId={id} shares={shares} members={members} me={me} />}
 
-      <section className="space-y-3 rounded-[var(--radius-card)] bg-navy p-5 text-white sm:p-6">
+      <section className="space-y-3 rounded-[var(--radius-card)] bg-navy p-4 text-white sm:p-6">
         <h2 className="text-xl font-extrabold tracking-tight">{tg.invite}</h2>
         <p className="text-on-navy">{tg.inviteHint}</p>
         <Input readOnly aria-label={tg.invite} value={link} dir="ltr" onFocus={(e) => e.target.select()} />
@@ -106,11 +106,11 @@ export default function GroupPage() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.shared}</h2>
+          <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tg.shared}</h2>
           {!sharing && <Button size="sm" icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>{tg.shareLecture}</Button>}
         </div>
         {sharing && (
-          <div className="space-y-2 border-t-[1.5px] border-line pt-4">
+          <div className="space-y-2 pt-4">
             <p className="text-sm text-muted">{tg.shareWhat}</p>
             <form onSubmit={share} className="flex flex-col gap-2 sm:flex-row">
               {mine.failed && !lectures.length ? <PartFailed onRetry={mine.retry} /> : <Select aria-label={tg.pickLecture} value={pick} onChange={(e) => setPick(e.target.value)}>
@@ -126,9 +126,9 @@ export default function GroupPage() {
         <ul className="cards">
           {shares.map((s) => (
             <li key={s.id}>
-              <div className="flex min-h-16 items-center gap-3 border-b-[1.5px] border-line py-2.5">
+              <div className="flex min-h-16 items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-bold" dir="auto">{s.title}</p>
+                  <p className="line-clamp-2 [overflow-wrap:anywhere] text-lg font-bold" dir="auto">{s.title}</p>
                   <p className="text-sm text-muted" dir="auto">{tg.sharedBy(s.sharer_name || '—', date(s.created_at))}</p>
                 </div>
                 <Link to={`/groups/${id}/s/${s.id}`} aria-label={`${tg.open}: ${s.title}`} className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tg.open}</Link>
@@ -143,13 +143,13 @@ export default function GroupPage() {
         </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.members(members.length)}</h2>
+      <section className="space-y-3">
+        <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tg.members(members.length)}</h2>
         <ul className="rows">
           {members.map((m) => (
-            <li key={m.user_id} className="flex items-center gap-3 border-b-[1.5px] border-line py-3 font-semibold">
-              <span className="min-w-0 flex-1 truncate" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>
-              {m.role === 'owner' && <span className="rounded-lg bg-surface-2 px-2.5 py-1 text-sm font-semibold text-link">{tg.owner}</span>}
+            <li key={m.user_id} className="flex items-center gap-3 py-3 font-semibold">
+              <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{m.display_name || '—'}{m.user_id === user?.id ? ` (${tg.you})` : ''}</span>
+              {m.role === 'owner' && <span className="rounded-lg bg-surface-2 px-2 py-1 text-sm font-semibold text-link">{tg.owner}</span>}
               {isOwner && m.user_id !== user?.id && (
                 <Button variant="ghost" size="icon" aria-label={tg.removeMember(m.display_name)}
                   onClick={() => { void askConfirm({ message: tg.confirmRemoveMember(m.display_name), action: 'remove' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.removeMember(id, m.user_id); await refresh(); }); }); }}>
@@ -161,7 +161,7 @@ export default function GroupPage() {
         </ul>
       </section>
 
-      <div className="flex flex-wrap gap-2 border-t-[1.5px] border-line pt-4">
+      <div className="flex flex-wrap gap-2 pt-4">
         {isOwner ? (
           <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => { void askConfirm({ message: tg.confirmDelete, action: 'delete' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.remove(id); navigate('/groups', { replace: true }); }); }); }}>{tg.deleteGroup}</Button>
         ) : (

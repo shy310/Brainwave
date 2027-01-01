@@ -99,7 +99,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
       </div>
 
       {/* The card to place stays in sight while the line scrolls under it. */}
-      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-navy p-4 text-white ring-1 ring-white/15 sm:p-5" data-testid="card" data-event={card}>
+      <section className="sticky top-20 z-10 rounded-[var(--radius-card)] bg-navy p-4 text-white ring-1 ring-white/15 sm:p-4" data-testid="card" data-event={card}>
         <h2 ref={asked} tabIndex={-1} className="outline-none">
           {!answer && <span className="block text-sm font-semibold text-accent-300">{tx.place}</span>}
           <span className="block text-balance text-lg font-extrabold tracking-tight leading-snug sm:text-xl">{name(card)}</span>
@@ -109,7 +109,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
             <div className="mt-1 space-y-1 animate-fade-in">
               <p className="flex flex-wrap items-center gap-x-2 font-semibold">
                 <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', answer === 'right' ? 'bg-emerald-600' : 'bg-rose-600')}>
-                  {answer === 'right' ? <Check className="size-3.5" weight="bold" aria-hidden="true" /> : <X className="size-3.5" weight="bold" aria-hidden="true" />}
+                  {answer === 'right' ? <Check className="size-4" weight="bold" aria-hidden="true" /> : <X className="size-4" weight="bold" aria-hidden="true" />}
                 </span>
                 {tx[answer]} <bdi className="tabular-nums text-accent-300">{yearText(tx, card, locale)}</bdi>
               </p>
@@ -120,7 +120,7 @@ const Round = ({ level, onLevel, missed, onPlaced }: RoundProps) => {
         {answer && <Button ref={onward} variant="white" className="mt-3" onClick={next} icon={<ArrowRight className="size-4 rtl:-scale-x-100" />}>{at < total ? tx.next : tx.finish}</Button>}
       </section>
 
-      <ol ref={list} aria-label={tx.line} className="relative ps-5 before:absolute before:inset-y-2 before:start-[5px] before:w-0.5 before:rounded-full before:bg-line">
+      <ol ref={list} aria-label={tx.line} className="relative ps-4 before:absolute before:inset-y-2 before:start-[5px] before:w-0.5 before:rounded-full before:bg-line">
         {line.map((id, i) => (
           <li key={id} data-new={(answer && id === card) || undefined} className="scroll-mt-80 scroll-mb-24">
             {!answer && <Slot tx={tx} label={i ? tx.between(name(line[i - 1]), name(id)) : tx.before(name(id))} onClick={() => put(i)} />}
@@ -145,7 +145,7 @@ const Slot = ({ tx, label, onClick }: { tx: WhenTexts; label: string; onClick: (
 const Event = ({ tx, id, fresh, ok, fact, className }: { tx: WhenTexts; id: EventId; fresh?: boolean; ok?: boolean; fact?: boolean; className?: string }) => {
   const { t, locale } = useI18n();
   return (
-    <div className={cn('relative rounded-xl bg-surface px-3.5 py-2.5', fresh && 'animate-fade-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
+    <div className={cn('relative rounded-xl bg-surface px-4 py-2', fresh && 'animate-fade-in ring-2', fresh && (ok ? 'ring-emerald-500' : 'ring-rose-500'), className)}>
       <span className={cn('absolute -start-5 top-4 size-3 rounded-full ring-4 ring-bg', ok === false ? 'bg-rose-500' : ok ? 'bg-emerald-500' : 'bg-brand-600')} aria-hidden="true" />
       <div className="flex items-center gap-3">
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
@@ -164,12 +164,12 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
   const { t, locale } = useI18n();
   const got = Object.values(score).filter(Boolean).length, of = Object.keys(score).length;
   return (
-    <div ref={top} className="animate-fade-in scroll-mt-24 space-y-5">
-      <section className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+    <div ref={top} className="animate-fade-in scroll-mt-24 space-y-4">
+      <section className="card">
         <WaveHere />
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div>
-            <h2 ref={heading} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, of)}</h2>
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, of)}</h2>
             <p className="text-muted">{got === of ? tx.allRight : tx.comesBack}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -178,11 +178,11 @@ const Over = ({ tx, line, score, heading, top, again }: { tx: WhenTexts; line: E
           </div>
         </div>
       </section>
-      <ol aria-label={tx.line} className="relative ps-5 before:absolute before:inset-y-2 before:start-[5px] before:w-0.5 before:rounded-full before:bg-line">
+      <ol aria-label={tx.line} className="relative ps-4 before:absolute before:inset-y-2 before:start-[5px] before:w-0.5 before:rounded-full before:bg-line">
         {line.map((id, i) => (
           <li key={id}>
             {i > 0 && (
-              <p className="flex items-center ps-3.5 text-sm text-muted" style={{ height: 28 + Math.log10(yearOf(id) - yearOf(line[i - 1])) * 16 }}>
+              <p className="flex items-center ps-4 text-sm text-muted" style={{ height: 28 + Math.log10(yearOf(id) - yearOf(line[i - 1])) * 16 }}>
                 <span className="tabular-nums">{gapText(tx, line[i - 1], id, locale)}</span>
               </p>
             )}

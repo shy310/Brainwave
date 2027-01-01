@@ -102,7 +102,7 @@ export default function DivePage() {
 
           {!order && (
             <section className="space-y-4 pt-1">
-              <h1 className="text-2xl font-extrabold tracking-tight">{td.name}</h1>
+              <h1 className="text-title font-extrabold tracking-tight">{td.name}</h1>
               <p>{td.intro}</p>
               {best > 0 && <p className="text-sm text-muted">{td.best(best)}</p>}
               <Button size="lg" onClick={start}>{td.go}</Button>
@@ -166,11 +166,11 @@ export default function DivePage() {
           {over && (
             <section className="animate-fade-in space-y-6 pt-1">
               <div>
-                <h1 ref={focus} tabIndex={-1} className="text-3xl font-extrabold tracking-tight outline-none">{td.done(d.deepest)}</h1>
+                <h1 ref={focus} tabIndex={-1} className="text-title font-extrabold tracking-tight outline-none">{td.done(d.deepest)}</h1>
                 <p className="text-muted">{record ? td.newBest : td.best(best)} · {tg.answered(d.answers.filter((a) => a.right).length, n)}</p>
               </div>
               <div className="space-y-2">
-                <h2 className="text-lg font-extrabold tracking-tight">{td.felt}</h2>
+                <h2 className="text-xl font-extrabold tracking-tight">{td.felt}</h2>
                 <ul className="space-y-2">
                   {tally(d).map((x) => (
                     <li key={x.sure} className="flex items-center gap-3">
@@ -183,21 +183,21 @@ export default function DivePage() {
               </div>
               {missed.length > 0 && (
                 <div className="space-y-2">
-                  <h2 className="text-lg font-extrabold tracking-tight">{tg.missed}</h2>
-                  <ul className="divide-y divide-line">
+                  <h2 className="text-xl font-extrabold tracking-tight">{tg.missed}</h2>
+                  <ul className="lines">
                     {missed.map((m, i) => (
-                      <li key={i} className="py-2.5" dir="auto"><RichInline text={m.prompt} /><br /><strong className="font-semibold"><RichInline text={m.options[m.correct]} /></strong></li>
+                      <li key={i} className="py-2" dir="auto"><RichInline text={m.prompt} /><br /><strong className="font-semibold"><RichInline text={m.options[m.correct]} /></strong></li>
                     ))}
                   </ul>
                 </div>
               )}
               {sights.length > 0 && (
                 <div className="space-y-2">
-                  <h2 className="text-lg font-extrabold tracking-tight">{td.seen}</h2>
+                  <h2 className="text-xl font-extrabold tracking-tight">{td.seen}</h2>
                   <p className="text-sm text-muted">{td.found(seenBefore().length, SIGHTS.length)}</p>
                   <ul className="flex flex-wrap gap-2">
                     {sights.map((id) => (
-                      <li key={id} className="flex items-center gap-2 rounded-xl bg-navy px-3 py-1.5 text-sm font-semibold text-white">
+                      <li key={id} className="flex items-center gap-2 rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-white">
                         <span aria-hidden="true" className="size-2 rounded-full bg-accent-400" />{td.sights[id][0]}
                       </li>
                     ))}
@@ -221,7 +221,7 @@ const Sight = ({ id }: { id: SightId }) => {
   const [name, fact] = t.game.dive.sights[id];
   return (
     <div className="flex gap-3 rounded-xl bg-navy p-4 text-white">
-      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent-400" />
+      <span aria-hidden="true" className="mt-1 size-2.5 shrink-0 rounded-full bg-accent-400" />
       <div className="min-w-0"><p className="font-bold">{name} · <span className="font-normal">{t.game.dive.m(SIGHTS.find((s) => s.id === id)!.at)}</span></p><p className="text-sm text-white/85">{fact}</p></div>
     </div>
   );

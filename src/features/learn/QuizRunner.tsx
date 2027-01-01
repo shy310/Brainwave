@@ -98,7 +98,7 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
   return (
     // The score, what happened with each question, and the one next thing to do. The rest is a list on the page.
     <section className="mx-auto max-w-2xl space-y-6 animate-fade-in">
-      <div className="rounded-[1.25rem] border-2 border-line bg-surface p-5 sm:p-7">
+      <div className="card">
         {(mastered || allFixed) && <WaveHere />}
         <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{doneTitle ?? t.quiz.resultTitle}</h2>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
@@ -108,15 +108,15 @@ export const QuizRunner = ({ questions, topicId, onFinish, onPractice, resultAct
         <Steps answers={first} fixed={(i) => !!later[i]?.ok} className="mt-4" />
         <p aria-live="polite" className="mt-4 text-[1.0625rem]">{!retried && verdict ? verdict : retried ? (allFixed ? tr.allFixed : tr.someFixed(retried.fixed, retried.of)) : mastered ? (topicId ? t.quiz.masteredMsg : missed.length ? tr.strong : tr.allRight) : tr.look}</p>
         {left.length > 0 && (
-          <Button size="lg" className="mt-5 max-sm:w-full" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
+          <Button size="lg" className="mt-4 max-sm:w-full" icon={<Repeat className="size-5" />} onClick={() => setPlaying(left)}>{tr.again(left.length)}</Button>
         )}
-        {resultActions && <div className="mt-5 flex flex-wrap gap-2 max-sm:*:flex-1">{typeof resultActions === 'function' ? resultActions(missed.length, left.length) : resultActions}</div>}
+        {resultActions && <div className="mt-4 flex flex-wrap gap-2 max-sm:*:flex-1">{typeof resultActions === 'function' ? resultActions(missed.length, left.length) : resultActions}</div>}
       </div>
       {summary}
       {missed.length > 0 && (
         <section aria-label={tr.missed}>
           <h3 className="mb-3 text-xl font-extrabold tracking-tight">{tr.missed}</h3>
-          <ul className="border-t-[1.5px] border-line">
+          <ul className="lines">
             {missed.map((i) => <MissedQuestion key={i} question={questions[i]} given={(later[i] ?? first[i]).given} fixed={!!later[i]?.ok} source={source?.(questions[i])} />)}
           </ul>
         </section>
@@ -146,7 +146,7 @@ const MissedQuestion = ({ question: q, given, fixed, source }: { question: Quest
   const tr = RETRY_TEXTS[locale];
   const answer = q.kind === 'choice' ? q.options[q.correctIndex] ?? q.answer : q.answer;
   return (
-    <li className="border-b-[1.5px] border-line">
+    <li>
       <details className="group">
         <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-lg py-3 [&::-webkit-details-marker]:hidden">
           <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-white', fixed ? 'bg-emerald-600' : 'bg-rose-600')}>
@@ -158,7 +158,7 @@ const MissedQuestion = ({ question: q, given, fixed, source }: { question: Quest
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <div className="space-y-2 pb-5 ps-10 [overflow-wrap:anywhere]">
+        <div className="space-y-2 pb-4 ps-8 [overflow-wrap:anywhere]">
           {given && !fixed && <p><span className="font-semibold">{tr.yours}: </span><bdi><RichInline text={given} /></bdi></p>}
           <p><span className="font-semibold">{t.quiz.answerWas}: </span><bdi><RichInline text={answer} /></bdi></p>
           <Rich text={q.explanation} className="text-muted" />

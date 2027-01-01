@@ -8,7 +8,7 @@ import { Tile } from './Tile';
 export default function ExplorePage() {
   const { t, locale } = useI18n(), tx = HUB_TEXTS[locale].explore;
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       <ToolHero tool="explore" title={tx.title} subtitle={tx.body} />
       <div className="grid grid-cols-1 gap-3 sm:gap-4 md:auto-rows-fr md:grid-cols-3">
         <Tile to="/learn" tool="learn" title={t.nav.learn} body={tx.learn} />

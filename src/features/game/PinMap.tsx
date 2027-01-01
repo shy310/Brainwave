@@ -121,7 +121,7 @@ export const PinMap = ({ place, pin, onPin, found, onHint, children }: { place: 
         )}
       </div>
       {!found && (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <p id="where-keys" className="text-sm text-muted">{!near ? tw.first : pin ? tw.move : tw.second}<span className="sr-only"> {tw.keys}</span></p>
           <div className="flex gap-2">
             {children}

@@ -10,7 +10,7 @@ import type { TripTexts } from './tripTexts';
 // What the three ways to play "Draw the walk" have in common.
 
 export const card = 'rounded-xl bg-surface-2 p-4';
-export const board = 'rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-5';
+export const board = 'rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-4';
 export const Mark = ({ ok }: { ok: boolean }) => (
   <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-white', ok ? 'bg-emerald-600' : 'bg-rose-600')} aria-hidden="true">
     {ok ? <Check className="size-5" weight="bold" /> : <X className="size-5" weight="bold" />}
@@ -28,7 +28,7 @@ export const Heading = ({ n, title, body, later, tx }: { n: number; title: strin
     <div>
       <div className="short:flex short:items-baseline short:gap-2">
         <p className="shrink-0 text-sm text-muted">{tx.step(n + 1, TRIP_ROUNDS)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none short:text-lg sm:text-2xl">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none">{title}</h2>
       </div>
       <p className={cn('mt-1 text-muted short:text-sm', later && 'short:hidden')}>{body}</p>
     </div>
@@ -81,9 +81,9 @@ export const Path = ({ walkers, t, tx }: { walkers: { who: 'wave' | 'you'; trip:
         ); })}
       </div>
       <div className="flex items-center justify-between text-sm font-semibold">
-        <span className="inline-flex items-center gap-1.5"><House className="size-5" weight="fill" />{tx.home}</span>
+        <span className="inline-flex items-center gap-2"><House className="size-5" weight="fill" />{tx.home}</span>
         <span className="tabular-nums">{t === null ? '' : tx.now(Math.floor(t))}</span>
-        <span className="inline-flex items-center gap-1.5">{tx.tree}<Tree className="size-5" weight="fill" aria-hidden="true" /></span>
+        <span className="inline-flex items-center gap-2">{tx.tree}<Tree className="size-5" weight="fill" aria-hidden="true" /></span>
       </div>
     </div>
   );

@@ -56,17 +56,17 @@ export default function HomePage() {
   const first = all ? all.length === 0 : none && !failed;
 
   return (
-    <div className="mx-auto max-w-[74rem] space-y-10 px-4 pb-16 pt-6 sm:space-y-12 sm:px-8 sm:pt-9 lg:px-11 low:pt-6">
+    <div className="mx-auto max-w-[74rem] space-y-8 px-4 pb-16 pt-6 sm:space-y-8 sm:px-8 sm:pt-8 lg:px-8 low:pt-6">
       <div>
         <Greeting name={profile?.display_name ?? ''} />
-        <div className="mt-5 space-y-4 empty:hidden sm:mt-7"><UpNextBanner />{failed && !(days && all) && <NoConnection onRetry={retry} />}</div>
+        <div className="mt-4 space-y-4 empty:hidden sm:mt-6"><UpNextBanner />{failed && !(days && all) && <NoConnection onRetry={retry} />}</div>
         <section aria-labelledby="today-title" className={cn('mt-4 grid items-stretch gap-3 sm:gap-4', !(first && young) && 'lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]')}>
           <h2 id="today-title" className="sr-only">{t.home.today}</h2>
           {!first && last !== null && <GoOn last={last} due={due} />}
           <AddBox young={young} first={first} />
           {first && !young && (
             // Nothing to study yet: a ready-made lecture shows what comes out.
-            <section aria-labelledby="first-title" className="flex flex-col items-start gap-1.5 rounded-[1.5rem] bg-tint-grape p-5 sm:p-7">
+            <section aria-labelledby="first-title" className="flex flex-col items-start gap-2 card">
               <h3 id="first-title" className="text-xl font-extrabold leading-tight">{t.lectures.example.title}</h3>
               <p className="mb-4 text-fg/80">{t.lectures.example.body}</p>
               <div className="mt-auto"><ExampleLectureButton /></div>
@@ -76,7 +76,7 @@ export default function HomePage() {
       </div>
       {/* A young child without lectures isn't told that they are missing. */}
       {all && !(young && first) && <MyMaterial lectures={all} />}
-      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-2">
         <div className="min-w-0 empty:hidden">
           {!first && warm && !(failed && !all) && (
             <Suspense fallback={<div className="h-56" />}>
@@ -84,7 +84,7 @@ export default function HomePage() {
             </Suspense>
           )}
           {!(warm && !first) && !(first && !young) && (
-            <div className="rounded-[1.25rem] bg-tint-mint p-5 sm:p-6">
+            <div className="card">
               {score !== null && (
                 <div role="status" className="mb-4">
                   <p className="text-xl font-extrabold leading-tight">{t.home.warm.score(score, WARM_UP)}</p>
@@ -92,8 +92,8 @@ export default function HomePage() {
                 </div>
               )}
               <p className="text-[0.9375rem] text-fg/80">{score !== null ? t.home.warm.fact : fun.title}</p>
-              <p key={fact} aria-live="polite" className="mt-0.5 text-[1.2rem] font-bold leading-snug animate-fade-in" dir="auto">{fun.facts[fact]}</p>
-              <button type="button" onClick={() => setFact((f) => (f + 1) % fun.facts.length)} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] font-semibold text-link hover:underline"><RefreshCw className="size-4" aria-hidden="true" />{fun.another}</button>
+              <p key={fact} aria-live="polite" className="mt-1 text-[1.2rem] font-bold leading-snug animate-fade-in" dir="auto">{fun.facts[fact]}</p>
+              <button type="button" onClick={() => setFact((f) => (f + 1) % fun.facts.length)} className="mt-1 inline-flex min-h-10 items-center gap-2 text-[0.9375rem] font-semibold text-link hover:underline"><RefreshCw className="size-4" aria-hidden="true" />{fun.another}</button>
             </div>
           )}
         </div>

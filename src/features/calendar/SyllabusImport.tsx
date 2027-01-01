@@ -159,7 +159,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
             <input ref={input} type="file" accept=".pdf,.docx,.pptx,.odt,.txt,.md" className="hidden" aria-label={ts.choose}
               onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
             <Button size="lg" block icon={<FileUp className="size-5" />} onClick={() => input.current?.click()}>{ts.choose}</Button>
-            <button type="button" onClick={() => setPasting(true)} className="mx-auto flex items-center gap-1.5 text-sm font-medium text-link hover:underline ">
+            <button type="button" onClick={() => setPasting(true)} className="mx-auto flex items-center gap-2 text-sm font-medium text-link hover:underline ">
               <ClipboardPaste className="size-4" aria-hidden="true" />{t.lectures.doc.paste}
             </button>
           </div>

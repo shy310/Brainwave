@@ -16,10 +16,10 @@ const VARIANTS: Record<Variant, string> = {
   onColor: 'text-white ring-2 ring-inset ring-white/60 hover:bg-white/12',
 };
 const SIZES: Record<Size, string> = {
-  sm: 'min-h-10 px-3.5 text-[0.9375rem] gap-1.5',
-  md: 'min-h-12 px-5 text-base gap-2',
+  sm: 'min-h-10 px-4 text-[0.9375rem] gap-2',
+  md: 'min-h-12 px-4 text-base gap-2',
   lg: 'min-h-12 px-6 text-base gap-2',
-  xl: 'min-h-14 px-7 text-lg gap-2.5',
+  xl: 'min-h-14 px-6 text-lg gap-2',
   // Only an icon (needs an aria-label): a full 44 px target for fingers.
   icon: 'size-10 shrink-0 pointer-coarse:size-11',
 };
@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'press relative inline-flex items-center justify-center rounded-xl py-1.5 text-center font-semibold leading-tight select-none',
+        'press relative inline-flex items-center justify-center rounded-xl py-2 text-center font-semibold leading-tight select-none',
         'disabled:opacity-50 disabled:pointer-events-none',
         VARIANTS[variant], SIZES[size], block && 'w-full', className,
       )}

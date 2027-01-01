@@ -45,14 +45,14 @@ export default function LearnPage() {
       {recent.length > 0 && (
         <section aria-labelledby="continue">
           <h2 id="continue" className="text-xl font-extrabold">{t.learn.continueTitle}</h2>
-          <ul className="mt-2 border-t-[1.5px] border-line">
+          <ul className="mt-2 lines">
             {recent.map((p) => {
               const ref = findTopic(p.topic_id)!, Icon = SUBJECT_META[ref.course.subject].icon;
               return (
-                <li key={p.topic_id} className="border-b-[1.5px] border-line">
-                  <Link to={`/learn/topic/${p.topic_id}`} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
-                    <span aria-hidden="true" className={cn('flex h-11 w-[3.65rem] shrink-0 items-center justify-center rounded-lg text-white', SUBJECT_META[ref.course.subject].field)}><Icon className="size-6" weight="fill" /></span>
-                    <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-semibold group-hover:text-link">{ref.topic.title[locale]}</span><span className="block truncate text-[0.90625rem] text-muted">{t.subjects[ref.course.subject]}</span></span>
+                <li key={p.topic_id}>
+                  <Link to={`/learn/topic/${p.topic_id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-2">
+                    <span aria-hidden="true" className={cn('flex h-11 w-[3.65rem] shrink-0 items-center justify-center rounded-lg text-white', SUBJECT_META[ref.course.subject].field)}><Icon className="size-6" /></span>
+                    <span className="min-w-0 flex-1 leading-snug"><span className="line-clamp-2 [overflow-wrap:anywhere] font-semibold group-hover:text-link">{ref.topic.title[locale]}</span><span className="line-clamp-2 [overflow-wrap:anywhere] text-[0.90625rem] text-muted">{t.subjects[ref.course.subject]}</span></span>
                     <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
                   </Link>
                 </li>
@@ -62,7 +62,7 @@ export default function LearnPage() {
         </section>
       )}
 
-      <section aria-labelledby="subjects" className="space-y-5">
+      <section aria-labelledby="subjects" className="space-y-4">
         <h2 id="subjects" className="sr-only">{t.bands[band]}</h2>
         <div ref={levels} role="radiogroup" aria-label={t.learn.level} className="-mx-4 flex min-w-0 gap-6 overflow-x-auto border-b-[1.5px] border-line px-4 sm:mx-0 sm:px-0">
           {BANDS.map((b) => (
@@ -73,7 +73,7 @@ export default function LearnPage() {
           ))}
         </div>
 
-        <ul className="grid grid-cols-1 gap-x-6 gap-y-7 min-[21.25rem]:grid-cols-2 max-sm:gap-x-4 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-6 min-[21.25rem]:grid-cols-2 max-sm:gap-x-4 xl:grid-cols-3">
           {coursesForBand(band).map((course) => {
             const topics = courseTopics(course);
             const done = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;
@@ -84,7 +84,7 @@ export default function LearnPage() {
                     <SubjectArt subject={course.subject} band={course.band} className="h-24 w-full max-w-[210px] sm:h-36 sm:max-w-[250px]" />
                   </span>
                   <h3 className="mt-3 text-xl font-extrabold leading-tight group-hover:text-link">{t.subjects[course.subject]}</h3>
-                  <span className="mt-0.5 block text-[0.9375rem] text-muted">{done ? t.learn.mastered(done, topics.length) : t.learn.topics(topics.length)}</span>
+                  <span className="mt-1 block text-[0.9375rem] text-muted">{done ? t.learn.mastered(done, topics.length) : t.learn.topics(topics.length)}</span>
                   {done > 0 && <Meter value={done / topics.length} className="mt-2" />}
                 </Link>
               </li>

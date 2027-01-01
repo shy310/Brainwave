@@ -108,7 +108,7 @@ export default function CalendarPage() {
     requestAnimationFrame(() => el.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus());
   };
 
-  const row = 'flex min-h-12 items-center gap-3 border-b-[1.5px] border-line py-2.5';
+  const row = 'flex min-h-12 items-center gap-3 py-2';
   const icon = 'flex w-7 shrink-0 text-link';
   const taskLabel = (p: PlanItem) => p.task.kind === 'learn'
     ? tc.learn(p.task.lectureIds.map((id) => lectureName.get(id) ?? '').filter(Boolean).join(', '))
@@ -116,7 +116,7 @@ export default function CalendarPage() {
       : p.task.kind === 'review' ? tc.review : tc.practice;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-8">
       <ToolHero tool="calendar" back={{ to: '/study', label: t.nav.study }} title={tc.title} subtitle={tc.subtitle} actions={(
         <>
           <button type="button" className={heroAction('calendar')} onClick={() => setSheet('import')}><FileUp className="size-4" aria-hidden="true" />{tc.syllabus.open}</button>
@@ -125,7 +125,7 @@ export default function CalendarPage() {
         </>
       )} />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
         <section>
           <div className="mb-2 flex items-center gap-1 max-[22.4375rem]:flex-wrap max-[22.4375rem]:justify-between">
             <h2 className="flex-1 px-2 text-xl font-extrabold tracking-tight first-letter:uppercase max-[22.4375rem]:basis-full" aria-live="polite">{monthName}</h2>
@@ -150,7 +150,7 @@ export default function CalendarPage() {
                     d.slice(0, 7) !== month && 'text-muted',
                     d === day ? 'bg-brand-600 font-semibold text-white' : d === today ? 'font-semibold text-link ring-2 ring-inset ring-brand-500' : 'hover:bg-surface-2')}>
                   <span className="tabular-nums">{Number(d.slice(8))}</span>
-                  <span className="flex h-1.5 gap-0.5" aria-hidden="true">
+                  <span className="flex h-1.5 gap-1" aria-hidden="true">
                     {dots.map((x) => <span key={x} className={cn('size-1.5 rounded-full', d === day ? 'bg-white' : DOT[x])} />)}
                   </span>
                 </button>
@@ -158,7 +158,7 @@ export default function CalendarPage() {
             })}</div>)}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted" aria-hidden="true">
-            {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-1.5"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}
+            {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-2"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}
           </ul>
         </section>
 
@@ -167,7 +167,7 @@ export default function CalendarPage() {
             {day === today ? tc.today : new Date(`${day}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
           <div key={day} className="animate-fade-in">
-            {nothing && <p className="py-5 text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
+            {nothing && <p className="py-4 text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
             {selected.exams.map((e) => (
               <Link key={e.id} to={`/exams/${e.id}`} className={cn(row, 'press hover:bg-surface-2')}>
                 <span className={icon}><GraduationCap className="size-6" aria-hidden="true" /></span>
@@ -186,7 +186,7 @@ export default function CalendarPage() {
                 <input type="checkbox" checked={d.done} onChange={() => toggleDone(d)} aria-label={tc.done(d.title)} className="size-5 shrink-0 accent-brand-600" />
                 <span className="min-w-0 flex-1">
                   <span className={cn('block font-semibold', d.done && 'text-muted line-through')} dir="auto">{d.title}</span>
-                  <span className="block text-sm text-muted" dir="auto">{tc.kindsOf[d.kind]}{d.course ? ` · ${d.course}` : ''}</span>
+                  <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{tc.kindsOf[d.kind]}{d.course ? ` · ${d.course}` : ''}</span>
                 </span>
                 <button type="button" onClick={() => removeDeadline(d)} aria-label={tc.remove(d.title)}
                   className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-rose-500/10 hover:text-rose-600 ">
@@ -201,7 +201,7 @@ export default function CalendarPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold" dir="auto">{taskLabel(p)}</span>
-                  <span className="block text-sm text-muted" dir="auto">{tc.for(p.exam.title)}</span>
+                  <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{tc.for(p.exam.title)}</span>
                 </span>
               </Link>
             ))}
@@ -248,7 +248,7 @@ const DeadlineSheet = ({ open, day, onClose, onSave }: { open: boolean; day: str
             </Select></label>
         </div>
         {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
-        <Button type="submit" size="lg" block loading={saving} disabled={!title.trim()}>{tc.save}</Button>
+        <Button data-main type="submit" size="lg" block loading={saving} disabled={!title.trim()}>{tc.save}</Button>
       </form>
     </Sheet>
   );

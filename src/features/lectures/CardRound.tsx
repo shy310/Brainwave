@@ -29,7 +29,7 @@ export const CardRound = ({ full, onLeave, done, count, tools, children, keys, u
       </div>
       <div className="mb-2 flex min-h-10 items-center justify-between gap-2 text-muted">{count}<span className="flex items-center gap-1">{tools}</span></div>
       <div className={cn('grid', full && 'max-h-[36rem] flex-1')}>{children}</div>
-      <div className={cn('mt-3 flex min-h-15 flex-col justify-center', full && 'sticky bottom-0 z-10 bg-ground py-1 [--surface-2:var(--surface)] sm:mt-5')}>{keys}</div>
+      <div className={cn('mt-3 flex min-h-15 flex-col justify-center', full && 'sticky bottom-0 z-10 bg-ground py-1 [--surface-2:var(--surface)] sm:mt-4')}>{keys}</div>
       <div className="min-h-6 pt-1">{under}</div>
     </section>
   );

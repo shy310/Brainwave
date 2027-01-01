@@ -5,7 +5,7 @@ import { student } from '../../scripts/walk/students';
 
 type Locale = 'en' | 'he' | 'ar' | 'ru';
 const T = {
-  en: { listen: 'Read to me', goOn: 'Go on reading', play: 'Read', pause: 'Pause', next: 'Skip to the next part', prev: 'Back one part', close: 'Stop reading', look: 'Text size and spacing', big: 'Biggest', wide: 'Widest', share: 'Share' },
+  en: { listen: 'Listen', goOn: 'Go on reading', play: 'Read', pause: 'Pause', next: 'Skip to the next part', prev: 'Back one part', close: 'Stop reading', look: 'Text size and spacing', big: 'Biggest', wide: 'Widest', share: 'Share' },
   he: { listen: 'הקראה', goOn: 'להמשיך את ההקראה', play: 'להקריא', pause: 'השהיה', next: 'לחלק הבא', prev: 'חלק אחד אחורה', close: 'סיום ההקראה', look: 'גודל הטקסט והריווח', big: 'הכי גדול', wide: 'רחב מאוד', share: 'שיתוף' },
 };
 
@@ -150,7 +150,7 @@ test('a lesson of Learn can be read too', async ({ page }) => {
     checkpoint: { type: 'mcq', prompt: 'Area of side 2?', options: ['4', '2', '8', '6'], correctIndex: 0, explanation: '2 times 2', hint: '' },
   } } }));
   await page.goto('/learn/topic/math-elem-t3');
-  await page.getByRole('button', { name: /lesson/i }).last().click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('button', { name: T.en.listen }).click();
   await expect(lit(page)).toHaveAttribute('data-read', 'hook');
   await expect(page.getByRole('button', { name: T.en.pause, exact: true })).toBeInViewport();

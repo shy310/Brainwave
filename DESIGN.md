@@ -20,10 +20,7 @@ typography:
   fontFamily: "Rubik Variable, Rubik, system-ui, sans-serif"
 rounded:
   control: "12px"
-  board: "18px"
   card: "20px"
-  band: "26px"
-  sheet: "28px"
 ---
 
 # A study app with a living Wave
@@ -59,7 +56,7 @@ Wave's colours carry the app: his blues, navy, white, and yellow only for what i
 | Wrong | `#c12a4a` with ✕ | `#ff9db0` | Always colour and symbol |
 | Navy | `#0b2559` | `#06163a` | Drawings, graphs and players |
 
-**The tools' colours** (`HUES` and `TOOL_META` in `src/ui/tools.ts`): blue, teal, grape, rose, mint. Each has a pale field (`bg-tint-*`) and a strong colour for the sign (`bg-*-deep`). A tool has the same colour everywhere: its tile, the top of its page, its row on a lecture. So it is found by its look before its name is read. Text on a field is ink (`text-fg`, or `text-fg/80` for the small line), never the tool's colour. These colours mean a tool and nothing else: right and wrong keep their own colours with a symbol.
+**The tools' colours** (`HUES` and `TOOL_META` in `src/ui/tools.ts`): blue, teal, grape, rose, mint. Only the small square sign carries it (`bg-*-deep`); what the sign stands on is always the same pale blue (`bg-surface-2`). A tool's sign has the same colour everywhere: on its tile, on its page, on a lecture. **Colour comes last:** a screen must be clear in black and white first. These colours mean a tool and nothing else: right and wrong keep their own colours with a symbol.
 
 In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy (never `bg-brand-950`). Wave himself is `#007efd` with `#003ef0` for his shade.
 
@@ -68,20 +65,25 @@ In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy 
 
 | | Size | |
 |---|---|---|
-| Page title | 32 px, 42 px from 640 px wide | 800, tight (`leading-[1.08] tracking-tight`) |
-| Section title | 26 px for a big one, 20 px for a normal one | 800, tight |
+| Page title | 28 px (`text-title`) | 800, tight. One line on a phone of 375 px in all four languages: too long means rewrite it |
+| Section title | 20 px (`text-xl`) | 800, tight. 32 px above it, 12 px below |
 | Reading | 17 to 18 px, line height about 1.68 | At most 680 px wide |
 | Text | 16 px | |
 | Small | 15 px (`text-sm`), 13.5 px (`text-xs`) | Never smaller |
 
+Inside a lecture's notes the headings follow the reading size the student chose, and the start page has a larger title from 640 px wide. A student's own title may take more lines.
+
 ## Shapes
-- **The sheet.** The app is one white sheet (28 px corners) on the pale ground; the menu lies on the ground beside it. Pages outside the app (start, sign-up, privacy, a parent's page) stand on the same sheet (`src/ui/Paper.tsx`).
-- **A tool's page** opens on a band in its colour with its sign, its name, and what you can do there (`ToolHero` with `back`). The five places, a lecture, a game and settings have no band: words on the page.
-- **Lists:** things you open are cards with a little room between them (`className="cards"`). Rows that belong together lie on one card with thin lines (`className="rows"`, `ListSection`). What stands on a card is one step lighter than the card.
-- **A section** starts with its heading and room; at most a thin line (`border-t-[1.5px] border-line`). No heavy lines.
+- **Room:** 4, 8, 12, 16, 24 or 32 px, nothing in between. Above 32 only what a thing needs to work (a bar it must not go under).
+- **The sheet.** The app is one white sheet (20 px corners) on the pale ground; the menu lies on the ground beside it. Pages outside the app (start, sign-up, privacy, a parent's page) stand on the same sheet (`src/ui/Paper.tsx`).
+- **A tool's page** opens on a card with its sign, its name, and what you can do there (`ToolHero` with `back`). The five places, a lecture, a game and settings have no band: words on the page.
+- **Lists:** things you open are cards with a little room between them (`className="cards"`). Rows that belong together lie on one card (`className="rows"`, `ListSection`), or straight on the page (`className="lines"`). Thin lines appear by themselves from five rows on, and start where the words start (`[--from:2.25rem]`); fewer rows have only room. Never draw a line by hand. What stands on a card is one step lighter than the card.
+- **A section** starts with its heading and room, without a line.
+- **One card** (`className="card"`): 20 px corners, 16 px inside (24 px from 640 px wide), pale blue, no edge, no shadow. While studying the ground is pale, so the card is white.
+- **Long names** take two lines and then "…" (`line-clamp-2 [overflow-wrap:anywhere]`), never one cut line. Try them with 40 letters (`tests/e2e/by-hand.spec.ts`).
 - **Covers:** each piece of material has a drawn cover, made from its own id and kind (`src/features/lectures/Cover.tsx`), so it is recognised again.
 - **Navy board:** drawings, graphs and players (`rounded-[var(--radius-card)] bg-navy`, white text).
-- Corners: 12 px on buttons and fields, 18 to 20 px on cards, 26 px on bands. Only real circles are round.
+- Corners: 12 px on buttons and fields, 20 px on cards, pictures and boards. Only real circles are round.
 - No blur, no glow, no gradient, no shadow on the page. Only windows and menus that float have one.
 - Everything you press is at least 44 px high.
 - **What opens from a button stands at that button** (`src/ui/Pop.tsx`): below it, or above it where there is no room, edges in line, whole inside the screen, mirrored in Hebrew and Arabic. Beside the narrow menu of a lecture it stands next to it. Never place one by hand.
@@ -90,11 +92,15 @@ In code: `text-link` for links, `accent-400` for the yellow, `bg-navy` for navy 
 ## Buttons
 One blue button on a screen: the next thing to do. The others are quiet (`bg-surface-2`, `hover:bg-line`) or plain blue text. A chosen filter is ink on the page (`bg-fg text-bg`); a chosen answer has a blue edge.
 
+- **One or two words** on a button, tab or chip. What it is about stands in the heading above it.
+- **Pressed:** everything you can press turns 80% clear at once (the rule is in `styles.css`, so nothing has to ask for it); main buttons (`press`) also go down 2 px.
+- **While typing on a phone** (`src/app/keyboard.ts`) the main button stands right above the keyboard and the field stays in sight. Mark the button, or the row it is in, with `data-main`; a window's footer has it already.
+
 ## Icons
-Phosphor through `@/ui/icons`, bold or filled. A tool's sign is its icon in white on a square of its own colour: on its tile, on its page and on a lecture, nowhere else. Other icons are one colour with nothing behind them. If the word is enough, no icon.
+Phosphor through `@/ui/icons`: bold, 16, 20 or 24 px. Filled only for what is chosen or on (the open tab, a marked star). A tool's sign is its icon in white on a square of its own colour: on its tile, on its page and on a lecture, nowhere else. Other icons are one colour with nothing behind them. If the word is enough, no icon.
 
 ## Pages have their own shape
-A page to read, a game, a list and a form don't look the same; only the tools' own pages share the coloured band. Never the band and Wave side by side. Every page has one clear main thing.
+A page to read, a game, a list and a form don't look the same; only the tools' own pages share the card at the top. Never that card and Wave side by side. Every page has one clear main thing.
 
 - **Pictures:** the 22 free games have a drawing each (`src/features/game/scenes`); four of them move, the lists don't. Subject drawings are only on covers. No photos.
 - **Progress:** a bar 10 to 12 px high. Yellow is done, blue is now, the line colour is still to come.
@@ -117,7 +123,7 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 ## Movement
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
 
-**The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign gives one small jump. With "less movement" the mark is simply there.
+**The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign plays its own small movement, once, for less than a second (`src/app/Sign.tsx`, "sign-" in `src/styles.css`): the door of Home opens, the leaning book of Library stands up and falls back, the bar of Practice is lifted, Ask Wave types three dots, the needle of Explore finds north; New, search, focus, light/dark, language and the logo's drop have theirs. A new key in the menu gets its own too. Only on a click, never under the pointer, and it ends exactly as the usual sign. With "less movement" the mark is simply there and no sign moves.
 
 ## Wave
 **Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.
@@ -158,8 +164,11 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 ## Words and people
 - Kind and short. A mistake is part of learning. No streak pressure, countdowns or guilt.
 - Right and wrong always have a colour **and** a symbol.
+- **Dates** the way people say them: Today, Yesterday, Tuesday, then 23 Dec (`sayDay`, `sayTime` in `src/lib/day.ts`). A full date only where days are compared (a syllabus, the calendar) or on paper.
 - No invented students, ratings or numbers. No capitals-only labels, no emoji as icons.
 - WCAG 2.2 AA, keyboard and screen readers, English, Hebrew, Arabic and Russian, right-to-left, light and dark.
+- **The phone's bar with the clock** has the colour of the page under it, light and dark; `src/app/statusBar.ts` reads it from the page.
+- **Settings:** groups of a few rows; signing out and deleting alone at the bottom.
 - A page file loads on its own; the first download stays under 290 kB (`tests/e2e/first-load.spec.ts`).
 
 ## Not allowed

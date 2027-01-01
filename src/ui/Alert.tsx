@@ -13,7 +13,7 @@ export const Alert = ({ tone = 'info', children, className }: { tone?: keyof typ
   const { box, icon: Icon, ink } = TONES[tone];
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={cn('flex gap-3 rounded-xl px-4 py-3 text-[0.9375rem]', box, className)}>
-      <Icon className={cn('mt-0.5 size-5 shrink-0', ink)} weight="bold" aria-hidden="true" />
+      <Icon className={cn('mt-1 size-5 shrink-0', ink)} weight="bold" aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

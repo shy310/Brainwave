@@ -49,9 +49,9 @@ export default function ClockPage() {
       <GameHead name={t.game.clock.name} />
       <Segmented<ClockPart> fill even={false} label={tx.part} value={part} onChange={go} options={CLOCK_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <ol className="grid grid-cols-3 gap-3 low:grid-cols-6" data-testid="day">
             {day.map(({ doing, t: time }) => (
@@ -133,9 +133,9 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
 
       <div className="space-y-3 short:space-y-2">
         <div className="flex items-center gap-3">
-          <h2 ref={heading} tabIndex={-1} className={cn('me-auto text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg', (note || over) && !set && 'short:sr-only')}>
+          <h2 ref={heading} tabIndex={-1} className={cn('me-auto text-xl font-extrabold tracking-tight leading-tight outline-none', (note || over) && !set && 'short:sr-only')}>
             <span className="sr-only">{tx.step(at + 1, DAY.length)}. </span>
-            {set ? <>{tx.set} <span className="text-link">{words}</span> <bdi className="whitespace-nowrap rounded-lg bg-surface-2 px-2 py-0.5 text-lg tabular-nums">{digital(task.t)}</bdi></> : tx.read}
+            {set ? <>{tx.set} <span className="text-link">{words}</span> <bdi className="whitespace-nowrap rounded-lg bg-surface-2 px-2 py-1 text-lg tabular-nums">{digital(task.t)}</bdi></> : tx.read}
           </h2>
           {voice.can && (
             <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press(note ? [note] : aloud); }} className="shrink-0">
@@ -166,7 +166,7 @@ const Task = ({ task, from, at, part, tx, voice, onNext }: { task: ClockTask; /*
                   return (
                     <button key={c.t} type="button" aria-disabled={no || undefined} data-answer={c.slip ?? 'right'}
                       onClick={() => { if (!no) { if (c.slip) miss(c.t, [tx.readSlips[c.slip](h, (h % 12) + 1)]); else { asked.current = true; end('right'); } } }}
-                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-xl px-2 py-1.5 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'border-2 border-line bg-surface text-fg hover:bg-surface-2')}>
+                      className={cn('flex min-h-14 flex-col items-center justify-center rounded-xl px-2 py-2 text-center transition-[background-color,scale] duration-150', no ? 'bg-surface-2 text-muted line-through' : 'border-2 border-line bg-surface text-fg hover:bg-surface-2')}>
                       <bdi className="text-xl font-extrabold tracking-tight tabular-nums">{digital(c.t)}</bdi>
                       {part !== 'five' && <span className="text-sm leading-tight">{timeWords(c.t, locale)}</span>}
                     </button>

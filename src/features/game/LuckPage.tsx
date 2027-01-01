@@ -69,12 +69,12 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
   const most = many ? Math.max(...Object.values(many)) : 1;
 
   return (
-    <section className="space-y-4 low:space-y-2.5">
+    <section className="space-y-4 low:space-y-2">
       <div>
         <h2 ref={top} tabIndex={-1} className="scroll-mt-24 text-xl font-extrabold tracking-tight outline-none">{tx.pick}</h2>
         <p className="text-muted">{tx.rules}</p>
       </div>
-      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-navy p-2 text-white sm:p-4 low:py-2.5" data-testid="lanes">
+      <div role="radiogroup" aria-label={tx.pick} className="rounded-[var(--radius-card)] bg-navy p-2 text-white sm:p-4 low:py-2" data-testid="lanes">
         {RUNNERS.map((r) => {
           const me = mine === r, part = Math.min(1, steps[r] / GOAL), locked = dice !== null;
           // Once the race is on, a lane is only a picture of itself: nothing to press, nothing to reach with Tab.
@@ -87,7 +87,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
               <span className="absolute inset-y-0 start-4 end-4 sm:end-20" aria-hidden="true">
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-white/20" />
                 <span className="absolute inset-y-1 end-0 border-e-2 border-dashed border-white/70" />
-                <span className={cn('absolute top-1/2 -ms-3.5 flex size-7 low:size-6 -translate-y-1/2 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-[inset-inline-start] duration-300 motion-reduce:transition-none',
+                <span className={cn('absolute top-1/2 -ms-3 flex size-7 low:size-6 -translate-y-1/2 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-[inset-inline-start] duration-300 motion-reduce:transition-none',
                   me ? 'bg-accent-400 text-brand-950' : winner === r ? 'bg-white text-brand-950' : 'bg-brand-600 text-white', thrown === r && !winner && 'ring-2 ring-white')} style={{ insetInlineStart: `${part * 100}%` }}>{r}</span>
               </span>
               {me && <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-accent-400 max-sm:hidden" aria-hidden="true">{tx.yours}</span>}
@@ -108,8 +108,8 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
       ) : (
         /* On a phone the board is taller than what is left of the screen: the throw stays at hand while the runners are watched. */
         <div className="max-sm:contents sm:flex sm:min-h-14 sm:flex-wrap sm:items-center sm:gap-3">
-          <div data-testid="throw" className={cn('flex items-center gap-3 max-[22.5rem]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2.5 max-sm:')}>
-            <Button size="lg" className="max-[22.5rem]:min-w-0 max-[22.5rem]:px-4 max-[22.5rem]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" weight="fill" />}>{tx.throw}</Button>
+          <div data-testid="throw" className={cn('flex items-center gap-3 max-[22.5rem]:gap-2 sm:contents', mine !== null && 'max-sm:sticky max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:mb-4 max-sm:min-h-[4.5rem] max-sm:rounded-[var(--radius-card)] max-sm:bg-surface max-sm:p-2 max-sm:')}>
+            <Button size="lg" className="max-[22.5rem]:min-w-0 max-[22.5rem]:px-4 max-[22.5rem]:text-base" disabled={!mine || going} onClick={throwOnce} icon={<Dice className="size-5" />}>{tx.throw}</Button>
             {dice && <span className="flex shrink-0 items-center gap-2 sm:order-1" aria-hidden="true"><Die face={dice[0]} /><Die face={dice[1]} /><span className="text-2xl font-extrabold tracking-tight tabular-nums">{thrown}</span></span>}
           </div>
           <Button size="lg" variant="secondary" disabled={!mine} onClick={() => setGoing((g) => !g)}>{going ? tx.stop : tx.go}</Button>
@@ -141,7 +141,7 @@ const Race = ({ tx }: { tx: LuckTexts }) => {
 const Row = ({ flips, tx, mark }: { flips: Flips; tx: LuckTexts; mark?: boolean }) => {
   const run = longest(flips);
   return (
-    <div className="grid max-w-[34rem] grid-cols-10 gap-x-1 gap-y-1.5 sm:gap-x-1.5" role="img" aria-label={flips.map((f) => (f ? tx.heads : tx.tails)).join(', ')}>
+    <div className="grid max-w-[34rem] grid-cols-10 gap-x-1 gap-y-2 sm:gap-x-2" role="img" aria-label={flips.map((f) => (f ? tx.heads : tx.tails)).join(', ')}>
       {flips.map((f, i) => (
         <div key={i} className={cn('flex flex-col items-center border-b-4 pb-1', mark && i >= run.from && i < run.from + run.n ? 'border-accent-500' : 'border-transparent')}>
           <span className={cn('flex aspect-square w-full max-w-10 items-center justify-center rounded-full text-sm font-bold', f ? 'bg-accent-400 text-brand-950' : 'bg-brand-600 text-white')}>{f ? tx.h : tx.t}</span>
@@ -165,13 +165,13 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
   if (real) {
     const l = looks(made), of100 = l.share < 0.01 ? '<1' : String(Math.round(l.share * 100));
     return (
-      <section className="animate-fade-in space-y-5">
-        <div className="space-y-1.5">
+      <section className="animate-fade-in space-y-4">
+        <div className="space-y-1">
           <h2 ref={said} tabIndex={-1} className="scroll-mt-24 text-balance text-xl font-extrabold tracking-tight outline-none">{l.is === 'real' ? tx.ok : tx[l.is](of100)}</h2>
           <p className="text-muted">{tx.coinWhy}</p>
         </div>
         {([[tx.mine, made], [tx.real, real]] as const).map(([name, flips]) => (
-          <div key={name} className="space-y-1.5">
+          <div key={name} className="space-y-1">
             <h3 className="text-xl font-extrabold tracking-tight">{name}</h3>
             <Row flips={flips} tx={tx} mark />
             <p className="text-sm text-muted">{tx.stretch(longest(flips).n)}. {tx.switched(switches(flips), FLIPS - 1)}.</p>
@@ -185,7 +185,7 @@ const Coin = ({ tx }: { tx: LuckTexts }) => {
     );
   }
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <div>
         <h2 ref={top} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.fake}</h2>
         <p className="text-muted">{tx.fakeHow(FLIPS)}</p>

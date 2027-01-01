@@ -41,25 +41,25 @@ export const Moments = ({ tx, script, marks, at, unit, rate, playing, onHear, on
   if (!had) return null;
   return (
     <section ref={box} tabIndex={-1} aria-label={marks.length ? tx.title(marks.length) : tx.star} className="space-y-3 rounded-[var(--radius-card)] bg-surface p-4 outline-none sm:p-6" data-testid="moments">
-      {marks.length === 0 ? <p role="status" className="flex items-center gap-2.5 font-semibold"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><Check className="size-3.5" weight="bold" /></span>{tx.gone}</p> : (
+      {marks.length === 0 ? <p role="status" className="flex items-center gap-2 font-semibold"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><Check className="size-4" weight="bold" /></span>{tx.gone}</p> : (
         <>
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight"><Star className="size-5 shrink-0 text-accent-500" weight="fill" aria-hidden="true" />{tx.title(marks.length)}</h2>
-            <p className="mt-0.5 text-sm text-muted">{tx.body}</p>
+            <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Star className="size-5 shrink-0 text-accent-500" aria-hidden="true" />{tx.title(marks.length)}</h2>
+            <p className="mt-1 text-sm text-muted">{tx.body}</p>
           </div>
-          <ol className="divide-y divide-line">
+          <ol className="lines">
             {marks.map((m) => {
               const said = passage(lines, m), on = now?.mark === m;
               return (
-                <li key={m} className="space-y-2.5 py-4 first:pt-1 last:pb-0">
+                <li key={m} className="space-y-2 py-4 first:pt-1 last:pb-0">
                   <p className="text-sm tabular-nums text-muted"><span className="sr-only">{t.podcasts.position} </span><bdi dir="ltr">{clock(at(m))}</bdi></p>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     {said.map((i, step) => (
                       <p key={i} dir="auto" className={on && now.step === step ? 'font-semibold' : i === m ? '' : 'text-muted'}><span className="text-sm font-semibold">{hosts[lines[i].speaker]?.name}: </span>{ltr(lines[i].text)}</p>
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="secondary" icon={on ? <Pause className="size-4" weight="fill" /> : <Play className="size-4" weight="fill" />}
+                    <Button size="sm" variant="secondary" icon={on ? <Pause className="size-4" /> : <Play className="size-4" />}
                       onClick={() => { if (on) { setNow(null); return; } onHear(); setNow({ mark: m, step: 0 }); }}>{on ? tx.stop : tx.hear}</Button>
                     {onExplain && <Button size="sm" variant="ghost" onClick={() => { setNow(null); onExplain(m); }}>{tx.explain}</Button>}
                     <Button size="sm" variant="ghost" icon={<Check className="size-4" />} onClick={() => { if (on) setNow(null); onGot(m); box.current?.focus({ preventScroll: true }); }}>{tx.got}</Button>

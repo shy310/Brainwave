@@ -18,12 +18,12 @@ export default function PrivacyPage() {
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 max-sm:mx-3">
-        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{p.title}</h1>
+      <main id="main" className="mx-auto max-w-2xl rounded-[var(--radius-card)] bg-surface p-4 sm:p-8 max-sm:mx-3">
+        <h1 className="text-title font-extrabold tracking-tight">{p.title}</h1>
         <p className="mt-2 text-lg text-muted">{p.intro}</p>
-        <div className="mt-8 divide-y-[1.5px] divide-line border-t-[1.5px] border-line">
+        <div className="mt-8 space-y-8">
           {p.sections.map((s) => (
-            <section key={s.q} id={s.child ? 'children' : undefined} className="space-y-2 py-6">
+            <section key={s.q} id={s.child ? 'children' : undefined} className="scroll-mt-8 space-y-3">
               <h2 className="text-xl font-extrabold tracking-tight">{s.q}</h2>
               {s.a.map((line) => (line === PARENTS ? (email ? p.parents(`\u2066${email}\u2069`) : p.parentsNoEmail) : line)).map((line) => <p key={line} className="leading-relaxed">{line}</p>)}
             </section>

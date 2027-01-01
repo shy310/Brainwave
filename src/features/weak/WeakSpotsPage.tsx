@@ -57,7 +57,7 @@ export default function WeakSpotsPage() {
   const total = data.mistakes.length + data.cards.length, resting = data.resting.mistakes.length + data.resting.cards.length;
 
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-6">
+    <div className="stagger mx-auto max-w-2xl space-y-8">
       <ToolHero tool="practice" back={{ to: '/study', label: t.nav.study }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (
@@ -71,15 +71,15 @@ export default function WeakSpotsPage() {
             <Link to="/lectures" className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>{tw.done}</Link>
           </>} />
       ) : total === 0 && resting > 0 ? (
-        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <div className="card">
           <WaveHere />
           <p className="text-2xl font-extrabold tracking-tight">{tx.enough}</p>
-          <p className="mt-1.5 text-[1.0625rem] text-muted">{tx.why}</p>
+          <p className="mt-1 text-[1.0625rem] text-muted">{tx.why}</p>
         </div>
       ) : total === 0 ? (
         <EmptyState body={tw.empty} />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-surface-2 p-5 short:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 card short:py-3">
           <div className="space-y-1">
             <p className="text-2xl font-extrabold tracking-tight">{tw.count(total)}</p>
             <ul className="text-muted">

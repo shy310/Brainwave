@@ -84,18 +84,18 @@ export const RecordingPlayer = ({ url, audioRef, fallbackDuration, onStart }: Pr
         <div className="flex w-full items-center gap-1 tabular-nums" dir="ltr">
           <button type="button" onClick={toggle} aria-label={playing ? tk.pause : tk.play}
             className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
-            {playing ? <Pause className="size-5" weight="fill" /> : <Play className="size-5 translate-x-px" weight="fill" />}
+            {playing ? <Pause className="size-5" /> : <Play className="size-5 translate-x-px" />}
           </button>
           <button type="button" onClick={() => skip(-SKIP)} aria-label={tk.back(SKIP)} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
-            <RotateCcw className="size-7" aria-hidden="true" /><span className="absolute text-[0.625rem] font-bold" aria-hidden="true">{SKIP}</span>
+            <RotateCcw className="size-6" aria-hidden="true" /><span className="absolute text-[0.625rem] font-bold" aria-hidden="true">{SKIP}</span>
           </button>
           <button type="button" onClick={() => skip(SKIP)} aria-label={tk.forward(SKIP)} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
-            <RotateCw className="size-7" aria-hidden="true" /><span className="absolute text-[0.625rem] font-bold" aria-hidden="true">{SKIP}</span>
+            <RotateCw className="size-6" aria-hidden="true" /><span className="absolute text-[0.625rem] font-bold" aria-hidden="true">{SKIP}</span>
           </button>
           <input type="range" min={0} max={Math.max(1, total)} step={0.1} value={Math.min(time, total)} aria-label={tk.seek}
             aria-valuetext={`${formatTime(time)} / ${formatTime(total)}`}
             onChange={(e) => { const a = audio(); if (a) a.currentTime = Number(e.target.value); setTime(Number(e.target.value)); }}
-            className="mx-1.5 h-1.5 min-w-0 flex-1 cursor-pointer accent-brand-600"
+            className="mx-2 h-1.5 min-w-0 flex-1 cursor-pointer accent-brand-600"
             style={{ background: `linear-gradient(to right, var(--color-brand-500) ${(Math.min(time, total) / Math.max(1, total)) * 100}%, var(--line) 0)`, borderRadius: 999, appearance: 'none' }} />
           <span className="whitespace-nowrap text-[0.90625rem] text-muted"><span className="text-fg">{formatTime(time)}</span><span className="max-sm:sr-only"> / {formatTime(total)}</span></span>
           <button type="button" onClick={nextSpeed} aria-label={tk.speed(speed)} className="h-11 w-12 shrink-0 rounded-xl text-[0.9375rem] font-semibold text-muted hover:bg-surface-2 hover:text-fg">{speed}×</button>

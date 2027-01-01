@@ -27,19 +27,19 @@ export const ImportantMoments = ({ marks, segments, onPlay, onShow, onJots }: {
   return (
     <section>
       <div>
-        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Star className="size-5 text-accent-400" weight="fill" aria-hidden="true" />{tm.title}</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Star className="size-5 text-accent-400" aria-hidden="true" />{tm.title}</h2>
         <p className="text-muted">{jots.length ? tj.body : tm.body}</p>
       </div>
-      <ol className="mt-2 border-t-[1.5px] border-line">
+      <ol className="mt-2 lines">
         {moments.map((m, i) => {
           const seg = segments[markSegment(segments, m.at)];
           const n = m.text === undefined ? -1 : ++own;
           return (
-            <li key={`${m.at}/${i}`} className="flex gap-3.5 border-b-[1.5px] border-line py-3">
+            <li key={`${m.at}/${i}`} className="flex gap-3 py-3">
               {onPlay ? (
                 <button type="button" onClick={() => onPlay(Math.max(0, m.at - 20))} aria-label={tm.play(formatTime(m.at))}
-                  className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-surface-2 px-2.5 font-semibold tabular-nums text-link hover:bg-line">
-                  <Play className="size-3.5" weight="fill" />{formatTime(m.at)}
+                  className="press inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-surface-2 px-2 font-semibold tabular-nums text-link hover:bg-line">
+                  <Play className="size-4" />{formatTime(m.at)}
                 </button>
               ) : <span className="w-11 shrink-0 font-semibold tabular-nums text-link">{formatTime(m.at)}</span>}
               <div className="min-w-0 flex-1 space-y-1">
@@ -52,9 +52,9 @@ export const ImportantMoments = ({ marks, segments, onPlay, onShow, onJots }: {
                   </form>
                 ) : (
                   <p className="flex items-start gap-1">
-                    <span className="min-w-0 flex-1 pt-0.5 font-semibold [overflow-wrap:anywhere]" dir="auto">{ltr(m.text!)}</span>
+                    <span className="min-w-0 flex-1 pt-1 font-semibold [overflow-wrap:anywhere]" dir="auto">{ltr(m.text!)}</span>
                     <button type="button" onClick={() => setEditing({ n, text: m.text! })} aria-label={`${tj.change}: ${m.text}`} title={tj.change}
-                      className="-my-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg"><PenLine className="size-4" aria-hidden="true" /></button>
+                      className="-my-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg"><PenLine className="size-4" aria-hidden="true" /></button>
                   </p>
                 ))}
                 {seg.text.trim() && <>

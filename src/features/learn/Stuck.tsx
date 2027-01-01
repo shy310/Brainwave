@@ -24,7 +24,7 @@ export const Stuck = ({ question: q, topicId, hints }: { question: Question; top
 
   if (!open) return <Button variant="ghost" icon={<MessageCircle className="size-4" />} onClick={() => setOpen(true)}>{ts.ask}</Button>;
   return (
-    <section aria-label={ts.title} className="w-full border-t-2 border-line pt-3 animate-fade-in">
+    <section aria-label={ts.title} className="w-full pt-3 animate-fade-in">
       <div className="-mb-2 flex justify-end"><Button variant="ghost" size="icon" aria-label={t.common.close} onClick={() => setOpen(false)}><X className="size-4" aria-hidden="true" /></Button></div>
       <Suspense fallback={<WaveLoader className="mx-auto my-6" label={t.common.loading} />}>
         <ChatPanel inline inPanel quick={ts.quick} sessionKey={`bw.stuck.${q.prompt.slice(0, 200)}`} context={context} emptyTitle={ts.title} starters={ts.starters} />

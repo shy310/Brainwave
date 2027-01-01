@@ -47,13 +47,13 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-10">
+    <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-8">
       <Logo className="self-start max-sm:ms-2" />
       <Paper className="mt-20">
         <WaveHere at="ledge" tell="hello" />
-        <form onSubmit={submit} noValidate className="space-y-5">
+        <form onSubmit={submit} noValidate className="space-y-4">
           <div>
-            <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.onboarding.title}</h1>
+            <h1 className="text-title font-extrabold tracking-tight">{t.onboarding.title}</h1>
             <p className="mt-2 text-[1.0625rem] text-muted">{t.onboarding.subtitle}</p>
           </div>
           {error && <Alert tone="error">{t.auth.errors.generic}</Alert>}
@@ -81,12 +81,12 @@ export default function OnboardingPage() {
               </Select>
             )}
           </Field>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <span className="block font-semibold">{t.onboarding.language}</span>
             <Segmented<Locale> pairs label={t.onboarding.language} value={locale} onChange={setLocale}
               options={LOCALES.map((l) => ({ value: l, label: NATIVE_NAME[l] }))} />
           </div>
-          <Button type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>
+          <Button data-main type="submit" block size="lg" loading={busy}>{t.onboarding.finish}</Button>
         </form>
       </Paper>
     </div></div>

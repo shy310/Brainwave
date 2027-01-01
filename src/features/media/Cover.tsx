@@ -27,7 +27,7 @@ export const Cover = ({ kind, seed, plain, className }: { kind: MediaKind; seed:
         </svg>
       )}
       {kind === 'video' && !plain && (
-        <span className="absolute bottom-2.5 end-2.5 flex size-11 items-center justify-center rounded-full bg-white text-brand-950"><Play className="size-5 rtl:-scale-x-100" weight="fill" /></span>
+        <span className="absolute bottom-2.5 end-2.5 flex size-11 items-center justify-center rounded-full bg-white text-brand-950"><Play className="size-5 rtl:-scale-x-100" /></span>
       )}
     </div>
   );

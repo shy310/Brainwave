@@ -18,7 +18,7 @@ export const WaveRow = () => {
         <Segmented<WaveMode> fill label={tx.how} value={mode} onChange={setWaveMode} options={MODES.map((m) => ({ value: m, label: tx.modes[m] }))} />
         <p className="text-sm text-muted">{tx.hints[mode]}</p>
         {mode !== 'off' && (
-          <div role="group" aria-labelledby="wave-feel" data-wave="ledge" className="mt-24 border-t-[1.5px] border-line pt-3">
+          <div role="group" aria-labelledby="wave-feel" data-wave="ledge" className="mt-24 pt-3">
             <p id="wave-feel" className="font-semibold">{tx.feel}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {FEELINGS.map((f) => <button key={f} type="button" onClick={() => tellWave({ is: 'feel', feeling: f })} className="press min-h-11 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">{tx.feelings[f]}</button>)}

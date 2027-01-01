@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { sayDay } from '@/lib/day';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
@@ -46,18 +47,18 @@ export default function ExamsPage() {
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
-                className="press flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2 sm:gap-5">
+                className="press flex items-center gap-4 rounded-lg py-4 hover:bg-surface-2 sm:gap-4">
                 {/* A tear-off calendar leaf with the exam's day. */}
                 <span className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border-2 border-navy bg-surface text-center dark:border-brand-800" aria-hidden="true">
-                  <span className="bg-navy py-0.5 text-[0.8125rem] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
+                  <span className="bg-navy py-1 text-[0.8125rem] font-bold text-white dark:bg-brand-800">{new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { month: 'short' })}</span>
                   <span className="py-1 text-2xl font-extrabold tracking-tight leading-none tabular-nums">{new Date(`${e.date}T12:00:00`).getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xl font-extrabold tracking-tight" dir="auto">{e.title}</span>
+                  <span className="line-clamp-2 [overflow-wrap:anywhere] text-xl font-extrabold tracking-tight" dir="auto">{e.title}</span>
                   <span className="block text-sm text-muted">
-                    {new Date(`${e.date}T12:00:00`).toLocaleDateString(dateLocale(locale), { weekday: 'short', day: 'numeric', month: 'short' })}
+                    {sayDay(e.date, locale)}
                     {' · '}{te.lectures(s.lectures.length)}
-                    <span className="sm:hidden">{' · '}{s.days < 0 ? te.done : te.inDays(s.days)}</span>
+                    {s.days > 6 && <span className="sm:hidden">{' · '}{te.inDays(s.days)}</span>}
                   </span>
                 </span>
                 <span className={cn('shrink-0 rounded-lg px-3 py-1 text-sm font-semibold max-sm:hidden',

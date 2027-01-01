@@ -57,12 +57,12 @@ export default function TopicPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-8">
       <BackLink to={`/learn/course/${course.id}`} label={`${t.subjects[course.subject]} · ${t.bands[course.band]}`} />
 
       <header className="space-y-3">
         <p className="flex items-center gap-2 font-semibold text-muted"><i aria-hidden="true" className={cn('h-4 w-[5px] rounded-[3px]', meta.field)} />{unit.title[locale]}</p>
-        <h1 className="text-[2rem] leading-[1.08] sm:text-[2.6rem]">{topic.title[locale]}</h1>
+        <h1 className="text-title">{topic.title[locale]}</h1>
         <p className="text-lg text-muted">{topic.description[locale]}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <StatusText status={status} />
@@ -97,7 +97,7 @@ export default function TopicPage() {
       </nav>
 
       {!lesson.data && !lesson.loading && (
-        <section className="space-y-4 border-t-[1.5px] border-line pt-5">
+        <section className="space-y-4 pt-4">
           <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
           <Button size="lg" onClick={generate}>
@@ -107,20 +107,20 @@ export default function TopicPage() {
       )}
 
       {lesson.loading && (
-        <section className="space-y-4 border-t-[1.5px] border-line pt-5" data-wave="work" aria-busy="true">
+        <section className="space-y-4 pt-4" data-wave="work" aria-busy="true">
           <div className="flex items-center gap-3">
             
-            <p className="flex flex-col gap-1.5 font-medium text-muted" role="status">{t.learn.writingLesson}<WaveLoader /></p>
+            <p className="flex flex-col gap-2 font-medium text-muted" role="status">{t.learn.writingLesson}<WaveLoader /></p>
           </div>
           {[80, 95, 70, 88].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface-2" style={{ width: `${w}%` }} />)}
         </section>
       )}
 
       {lesson.data && !lesson.loading && (
-        <article className="space-y-10 animate-fade-in">
+        <article className="space-y-8 animate-fade-in">
           <ReadingTools key={key} id={key} parts={parts}>
-            <div className="space-y-10">
-              <div className="space-y-9">
+            <div className="space-y-8">
+              <div className="space-y-8">
                 <p data-read="hook" className="text-[1.25em] font-semibold leading-[1.45]"><RichInline text={lesson.data.hook} /></p>
                 {lesson.data.sections.map((s, i) => (
                   <section key={i} className="space-y-2">
@@ -131,7 +131,7 @@ export default function TopicPage() {
               </div>
 
               {lesson.data.example.problem && (
-                <section className="space-y-4 rounded-[var(--radius-card)] bg-surface-2 p-5 sm:p-7">
+                <section className="space-y-4 card">
                   <h2 data-read="hx" className="text-[1.35em] font-extrabold tracking-tight">{t.learn.example}</h2>
                   <Rich text={lesson.data.example.problem} readAs="x" />
                   <ol className="space-y-2">
@@ -143,16 +143,16 @@ export default function TopicPage() {
                     ))}
                   </ol>
                   {lesson.data.example.answer && (
-                    <p data-read="xa" className="border-t-2 border-line pt-3 font-semibold">{t.learn.answer}: <RichInline text={lesson.data.example.answer} /></p>
+                    <p data-read="xa" className="pt-3 font-semibold">{t.learn.answer}: <RichInline text={lesson.data.example.answer} /></p>
                   )}
                 </section>
               )}
 
               <section>
                 <h2 data-read="hk" className="mb-4 text-[1.55em] font-extrabold leading-tight tracking-tight">{t.learn.keyPoints}</h2>
-                <ul className="border-t-[1.5px] border-line">
+                <ul className="lines">
                   {lesson.data.keyPoints.map((k, i) => (
-                    <li key={i} className="flex gap-3 border-b-[1.5px] border-line py-3">
+                    <li key={i} className="flex gap-3 py-3">
                       <CheckCircle2 className="read-mark mt-1 size-5 shrink-0 text-accent-500" aria-hidden="true" />
                       <span data-read={`k${i}`}><RichInline text={k} /></span>
                     </li>
@@ -163,14 +163,14 @@ export default function TopicPage() {
           </ReadingTools>
 
           <section>
-            <h2 className="mb-4 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.learn.checkpoint}</h2>
+            <h2 className="mb-3 text-xl font-extrabold leading-tight tracking-tight">{t.learn.checkpoint}</h2>
             <QuestionCard key={lesson.data.checkpoint.prompt} question={lesson.data.checkpoint} topicId={topicId}
               onAnswered={() => markLesson(topicId)} onPractice={() => recordPractice(topicId)} />
           </section>
 
           <div className="flex flex-wrap items-center gap-2">
             {p?.lesson_done ? (
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="size-5" aria-hidden="true" />{t.learn.lessonDone}
               </span>
             ) : (

@@ -105,16 +105,16 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-7">
+    <div className="stagger mx-auto max-w-2xl space-y-8">
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}
-      <div className="flex items-center gap-4 big:flex-wrap rounded-[1.4rem] bg-tint-blue p-4 sm:p-5">
+      <div className="flex items-center gap-4 big:flex-wrap card">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white" aria-hidden="true">
           {(name.trim()[0] ?? '?').toLocaleUpperCase()}
         </span>
         <div className="min-w-0 flex-1 big:basis-[55%]">
-          <p className="truncate text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] text-xl font-extrabold tracking-tight" dir="auto">{name || t.home.greeting('')}</p>
           <p className="text-sm text-muted [overflow-wrap:anywhere]">{t.grades[profile?.grade ?? '9']}{!demo && user?.email ? ` · ${user.email}` : ''}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-label={ts.editProfile}>{ts.edit}</Button>
@@ -144,7 +144,7 @@ export default function SettingsPage() {
             <p className="text-sm text-muted">{ts.notesLanguageHint}</p>
           </div>
         </ExpandRow>
-        <ExpandRow icon={Heart} label={LIKES_TEXTS[locale].short} value={likes.length ? <span dir="auto" className="block truncate">{likes.join(', ')}</span> : LIKES_TEXTS[locale].none}>
+        <ExpandRow icon={Heart} label={LIKES_TEXTS[locale].short} value={likes.length ? <span dir="auto" className="line-clamp-2 [overflow-wrap:anywhere]">{likes.join(', ')}</span> : LIKES_TEXTS[locale].none}>
           <LikesPicker />
         </ExpandRow>
         <ExpandRow icon={Bell} label={t.notify.daily} value={reminder.enabled ? ts.reminderValue(reminder.time) : ts.off}>
@@ -177,19 +177,22 @@ export default function SettingsPage() {
           </ExpandRow>
         )}
         {!demo && supabase && user?.email && <ExpandRow icon={KeyRound} label={PASSWORD_TEXTS[locale].row}><ChangePassword /></ExpandRow>}
+        <ExpandRow icon={Download} label={MY_DATA_TEXTS[locale].row}><MyData /></ExpandRow>
+      </ListSection>
+
+      <ListSection title={ts.help}>
         {support && (
           <ListItem icon={LifeBuoy} label={ts.support} hint={t.account.supportHint}>
             <a className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line shrink-0"
               href={`mailto:${support}?subject=${encodeURIComponent('BrainWave')}`}>{t.account.support}</a>
           </ListItem>
         )}
-        <ExpandRow icon={Download} label={MY_DATA_TEXTS[locale].row}><MyData /></ExpandRow>
         <ListRow icon={ShieldCheck} label={t.landing.privacy} to="/privacy" />
-        <ListRow icon={LogOut} label={t.nav.signOut} onClick={() => void signOut()} chevron={false} />
       </ListSection>
 
-      {/* Destructive, last and on its own. */}
+      {/* The ways out, last and on their own. */}
       <ListSection>
+        <ListRow icon={LogOut} label={t.nav.signOut} onClick={() => void signOut()} chevron={false} />
         <ExpandRow icon={Trash2} danger label={demo ? t.account.deleteDemo : t.account.deleteStart}>
           <DeleteAccount />
         </ExpandRow>

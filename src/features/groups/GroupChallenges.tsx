@@ -62,10 +62,10 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
   const ranked = board ? shortBoard(rankBoard(board[game], me.id)) : [];
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-4">
+    <div className="space-y-8">
+      <section className="space-y-3">
         <div>
-          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tc.daily}</h2>
+          <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tc.daily}</h2>
           <p className="text-sm text-muted">{tc.dailyHint}</p>
         </div>
         {today.failed ? <PartFailed onRetry={today.retry} /> : !question ? <p className="text-sm text-muted">{tc.noQuestion}</p> : (
@@ -94,13 +94,13 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
             </div>
             {shownPick !== null && question.quiz?.explanation && <Rich text={question.quiz.explanation} className="text-sm" />}
             {daily && daily.answered.length > 0 && (
-              <div className="space-y-1.5 border-t-[1.5px] border-line pt-3" aria-live="polite">
+              <div className="space-y-1 pt-3" aria-live="polite">
                 <p className="text-sm font-medium">{tc.answered(daily.answered.length, members.length)}</p>
                 {/* How many, never who: a wrong answer is nobody else's business. */}
                 {shownPick !== null && daily.right !== null && <p className="text-sm">{tc.right(daily.right, daily.answered.length)}{daily.right < daily.answered.length && ` ${tc.talk}`}</p>}
-                <ul className="flex flex-wrap gap-1.5">
+                <ul className="flex flex-wrap gap-2">
                   {daily.answered.map((a) => (
-                    <li key={a.userId} className="inline-flex items-center rounded-lg bg-surface-2 px-2.5 py-1 text-sm font-semibold">
+                    <li key={a.userId} className="inline-flex items-center rounded-lg bg-surface-2 px-2 py-1 text-sm font-semibold">
                       <span dir="auto">{a.name || '—'}{a.userId === me.id ? ` (${tc.you})` : ''}</span>
                     </li>
                   ))}
@@ -111,10 +111,10 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         )}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-3">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tc.board}</h2>
+            <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tc.board}</h2>
             <p className="text-sm text-muted">{tc.boardHint}</p>
           </div>
         </div>
@@ -125,9 +125,9 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
         {ranked.length > 0 && (
           <ol className="rows" aria-label={`${tc.board}: ${t.game[game].name}`}>
             {ranked.map((r) => (
-              <li key={r.userId} className={cn('flex items-center gap-3 border-b-[1.5px] border-line px-2 py-2.5', r.you && 'bg-surface-2 font-bold')}>
+              <li key={r.userId} className={cn('flex items-center gap-3 px-2 py-2', r.you && 'bg-surface-2 font-bold')}>
                 <span data-place={r.place ?? ''} className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold tracking-tight tabular-nums', r.place === 1 ? 'bg-accent-300 text-[#0b2559]' : r.place && 'bg-surface text-fg ring-1 ring-inset ring-line')}>{r.place}</span>
-                <span className="min-w-0 flex-1 truncate" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
+                <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{r.name || '—'}{r.you ? ` (${tc.you})` : ''}</span>
                 <span className="shrink-0 tabular-nums">{r.best}</span>
               </li>
             ))}

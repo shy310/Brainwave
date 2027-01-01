@@ -17,14 +17,14 @@ export default function DeleteAccountInfoPage() {
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 space-y-6 max-sm:mx-3">
-        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{ta.publicTitle}</h1>
-        <div className="space-y-4 border-t-[1.5px] border-line pt-5 text-[1.0625rem]">
+      <main id="main" className="mx-auto max-w-2xl rounded-[var(--radius-card)] bg-surface p-4 sm:p-8 space-y-6 max-sm:mx-3">
+        <h1 className="text-title font-extrabold tracking-tight">{ta.publicTitle}</h1>
+        <div className="space-y-4 pt-4 text-[1.0625rem]">
           <ol className="list-decimal space-y-2 ps-6">{ta.publicSteps.map((s, i) => <li key={i}>{s}</li>)}</ol>
           <p className="text-muted">{ta.publicWhat}</p>
           <p className="text-muted">{email ? ta.publicHelp(email) : ta.publicNoEmail}</p>
         </div>
-        <Link to="/settings" className="press inline-flex h-12 items-center rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">{t.nav.settings}</Link>
+        <Link to="/settings" className="press inline-flex h-12 items-center rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">{t.nav.settings}</Link>
       </main>
     </div>
   );

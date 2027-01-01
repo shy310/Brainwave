@@ -22,7 +22,7 @@ const inline = (nodes: Inline[]): ReactNode[] => nodes.map((n, i) => {
     case 'br': return <br key={i} />;
     case 'strong': return <strong key={i} className="font-semibold">{inline(n.c)}</strong>;
     case 'em': return <em key={i}>{inline(n.c)}</em>;
-    case 'code': return <code key={i} dir="ltr" className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em]">{n.v}</code>;
+    case 'code': return <code key={i} dir="ltr" className="rounded bg-surface-2 px-2 py-1 font-mono text-[0.9em]">{n.v}</code>;
     case 'math': return <Math key={i} tex={n.v} />;
   }
 });
@@ -49,7 +49,7 @@ const block = (b: Block, i: number, underCode?: UnderCode, readAs?: string): Rea
       return under ? <div key={i} className="space-y-2">{pre}{under}</div> : pre;
     }
     case 'math': return id ? <div key={i} data-read={id}><Math tex={b.v} display /></div> : <Math key={i} tex={b.v} display />;
-    case 'quote': return <blockquote key={i} data-read={id} className="rounded-xl bg-surface-2 px-4 py-2.5 text-muted">{inline(b.c)}</blockquote>;
+    case 'quote': return <blockquote key={i} data-read={id} className="rounded-xl bg-surface-2 px-4 py-2 text-muted">{inline(b.c)}</blockquote>;
   }
 };
 

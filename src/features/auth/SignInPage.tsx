@@ -155,18 +155,18 @@ export default function SignInPage() {
     <div className="min-h-dvh bg-ground">
       {/* What the app is for, and what comes out of it, before anything has to be scrolled. */}
       <div>
-        <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
           <header className="flex items-center gap-3">
             <Logo />
             <span className="flex-1" />
             <LanguageToggle />
             {!auth.demo && <button type="button" onClick={() => goTo('signin')} className="hidden h-11 rounded-xl px-4 bg-surface font-semibold hover:bg-surface-2 sm:block">{t.landing.signIn}</button>}
           </header>
-          <main className="grid grid-cols-1 items-center gap-2 pb-10 pt-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-14 lg:pt-4">
+          <main className="grid grid-cols-1 items-center gap-2 pb-8 pt-6 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-12 lg:pt-4">
             <div>
-              <h1 className="max-w-[14ch] text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">{t.landing.title}</h1>
-              <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted sm:text-xl">{t.landing.body}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <h1 className="text-title sm:max-w-[14ch] font-extrabold tracking-tight sm:text-6xl sm:leading-[1.02]">{t.landing.title}</h1>
+              <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted sm:text-xl">{t.landing.body}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
                 {auth.demo ? (
                   <Button size="xl" onClick={auth.startDemo}>{t.auth.demoStart}</Button>
                 ) : (
@@ -186,11 +186,11 @@ export default function SignInPage() {
       </div>
 
       {/* The rest lies on the white sheet, like every page of the app. */}
-      <div className="mx-auto max-w-[80rem] rounded-[1.75rem] bg-surface sm:rounded-[2.5rem] xl:w-[calc(100%-3rem)]">
-      <div className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:space-y-24 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-[80rem] rounded-[var(--radius-card)] bg-surface xl:w-[calc(100%-3rem)]">
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8  sm:px-6 sm:py-8">
         <section id="try" aria-labelledby="try-title" className="scroll-mt-6 space-y-6">
           <div>
-            <h2 id="try-title" className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h2>
+            <h2 id="try-title" className="text-title font-extrabold tracking-tight sm:text-4xl">{tx.title}</h2>
             <p className="mt-3 text-lg text-muted">{tx.body}</p>
           </div>
           <Suspense fallback={<div className="min-h-[46rem] lg:min-h-[34rem]" />}><TryNow /></Suspense>
@@ -201,16 +201,16 @@ export default function SignInPage() {
         <Languages />
 
         {/* Start: the form to sign in or make an account. */}
-        <section id="start" aria-labelledby="start-title" className="scroll-mt-6 rounded-[1.75rem] bg-brand-600 p-4 text-white sm:rounded-[2.25rem] sm:p-10">
+        <section id="start" aria-labelledby="start-title" className="scroll-mt-6 rounded-[var(--radius-card)] bg-brand-600 p-4 text-white sm:p-8">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-14">
             <div>
               <div>
-                <h2 id="start-title" className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.landing.join.title}</h2>
+                <h2 id="start-title" className="text-title font-extrabold tracking-tight sm:text-4xl">{t.landing.join.title}</h2>
                 <p className="mt-2 max-w-md text-lg text-white">{t.landing.join.body}</p>
               </div>
             </div>
             <div ref={panel}>
-              <div className="w-full rounded-[1.5rem] bg-surface p-5 text-fg sm:p-7">
+              <div className="w-full rounded-[var(--radius-card)] bg-surface p-4 text-fg sm:p-6">
                 {auth.demo ? (
                   <div className="space-y-4">
                     {notice && <Alert tone="success">{notice}</Alert>}
@@ -242,12 +242,12 @@ export default function SignInPage() {
                       {(id, d) => <Input id={id} aria-describedby={d} aria-invalid={Boolean(bad.password)} type="password" required dir="ltr" minLength={mode === 'signup' ? 8 : undefined}
                         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => { setPassword(e.target.value); setBad(b => ({ ...b, password: undefined })); }} />}
                     </Field>
-                    {child && <div className="space-y-2 border-t-[1.5px] border-line pt-4"><p className="text-[0.9375rem] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
+                    {child && <div className="space-y-2 pt-4"><p className="text-[0.9375rem] text-muted">{ax.parentBody}</p><ParentEmail value={parent} onChange={setParent} wrong={wrong} /></div>}
                     </>}
                     {mode === 'signin' && (
                       <button type="button" onClick={forgot} className="min-h-11 text-sm font-medium text-link hover:underline ">{t.auth.forgot}</button>
                     )}
-                    <Button type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : asking ? t.common.continue : t.auth.signUp}</Button>
+                    <Button data-main type="submit" block size="lg" loading={busy}>{mode === 'signin' ? t.auth.signIn : asking ? t.common.continue : t.auth.signUp}</Button>
                     <p className="text-center text-sm text-muted">
                       {mode === 'signin' ? t.auth.noAccount : t.auth.haveAccount}{' '}
                       <button type="button" className="font-medium text-link hover:underline "
@@ -282,14 +282,14 @@ const HowItWorks = () => {
   const th = useT().landing.how;
   return (
     <section aria-labelledby="how" className="space-y-8">
-      <h2 id="how" className="max-w-2xl text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{th.title}</h2>
+      <h2 id="how" className="max-w-2xl text-title font-extrabold tracking-tight sm:text-4xl">{th.title}</h2>
       <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {th.steps.map((step, i) => (
-          <li key={i} className={cn('flex gap-4 rounded-[1.5rem] p-5 lg:block lg:p-6', HUES[STEP_HUES[i % 4]].field)}>
-            <span aria-hidden="true" className={cn("flex size-12 shrink-0 items-center justify-center rounded-[1rem] text-xl font-extrabold text-white lg:mb-5 lg:size-14 lg:text-2xl", HUES[STEP_HUES[i % 4]].sign)}>{i + 1}</span>
+          <li key={i} className={"card flex gap-4 lg:block"}>
+            <span aria-hidden="true" className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold text-white lg:mb-4 lg:size-14 lg:text-2xl", HUES[STEP_HUES[i % 4]].sign)}>{i + 1}</span>
             <div>
               <h3 className="text-xl font-extrabold tracking-tight">{step.t}</h3>
-              <p className="mt-1.5 text-[1.0625rem] text-fg/80">{step.b}</p>
+              <p className="mt-1 text-[1.0625rem] text-fg/80">{step.b}</p>
             </div>
           </li>
         ))}
@@ -303,30 +303,30 @@ const Showcase = () => {
   const tl = useT().landing;
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <Feature hue="teal" title={tl.tutor.title} body={tl.tutor.body}>
-        <p className="ms-auto w-fit max-w-[85%] rounded-xl rounded-ee-sm bg-brand-600 px-4 py-2.5 text-white">{tl.tutor.q}</p>
-        <p className="w-fit max-w-[85%] rounded-xl rounded-es-sm bg-surface px-4 py-2.5">{tl.tutor.a}</p>
+      <Feature title={tl.tutor.title} body={tl.tutor.body}>
+        <p className="ms-auto w-fit max-w-[85%] rounded-xl rounded-ee-sm bg-brand-600 px-4 py-2 text-white">{tl.tutor.q}</p>
+        <p className="w-fit max-w-[85%] rounded-xl rounded-es-sm bg-surface px-4 py-2">{tl.tutor.a}</p>
         <p className="flex items-center gap-2 pt-1 text-sm font-semibold text-link"><Mic className="size-5" />{tl.tutor.talk}</p>
       </Feature>
-      <Feature hue="mint" title={tl.podcast.title} body={tl.podcast.body}>
-        <div className="space-y-4 rounded-[var(--radius-card)] bg-navy p-5 text-white">
+      <Feature title={tl.podcast.title} body={tl.podcast.body}>
+        <div className="space-y-4 rounded-[var(--radius-card)] bg-navy p-4 text-white">
           <div className="flex items-center gap-4">
             <HostFace host={0} talks speaking={false} className="size-14 shrink-0" />
             <div className="min-w-0 flex-1"><p className="text-sm text-on-navy">{tl.podcast.now}</p><p className="text-lg font-extrabold leading-snug tracking-tight">{tl.podcast.ep}</p></div>
             <HostFace host={1} talks={false} speaking={false} className="size-11 shrink-0" />
           </div>
           <div className="h-2.5 overflow-hidden rounded bg-white/25"><div className="h-full w-2/5 bg-accent-400" /></div>
-          <p className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 font-semibold"><Hand className="size-5" />{tl.podcast.hand}</p>
+          <p className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-semibold"><Hand className="size-5" />{tl.podcast.hand}</p>
         </div>
       </Feature>
     </div>
   );
 };
 
-const Feature = ({ hue, title, body, children }: { hue: Hue; title: string; body: string; children: ReactNode }) => (
-  <section className={cn('flex min-w-0 flex-col gap-6 rounded-[1.75rem] p-5 sm:p-8', HUES[hue].field)}>
+const Feature = ({ title, body, children }: { title: string; body: string; children: ReactNode }) => (
+  <section className={"card flex min-w-0 flex-col gap-6"}>
     <div>
-      <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight sm:text-3xl">{title}</h2>
+      <h2 className="text-title font-extrabold tracking-tight">{title}</h2>
       <p className="mt-2 max-w-[48ch] text-[1.0625rem] text-fg/80">{body}</p>
     </div>
     <div className="mt-auto min-w-0 space-y-3" aria-hidden="true">{children}</div>
@@ -339,14 +339,14 @@ const Subjects = () => {
   return (
     <section aria-labelledby="subjects" className="space-y-8">
       <div className="max-w-2xl">
-        <h2 id="subjects" className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.landing.learn.title}</h2>
+        <h2 id="subjects" className="text-title font-extrabold tracking-tight sm:text-4xl">{t.landing.learn.title}</h2>
         <p className="mt-3 text-lg text-muted">{t.landing.learn.body}</p>
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SUBJECTS.map((s) => (
-          <li key={s} className="group overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
-            <div className={cn('px-3 pt-3', SUBJECT_META[s].field)}><SubjectArt subject={s} className="h-20 w-full" /></div>
-            <p className="px-3 py-2.5 font-semibold">{t.subjects[s]}</p>
+          <li key={s} className="group overflow-hidden rounded-[var(--radius-card)] bg-surface-2">
+            <div className={cn('px-4 pt-4', SUBJECT_META[s].field)}><SubjectArt subject={s} className="h-20 w-full" /></div>
+            <p className="px-4 py-3 font-semibold">{t.subjects[s]}</p>
           </li>
         ))}
       </ul>
@@ -361,11 +361,11 @@ const Languages = () => {
   return (
     <section aria-labelledby="langs" className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-14">
       <div>
-        <h2 id="langs" className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{t.landing.langs.title}</h2>
+        <h2 id="langs" className="text-title font-extrabold tracking-tight sm:text-4xl">{t.landing.langs.title}</h2>
         <p className="mt-3 max-w-[46ch] text-lg text-muted">{t.landing.langs.body}</p>
       </div>
       <ul className="grid grid-cols-2 gap-3" aria-hidden="true">
-        {hello.map(([w, lang, dir]) => <li key={w} lang={lang} dir={dir} className="rounded-[1.5rem] bg-surface-2 px-5 pb-7 pt-5 text-[2.3rem] font-extrabold leading-tight tracking-tight sm:text-5xl">{w}</li>)}
+        {hello.map(([w, lang, dir]) => <li key={w} lang={lang} dir={dir} className="rounded-[var(--radius-card)] bg-surface-2 px-4 pb-6 pt-4 text-[2.3rem] font-extrabold leading-tight tracking-tight sm:text-5xl">{w}</li>)}
       </ul>
     </section>
   );

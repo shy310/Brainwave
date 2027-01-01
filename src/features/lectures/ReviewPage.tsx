@@ -1,4 +1,5 @@
 import { WaveHere } from '@/wave/Here';
+import { sayTime } from '@/lib/day';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { linkButton } from '@/ui/linkButton';
@@ -22,7 +23,6 @@ import { buildQueue, nextSet, preview, type CardState, type Rating } from '@shar
 import { lectureTitle } from './title';
 import { lectureRepo } from './repo';
 import { rate, reviewCards, unrate, reviewRepo, type ReviewCard } from './reviews';
-import { dateLocale } from '@shared/locales';
 import { primeAudio, useCloudVoices } from '@/features/media/cloudVoice';
 import { useVoices } from '@/features/media/speech';
 import { voiceFor } from '@/features/media/sayAll';
@@ -136,16 +136,16 @@ export default function ReviewPage() {
   const nextDue = () => {
     const soonest = Math.min(...[...(states?.values() ?? [])].map((s) => s.due));
     if (!Number.isFinite(soonest)) return '';
-    return new Date(soonest).toLocaleString(dateLocale(locale), { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return sayTime(soonest, locale);
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-4">
       {card || (!queue && !error) || reviewed > 0 ? (
         // While reviewing, the card is the page: the answer keys fit on a phone without scrolling.
         <div className="space-y-1">
           <BackLink to="/study" label={t.nav.study} />
-          <h1 className="text-2xl font-extrabold">{tr.title}</h1>
+          <h1 className="text-title font-extrabold">{tr.title}</h1>
         </div>
       ) : <ToolHero tool="review" back={{ to: '/study', label: t.nav.study }} title={tr.title} subtitle={tr.explain} />}
 
@@ -153,11 +153,11 @@ export default function ReviewPage() {
       {!queue && !error && <Loading label={t.common.loading} />}
 
       {queue && !card && rest.length > 0 && (
-        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+        <div className="card" aria-live="polite">
           <WaveHere />
-          <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tr.setDone}</p>
-          <p className="mt-1.5 text-[1.0625rem] text-muted">{tr.doneBody(cards)} {tr.setRest(rest.length)}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <p className="text-xl font-extrabold tracking-tight">{tr.setDone}</p>
+          <p className="mt-1 text-[1.0625rem] text-muted">{tr.doneBody(cards)} {tr.setRest(rest.length)}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button size="lg" onClick={anotherSet}>{tr.setMore(nextSet(rest).set.length)}</Button>
             <Link to="/" className={cn(linkButton, 'text-link hover:bg-surface-2 ')}>{tr.setStop}</Link>
           </div>
@@ -166,10 +166,10 @@ export default function ReviewPage() {
       )}
 
       {queue && !card && !rest.length && (
-        <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+        <div className="card" aria-live="polite">
           {reviewed ? <WaveHere /> : <WaveHere at="ledge" tell="hello" />}
-          <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
-          {reviewed > 0 && <p className="mt-1.5 text-[1.0625rem] text-muted">{tr.doneBody(cards)}</p>}
+          <p className="text-xl font-extrabold tracking-tight">{reviewed ? tr.done : total ? tr.none : tr.noCards}</p>
+          {reviewed > 0 && <p className="mt-1 text-[1.0625rem] text-muted">{tr.doneBody(cards)}</p>}
           {total > 0 && nextDue() && <p className="mt-1 text-muted">{tr.next(nextDue())}</p>}
           {total === 0 && !reviewed && <div className="mt-4"><ExampleLectureButton variant="primary" onAdded={() => setAdded((n) => n + 1)} /></div>}
           {undoButton}
@@ -178,7 +178,7 @@ export default function ReviewPage() {
 
       {card && (
         <CardRound full onLeave={() => void navigate('/study')} done={reviewed / (reviewed + queue!.length)} tools={undoButton}
-          count={<span className="flex items-center gap-3 font-semibold tabular-nums">{tr.left(queue!.length)}{!states?.has(card.key) && <span className="rounded-lg bg-surface px-2.5 py-1 text-[0.90625rem] text-link">{tr.isNew}</span>}</span>}
+          count={<span className="flex items-center gap-3 font-semibold tabular-nums">{tr.left(queue!.length)}{!states?.has(card.key) && <span className="rounded-lg bg-surface px-2 py-1 text-[0.90625rem] text-link">{tr.isNew}</span>}</span>}
           under={flipped && <SwipeHint keys={3} />}
           keys={flipped ? (
             <div ref={showKeys} className="grid scroll-mb-6 grid-cols-3 gap-2">
@@ -193,7 +193,7 @@ export default function ReviewPage() {
             {canHear && <Button variant="ghost" icon={<Headphones className="size-5" />} onClick={openEar}>{EAR_TEXTS[locale].title}</Button>}
           </div>}>
           <FlipCard flipped={flipped} onFlip={flip} cardId={`${card.key}-${reviewed}`} swipe={{ again: tr.again, knew: tr.good, onSwipe: (knew) => void answer(knew ? 'good' : 'again') }} hint={!flipped && t.lectures.flip} meta={t.lectures.study.from(card.lectureTitle)}>
-            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
+            <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-xl font-extrabold tracking-tight')} />
           </FlipCard>
         </CardRound>
       )}

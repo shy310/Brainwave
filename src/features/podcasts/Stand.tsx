@@ -13,15 +13,15 @@ export type Side = 0 | 1 | 2;
 export const TakeASide = ({ stand, locale, onPick }: { stand: Stand; locale: Locale; onPick: (side: Side) => void }) => {
   const tx = STAND_TEXTS[locale];
   return (
-    <div className="animate-fade-in space-y-3 rounded-xl bg-accent-400 p-4 text-brand-950 short:space-y-2 short:px-3 short:py-2.5 sm:p-5">
+    <div className="animate-fade-in space-y-3 rounded-xl bg-accent-400 p-4 text-brand-950 short:space-y-2 short:px-3 short:py-2 sm:p-4">
       <div className="space-y-1">
         <h2 className="font-semibold short:text-sm">{tx.before}</h2>
         <p className="text-xl font-extrabold tracking-tight leading-snug short:text-lg short:leading-tight sm:text-2xl" dir="auto">{ltr(stand.question)}</p>
         <p className="text-sm">{tx.beforeBody}</p>
       </div>
-      <div className="grid grid-cols-1 gap-2 short:gap-1.5 sm:grid-cols-2" role="group" aria-label={tx.before}>
+      <div className="grid grid-cols-1 gap-2 short:gap-2 sm:grid-cols-2" role="group" aria-label={tx.before}>
         {stand.sides.map((s, i) => (
-          <button key={i} type="button" onClick={() => onPick(i as Side)} className="press min-h-12 rounded-xl bg-white px-4 py-2.5 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 short:min-h-11 short:py-1.5 sm:text-lg">
+          <button key={i} type="button" onClick={() => onPick(i as Side)} className="press min-h-12 rounded-xl bg-white px-4 py-2 text-start text-base font-semibold text-brand-950 hover:bg-brand-50 short:min-h-11 short:py-2 sm:text-lg">
             <span dir="auto">{ltr(s)}</span>
           </button>
         ))}
@@ -44,8 +44,8 @@ export const StandNow = ({ stand, locale, before }: { stand: Stand; locale: Loca
     </div>
   );
   return (
-    <section data-testid="stand-now" className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4 sm:p-5">
-      <h2 className="text-lg font-extrabold tracking-tight">{tx.now}</h2>
+    <section data-testid="stand-now" className="animate-fade-in space-y-3 rounded-[var(--radius-card)] bg-surface p-4">
+      <h2 className="text-xl font-extrabold tracking-tight">{tx.now}</h2>
       {now === null ? (
         <>
           <p className="leading-snug" dir="auto">{ltr(stand.question)}</p>

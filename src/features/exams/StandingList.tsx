@@ -18,14 +18,14 @@ export const StandingList = ({ rows, title, className }: { rows: Standing[]; tit
   return (
     <section aria-label={ts.title} className={cn('space-y-2 text-start', className)}>
       <div className="space-y-1">
-        <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.title}</h2>
+        <h2 className="text-xl font-extrabold leading-tight tracking-tight">{ts.title}</h2>
         <p className="text-muted">{ts.hint}</p>
       </div>
       <ul className="rows">
         {shown.map((r) => (
           <li key={r.lectureId}>
-            <Link to={`/lectures/${r.lectureId}`} className="press flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-3 hover:bg-surface-2 focus-visible:-outline-offset-2">
-              <span className="min-w-0 flex-1 space-y-1.5">
+            <Link to={`/lectures/${r.lectureId}`} className="press flex min-h-14 items-center gap-3 py-3 hover:bg-surface-2 focus-visible:-outline-offset-2">
+              <span className="min-w-0 flex-1 space-y-1">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <bdi className="min-w-0 text-[1.0625rem] font-semibold [overflow-wrap:anywhere]">{title(r.lectureId)}</bdi>
                   <span className="text-sm tabular-nums text-muted">{r.asked ? ts.right(r.right, r.asked) : ts.notYet}</span>

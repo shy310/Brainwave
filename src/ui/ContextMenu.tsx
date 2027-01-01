@@ -58,11 +58,11 @@ export const ContextMenu = ({ menu, onClose }: { menu: ContextMenuState | null; 
     <div ref={ref} role="menu" aria-label={menu.label}
       // It grows out of the spot you clicked or pressed.
       style={pos ? { left: pos.left, top: pos.top, transformOrigin: `${menu.x - pos.left}px ${menu.y - pos.top}px` } : { left: -9999, top: -9999 }}
-      className={cn('fixed z-[60] max-h-[calc(100dvh-1rem)] min-w-56 max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5 animate-pop-in', POP_LOOK)}>
+      className={cn('fixed z-[60] max-h-[calc(100dvh-1rem)] min-w-56 max-w-[calc(100vw-1rem)] overflow-y-auto p-2 animate-pop-in', POP_LOOK)}>
       {menu.items.map((it, i) => (
         <button key={i} type="button" role="menuitem" tabIndex={-1}
           onClick={() => { onClose(); it.onSelect(); }}
-          className={cn('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
+          className={cn('flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm font-medium outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
             it.danger && 'text-rose-600 dark:text-rose-300', it.danger && i > 0 && 'mt-1 border-t border-line pt-3')}>
           <span className={cn('[&>svg]:size-4', it.danger ? '' : 'text-muted')} aria-hidden="true">{it.icon}</span>{it.label}
         </button>

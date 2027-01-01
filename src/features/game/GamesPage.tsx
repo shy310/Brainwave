@@ -26,16 +26,16 @@ import { isYoung } from '@shared/grades';
 import { played, shelves } from './shelf';
 import { SHELF_TEXTS } from './shelfTexts';
 
-const LARGE = 'text-[1.6rem] font-extrabold leading-tight tracking-tight';
+const LARGE = 'text-xl font-extrabold tracking-tight';
 
 const Row = ({ checked, onClick, icon: Icon, label, hint, role = 'radio' }: {
   checked: boolean; onClick: () => void; icon: IconType; label: string; hint: string; role?: 'radio' | 'checkbox';
 }) => (
   <button type="button" role={role} aria-checked={checked} onClick={onClick}
-    className="flex min-h-14 w-full items-center gap-3.5 py-2.5 text-start hover:text-link focus-visible:-outline-offset-2">
+    className="flex min-h-14 w-full items-center gap-3 py-2 text-start hover:text-link focus-visible:-outline-offset-2">
     <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
     <span className="min-w-0 flex-1">
-      <span className="block truncate font-semibold" dir="auto">{label}</span>
+      <span className="line-clamp-2 [overflow-wrap:anywhere] font-semibold" dir="auto">{label}</span>
       <span className="block text-sm text-muted">{hint}</span>
     </span>
     <span className={cn('flex size-6 shrink-0 items-center justify-center border-2 transition-colors',
@@ -105,7 +105,7 @@ export default function GamesPage() {
   const query = (folder ? new URLSearchParams({ folder }) : params).toString();
 
   return (
-    <div className="stagger mx-auto max-w-3xl space-y-10">
+    <div className="stagger mx-auto max-w-3xl space-y-8">
       <ToolHero tool="games" back={visitor ? { to: '/signin', label: t.nav.home } : { to: '/explore', label: t.nav.explore }} title={tg.title} subtitle={visitor ? tx.open : tg.subtitle} />
 
       {/* Always there, also for a student without a single lecture. */}
@@ -121,8 +121,8 @@ export default function GamesPage() {
             <li key={g}>
               <Link to={`/play/${g}`} className="press group block">
                 <span className="block aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] sm:aspect-[16/9]"><Scene game={g} /></span>
-                <span className="mt-2.5 block text-lg font-extrabold leading-snug tracking-tight group-hover:text-link sm:text-xl">{tg[g].name}</span>
-                <span className="mt-0.5 block text-sm text-muted">{g === before[0] && <strong className="font-semibold text-link">{tx.last}. </strong>}{tg[g].body}</span>
+                <span className="mt-2 block text-lg font-extrabold leading-snug tracking-tight group-hover:text-link sm:text-xl">{tg[g].name}</span>
+                <span className="mt-1 block text-sm text-muted">{g === before[0] && <strong className="font-semibold text-link">{tx.last}. </strong>}{tg[g].body}</span>
               </Link>
             </li>
           ))}
@@ -134,12 +134,12 @@ export default function GamesPage() {
           <h2 id={`shelf-${shelf}`} className="text-xl font-extrabold tracking-tight">{tx[shelf]}</h2>
           <ul className="cards sm:grid-cols-2">
             {games.map((g) => (
-              <li key={g} className="border-b-[1.5px] border-line">
+              <li key={g}>
                 <Link to={`/play/${g}`} className="group flex min-h-20 items-center gap-4 py-3 max-[22.4375rem]:gap-3">
                   <span className="block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl max-[22.4375rem]:w-16 sm:w-28"><Scene game={g} still /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold leading-snug group-hover:text-link">{tg[g].name}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-muted">{tg[g].body}</span>
+                    <span className="mt-1 block text-sm leading-snug text-muted">{tg[g].body}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
                 </Link>
@@ -159,10 +159,10 @@ export default function GamesPage() {
       )}
 
       {options && options.all > 0 && (
-        <div ref={own} className="scroll-mt-20 space-y-6 border-t-[1.5px] border-line pt-5">
+        <div ref={own} className="scroll-mt-20 space-y-8">
           <h2 className={LARGE}>{tg.fromLectures}</h2>
           <ListSection title={tg.source}>
-            <div role="radiogroup" aria-label={tg.source} className="divide-y divide-line">
+            <div role="radiogroup" aria-label={tg.source} className="lines">
               <Row checked={folder === 'all'} onClick={() => set({ folder: 'all' })} icon={Library} label={tg.allLectures} hint={tg.questions(options.all)} />
               {options.folders.map(({ f, n }) => (
                 <Row key={f.id} checked={folder === f.id} onClick={() => set({ folder: f.id })} icon={FolderIcon} label={f.name} hint={tg.questions(n)} />
@@ -173,7 +173,7 @@ export default function GamesPage() {
               )}
             </div>
             {picking && (
-              <div role="group" aria-label={tg.pickLectures} className="divide-y divide-line border-t border-line ps-9">
+              <div role="group" aria-label={tg.pickLectures} className="lines ps-8">
                 {options.lectures.map(({ l, n }) => (
                   <Row key={l.id} role="checkbox" checked={picked.has(l.id)} onClick={() => toggle(l.id)} icon={BookOpen} label={title(l)} hint={tg.questions(n)} />
                 ))}
@@ -191,8 +191,8 @@ export default function GamesPage() {
                 const body = (
                   <>
                     <GameArt game={g} className={cn('w-full rounded-[var(--radius-card)]', g === 'dive' ? 'h-36 sm:h-44' : 'h-32')} />
-                    <span className="mt-2.5 block text-lg font-extrabold leading-snug tracking-tight group-hover:text-link sm:text-xl">{tg[g].name}</span>
-                    <span className="mt-0.5 block text-sm text-muted">{tg[g].body}</span>
+                    <span className="mt-2 block text-lg font-extrabold leading-snug tracking-tight group-hover:text-link sm:text-xl">{tg[g].name}</span>
+                    <span className="mt-1 block text-sm text-muted">{tg[g].body}</span>
                     {best > 0 && <span className="mt-1 block text-sm font-semibold">{g === 'dive' ? tg.dive.best(best) : tg.best(best)}</span>}
                   </>
                 );
@@ -205,7 +205,7 @@ export default function GamesPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-extrabold tracking-tight">{tg.glide.name} · {tg.rush.name}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">{tg.glide.name} · {tg.rush.name}</h2>
             <ol className="space-y-2">
               {tg.how.map((h, i) => <li key={i} className="flex gap-3"><span className="w-5 shrink-0 font-extrabold text-link" aria-hidden="true">{i + 1}</span><span>{h}</span></li>)}
             </ol>

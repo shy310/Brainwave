@@ -265,7 +265,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
       {!verdict.correct && source && <div className="mt-3">{source}</div>}
       {others.length > 0 && (
         <details className="mt-3">
-          <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold">{t.quiz.others}</summary>
+          <summary className="w-fit cursor-pointer rounded py-2 font-semibold">{t.quiz.others}</summary>
           <dl className="mt-1 space-y-2">
             {others.map((i) => (
               <div key={i}><dt className="font-medium" dir="auto"><RichInline text={question.options[i]} /></dt><dd dir="auto"><RichInline text={question.whyNot![i]} /></dd></div>
@@ -273,7 +273,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
           </dl>
         </details>
       )}
-      <ReportButton kind="question" className="-ms-2.5 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
+      <ReportButton kind="question" className="-ms-2 mt-1" text={() => [question.prompt, ...question.options, `= ${question.kind === 'choice' ? question.options[question.correctIndex] ?? question.answer : question.answer}`, question.explanation].join('\n')} />
     </>
   );
   /** In the sheet the talk starts from the button at the bottom, and the sheet makes room for it. */
@@ -292,7 +292,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
       )}
 
       {extras && (
-        <div className="flex flex-wrap gap-2 border-t-[1.5px] border-line pt-4">
+        <div className="flex flex-wrap gap-2 pt-4">
           {!steps.data && (
             <Button variant="secondary" size="sm" icon={<ListOrdered className="size-4" />} loading={steps.loading} onClick={() => { dock.current?.grow(); void loadSteps(); }}>
               {t.quiz.showSteps}
@@ -311,7 +311,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
 
       {steps.error && <Alert tone="error">{steps.error}</Alert>}
       {steps.data && (
-        <section ref={docked ? intoView : undefined} className="border-t-2 border-line pt-4" aria-label={t.quiz.steps}>
+        <section ref={docked ? intoView : undefined} className="pt-4" aria-label={t.quiz.steps}>
           <h3 className="mb-3 text-xl font-extrabold tracking-tight">{t.quiz.steps}</h3>
           <ol className="space-y-3">
             {steps.data.steps.map((s, i) => (
@@ -332,7 +332,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
       {practice.loading && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{t.quiz.makingPractice}</p>}
       {practice.error && <Alert tone="error">{practice.error}</Alert>}
       {practice.data && (
-        <section ref={docked ? intoView : undefined} className="border-t-2 border-line pt-5" aria-label={t.quiz.practiceTitle}>
+        <section ref={docked ? intoView : undefined} className="pt-4" aria-label={t.quiz.practiceTitle}>
           <p className="mb-3 font-semibold text-link">{t.quiz.practiceTitle}</p>
           <QuestionCard main nested key={practice.data.prompt} question={practice.data} topicId={topicId} extras={false}
             onAnswered={() => onPractice?.()} />
@@ -348,13 +348,13 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
   );
   const showIt = miss && <Button variant="secondary" size={docked ? 'sm' : 'md'} disabled={checking} onClick={show}>{tr.show}</Button>;
   const hint = hintsShown < hints.length && (
-    <Button variant="ghost" className={docked ? '-ms-2 gap-1.5! px-2!' : undefined} icon={<Lightbulb className="size-5 shrink-0" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
+    <Button variant="ghost" className={docked ? '-ms-2 gap-2! px-2!' : undefined} icon={<Lightbulb className="size-5 shrink-0" />} onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); }}>
       {hintsShown === 0 ? t.quiz.hint : t.quiz.anotherHint}
     </Button>
   );
 
   const card = (
-    <div className={cn('space-y-5', !nested && 'rounded-[1.25rem] border-2 border-line bg-surface p-4 sm:p-7')}>
+    <div className={cn('space-y-4', !nested && 'card')}>
       {wave && <WaveHere at="card" tell="question" />}
       <div ref={asked} className="flex items-start gap-3">
         <div className={cn('min-w-0 flex-1 rounded-lg', voice.at === 'q' && 'saying')}>
@@ -364,7 +364,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         {voice.can && (
           <button type="button" onClick={voice.press} aria-label={voice.at === null ? voice.texts.say : voice.texts.stop} title={voice.at === null ? voice.texts.say : voice.texts.stop}
             className={cn('press flex size-11 shrink-0 items-center justify-center rounded-xl', voice.at === null ? 'bg-surface-2 text-link hover:bg-line' : 'bg-brand-600 text-white')}>
-            {voice.at === null ? <Volume2 className="size-5" weight="fill" /> : <Square className="size-4" weight="fill" />}
+            {voice.at === null ? <Volume2 className="size-5" /> : <Square className="size-4" />}
           </button>
         )}
       </div>
@@ -374,7 +374,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
           <div role="radiogroup" aria-label={t.quiz.yourAnswer} onKeyDown={onKeys}
             // Short answers sit two by two, like answer tiles; anything longer (or with maths) gets a full row.
             // On a narrow phone they only do so when the longest word fits next to its letter.
-            className="grid gap-2.5" style={{ gridTemplateColumns: question.options.every((o) => o.length <= 24 && !o.includes('$'))
+            className="grid gap-2" style={{ gridTemplateColumns: question.options.every((o) => o.length <= 24 && !o.includes('$'))
               ? `repeat(auto-fit, minmax(min(100%, max(${(5 + Math.max(...question.options.flatMap((o) => o.split(/\s+/)).map((w) => w.length)) * 0.65).toFixed(1)}rem, calc(50% - 0.7rem))), 1fr))` : undefined }}>
             {question.options.map((opt, i) => {
               const isAnswer = answered && i === question.correctIndex;
@@ -385,7 +385,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
                 <button key={i} ref={i === question.correctIndex ? right : undefined} type="button" role="radio" aria-checked={choice === i} disabled={answered || tried}
                   onClick={() => { setChoice(i); voice.sayOption(i); }}
                   className={cn(docked && 'scroll-mb-[calc(var(--dock,0px)+1rem)]',
-                    'press flex min-h-[3.75rem] items-center gap-3.5 big:gap-2.5 rounded-[0.85rem] border-2 px-3 py-2.5 text-start text-[min(1.0625rem,7vw)] font-medium leading-snug sm:px-3.5',
+                    'press flex min-h-[3.75rem] items-center gap-3 big:gap-2 rounded-xl border-2 px-3 big:px-2 py-2 text-start text-[min(1.0625rem,6.5vw)] font-medium leading-snug sm:px-4',
                     // Tried and wrong: still there to compare with, but not to pick.
                     tried && !answered && 'border-dashed border-rose-500 text-muted',
                     !answered && !tried && (choice === i ? 'border-brand-600 bg-surface-2 dark:border-brand-400' : 'border-line hover:border-brand-400 hover:bg-surface-2'),
@@ -406,14 +406,14 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
             })}
           </div>
         ) : question.kind === 'open' ? (
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label htmlFor={inputId} className="font-semibold">{t.quiz.writeAnswer}</label>
             <Textarea id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered || comparing} disabled={checking}
               rows={4} maxLength={4000} dir="auto"
               className={cn(answered && (verdict.correct ? 'border-emerald-500' : 'border-amber-400'))} />
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label htmlFor={inputId} className="sr-only">{t.quiz.yourAnswer}</label>
             <Input id={inputId} value={typed} onChange={(e) => setTyped(e.target.value)} readOnly={answered || comparing} disabled={checking}
               placeholder={t.quiz.answerPlaceholder} autoComplete="off" dir="auto"
@@ -422,7 +422,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         )}
 
         {miss && !answered && !docked && (
-          <div data-wave="why" className="scroll-mb-48 scroll-mt-40 border-t-2 border-line pt-4 animate-fade-in">
+          <div data-wave="why" className="scroll-mb-48 scroll-mt-40 pt-4 animate-fade-in">
             <p ref={missNote} tabIndex={-1} className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-rose-600 outline-none dark:text-rose-300"><span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white"><X className="size-5" aria-hidden="true" /></span>{tr.oneMore}</p>
             {miss.help && <p data-wave="whytext" className="mt-2 text-[1.0625rem]" dir="auto"><RichInline text={miss.help} /></p>}
           </div>
@@ -434,7 +434,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
       {/* Room above for Wave, who leans on the slip and pushes it in. */}
       {offer === 'ask' && !answered && (
         <div className="mt-[5.5rem] overflow-x-clip pt-4">
-          <div ref={slip} data-wave="hint" role="status" className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5 rounded-[0.85rem] bg-navy px-4 py-3.5 text-white">
+          <div ref={slip} data-wave="hint" role="status" className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-navy px-4 py-3 text-white">
             <p className="font-semibold">{HINT_TEXTS[locale].ask}</p>
             <span className="flex flex-wrap gap-2">
               <Button variant="white" size="sm" onClick={() => { setOffer('closed'); setHintsShown(hintsShown + 1); voice.sayHint(hints[hintsShown] ?? ''); tellWave({ is: 'hint', wanted: true, push }); }}>{HINT_TEXTS[locale].yes}</Button>
@@ -451,7 +451,7 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         </Alert>
       )}
       {comparing && !answered && (
-        <section className="scroll-mb-28 scroll-mt-40 space-y-3 border-t-2 border-line pt-4 animate-fade-in">
+        <section className="scroll-mb-28 scroll-mt-40 space-y-3 pt-4 animate-fade-in">
           <div><p className="font-semibold">{question.kind === 'open' ? t.quiz.modelAnswer : t.quiz.answerWas}:</p><Rich text={question.answer} /></div>
           <p ref={ask} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tr.compareAsk}</p>
           <div className="flex flex-wrap gap-2">
@@ -461,8 +461,8 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
         </section>
       )}
       {!answered && hints.slice(0, hintsShown).map((h, i) => i !== miss?.hintAt && (
-        <div key={i} role="status" className="flex gap-3 border-t-[1.5px] border-line pt-4 text-[1.0625rem] animate-fade-in">
-          <Lightbulb className="mt-0.5 size-6 shrink-0 text-link" aria-hidden="true" />
+        <div key={i} role="status" className="flex gap-3 pt-4 text-[1.0625rem] animate-fade-in">
+          <Lightbulb className="mt-1 size-6 shrink-0 text-link" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {hints.length > 1 && <p className="font-semibold">{t.quiz.hintOf(i + 1, hints.length)}</p>}
             <RichInline text={h} />
@@ -473,10 +473,10 @@ export const QuestionCard = ({ question, topicId, onAnswered, footer, next, extr
       {!alone && !answered && !comparing && !checking && hintsShown >= hints.length && <Stuck question={question} topicId={topicId} hints={hints} />}
 
       {answered && !docked && (
-        <div ref={after} className="scroll-mb-24 space-y-5 animate-fade-in" aria-live="polite">
+        <div ref={after} className="scroll-mb-24 space-y-4 animate-fade-in" aria-live="polite">
           <div>
             {outcome}
-            <div data-wave="why" className={cn('border-t-2 border-line pt-4 text-[1.0625rem]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>{reason}</div>
+            <div data-wave="why" className={cn('pt-4 text-[1.0625rem]', wave && !verdict.correct ? 'mt-20' : 'mt-4')}>{reason}</div>
           </div>
           {footer}
           {more}

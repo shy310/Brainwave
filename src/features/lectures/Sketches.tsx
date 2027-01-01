@@ -56,11 +56,11 @@ export const MapSketch = ({ headings, busy }: { headings: string[]; busy?: boole
     <svg viewBox="0 0 300 170" className="absolute inset-0 size-full">
       {CORNERS.map(([x, y], i) => <path key={i} d={`M150 85 Q${(150 + x) / 2} ${y} ${x} ${y}`} className="fill-none stroke-brand-500/60" strokeWidth="1.8" strokeLinecap="round" strokeDasharray={headings[i] ? undefined : '1 6'} />)}
     </svg>
-    <span className="absolute start-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-600 text-white rtl:translate-x-1/2"><Network className="size-7" /></span>
+    <span className="absolute start-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-600 text-white rtl:translate-x-1/2"><Network className="size-6" /></span>
     {CORNERS.map(([x, y], i) => (
       <span key={i} style={{ left: `${(x / 300) * 100}%`, top: `${(y / 170) * 100}%` }}
         className={cn('absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center text-brand-950', i % 2 ? 'bg-accent-400' : 'bg-brand-100',
-          headings[i] ? 'min-h-9 w-max max-w-[42%] rounded-xl px-3 py-1.5' : 'size-5 rounded-full')}>
+          headings[i] ? 'min-h-9 w-max max-w-[42%] rounded-xl px-3 py-2' : 'size-5 rounded-full')}>
         {headings[i] && <span className="line-clamp-3" dir="auto"><RichInline text={headings[i]} /></span>}
       </span>
     ))}

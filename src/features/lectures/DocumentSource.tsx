@@ -138,7 +138,7 @@ export const DocumentSource = ({ title, language, onBusy, onDone, slides, onSlid
             <div className="relative min-w-0 flex-[1_1_11rem]">
               <Link2 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <Input type="text" inputMode="url" aria-label={td.link} placeholder={td.linkPlaceholder} value={link} onChange={(e) => { setLink(e.target.value); setError(''); }}
-                className="ps-9" dir="ltr" autoComplete="off" />
+                className="ps-8" dir="ltr" autoComplete="off" />
             </div>
             <Button type="submit" variant="secondary" className="big:grow" disabled={!link.trim()}>{td.read}</Button>
           </form>

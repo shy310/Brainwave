@@ -87,17 +87,17 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-4 card">
       <WaveHere />
       <div>
-        <h2 ref={asked} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
+        <h2 ref={asked} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="lines">
         {ids.map((x, i) => {
           const r = caseIn(tx, x);
           return (
-            <li key={x} className="flex gap-3 py-2.5">
+            <li key={x} className="flex gap-3 py-2">
               {score[i] ? <Check className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
               <span className="min-w-0"><span className="text-muted">{tx.says[x]}</span> <span className="font-semibold">{truth(tx, r)}</span>{!score[i] && tx.but[x] && <span className="block">{tx.but[x]}</span>}</span>
             </li>
@@ -117,20 +117,20 @@ const Round = ({ tx, level, onLevel, right, onRight }: { tx: PushTexts; level: P
         <Segmented label={t.game.numbers.level} value={level} onChange={onLevel} options={PUSH_LEVELS.map((l) => ({ value: l, label: t.game.numbers.levels[l] }))} />
         <span className="flex items-center gap-3">
           <span className="text-sm text-muted">{tx.step(at + 1, ids.length)}</span>
-          <ol className="flex gap-1.5" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
+          <ol className="flex gap-2" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
         </span>
       </div>
-      <div ref={board} className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-5" data-testid="board" data-case={id}>
+      <div ref={board} className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-4" data-testid="board" data-case={id}>
         {arrows && <p className="sr-only">{tx.board}: {c.pushed.forces.map((f) => `${f.name}, ${newtons(f.n)}, ${tx.goes[f.way]}`).join('; ') || tx.none}.</p>}
         <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-52rem))] text-white [container-type:inline-size]" dir="ltr">
           <ForcesDrawing key={`${id}${run}`} pushed={c.pushed} scale={scale} going={done || c.ask === 'wins'} until={c.until} icon={CASES[id].icon} russian={russian} seen={() => arrows} net={done && c.pushed.forces.length > 0} />
         </div>
       </div>
       <div>
-        <h2 ref={asked} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{tx.says[id]} {c.ask === 'wins' ? tx.asksWins : tx.asksMoves}</h2>
+        <h2 ref={asked} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none">{tx.says[id]} {c.ask === 'wins' ? tx.asksWins : tx.asksMoves}</h2>
         {c.ask === 'wins' && <p className="mt-1 text-muted">{tx.dots}</p>}
       </div>
-      <div className={cn('grid gap-2.5', c.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+      <div className={cn('grid gap-2', c.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
         {c.options.map((a) => {
           const ok = done && a === c.answer, bad = done && a === picked && !ok;
           return (

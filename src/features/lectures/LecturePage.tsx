@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { sayDay } from '@/lib/day';
 import { copyText } from '@/lib/copyText';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ReportSheet } from '@/ui/ReportButton';
@@ -55,7 +56,6 @@ import { lastOpened } from './lastOpened';
 import { lectureTitle } from './title';
 import { notesMode, switchNotes } from './notesVersions';
 import { isTimed, lectureRepo, type Lecture, type LecturePatch } from './repo';
-import { dateLocale } from '@shared/locales';
 import { copyNotes as copyNotesToClipboard, notesLabels, notesLocale, notesToMarkdown } from './notesExport';
 import { askConfirm } from '@/ui/Confirm';
 import { Shimmer } from '@/ui/Feedback';
@@ -72,12 +72,6 @@ import { shiftBlocks } from '@shared/notesEdit';
 import type { NoteHighlight } from '@shared/highlights';
 import { writeIn } from '@/ui/writeIn';
 import { forgetUnsaved, saveChange, UnsavedNote, withUnsaved } from './unsaved';
-
-/** Long words get smaller letters on a phone, so "Фотосинтез" stays in one piece. */
-const titleSize = (title: string) => {
-  const longest = Math.max(0, ...title.split(/[\s-]+/).map((w) => w.length));
-  return longest > 15 ? 'text-2xl min-[25rem]:text-[1.7rem]' : longest > 12 ? 'text-[1.7rem] min-[25rem]:text-3xl' : 'text-[2.1rem]';
-};
 
 type Tab = 'notes' | 'transcript' | 'quiz' | 'cards';
 
@@ -368,7 +362,7 @@ export default function LecturePage() {
     <div className="lec" data-view={tab}>
       {tab === 'notes' && lecture.notes && !busy ? <LectureContents notes={lecture.notes} /> : <span className="lec-contents hidden min-[77.5rem]:block" />}
       {/* Room at the bottom so the phone's bar never covers the end of the page. */}
-      <div className="lec-page mx-auto w-full max-w-[46rem] px-5 pb-10 pt-5 sm:px-8 lg:pb-20 lg:pt-8">
+      <div className="lec-page mx-auto w-full max-w-[46rem] px-4 pb-8 pt-4 sm:px-8 lg:pb-20 lg:pt-8">
         <div className="flex items-center gap-1">
           <BackLink to="/lectures" label={t.lectures.title} />
           <div role="toolbar" aria-label={t.lectures.actions.toolbar} className="-me-2 ms-auto flex items-center">
@@ -383,8 +377,8 @@ export default function LecturePage() {
 
         <header className="mt-3">
           {folder && (
-            <button type="button" onClick={() => setSheet('move')} className="flex max-w-full items-center gap-2 py-1 font-bold hover:text-link">
-              <i aria-hidden="true" className="h-4 w-[5px] shrink-0 rounded-[3px]" style={{ background: folderTone(folders, folder.id)[0] }} /><span className="truncate" dir="auto">{folder.name}</span>
+            <button type="button" onClick={() => setSheet('move')} className="flex max-w-full items-center gap-2 py-1 text-start font-bold hover:text-link">
+              <i aria-hidden="true" className="h-4 w-[5px] shrink-0 rounded-[3px]" style={{ background: folderTone(folders, folder.id)[0] }} /><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{folder.name}</span>
             </button>
           )}
           {renaming ? (
@@ -392,21 +386,21 @@ export default function LecturePage() {
               <Input data-after-sheet aria-label={t.lectures.rename} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus dir="auto" />
               <Button type="submit">{t.lectures.save}</Button>
             </form>
-          ) : <h1 className={cn('mt-0.5 leading-[1.05] [overflow-wrap:anywhere] ', tab === 'quiz' || tab === 'cards' ? 'text-2xl' : cn('sm:text-[2.7rem]', titleSize(title)))} dir="auto">{title}</h1>}
-          <p className="mt-2.5 text-muted">
+          ) : <h1 className="mt-1 text-title [overflow-wrap:anywhere]" dir="auto">{title}</h1>}
+          <p className="mt-2 text-muted">
             {t.lectures.sources[lecture.source]}
             {lecture.duration_sec > 0 && <> · {t.lectures.minutes(Math.max(1, Math.round(lecture.duration_sec / 60)))}</>}
-            {' · '}{new Date(lecture.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })}
+            {' · '}{sayDay(lecture.created_at, locale)}
             {videoId && <> · <a href={youtubeUrl(videoId)} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline underline-offset-4">{t.lectures.yt.watch}</a></>}
           </p>
         </header>
 
         {/* The recording: under the title, and once it was started it stays in reach while you read. */}
-        {lecture.audio_path && <div hidden={reading} className={cn('mt-3', heard && 'sticky top-[calc(3.5rem+var(--jobs,0px))] z-20 -mx-3 border-b-[1.5px] border-line bg-bg px-3 lg:top-0')}>
+        {lecture.audio_path && <div hidden={reading} className={cn('mt-3', heard && 'sticky top-[calc(3.5rem+var(--jobs,0px))] z-20 -mx-3 bg-bg px-3 lg:top-0')}>
           <RecordingPlayer url={recordingUrl} audioRef={audio} fallbackDuration={lecture.duration_sec} onStart={() => setHeard(true)} />
         </div>}
 
-        <div className="mt-4 space-y-5">
+        <div className="mt-4 space-y-4">
       {recordingProblem && <Alert tone="error">{t.lectures.keepRecording.problems[recordingProblem]}</Alert>}
 
       {lecture.status === 'transcribing' && (
@@ -418,7 +412,7 @@ export default function LecturePage() {
 
       {!transcript && lecture.status === 'ready' ? <Alert>{t.lectures.emptyTranscript}</Alert> : (
         <>
-          <div role="radiogroup" aria-label={title} className="flex gap-7 border-b-[1.5px] border-line big:gap-5 print:hidden">
+          <div role="radiogroup" aria-label={title} className="flex gap-6 big:gap-4 print:hidden">
             {(['notes', 'transcript'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={tab === v} onClick={() => show(v)}
                 className={cn('relative min-h-12 text-[1.0625rem] font-bold big:text-[min(1.0625rem,6vw)]', tab === v ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:rounded-t-[3px] after:bg-brand-600 dark:after:bg-brand-400' : 'text-muted hover:text-fg')}>{t.lectures.tabsView[v]}</button>
@@ -448,7 +442,7 @@ export default function LecturePage() {
                 <ReadingTools key={id} id={id} parts={parts} onReading={(on) => { setReading(on); if (on) audio.current?.pause(); }}
                   after={(
                     <button type="button" onClick={() => openCustomize()} aria-label={`${to.customize}: ${t.lectures.summaryModes[notesMode(lecture.notes)]}`}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 font-semibold text-link hover:bg-surface-2">
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 font-semibold text-link hover:bg-surface-2">
                       <SlidersHorizontal className="size-5" aria-hidden="true" />
                       {t.lectures.summaryModes[notesMode(lecture.notes)]}
                     </button>
@@ -461,7 +455,7 @@ export default function LecturePage() {
                     onShow={(start) => { setTab('transcript'); showPart(start); }}
                     onJots={(jots) => void patch({ segments: withJots(lecture.segments, jots) })} />
                 </ReadingTools>
-                <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t-[1.5px] border-line pt-5 print:hidden">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-4 print:hidden">
                   <p className="min-w-0 flex-1 basis-56 text-xl font-extrabold leading-snug tracking-tight">{LECTURE_TEXTS[locale].end}</p>
                   <Button size="lg" onClick={() => show('quiz')}>{LECTURE_TEXTS[locale].test}</Button>
                 </div>
@@ -470,10 +464,10 @@ export default function LecturePage() {
                   onDone={(edit) => editing && onEdited(editing, edit)} />
                 {written && (
                   <div role="status" className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 print:hidden">
-                    <div className="flex items-center gap-3 rounded-xl bg-fg py-1.5 pe-1.5 ps-4 text-sm text-bg animate-pop-in">
+                    <div className="flex items-center gap-3 rounded-xl bg-fg py-2 pe-2 ps-4 text-sm text-bg animate-pop-in">
                       <span>{t.lectures.edit.done}</span>
                       <button type="button" onClick={() => { void patch(written.undo); setWritten(null); }}
-                        className="min-h-10 rounded-[9px] bg-white/15 px-3 font-semibold hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
+                        className="min-h-10 rounded-xl bg-white/15 px-3 font-semibold hover:bg-white/25 dark:bg-brand-900/15 dark:hover:bg-brand-900/25">{t.lectures.edit.undo}</button>
                     </div>
                   </div>
                 )}
@@ -517,7 +511,7 @@ export default function LecturePage() {
           {tab === 'cards' && (
             busy === 'cards' ? <Working text={t.lectures.makingCards} />
             : lecture.flashcards?.cards.length || cardView === 'list' ? (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <Segmented fill label={t.lectures.tabsView.cards} value={cardView} onChange={setCardView}
                   options={[{ value: 'study', label: t.lectures.cardEdit.study }, { value: 'list', label: t.lectures.cardEdit.all(lecture.flashcards?.cards.length ?? 0) }]} />
                 {cardView === 'list' ? (
@@ -556,7 +550,7 @@ export default function LecturePage() {
               { label: to.move, icon: FolderInput, onClick: () => setSheet('move') },
             ].map((a) => (
               <button key={a.label} type="button" onClick={a.onClick} disabled={a.disabled}
-                className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-center text-sm font-medium hover:bg-line disabled:opacity-40">
+                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl bg-surface-2 px-2 text-center text-sm font-medium hover:bg-line disabled:opacity-40">
                 <a.icon className="size-5 text-link" aria-hidden="true" />{a.label}
               </button>
             ))}
@@ -613,8 +607,8 @@ export default function LecturePage() {
               <button key={f.id || 'none'} type="button" role="radio" aria-checked={(lecture.folder_id ?? '') === f.id}
                 onClick={then(() => void patch({ folder_id: f.id || null }))}
                 className="flex min-h-14 w-full items-center gap-3 px-4 text-start hover:bg-surface-2">
-                <FolderIcon className="size-[18px] shrink-0 text-muted" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{f.name}</span>
+                <FolderIcon className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere] font-medium" dir="auto">{f.name}</span>
                 {(lecture.folder_id ?? '') === f.id && <Check className="size-5 shrink-0 text-link" aria-hidden="true" />}
               </button>
             ))}

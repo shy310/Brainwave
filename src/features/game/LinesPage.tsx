@@ -54,9 +54,9 @@ const Round = ({ part, seed, tx, go }: { part: LinePart; seed: string; tx: Lines
   if (!over) return <Puzzle key={at} task={tasks[at]} at={at} last={at + 1 === tasks.length} tx={tx} onSeen={seen} onNext={next} />;
   const after = LINE_PARTS[(LINE_PARTS.indexOf(part) + 1) % LINE_PARTS.length];
   return (
-    <section className={'mx-auto max-w-2xl animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'mx-auto max-w-2xl animate-fade-in space-y-4 card'}>
       <WaveHere />
-      <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
+      <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, LINE_ROUNDS)}</h2>
       <p className="max-w-prose text-lg text-muted"><RichInline text={tx.doneBody[part]} /></p>
       <div className="flex max-w-md flex-col gap-2">
         <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -69,7 +69,7 @@ const Round = ({ part, seed, tx, go }: { part: LinePart; seed: string; tx: Lines
 const Output = ({ label, text, bad, none, id }: { label: string; text: string; bad?: number; none: string; id: string }) => (
   <div className="min-w-0">
     <p className="text-sm text-muted">{label}</p>
-    <pre dir="ltr" data-testid={id} className="mt-1 w-fit min-w-16 max-w-full overflow-x-auto rounded-xl bg-surface-2 px-3 py-1.5 font-mono text-[0.9375rem] leading-6 rtl:ms-0">
+    <pre dir="ltr" data-testid={id} className="mt-1 w-fit min-w-16 max-w-full overflow-x-auto rounded-xl bg-surface-2 px-3 py-2 font-mono text-[0.9375rem] leading-6 rtl:ms-0">
       {text ? text.split('\n').slice(0, 8).map((l, i) => <code key={i} className={cn('block', bad === i + 1 && '-mx-1 rounded bg-rose-600 px-1 text-white')}>{l}</code>) : <span dir="auto" className="font-sans text-muted">{none}</span>}
       {text.split('\n').length > 8 && <span aria-hidden="true">…</span>}
     </pre>
@@ -143,10 +143,10 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
 
   return (
     <section className="space-y-3">
-      <div ref={top} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-[1.5px] border-line pt-4">
+      <div ref={top} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-4">
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
-          <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-xl"><StepText text={text} /></h2>
+          <h2 ref={title} tabIndex={-1} data-testid="task" data-kind={task.kind} className="mt-1 text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none"><StepText text={text} /></h2>
         </div>
         <Output id="wanted" label={tx.wanted} text={task.wanted} none={tx.nothing} />
       </div>
@@ -167,13 +167,13 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
         <div className={cn('grid grid-cols-1 items-start gap-3', !over && 'md:grid-cols-2')}>
           <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white">
             <h3 className="px-1 text-sm text-white/75">{tx.program}</h3>
-            <ol ref={list} dir="ltr" onKeyDown={over ? undefined : keys} className="mt-1.5 space-y-1 font-mono text-[0.9375rem]" data-testid="program-lines">
+            <ol ref={list} dir="ltr" onKeyDown={over ? undefined : keys} className="mt-1 space-y-1 font-mono text-[0.9375rem]" data-testid="program-lines">
               {placed.map((p, i) => {
                 const on = p.id === mark, wrong = line === i + 1;
                 return (
                   <li key={p.id} className="flex">
                     <button type="button" data-line={p.id} data-depth={p.depth} aria-pressed={over ? undefined : on} disabled={over} aria-label={tx.placed(p.text, i + 1, p.depth)} onClick={() => setMark(on ? null : p.id)}
-                      className={cn('relative min-h-10 w-full rounded-lg py-1.5 pe-2 text-start transition-[padding,background-color] duration-200 [overflow-wrap:anywhere]', wrong ? 'bg-rose-600' : on ? 'bg-brand-600' : 'bg-white/10', !over && !on && !wrong && 'hover:bg-white/18')}
+                      className={cn('relative min-h-10 w-full rounded-lg py-2 pe-2 text-start transition-[padding,background-color] duration-200 [overflow-wrap:anywhere]', wrong ? 'bg-rose-600' : on ? 'bg-brand-600' : 'bg-white/10', !over && !on && !wrong && 'hover:bg-white/18')}
                       style={{ paddingInlineStart: `${0.75 + p.depth * 1.5}rem` }}>
                       {Array.from({ length: p.depth }, (_, k) => <span key={k} aria-hidden="true" className="absolute inset-y-1 w-0.5 rounded bg-white/30" style={{ left: `${0.9 + k * 1.5}rem` }} />)}
                       {p.text}
@@ -184,25 +184,25 @@ const Puzzle = ({ task, at, last, tx, onSeen, onNext }: { task: LineTask; at: nu
               {!placed.length && <li dir="auto" className="flex min-h-10 items-center rounded-lg border-2 border-dashed border-white/35 px-3 font-sans text-white/80">{tx.empty}</li>}
             </ol>
             {!over && placed.length > 0 && (marked ? (
-              <div role="group" aria-label={tx.tools} dir="ltr" className="mt-2.5 flex justify-between gap-1.5">
+              <div role="group" aria-label={tx.tools} dir="ltr" className="mt-2 flex justify-between gap-2">
                 {tool(tx.out, <ArrowLeft className="size-5" />, () => push(-1), marked.depth === 0, 'out')}
                 {tool(tx.into, <ArrowRight className="size-5" />, () => push(1), marked.depth === MOST_DEPTH, 'in')}
                 {tool(tx.up, <ArrowUp className="size-5" />, () => shift(-1), at0 === 0, 'up')}
                 {tool(tx.down, <ArrowDown className="size-5" />, () => shift(1), at0 === placed.length - 1, 'down')}
                 {tool(tx.back, <X className="size-5" />, take, false, 'back')}
               </div>
-            ) : <p className="mt-2.5 flex min-h-11 items-center px-1 text-sm text-white/75">{tx.mark}</p>)}
+            ) : <p className="mt-2 flex min-h-11 items-center px-1 text-sm text-white/75">{tx.mark}</p>)}
           </div>
 
           {!over && (
             <div className="space-y-2">
               <h3 className="px-1 text-sm text-muted">{at === 0 && !placed.length ? tx.how : tx.pile}{task.extra && ` ${tx.extra}`}</h3>
               {pile.length ? (
-                <ul dir="ltr" className="space-y-1.5 font-mono text-[0.9375rem]">
+                <ul dir="ltr" className="space-y-1 font-mono text-[0.9375rem]">
                   {pile.map((t) => <li key={t.id}><button type="button" data-tile={t.id} onClick={() => put(t)} className={cn(paper, 'press min-h-11 w-full px-3 py-2 text-start ring-2 ring-transparent [overflow-wrap:anywhere] hover:ring-brand-500')}>{t.text}</button></li>)}
                 </ul>
               ) : <p className="px-1 text-muted">{tx.noneLeft}</p>}
-              <Button size="lg" data-run className="w-full" disabled={!placed.length} icon={<Play className="size-5" weight="fill" />} onClick={run}>{tx.run}</Button>
+              <Button size="lg" data-run className="w-full" disabled={!placed.length} icon={<Play className="size-5" />} onClick={run}>{tx.run}</Button>
             </div>
           )}
         </div>

@@ -51,7 +51,7 @@ export const ShareToGroupPanel = ({ lecture }: { lecture: Lecture }) => {
       {failed ? <PartFailed onRetry={retry} /> : !groups ? <Spinner className="size-5 text-muted" /> : groups.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm">{ts.none}</p>
-          <Link to="/groups" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700">
+          <Link to="/groups" className="inline-flex h-9 items-center gap-2 rounded-xl bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700">
             <Users className="size-4" aria-hidden="true" />{ts.create}
           </Link>
         </div>

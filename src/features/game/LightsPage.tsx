@@ -48,7 +48,7 @@ const inWords = (tx: LightsTexts, n: Net): string => 'part' in n
 const Board = ({ circuit, children, ...rest }: { circuit: Circuit; children?: React.ReactNode } & Omit<React.ComponentProps<typeof CircuitDrawing>, 'circuit' | 'russian'>) => {
   const { locale } = useI18n(), tx = LIGHTS_TEXTS[locale];
   return (
-    <div className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-5" data-testid="board" data-circuit={circuitText(circuit)}>
+    <div className="rounded-[var(--radius-card)] bg-navy p-3 sm:p-4" data-testid="board" data-circuit={circuitText(circuit)}>
       <p className="sr-only">{tx.board}: {inWords(tx, circuit.net)}.</p>
       <div className="relative mx-auto aspect-[2/1] w-full max-w-2xl low:max-w-[max(24rem,calc(200vh-54rem))]" dir="ltr">
         <svg viewBox="0 0 100 50" className="absolute inset-0 size-full overflow-visible" aria-hidden="true"><CircuitDrawing circuit={circuit} russian={locale === 'ru'} {...rest} /></svg>
@@ -126,17 +126,17 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
   const got = score.filter(Boolean).length;
 
   if (over) return (
-    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+    <section ref={top} className="animate-fade-in scroll-mt-24 space-y-4 card">
       <WaveHere />
       <div>
-        <h2 ref={asked} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
+        <h2 ref={asked} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.over(got, ids.length)}</h2>
           <p className="text-muted">{got === ids.length ? tx.allRight : tx.comesBack}</p>
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="lines">
         {ids.map((x, i) => {
           const g = GUESSES[x], r = outcomeOf(g);
           return (
-            <li key={x} className="flex gap-3 py-2.5">
+            <li key={x} className="flex gap-3 py-2">
               {score[i] ? <Check className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={t.game.correct} /> : <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-label={t.game.wrong} />}
               <span className="min-w-0"><bdi dir="ltr" className="block font-mono text-sm text-muted">{circuitText(r.before).replaceAll('=10', '').slice(4)}</bdi>{happens(tx, g.change, r.fresh)} {g.ask === 'battery' ? tx.batteryDoes[r.answer] : tx.bulbDoes[r.answer](g.ask)}</span>
             </li>
@@ -156,16 +156,16 @@ const Guessing = ({ level, onLevel, right, onRight }: { level: BenchLevel; onLev
         <Segmented label={t.game.numbers.level} value={level} onChange={onLevel} options={BENCH_LEVELS.map((l) => ({ value: l, label: t.game.numbers.levels[l] }))} />
         <span className="flex items-center gap-3">
           <span className="text-sm text-muted">{tx.step(at + 1, ids.length)}</span>
-          <ol className="flex gap-1.5" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
+          <ol className="flex gap-2" aria-hidden="true">{ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < score.length ? (score[i] ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}</ol>
         </span>
       </div>
       <Board key={id} circuit={after ? o.after : o.before} most={most} show={{ amps: numbers || done, volts: numbers || done, lit: guess.ask.toLowerCase() }}
         isNew={(x) => after && !partsOf(o.before.net).some((p) => p.id === x)} fresh={after ? 'after' : ''} />
       <div>
-        <h2 ref={asked} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{happens(tx, guess.change, o.fresh)} {battery ? tx.askBattery : tx.askBulb(guess.ask)}</h2>
+        <h2 ref={asked} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none">{happens(tx, guess.change, o.fresh)} {battery ? tx.askBattery : tx.askBulb(guess.ask)}</h2>
         {!done && !numbers && <button type="button" onClick={() => setNumbers(true)} className="mt-1 min-h-11 font-semibold text-link underline underline-offset-4 ">{tx.numbers}</button>}
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         {ANSWERS.map((a) => {
           const ok = done && a === o.answer, bad = done && a === picked && !ok;
           return (
@@ -243,7 +243,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
       </Board>
       <p role="status" className={cn('text-balance', solved.short ? 'rounded-xl border-2 border-accent-400 bg-surface p-4 font-semibold' : 'text-muted')}>{report}{news && <span className="sr-only"> {tx.dareDone}: {tx.dare[news]}. {tx.done[news]}</span>}</p>
 
-      <section className="space-y-3 border-t-[1.5px] border-line pt-5">
+      <section className="space-y-3 pt-4">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="text-xl font-extrabold tracking-tight" data-testid="chosen">{nameOf(tx, part)}</h2>
           <span className="flex gap-2">
@@ -255,7 +255,7 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
           {doings.map((d) => <Button key={d} variant="secondary" className="min-h-12 whitespace-normal text-balance leading-tight" disabled={!possible.has(d)} onClick={() => act(d)}>{tx.acts[d]}</Button>)}
         </div>
         <p className="text-sm text-muted">{tx.tap} {possible.size < doings.length && parts.length > 1 && tx.full}</p>
-        <div role="group" aria-label={tx.cells} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
+        <div role="group" aria-label={tx.cells} className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
           <span className="font-semibold">{tx.cells}</span>
           <span className="flex items-center gap-1">
           <button type="button" className="press flex size-11 items-center justify-center rounded-xl bg-surface-2 disabled:opacity-40" disabled={cells <= 1} aria-label={tx.cellsLess} onClick={() => power(cells - 1)}><Minus className="size-4" weight="bold" /></button>
@@ -266,13 +266,13 @@ const Building = ({ start, brought, dares, onChange }: { start: string; brought?
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-extrabold tracking-tight">{tx.dares}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">{tx.dares}</h2>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {DARE_IDS.map((d) => {
             const won = dares.includes(d);
             return (
-              <li key={d} data-dare={d} className={cn('flex gap-3 rounded-xl border-2 p-3.5', won ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : 'border-line bg-surface', d === news && 'animate-fade-in')}>
-                <span aria-hidden="true" className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full', won ? 'bg-emerald-600 text-white' : 'border-2 border-line')}>{won && <Check className="size-3.5" weight="bold" />}</span>
+              <li key={d} data-dare={d} className={cn('flex gap-3 rounded-xl border-2 p-3', won ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : 'border-line bg-surface', d === news && 'animate-fade-in')}>
+                <span aria-hidden="true" className={cn('mt-1 flex size-5 shrink-0 items-center justify-center rounded-full', won ? 'bg-emerald-600 text-white' : 'border-2 border-line')}>{won && <Check className="size-4" weight="bold" />}</span>
                 <span className="min-w-0"><span className="font-semibold">{tx.dare[d]}{won && <span className="sr-only"> ({tx.dareDone})</span>}</span>{won && <span className="block text-sm">{tx.done[d]}</span>}</span>
               </li>
             );

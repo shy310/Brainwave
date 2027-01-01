@@ -50,7 +50,7 @@ test('the tutor gets the checked lines and what went wrong lately', async ({ pag
   await page.route('**/api/ai/tutor', async (route) => { sent = (route.request().postDataJSON() as { input: typeof sent }).input; await route.fulfill({ contentType: 'text/event-stream', body: reply }); });
   await open(page, '2x + 6 = 10');
   await write(page, '2x = 16');
-  await page.getByRole('button', { name: 'Ask the tutor' }).click();
+  await page.getByRole('button', { name: 'Ask Wave', exact: true }).click();
   await page.getByRole('button', { name: 'Why is this line wrong?' }).click();
   await expect.poll(() => sent.workspace).toEqual({ problem: '2x + 6 = 10', lines: [{ text: '2x = 16', status: 'wrong', slip: 'signMove' }] });
   expect(sent.misses?.length).toBe(1);

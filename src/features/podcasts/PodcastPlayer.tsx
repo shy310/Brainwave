@@ -248,7 +248,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
   const turn = <YourTurn asked={line.text} guess={lines[index + 1]?.guess} onPick={pick} onGo={() => playFrom(index + 1)} />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {go && (
         <OnTheGo tx={tx} title={title} chapter={chapters[chapter]?.name} time={`${clock(now)} / ${clock(total)}`} done={total ? now / total : 0} speaking={speaking} ended={ended} asking={waiting} marks={marks.length} justMarked={justMarked > 0}
           onPress={press} onAgain={again} onMark={mark} onClose={() => setGo(false)}>
@@ -263,13 +263,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         <p className="sr-only">{hosts.map((h) => h.name).join(' · ')}</p>
 
         {/* The two hosts at their table. Whoever speaks leans in, and what they say comes from their side. */}
-        <div className="mt-2 grid min-h-[15.75rem] short:min-h-[13.5rem] content-start gap-3 sm:min-h-[14rem]">
+        <div className="mt-1 grid min-h-[15.75rem] short:min-h-[13.5rem] content-start gap-3 sm:min-h-[14rem]">
           {ended && takeaways.length > 0 ? (
             <div className="animate-fade-in space-y-3 rounded-xl bg-white/12 p-4">
-              <h2 className="text-lg font-extrabold tracking-tight">{recalled ? tp.takeaways : tp.recall.title}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{recalled ? tp.takeaways : tp.recall.title}</h2>
               {!recalled && <><p className="leading-snug">{tp.recall.body}</p><Button variant="white" onClick={() => setRecalled(true)}>{tp.recall.show}</Button></>}
               {recalled && <ul className="space-y-2">
-                {takeaways.map((x, i) => <li key={i} className="flex gap-2.5 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{ltr(x)}</span></li>)}
+                {takeaways.map((x, i) => <li key={i} className="flex gap-2 leading-snug"><span className="mt-2 size-2 shrink-0 rounded-full bg-accent-400" aria-hidden="true" /><span dir="auto">{ltr(x)}</span></li>)}
               </ul>}
             </div>
           ) : asking ? (
@@ -293,7 +293,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
               <p key={reply ? 'reply' : index} dir="auto" className={cn('animate-fade-in rounded-xl bg-white/12 px-4 py-3 text-lg short:text-base font-semibold leading-snug sm:text-xl', line.speaker === 1 ? 'sm:ms-16' : 'sm:me-16')}>
                 {ltr(line.text)}
                 {speaking && (
-                  <span className="ms-2 inline-flex h-3 items-end gap-0.5" aria-hidden="true">
+                  <span className="ms-2 inline-flex h-3 items-end gap-1" aria-hidden="true">
                     {[0, 1, 2].map((b) => <span key={b} className="podcast-eq w-0.5 rounded-full bg-accent-400" style={{ animationDelay: `${b * 120}ms` }} />)}
                   </span>
                 )}
@@ -328,7 +328,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           </button>
           <button type="button" aria-label={ended ? tp.replay : speaking ? tp.pause : tp.play} onClick={press}
             className="mx-1 flex size-16 items-center justify-center rounded-full bg-white text-brand-700 transition-transform duration-150 ease-out">
-            {ended ? <RotateCcw className="size-7" aria-hidden="true" /> : speaking ? <Pause className="size-7" weight="fill" aria-hidden="true" /> : <Play className="ml-1 size-7" weight="fill" aria-hidden="true" />}
+            {ended ? <RotateCcw className="size-6" aria-hidden="true" /> : speaking ? <Pause className="size-6" aria-hidden="true" /> : <Play className="ml-1 size-6" aria-hidden="true" />}
           </button>
           <button type="button" className={PLAYER_BTN} aria-label={tp.forward} title={tp.forward} onClick={() => jump(index + 1)}>
             <SkipForward className="size-5" aria-hidden="true" />
@@ -341,13 +341,13 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" onClick={mark} disabled={!started || ended}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-50',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50',
               justMarked ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button>
           <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
           {onAsk && <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold',
+            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Hand className={cn('size-4', hand && 'animate-wave')} aria-hidden="true" />
             {hand ? tp.hand.lower : tp.hand.raise}
@@ -357,14 +357,14 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           </select>
           <span className="relative inline-flex min-w-0 items-center">
             <Moon className={cn('pointer-events-none absolute size-4', sleep ? 'start-3' : 'start-3.5')} aria-hidden="true" />
-            <select aria-label={tp.sleep} title={tp.sleep} value={sleep} onChange={(e) => setTimer(e.target.value)} className={cn(PLAYER_SELECT, sleep ? 'ps-9' : 'w-11 appearance-none')} style={sleep ? undefined : { color: 'transparent' }}>
+            <select aria-label={tp.sleep} title={tp.sleep} value={sleep} onChange={(e) => setTimer(e.target.value)} className={cn(PLAYER_SELECT, sleep ? 'ps-8' : 'w-11 appearance-none')} style={sleep ? undefined : { color: 'transparent' }}>
               <option value="">{tp.sleepOff}</option>
               {SLEEP.map((m) => <option key={m} value={m}>{tp.sleepMin(m)}</option>)}
               {chapters.length > 1 && <option value="chapter">{tp.sleepChapter}</option>}
             </select>
           </span>
           <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold text-white hover:bg-white/25">
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25">
             <Headphones className="size-4" aria-hidden="true" />{tx.go}
           </button>
         </div>
@@ -391,7 +391,7 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
       )}
 
       {questions.length > 0 && !hand && (
-        <details className="border-y-[1.5px] border-line py-3">
+        <details className="py-1">
           <summary className="cursor-pointer font-semibold">{tp.hand.yours(questions.length)}</summary>
           <ul className="mt-2 space-y-3 pb-1">
             {questions.map((q, i) => (
@@ -416,23 +416,23 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
         </nav>
       )}
 
-      <section aria-labelledby="podcast-transcript" className="border-t-[1.5px] border-line pt-5">
-        <h2 id="podcast-transcript" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tp.transcript}</h2>
+      <section aria-labelledby="podcast-transcript" className="pt-4">
+        <h2 id="podcast-transcript" className="text-xl font-extrabold leading-tight tracking-tight">{tp.transcript}</h2>
         {sources?.some(Boolean) && <p className="pt-1 text-muted">{t.lectureWords.podcastHint}</p>}
         <ol ref={box} className="relative mt-2 max-h-[min(70vh,34rem)] space-y-1 overflow-y-auto overscroll-contain pb-4">
           {lines.map((l, i) => (
             <li key={i}>
-              {l.chapter && <p className="px-2.5 pb-1 pt-4 font-bold" dir="auto">{l.chapter}</p>}
-              <div className={cn('group flex gap-3 rounded-xl p-2.5 transition-colors', i === index ? 'bg-surface-2' : 'hover:bg-surface-2')}>
-                <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', HOST_STYLE[l.speaker])} aria-hidden="true">
+              {l.chapter && <p className="px-2 pb-1 pt-4 font-bold" dir="auto">{l.chapter}</p>}
+              <div className={cn('group flex gap-3 rounded-xl p-2 transition-colors', i === index ? 'bg-surface-2' : 'hover:bg-surface-2')}>
+                <span className={cn('mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', HOST_STYLE[l.speaker])} aria-hidden="true">
                   {hosts[l.speaker]?.name.charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">
                 <button type="button" onClick={() => playFrom(i)} aria-current={i === index || undefined} className="w-full text-start" aria-label={`${tp.playFrom}: ${ltr(l.text)}`}>
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-muted">{hosts[l.speaker]?.name}{marks.includes(i) && <Star className="size-3.5 text-accent-500" weight="fill" aria-label={tx.star} />}</span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-muted">{hosts[l.speaker]?.name}{marks.includes(i) && <Star className="size-4 text-accent-500" aria-label={tx.star} />}</span>
                   <span className={cn('block', i === index && 'font-medium')} dir="auto">{ltr(l.text)}</span>
                 </button>
-                {l.guess && picked[i] !== undefined && <YourAnswer guess={l.guess} picked={picked[i]} className="mt-1.5" />}
+                {l.guess && picked[i] !== undefined && <YourAnswer guess={l.guess} picked={picked[i]} className="mt-1" />}
                 {sources?.[i] && <LectureWords quote={sources[i]} className="mt-2" />}
                 </div>
                 {onAsk && (

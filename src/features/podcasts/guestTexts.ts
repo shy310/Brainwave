@@ -17,9 +17,9 @@ export interface GuestTexts {
 
 export const GUEST_TEXTS: Record<Locale, GuestTexts> = {
   en: {
-    title: 'You’re the guest', open: 'Be the guest', openBody: 'A host who knows nothing about it asks you. Explaining it shows what you really know.',
+    title: 'Be the guest', open: 'Be the guest', openBody: 'A host who knows nothing about it asks you. Explaining it shows what you really know.',
     host: 'Maya', otherHost: 'Nora', you: 'You',
-    pick: 'What do you want to talk about?', pickBody: 'Pick something you’ve studied. The host will ask you about it.', none: 'You don’t have a lecture to talk about yet.', add: 'Add a lecture', tryExample: 'Try it with the example episode',
+    pick: 'Pick a topic', pickBody: 'Pick something you’ve studied. The host will ask you about it.', none: 'You don’t have a lecture to talk about yet.', add: 'Add a lecture', tryExample: 'Try example',
     about: 'Today’s topic', body: (h) => `${h} has never learned this. She’ll ask five short questions. Explain it to her the way you’d tell a friend.`,
     mic: 'You can talk or type. No mark, no clock.', noMic: 'This browser can’t listen, so you type your answers.', begin: 'Start the interview', goOn: 'Go on with it',
     question: (n, of) => `Question ${n} of ${of}`, again: 'Say it again', voiceOff: 'Turn her voice off', voiceOn: 'Turn her voice on',
@@ -32,7 +32,7 @@ export const GUEST_TEXTS: Record<Locale, GuestTexts> = {
   he: {
     title: 'האורחים זה אתם', open: 'להתארח בפודקאסט', openBody: 'מגישה שלא יודעת כלום על הנושא שואלת אתכם. כשמסבירים, רואים מה באמת יודעים.',
     host: 'מאיה', otherHost: 'נורית', you: 'אתם',
-    pick: 'על מה תרצו לדבר?', pickBody: 'בוחרים משהו שלמדתם, והמגישה תשאל עליו.', none: 'עוד אין הרצאה לדבר עליה.', add: 'להוסיף הרצאה', tryExample: 'לנסות עם פרק הדוגמה',
+    pick: 'בוחרים נושא', pickBody: 'בוחרים משהו שלמדתם, והמגישה תשאל עליו.', none: 'עוד אין הרצאה לדבר עליה.', add: 'להוסיף הרצאה', tryExample: 'לנסות דוגמה',
     about: 'הנושא היום', body: (h) => `${h} אף פעם לא למדה את זה. היא תשאל חמש שאלות קצרות. מסבירים לה כמו לחבר.`,
     mic: 'אפשר לדבר או לכתוב. בלי ציון ובלי שעון.', noMic: 'הדפדפן הזה לא יכול להקשיב, אז כותבים את התשובות.', begin: 'להתחיל את הריאיון', goOn: 'להמשיך את הריאיון',
     question: (n, of) => `שאלה ${n} מתוך ${of}`, again: 'עוד פעם', voiceOff: 'להשתיק את הקול שלה', voiceOn: 'להפעיל את הקול שלה',
@@ -45,7 +45,7 @@ export const GUEST_TEXTS: Record<Locale, GuestTexts> = {
   ar: {
     title: 'أنت الضيف', open: 'كن ضيف الحلقة', openBody: 'مقدّمة لا تعرف شيئًا عن الموضوع تسألك. حين تشرح يظهر ما تعرفه حقًا.',
     host: 'مايا', otherHost: 'سلمى', you: 'أنت',
-    pick: 'عمّ تريد أن تتحدث؟', pickBody: 'اختر شيئًا درسته، وستسألك المقدّمة عنه.', none: 'لا توجد لديك محاضرة تتحدث عنها بعد.', add: 'أضف محاضرة', tryExample: 'جرّبه مع حلقة المثال',
+    pick: 'اختر موضوعًا', pickBody: 'اختر شيئًا درسته، وستسألك المقدّمة عنه.', none: 'لا توجد لديك محاضرة تتحدث عنها بعد.', add: 'أضف محاضرة', tryExample: 'جرّب المثال',
     about: 'موضوع اليوم', body: (h) => `${h} لم تدرس هذا من قبل. ستسألك خمسة أسئلة قصيرة. اشرح لها كما تشرح لصديق.`,
     mic: 'يمكنك أن تتكلم أو تكتب. لا درجات ولا وقت محدد.', noMic: 'هذا المتصفح لا يستطيع الاستماع، فاكتب إجاباتك.', begin: 'ابدأ المقابلة', goOn: 'أكمل المقابلة',
     question: (n, of) => `السؤال ${n} من ${of}`, again: 'أعيدي السؤال', voiceOff: 'أوقف صوتها', voiceOn: 'شغّل صوتها',
@@ -56,9 +56,9 @@ export const GUEST_TEXTS: Record<Locale, GuestTexts> = {
     role: 'لا تعرف شيئًا عن الموضوع', yourRole: 'ضيف الحلقة', interview: 'المقابلة', closing: 'ما يبقى', passLine: 'لا أعرف هذا. ليس بعد.', mendLine: (x) => `شيء واحد نصحّحه. ${x}`, missingLine: (x) => `وللمرة القادمة: ${x}`, label: (x) => `مقابلة عن «${x}»`,
   },
   ru: {
-    title: 'Вы — гость подкаста', open: 'Стать гостем', openBody: 'Вопросы задаёт ведущая, которая ничего об этом не знает. Когда объясняешь, видно, что знаешь на самом деле.',
+    title: 'Вы — гость', open: 'Стать гостем', openBody: 'Вопросы задаёт ведущая, которая ничего об этом не знает. Когда объясняешь, видно, что знаешь на самом деле.',
     host: 'Майя', otherHost: 'Нина', you: 'Вы',
-    pick: 'О чём хотите поговорить?', pickBody: 'Выберите то, что вы учили, и ведущая спросит вас об этом.', none: 'Пока нет лекции, о которой можно поговорить.', add: 'Добавить лекцию', tryExample: 'Попробовать с выпуском-примером',
+    pick: 'Выберите тему', pickBody: 'Выберите то, что вы учили, и ведущая спросит вас об этом.', none: 'Пока нет лекции, о которой можно поговорить.', add: 'Добавить лекцию', tryExample: 'Попробовать пример',
     about: 'Тема сегодня', body: (h) => `${h} никогда этого не учила. Она задаст пять коротких вопросов. Объясните ей так, как рассказали бы другу.`,
     mic: 'Можно говорить или писать. Без оценок и без таймера.', noMic: 'Этот браузер не умеет слушать, поэтому ответы нужно писать.', begin: 'Начать интервью', goOn: 'Продолжить интервью',
     question: (n, of) => `Вопрос ${n} из ${of}`, again: 'Повторить', voiceOff: 'Выключить её голос', voiceOn: 'Включить её голос',

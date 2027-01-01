@@ -42,15 +42,15 @@ export default function PrintLecturePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 print:max-w-none print:p-0">
       <div className="flex flex-wrap items-center gap-2 print:hidden">
-        <Link to={`/lectures/${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium hover:bg-surface-2">
+        <Link to={`/lectures/${id}`} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-surface-2">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{t.common.back}
         </Link>
         <Button size="sm" icon={<Printer className="size-4" />} onClick={() => printPage()}>{t.lectures.share.print}</Button>
         <p className="w-full text-sm text-muted">{t.lectures.share.printHint}</p>
       </div>
       <header className="space-y-1">
-        <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{title}</h1>
-        <p className="text-sm text-muted">{new Date(lecture.created_at).toLocaleDateString(dateLocale(locale))} · BrainWave</p>
+        <h1 className="text-title font-extrabold tracking-tight" dir="auto">{title}</h1>
+        <p className="text-sm text-muted">{new Date(lecture.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })} · BrainWave</p>
       </header>
       <NotesView notes={lecture.notes} />
     </div>

@@ -17,7 +17,7 @@ export const Cover = ({ id, source, tone = PLAIN, className }: { id: string; sou
   const bars = kind === 'recording' ? Array.from({ length: 15 }, (_, i) => 10 + Math.abs(Math.sin(i * (0.5 + 0.02 * i) + x)) * 34 + n() * 22) : [];
   const tilt = (n() - 0.5) * 14, lines = kind === 'document' ? Array.from({ length: 5 }, () => 34 + n() * 42) : [];
   return (
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={cn('block aspect-[8/5] w-full rounded-[1.1rem]', className)} style={{ background: d }}>
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={cn('block aspect-[8/5] w-full rounded-[var(--radius-card)]', className)} style={{ background: d }}>
       <circle cx={x} cy={y} r={r} fill={c} />
       <circle cx={320 - x} cy={200 - y} r={r * 0.45} fill={c} opacity=".6" />
       {kind === 'recording' && <g stroke="#fff" strokeWidth="7" strokeLinecap="round">{bars.map((b, i) => <path key={i} d={`M${62 + i * 14} ${100 - b}v${b * 2}`} />)}</g>}

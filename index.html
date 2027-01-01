@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0064e6" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="BrainWave — your AI study partner: lessons, lecture notes, video lessons and podcasts." />
     <title>BrainWave</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -18,7 +18,7 @@
         var root = document.documentElement, saved = {};
         try { saved = { theme: localStorage.getItem('bw.theme'), locale: localStorage.getItem('bw.locale') }; } catch (e) {}
         var t = saved.theme || 'system';
-        if (t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+        if (t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) { root.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#0b2559'; }
         // The same choice as src/i18n: the saved language, else the browser's, else English.
         var known = ['en', 'he', 'ar', 'ru'], l = saved.locale;
         if (known.indexOf(l) < 0) { l = (navigator.language || '').toLowerCase().slice(0, 2); if (l === 'iw') l = 'he'; if (known.indexOf(l) < 0) l = 'en'; }
@@ -28,8 +28,8 @@
     </script>
     <style>
       /* Shown only while the app's code downloads (slow phones, slow internet). React replaces it. */
-      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; font: 600 16px/1.5 "Rubik Variable", system-ui, sans-serif; color: #0b2559; background: #f4f8fe; }
-      .dark #boot { color: #fff; background: #15295a; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; font: 600 16px/1.5 "Rubik Variable", system-ui, sans-serif; color: #0b2559; background: #fff; }
+      .dark #boot { color: #fff; background: #0b2559; }
       #boot img { opacity: 0; animation: boot-in .3s .35s ease-out forwards; }
       #boot[data-on] img { opacity: 1; animation: none; }
       #boot p, #boot button { display: none; margin: 0; }

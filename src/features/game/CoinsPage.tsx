@@ -58,9 +58,9 @@ export default function CoinsPage() {
       <GameHead name={t.game.coins.name} />
       <Segmented<CoinPart> fill even={false} label={tx.part} value={part} onChange={go} options={COIN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           {part !== 'more' && (
             <ul className="flex flex-wrap gap-3" aria-hidden="true">
@@ -149,7 +149,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
   return (
     <section className="space-y-3 [--mm:2.2px] short:space-y-2 short:[--mm:1.8px] sm:[--mm:2.5px] low:space-y-2 low:[--mm:1.8px]">
       <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="me-auto text-balance text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COIN_ROUNDS)}. </span>{shown.ask}</h2>
+        <h2 ref={heading} tabIndex={-1} className="me-auto text-balance text-xl font-extrabold tracking-tight leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, COIN_ROUNDS)}. </span>{shown.ask}</h2>
         {voice.can && (
           <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press([note ? said.miss() || note : said.ask]); }} className="shrink-0">
             {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}
@@ -163,7 +163,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
             {(['left', 'right'] as const).map((side) => (
               <button key={side} type="button" data-side={side} aria-disabled={Boolean(over) || wrong.includes(side) || undefined} onClick={() => { if (!over) choose(side); }}
                 aria-label={tx.holds(tx[side], task[side].map((v) => money(v, locale)).join(', '))}
-                className={cn('relative flex min-h-48 flex-wrap content-center items-center justify-center gap-2 rounded-[var(--radius-card)] bg-navy p-3 pb-9 transition-[opacity,box-shadow,scale] duration-150 short:min-h-36',
+                className={cn('relative flex min-h-48 flex-wrap content-center items-center justify-center gap-2 rounded-[var(--radius-card)] bg-navy p-3 pb-8 transition-[opacity,box-shadow,scale] duration-150 short:min-h-36',
                   over && task.answer === side ? 'ring-4 ring-accent-400' : wrong.includes(side) ? 'opacity-55' : !over && 'hover:bg-[#12337a]')}>
                 {task[side].map((v, i) => <Money key={i} value={v} locale={locale} size={1.3} />)}
                 {over && <bdi className="absolute inset-x-0 bottom-2 text-center text-lg font-extrabold tracking-tight text-white">{money(total(task[side]), locale)}</bdi>}
@@ -176,7 +176,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
         <div ref={stand} className="overflow-hidden rounded-[var(--radius-card)] bg-navy text-white">
           {/* The awning of the stand. */}
           <div className="h-5 bg-[repeating-linear-gradient(90deg,#0064e6_0_1.75rem,#fff_1.75rem_3.5rem)] short:h-3" aria-hidden="true" />
-          <div className="flex items-center gap-3 p-3 short:py-1.5 low:py-1.5">
+          <div className="flex items-center gap-3 p-3 short:py-2 low:py-2">
             {Good && <Good className="size-14 text-accent-400 short:size-10" weight="fill" aria-hidden="true" />}
             <bdi className="rounded-lg bg-white px-3 py-1 text-xl font-extrabold tracking-tight text-[#0b2559]">{money(task.price, locale)}</bdi>
             {task.part === 'change' && <span className="flex items-center" aria-hidden="true">{task.paid.map((v, i) => <Money key={i} value={v} locale={locale} size={0.85} />)}</span>}
@@ -184,7 +184,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
           </div>
           <div role="group" aria-label={tx.counter} className="min-h-[6.5rem] bg-[#1a3fa8] p-2 short:min-h-[4.5rem] low:min-h-[4.5rem]" data-testid="counter" data-total={total(coins)}>
             <p className="flex min-h-6 justify-between px-1 text-sm font-semibold"><span>{tx.counter}</span><bdi className="tabular-nums">{count}</bdi></p>
-            <div dir="ltr" className="flex flex-wrap justify-center gap-0.5 short:gap-0">
+            <div dir="ltr" className="flex flex-wrap justify-center gap-1 short:gap-0">
               {coins.length === 0 && <p className="py-3 text-sm text-white">{tx.empty}</p>}
               {coins.map((v, i) => (over ? <span key={i} className={cell}><Money value={v} locale={locale} /></span>
                 : <button key={i} type="button" className={cn(cell, 'animate-fade-in focus-visible:outline-white')} aria-label={`${tx.back}: ${tx.coin(money(v, locale))}`} onClick={() => move(laid.filter((_, k) => k !== i))}><Money value={v} locale={locale} /></button>))}
@@ -193,7 +193,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: CoinTask; at: number; tx:
           {!over && (
             <div role="group" aria-label={task.part === 'pay' ? tx.purse : tx.till} className="p-2">
               <p className="px-1 text-sm font-semibold">{task.part === 'pay' ? tx.purse : tx.till}</p>
-              <div dir="ltr" className="flex flex-wrap justify-center gap-0.5 short:gap-0">
+              <div dir="ltr" className="flex flex-wrap justify-center gap-1 short:gap-0">
                 {(task.part === 'pay' ? purse : [...values].reverse()).map((v, i) => {
                   const gone = task.part === 'pay' && laid.includes(i), full = laid.length >= 10;
                   return <button key={i} type="button" data-coin={v} aria-disabled={gone || full || undefined} aria-label={tx.coin(money(v, locale))} onClick={() => { if (!gone && !full) move([...laid, task.part === 'pay' ? i : v]); }}

@@ -23,16 +23,16 @@ export const InLecture = ({ question, lecture, onPlay }: { question: Question; l
   const begin = at ? text.lastIndexOf('\n\n', at.from) + 1 : 0, stop = at ? text.indexOf('\n\n', at.to) : -1, end = stop < 0 ? text.length : stop;
   const time = at && isTimed(lecture) ? formatTime(at.start) : '';
   return (
-    <div className="space-y-2 rounded-xl bg-surface px-3 py-2.5 text-sm leading-snug text-fg">
+    <div className="space-y-2 rounded-xl bg-surface px-3 py-2 text-sm leading-snug text-fg">
       <p className="font-semibold">{time ? t.lectureWords.at(time) : t.lectureWords.title}</p>
       <q className="block" dir="auto">{ltr(said.words)}</q>
       {at && text.slice(begin, end).trim().length > said.words.length + 20 && (
         <details>
-          <summary className="w-fit cursor-pointer rounded py-1.5 font-semibold text-link">{t.lectureWords.around}</summary>
-          <p className="mt-1 whitespace-pre-wrap" dir="auto">{ltr(text.slice(begin, at.from).trimStart())}<mark className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700/60">{ltr(text.slice(at.from, at.to))}</mark>{ltr(text.slice(at.to, end))}</p>
+          <summary className="w-fit cursor-pointer rounded py-2 font-semibold text-link">{t.lectureWords.around}</summary>
+          <p className="mt-1 whitespace-pre-wrap" dir="auto">{ltr(text.slice(begin, at.from).trimStart())}<mark className="rounded bg-amber-200 px-1 text-inherit dark:bg-amber-700/60">{ltr(text.slice(at.from, at.to))}</mark>{ltr(text.slice(at.to, end))}</p>
         </details>
       )}
-      {at && time && onPlay && <Button size="sm" variant="secondary" icon={<Play className="size-4" weight="fill" />} onClick={() => onPlay(at.start)}>{t.lectures.transcriptTools.playFrom(time)}</Button>}
+      {at && time && onPlay && <Button size="sm" variant="secondary" icon={<Play className="size-4" />} onClick={() => onPlay(at.start)}>{t.lectures.transcriptTools.playFrom(time)}</Button>}
     </div>
   );
 };

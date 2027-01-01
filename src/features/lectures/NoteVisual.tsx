@@ -23,8 +23,8 @@ export const NoteVisual = ({ visual, readAs }: { visual: Visual; /** Its part wh
       {visual.kind === 'table' && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[0.94em] leading-snug">
-            <thead><tr>{head.map((c, i) => <th key={i} dir="auto" className="border-b-2 border-fg px-2.5 py-2.5 text-start align-bottom font-bold first:ps-0"><RichInline text={c} /></th>)}</tr></thead>
-            <tbody>{body.map((r, i) => <tr key={i} className="border-b-[1.5px] border-line">{r.map((c, j) => <td key={j} dir="auto" className="px-2.5 py-3 align-top first:ps-0 first:font-semibold"><RichInline text={c} /></td>)}</tr>)}</tbody>
+            <thead><tr>{head.map((c, i) => <th key={i} dir="auto" className="border-b-2 border-fg px-2 py-2 text-start align-bottom font-bold first:ps-0"><RichInline text={c} /></th>)}</tr></thead>
+            <tbody>{body.map((r, i) => <tr key={i} className="border-b-[1.5px] border-line">{r.map((c, j) => <td key={j} dir="auto" className="px-2 py-3 align-top first:ps-0 first:font-semibold"><RichInline text={c} /></td>)}</tr>)}</tbody>
           </table>
         </div>
       )}

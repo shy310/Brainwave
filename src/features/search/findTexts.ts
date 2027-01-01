@@ -14,8 +14,8 @@ export interface FindTexts {
 }
 
 const en: FindTexts = {
-  tools: 'In BrainWave', topics: 'Topics to learn', mine: 'Yours', lectures: 'Said or written in your lectures', missed: 'Easy to miss', hint: 'Try “derivatives”, “spelling” or “dark mode”.',
-  nothing: (q) => `Nothing found for “${q}”.`, keyboard: (q) => `Keyboard in another language? Here’s what we found for “\u2068${q}\u2069”.`, tryTutor: 'Ask the tutor about it', kind: { lecture: 'Lecture', video: 'Video lesson', podcast: 'Podcast' },
+  tools: 'In BrainWave', topics: 'Topics to learn', mine: 'Yours', lectures: 'In your lectures', missed: 'Easy to miss', hint: 'Try “derivatives”, “spelling” or “dark mode”.',
+  nothing: (q) => `Nothing found for “${q}”.`, keyboard: (q) => `Keyboard in another language? Here’s what we found for “\u2068${q}\u2069”.`, tryTutor: 'Ask Wave', kind: { lecture: 'Lecture', video: 'Video lesson', podcast: 'Podcast' },
   tryNow: 'Try it right away', tryBody: 'No waiting: these are ready.',
   stillMath: 'The exercise you started is still here.', stillCode: 'Your own program is still here.', instead: (n) => `Open “${n}” instead`, keep: 'Keep this one',
   finds: {
@@ -25,7 +25,7 @@ const en: FindTexts = {
     quadratics: ['Practise quadratic equations', 'Every line you write is checked', 'maths math quadratic x squared parabola roots factor formula exercise workspace'],
     expand: ['Practise opening brackets', 'Every line you write is checked', 'maths math expand simplify terms expression polynomial algebra exercise workspace'],
     derivatives: ['Practise derivatives', 'Power, product, quotient and chain rule', 'maths math calculus derivative differentiate differentiation chain rule product quotient exercise workspace'],
-    code: ['Code, step by step', 'Run your Python one line at a time', 'python programming program loop function variable debug debugger list computer science coding recursion'],
+    code: ['Code in steps', 'Run your Python one line at a time', 'python programming program loop function variable debug debugger list computer science coding recursion'],
     sheets: ['Cheat sheets and concept maps', 'Made from any of your lectures', 'cheat sheet cheatsheet summary print concept map mind map overview notes'],
     lights: ['Light it up', 'Guess what a circuit does, or build one', 'circuit circuits electricity electric current voltage battery bulb series parallel resistor resistance ohm physics game switch'],
     when: ['Which came first?', 'Put events in order on a timeline', 'history timeline dates years chronology order events when world history game'],
@@ -82,7 +82,7 @@ const en: FindTexts = {
     tutor: ['AI tutor', 'Hints one at a time', 'ask chat help question homework explain ai'],
     grader: ['Grade my answer', 'Feedback on an answer or an essay', 'homework essay writing grade grader correct check text paper feedback'],
     essay: ['Plan an essay', 'From the question to your own text', 'essay writing paper outline thesis argument paragraph introduction conclusion homework history literature english plan'],
-    listen: ['Read to me', 'Your notes out loud, in bigger letters if you like', 'read aloud listen notes voice speak text to speech speechify dyslexia adhd font size bigger text spacing'],
+    listen: ['Listen', 'Your notes out loud, in bigger letters if you like', 'read aloud listen notes voice speak text to speech speechify dyslexia adhd font size bigger text spacing'],
     record: ['Record a lecture', 'You get notes, a quiz and cards', 'microphone audio transcript class recording'],
     upload: ['Upload a recording', 'An audio or video file', 'file mp3 mp4 audio import'],
     youtube: ['Learn from a YouTube link', 'Paste the link and get notes', 'youtube link url video website article'],
@@ -94,9 +94,9 @@ const en: FindTexts = {
     episodeFifteen: ['Fifteen now, the rest later. What’s the catch?', 'An episode you can hear now', 'buy now pay later installments pay in four credit debt interest fee money budget shopping klarna economics personal finance podcast'],
     episodeSongs: ['Can you study with music on?', 'An episode you can hear now', 'music songs lyrics headphones background study concentrate focus distraction debate argument opinion memory podcast'],
     episodePuddle: ['Who took my puddle?', 'An episode you can hear now', 'puddle water dries evaporation rain cloud water cycle weather kids young children science podcast'],
-    guest: ['You’re the guest', 'A curious host interviews you about your lecture', 'guest interview explain teach back feynman talk aloud podcast host say it in my own words oral exam'],
+    guest: ['Be the guest', 'A curious host interviews you about your lecture', 'guest interview explain teach back feynman talk aloud podcast host say it in my own words oral exam'],
     ear: ['Review by ear', 'Flashcards read to you while you walk', 'flashcards audio listen hands free walking bus commute read cards aloud voice'],
-    quizMe: ['Let someone quiz you', 'A parent or friend asks, you answer out loud', 'quiz me test me parent mom dad friend partner together ask flashcards'],
+    quizMe: ['Get quizzed', 'A parent or friend asks, you answer out loud', 'quiz me test me parent mom dad friend partner together ask flashcards'],
     learn: ['Learn', 'Courses from kindergarten to college', 'course topic subject school grade curriculum lesson'],
     settings: ['Settings', 'Language, dark mode, sounds and account', 'settings language dark mode light theme sound voice notification password name grade sign out export download data'],
     privacy: ['Privacy', 'What is saved, and where', 'privacy data policy gdpr safety'],
@@ -105,8 +105,8 @@ const en: FindTexts = {
 };
 
 const he: FindTexts = {
-  tools: 'ב-BrainWave', topics: 'נושאים ללמוד', mine: 'שלכם', lectures: 'נאמר או נכתב בהרצאות שלכם', missed: 'קל לפספס', hint: 'נסו „נגזרת”, „הכתבה” או „מצב כהה”.',
-  nothing: (q) => `לא נמצא כלום עבור „${q}”.`, keyboard: (q) => `המקלדת הייתה בשפה אחרת? הנה מה שנמצא עבור „\u2068${q}\u2069”.`, tryTutor: 'לשאול את המורה הפרטי', kind: { lecture: 'הרצאה', video: 'שיעור וידאו', podcast: 'פודקאסט' },
+  tools: 'ב-BrainWave', topics: 'נושאים ללמוד', mine: 'שלכם', lectures: 'בהרצאות שלכם', missed: 'קל לפספס', hint: 'נסו „נגזרת”, „הכתבה” או „מצב כהה”.',
+  nothing: (q) => `לא נמצא כלום עבור „${q}”.`, keyboard: (q) => `המקלדת הייתה בשפה אחרת? הנה מה שנמצא עבור „\u2068${q}\u2069”.`, tryTutor: 'לשאול את Wave', kind: { lecture: 'הרצאה', video: 'שיעור וידאו', podcast: 'פודקאסט' },
   tryNow: 'אפשר לנסות מיד', tryBody: 'בלי לחכות: אלה כבר מוכנים.',
   stillMath: 'התרגיל שהתחלתם עדיין כאן.', stillCode: 'התוכנית שלכם עדיין כאן.', instead: (n) => `לפתוח במקומו „${n}”`, keep: 'להשאיר',
   finds: {
@@ -116,7 +116,7 @@ const he: FindTexts = {
     quadratics: ['לתרגל משוואות ריבועיות', 'כל שורה שכותבים נבדקת', 'מתמטיקה משוואה ריבועית פרבולה שורשים טרינום נוסחה תרגיל לוח'],
     expand: ['לתרגל פתיחת סוגריים', 'כל שורה שכותבים נבדקת', 'מתמטיקה סוגריים כינוס איברים פישוט ביטוי פולינום אלגברה תרגיל לוח'],
     derivatives: ['לתרגל נגזרות', 'חזקה, מכפלה, מנה ופונקציה מורכבת', 'מתמטיקה חשבון דיפרנציאלי נגזרת גזירה לגזור כלל השרשרת חדוא תרגיל לוח'],
-    code: ['קוד, צעד אחר צעד', 'מריצים פייתון שורה אחר שורה', 'python פייתון תכנות תוכנית לולאה פונקציה משתנה באג רשימה מדעי המחשב רקורסיה'],
+    code: ['קוד בצעדים', 'מריצים פייתון שורה אחר שורה', 'python פייתון תכנות תוכנית לולאה פונקציה משתנה באג רשימה מדעי המחשב רקורסיה'],
     sheets: ['דפי סיכום ומפות מושגים', 'מכל אחת מההרצאות שלכם', 'דף סיכום נוסחאות להדפיס מפת מושגים מפה סיכומים'],
     lights: ['להאיר', 'מנחשים מה יעשה מעגל, או בונים אחד', 'מעגל מעגלים חשמל חשמלי זרם מתח סוללה נורה טור מקביל נגד התנגדות אוהם פיזיקה משחק מתג'],
     when: ['מה קרה קודם?', 'לסדר אירועים על ציר הזמן', 'היסטוריה ציר זמן תאריכים שנים סדר אירועים מתי כרונולוגיה משחק'],
@@ -187,7 +187,7 @@ const he: FindTexts = {
     episodePuddle: ['מי לקח לי את השלולית?', 'פרק שאפשר לשמוע עכשיו', 'שלולית מים מתייבש התאדות אידוי גשם ענן מחזור המים מזג אוויר ילדים מדעים פודקאסט'],
     guest: ['האורחים זה אתם', 'מגישה סקרנית מראיינת אתכם על ההרצאה', 'ריאיון ראיון להתארח אורח להסביר ללמד בעל פה פודקאסט במילים שלי מבחן בעל פה'],
     ear: ['חזרה בהאזנה', 'כרטיסיות שמוקראות לכם בדרך', 'כרטיסיות שמע אודיו האזנה הליכה אוטובוס בדרך ידיים חופשיות להקריא כרטיסים'],
-    quizMe: ['שמישהו יבחן אתכם', 'הורה או חבר שואלים, אתם עונים בקול', 'לבחון אותי בחן אותי הורה אמא אבא חבר ביחד שאלות כרטיסיות'],
+    quizMe: ['שיבחנו אתכם', 'הורה או חבר שואלים, אתם עונים בקול', 'לבחון אותי בחן אותי הורה אמא אבא חבר ביחד שאלות כרטיסיות'],
     learn: ['לימוד', 'קורסים מגן חובה ועד האוניברסיטה', 'קורס נושא מקצוע בית ספר כיתה שיעור'],
     settings: ['הגדרות', 'שפה, מצב כהה, צלילים וחשבון', 'הגדרות שפה מצב כהה בהיר ערכת נושא צליל קול התראות סיסמה שם כיתה יציאה ייצוא הורדה נתונים'],
     privacy: ['פרטיות', 'מה נשמר, ואיפה', 'פרטיות נתונים מדיניות בטיחות'],
@@ -196,8 +196,8 @@ const he: FindTexts = {
 };
 
 const ar: FindTexts = {
-  tools: 'في BrainWave', topics: 'مواضيع للتعلّم', mine: 'لك', lectures: 'قيل أو كُتب في محاضراتك', missed: 'يسهل ألا تنتبه لها', hint: 'جرّب «المشتقات» أو «الإملاء» أو «الوضع الداكن».',
-  nothing: (q) => `لم نجد شيئًا عن «${q}».`, keyboard: (q) => `هل كانت لوحة المفاتيح بلغة أخرى؟ هذا ما وجدناه عن «\u2068${q}\u2069».`, tryTutor: 'اسأل المعلم عنه', kind: { lecture: 'محاضرة', video: 'درس فيديو', podcast: 'بودكاست' },
+  tools: 'في BrainWave', topics: 'مواضيع للتعلّم', mine: 'لك', lectures: 'في محاضراتك', missed: 'يسهل ألا تنتبه لها', hint: 'جرّب «المشتقات» أو «الإملاء» أو «الوضع الداكن».',
+  nothing: (q) => `لم نجد شيئًا عن «${q}».`, keyboard: (q) => `هل كانت لوحة المفاتيح بلغة أخرى؟ هذا ما وجدناه عن «\u2068${q}\u2069».`, tryTutor: 'اسأل Wave', kind: { lecture: 'محاضرة', video: 'درس فيديو', podcast: 'بودكاست' },
   tryNow: 'جرّبه حالًا', tryBody: 'من دون انتظار: هذه جاهزة.',
   stillMath: 'التمرين الذي بدأته ما زال هنا.', stillCode: 'برنامجك ما زال هنا.', instead: (n) => `افتح «${n}» بدلًا منه`, keep: 'أبقِه',
   finds: {
@@ -207,7 +207,7 @@ const ar: FindTexts = {
     quadratics: ['تدرّب على المعادلات التربيعية', 'كل سطر تكتبه يُفحص', 'رياضيات معادلة تربيعية قطع مكافئ جذور تحليل قانون تمرين'],
     expand: ['تدرّب على فك الأقواس', 'كل سطر تكتبه يُفحص', 'رياضيات أقواس تبسيط حدود عبارة كثيرة حدود جبر تمرين'],
     derivatives: ['تدرّب على المشتقات', 'القوة والضرب والقسمة والسلسلة', 'رياضيات تفاضل مشتقة اشتقاق قاعدة السلسلة تمرين'],
-    code: ['الشيفرة خطوة خطوة', 'شغّل بايثون سطرًا بعد سطر', 'python بايثون برمجة برنامج كود حلقة دالة متغير خطأ قائمة حاسوب تعاود'],
+    code: ['كود بخطوات', 'شغّل بايثون سطرًا بعد سطر', 'python بايثون برمجة برنامج كود حلقة دالة متغير خطأ قائمة حاسوب تعاود'],
     sheets: ['أوراق المراجعة وخرائط المفاهيم', 'من أي محاضرة لديك', 'ورقة مراجعة ملخص طباعة خريطة مفاهيم خريطة ذهنية ملاحظات'],
     lights: ['أضئها', 'خمّن ما تفعله دائرة، أو ابنِ واحدة', 'دائرة دوائر كهرباء كهربائية تيار جهد بطارية مصباح توالي توازي مقاومة أوم فيزياء لعبة مفتاح'],
     when: ['أيهما حدث أولًا؟', 'رتّب الأحداث على خط زمني', 'تاريخ خط زمني تواريخ سنوات ترتيب أحداث متى تسلسل لعبة'],
@@ -264,7 +264,7 @@ const ar: FindTexts = {
     tutor: ['المعلم الذكي', 'تلميح واحد في كل مرة', 'اسأل محادثة مساعدة سؤال واجب شرح'],
     grader: ['قيّم إجابتي', 'ملاحظات على إجابة أو مقال', 'واجب مقال كتابة درجة تصحيح نص بحث تعبير'],
     essay: ['خطّط لمقالك', 'من السؤال إلى نصك أنت', 'مقال موضوع تعبير إنشاء بحث كتابة حجة فقرة مقدمة خاتمة تاريخ أدب خطة'],
-    listen: ['اقرأ لي', 'ملخصك بصوت عالٍ، وبحروف أكبر إن أردت', 'قراءة بصوت استماع ملخص صوت تحويل النص إلى كلام عسر القراءة حجم الخط حروف كبيرة تباعد'],
+    listen: ['استمع', 'ملخصك بصوت عالٍ، وبحروف أكبر إن أردت', 'قراءة بصوت استماع ملخص صوت تحويل النص إلى كلام عسر القراءة حجم الخط حروف كبيرة تباعد'],
     record: ['سجّل محاضرة', 'تحصل على ملاحظات واختبار وبطاقات', 'ميكروفون تسجيل صوت نص حصة'],
     upload: ['ارفع تسجيلًا', 'ملف صوت أو فيديو', 'ملف mp3 mp4 صوت استيراد رفع'],
     youtube: ['تعلّم من رابط YouTube', 'الصق الرابط واحصل على ملاحظات', 'يوتيوب youtube رابط موقع مقالة فيديو'],
@@ -287,8 +287,8 @@ const ar: FindTexts = {
 };
 
 const ru: FindTexts = {
-  tools: 'В BrainWave', topics: 'Темы для изучения', mine: 'Ваше', lectures: 'Сказано или записано на ваших лекциях', missed: 'Легко не заметить', hint: 'Попробуйте «производная», «диктант» или «тёмная тема».',
-  nothing: (q) => `По запросу «${q}» ничего не нашлось.`, keyboard: (q) => `Другая раскладка клавиатуры? Вот что нашлось по запросу «\u2068${q}\u2069».`, tryTutor: 'Спросить репетитора', kind: { lecture: 'Лекция', video: 'Видеоурок', podcast: 'Подкаст' },
+  tools: 'В BrainWave', topics: 'Темы для изучения', mine: 'Ваше', lectures: 'В ваших лекциях', missed: 'Легко не заметить', hint: 'Попробуйте «производная», «диктант» или «тёмная тема».',
+  nothing: (q) => `По запросу «${q}» ничего не нашлось.`, keyboard: (q) => `Другая раскладка клавиатуры? Вот что нашлось по запросу «\u2068${q}\u2069».`, tryTutor: 'Спросить Wave', kind: { lecture: 'Лекция', video: 'Видеоурок', podcast: 'Подкаст' },
   tryNow: 'Можно попробовать сразу', tryBody: 'Ждать не нужно: всё уже готово.',
   stillMath: 'Начатый вами пример всё ещё здесь.', stillCode: 'Ваша программа всё ещё здесь.', instead: (n) => `Открыть вместо этого «${n}»`, keep: 'Оставить',
   finds: {
@@ -355,7 +355,7 @@ const ru: FindTexts = {
     tutor: ['ИИ-репетитор', 'По одной подсказке за раз', 'спросить чат помощь вопрос домашнее задание объяснить'],
     grader: ['Оцени мой ответ', 'Отзыв об ответе или сочинении', 'домашка сочинение эссе письмо оценка проверить текст отзыв'],
     essay: ['План сочинения', 'От вопроса до вашего собственного текста', 'сочинение эссе реферат письмо тезис аргумент абзац вступление заключение история литература план'],
-    listen: ['Прочитать вслух', 'Конспект голосом, а буквы можно увеличить', 'читать вслух слушать конспект голос озвучка текст в речь дислексия размер шрифта крупные буквы интервалы'],
+    listen: ['Слушать', 'Конспект голосом, а буквы можно увеличить', 'читать вслух слушать конспект голос озвучка текст в речь дислексия размер шрифта крупные буквы интервалы'],
     record: ['Записать лекцию', 'Получите конспект, тест и карточки', 'микрофон запись расшифровка урок'],
     upload: ['Загрузить запись', 'Аудио- или видеофайл', 'файл mp3 mp4 аудио импорт загрузить'],
     youtube: ['Учиться по ссылке на YouTube', 'Вставьте ссылку и получите конспект', 'ютуб youtube ссылка сайт статья видео'],
@@ -367,9 +367,9 @@ const ru: FindTexts = {
     episodeFifteen: ['Платить потом: в чём подвох?', 'Выпуск, который можно послушать сейчас', 'оплата частями рассрочка долями кредит долг проценты штраф деньги бюджет покупки карманные экономика подкаст'],
     episodeSongs: ['Можно ли учиться под музыку?', 'Выпуск, который можно послушать сейчас', 'музыка песни наушники фон сосредоточиться концентрация отвлекает спор довод мнение аргумент память подкаст'],
     episodePuddle: ['Кто забрал мою лужу?', 'Выпуск, который можно послушать сейчас', 'лужа вода высыхает испарение дождь облако круговорот воды погода дети природа наука подкаст'],
-    guest: ['Вы — гость подкаста', 'Любопытная ведущая расспросит вас о лекции', 'интервью гость объяснить объяснение вслух рассказать своими словами подкаст устный экзамен'],
+    guest: ['Вы — гость', 'Любопытная ведущая расспросит вас о лекции', 'интервью гость объяснить объяснение вслух рассказать своими словами подкаст устный экзамен'],
     ear: ['Повторение на слух', 'Карточки, которые читают вам в дороге', 'карточки аудио слушать на ходу прогулка автобус без рук вслух голос'],
-    quizMe: ['Пусть вас кто-то спросит', 'Спрашивают родители или друг, вы отвечаете вслух', 'спроси меня проверь меня мама папа друг вместе вопросы карточки'],
+    quizMe: ['Пусть спросят', 'Спрашивают родители или друг, вы отвечаете вслух', 'спроси меня проверь меня мама папа друг вместе вопросы карточки'],
     learn: ['Учёба', 'Курсы от детского сада до вуза', 'курс тема предмет школа класс программа урок'],
     settings: ['Настройки', 'Язык, тёмная тема, звуки и аккаунт', 'настройки язык тёмная светлая тема режим звук голос уведомления пароль имя класс выйти экспорт скачать данные'],
     privacy: ['Конфиденциальность', 'Что сохраняется и где', 'конфиденциальность данные политика безопасность приватность'],

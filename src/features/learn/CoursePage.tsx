@@ -27,12 +27,12 @@ export default function CoursePage() {
   const topics = courseTopics(course), mastered = topics.filter((tp) => topicStatus(progress[tp.id]) === 'mastered').length;
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       <BackLink to="/learn" label={t.learn.backToLearn} />
-      <header className="flex flex-wrap items-center gap-x-7 gap-y-4">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <span className={cn('flex h-28 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-card)] sm:h-36 sm:w-60', meta.field)}><SubjectArt subject={course.subject} band={course.band} className="h-24 w-40 sm:h-32 sm:w-52" /></span>
         <div className="min-w-min flex-1 basis-52">
-          <h1 className="text-[2rem] leading-[1.08] [overflow-wrap:break-word] sm:text-[2.6rem]">{t.subjects[course.subject]}</h1>
+          <h1 className="text-title [overflow-wrap:break-word]">{t.subjects[course.subject]}</h1>
           <p className="mt-1 text-[1.0625rem] text-muted">{t.bands[course.band]} · {t.learn.mastered(mastered, topics.length)}</p>
           <Meter value={mastered / Math.max(1, topics.length)} className="mt-3 max-w-xs" />
         </div>
@@ -54,7 +54,7 @@ export default function CoursePage() {
                     <span className="min-w-0 flex-1 pt-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-x-4"><span className="text-[1.0625rem] font-bold leading-snug group-hover:text-link">{topic.title[locale]}</span>
                         <span className={cn('text-sm font-semibold', now ? 'text-link' : 'text-muted', status === 'new' && !now && 'sr-only')}><span className="sr-only">, </span>{t.learn.status[status]}{p?.quiz_attempts ? ` · ${p.best_score}%` : ''}</span></span>
-                      <span className="mt-0.5 block text-[0.9375rem] text-muted">{topic.description[locale]}</span>
+                      <span className="mt-1 block text-[0.9375rem] text-muted">{topic.description[locale]}</span>
                     </span>
                   </Link>
                 </li>

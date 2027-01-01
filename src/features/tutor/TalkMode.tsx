@@ -186,7 +186,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
       <div className="flex items-center gap-2 px-4 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold tracking-tight">{tt.title}</h2>
-          <p className="truncate text-sm text-muted" dir="auto">{title}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{title}</p>
         </div>
         <Button variant="ghost" size="icon" aria-label={tt.end} onClick={onClose}><X className="size-5" aria-hidden="true" /></Button>
       </div>
@@ -197,7 +197,7 @@ export const TalkMode = ({ open, onClose, context, title }: {
           {!off && <WaveStill feeling={phase === 'thinking' ? 'thinking' : phase === 'listening' ? 'curious' : 'happy'} size={104} className="relative z-10 -mb-3" />}
           <button type="button" onClick={tap} aria-label={phase === 'listening' ? tt.send : phase === 'speaking' || phase === 'thinking' ? tt.interrupt : tt.tap} data-phase={phase}
             className="talk press relative flex size-40 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
-            {phase === 'idle' || phase === 'listening' ? <Mic className="size-14" weight="fill" aria-hidden="true" /> : <span className="talk-bars" aria-hidden="true"><i /><i /><i /><i /></span>}
+            {phase === 'idle' || phase === 'listening' ? <Mic className="size-6" weight="fill" aria-hidden="true" /> : <span className="talk-bars" aria-hidden="true"><i /><i /><i /><i /></span>}
           </button>
         </div>
         <p className="min-h-6 max-w-md text-center text-lg font-medium" aria-live="polite" dir="auto">{status}</p>

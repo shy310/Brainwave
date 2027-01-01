@@ -97,7 +97,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   if (!rows && photos.length) return (
-    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
+    <section className="space-y-4 pt-4">
       <ListPhoto tx={tx} urls={photos.map((p) => p.url)} className="h-[min(22rem,45vh)]" />
       {reading ? <Loading label={tx.reading} /> : <Alert tone="error">{photoError}</Alert>}
       <div className="flex flex-wrap gap-2">
@@ -107,15 +107,15 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
     </section>
   );
   if (!rows) return (
-    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
+    <section className="space-y-4 pt-4">
       <Field label={tx.paste} hint={tx.pasteHint}>{(id, by) => (
         <Textarea id={id} aria-describedby={by} rows={7} className="short:h-28" dir="auto" value={text} spellCheck={false} placeholder={tx.sample.pairs.slice(0, 3).map((p) => `${p.word} - ${p.meaning}`).join('\n')}
           onChange={(e) => { setText(e.target.value); setNote(''); }} />
       )}</Field>
       {note && <Alert>{note}</Alert>}
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-main className="flex flex-wrap items-center gap-2">
         <Button size="lg" icon={<ArrowRight className="size-5 rtl:-scale-x-100" />} onClick={() => read(text)}>{tx.read}</Button>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface-2 px-5 font-semibold hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
+        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
           <Camera className="size-5" aria-hidden="true" />{tx.photo}
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { takePhotos(e.target.files); e.target.value = ''; }} />
         </label>
@@ -159,24 +159,24 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
   };
 
   return (
-    <section className="space-y-5 border-t-[1.5px] border-line pt-5">
+    <section className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{start ? tx.edit : tx.check}</h2>
         {!spelling && <Button size="sm" variant="secondary" icon={<Languages className="size-4" />} onClick={() => { const next = turned(rows); setRows(rowsOf(next).map((r, i) => ({ ...r, doubt: rows[i].doubt }))); setLang(guessLanguage(next.map((p) => p.word))); }}>{tx.swap}</Button>}
       </div>
       {spelling && <p className="rounded-xl bg-surface-2 px-4 py-3">{tx.spellingNote}</p>}
       {note && <Alert>{note}</Alert>}
-      <div className={cn(photos.length > 0 && 'space-y-4 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-5 md:space-y-0')}>
+      <div className={cn(photos.length > 0 && 'space-y-4 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-4 md:space-y-0')}>
       {photos.length > 0 && <ListPhoto tx={tx} urls={photos.map((p) => p.url)} at={at} className="sticky! top-[4.5rem] z-10 h-[28vh] md:top-20 md:h-[calc(100vh-7rem)] md:max-h-[34rem]" />}
       <div>
         {photos.length > 0 && <p className="pb-3">{tx.compare}</p>}
-        <div aria-hidden="true" className="flex gap-2 pb-1.5 pe-11 text-sm font-semibold text-muted"><span className="flex-1">{tx.word}</span>{!spelling && <span className="flex-1">{tx.meaning}</span>}</div>
+        <div aria-hidden="true" className="flex gap-2 pb-1 pe-8 text-sm font-semibold text-muted"><span className="flex-1">{tx.word}</span>{!spelling && <span className="flex-1">{tx.meaning}</span>}</div>
         <ol ref={table} className={cn('space-y-2', photos.length > 0 && '[&_:is(input,button)]:scroll-mt-[calc(28vh+9rem)] [&_:is(input,button)]:scroll-mb-24 md:[&_:is(input,button)]:scroll-mt-24')}>
           {rows.map((r, i) => (
             <li key={r.id} data-row={r.id} onFocus={photos.length ? () => setAt((i + 0.5) / rows.length) : undefined} className={cn('flex flex-wrap items-center gap-2', r.doubt && '-mx-2 rounded-xl border-2 border-accent-400 p-2')}>
               <Input aria-label={`${tx.word} ${i + 1}`} lang={lang} dir="auto" maxLength={LONGEST_WORD} value={r.word} spellCheck={false} data-empty={r.word.trim() ? undefined : ''} onChange={(e) => change(r.id, { word: e.target.value })} className="min-w-0 flex-1" />
               {!spelling && <Input aria-label={`${tx.meaning} ${i + 1}`} dir="auto" maxLength={LONGEST_MEANING} value={r.meaning} data-empty={r.meaning.trim() ? undefined : ''} aria-invalid={(r.word.trim() && !r.meaning.trim()) || undefined} onChange={(e) => change(r.id, { meaning: e.target.value })} className={`min-w-0 flex-1 ${r.word.trim() && !r.meaning.trim() ? 'border-accent-500!' : ''}`} />}
-              <Button size="icon" variant="ghost" aria-label={tx.remove(r.word.trim())} onClick={() => setRows(rows.filter((x) => x.id !== r.id))} className="-me-1.5"><X className="size-4" aria-hidden="true" /></Button>
+              <Button size="icon" variant="ghost" aria-label={tx.remove(r.word.trim())} onClick={() => setRows(rows.filter((x) => x.id !== r.id))} className="-me-2"><X className="size-4" aria-hidden="true" /></Button>
               {r.doubt && <div className="flex w-full items-center justify-between gap-2 ps-1 text-sm"><span className="font-medium">{tx.unsure}</span>
                 <Button size="sm" variant="secondary" data-accept="" aria-label={tx.rightOf(r.word.trim() || r.meaning.trim())} icon={<Check className="size-4" />} onClick={() => accept(r.id)}>{tx.itsRight}</Button></div>}
             </li>
@@ -193,7 +193,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
       {doubts.length > 0 && <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><p role="status" className="font-medium">{tx.doubts(doubts.length)}</p>
         {doubts.length > 1 && <Button size="sm" variant="ghost" onClick={() => { setRows(rows.map((r) => ({ ...r, doubt: false }))); saveButton.current?.focus(); }}>{tx.allRight}</Button>}</div>}
       {state === 'failed' && <Alert tone="error">{tx.saveFailed}</Alert>}
-      <div className="flex flex-wrap gap-2">
+      <div data-main className="flex flex-wrap gap-2">
         <Button ref={saveButton} size="lg" loading={state === 'saving'} disabled={!full.length} onClick={() => void save()}>{start ? tx.saveChanges : tx.save}</Button>
         <Button size="lg" variant="ghost" onClick={() => (start ? onCancel?.() : (setRows(null), setNote(''), dropPhotos()))}>{start ? tx.cancel : t.common.back}</Button>
       </div>

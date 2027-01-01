@@ -19,7 +19,7 @@ test('a wrong tutor answer can be reported without leaving the chat, also after 
   await page.goto('/tutor');
   await page.getByRole('textbox', { name: en.tutor.placeholder }).fill('What is 2 + 2?');
   await page.getByRole('button', { name: en.tutor.send }).click();
-  await page.getByRole('button', { name: r.open }).click();
+  await page.getByRole('button', { name: r.open, exact: true }).click();
   const sheet = page.getByRole('dialog', { name: r.title });
   await sheet.getByRole('radio', { name: r.reasons.unclear }).check();
   await sheet.getByLabel(r.note).fill('It is 4');
@@ -47,19 +47,19 @@ test('a video, a podcast, a lecture and a quiz question can be reported too', as
   };
   for (const path of ['/videos/example', '/podcasts/example']) {
     await page.goto(path);
-    await page.getByRole('button', { name: r.open }).click();
+    await page.getByRole('button', { name: r.open, exact: true }).click();
     await send();
   }
   await page.goto('/');
   await page.getByRole('button', { name: en.lectures.example.add }).click();
   await page.getByRole('button', { name: en.lectures.options.title }).click();
-  await page.getByRole('button', { name: r.open }).click();
+  await page.getByRole('button', { name: r.open, exact: true }).click();
   await send();
   await page.getByRole('radio', { name: 'Quiz' }).click();
   await page.getByRole('radiogroup', { name: en.quiz.yourAnswer }).getByRole('radio').first().click();
   await page.getByRole('button', { name: en.quiz.check, exact: true }).click();
   // The answers are mixed: after a wrong one comes a second look, and the button only with the answer.
-  const show = page.getByRole('button', { name: RETRY_TEXTS.en.show }), report = page.getByRole('button', { name: r.open });
+  const show = page.getByRole('button', { name: RETRY_TEXTS.en.show }), report = page.getByRole('button', { name: r.open, exact: true });
   await expect(show.or(report)).toBeVisible();
   if (await show.isVisible()) await show.click();
   await report.click();

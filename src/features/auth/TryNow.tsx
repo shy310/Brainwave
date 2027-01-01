@@ -25,7 +25,7 @@ const ART = {
 const Art = ({ of }: { of: keyof typeof ART }) => (
   <span className="relative block h-24 w-full bg-[#0b2559] sm:h-32" aria-hidden="true">
     <svg viewBox="0 0 320 120" className="size-full">{ART[of]}</svg>
-    <span className="absolute bottom-2 end-2 flex size-8 items-center justify-center rounded-full bg-white text-brand-700"><Play className="size-4" weight="fill" /></span>
+    <span className="absolute bottom-2 end-2 flex size-8 items-center justify-center rounded-full bg-white text-brand-700"><Play className="size-4" /></span>
   </span>
 );
 
@@ -35,11 +35,11 @@ const GAMES = ['where', 'moths', 'clock'] as const;
 export default function TryNow() {
   const { t, locale } = useI18n();
   const tx = TRY_TEXTS[locale];
-  const card = 'press group flex flex-col overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface hover:border-brand-300';
+  const card = 'press group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface-2 hover:bg-line';
   const words = (kind: string, title: string, young?: boolean) => (
-    <span className="flex-1 p-3 sm:p-4">
+    <span className="flex-1 p-4">
       <span className="block text-sm text-muted">{kind}{young && ` · ${tx.young}`}</span>
-      <span className="mt-0.5 block text-lg font-extrabold tracking-tight leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300">{title}</span>
+      <span className="mt-1 block text-lg font-extrabold tracking-tight leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300">{title}</span>
     </span>
   );
   return (

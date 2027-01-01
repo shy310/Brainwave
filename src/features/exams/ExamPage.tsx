@@ -1,4 +1,5 @@
 import { NotThere } from '@/ui/NotThere';
+import { sayDay } from '@/lib/day';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Check, ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
@@ -13,7 +14,6 @@ import { BackLink } from '@/features/learn/CoursePage';
 import { InLectureById } from '@/features/lectures/InLecture';
 import { QuizRunner } from '@/features/learn/QuizRunner';
 import { localDay } from '@shared/activity';
-import { dateLocale } from '@shared/locales';
 import { FULL_DAY, type Exam, type Learned, type PlanTask } from '@shared/exam';
 import type { Question } from '@shared/learn';
 import { useFailed } from '@/lib/useFailed';
@@ -65,8 +65,7 @@ export default function ExamPage() {
   if (exam === undefined || (exam && !status)) return <Loading label={t.common.loading} />;
   if (!exam || !status) return <NotThere message={t.exams.notFound} to="/exams" label={t.exams.title} />;
 
-  const fmt = (d: string, long = false) => new Date(`${d}T12:00:00`).toLocaleDateString(dateLocale(locale),
-    long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  const fmt = (d: string) => sayDay(d, locale);
   const startPractice = () => {
     setMock(false);
     const next = practiceExam(practicePool(status.lectures, status.title, t.game.from), asked);
@@ -120,7 +119,7 @@ export default function ExamPage() {
   const standing = rows.length > 1 && rows[0].asked > 0 && <StandingList rows={rows} title={(lid) => status.title(byId.get(lid)!)} />;
 
   const taskRow = (task: PlanTask) => {
-    const row = 'press flex min-h-14 items-center gap-3 border-b-[1.5px] border-line py-2.5 text-start hover:bg-surface-2';
+    const row = 'press flex min-h-14 items-center gap-3 py-2 text-start hover:bg-surface-2';
     const icon = 'flex w-10 shrink-0 text-link';
     if (task.kind === 'learn') {
       return (
@@ -157,9 +156,9 @@ export default function ExamPage() {
 
   if (practice) {
     return (
-      <div className="mx-auto max-w-2xl space-y-5">
-        <button type="button" onClick={() => setPractice(null)} className="press -ms-2 inline-flex min-h-11 items-center rounded-xl px-2 font-medium text-muted hover:text-fg"><span aria-hidden="true" className="me-1.5">‹</span>{te.back}</button>
-        <h1 className="text-2xl font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
+      <div className="mx-auto max-w-2xl space-y-4">
+        <button type="button" onClick={() => setPractice(null)} className="press -ms-2 inline-flex min-h-11 items-center rounded-xl px-2 font-medium text-muted hover:text-fg"><span aria-hidden="true" className="me-2">‹</span>{te.back}</button>
+        <h1 className="text-title font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {notSaved}
         {mock && timing && <MockTimer key={round} minutes={mockMinutes(practice)} />}
         <QuizRunner key={round} inPage doneTitle={te.practiceDone} onLeave={() => setPractice(null)} questions={practice} onFinish={finished} alone={mock}
@@ -178,13 +177,13 @@ export default function ExamPage() {
   const share = plan[0]?.tasks.find((x) => x.kind === 'learn');
   const shown = allDays ? plan : plan.slice(0, SHOWN_DAYS);
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-6 short:space-y-4">
+    <div className="stagger mx-auto max-w-2xl space-y-8">
       <BackLink to="/exams" label={te.title} />
       {notSaved}
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-40">
-          <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{exam.title}</h1>
-          <p className="mt-1 text-muted">{fmt(exam.date, true)} · {te.lectures(status.lectures.length)}</p>
+          <h1 className="text-title font-extrabold tracking-tight" dir="auto">{exam.title}</h1>
+          <p className="mt-1 text-muted">{fmt(exam.date)} · {te.lectures(status.lectures.length)}</p>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="secondary" size="sm" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>{te.edit}</Button>
@@ -193,9 +192,9 @@ export default function ExamPage() {
       </header>
 
       {/* How long is left, how ready you are, and the one thing to do about it. */}
-      <section aria-label={te.readiness} className="rounded-[var(--radius-card)] bg-navy p-5 text-white short:p-4 sm:p-7">
-        <div className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 short:gap-3 sm:flex sm:flex-wrap">
-          <span className="rounded-full bg-white p-1.5 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
+      <section aria-label={te.readiness} className="rounded-[var(--radius-card)] bg-navy p-4 text-white short:p-4 sm:p-6">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 short:gap-3 sm:flex sm:flex-wrap">
+          <span className="rounded-full bg-white p-2 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
           <div className="min-w-0 flex-1 sm:min-w-60 space-y-1">
             <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-accent-400 short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
             <p className="text-on-navy"><span className="font-semibold text-white">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
@@ -222,7 +221,7 @@ export default function ExamPage() {
         <section aria-labelledby="exam-plan" className="space-y-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
-              <h2 id="exam-plan" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{te.plan}</h2>
+              <h2 id="exam-plan" className="text-xl font-extrabold leading-tight tracking-tight">{te.plan}</h2>
               {before.length ? (
                 <button type="button" aria-expanded={showBefore} onClick={() => setShowBefore((x) => !x)}
                   className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline ">
@@ -233,18 +232,18 @@ export default function ExamPage() {
             <p className="text-muted">{(share?.lectureIds.length ?? 0) >= FULL_DAY ? te.tight : te.moves}</p>
           </div>
           {showBefore && before.length > 0 && (
-            <div className="border-t-[1.5px] border-line animate-fade-in">
+            <div className="animate-fade-in">
               {before.map((lid) => <LectureTick key={lid} id={lid} title={status.title(byId.get(lid)!)} done byCards={exam.learned?.[lid] === undefined} onTick={() => tick(lid)} />)}
             </div>
           )}
           <ol className="space-y-6">
             {shown.map((d, i) => (
               <li key={d.date}>
-                <p className={cn('border-b-[1.5px] border-line pb-1.5 text-lg font-extrabold', i !== 0 && 'text-muted')}>
-                  {i === 0 ? te.today : fmt(d.date)}
+                <p className={cn(' pb-1 text-lg font-extrabold', i !== 0 && 'text-muted')}>
+                  {fmt(d.date)}
                 </p>
                 {/* Called, not mounted: a tick must not lose the keyboard's place when the plan changes. */}
-                <div className="space-y-0.5">{d.tasks.map((task, k) => <Fragment key={`${task.kind}${k}`}>{taskRow(task)}</Fragment>)}</div>
+                <div className="space-y-1">{d.tasks.map((task, k) => <Fragment key={`${task.kind}${k}`}>{taskRow(task)}</Fragment>)}</div>
                 {i === 0 && share?.done && share.done.length === share.lectureIds.length && <p role="status" className="pt-2 font-semibold text-emerald-700 dark:text-emerald-300">{te.todayDone}</p>}
               </li>
             ))}
@@ -266,10 +265,10 @@ export default function ExamPage() {
 const LectureTick = ({ id, title, done, byCards, onTick }: { id: string; title: string; done: boolean; byCards: boolean; onTick: () => void }) => {
   const te = useI18n().t.exams;
   return (
-    <div className="flex min-h-14 items-center border-b-[1.5px] border-line hover:bg-surface-2">
+    <div className="flex min-h-14 items-center hover:bg-surface-2">
       <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-11 shrink-0 items-center justify-center rounded-xl">
         <span className={cn('flex size-6 items-center justify-center rounded-lg border-2', done ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-muted')} aria-hidden="true">
-          {done && <Check className="size-3.5" weight="bold" />}
+          {done && <Check className="size-4" weight="bold" />}
         </span>
       </button>
       <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 ps-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')}><span dir="auto">{te.learn(title)}</span>{byCards && <span className="text-sm font-normal text-muted">{te.byCards}</span>}</Link>
@@ -288,7 +287,7 @@ const MockTimer = ({ minutes }: { minutes: number }) => {
   const total = minutes * 60;
   const low = left <= total * 0.2;
   return (
-    <div data-stay role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-2 z-10 space-y-1.5 rounded-xl border-2 border-line bg-surface px-3.5 py-2.5">
+    <div data-stay role="timer" aria-label={t.exams.predict.timeLeft} className="sticky top-2 z-10 space-y-1 rounded-xl border-2 border-line bg-surface px-4 py-2">
       <p className={cn('flex items-center justify-between text-sm font-medium tabular-nums', low ? 'text-amber-700 dark:text-amber-300' : 'text-muted')}>
         <span>{left ? t.exams.predict.timeLeft : t.exams.predict.timeUp}</span>
         <span aria-live={low ? 'polite' : 'off'}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>

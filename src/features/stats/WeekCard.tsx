@@ -25,9 +25,9 @@ export const WeekCard = ({ days, due }: { days: DayActivity[]; due: number | nul
   const empty = !current && !total.minutes && !total.cards && !total.quizzes && !total.lectures;
 
   return (
-    <section aria-labelledby="week-title" className="space-y-5">
+    <section aria-labelledby="week-title" className="space-y-4">
       <div>
-        <h2 id="week-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tw.title}</h2>
+        <h2 id="week-title" className="text-xl font-extrabold leading-tight tracking-tight">{tw.title}</h2>
         <p className="mt-1 text-muted"><b className="font-semibold text-fg">{current ? tw.streak(current) : tw.noStreak}</b>{best > 1 && best > current && ` · ${tw.best(best)}`}</p>
       </div>
       <figure>
@@ -45,9 +45,9 @@ export const WeekCard = ({ days, due }: { days: DayActivity[]; due: number | nul
         {/* A flame for each day with some studying. */}
         <ol className="mt-2 flex gap-2" aria-label={tw.title}>
           {week.map((d) => (
-            <li key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+            <li key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-2">
               <span className={cn('text-xs', d.day === today ? 'font-bold' : 'text-muted')} aria-hidden="true">{name(d.day, locale === 'ar' ? 'narrow' : 'short')}</span>
-              <span className={cn('flex size-8 items-center justify-center rounded-full', studied(d) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{studied(d) && <Flame className="size-[18px]" weight="fill" aria-hidden="true" />}</span>
+              <span className={cn('flex size-8 items-center justify-center rounded-full', studied(d) ? 'bg-accent-400 text-brand-950' : 'border-2 border-line')}>{studied(d) && <Flame className="size-5" aria-hidden="true" />}</span>
               <span className="sr-only">{`${name(d.day, 'long')}: ${studied(d) ? t.home.goalDone : t.home.goalTodo}`}</span>
             </li>
           ))}
@@ -60,14 +60,14 @@ export const WeekCard = ({ days, due }: { days: DayActivity[]; due: number | nul
           </table>
         )}
       </figure>
-      <div className="border-t-[1.5px] border-line pt-4">
+      <div className="pt-2">
         <p className="flex items-center justify-between"><span className="font-semibold">{t.home.dailyTitle}</span><span className="font-semibold text-muted tabular-nums">{t.home.doneOf(done, goals.length)}</span></p>
-        <div className="mt-2 flex gap-1.5" aria-hidden="true">{goals.map((g) => <span key={g.id} className={cn('h-2 flex-1 rounded-[3px]', g.done ? 'bg-accent-400' : 'bg-line')} />)}</div>
+        <div className="mt-2 flex gap-2" aria-hidden="true">{goals.map((g) => <span key={g.id} className={cn('h-2 flex-1 rounded-[3px]', g.done ? 'bg-accent-400' : 'bg-line')} />)}</div>
       </div>
       {!empty && (
-        <dl className="flex flex-wrap gap-x-5 gap-y-1 text-muted">
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
           {(['minutes', 'cards', 'quizzes', 'lectures'] as const).filter((k) => total[k]).map((k) => (
-            <div key={k} className="flex flex-row-reverse items-baseline gap-1.5"><dt>{tw.totals[k]}</dt><dd className="font-bold text-fg tabular-nums">{total[k]}</dd></div>
+            <div key={k} className="flex flex-row-reverse items-baseline gap-2"><dt>{tw.totals[k]}</dt><dd className="font-bold text-fg tabular-nums">{total[k]}</dd></div>
           ))}
         </dl>
       )}

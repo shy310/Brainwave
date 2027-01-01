@@ -20,7 +20,7 @@ const g = (s: string) => `\u2066${s}\u2069`;
 
 export const PEA_TEXTS: Record<Locale, PeaTexts> = {
   en: {
-    mode: 'What to do', modes: { square: 'Fill the square', find: 'Find the hidden letter' }, step: (n, all) => `${n} of ${all}`,
+    mode: 'What to do', modes: { square: 'Square', find: 'Hidden letter' }, step: (n, all) => `${n} of ${all}`,
     round: 'round', wrinkled: 'wrinkled', spell: { RR: 'two big R', Rr: 'a big R and a small r', rr: 'two small r' },
     ask: 'What can their children get?', rule: 'One letter from above, one from the side. R wins: with an R the pea is round.', field: (n) => `Field ${n}`, parents: 'The parents', no: 'Not that one. Take the letter above this field and the letter beside it.',
     count: (w, of) => (w === 0 ? 'None of them is wrinkled.' : w === of ? 'All of them are wrinkled.' : `${w} of ${of} ${w === 1 ? 'is' : 'are'} wrinkled.`), growMany: 'Grow 12 peas',
@@ -31,10 +31,10 @@ export const PEA_TEXTS: Record<Locale, PeaTexts> = {
     guess: 'But you guessed: without any children, nobody can know.', lucky: 'But the children couldn’t tell you: with an RR partner they’re always round.', unlucky: (n) => `The r was there, but it never came through. That happens once in ${n} times. More children make you surer.`,
     blind: 'Round children alone can’t tell when the partner always gives an R. Try a wrinkled partner.', missed: 'There was a wrinkled child: it got one r from each parent.',
     science: 'That’s rare enough: scientists decide like this too.', weak: (n) => `But one time in ${n}, an r stays hidden just like that. More children would make you surer.`, against: 'But the round children spoke against it, so that was a lucky guess.', squares: 'All four squares are full',
-    done: (n, all) => `${n} of ${all} found out`, doneBody: { square: 'Two letters from each side, four fields. That’s all the magic behind three to one.', find: 'A wrinkled partner shows the most, because it only ever gives an r. Farmers and scientists call it a test cross.' }, again: 'Once more', toFind: 'Now find the hidden letter', toSquare: 'Fill the square', lesson: 'Watch the lesson',
+    done: (n, all) => `${n} of ${all} found out`, doneBody: { square: 'Two letters from each side, four fields. That’s all the magic behind three to one.', find: 'A wrinkled partner shows the most, because it only ever gives an r. Farmers and scientists call it a test cross.' }, again: 'Once more', toFind: 'Now find the hidden letter', toSquare: 'Fill square', lesson: 'Watch the lesson',
   },
   he: {
-    mode: 'מה עושים', modes: { square: 'ממלאים את הריבוע', find: 'מוצאים את האות הנסתרת' }, step: (n, all) => `${n} מתוך ${all}`,
+    mode: 'מה עושים', modes: { square: 'הריבוע', find: 'האות הנסתרת' }, step: (n, all) => `${n} מתוך ${all}`,
     round: 'עגול', wrinkled: 'מקומט', spell: { RR: 'שתי R גדולות', Rr: 'R גדולה ו־r קטנה', rr: 'שתי r קטנות' },
     ask: 'מה הצאצאים שלהם יכולים לקבל?', rule: 'אות אחת מלמעלה ואות אחת מהצד. R שולטת: עם R האפון עגול.', field: (n) => `משבצת ${n}`, parents: 'ההורים', no: 'לא זה. לוקחים את האות שמעל המשבצת ואת האות שלצידה.',
     count: (w, of) => (w === 0 ? 'אף אחד מהם לא מקומט.' : w === of ? 'כולם מקומטים.' : w === 1 ? `אחד מתוך ${of} מקומט.` : `${w} מתוך ${of} מקומטים.`), growMany: 'לגדל 12 אפונים',
@@ -45,10 +45,10 @@ export const PEA_TEXTS: Record<Locale, PeaTexts> = {
     guess: 'אבל זה היה ניחוש: בלי צאצאים אי אפשר לדעת.', lucky: 'אבל הצאצאים לא יכלו לגלות: עם בן זוג RR הם תמיד עגולים.', unlucky: (n) => `ה־r הייתה שם, אבל לא עברה הלאה. זה קורה פעם אחת ב־${n}. ככל שיש יותר צאצאים, בטוחים יותר.`,
     blind: 'צאצאים עגולים לא מגלים דבר כשבן הזוג תמיד נותן R. כדאי לנסות בן זוג מקומט.', missed: 'היה שם צאצא מקומט: הוא קיבל r אחת מכל הורה.',
     science: 'זה מספיק נדיר: כך מחליטים גם מדענים.', weak: (n) => `אבל פעם אחת ב־${n} r נשארת נסתרת בדיוק כך. עם עוד צאצאים בטוחים יותר.`, against: 'אבל הצאצאים העגולים רמזו להפך, אז זה היה ניחוש מוצלח.', squares: 'כל ארבעת הריבועים מלאים',
-    done: (n, all) => `${n} מתוך ${all} פוענחו`, doneBody: { square: 'שתי אותיות מכל צד, ארבע משבצות. זה כל הסוד של שלוש לאחת.', find: 'בן זוג מקומט מגלה הכי הרבה, כי הוא תמיד נותן r. חקלאים ומדענים קוראים לזה הכלאת מבחן.' }, again: 'שוב', toFind: 'עכשיו מוצאים את האות הנסתרת', toSquare: 'למלא את הריבוע', lesson: 'לצפות בשיעור',
+    done: (n, all) => `${n} מתוך ${all} פוענחו`, doneBody: { square: 'שתי אותיות מכל צד, ארבע משבצות. זה כל הסוד של שלוש לאחת.', find: 'בן זוג מקומט מגלה הכי הרבה, כי הוא תמיד נותן r. חקלאים ומדענים קוראים לזה הכלאת מבחן.' }, again: 'שוב', toFind: 'עכשיו מוצאים את האות הנסתרת', toSquare: 'מילוי הריבוע', lesson: 'לצפות בשיעור',
   },
   ar: {
-    mode: 'ماذا نفعل', modes: { square: 'املأ المربع', find: 'اكتشف الحرف المخفي' }, step: (n, all) => `${n} من ${all}`,
+    mode: 'ماذا نفعل', modes: { square: 'المربع', find: 'الحرف المخفي' }, step: (n, all) => `${n} من ${all}`,
     round: 'ملساء', wrinkled: 'مجعّدة', spell: { RR: 'حرفا R كبيران', Rr: 'حرف R كبير وحرف r صغير', rr: 'حرفا r صغيران' },
     ask: 'ماذا يمكن أن يأخذ الأبناء؟', rule: 'حرف من الأعلى وحرف من الجانب. R هو السائد: مع R تكون البازلاء ملساء.', field: (n) => `الخانة ${n}`, parents: 'الأبوان', no: 'ليس هذا. خذ الحرف الذي فوق الخانة والحرف الذي بجانبها.',
     count: (w, of) => (w === 0 ? 'لا توجد بينها مجعّدة.' : w === of ? 'كلها مجعّدة.' : w === 1 ? `واحدة من ${of} مجعّدة.` : `${w} من ${of} مجعّدة.`), growMany: 'ازرع 12 حبة',

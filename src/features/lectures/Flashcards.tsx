@@ -91,17 +91,17 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
   const end = () => {
     const toReview = round.filter((i) => missed.has(i));
     return (
-      <div className="rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+      <div className="card" aria-live="polite">
         <WaveHere />
-        <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.lectures.cardsDone}</p>
+        <p className="text-xl font-extrabold tracking-tight">{t.lectures.cardsDone}</p>
         <p className="mt-1 text-[1.0625rem] text-muted">{t.lectures.cardsResult(round.length - toReview.length, round.length)}</p>
         {toReview.length > 0 && (
-          <div className="mt-5">
+          <div className="mt-4">
             <p className="font-semibold">{t.lectures.cardsToReview}</p>
-            <ul className="mt-2 border-t-[1.5px] border-line">{toReview.map((i) => <li key={i} className="border-b-[1.5px] border-line py-2.5"><Rich text={deck.cards[i].front} /></li>)}</ul>
+            <ul className="mt-2 lines">{toReview.map((i) => <li key={i} className=" py-2"><Rich text={deck.cards[i].front} /></li>)}</ul>
           </div>
         )}
-        <div className="mt-5 flex flex-wrap gap-2 max-sm:*:flex-1">
+        <div className="mt-4 flex flex-wrap gap-2 max-sm:*:flex-1">
           {toReview.length > 0 && <Button onClick={() => { start(toReview); setBegun(true); }}>{t.lectures.reviewMissed}</Button>}
           <Button variant={toReview.length ? 'secondary' : 'primary'} icon={<RotateCcw className="size-4" />} onClick={() => { start(all()); setBegun(true); }}>{t.lectures.restart}</Button>
         </div>
@@ -134,7 +134,7 @@ export const FlashcardDeck = ({ deck, labels, onFinish, onAnswer, onUndo }: Deck
       under={flipped && <SwipeHint keys={2} />}>
       <FlipCard flipped={flipped} onFlip={flip} cardId={current} swipe={{ again: t.lectures.again, knew: t.lectures.knewIt, onSwipe: answer }} hint={!flipped && t.lectures.flip}
         meta={labels?.[current] && t.lectures.study.from(labels[current])}>
-        <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-[1.7rem] font-extrabold leading-tight tracking-tight')} />
+        <Rich text={flipped ? card.back : card.front} className={cn('max-w-full [overflow-wrap:anywhere]', flipped ? 'text-xl leading-relaxed' : 'text-xl font-extrabold tracking-tight')} />
       </FlipCard>
     </CardRound>
     {quizMe}
@@ -168,11 +168,11 @@ export const MasteryBar = ({ counts }: { counts: Record<MasteryLevel, number> })
   const tm = t.lectures.mastery;
   const total = MASTERY_LEVELS.reduce((n, k) => n + counts[k], 0) || 1;
   return (
-    <section aria-label={tm.title} className="space-y-2.5">
+    <section aria-label={tm.title} className="space-y-2">
       <div className="flex h-3 overflow-hidden rounded bg-line" aria-hidden="true">
         {MASTERY_LEVELS.map((k) => counts[k] > 0 && <div key={k} className={MASTERY_STYLE[k].bar} style={{ width: `${(counts[k] / total) * 100}%` }} />)}
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.9375rem] sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9375rem] sm:grid-cols-4">
         {MASTERY_LEVELS.map((k) => (
           <li key={k} className="flex items-center gap-2">
             <span className={cn('size-2.5 shrink-0 rounded-full', MASTERY_STYLE[k].dot)} aria-hidden="true" />

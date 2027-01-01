@@ -92,10 +92,10 @@ export default function NumbersPage() {
       )}
 
       {finished && showEnd ? (
-        <section className="animate-fade-in rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in card">
           <WaveHere />
-          <div className="space-y-5">
-            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tn.allDone}</h2>
+          <div className="space-y-4">
+            <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tn.allDone}</h2>
             <p className="text-muted">{tn.allDoneBody}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setFree(makePuzzle(level, 1))}>{tn.more}</Button>
@@ -148,17 +148,17 @@ const Play = ({ puzzle, level, onSolved, onNext }: { puzzle: Puzzle; level: Numb
 
   return (
     <section className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line">
-      <div className="bg-navy p-5 text-center text-white">
+      <div className="bg-navy p-4 text-center text-white">
         <p className="text-sm font-semibold">{tn.target}</p>
         <p className="text-6xl font-extrabold tracking-tight tabular-nums leading-tight">{puzzle.target}</p>
       </div>
-      <div className="space-y-5 p-5 sm:p-6">
+      <div className="space-y-4 p-4 sm:p-6">
         <div ref={board} role="group" aria-label={tn.numbers} dir="ltr" className="flex min-h-20 flex-wrap justify-center gap-3">
           {tiles.map((x) => {
             const hit = won && x.n === puzzle.target;
             return (
               <button key={x.id} data-tile={x.id} type="button" aria-pressed={first === x.id} onClick={() => tap(x)}
-                className={cn('flex h-20 min-w-20 items-center justify-center rounded-[1.25rem] px-3 text-3xl font-extrabold tracking-tight tabular-nums',
+                className={cn('flex h-20 min-w-20 items-center justify-center rounded-[var(--radius-card)] px-3 text-3xl font-extrabold tracking-tight tabular-nums',
                   x.id === made && 'animate-fade-in', hit ? 'bg-emerald-600 text-white' : first === x.id ? 'bg-brand-600 text-white' : 'bg-surface-2 hover:bg-brand-100 dark:hover:bg-brand-800', won && !hit && 'opacity-50')}>
                 {x.n}
               </button>

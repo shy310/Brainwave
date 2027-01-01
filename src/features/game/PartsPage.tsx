@@ -69,7 +69,7 @@ const Named = ({ picture, onStart }: { picture: PictureId; onStart: () => void }
         <ul className="flex flex-wrap gap-2">
           {PARTS[picture].map((p) => (
             <li key={p.id}><button type="button" aria-pressed={lit === p.id} onClick={() => setLit(p.id)}
-              className={cn('min-h-11 rounded-xl border px-3.5 py-1.5 text-start text-sm font-semibold leading-snug transition-colors', lit === p.id ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-line bg-surface hover:bg-surface-2')}>{p.name[locale]}</button></li>
+              className={cn('min-h-11 rounded-xl border px-4 py-2 text-start text-sm font-semibold leading-snug transition-colors', lit === p.id ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-line bg-surface hover:bg-surface-2')}>{p.name[locale]}</button></li>
           ))}
         </ul>
         <Button size="lg" onClick={onStart}>{tx.start}</Button>
@@ -113,7 +113,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {missed.map((id) => (
               <li key={id} className="flex items-center gap-3">
-                <span className="shrink-0 rounded-xl bg-navy p-1.5"><svg viewBox="-1 -1 52 52" className="size-24 overflow-hidden" aria-hidden="true"><PartsDrawing picture={picture} lit={id} /></svg></span>
+                <span className="shrink-0 rounded-xl bg-navy p-2"><svg viewBox="-1 -1 52 52" className="size-24 overflow-hidden" aria-hidden="true"><PartsDrawing picture={picture} lit={id} /></svg></span>
                 <p className="min-w-0 text-sm"><strong className="block text-base">{names.get(id)}</strong>{jobs[id]}</p>
               </li>
             ))}
@@ -141,7 +141,7 @@ const Asked = ({ picture, onNames, onOther }: { picture: PictureId; onNames: () 
             const good = done && id === ask.part, bad = done && id === picked && !good;
             return (
               <button key={id} type="button" aria-disabled={done || undefined} onClick={() => pick(id)} data-option={id}
-                className={cn('flex min-h-13 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-start font-semibold leading-snug transition-colors',
+                className={cn('flex min-h-13 items-center gap-2 rounded-xl border-2 px-4 py-2 text-start font-semibold leading-snug transition-colors',
                   done && !good && !bad && 'max-[26.1875rem]:hidden',
                   good ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15' : bad ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : done ? 'border-line bg-surface text-muted' : 'border-line bg-surface hover:border-brand-600')}>
                 <span className="min-w-0 flex-1">{names.get(id)}</span>

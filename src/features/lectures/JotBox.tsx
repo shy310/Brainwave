@@ -32,7 +32,7 @@ export const JotBox = forwardRef<JotBoxHandle, { jots: Jot[]; now: () => number 
   useImperativeHandle(ref, () => ({ flush: add }));
 
   return (
-    <div className="mx-auto mt-5 max-w-md space-y-2 text-start short:mt-3">
+    <div className="mx-auto mt-4 max-w-md space-y-2 text-start short:mt-3">
       <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void add(); input.current?.focus(); }}>
         <Input ref={input} className="border-white! bg-white! text-brand-950! placeholder:text-[#4a6190]!" dir="auto" value={text} maxLength={MAX_JOT} aria-label={tj.label} placeholder={tj.label} autoComplete="off" enterKeyHint="send"
           onChange={(e) => { if (!e.target.value.trim()) began.current = null; else began.current ??= now(); setText(e.target.value); }} />
@@ -43,7 +43,7 @@ export const JotBox = forwardRef<JotBoxHandle, { jots: Jot[]; now: () => number 
         <ul aria-label={tj.title} className="space-y-1">
           {jots.slice(-3).reverse().map((j) => (
             <li key={`${j.at}${j.text}`} className="flex gap-2 animate-fade-in">
-              <span className="shrink-0 pt-0.5 text-[0.90625rem] font-semibold tabular-nums text-on-navy">{formatTime(j.at)}</span>
+              <span className="shrink-0 pt-1 text-[0.90625rem] font-semibold tabular-nums text-on-navy">{formatTime(j.at)}</span>
               <bdi className="min-w-0 truncate">{j.text}</bdi>
             </li>
           ))}

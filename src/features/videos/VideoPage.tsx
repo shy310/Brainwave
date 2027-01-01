@@ -92,7 +92,7 @@ export default function VideoPage() {
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.videos.openLecture}</Link> : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 low:max-w-[max(32rem,calc(177vh-31.5rem))] low:space-y-3">
+    <div className="mx-auto max-w-4xl space-y-4 low:max-w-[max(32rem,calc(177vh-31.5rem))] low:space-y-3">
       <PageHeader compact tool="videos" back={{ to: '/videos', label: t.videos.title }} title={video.title} titleClassName="text-2xl sm:text-3xl"
         subtitle={<span className="text-sm" dir="auto">{video.origin.label}</span>}
         actions={<>
@@ -109,11 +109,11 @@ export default function VideoPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${video.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => lessonAsLecture(lesson)} locale={video.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="border-t-[1.5px] border-line pt-5">
-          <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
+        <section className="pt-4">
+          <h2 className="mb-2 text-xl font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
           <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {others.map((o) => (
-              <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">
+              <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg py-3 hover:bg-surface-2">
                 <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
                 <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
               </Link>
@@ -123,7 +123,7 @@ export default function VideoPage() {
       )}
 
       {askScene !== null && (
-        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-[1.5px] border-line pt-5">
+        <section ref={askRef} className="scroll-mt-20 space-y-3 pt-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold tracking-tight">
               {t.videos.askTitle}: <span className="font-normal text-muted" dir="auto">{lesson.scenes[askScene]?.heading}</span>

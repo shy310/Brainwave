@@ -31,10 +31,10 @@ export default function VisitorShell() {
           <Link to="/signin#start" onClick={join} className={cn(linkButton, 'h-11 shrink-0 whitespace-nowrap bg-brand-600 px-4 text-white hover:bg-brand-700')}>{t.auth.signUp}</Link>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-5xl bg-surface px-4 pb-14 pt-6 max-sm:rounded-t-[1.75rem] sm:rounded-[1.75rem] sm:px-8 sm:pt-9 low:pt-4">
+      <main id="main" className="mx-auto max-w-5xl bg-surface px-4 pb-14 pt-6 max-sm:rounded-t-[1.75rem] sm:px-8 sm:pt-8 low:pt-4">
         <div key={pathname} className="page-in"><Outlet /></div>
-        <section data-aside aria-labelledby="with-account" className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] bg-tint-blue p-5 sm:p-7 print:hidden">
-          <h2 id="with-account" className="text-2xl font-extrabold">{tx.next}</h2>
+        <section data-aside aria-labelledby="with-account" className="mx-auto mt-8 max-w-2xl card print:hidden">
+          <h2 id="with-account" className="text-xl font-extrabold">{tx.next}</h2>
           <p className="mt-1 text-muted">{tx.nextBody}</p>
           <Link to="/signin#start" onClick={join} className={cn(linkButton, 'mt-4 bg-brand-600 text-white hover:bg-brand-700')}>{t.landing.start}</Link>
         </section>

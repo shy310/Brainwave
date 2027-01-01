@@ -18,7 +18,7 @@ const WAITS = [4, 7, 12] as const;
 const WAIT_KEY = 'bw.earWait';
 /** After the answer: time for one tap. Without it the card is put aside, not guessed. */
 const TAP_MS = 4500;
-const BIG = 'flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
+const BIG = 'flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl p-3 text-center text-lg font-bold leading-tight transition-transform duration-150 [@media(min-height:30rem)]:min-h-20 [@media(min-height:44rem)]:min-h-28 [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:text-base';
 
 type Phase = 'front' | 'think' | 'back' | 'tap';
 export interface EarCard { front: string; back: string }
@@ -101,7 +101,7 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight">{tx.title}</h2>{card && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-xl font-extrabold tracking-tight">{tx.title}</h2>{card && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
 
@@ -121,12 +121,12 @@ export const ByEar = ({ card, turn, left, answered, aside, onAnswer, onSkip, onC
           <p className="min-h-6 text-center text-white/85 [@media(max-height:30rem)]:hidden">{hint}</p>
           <div className="grid shrink-0 grid-cols-2 gap-3 [@media(max-height:30rem)]:grid-cols-3">
             <button ref={main} type="button" autoFocus onClick={press} className={cn(BIG, 'col-span-2 bg-white text-brand-800 [@media(max-height:30rem)]:col-span-1')}>
-              {paused ? <Play className="size-9" weight="fill" aria-hidden="true" /> : <Pause className="size-9" weight="fill" aria-hidden="true" />}{paused ? t.podcasts.play : t.podcasts.pause}
+              {paused ? <Play className="size-6" aria-hidden="true" /> : <Pause className="size-6" aria-hidden="true" />}{paused ? t.podcasts.play : t.podcasts.pause}
             </button>
             {/* The same places for every card, so a thumb finds them without looking. */}
             {shown ? <>
-              <button type="button" onClick={() => answer(false)} className={cn(BIG, 'bg-white/15')}><RotateCcw className="size-7" aria-hidden="true" />{t.lectures.again}</button>
-              <button type="button" onClick={() => answer(true)} className={cn(BIG, 'bg-accent-400 text-brand-950')}><Check className="size-7" weight="bold" aria-hidden="true" />{t.lectures.knewIt}</button>
+              <button type="button" onClick={() => answer(false)} className={cn(BIG, 'bg-white/15')}><RotateCcw className="size-6" aria-hidden="true" />{t.lectures.again}</button>
+              <button type="button" onClick={() => answer(true)} className={cn(BIG, 'bg-accent-400 text-brand-950')}><Check className="size-6" weight="bold" aria-hidden="true" />{t.lectures.knewIt}</button>
             </> : <button type="button" onClick={reveal} className={cn(BIG, 'col-span-2 bg-white/15')}>{tx.now}</button>}
           </div>
           <button type="button" onClick={longer} className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[0.9375rem] font-semibold text-white/85 hover:bg-white/10"><Timer className="size-4" aria-hidden="true" />{tx.think(wait)}</button>

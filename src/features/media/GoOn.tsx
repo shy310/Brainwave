@@ -24,11 +24,11 @@ export const GoOnCard = ({ kind, item, to }: { kind: MediaKind; item: { id: stri
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-link">{tx.title}</span>
         <span className="line-clamp-2 text-lg font-extrabold tracking-tight leading-snug [overflow-wrap:anywhere]" dir="auto">{item.title}</span>
-        {item.went.chapter && <span className="block truncate text-sm text-muted"><bdi>{item.went.chapter}</bdi></span>}
+        {item.went.chapter && <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted"><bdi>{item.went.chapter}</bdi></span>}
         <span className="block text-sm text-muted">{tx.left(minutesLeft(item.went.leftMs))}</span>
         <Bar part={item.went.part} className="mt-2 bg-surface-2" />
       </span>
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950 max-[22rem]:hidden" aria-hidden="true"><Play className="size-5" weight="fill" /></span>
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950 max-[22rem]:hidden" aria-hidden="true"><Play className="size-5" /></span>
     </Link>
   );
 };
@@ -38,6 +38,6 @@ export const HowFar = ({ kind, id }: { kind: MediaKind; id: string }) => {
   const { locale } = useI18n();
   const tx = GO_ON_TEXTS[locale], w = went.get(id);
   if (!w) return null;
-  if (w.done) return <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Check className="size-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />{kind === 'video' ? tx.watched : tx.heard}</p>;
+  if (w.done) return <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Check className="size-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />{kind === 'video' ? tx.watched : tx.heard}</p>;
   return isOpen(w) ? <><Bar part={w.part} className="mt-2 bg-line" /><p className="mt-1 text-sm text-muted">{tx.left(minutesLeft(w.leftMs))}</p></> : null;
 };

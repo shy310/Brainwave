@@ -37,7 +37,7 @@ const Marked = ({ text, query }: { text: string; query: string }) => {
       {ranges.map(([a, b], i) => {
         const before = text.slice(last, a);
         last = b;
-        return <Fragment key={i}>{before}<mark className="rounded bg-surface-2 px-0.5 text-inherit">{text.slice(a, b)}</mark></Fragment>;
+        return <Fragment key={i}>{before}<mark className="rounded bg-surface-2 px-1 text-inherit">{text.slice(a, b)}</mark></Fragment>;
       })}
       {text.slice(last)}
     </>
@@ -48,8 +48,8 @@ const Marked = ({ text, query }: { text: string; query: string }) => {
 const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string; body: string }) => {
   const Icon = TOOL_META[tool].icon;
   return (
-    <li className="border-b-[1.5px] border-line">
-      <Link to={to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5 text-start">
+    <li>
+      <Link to={to} className="group flex min-h-16 items-center gap-3 rounded-md py-2 text-start">
         <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
         <span className="min-w-0 leading-snug"><span className="block font-semibold group-hover:text-link" dir="auto">{title}</span><span className="block text-[0.90625rem] text-muted" dir="auto">{body}</span></span>
       </Link>
@@ -59,7 +59,7 @@ const Row = ({ to, tool, title, body }: { to: string; tool: Tool; title: string;
 const Rows = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section>
     <h2 className="text-xl font-extrabold">{title}</h2>
-    <ul className="mt-2 border-t-[1.5px] border-line">{children}</ul>
+    <ul className="mt-2 lines">{children}</ul>
   </section>
 );
 /** Rows of one kind: fewer when the lectures have something too, so that stays near. */
@@ -150,7 +150,7 @@ export default function SearchPage() {
     const n = /^\[(\d+)\]$/.exec(part)?.[1];
     const h = n ? sources[Number(n) - 1] : undefined;
     return h ? (
-      <Link key={i} to={hitLink(h)} className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-2 px-1 align-[0.1em] text-xs font-semibold text-link hover:bg-brand-500/20 "
+      <Link key={i} to={hitLink(h)} className="mx-1 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-2 px-1 align-[0.1em] text-xs font-semibold text-link hover:bg-brand-500/20 "
         aria-label={`${t.search.sources} ${n}: ${titles.get(h.lectureId)}`}>{n}</Link>
     ) : <Fragment key={i}>{ltr(part)}</Fragment>;
   });
@@ -167,14 +167,14 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5" onClickCapture={keepQuery}>
+    <div className="mx-auto max-w-2xl space-y-8" onClickCapture={keepQuery}>
       <ToolHero tool="search" back={{ to: '/', label: t.nav.home }} title={ts.title} subtitle={ts.subtitle} />
 
       <form onSubmit={ask} role="search" className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
           <Input ref={input} type="search" autoFocus data-first-field aria-label={ts.title} placeholder={ts.placeholder} value={query} dir="auto"
-            onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-11 big:ps-7 big:pe-2 text-base" />
+            onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-8 big:ps-6 big:pe-2 text-base" />
         </div>
         {!query.trim() && <p className="px-1 text-sm text-muted">{tf.hint}</p>}
         {hits.length > 0 && (
@@ -183,23 +183,23 @@ export default function SearchPage() {
       </form>
 
       {error && <Alert tone="error">{error}</Alert>}
-      {asking && <p className="border-t-[1.5px] border-line pt-5 text-muted" data-wave="work"><Shimmer text={ts.asking} /></p>}
+      {asking && <p className="text-muted" data-wave="work"><Shimmer text={ts.asking} /></p>}
       {answer && !asking && (
-        <section className="animate-fade-in space-y-4 border-t-[1.5px] border-line pt-5" aria-live="polite">
-          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{ts.answer}</h2>
+        <section className="animate-fade-in space-y-3" aria-live="polite">
+          <h2 className="text-xl font-extrabold leading-tight tracking-tight">{ts.answer}</h2>
           {!answer.out.found && <p className="text-sm font-medium text-muted">{ts.notFound}</p>}
           <p className="max-w-[65ch] whitespace-pre-wrap text-[1.0625rem] leading-relaxed" dir="auto">{withCitations(answer.out.answer, answer.sources)}</p>
           {answer.out.cited.length > 0 && (
-            <div className="space-y-1.5 border-t border-line pt-3">
+            <div className="space-y-1 pt-3">
               <p className="text-sm font-semibold text-muted">{ts.sources}</p>
               <ol className="space-y-1 text-sm">
                 {answer.out.cited.map((n) => {
                   const h = answer.sources[n - 1];
                   return h && (
                     <li key={n}>
-                      <Link to={hitLink(h)} className="flex gap-2 rounded-lg px-1 py-0.5 hover:bg-surface-2">
+                      <Link to={hitLink(h)} className="flex gap-2 rounded-lg px-1 py-1 hover:bg-surface-2">
                         <span className="font-semibold text-link">{n}</span>
-                        <span className="min-w-0 truncate" dir="auto">{titles.get(h.lectureId)}{h.start !== undefined ? ` · ${formatTime(h.start)}` : ` · ${ts.inNotes}`}</span>
+                        <span className="min-w-0 line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{titles.get(h.lectureId)}{h.start !== undefined ? ` · ${formatTime(h.start)}` : ` · ${ts.inNotes}`}</span>
                       </Link>
                     </li>
                   );
@@ -218,7 +218,7 @@ export default function SearchPage() {
       {topics.length > 0 && <Rows title={tf.topics}>{topics.map((x) => <Row key={x.id} to={`/learn/topic/${x.id}`} tool="learn" title={x.title} body={`${t.subjects[x.subject]} · ${t.bands[x.band]}`} />)}</Rows>}
       {asked && saved.failed && !failed && <PartFailed onRetry={saved.retry} />}
       {asked && lectures && !saved.failed && !others && !hits.length && (
-        <div className="space-y-3 border-t-[1.5px] border-line pt-5">
+        <div className="space-y-3 pt-4">
           <p className="font-semibold">{tf.nothing(asked)}</p>
           <Link to="/tutor" className={`${linkButton} press bg-surface-2 hover:bg-line`}>{tf.tryTutor}</Link>
         </div>
@@ -234,21 +234,21 @@ export default function SearchPage() {
       )}
 
       {asked && lectures && lectures.length > 0 && (hits.length > 0 || others > 0) && (
-        <section className="space-y-2">
-          <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tf.lectures}</h2>
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tf.lectures}</h2>
           <p className="text-muted">{hits.length ? ts.results(hits.length) : ts.none(asked)}</p>
           <ul className="cards">
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
-                <Link to={hitLink(h)} className="press block rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
+                <Link to={hitLink(h)} className="press block rounded-lg py-4 hover:bg-surface-2">
                   <span className="flex items-center gap-2 text-sm text-muted">
-                    <span className="truncate font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
+                    <span className="line-clamp-2 [overflow-wrap:anywhere] font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
                     <span aria-hidden="true">·</span>
                     {h.kind === 'transcript' && h.start !== undefined
                       ? <span className="shrink-0 tabular-nums text-link">{ts.at(formatTime(h.start))}</span>
-                      : <span className="flex shrink-0 items-center gap-1"><FileText className="size-3" aria-hidden="true" />{ts.inNotes}</span>}
+                      : <span className="flex shrink-0 items-center gap-1"><FileText className="size-4" aria-hidden="true" />{ts.inNotes}</span>}
                   </span>
-                  <span className="mt-1 line-clamp-3 block leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>
+                  <span className="mt-1 line-clamp-3 leading-relaxed" dir="auto"><Marked text={h.text} query={asked} /></span>
                 </Link>
               </li>
             ))}

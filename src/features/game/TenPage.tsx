@@ -47,9 +47,9 @@ export default function TenPage() {
       <GameHead name={t.game.ten.name} />
       <Segmented<TenPart> fill even={false} label={tx.part} value={part} onChange={go} options={TEN_PARTS.map((p) => ({ value: p, label: tx.parts[p], icon: ICONS[p], sign: p === 'add' || p === 'take' }))} />
       {over ? (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -134,7 +134,7 @@ const Task = ({ task, at, tx, voice, onNext }: { task: TenTask; at: number; tx: 
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="me-auto text-2xl font-extrabold tracking-tight leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, ROUNDS)}. </span>{ask}</h2>
+        <h2 ref={heading} tabIndex={-1} className="me-auto text-xl font-extrabold tracking-tight leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, ROUNDS)}. </span>{ask}</h2>
         {voice.can && (
           <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => { asked.current = true; voice.press([aloud]); }} className="shrink-0">
             {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}

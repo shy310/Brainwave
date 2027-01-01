@@ -68,7 +68,7 @@ export const ExamSheet = ({ open, onClose, onSave, exam, pool, title }: {
         {failed && <PartFailed onRetry={retry} />}
         {refused && <Alert tone="error">{t.auth.errors.generic}</Alert>}
         {source === PICK && (
-          <div role="group" aria-label={te.pickLectures} className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+          <div role="group" aria-label={te.pickLectures} className="lines overflow-hidden rounded-xl border border-line">
             {pool.map((l) => {
               const on = picked.has(l.id);
               return (
@@ -77,7 +77,7 @@ export const ExamSheet = ({ open, onClose, onSave, exam, pool, title }: {
                   <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-md border-2', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line')} aria-hidden="true">
                     {on && <DrawCheck className="size-3" />}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">{title(l)}</span>
+                  <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere] text-sm font-medium" dir="auto">{title(l)}</span>
                 </button>
               );
             })}

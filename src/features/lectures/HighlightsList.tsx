@@ -25,18 +25,18 @@ export const HighlightsList = ({ highlights, onChange }: { highlights: NoteHighl
   };
 
   return (
-    <section className="print:hidden">
+    <section className="pt-2 print:hidden">
       <h2 className="text-xl font-extrabold tracking-tight">{th.title}
         {list.length > 0 && <span className="text-base font-normal text-muted">· {th.count(list.length)}</span>}
       </h2>
-      {!list.length && <p className="text-muted">{th.hint}</p>}
-      {list.length > 0 && <ul className="mt-2 border-t-[1.5px] border-line">
+      {!list.length && <p className="mt-1 text-muted">{th.hint}</p>}
+      {list.length > 0 && <ul className="mt-3 lines">
         {list.map((h) => {
           const here = found(h);
           return (
-            <li key={h.id} className="flex gap-3 border-b-[1.5px] border-line py-3">
+            <li key={h.id} className="flex gap-3 py-3">
               <span className={cn('mt-1 size-3 shrink-0 rounded-full', SWATCH[h.color])} aria-label={th.colors[h.color]} role="img" />
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-1">
                 <p className="line-clamp-3" dir="auto">“{h.quote}”</p>
                 {!here && <p className="text-xs text-muted">{th.missing}</p>}
                 {writing === h.id ? (

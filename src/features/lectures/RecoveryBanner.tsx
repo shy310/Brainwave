@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { sayTime } from '@/lib/day';
 import { Link, useLocation } from 'react-router';
 import { LifeBuoy } from '@/ui/icons';
 import { useI18n } from '@/i18n';
@@ -6,7 +7,6 @@ import { Button } from '@/ui/Button';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { audioStore, type Draft } from './audioStore';
 import { recoverableDrafts } from './session';
-import { dateLocale } from '@shared/locales';
 import { askConfirm } from '@/ui/Confirm';
 
 /**
@@ -38,9 +38,7 @@ export const RecoveryBanner = () => {
     setDrafts((d) => d.filter((x) => x.id !== id));
   };
 
-  const when = (ms: number) => new Date(ms).toLocaleString(dateLocale(locale), {
-    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-  });
+  const when = (ms: number) => sayTime(ms, locale);
 
   return (
     <div className="mb-6 space-y-3">

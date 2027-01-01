@@ -7,9 +7,9 @@
  * These are plain re-exports, one module per icon, so each page's bundle holds
  * only the icons it uses. The defaults (bold, 24px) come from `IconProvider`
  * at the app root; pass `weight` for the other roles (see DESIGN.md › Icons):
- * - `bold` (default): buttons, menus, chevrons, players.
- * - `fill`: keycaps and the open tab.
- * - `duotone`: an icon on a soft tint without a tile (alerts).
+ * - `bold` (default): everything.
+ * - `fill`: only what is chosen or on: the open tab, a switched-on button.
+ * Sizes are 16, 20 and 24 px (`size-4`, `size-5`, `size-6`).
  */
 import type { ReactNode } from 'react';
 import { IconContext } from '@phosphor-icons/react/dist/lib/context';

@@ -25,9 +25,9 @@ const metresRu = (n: number) => (n === 1 ? 'метре' : 'метрах');
 
 export const TRIP_TEXTS: Record<Locale, TripTexts> = {
   en: {
-    mode: 'What to do', modes: { draw: 'Draw the graph', read: 'Read the graph', speed: 'Set the speed' }, step: (n, all) => `${n} of ${all}`,
+    mode: 'What to do', modes: { draw: 'Draw', read: 'Read', speed: 'Speed' }, step: (n, all) => `${n} of ${all}`,
     home: 'Home', tree: 'Tree', time: 'Seconds', distance: 'Metres from home', now: (s) => `${s} s`, metres: (m) => `${m} m`,
-    draw: 'Watch Wave walk. Then draw it.', drawBody: 'For every second, drag the point to how far from home Wave was.', watch: 'Watch Wave walk', watchAgain: 'Watch again', walk: 'Walk my graph', point: (s) => `After ${s} s`, graph: 'Your graph', wave: 'Wave', yours: 'Your graph',
+    draw: 'Watch Wave walk. Then draw it.', drawBody: 'For every second, drag the point to how far from home Wave was.', watch: 'Watch', watchAgain: 'Watch again', walk: 'Walk my graph', point: (s) => `After ${s} s`, graph: 'Your graph', wave: 'Wave', yours: 'Your graph',
     walked: (p) => `Wave’s walk: ${p.map((m, s) => `after ${s} s at ${m} m`).join(', ')}.`, fits: 'Your graph walks just like Wave.',
     miss: (m) => (m.kind === 'start' ? `Wave started ${m.want} m from home. Your graph starts at ${m.got} m.` : m.kind === 'stand' ? `From ${m.from} to ${m.to} s Wave stood still. Time goes on but the distance doesn’t change, so the line stays level.` : m.kind === 'back' ? `From ${m.from} to ${m.to} s Wave walked back home. The distance gets smaller, so the line goes down.` : m.kind === 'away' ? `From ${m.from} to ${m.to} s Wave walked away from home. The distance grows, so the line goes up.` : `After ${m.at} s Wave was at ${m.want} m. Your graph says ${m.got} m.`),
     show: 'Show me', shown: 'The yellow line is Wave’s walk. Compare it with yours.',
@@ -42,9 +42,9 @@ export const TRIP_TEXTS: Record<Locale, TripTexts> = {
     speedShown: 'The yellow steps are the right speeds. Compare each one with the slope above it.',
   },
   he: {
-    mode: 'מה עושים', modes: { draw: 'מציירים גרף', read: 'קוראים גרף', speed: 'קובעים מהירות' }, step: (n, all) => `${n} מתוך ${all}`,
+    mode: 'מה עושים', modes: { draw: 'מציירים', read: 'קוראים', speed: 'מהירות' }, step: (n, all) => `${n} מתוך ${all}`,
     home: 'בית', tree: 'עץ', time: 'שניות', distance: 'מטרים מהבית', now: (s) => g(`${s} s`), metres: (m) => g(`${m} m`),
-    draw: 'צפו בהליכה של Wave, ואז ציירו אותה.', drawBody: 'לכל שנייה גוררים את הנקודה למרחק מהבית שבו Wave היה.', watch: 'לצפות בהליכה', watchAgain: 'לצפות שוב', walk: 'ללכת לפי הגרף שלי', point: (s) => (s === 1 ? 'אחרי שנייה אחת' : `אחרי ${s} שניות`), graph: 'הגרף שלכם', wave: 'Wave', yours: 'הגרף שלכם',
+    draw: 'צפו בהליכה של Wave, ואז ציירו אותה.', drawBody: 'לכל שנייה גוררים את הנקודה למרחק מהבית שבו Wave היה.', watch: 'צפייה', watchAgain: 'לצפות שוב', walk: 'ללכת לפי הגרף שלי', point: (s) => (s === 1 ? 'אחרי שנייה אחת' : `אחרי ${s} שניות`), graph: 'הגרף שלכם', wave: 'Wave', yours: 'הגרף שלכם',
     walked: (p) => `ההליכה של Wave: ${p.map((m, s) => `בשנייה ${s} במרחק ${m} מטר`).join(', ')}.`, fits: 'הגרף שלכם הולך בדיוק כמו Wave.',
     miss: (m) => (m.kind === 'start' ? `ההליכה של Wave התחילה במרחק ${m.want} מטר מהבית. הגרף שלכם מתחיל ב־${m.got} מטר.` : m.kind === 'stand' ? `משנייה ${m.from} עד ${m.to} Wave עמד במקום. הזמן עובר והמרחק לא משתנה, ולכן הקו נשאר ישר ומאוזן.` : m.kind === 'back' ? `משנייה ${m.from} עד ${m.to} Wave הלך בחזרה הביתה. המרחק קטן, ולכן הקו יורד.` : m.kind === 'away' ? `משנייה ${m.from} עד ${m.to} Wave התרחק מהבית. המרחק גדל, ולכן הקו עולה.` : `בשנייה ${m.at} Wave היה במרחק ${m.want} מטר. לפי הגרף שלכם: ${m.got} מטר.`),
     show: 'להראות לי', shown: 'הקו הצהוב הוא ההליכה של Wave. אפשר להשוות אותו לקו שלכם.',
@@ -59,9 +59,9 @@ export const TRIP_TEXTS: Record<Locale, TripTexts> = {
     speedShown: 'המדרגות הצהובות הן המהירויות הנכונות. השוו כל אחת לשיפוע שמעליה.',
   },
   ar: {
-    mode: 'ماذا تفعل', modes: { draw: 'ارسم المنحنى', read: 'اقرأ المنحنى', speed: 'حدّد السرعة' }, step: (n, all) => `${n} من ${all}`,
+    mode: 'ماذا تفعل', modes: { draw: 'ارسم', read: 'اقرأ', speed: 'السرعة' }, step: (n, all) => `${n} من ${all}`,
     home: 'البيت', tree: 'الشجرة', time: 'الثواني', distance: 'الأمتار عن البيت', now: (s) => g(`${s} s`), metres: (m) => g(`${m} m`),
-    draw: 'شاهد Wave يمشي، ثم ارسم مشيته.', drawBody: 'لكل ثانية اسحب النقطة إلى بُعد Wave عن البيت.', watch: 'شاهد Wave يمشي', watchAgain: 'شاهد مرة أخرى', walk: 'امشِ حسب منحناي', point: (s) => (s === 0 ? 'في البداية' : `عند الثانية ${s}`), graph: 'منحناك', wave: 'Wave', yours: 'منحناك',
+    draw: 'شاهد Wave يمشي، ثم ارسم مشيته.', drawBody: 'لكل ثانية اسحب النقطة إلى بُعد Wave عن البيت.', watch: 'شاهد', watchAgain: 'شاهد مرة أخرى', walk: 'امشِ حسب منحناي', point: (s) => (s === 0 ? 'في البداية' : `عند الثانية ${s}`), graph: 'منحناك', wave: 'Wave', yours: 'منحناك',
     walked: (p) => `مشية Wave: ${p.map((m, s) => `عند الثانية ${s} على بُعد ${m} م`).join('، ')}.`, fits: 'منحناك يمشي مثل Wave تمامًا.',
     miss: (m) => (m.kind === 'start' ? `بدأ Wave على بُعد ${m.want} م من البيت، ومنحناك يبدأ عند ${m.got} م.` : m.kind === 'stand' ? `من الثانية ${m.from} إلى ${m.to} وقف Wave في مكانه. الوقت يمضي والمسافة لا تتغير، لذلك يبقى الخط أفقيًا.` : m.kind === 'back' ? `من الثانية ${m.from} إلى ${m.to} عاد Wave نحو البيت. المسافة تصغر، لذلك ينزل الخط.` : m.kind === 'away' ? `من الثانية ${m.from} إلى ${m.to} ابتعد Wave عن البيت. المسافة تكبر، لذلك يصعد الخط.` : `عند الثانية ${m.at} كان Wave على بُعد ${m.want} م، ومنحناك يقول ${m.got} م.`),
     show: 'أرني', shown: 'الخط الأصفر هو مشية Wave. قارنه بخطك.',

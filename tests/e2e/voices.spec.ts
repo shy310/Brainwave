@@ -35,7 +35,7 @@ test('podcasts use two natural voices and can be downloaded as MP3', async ({ pa
   await onboard(page, { hebrew: true });
   await page.goto('/podcasts');
   await page.locator('#media-prompt').fill('חורים שחורים');
-  await page.getByRole('button', { name: 'יצירת הפרק' }).click();
+  await page.getByRole('button', { name: 'יצירת פרק' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes' })).toBeVisible();
 
   // Play: natural Hebrew voices for both hosts, and the line moves on as audio ends.
@@ -76,7 +76,7 @@ test('without natural voices the device voice is used and nothing is requested',
   await onboard(page);
   await page.goto('/podcasts');
   await page.locator('#media-prompt').fill('black holes');
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForTimeout(1500);
   expect(ttsCalls).toBe(0);
@@ -100,7 +100,7 @@ test('if a natural voice fails, the device voice says the line instead of going 
   await onboard(page);
   await page.goto('/podcasts');
   await page.locator('#media-prompt').fill('black holes');
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken), { timeout: 10_000 })
     .toEqual(expect.arrayContaining(['What is a black hole?', 'Gravity so strong light cannot escape.']));
@@ -123,7 +123,7 @@ test('the podcast and video language can differ from the app language, and the c
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
   await page.getByRole('radio', { name: 'עברית' }).click();
   await page.locator('#media-prompt').fill('black holes');
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes' })).toBeVisible();
   expect(locales).toEqual(['he']);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -135,7 +135,7 @@ test('the podcast and video language can differ from the app language, and the c
   await page.goto('/videos');
   await expect(page.getByRole('radio', { name: 'עברית' })).toBeChecked();
   await page.locator('#media-prompt').fill('derivatives');
-  await page.getByRole('button', { name: 'Make the video' }).click();
+  await page.getByRole('button', { name: 'Make video' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'נגזרות' })).toBeVisible();
   expect(locales).toEqual(['he', 'he']);
   // The tab bar steps aside for a lesson on a phone; the way back is there on every screen.

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { sayDay } from '@/lib/day';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
 import { Check, X } from '@/ui/icons';
 import { RichInline } from '@/ui/Rich';
-import { dateLocale } from '@shared/locales';
 import { rightAnswer, type Mistake } from '@shared/mistakes';
 import { WEAK_TEXTS } from './weakTexts';
 
@@ -18,8 +18,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
   // The button that opened the rest is gone.
   useEffect(() => { if (all) title.current?.focus({ preventScroll: true }); }, [all]);
   if (!fixed.length) return null;
-  const now = new Date().getFullYear();
-  const day = (at: number) => { const d = new Date(at); return d.toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long', ...(d.getFullYear() !== now && { year: 'numeric' }) }); };
+  const day = (at: number) => sayDay(at, locale);
   return (
     <section aria-labelledby="then-now" className="space-y-3">
       <div>
@@ -28,7 +27,7 @@ export const ThenAndNow = ({ fixed }: { fixed: Mistake[] }) => {
       </div>
       <ul className="cards">
         {(all ? fixed : fixed.slice(0, FIRST)).map((m) => (
-          <li key={m.key} data-testid="then-now" className="space-y-2.5 border-b-[1.5px] border-line py-4 [overflow-wrap:anywhere]">
+          <li key={m.key} data-testid="then-now" className="space-y-2 py-4 [overflow-wrap:anywhere]">
             <p className="text-lg font-bold leading-snug" dir="auto"><RichInline text={m.question.prompt} /></p>
             <div className="flex items-start gap-3 text-muted">
               <X className="mt-1 size-4 shrink-0 text-rose-700 dark:text-rose-300" weight="bold" aria-hidden="true" />

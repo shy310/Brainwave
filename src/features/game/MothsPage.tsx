@@ -58,7 +58,7 @@ const Game = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
   const heading = (title: string, body?: string) => (
     <div>
       {step !== 'why' && step !== 'alike' && <p className="text-sm text-muted">{tx.summer(summer + 1, SUMMERS)}</p>}
-      <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{title}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none">{title}</h2>
       {body && <p className="mt-1 text-pretty text-muted short:text-sm">{body}</p>}
     </div>
   );
@@ -78,7 +78,7 @@ const Game = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
       <div className="space-y-2" role="group" aria-label={tx.guess}>
         {tx.guesses.map((s, i) => (
           <button key={s} type="button" aria-pressed={guess === i} onClick={() => setGuess(i)}
-            className={cn('flex min-h-12 w-full items-center rounded-xl border-2 bg-surface px-4 py-2.5 text-start font-medium leading-snug transition-colors hover:bg-surface-2', guess === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-line')}>{s}</button>
+            className={cn('flex min-h-12 w-full items-center rounded-xl border-2 bg-surface px-4 py-2 text-start font-medium leading-snug transition-colors hover:bg-surface-2', guess === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-line')}>{s}</button>
         ))}
       </div>
       {guess !== null && <div className="animate-fade-in space-y-2"><p role="status" className="text-sm text-muted">{tx.see}</p><Button size="lg" className="w-full" onClick={() => setStep('hunt')}>{tx.next}<Onward /></Button></div>}
@@ -171,7 +171,7 @@ const Hunt = ({ tx, moths, bark, onOver }: { tx: MothTexts; moths: Moth[]; bark:
 const Rows = ({ tx, rows }: { tx: MothTexts; rows: number[][] }) => (
   <figure className={board}>
     <figcaption className="mb-2 font-semibold">{tx.rows}</figcaption>
-    <ol className="space-y-1.5" data-testid="moth-rows">
+    <ol className="space-y-1" data-testid="moth-rows">
       {rows.map((r, n) => {
         const of = (b: string) => r.filter((s) => bandOf(s) === b).length;
         return (
@@ -200,14 +200,14 @@ const Ask = <K extends string>({ before, title, options, right, say, no, yes, on
     <>
       <div>
         {before && <p className="mb-1 font-medium">{before}</p>}
-        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none">{title}</h2>
       </div>
       <div ref={list} className="space-y-2" role="group" aria-label={title}>
         {order.map((k) => {
           const tried = picked.includes(k);
           return (
             <button key={k} type="button" data-option={k} aria-disabled={over || tried || undefined} onClick={() => choose(k)}
-              className={cn('flex min-h-12 w-full items-center gap-2.5 rounded-xl border-2 bg-surface px-4 py-2.5 text-start font-medium leading-snug transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-rose-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
+              className={cn('flex min-h-12 w-full items-center gap-2 rounded-xl border-2 bg-surface px-4 py-2 text-start font-medium leading-snug transition-colors', tried ? (k === right ? 'border-emerald-600' : 'border-rose-600 text-muted') : over ? 'border-line text-muted' : 'border-line hover:bg-surface-2')}>
               {tried && <Mark ok={k === right} />}<span className="min-w-0">{say[k]}</span>
             </button>
           );
@@ -223,10 +223,10 @@ const Done = ({ tx, onAgain }: { tx: MothTexts; onAgain: () => void }) => {
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
       <div className="max-w-prose space-y-2">
-        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
         <p>{tx.doneBody}</p>
         <p className="text-sm text-muted">{tx.real}</p>
       </div>

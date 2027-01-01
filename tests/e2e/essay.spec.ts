@@ -37,7 +37,7 @@ test('an essay goes from the question to a text and on to feedback', async ({ pa
   await expect(page.getByRole('region', { name: 'The plan in one go' }).getByRole('listitem').first()).toContainText('Shops get more visitors');
   await expect(page.getByRole('button', { name: 'Move point 1 down' })).toBeFocused();
 
-  await page.getByRole('button', { name: 'Start writing already' }).click();
+  await page.getByRole('button', { name: 'Start writing' }).click();
   await expect(page.getByRole('heading', { name: 'Write it' })).toBeFocused();
   await page.getByLabel('Text: Opening').fill('Cars fill our streets.');
   await page.getByLabel('Text: Point 1').fill('Shops win.');
@@ -60,7 +60,7 @@ test('an essay goes from the question to a text and on to feedback', async ({ pa
 test('a removed point comes back with everything in it', async ({ page }) => {
   await onboard(page);
   await page.goto('/essays');
-  await page.getByRole('button', { name: 'Look at a finished plan' }).click();
+  await page.getByRole('button', { name: 'See example' }).click();
   await expect(page.getByText('Everything has its place')).toBeVisible();
   await page.getByRole('button', { name: /^Point 2/ }).click();
   await page.getByRole('button', { name: 'Remove point 2' }).click();
@@ -72,7 +72,7 @@ test('a removed point comes back with everything in it', async ({ page }) => {
 
   // The example is not made twice, and deleting asks first.
   await page.getByRole('link', { name: 'Essays', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Look at a finished plan' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'See example' })).toHaveCount(0);
   const essay = page.getByRole('link', { name: /Black Death/ });
   await essay.click();
   await page.getByRole('button', { name: 'Delete' }).click();
@@ -88,7 +88,7 @@ test('a text that waits in the grader is not replaced without asking', async ({ 
   await page.locator('textarea').nth(1).fill('My other answer');
   await page.waitForTimeout(600); // the draft is kept after a pause
   await page.goto('/essays');
-  await page.getByRole('button', { name: 'Look at a finished plan' }).click();
+  await page.getByRole('button', { name: 'See example' }).click();
   await page.getByRole('button', { name: 'Write it' }).click();
   await page.getByLabel('Text: Opening').fill('The new text.');
   await page.getByRole('button', { name: 'Get feedback on it' }).click();
@@ -109,7 +109,7 @@ test('Wave sees the plan as it is now', async ({ page }) => {
   await page.goto('/essays');
   await page.getByRole('button', { name: 'New essay' }).click();
   await page.getByLabel('The question').fill(QUESTION);
-  await page.getByRole('button', { name: 'Think it over with Wave' }).click();
+  await page.getByRole('button', { name: 'Ask Wave', exact: true }).click();
   await page.getByLabel('Your answer in one sentence').fill('Fully');
   await page.getByRole('button', { name: 'I don’t know what my answer is' }).click();
   await expect(page.getByText('What surprised you most?')).toBeVisible();

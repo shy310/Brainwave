@@ -105,7 +105,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <Segmented fill label={t.tutor.mode} value={mode} onChange={setMode} options={TUTOR_MODES.map((m) => ({ value: m, label: t.tutor.modes[m] }))} />
-          <p className="text-muted low:px-1.5">{t.tutor.modeHelp[mode]}</p>
+          <p className="text-muted low:px-2">{t.tutor.modeHelp[mode]}</p>
         </div>
         {mode === 'custom' && (
           <Textarea aria-label={t.tutor.customLabel} placeholder={t.tutor.customPlaceholder} rows={2} maxLength={500}
@@ -114,10 +114,10 @@ const Tutor = ({ topicId }: { topicId: string }) => {
         {topic && (
           <p className="flex items-center gap-2 text-sm">
             <span className="text-muted">{t.tutor.about}:</span>
-            <span className="inline-flex items-center gap-1 rounded-xl bg-surface-2 px-2.5 py-1 font-semibold">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-surface-2 px-2 py-1 font-semibold">
               {topic.topic.title[locale]}
               <button type="button" aria-label={t.tutor.remove} onClick={() => show(chatId, '')} className="rounded-full p-1 hover:bg-line">
-                <X className="size-3.5" aria-hidden="true" />
+                <X className="size-4" aria-hidden="true" />
               </button>
             </span>
           </p>
@@ -127,9 +127,9 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       {/* Small on a phone, so the question comes first; gone there once you are talking. Algebra, code and essays come after grade 3. */}
       {!isYoung(profile?.grade) && <nav aria-label={t.tutor.title} className={cn('grid grid-cols-3 gap-2 max-[22.4375rem]:grid-cols-[1.25fr_1fr_1fr] sm:gap-3', count > 0 && 'max-sm:hidden low:hidden')}>
         {([['/tutor/math', 'x²', t.tutor.board], ['/tutor/code', '>_', t.tutor.code], ['/essays', '¶', { open: ESSAY_TEXTS[locale].title, openHint: ESSAY_TEXTS[locale].openHint }]] as const).map(([to, sign, words]) => (
-          <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-center max-[22.4375rem]:px-1">
+          <Link key={to} to={to} className="press flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3 hover:bg-line low:py-2 max-sm:flex-col max-sm:gap-1 max-sm:px-2 max-sm:text-center max-[22.4375rem]:px-1">
             <span dir="ltr" aria-hidden="true" className="shrink-0 text-2xl font-extrabold text-link">{sign}</span>
-            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-[0.8125rem] max-[22.4375rem]:text-xs">{words.open}</span><span className="mt-0.5 block text-[0.90625rem] leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
+            <span className="min-w-0 max-w-full flex-1"><span className="block font-bold leading-tight max-sm:text-[0.8125rem] max-[22.4375rem]:text-xs">{words.open}</span><span className="mt-1 block text-[0.90625rem] leading-snug text-muted max-sm:sr-only low:sr-only">{words.openHint}</span></span>
           </Link>
         ))}
       </nav>}
@@ -137,7 +137,7 @@ const Tutor = ({ topicId }: { topicId: string }) => {
       <ChatPanel page ref={chat} sessionKey={chatId} keep={{ topicId: topicId || undefined, mode }} context={context}
         afterQuick={count >= OWN_FROM && (
           <button ref={toOwn} type="button" onClick={() => setParams({ ...place, own: '1' })}
-            className="min-h-10 rounded-xl border-2 border-brand-600 px-4 py-1.5 font-semibold text-link hover:bg-surface-2">{OWN_TEXTS[locale].open}</button>
+            className="min-h-10 rounded-xl border-2 border-brand-600 px-4 py-2 font-semibold text-link hover:bg-surface-2">{OWN_TEXTS[locale].open}</button>
         )}
         quick={mode === 'tutor' ? t.tutor.quick.tutor : t.tutor.quick.explain}
         emptyTitle={t.tutor.emptyTitle} starters={!topic && ideasFor(profile?.grade, locale)?.tutor || t.tutor.starters} onMessagesChange={setCount} />

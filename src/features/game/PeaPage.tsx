@@ -62,7 +62,7 @@ const Heading = ({ n, all, title, body, tx }: { n: number; all: number; title: s
   return (
     <div>
       <p className="text-sm text-muted">{tx.step(n + 1, all)}</p>
-      <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{title}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{title}</h2>
       <p className="mt-1 text-muted">{body}</p>
     </div>
   );
@@ -73,10 +73,10 @@ const Done = ({ tx, mode, title, go }: { tx: PeaTexts; mode: Mode; title: string
   const other = mode === 'square' ? 'find' : 'square';
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
         <p className="mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
       <div className="flex max-w-md flex-col gap-2">
@@ -173,7 +173,7 @@ const Square = ({ n, tx, onNext }: { n: number; tx: PeaTexts; onNext: () => void
 
 /** What you see of children: how they look, never their letters. */
 const Children = ({ kids, small }: { kids: readonly Pea[]; small?: boolean }) => (
-  <span className="flex flex-wrap gap-1.5" aria-hidden="true" data-testid="children">
+  <span className="flex flex-wrap gap-2" aria-hidden="true" data-testid="children">
     {kids.map((p, i) => <span key={i} className="stage-dot" style={{ animationDelay: `${i * 70}ms` }}><PeaPicture round={isRound(p)} className={small ? 'size-7' : 'size-9'} /></span>)}
   </span>
 );

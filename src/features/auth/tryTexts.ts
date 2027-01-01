@@ -12,19 +12,19 @@ export interface TryTexts {
 
 export const TRY_TEXTS: Record<Locale, TryTexts> = {
   en: {
-    title: 'Try something now', body: 'These open right away. No account, nothing to install.', jump: 'Try something first',
+    title: 'Try something now', body: 'These open right away. No account, nothing to install.', jump: 'Try first',
     kinds: { video: 'Video lesson', podcast: 'Podcast', game: 'Game' }, young: 'For young children',
     pill: 'Why did the medicine stop working?', night: 'Where does the Sun go at night?', pump: 'The street where the brewers stayed healthy',
     all: 'All games you can play now', next: 'Now with your own class', nextBody: 'With an account, BrainWave makes lessons, podcasts and quizzes from your recordings, documents and links, and remembers how far you are. Free, with no subscriptions.',
   },
   he: {
-    title: 'אפשר לנסות כבר עכשיו', body: 'הכול נפתח מיד. בלי חשבון ובלי להתקין כלום.', jump: 'קודם לנסות משהו',
+    title: 'אפשר לנסות כבר עכשיו', body: 'הכול נפתח מיד. בלי חשבון ובלי להתקין כלום.', jump: 'קודם לנסות',
     kinds: { video: 'שיעור וידאו', podcast: 'פודקאסט', game: 'משחק' }, young: 'לילדים קטנים',
     pill: 'למה התרופה הפסיקה לעזור?', night: 'לאן השמש הולכת בלילה?', pump: 'הרחוב שבו עובדי המבשלה נשארו בריאים',
     all: 'כל המשחקים שאפשר לשחק עכשיו', next: 'ועכשיו עם השיעורים שלכם', nextBody: 'עם חשבון, BrainWave מכין שיעורים, פודקאסטים ובחנים מההקלטות, המסמכים והקישורים שלכם, וזוכר איפה עצרתם. בחינם, בלי מנויים.',
   },
   ar: {
-    title: 'جرّب شيئًا الآن', body: 'كل هذا يُفتح فورًا. بلا حساب وبلا تثبيت.', jump: 'جرّب شيئًا أولًا',
+    title: 'جرّب شيئًا الآن', body: 'كل هذا يُفتح فورًا. بلا حساب وبلا تثبيت.', jump: 'جرّب أولًا',
     kinds: { video: 'درس فيديو', podcast: 'بودكاست', game: 'لعبة' }, young: 'للأطفال الصغار',
     pill: 'لماذا لم يعد الدواء ينفع؟', night: 'أين تذهب الشمس في الليل؟', pump: 'الشارع الذي لم يمرض عمّال مصنعه',
     all: 'كل الألعاب المتاحة الآن', next: 'والآن مع دروسك أنت', nextBody: 'مع حساب، يصنع BrainWave دروسًا وبودكاست واختبارات من تسجيلاتك ومستنداتك وروابطك، ويتذكّر أين توقّفت. مجاني، بلا اشتراكات.',
