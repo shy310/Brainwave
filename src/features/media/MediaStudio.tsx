@@ -129,9 +129,9 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               : resolved ? (<>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted">{s.from}:</span>
-                  <span className={"inline-flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-1.5 font-semibold"} dir="auto">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 font-semibold" dir="auto">
                     <Icon className="size-4" aria-hidden="true" />{resolved.origin.label}
-                    <button type="button" aria-label={t.tutor.remove} onClick={() => { clear(); setFocus(NO_FOCUS); }} className="-me-1.5 rounded-lg p-1.5 hover:bg-line"><X className="size-3.5" aria-hidden="true" /></button>
+                    <button type="button" aria-label={t.tutor.remove} onClick={() => { clear(); setFocus(NO_FOCUS); }} className="-me-2 rounded-lg p-2 hover:bg-line"><X className="size-4" aria-hidden="true" /></button>
                   </span>
                 </p>
                 <FocusPicker value={focus} onChange={setFocus} parts={resolved.parts} wrong={resolved.wrong.length} disabled={working} />
@@ -139,13 +139,13 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 <div className="space-y-3">
                   {missing && <Alert tone="error">{t.lectures.notFound}</Alert>}
                   {/* Prompt first: the question is the heading, the box is big. */}
-                  <label htmlFor="media-prompt" className="block text-[1.6rem] font-extrabold leading-tight tracking-tight">{s.promptLabel}</label>
+                  <label htmlFor="media-prompt" className="block text-xl font-extrabold tracking-tight">{s.promptLabel}</label>
                   <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={ideas?.placeholder ?? s.promptPlaceholder}
                     onChange={(e) => setPrompt(e.target.value)} disabled={working} className="border-2 text-lg leading-relaxed" />
                   <div className="flex flex-wrap gap-2">
                     {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
-                        className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 py-1.5 font-semibold hover:bg-line disabled:opacity-50">
+                        className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 py-2 font-semibold hover:bg-line disabled:opacity-50">
                         {sug}
                       </button>
                     ))}
@@ -153,18 +153,18 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 </div>
               )}
           </div>
-          <div className="grid grid-cols-1 gap-5 border-t-[1.5px] border-line pt-5 sm:grid-cols-[auto_1fr] sm:gap-x-10">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-[auto_1fr] sm:gap-x-8">
+            <div className="space-y-1">
               <p className="font-semibold">{s.language}</p>
               <Segmented<Locale> label={s.language} value={language} onChange={pickLanguage}
                 options={LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))} />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <p className="font-semibold">{s.length}</p>
               <Segmented label={s.length} value={length} onChange={setLength} options={lengths.map((l) => ({ value: l, label: s.lengths[l] }))} />
             </div>
             {styles && (
-              <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <div className="min-w-0 space-y-1 sm:col-span-2">
                 <p className="font-semibold">{styles.label}</p>
                 <Segmented label={styles.label} value={style} onChange={setStyle} options={styles.options} />
                 <p className="text-sm text-muted">{styles.options.find((o) => o.value === style)?.hint}</p>
@@ -172,17 +172,17 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
             )}
             <div className="min-w-0 sm:col-span-2"><LikesRow disabled={working} /></div>
             {error && <Alert tone="error" className="sm:col-span-2">{error}</Alert>}
-            <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-              <Button size="lg" loading={working} disabled={!resolved && prompt.trim().length < 3}
-                onClick={() => create()}>{working ? s.writing : s.create}</Button>
-              {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
-            </div>
+          </div>
+          <div data-main className="flex flex-wrap items-center gap-4">
+            <Button size="lg" loading={working} disabled={!resolved && prompt.trim().length < 3}
+              onClick={() => create()}>{working ? s.writing : s.create}</Button>
+            {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
           </div>
         </div>
       </section>
 
-      <section className="space-y-4" aria-labelledby="saved-media">
-        <h2 id="saved-media" className="border-t-[1.5px] border-line pt-5 text-[1.6rem] font-extrabold leading-tight tracking-tight">{s.saved}</h2>
+      <section className="space-y-3" aria-labelledby="saved-media">
+        <h2 id="saved-media" className="text-xl font-extrabold leading-tight tracking-tight">{s.saved}</h2>
         {failed && !saved ? <PartFailed onRetry={retry} /> : saved === null ? <WaveLoader label={t.common.loading} />
           : saved.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 ">
@@ -195,8 +195,8 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
                     <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)]" />
-                    <p className="mt-2.5 line-clamp-2 text-[1.0625rem] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
-                    <p className="mt-0.5 truncate text-sm text-muted" dir="auto">{m.origin.label}</p>
+                    <p className="mt-2 line-clamp-2 text-[1.0625rem] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
+                    <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{m.origin.label}</p>
                     <HowFar kind={kind} id={m.id} />
                     {badge?.(m.id)}
                   </Link>

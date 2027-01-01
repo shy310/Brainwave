@@ -33,7 +33,7 @@ export default function WordsPage() {
   if (failed && !lists) return <NoConnection onRetry={retry} />;
   const open = making || lists?.length === 0;
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-4">
       <ToolHero tool="words" back={{ to: '/study', label: t.nav.study }} title={tx.title} subtitle={tx.subtitle}
         actions={!open && lists && <button type="button" onClick={() => setMaking(true)} className={heroAction('words')}><Plus className="size-4" aria-hidden="true" />{tx.make}</button>} />
       {!lists && <Loading label={t.common.loading} />}
@@ -49,7 +49,7 @@ export default function WordsPage() {
             const pairs = wordsOf(l.flashcards), n = knownCount(l.id, pairs, states);
             return (
               <li key={l.id}>
-                <Link to={`/words/${l.id}`} className="press group flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
+                <Link to={`/words/${l.id}`} className="press group flex items-center gap-4 rounded-lg py-4 hover:bg-surface-2">
                   <span className="min-w-0 flex-1 space-y-2">
                     <span className="block text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{l.title}</span>
                     <span className="block text-muted">{l.flashcards?.words?.spell?.length ? tx.spelling : languageName(l.flashcards!.words!.lang, locale)} · {n === pairs.length ? tx.allKnown : n ? tx.known(n, pairs.length) : tx.count(pairs.length)}</span>

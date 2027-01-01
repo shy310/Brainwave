@@ -50,17 +50,17 @@ export default function NewPassword() {
   };
 
   return (
-    <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-10">
+    <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-8">
       <div className="flex items-center max-sm:ps-2"><Logo /><div className="ms-auto"><LanguageToggle /></div></div>
       <main id="main" className="mt-20"><Paper><WaveHere at="ledge" tell="hello" />
-        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1>
+        <h1 className="text-title font-extrabold tracking-tight">{tx.title}</h1>
         {done ? (
-          <div className="mt-5 space-y-5">
+          <div className="mt-4 space-y-4">
             <Alert tone="success">{tx.saved}</Alert>
             <Button block size="lg" onClick={leave}>{tx.go}</Button>
           </div>
         ) : (
-          <form ref={box} onSubmit={save} noValidate className="mt-2 space-y-5">
+          <form ref={box} onSubmit={save} noValidate className="mt-2 space-y-4">
             <p className="text-[1.0625rem] text-muted">{tx.body}</p>
             {/* So a password manager knows which account this is. */}
             <input type="email" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
@@ -68,7 +68,7 @@ export default function NewPassword() {
             <Field label={tx.label} hint={t.auth.passwordHint} error={wrong}>
               {(id, d) => <Input id={id} aria-describedby={d} aria-invalid={Boolean(wrong)} type="password" dir="ltr" autoComplete="new-password" value={password} onChange={(e) => { setPassword(e.target.value); setWrong(''); }} />}
             </Field>
-            <Button type="submit" block size="lg" loading={busy}>{tx.save}</Button>
+            <Button data-main type="submit" block size="lg" loading={busy}>{tx.save}</Button>
             <Button type="button" variant="ghost" block onClick={leave}>{tx.later}</Button>
           </form>
         )}

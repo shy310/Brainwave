@@ -58,8 +58,8 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
   const right = answered && picked === q.correct;
   return (
     // Focus the card, not answer 1: a Space held from flying would "click" it on keyup.
-    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-[1.25rem] bg-surface p-4 animate-fade-in sm:p-5">
-      <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-link')}>
+    <div role="dialog" aria-modal="true" aria-labelledby="game-q" ref={card} tabIndex={-1} className="max-h-full outline-none w-full overflow-y-auto rounded-[var(--radius-card)] bg-surface p-4 animate-fade-in sm:p-4">
+      <p className={cn('mb-2 flex items-center gap-2 text-sm font-semibold', ask === 'rescue' ? 'text-rose-600 dark:text-rose-300' : 'text-link')}>
         {ask === 'rescue' ? <Siren className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
         {ask === 'rescue' ? tg.rescue : tg.checkpoint}
         <span className="font-normal text-muted">· {ask === 'rescue' ? tg.rescueHint : tg.checkpointHint}</span>
@@ -69,7 +69,7 @@ export const QuestionCard = ({ q, ask, onDone }: { q: GameQuestion; ask: Ask; on
           style={{ width: `${(left / SECONDS) * 100}%` }} />
       </div>
       <h2 id="game-q" className="mt-3 text-xl font-extrabold tracking-tight leading-snug" dir="auto"><RichInline text={q.prompt} /></h2>
-      <p className="mt-0.5 text-xs text-muted" dir="auto">{tg.from(q.from)}</p>
+      <p className="mt-1 text-xs text-muted" dir="auto">{tg.from(q.from)}</p>
       <div className="mt-3 grid gap-2">
         {q.options.map((o, i) => {
           const isRight = answered && i === q.correct;

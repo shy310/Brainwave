@@ -20,7 +20,7 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const el = ref.current; el?.showModal(); return () => el?.close(); }, []);
   useKeepAwake(speaking);
-  const big = cn(BIG, asking ? 'min-h-16 gap-1 px-1.5 py-2 text-sm' : 'min-h-20 gap-1.5 p-3 text-lg [@media(min-height:44rem)]:min-h-28');
+  const big = cn(BIG, asking ? 'min-h-16 gap-1 px-2 py-2 text-sm' : 'min-h-20 gap-2 p-3 text-lg [@media(min-height:44rem)]:min-h-28');
   const half = asking ? 'col-span-2' : 'col-span-3 [@media(max-height:30rem)]:col-span-2';
   const Main = ended ? RotateCcw : speaking ? Pause : Play;
   return (
@@ -28,7 +28,7 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy p-0 text-white backdrop:bg-navy">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold tracking-tight" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-xl font-extrabold tracking-tight" dir="auto">{chapter || title}</h2><p className="text-sm tabular-nums text-white/75"><bdi dir="ltr">{time}</bdi></p></div>
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
         <div className="h-2.5 shrink-0 overflow-hidden rounded bg-white/20" aria-hidden="true"><div className="h-full origin-left bg-accent-400 transition-transform duration-300" style={{ transform: `scaleX(${done})` }} /></div>
@@ -44,11 +44,11 @@ export const OnTheGo = ({ tx, title, chapter, time, done, speaking, ended, askin
         <p role="status" className="sr-only">{justMarked ? tx.marked : ''}</p>
         <div className="grid shrink-0 grid-cols-6 gap-3">
           <button type="button" autoFocus onClick={onPress} className={cn(big, 'bg-white text-brand-800', ended ? 'col-span-6' : asking ? 'col-span-2' : 'col-span-6 [@media(max-height:30rem)]:col-span-2')}>
-            <Main className={asking ? 'size-6' : 'size-10'} weight="fill" aria-hidden="true" />{ended ? t.podcasts.replay : speaking ? t.podcasts.pause : t.podcasts.play}
+            <Main className={asking ? 'size-6' : 'size-6'} aria-hidden="true" />{ended ? t.podcasts.replay : speaking ? t.podcasts.pause : t.podcasts.play}
           </button>
-          {!ended && <><button type="button" onClick={onAgain} className={cn(big, half, 'bg-white/15')}><RotateCcw className={asking ? 'size-5' : 'size-7'} aria-hidden="true" />{tx.again}</button>
+          {!ended && <><button type="button" onClick={onAgain} className={cn(big, half, 'bg-white/15')}><RotateCcw className={asking ? 'size-5' : 'size-6'} aria-hidden="true" />{tx.again}</button>
           <button type="button" onClick={onMark} className={cn(big, half, 'bg-accent-400 text-brand-950')}>
-            <Star key={marks} className={cn(asking ? 'size-5' : 'size-7', justMarked && 'animate-pop-in')} weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
+            <Star key={marks} className={cn(asking ? 'size-5' : 'size-6', justMarked && 'animate-pop-in')} weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button></>}
         </div>
       </div>

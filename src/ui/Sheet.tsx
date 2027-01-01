@@ -97,8 +97,8 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
       {(open || shown) && (
         <div className="flex max-h-[85dvh] flex-col">
           <div className="shrink-0 touch-none max-sm:cursor-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
-          <div className="flex shrink-0 items-center gap-2 px-5 pb-2 pt-3">
+          <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
+          <div className="flex shrink-0 items-center gap-2 px-4 pb-2 pt-3">
             <h2 id={titleId} className="min-w-0 flex-1 text-xl font-extrabold leading-tight">{title}</h2>
             <button type="button" onClick={onClose} aria-label={t.common.close}
               className="-me-2 flex size-11 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
@@ -106,8 +106,8 @@ export const Sheet = ({ open, onClose, title, children, footer, className }: Pro
             </button>
           </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
-          {footer && <div className="shrink-0 border-t border-line px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">{footer}</div>}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+          {footer && <div data-main className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">{footer}</div>}
         </div>
       )}
     </dialog>

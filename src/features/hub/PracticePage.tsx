@@ -29,15 +29,15 @@ export default function PracticePage() {
   const spots = weak ? weak.mistakes.length + weak.cards.length : 0;
   const [folders, setFolders] = useState<Folder[]>([]);
   useEffect(() => { folderRepo.list().then(setFolders).catch(() => { /* the tools are there without them */ }); }, []);
-  const chip = 'press inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-full bg-surface-2 px-4 font-semibold hover:bg-line';
+  const chip = 'press inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 font-semibold hover:bg-line';
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       <ToolHero tool="study" title={tp.title} subtitle={tp.body} />
       <nav aria-labelledby="test-on">
         <h2 id="test-on" className="text-xl font-extrabold tracking-tight">{tp.test}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           <li className="max-w-full"><Link to="/lectures/study?folder=all" className={chip}>{tp.all}</Link></li>
-          {folders.map((f) => <li key={f.id} className="max-w-full"><Link to={`/lectures/study?folder=${f.id}`} className={chip}><i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="truncate" dir="auto">{f.name}</span></Link></li>)}
+          {folders.map((f) => <li key={f.id} className="max-w-full"><Link to={`/lectures/study?folder=${f.id}`} className={chip}><i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{f.name}</span></Link></li>)}
         </ul>
       </nav>
       <Part id="remember" title={tp.remember}>

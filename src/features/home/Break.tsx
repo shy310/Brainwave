@@ -14,7 +14,7 @@ export const Break = () => {
   const { profile } = useAuth(), tx = HOME_TEXTS[locale];
   const front = useMemo(() => shelves(profile?.grade, played.get()).front, [profile?.grade]);
   return (
-    <section aria-labelledby="pause" className="grid gap-x-10 gap-y-4 border-t-[1.5px] border-line pt-7 lg:grid-cols-[12rem_minmax(0,1fr)]">
+    <section aria-labelledby="pause" className="grid gap-x-8 gap-y-3 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <div>
         <h2 id="pause" className="text-xl font-extrabold">{tx.pause}</h2>
         <p className="mt-1 text-[0.9375rem] text-muted">{tx.pauseBody}</p>

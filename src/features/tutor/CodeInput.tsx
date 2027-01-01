@@ -73,7 +73,7 @@ export const CodeInput = ({ tx, value, onChange, bad, describedBy, boxRef }: {
           className="block min-w-0 flex-1 resize-none overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent px-2 py-3 text-white placeholder:text-white/60 focus:outline-none" />
       </div>
       <p id={`${id}-tab`} className="sr-only">{tx.tabHint}</p>
-      <div dir="ltr" role="group" aria-label={tx.keys} className="-mx-1 hidden gap-1.5 overflow-x-auto px-1 pb-1 pointer-coarse:flex">
+      <div dir="ltr" role="group" aria-label={tx.keys} className="-mx-1 hidden gap-2 overflow-x-auto px-1 pb-1 pointer-coarse:flex">
         {([['⇥', () => shift(false), tx.more], ['⇤', () => shift(true), tx.less], ...KEYS.map((k) => [k.replace('|', ''), () => press(k)] as const)] as const).map(([k, act, name]) => (
           // Keeps the cursor (and the phone keyboard) in the box.
           <button key={k} type="button" aria-label={name} title={name} onPointerDown={(e) => e.preventDefault()} onClick={act}

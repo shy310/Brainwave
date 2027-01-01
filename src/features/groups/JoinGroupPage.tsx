@@ -37,9 +37,9 @@ export default function JoinGroupPage() {
   if (preview === undefined) return <Loading label={t.common.loading} />;
   if (!preview) return <div className="mx-auto max-w-md"><Alert tone="error">{tg.badInvite}</Alert></div>;
   return (
-    <div className="mx-auto max-w-xl space-y-5 pt-10">
+    <div className="mx-auto max-w-xl space-y-4 pt-8">
       <WaveHere at="ledge" tell="hello" />
-      <h1 className="border-t-[1.5px] border-line pt-6 text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]" dir="auto">{tg.joinTitle(preview.name)}</h1>
+      <h1 className="pt-6 text-title font-extrabold tracking-tight" dir="auto">{tg.joinTitle(preview.name)}</h1>
       <p className="text-lg text-muted">{tg.joinBody(preview.members)}</p>
       {offline && <Alert tone="error">{t.errors.noConnection}</Alert>}
       <Button size="lg" loading={busy} onClick={() => void join()}>{tg.joinButton}</Button>

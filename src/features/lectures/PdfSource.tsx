@@ -137,9 +137,9 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
       {pdfs.length > 0 && (
         <div className="space-y-3">
           {pdfs.map((f) => (
-            <div key={f.id} className={cn('space-y-3', many && 'border-t-[1.5px] border-line pt-3')}>
+            <div key={f.id} className={cn('space-y-3', many && 'pt-3')}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="min-w-0 flex-1 truncate font-medium" dir="auto">{f.name}</p>
+                <p className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere] font-medium" dir="auto">{f.name}</p>
                 <p className="text-sm text-muted">{t.lectures.pdfPages(f.pages)}</p>
                 {many && !progress && (
                   <button type="button" aria-label={t.lectures.removePdf(f.name)} onClick={() => remove(f)}
@@ -160,7 +160,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
               </div>
               {/* Page buttons for a single PDF; with several, the range boxes keep the list short. */}
               {!many && f.pages <= MAX_BUTTONS && (
-                <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto" role="group" aria-label={t.lectures.pages}>
+                <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto" role="group" aria-label={t.lectures.pages}>
                   {Array.from({ length: f.pages }, (_, i) => i + 1).map((p) => (
                     <button key={p} type="button" aria-pressed={f.chosen.includes(p)} aria-label={t.lectures.pageN(p)} disabled={!!progress}
                       onClick={() => choose(f.id, f.chosen.includes(p) ? f.chosen.filter((x) => x !== p) : [...f.chosen, p].sort((a, b) => a - b))}
@@ -179,7 +179,7 @@ export const PdfSource = ({ title, language, onBusy, onDone, initialFiles }: Sou
           {progress ? (
             <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" />{t.lectures.readingPage(progress.done, progress.total)}</p>
           ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div data-main className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button size="lg" disabled={!total || total > MAX_PDF_PAGES} onClick={() => void make()}>{t.lectures.makeNotes}</Button>
               <Button size="lg" variant="secondary" loading={opening} icon={<Plus className="size-5" />} onClick={() => input.current?.click()}>{t.lectures.addPdf}</Button>
             </div>

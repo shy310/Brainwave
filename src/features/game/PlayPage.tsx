@@ -228,10 +228,10 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       {/* Kept mounted after the game ends so the canvas and its loop carry on into the next game. */}
       <div className={cn('space-y-3', phase === 'over' && 'hidden')}>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-extrabold tracking-tight">{name}</h1>
+            <h1 className="text-title font-extrabold tracking-tight">{name}</h1>
             <span className="ms-auto text-sm font-semibold tabular-nums" aria-live="off">{tg.score}: <span key={total} className={total ? 'animate-digit' : undefined}>{total}</span></span>
-            {run.shield && <ShieldCheck className="size-5 text-link" weight="fill" role="img" aria-hidden={false} aria-label={tg.shield} />}
-            <span className="flex items-center gap-0.5" role="img" aria-label={tg.lives(run.lives)}>
+            {run.shield && <ShieldCheck className="size-5 text-link" role="img" aria-hidden={false} aria-label={tg.shield} />}
+            <span className="flex items-center gap-1" role="img" aria-label={tg.lives(run.lives)}>
               {Array.from({ length: LIVES }, (_, i) => (
                 <Heart key={i} className={cn('size-4', i < run.lives ? 'text-rose-500' : 'text-muted')} weight={i < run.lives ? 'fill' : 'bold'} />
               ))}
@@ -251,7 +251,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
 
             {phase === 'ready' && (
               <div className="absolute inset-0 flex items-end justify-center bg-slate-950/10 p-3" dir="auto">
-                <div className="w-full space-y-2.5 rounded-[var(--radius-card)] bg-surface p-5 animate-fade-in">
+                <div className="w-full space-y-2 rounded-[var(--radius-card)] bg-surface p-4 animate-fade-in">
                   <p className="font-semibold">{tg[id].body}</p>
                   <p className="text-sm text-muted">{tg[id].controls}</p>
                   {best > 0 && <p className="text-sm text-muted">{tg.best(best)}</p>}
@@ -284,10 +284,10 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
       </div>
 
       {phase === 'over' && (
-        <section className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-7" aria-live="polite">
+        <section className="animate-fade-in space-y-6 card" aria-live="polite">
           <WaveHere />
           <div>
-            <h1 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tg.over}</h1>
+            <h1 className="text-title font-extrabold tracking-tight">{tg.over}</h1>
             <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{total}</p>
             <p className="text-muted">{newBest ? <strong className="text-fg">{tg.newBest}</strong> : tg.best(best)}</p>
             {run.asked > 0 && <p className="mt-1 text-sm text-muted">{tg.answered(run.right, run.asked)}</p>}
@@ -297,7 +297,7 @@ const Game = ({ id, folder, lectures, back }: { id: GameId; folder: string; lect
               <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.missed}</h2>
               <ul className="rows">
                 {missed.map((m, i) => (
-                  <li key={i} className="border-b-[1.5px] border-line py-3" dir="auto">
+                  <li key={i} className=" py-3" dir="auto">
                     <RichInline text={m.prompt} /><br />
                     <span className="text-muted">{tg.answerWas} </span><RichInline text={m.options[m.correct]} />
                   </li>

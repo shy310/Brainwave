@@ -90,7 +90,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
     <Sheet open={!!selection} onClose={() => { if (!busy) onClose(); }} title={te.title}>
       {selection && (
         <form onSubmit={(e) => void run(e)} className="space-y-4">
-          <blockquote className="line-clamp-3 rounded-xl bg-surface-2 px-3.5 py-2 text-sm text-fg" dir="auto">{ltr(selection.quote)}</blockquote>
+          <blockquote className="line-clamp-3 rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg" dir="auto">{ltr(selection.quote)}</blockquote>
           {error && <Alert tone="error">{error}</Alert>}
           {busy ? (
             <p className="py-6 text-center text-muted" aria-live="polite"><Shimmer text={te.writing} /></p>
@@ -100,7 +100,7 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
                 {ACTIONS.map(({ value, icon: Icon }) => (
                   <button key={value} type="button" role="radio" aria-checked={action === value && !instruction.trim()}
                     onClick={() => { setAction(value); setInstruction(''); }}
-                    className={cn('press flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-sm font-medium transition-colors',
+                    className={cn('press flex flex-col items-center gap-2 rounded-xl border px-2 py-3 text-sm font-medium transition-colors',
                       action === value && !instruction.trim() ? 'border-brand-500 bg-surface-2 text-link' : 'border-line hover:bg-surface-2')}>
                     <Icon className="size-5" aria-hidden="true" />{te.actions[value]}
                   </button>
@@ -108,12 +108,12 @@ export const EditWithAi = ({ selection, notes, title, onClose, onDone }: {
               </div>
               <Input aria-label={te.custom} placeholder={te.custom} value={instruction} maxLength={MAX_INSTRUCTION} dir="auto"
                 onChange={(e) => setInstruction(e.target.value)} />
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <p className="text-sm font-medium">{te.where}</p>
                 <Segmented fill label={te.where} value={place} onChange={(v) => setPref({ place: v })}
                   options={places.map((p) => ({ value: p, label: ref?.kind !== 'point' && p === 'after' ? te.places.append : te.places[p] }))} />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <p className="text-sm font-medium">{te.howMuch}</p>
                 <Segmented fill label={te.howMuch} value={prefs.depth} onChange={(v) => setPref({ depth: v })}
                   options={(['brief', 'detailed', 'deep'] as const).map((d) => ({ value: d, label: te.depths[d] }))} />

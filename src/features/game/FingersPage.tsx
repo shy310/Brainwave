@@ -66,12 +66,12 @@ export default function FingersPage() {
           <Start tx={tx} title={source.title ?? tx.mixed} onStart={() => setRound(1)}>
             {lectures.length > 0 && (
               <section className="space-y-2">
-                <h2 className="text-lg font-extrabold tracking-tight">{tx.fromLecture}</h2>
-                <ul className="rows divide-y-[1.5px] divide-line">
+                <h2 className="text-xl font-extrabold tracking-tight">{tx.fromLecture}</h2>
+                <ul className="rows">
                   {lectures.map((l) => (
                     <li key={l.id}>
-                      <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 py-2.5 font-medium hover:bg-surface-2">
-                        <BookOpen className="size-5 shrink-0 text-link" aria-hidden="true" /><span className="min-w-0 flex-1 truncate" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span><ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
+                      <Link to={`/play/fingers?lecture=${l.id}`} className="flex min-h-14 items-center gap-3 py-2 font-medium hover:bg-surface-2">
+                        <BookOpen className="size-5 shrink-0 text-link" aria-hidden="true" /><span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span><ChevronRight className="size-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
@@ -92,7 +92,7 @@ const Start = ({ tx, title, onStart, children }: { tx: FingerTexts; title: strin
         <p className="text-muted">{tx.intro}</p>
       </div>
       <ol className="space-y-3">
-        {tx.steps.map((s, i) => <li key={s} className="flex items-start gap-3"><Fingers n={i + 1} className="size-10 shrink-0" /><span className="min-w-0 pt-1.5">{s}</span></li>)}
+        {tx.steps.map((s, i) => <li key={s} className="flex items-start gap-3"><Fingers n={i + 1} className="size-10 shrink-0" /><span className="min-w-0 pt-1">{s}</span></li>)}
       </ol>
       <Button size="lg" className="w-full" onClick={onStart}>{tx.start}</Button>
     </section>
@@ -151,7 +151,7 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
     <section className="space-y-3">
       <div>
         <p className="text-sm text-muted">{tx.step(n + 1, all)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none sm:text-2xl" dir="auto"><RichInline text={q.prompt} /></h2>
+        <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h2>
       </div>
       <ol ref={list} className="space-y-2">
         {q.options.map((o, i) => {
@@ -161,7 +161,7 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
           return <li key={i}>{picking ? <button type="button" className={cn(cls, 'hover:bg-surface-2')} onClick={() => pick(i)}>{body}</button> : <div className={cls}>{body}</div>}</li>;
         })}
       </ol>
-      <div className={cn('space-y-3', step === 'count' && 'rounded-[var(--radius-card)] bg-navy p-5 text-white')}>
+      <div className={cn('space-y-3', step === 'count' && 'rounded-[var(--radius-card)] bg-navy p-4 text-white')}>
         {step === 'think' && (
           <>
             <div><p className="text-lg font-extrabold tracking-tight">{tx.alone}</p><p className="text-muted">{tx.aloneHow}</p></div>
@@ -182,7 +182,7 @@ const Ask = ({ n, all, q, tx, onNext }: { n: number; all: number; q: Question; t
         {step === 'talk' && <><p ref={say} tabIndex={-1} className="text-lg font-extrabold tracking-tight outline-none">{tx.talk}</p><p>{tx.tips[n % tx.tips.length]}</p><p className="text-muted">{tx.together}</p></>}
         {over && (
           <>
-            <div role="status" className="space-y-1.5">
+            <div role="status" className="space-y-1">
               <p className="text-lg font-extrabold tracking-tight">{right ? tx.right : tx.wrong}</p>
               {why && <Rich text={why} />}
               <Rich text={q.explanation} />
@@ -201,23 +201,23 @@ const Done = ({ tx, source, questions, told, onAgain }: { tx: FingerTexts; sourc
   const agreed = told.filter((x) => x.right && !x.talked).length, found = told.filter((x) => x.right && x.talked).length, missed = questions.filter((_, i) => !told[i].right);
   return (
     <section className="animate-fade-in space-y-4">
-      <div className="space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+      <div className="space-y-4 card">
         <WaveHere />
         <div>
-          <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.title(found)}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.title(found)}</h2>
           <p className="mt-1">{tx.agreed(agreed)}</p>
           <p>{tx.found(found)}</p>
         </div>
         <div className="flex max-w-md flex-col gap-2">
           <Button size="lg" icon={<RotateCcw className="size-4" />} onClick={onAgain}>{tx.again}</Button>
-          <Link to={source.back} className={cn(linkButton, 'text-link hover:bg-surface-2 ')}><span className="truncate" dir="auto">{source.title ?? tx.back}</span></Link>
+          <Link to={source.back} className={cn(linkButton, 'text-link hover:bg-surface-2 ')}><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{source.title ?? tx.back}</span></Link>
         </div>
       </div>
       {missed.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-lg font-extrabold tracking-tight">{tx.missed}</h3>
           {missed.map((q) => (
-            <div key={q.prompt} className="space-y-1 border-t-[1.5px] border-line pt-3" dir="auto">
+            <div key={q.prompt} className="space-y-1 pt-3" dir="auto">
               <p className="font-medium"><RichInline text={q.prompt} /></p>
               <p className="flex items-center gap-2"><Mark ok /><RichInline text={q.options[q.correctIndex]} /></p>
               <Rich text={q.explanation} className="text-muted" />

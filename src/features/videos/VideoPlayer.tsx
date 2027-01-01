@@ -212,8 +212,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
   const quietButton = full ? 'text-white hover:bg-white/15' : '';
 
   return (
-    <div className="space-y-5">
-      <div ref={frame} className={cn('flex flex-col gap-2.5', full && 'bg-navy p-3 text-white sm:p-5', full === 'window' && 'fixed inset-0 z-[70] !m-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]')}>
+    <div className="space-y-4">
+      <div ref={frame} className={cn('flex flex-col gap-2', full && 'bg-navy p-3 text-white sm:p-4', full === 'window' && 'fixed inset-0 z-[70] !m-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]')}>
         <div className={cn(full && 'flex min-h-0 flex-1 items-center justify-center [container-type:size]')}>
           {/* A phone gets a taller picture, so the words on it can be bigger. A question may grow past it. */}
           <div data-testid="stage" data-still={!playing && !held || undefined} onClick={() => { if (started && !asking) press(); }}
@@ -287,7 +287,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           <div className="ms-auto flex flex-wrap items-center gap-1">
             <label className="sr-only" htmlFor="video-rate">{t.videos.speed}</label>
             <select id="video-rate" value={rate} onChange={(e) => setRate(Number(e.target.value))} title={t.videos.speed}
-              className="h-11 rounded-xl bg-surface-2 px-2.5 text-fg">
+              className="h-11 rounded-xl bg-surface-2 px-2 text-fg">
               {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
             </select>
             <Button variant="ghost" size="icon" className={quietButton} aria-pressed={captions} aria-label={t.videos.captions} title={t.videos.captions} onClick={() => setCaptions((c) => !c)}>
@@ -311,11 +311,11 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
       {source && <LectureWords quote={source} className="min-h-[4.5rem]" />}
 
       {/* Everything that is said, to read, search and jump: tap a sentence to hear it. */}
-      <details className="group border-y-[1.5px] border-line">
+      <details className="group">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-xl font-extrabold tracking-tight [&::-webkit-details-marker]:hidden">
           {t.videos.parts}<ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <ol className="space-y-5 pb-5">
+        <ol className="space-y-4 pb-4">
           {chapters.map((c) => (
             <li key={c.scene}>
               <button type="button" onClick={() => jump(c.first)} className="flex min-h-11 w-full items-center gap-3 text-start font-bold hover:text-brand-700 dark:hover:text-brand-300">

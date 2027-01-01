@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { sayTime } from '@/lib/day';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { askConfirm } from '@/ui/Confirm';
 import { ESSAY_TEXTS } from '@/features/essay/essayTexts';
@@ -21,7 +22,6 @@ import { MAX_SLIDES_CHARS } from '@shared/lectures';
 import { lectureRepo, transcriptOf, type LectureSummary } from '@/features/lectures/repo';
 import { lectureTitle } from '@/features/lectures/title';
 import { addAttempt, graderRepo, loadTasks, taskId, type Task } from './history';
-import { dateLocale } from '@shared/locales';
 
 const DRAFT_KEY = 'bw.grader.draft';
 interface Draft { question: string; answer: string; rubric: string; lectureId: string }
@@ -116,7 +116,7 @@ export default function GraderPage() {
   };
 
   const fresh = () => { setQuestion(''); setAnswer(''); setRubric(''); setLectureId(''); setResult(null); setError(''); };
-  const date = (ms: number) => new Date(ms).toLocaleString(dateLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const date = (ms: number) => sayTime(ms, locale);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -145,7 +145,7 @@ export default function GraderPage() {
           )}
           {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
-          <div className="flex flex-wrap items-center gap-2">
+          <div data-main className="flex flex-wrap items-center gap-2">
             <Button type="submit" size="lg" loading={busy} disabled={question.trim().length < 3 || !answer.trim()}>
               {busy ? tg.grading : tg.grade}
             </Button>
@@ -158,7 +158,7 @@ export default function GraderPage() {
 
       {result && (
         <section id="grade-result" className="space-y-8 scroll-mt-20" aria-live="polite">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-[1.5px] border-line pt-5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4">
             <p className={cn('text-[4rem] font-extrabold leading-none tracking-tight tabular-nums', TONE[result.verdict])}>{result.score}<span className="text-xl text-muted">/100</span></p>
             <div className="min-w-0 flex-1 basis-64">
               <p className={cn('text-xl font-extrabold tracking-tight', TONE[result.verdict])}>{tg.verdicts[result.verdict]}</p>
@@ -166,10 +166,10 @@ export default function GraderPage() {
             </div>
           </div>
 
-          <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2" aria-label={t.grader.feedback}>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2" aria-label={t.grader.feedback}>
             {result.criteria.map((c, i) => (
               <li key={i}>
-                <div className="h-full space-y-2 border-t-[1.5px] border-line pt-3">
+                <div className="h-full space-y-2 pt-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="text-lg font-bold" dir="auto">{c.name}</p>
                     <p className="tabular-nums font-semibold">{c.score}/10</p>
@@ -188,13 +188,13 @@ export default function GraderPage() {
               {result.strengths.length > 0 && (
                 <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.strengths}</h2>
-                  <ul className="list-disc space-y-1.5 ps-5 text-[1.0625rem]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                  <ul className="list-disc space-y-1 ps-4 text-[1.0625rem]">{result.strengths.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </section>
               )}
               {result.improvements.length > 0 && (
                 <section>
                   <h2 className="mb-2 text-xl font-extrabold tracking-tight">{tg.improvements}</h2>
-                  <ul className="list-disc space-y-1.5 ps-5 text-[1.0625rem]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
+                  <ul className="list-disc space-y-1 ps-4 text-[1.0625rem]">{result.improvements.map((s, i) => <li key={i} dir="auto">{s}</li>)}</ul>
                 </section>
               )}
             </div>
@@ -218,7 +218,7 @@ export default function GraderPage() {
       {task && task.attempts.length > 1 && (
         <section>
           <h2 className="mb-3 text-xl font-extrabold tracking-tight">{tg.attempts}</h2>
-          <ol className="space-y-1.5">
+          <ol className="space-y-1">
             {task.attempts.map((a, i) => {
               const delta = i > 0 ? a.grade.score - task.attempts[i - 1].grade.score : 0;
               return (
@@ -237,10 +237,10 @@ export default function GraderPage() {
       {tasks.filter((x) => x.id !== task?.id).length > 0 && (
         <section>
           <h2 className="mb-3 text-xl font-extrabold tracking-tight">{tg.pastTasks}</h2>
-          <ul className="divide-y divide-line">
+          <ul className="lines">
             {tasks.filter((x) => x.id !== task?.id).slice(0, 8).map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-3">
-                <span className="min-w-0 flex-1 truncate" dir="auto">{ltr(x.question)}</span>
+                <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{ltr(x.question)}</span>
                 <span className="font-semibold tabular-nums">{x.attempts.at(-1)?.grade.score}</span>
                 <Button size="sm" variant="ghost" onClick={() => reopen(x)}>{tg.reopen}</Button>
               </li>

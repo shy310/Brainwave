@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sayDay } from '@/lib/day';
 import { dateLocale } from '@shared/locales';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
@@ -18,7 +19,7 @@ export const EarlierChats = ({ open, onClose, current, onOpen }: { open: boolean
   const when = (at: number) => {
     const d = new Date(at), today = new Date().toDateString() === d.toDateString();
     return today ? d.toLocaleTimeString(dateLocale(locale), { hour: 'numeric', minute: '2-digit' })
-      : d.toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short' });
+      : sayDay(at, locale);
   };
   const focusRow = (id: string) => requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-chat="${id}"] button:last-child`)?.focus());
   const remove = (c: SavedChat) => { removeChat(c.id); setDeleted((d) => [...d, c.id]); focusRow(c.id); };
@@ -26,7 +27,7 @@ export const EarlierChats = ({ open, onClose, current, onOpen }: { open: boolean
 
   return (
     <Sheet open={open} onClose={onClose} title={t.tutor.history}>
-      <ul ref={list} className="divide-y divide-line/70">
+      <ul ref={list} className="lines">
         {chats.map((c) => {
           const topic = c.topicId ? findTopic(c.topicId)?.topic.title[locale] : undefined;
           return (
@@ -38,9 +39,9 @@ export const EarlierChats = ({ open, onClose, current, onOpen }: { open: boolean
                 </>
               ) : (
                 <>
-                  <button type="button" onClick={() => onOpen(c)} className="-ms-2 min-w-0 flex-1 rounded-xl px-2 py-2.5 text-start hover:bg-surface-2">
+                  <button type="button" onClick={() => onOpen(c)} className="-ms-2 min-w-0 flex-1 rounded-xl px-2 py-2 text-start hover:bg-surface-2">
                     <span className="line-clamp-2 font-medium" dir="auto">{c.title}</span>
-                    <span className="block truncate text-sm text-muted">{[topic, when(c.at)].filter(Boolean).join(' · ')}</span>
+                    <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted">{[topic, when(c.at)].filter(Boolean).join(' · ')}</span>
                   </button>
                   <Button variant="ghost" size="icon" aria-label={t.tutor.deleteChat(c.title)} onClick={() => remove(c)}>
                     <Trash2 className="size-5 text-muted" aria-hidden="true" />

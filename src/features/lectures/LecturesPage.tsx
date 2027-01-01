@@ -29,7 +29,7 @@ import { askConfirm } from '@/ui/Confirm';
 const VIEW_KEY = 'bw.lectures.view';
 
 /** A folder, as a pill in a row. The chosen one is filled. */
-const chip = (active: boolean) => cn('press inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-full px-3.5 sm:gap-2 sm:px-4 font-semibold', active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line');
+const chip = (active: boolean) => cn('press inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-full px-3 font-semibold sm:px-4', active ? 'bg-fg text-bg' : 'bg-surface-2 hover:bg-line');
 const Count = ({ n }: { n: number }) => <span className="text-sm font-medium tabular-nums">{n}</span>;
 
 export default function LecturesPage() {
@@ -151,7 +151,7 @@ export default function LecturesPage() {
   });
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <ToolHero tool="lectures" title={t.lectures.title} subtitle={t.lectures.subtitle} actions={(
         <>
           {/* Without lectures the same button is in the empty state below. */}
@@ -191,7 +191,7 @@ export default function LecturesPage() {
               <button key={f.id} type="button" {...drag.itemProps(f.id)}
                 className={cn(chip(activeFolder === f.id), 'touch-pan-x select-none', drag.dragging === f.id && 'cursor-grabbing ring-2 ring-brand-400')}
                 aria-pressed={activeFolder === f.id} onClick={() => { setFolder(f.id); setRenaming(false); }}>
-                <i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] truncate" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
+                <i aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: folderTone(folders, f.id)[0] }} /><span className="max-w-[12rem] line-clamp-2 [overflow-wrap:anywhere]" dir="auto" title={f.name}>{f.name}</span><Count n={count(f.id)} />
               </button>
             ))}
             {folders.length > 0 && count('none') > 0 && (
@@ -202,11 +202,11 @@ export default function LecturesPage() {
             )}
           </nav>
 
-          <div className="min-w-0 space-y-5">
+          <div className="min-w-0 space-y-4">
           <div className="flex gap-2 big:flex-col">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
-              <Input type="search" aria-label={tl.search} placeholder={tl.search} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11 big:ps-7 big:pe-2" dir="auto" />
+              <Input type="search" aria-label={tl.search} placeholder={t.search.title} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-8 big:ps-6 big:pe-2" dir="auto" />
             </div>
             <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[22.4375rem]:max-w-36 big:max-w-none! sm:max-w-48">
               {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
@@ -255,11 +255,11 @@ export default function LecturesPage() {
 
           {shown.length === 0 && (
             <EmptyState body={query.trim() ? tl.noResults(query.trim()) : tl.emptyFolder}
-              action={query.trim() ? <Link to={`/search?q=${encodeURIComponent(query.trim())}`} className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-link hover:underline"><Search className="size-5" aria-hidden="true" />{t.search.open}</Link> : undefined} />
+              action={query.trim() ? <Link to={`/search?q=${encodeURIComponent(query.trim())}`} className="inline-flex min-h-10 items-center gap-2 font-semibold text-link hover:underline"><Search className="size-5" aria-hidden="true" />{t.search.open}</Link> : undefined} />
           )}
 
           {shown.length > 0 && (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 max-[21.1875rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[21.1875rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">
               {shown.map((l) => (
                 // Right-click, long-press or the ⋯ button for Rename, Favorite, Move and Delete.
                 <li key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
@@ -293,8 +293,8 @@ export default function LecturesPage() {
                     <button key={f.id || 'none'} type="button" role="radio" aria-checked={on}
                       onClick={() => { if (editing) void patchLecture(editing.lecture.id, { folder_id: f.id || null }); setEditing(null); }}
                       className="flex min-h-14 w-full items-center gap-3 text-start hover:text-link">
-                      <FolderIcon className="size-[18px] shrink-0 text-muted" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{f.name}</span>
+                      <FolderIcon className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere] font-medium" dir="auto">{f.name}</span>
                       {on && <Check className="size-5 shrink-0 text-link" aria-hidden="true" />}
                     </button>
                   );

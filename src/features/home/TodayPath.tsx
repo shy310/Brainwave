@@ -107,7 +107,7 @@ export const TodayPath = ({ days, due, latest }: { days: DayActivity[]; due: num
   return (
     <section aria-labelledby="path-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 id="path-title" className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.home.plan}</h2>
+        <h2 id="path-title" className="text-xl font-extrabold leading-tight tracking-tight">{t.home.plan}</h2>
         <p className="font-semibold text-muted tabular-nums">{firstLeft < 0 ? td.caughtUp : t.home.doneOf(doneCount, path.length)}</p>
       </div>
       <Meter value={doneCount / Math.max(1, path.length)} className="mt-3" />
@@ -115,15 +115,15 @@ export const TodayPath = ({ days, due, latest }: { days: DayActivity[]; due: num
         {path.map((s) => {
           const Icon = s.icon, finished = s.state === 'done';
           return (
-            <li key={s.key} className="border-b-[1.5px] border-line">
-              <Link to={s.to} className="group flex min-h-16 items-center gap-3.5 rounded-md py-2.5">
+            <li key={s.key}>
+              <Link to={s.to} className="group flex min-h-16 items-center gap-3 rounded-md py-2">
                 <span aria-hidden="true" className={cn('flex size-9 shrink-0 items-center justify-center rounded-full',
                   finished ? 'bg-accent-400 text-brand-950' : s.state === 'now' ? 'bg-brand-600 text-white' : 'bg-surface-2 text-fg')}>
                   {finished ? <Check className="size-5" weight="bold" /> : <Icon className="size-5" weight={s.state === 'now' ? 'fill' : 'bold'} />}
                 </span>
                 <span className="min-w-0 flex-1 leading-snug">
                   <span className={cn('line-clamp-2 big:line-clamp-none [overflow-wrap:anywhere] font-semibold group-hover:text-link', finished && 'text-muted line-through')} dir="auto">{s.title}</span>
-                  {s.sub && <span className="block truncate big:whitespace-normal text-[0.90625rem] text-muted" dir="auto">{s.sub}</span>}
+                  {s.sub && <span className="line-clamp-2 [overflow-wrap:anywhere] text-[0.90625rem] text-muted" dir="auto">{s.sub}</span>}
                 </span>
                 {s.state === 'now' ? <span className="shrink-0 text-sm font-bold text-link big:sr-only">{s.status}</span> : <span className="sr-only">{s.status}</span>}
               </Link>

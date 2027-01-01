@@ -123,7 +123,7 @@ export const SpeedRound = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
         </>
       ) : (
         <>
-          {typeof said === 'object' && said && <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok={false} /><p className="pt-0.5">{tx.speedMiss(said)}</p></div>}
+          {typeof said === 'object' && said && <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok={false} /><p className="pt-1">{tx.speedMiss(said)}</p></div>}
           <div className="flex flex-wrap gap-2">
             <Button ref={again} size="lg" className="flex-1" disabled={walking || speeds.every((v) => v === 0)} onClick={walk}>{tx.walkSpeeds}</Button>
             {misses > 1 && <Button size="lg" variant="ghost" disabled={walking} onClick={() => { clear(); setSaid('shown'); }}>{tx.show}</Button>}

@@ -146,7 +146,7 @@ const Steps = ({ mode, tx, go }: { mode: Mode; tx: VoiceTexts; go: (m: Mode) => 
     <section className="space-y-3 short:space-y-2">
       <div>
         <p className="text-sm text-muted">{tx.step(n + 1, STEPS.length)}</p>
-        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{tx.task[step]}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-balance text-xl font-extrabold tracking-tight outline-none">{tx.task[step]}</h2>
         <p className="mt-1 text-muted short:text-sm">{mode === 'dials' && step === 'hold' ? tx.dialHold : tx.body[step]}</p>
       </div>
       <div ref={top} className={cn(board, 'space-y-1')}>
@@ -165,7 +165,7 @@ const Steps = ({ mode, tx, go }: { mode: Mode; tx: VoiceTexts; go: (m: Mode) => 
 
       {task.done ? (
         <>
-          <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok /><p className="pt-0.5 font-semibold">{tx.seen[step](Math.round((task.base ?? SILENCE).hz))}</p></div>
+          <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok /><p className="pt-1 font-semibold">{tx.seen[step](Math.round((task.base ?? SILENCE).hz))}</p></div>
           <Button ref={onward} size="lg" className="w-full sm:w-auto" onClick={forward}>{n + 1 === STEPS.length ? tx.result : tx.next}<Onward /></Button>
         </>
       ) : live && <p role="status" className={cn('text-balance font-semibold', mode === 'voice' ? 'min-h-12' : 'min-h-6')} data-testid="hint">{hint}</p>}
@@ -204,10 +204,10 @@ const Done = ({ tx, mode, go, count }: { tx: VoiceTexts; mode: Mode; go: (m: Mod
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { play('done'); if (count) track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
         <p className="mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
       <div className="flex max-w-md flex-col gap-2">

@@ -98,13 +98,15 @@
   --text-xs: 0.84375rem;
   --text-xs--line-height: 1.4;
 
-  /* Buttons 12px, things you can pick up 18px. */
+  /* The name of a page. A section has text-xl (20px). */
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+
+  /* Two corners: 12px on what you press or fill in, 20px on cards. */
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.125rem;
   --radius-control: 0.75rem;
-  --radius-card: 1.125rem;
+  --radius-card: 1.25rem;
   /* No blur on the page: a thing you can pick up has an edge below it. Only windows float. */
   --shadow-soft: 0 2px 0 var(--edge);
   --shadow-lift: 0 3px 0 var(--edge);
@@ -133,8 +135,6 @@
   --surface-2: #edf5ff;
   /* What the white pages lie on: the menu, and the whole screen while a question is open. */
   --ground: #e3eefe;
-  /* Tools and subjects have a colour each, the same everywhere: a pale field, and a strong one for its sign (white on it 4.5:1 or more). */
-  --t-blue: #dbe9fd; --t-teal: #d2f0f4; --t-grape: #e7e2ff; --t-rose: #ffe1ee; --t-mint: #d6f3e4;
   --line: #d3e2f7;
   --edge: #cfe0f7;
   --fg: #0b2559;
@@ -154,7 +154,6 @@
   --surface: #12326f;
   --surface-2: #143675;
   --ground: #081c48;
-  --t-blue: #17418c; --t-teal: #0f4a60; --t-grape: #35307f; --t-rose: #5c2654; --t-mint: #0e5049;
   --line: #28498c;
   --edge: #071a44;
   --fg: #edf4ff;
@@ -174,7 +173,6 @@
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
   --color-ground: var(--ground);
-  --color-tint-blue: var(--t-blue); --color-tint-teal: var(--t-teal); --color-tint-grape: var(--t-grape); --color-tint-rose: var(--t-rose); --color-tint-mint: var(--t-mint);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-link: var(--link);
@@ -237,7 +235,8 @@
   h1, .font-display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; }
   :lang(ar) h1, :lang(ar) .font-display { letter-spacing: 0; }
   input, textarea { caret-color: var(--color-brand-600); }
-  /* Controls draw their own pressed state: no grey tap flash on phones, no double-tap delay. */
+  /* Everything you press answers at once: all of it turns paler (80%), and a big button also goes down (.press). No grey tap flash, no double-tap delay. */
+  :where(a, button, summary, [role="button"], [role="radio"], [role="tab"], label:has(input)):not(:disabled, [aria-disabled="true"]):active { opacity: 0.8; }
   a, button, [role="button"], [role="radio"], summary, label {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -263,9 +262,15 @@
   /* Without motion there's nothing to wait for: the delay alone would hide the last sections for a moment. */
   @media (prefers-reduced-motion: reduce) { .stagger > * { animation: none !important; } }
   /* Buttons go down when pressed: straight away, and back a little slower. */
-  .press { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) ease; }
+  .press { transition: transform var(--dur-press) var(--ease-out), opacity 100ms ease, background-color var(--dur-press) ease; }
   .press:active { transform: translateY(2px); transition-duration: 40ms; }
   @media (prefers-reduced-motion: reduce) { .press:active { transform: none; } }
+  /* The one card: 20px corners, 16px inside (24px where there is room), one pale ground, no shadow. While studying the ground is pale, so the card is white. What stands on it is a step lighter. */
+  .card { border-radius: var(--radius-card); background: var(--surface-2); padding: 1rem; }
+  @media (min-width: 40rem) { .card { padding: 1.5rem; } }
+  .card > * { --surface-2: var(--surface); }
+  html.studying .card { background: var(--surface); }
+  html.studying .card > * { --surface-2: inherit; }
 }
 /* The small round-ish keys of the menu: on the navy rail of a computer and on the light bar of a phone. */
 .menu-key, .account-key { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) ease; }
@@ -608,10 +613,26 @@ html.studying #main .page-in :has([data-round]) { margin-block: 0; padding: 0; }
 }
 
 /* A list of things to open: each one is a card. Rows that belong together lie on one card. What stands on a card is a step lighter than it. */
-.cards { display: grid; gap: 0.625rem; }
-.cards > li { min-width: 0; border: 0; border-radius: 1.25rem; background: var(--surface-2); padding-inline: 1.125rem; }
+.cards { display: grid; gap: 0.75rem; }
+.cards > li { min-width: 0; border: 0; border-radius: var(--radius-card); background: var(--surface-2); padding-inline: 1rem; }
 .cards > li:has(> :is(a, div, details):only-child) { padding-inline: 0; }
-.cards > li > :is(a, div, details):only-child { border: 0; border-radius: inherit; padding-inline: 1.125rem; }
+.cards > li > :is(a, div, details):only-child { border: 0; border-radius: inherit; padding-inline: 1rem; }
 .cards > li > *, .rows > li { --surface-2: var(--surface); }
-.rows { border-radius: 1.4rem; background: var(--surface-2); padding: 0.25rem 1.125rem; }
-.rows > li:last-child, .rows > li:last-child > a:only-child { border-bottom-width: 0; }
+.rows { border-radius: var(--radius-card); background: var(--surface-2); padding: 0.25rem 1rem; }
+/* Room divides, not lines. Only a list of five or more has thin ones, and they start where the words start (--from). */
+.lines > *, .rows > * { position: relative; }
+:is(.lines, .rows) > :first-child:nth-last-child(n + 5) ~ *::before { content: ''; position: absolute; top: 0; inset-inline: var(--from, 0px) 0; height: 1.5px; background: var(--line); pointer-events: none; }
+
+/* While somebody types on a phone (src/app/keyboard.ts): the main button stands right above the keyboard, on the page's own colour, and the menu makes room. */
+html.typing { scroll-padding-block: 4.5rem calc(var(--kb, 0px) + 8rem); }
+/* A short page can still be scrolled until its last field is in sight. */
+html.typing body { padding-bottom: calc(var(--kb, 0px) + 8rem); }
+html.typing [data-main] { position: sticky; bottom: calc(var(--kb, 0px) + 0.5rem); z-index: 30; }
+html.typing div[data-main] { bottom: var(--kb, 0px); padding-block: 0.5rem; background: var(--under, var(--bg)); }
+html.typing div[data-main]:has(> [data-also]) { bottom: calc(var(--kb, 0px) + 0.5rem); padding-block: 1rem; background: var(--navy); }
+html.typing [data-main] [data-also] { display: none; }
+html.typing .card [data-main], html.typing [data-main].card { --under: var(--surface-2); }
+html.typing .tab-bar, html.typing [data-tools-bar] { visibility: hidden; }
+html.typing dialog { margin-bottom: var(--kb, 0px); max-height: calc(100dvh - var(--kb, 0px) - 0.5rem); }
+html.typing dialog > div { max-height: calc(100dvh - var(--kb, 0px) - 0.5rem); }
+html.typing dialog [data-main] { bottom: 0; --under: var(--surface); }

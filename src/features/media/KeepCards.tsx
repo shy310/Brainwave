@@ -73,12 +73,12 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
   };
 
   return (
-    <section id={SECTION} className="scroll-mt-20 space-y-4 border-t-[1.5px] border-line pt-5">
+    <section id={SECTION} className="scroll-mt-20 space-y-4 pt-4">
       <div>
-        <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.keep.title}</h2>
+        <h2 className="text-xl font-extrabold leading-tight tracking-tight">{t.keep.title}</h2>
         <p className="text-muted">{t.keep.body}</p>
       </div>
-      <ul className="divide-y-[1.5px] divide-line border-y-[1.5px] border-line">
+      <ul className="lines">
         {cards.map((c, i) => {
           const shown = open.has(i);
           return (
@@ -97,8 +97,8 @@ export const KeepCards = ({ cards, from, lecture, locale, children }: Props) => 
       {state === 'failed' && <Alert tone="error">{t.keep.failed}</Alert>}
       {saved ? (
         <div role="status" className="space-y-1">
-          <p className="flex items-start gap-2"><CircleCheck className="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" /><span>{saved.into ? t.keep.savedInto(saved.into) : t.keep.savedNew}</span></p>
-          <p className="flex flex-wrap gap-x-5"><Link className={textLink} to="/lectures/review">{t.keep.openReview}</Link><Link className={textLink} to={`/lectures/${saved.id}`}>{t.keep.openNotes}</Link></p>
+          <p className="flex items-start gap-2"><CircleCheck className="mt-1 size-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" /><span>{saved.into ? t.keep.savedInto(saved.into) : t.keep.savedNew}</span></p>
+          <p className="flex flex-wrap gap-x-4"><Link className={textLink} to="/lectures/review">{t.keep.openReview}</Link><Link className={textLink} to={`/lectures/${saved.id}`}>{t.keep.openNotes}</Link></p>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">

@@ -51,7 +51,7 @@ test('it moves while the lesson plays, waits while it is paused, and stops for g
   const before = await at();
   await page.waitForTimeout(400);
   expect(await at()).toBe(before);
-  await page.getByRole('button', { name: /^(Start the lesson|Play|Continue)/ }).first().click();
+  await page.getByRole('button', { name: /^(Start$|Play|Continue)/ }).first().click();
   await expect.poll(at).toBeGreaterThan(before + 1);
   // At rest nothing is left to hold back: the arrow is gone, and it doesn't slide the other way.
   await expect(stageOf(page).getByText('Friction', { exact: true })).toBeHidden({ timeout: 9000 });
@@ -87,7 +87,7 @@ for (const width of [320, 1280]) {
     await onboard(page);
     await page.goto('/videos');
     await page.getByLabel('What do you want to learn?').fill('forces');
-    await page.getByRole('button', { name: 'Make the video' }).click();
+    await page.getByRole('button', { name: 'Make video' }).click();
     // The page before has something to unfold as well.
     await expect(stageOf(page)).toBeVisible();
     await page.locator('summary').last().click();

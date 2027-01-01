@@ -46,9 +46,9 @@ export default function ColumnsPage() {
       <GameHead name={t.game.columns.name} />
       <Segmented<ColumnPart> fill even={false} label={tx.part} value={part} onChange={go} options={COLUMN_PARTS.map((p) => ({ value: p, label: tx.parts[p] }))} />
       {over ? (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
-          <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
+          <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done}</h2>
           <p className="text-lg text-muted">{tx.doneBody[part]}</p>
           <div className="flex flex-col gap-2">
             <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -197,7 +197,7 @@ const Look = ({ task, at, tx, voice, onNext }: { task: ColumnTask; at: number; t
 
 const Head = ({ refTo, at, tx, voice, lines, children }: { refTo: React.Ref<HTMLHeadingElement>; at: number; tx: ColumnTexts; voice: Voice; lines: string[]; children: React.ReactNode }) => (
   <div className="flex items-center gap-3">
-    <h2 ref={refTo} tabIndex={-1} className="me-auto text-balance text-2xl font-extrabold tracking-tight leading-tight outline-none short:text-lg"><span className="sr-only">{tx.step(at + 1, COLUMN_ROUNDS)}. </span>{children}</h2>
+    <h2 ref={refTo} tabIndex={-1} className="me-auto text-balance text-xl font-extrabold tracking-tight leading-tight outline-none"><span className="sr-only">{tx.step(at + 1, COLUMN_ROUNDS)}. </span>{children}</h2>
     {voice.can && lines.length > 0 && (
       <Button variant="secondary" size="icon" aria-label={voice.saying ? tx.stop : tx.say} title={voice.saying ? tx.stop : tx.say} onClick={() => voice.press(lines)} className="shrink-0">
         {voice.saying ? <X className="size-5" /> : <Volume2 className="size-5" />}

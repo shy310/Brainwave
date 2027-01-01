@@ -47,14 +47,14 @@ export default function EssaysPage() {
           {list.length === 0 ? (
             <>
               {/* The first one starts right here, with the question. */}
-              <form className="space-y-4 border-t-[1.5px] border-line pt-5" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
+              <form className="space-y-4 pt-4" onSubmit={(e) => { e.preventDefault(); open(newEssay(crypto.randomUUID(), { question: question.trim() })); }}>
                 <Field label={tx.question} hint={tx.empty}>
                   {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
                 </Field>
-                <Button type="submit" size="lg" icon={<Plus className="size-5" />}>{tx.make}</Button>
+                <Button data-main type="submit" size="lg" icon={<Plus className="size-5" />}>{tx.make}</Button>
               </form>
               {/* What comes out of it: a plan as short as it really is. */}
-              <section aria-label={tx.exampleTag} className="space-y-3 rounded-[var(--radius-card)] bg-surface-2 p-5 sm:p-6">
+              <section aria-label={tx.exampleTag} className="space-y-3 card">
                 <p className="text-sm font-semibold text-muted">{tx.exampleTag}</p>
                 <p className="text-lg font-extrabold tracking-tight">{tx.sample.question}</p>
                 <p>{tx.sample.answer}</p>
@@ -75,7 +75,7 @@ export default function EssaysPage() {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (
                   <li key={e.id}>
-                    <Link to={`/essays/${e.id}`} className="press group flex items-center gap-4 rounded-lg border-b-[1.5px] border-line py-4 hover:bg-surface-2">
+                    <Link to={`/essays/${e.id}`} className="press group flex items-center gap-4 rounded-lg py-4 hover:bg-surface-2">
                       <span className="min-w-0 flex-1 space-y-1">
                         <bdi className="block text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.question.trim() || tx.untitled}</bdi>
                         <span className="block text-muted">{[e.example && tx.exampleTag, tx.points(points), words > 0 && tx.words(words)].filter(Boolean).join(' · ')}</span>

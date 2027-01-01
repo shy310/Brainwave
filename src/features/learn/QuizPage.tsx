@@ -48,16 +48,16 @@ export default function QuizPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 short:space-y-4">
+    <div className="mx-auto max-w-2xl space-y-8">
       <BackLink to={`/learn/topic/${topicId}`} label={ref.topic.title[locale]} />
       {/* The subject's field, as on its course page: this quiz belongs to that world. The picture goes above a word too long to stand beside it. */}
-      <header className={cn('relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-5 text-white sm:min-h-36 sm:p-6', meta.field)}>
-        <h1 className="relative z-10 min-w-min flex-1 text-2xl font-extrabold tracking-tight leading-tight [overflow-wrap:break-word] sm:text-3xl">{t.quiz.title}: {ref.topic.title[locale]}</h1>
+      <header className={cn('relative flex flex-wrap-reverse items-end justify-end overflow-hidden rounded-[var(--radius-card)] p-4 text-white sm:min-h-36 sm:p-6', meta.field)}>
+        <h1 className="relative z-10 min-w-min flex-1 text-title font-extrabold tracking-tight leading-tight [overflow-wrap:break-word]"><span className="sr-only">{t.quiz.title}: </span>{ref.topic.title[locale]}</h1>
         <SubjectArt subject={ref.course.subject} band={ref.course.band} className="pointer-events-none -my-3 -me-3 h-20 w-32 shrink-0 sm:h-28 sm:w-48" />
       </header>
 
       {!quiz.data && !quiz.loading && (
-        <section className="space-y-6 short:space-y-4">
+        <section className="space-y-3">
           <h2 className="text-xl font-extrabold tracking-tight">{t.quiz.setupTitle}</h2>
           <div className="space-y-2">
             <p className="font-semibold">{t.quiz.count}</p>
@@ -81,7 +81,7 @@ export default function QuizPage() {
       )}
 
       {quiz.loading && (
-        <div className="flex items-center gap-4 border-t-[1.5px] border-line pt-5" data-wave="work" aria-busy="true">
+        <div className="flex items-center gap-4 pt-4" data-wave="work" aria-busy="true">
           
           <span className="flex items-center gap-3 font-medium text-muted">{t.quiz.writing}<WaveLoader /></span>
         </div>

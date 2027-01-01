@@ -128,13 +128,13 @@ export default function PodcastPage() {
     : type === 'lecture' && ref ? <Link to={`/lectures/${ref}`} className={link}>{t.podcasts.openLecture}</Link> : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-4">
       <BackLink to="/podcasts" label={t.podcasts.title} />
       {/* The episode's cover beside its title, the way a podcast app opens one. */}
-      <header className="flex items-center gap-4 sm:gap-5">
+      <header className="flex items-center gap-4">
         <Cover kind="podcast" seed={episode.id} className="w-16 shrink-0 short:hidden rounded-xl sm:w-28 low:w-14" />
         <div className="min-w-0 flex-1 space-y-1 sm:pt-1">
-          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-tight short:text-xl sm:text-[2.2rem]" dir="auto">{episode.title}</h1>
+          <h1 className="text-title font-extrabold tracking-tight" dir="auto">{episode.title}</h1>
           <p className="text-muted" dir="auto">{episode.origin.label}</p>
         </div>
         {example && <SendLink path={`/podcasts/${id}`} title={episode.title} />}
@@ -143,7 +143,7 @@ export default function PodcastPage() {
       {mp3Error && <Alert tone="error">{t.podcasts.mp3Failed}</Alert>}
 
       {askLine !== null && (
-        <section ref={askRef} className="scroll-mt-20 space-y-3 border-t-[1.5px] border-line pt-5">
+        <section ref={askRef} className="scroll-mt-20 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-xl font-extrabold tracking-tight">{t.podcasts.askTitle}</h2>
@@ -163,10 +163,10 @@ export default function PodcastPage() {
       {cards.length > 0 && !visitor && <KeepCards key={`keep${id}${episode.locale}`} cards={cards} from={type === 'lecture' ? ref : undefined} lecture={() => episodeAsLecture(episode.script, episode.locale)} locale={episode.locale}>{next}</KeepCards>}
 
       {example && others.length > 0 && (
-        <section className="border-t-[1.5px] border-line pt-5">
-          <h2 className="mb-2 text-[1.6rem] font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
+        <section>
+          <h2 className="mb-3 text-xl font-extrabold leading-tight tracking-tight">{t.videos.otherExamples}</h2>
           {others.map((o) => (
-            <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">
+            <Link key={o.to} to={o.to} className="press flex min-h-16 items-center gap-4 rounded-lg py-3 hover:bg-surface-2">
               <Play className="size-5 shrink-0 text-link" aria-hidden="true" />
               <span className="min-w-0 flex-1 font-semibold" dir="auto">{o.title}</span>
             </Link>

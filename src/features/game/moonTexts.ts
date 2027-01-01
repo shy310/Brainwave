@@ -10,7 +10,7 @@ export interface MoonTexts {
 
 export const MOON_TEXTS: Record<Locale, MoonTexts> = {
   en: {
-    look: 'Look first', lookBody: 'Push the Moon around the Earth, day by day, and watch what we see from here.', day: 'Days since the new moon', dayOf: (n) => `Day ${n}`, start: 'Now find it yourself',
+    look: 'Look first', lookBody: 'Push the Moon around the Earth, day by day, and watch what we see from here.', day: 'Days since the new moon', dayOf: (n) => `Day ${n}`, start: 'Your turn',
     askBody: 'This is how it looks tonight. Where is it? Put it in the right place.', step: (n, all) => `${n} of ${all}`,
     places: 'Places around the Earth. Place 1 is towards the Sun, place 5 is away from it.', place: (n) => `Place ${n}`, see: 'What we see',
     from: 'From there we would see this:', try: 'Go from the Earth to the Moon with your eyes. How much of the bright half looks at us?', mirrored: 'That much is right, but it’s bright on the other side.', opposite: 'That’s exactly the other way round.', show: 'Show me the place',
@@ -20,7 +20,7 @@ export const MOON_TEXTS: Record<Locale, MoonTexts> = {
     again: 'Six more moons', back: 'Look again', lesson: 'Watch the lesson about it', note: 'Not to scale: the real Moon is 30 Earths away. This is how it looks from the northern half of the world. In the southern half, you see it upside down.',
   },
   he: {
-    look: 'קודם מסתכלים', lookBody: 'מזיזים את הירח סביב כדור הארץ, יום אחרי יום, ורואים איך הוא נראה מכאן.', day: 'ימים מאז מולד הירח', dayOf: (n) => `יום ${n}`, start: 'עכשיו מוצאים לבד',
+    look: 'קודם מסתכלים', lookBody: 'מזיזים את הירח סביב כדור הארץ, יום אחרי יום, ורואים איך הוא נראה מכאן.', day: 'ימים מאז מולד הירח', dayOf: (n) => `יום ${n}`, start: 'תורכם',
     askBody: 'ככה הוא נראה הלילה. איפה הוא? שימו אותו במקום הנכון.', step: (n, all) => `${n} מתוך ${all}`,
     places: 'מקומות סביב כדור הארץ. מקום 1 הוא לכיוון השמש, מקום 5 הכי רחוק ממנה.', place: (n) => `מקום ${n}`, see: 'מה שאנחנו רואים',
     from: 'משם היינו רואים את זה:', try: 'עברו עם העיניים מכדור הארץ אל הירח. כמה מהחצי המואר פונה אלינו?', mirrored: 'הכמות נכונה, אבל הוא מואר בצד השני.', opposite: 'זה בדיוק ההפך.', show: 'להראות לי את המקום',
@@ -30,7 +30,7 @@ export const MOON_TEXTS: Record<Locale, MoonTexts> = {
     again: 'עוד שישה ירחים', back: 'להסתכל שוב', lesson: 'לשיעור על זה', note: 'לא בקנה מידה: הירח האמיתי רחוק מאיתנו כמו 30 כדורי ארץ בשורה. ככה הוא נראה מהחצי הצפוני של העולם. בחצי הדרומי רואים אותו הפוך.',
   },
   ar: {
-    look: 'انظر أولًا', lookBody: 'حرّك القمر حول الأرض يومًا بعد يوم، وشاهد كيف نراه من هنا.', day: 'أيام منذ المحاق', dayOf: (n) => `اليوم ${n}`, start: 'الآن ابحث عنه بنفسك',
+    look: 'انظر أولًا', lookBody: 'حرّك القمر حول الأرض يومًا بعد يوم، وشاهد كيف نراه من هنا.', day: 'أيام منذ المحاق', dayOf: (n) => `اليوم ${n}`, start: 'دورك',
     askBody: 'هكذا يبدو الليلة. أين هو؟ ضعه في المكان الصحيح.', step: (n, all) => `${n} من ${all}`,
     places: 'أماكن حول الأرض. المكان 1 نحو الشمس، والمكان 5 أبعد ما يكون عنها.', place: (n) => `المكان ${n}`, see: 'ما نراه نحن',
     from: 'من هناك كنّا سنرى هذا:', try: 'انتقل بعينيك من الأرض إلى القمر. كم يواجهنا من النصف المضيء؟', mirrored: 'المقدار صحيح، لكنه مضيء من الجهة الأخرى.', opposite: 'هذا هو العكس تمامًا.', show: 'أرني المكان',
@@ -40,7 +40,7 @@ export const MOON_TEXTS: Record<Locale, MoonTexts> = {
     again: 'ستة أقمار أخرى', back: 'انظر من جديد', lesson: 'شاهد الدرس عن ذلك', note: 'الأحجام ليست حقيقية: القمر الحقيقي يبعد عنّا بمقدار 30 كرة أرضية. هكذا يبدو من النصف الشمالي للعالم. وفي النصف الجنوبي نراه مقلوبًا.',
   },
   ru: {
-    look: 'Сначала посмотрим', lookBody: 'Двигайте Луну вокруг Земли день за днём и смотрите, какой её видно отсюда.', day: 'Дней после новолуния', dayOf: (n) => `День ${n}`, start: 'А теперь сами',
+    look: 'Сначала посмотрим', lookBody: 'Двигайте Луну вокруг Земли день за днём и смотрите, какой её видно отсюда.', day: 'Дней после новолуния', dayOf: (n) => `День ${n}`, start: 'Ваша очередь',
     askBody: 'Такой она видна сегодня. Где она? Поставьте её на нужное место.', step: (n, all) => `${n} из ${all}`,
     places: 'Места вокруг Земли. Место 1 со стороны Солнца, место 5 дальше всего от него.', place: (n) => `Место ${n}`, see: 'Что видим мы',
     from: 'Оттуда мы увидели бы вот что:', try: 'Проведите взглядом от Земли к Луне. Сколько светлой половины смотрит на нас?', mirrored: 'Размер верный, но светлая она с другой стороны.', opposite: 'Всё ровно наоборот.', show: 'Показать место',

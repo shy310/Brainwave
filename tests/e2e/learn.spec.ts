@@ -55,7 +55,7 @@ test('browse, take a lesson and a quiz, and see progress saved', async ({ page }
   await page.getByRole('link', { name: /^Math/ }).click();
   await page.getByRole('link', { name: /Adding and Taking Away/ }).click();
 
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByText('Putting together')).toBeVisible();
   await expect(page.locator('.katex').first()).toBeVisible();
   expect((calls.lesson[0] as { input: { topicId: string } }).input.topicId).toBe('math-k-t3');
@@ -77,7 +77,7 @@ test('browse, take a lesson and a quiz, and see progress saved', async ({ page }
   await expect(page.getByText('Putting together')).toBeVisible();
   expect(calls.lesson).toHaveLength(1);
 
-  await page.getByRole('link', { name: 'Take the quiz' }).first().click();
+  await page.getByRole('link', { name: 'Quiz', exact: true }).first().click();
   await page.getByRole('button', { name: 'Start quiz' }).click();
 
   await expect(page.getByText('Question 1 of 3')).toBeVisible();
@@ -137,7 +137,7 @@ test('AI failures show a friendly message and can be retried', async ({ page }) 
   });
   await onboard(page);
   await page.goto('/learn/topic/math-k-t3');
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('AI limit');
   fail = false;
   await page.getByRole('button', { name: 'Try again' }).click();
@@ -157,6 +157,6 @@ test('learn works in Hebrew, right to left, on any screen', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'משוואות ריבועיות' })).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.goto('/tutor');
-  await expect(page.getByRole('heading', { name: 'מורה פרטי' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'לשאול את Wave' })).toBeVisible();
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });

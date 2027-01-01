@@ -20,12 +20,12 @@ type Answer = { age: MyAge; mailed: boolean; slow: boolean; later: boolean };
 const LOOK_MS = 20_000;
 
 const Frame = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-10">
+  <div className="min-h-dvh bg-ground"><div className="mx-auto flex max-w-xl flex-col px-3 py-6 sm:px-4 sm:py-8">
     <div className="flex items-center max-sm:ps-2"><Logo /><div className="ms-auto"><LanguageToggle /></div></div>
     <main id="main" className="mt-20"><Paper><WaveHere at="ledge" tell="hello" />{children}</Paper></main>
   </div></div>
 );
-const TITLE = 'text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]';
+const TITLE = 'text-title font-extrabold tracking-tight';
 
 /** Before the app: how old are you, and for a child under 13, waiting for a parent's yes. */
 export default function AgeGate() {
@@ -72,14 +72,14 @@ const Ask = () => {
   useEffect(() => { if (before && !isUnder13(before) && !sent.current) { sent.current = true; void submit(); } });
   return (
     <Frame>
-      <form ref={box} onSubmit={submit} noValidate className="space-y-5">
+      <form ref={box} onSubmit={submit} noValidate className="space-y-4">
         <div>
           <h1 className={TITLE}>{child ? tx.parentTitle : tx.title}</h1>
           {child && <p className="mt-2 text-[1.0625rem] text-muted">{tx.parentBody}</p>}
         </div>
         {error && <Alert tone="error">{error}</Alert>}
         {child ? <ParentEmail value={parent} onChange={setParent} wrong={wrong} /> : <BirthDate value={birth} onChange={setBirth} wrong={wrong} />}
-        <Button type="submit" block size="lg" loading={busy}>{child ? tx.send : t.common.continue}</Button>
+        <Button data-main type="submit" block size="lg" loading={busy}>{child ? tx.send : t.common.continue}</Button>
       </form>
       <Button variant="ghost" className="mt-6" onClick={() => void signOut()}>{t.nav.signOut}</Button>
     </Frame>
@@ -143,7 +143,7 @@ const Waiting = ({ age }: { age: MyAge }) => {
 
   return (
     <Frame>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <h1 className={TITLE}>{tx.waitTitle}</h1>
         <div role="status" className="space-y-2 text-[1.0625rem]">
           {state === 'sending' ? <p>{tx.sending}</p> : age.parent && (age.mailed
@@ -157,12 +157,12 @@ const Waiting = ({ age }: { age: MyAge }) => {
           <Button size="lg" variant="ghost" aria-expanded={more === 'mail'} onClick={() => setMore(more === 'mail' ? null : 'mail')}>{tx.other}</Button>
         </div>
         {more === 'mail' && (
-          <form onSubmit={again} noValidate className="space-y-3 border-t-[1.5px] border-line pt-5">
+          <form onSubmit={again} noValidate className="space-y-3 pt-4">
             <ParentEmail value={parent} onChange={setParent} wrong={wrong} />
             <Button type="submit" loading={state === 'sending'}>{tx.send}</Button>
           </form>
         )}
-        {day && <p className="border-t-[1.5px] border-line pt-5 text-muted">{tx.until(day)}</p>}
+        {day && <p className="pt-4 text-muted">{tx.until(day)}</p>}
         {support && <p className="text-muted">{tx.help(`\u2066${support}\u2069`)}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={() => void signOut()}>{t.nav.signOut}</Button>

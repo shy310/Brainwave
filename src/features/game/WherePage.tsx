@@ -90,10 +90,10 @@ export default function WherePage() {
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-muted">{round.kind === 'day' ? tw.today : round.kind === 'again' ? tw.again : tw.more} · {tw.step(at + 1, round.ids.length)}</p>
-              <h2 className="text-3xl font-extrabold tracking-tight leading-tight sm:text-4xl" dir="auto">{cityName(place, locale)}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight leading-tight" dir="auto">{cityName(place, locale)}</h2>
               {(level !== 'hard' || found) && <p dir="auto">{countryName(place, locale)}</p>}
             </div>
-            <ol className="flex shrink-0 gap-1.5 pb-1.5" aria-hidden="true">
+            <ol className="flex shrink-0 gap-2 pb-1" aria-hidden="true">
               {round.ids.map((id, i) => <li key={id} className={cn('size-3 rounded-full', i < round.km.length ? (points[i] >= MISSED ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}
             </ol>
           </div>
@@ -113,14 +113,14 @@ export default function WherePage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
           <div>
-              <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
+              <h2 className="text-xl font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? tw.allDone : tw.roundDone}</h2>
               <p>{tw.points(sum, round.ids.length * 100)}</p>
               <p className="text-muted">{far.length ? tw.comesBack : round.kind === 'day' ? tw.tomorrow : ''}</p>
           </div>
-          <ul className="divide-y divide-line">
+          <ul className="lines">
             {round.ids.map((id, i) => {
               const p = placeOf(id)!;
               return (

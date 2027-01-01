@@ -23,7 +23,7 @@ export interface EssayTexts {
 }
 
 const en: EssayTexts = {
-  title: 'Plan an essay', subtitle: 'The thinking first, the sentences after. Every word is yours.', make: 'New essay', example: 'Look at a finished plan', back: 'Essays', untitled: 'No question yet', empty: 'Start with the question you were given.',
+  title: 'Plan an essay', subtitle: 'The thinking first, the sentences after. Every word is yours.', make: 'New essay', example: 'See example', back: 'Essays', untitled: 'No question yet', empty: 'Start with the question you were given.',
   openHint: 'From the question to a text you wrote yourself.', planFirst: 'Not written yet? Plan it first',
   points: (n) => `${n} ${n === 1 ? 'point' : 'points'}`, words: (n) => `${n} ${n === 1 ? 'word' : 'words'} written`, exampleTag: 'Example', onDevice: 'Essays stay on this device.', notSaved: 'This device has no room left, so your last changes are not saved. Copy your text somewhere safe.',
   question: 'The question', questionHint: 'Copy it word for word. Small words decide what is asked.', asks: (w) => `“${w}”`,
@@ -34,14 +34,14 @@ const en: EssayTexts = {
   },
   answer: 'Your answer in one sentence', answerHint: 'You can change it as often as you like.', tipReason: 'Can you say why in the same sentence? Then you already know what your points are.', tipQuestion: 'That is still a question. What do you think the answer is?',
   pointsTitle: 'Your points', point: (n) => `Point ${n}`, text: 'What do you want to say?', evidence: 'What shows that?', evidenceHint: 'A fact, a quote, a number or an example, and where it comes from.', why: 'And why does that support your answer?', whyHint: 'You see the connection. Your reader only sees it if you write it.',
-  add: 'Add a point', up: (n) => `Move point ${n} up`, down: (n) => `Move point ${n} down`, remove: (n) => `Remove point ${n}`, removed: 'The point is removed.', undo: 'Put it back', alike: (a, b) => `Points ${a} and ${b} say almost the same. Are they one point?`,
+  add: 'Add point', up: (n) => `Move point ${n} up`, down: (n) => `Move point ${n} down`, remove: (n) => `Remove point ${n}`, removed: 'The point is removed.', undo: 'Put it back', alike: (a, b) => `Points ${a} and ${b} say almost the same. Are they one point?`,
   otherTitle: 'Someone who disagrees', other: 'What is the best thing they could say?', otherHint: 'Take their strongest argument, not an easy one.', reply: 'And what do you answer?', replyHint: 'You can admit that they are partly right.', ifFits: 'Your question asks for no opinion, so you can leave this out.',
   read: 'The plan in one go', readHint: 'Read only these lines. Does each one follow from the one before? If not, move a point.', next: 'Next', later: (n) => `and ${n} more after that`,
   gap: { question: 'Write down the question', answer: 'Answer it in one sentence', more: 'Find a second point', other: 'Think of someone who disagrees', reply: 'Answer the one who disagrees', text: (n) => `Point ${n}: say what it is`, evidence: (n) => `Point ${n}: what shows that?`, why: (n) => `Point ${n}: why does it support your answer?` },
-  ready: 'Everything has its place. Now it only needs sentences.', write: 'Write it', writeAnyway: 'Start writing already', toPlan: 'Back to the plan',
+  ready: 'Everything has its place. Now it only needs sentences.', write: 'Write it', writeAnyway: 'Start writing', toPlan: 'Back to the plan',
   writeTitle: 'Write it', writeHint: 'One part at a time, in any order. Your plan stands above each part.', opening: 'Opening', openingHint: 'What is it about, and what is your answer?', ending: 'Ending', endingHint: 'Your answer once more, now that the reader knows your reasons. Nothing new here.', otherPart: 'The other side', nothingPlanned: 'Nothing planned for this part yet.', partText: (p) => `Text: ${p}`,
   copy: 'Copy the text', copied: 'Copied', feedback: 'Get feedback on it', tooLong: (m) => `Feedback works for texts up to ${m} characters. Copy one part and have it checked on its own.`, replaceDraft: 'There is another text in “Grade my answer” that you haven’t sent. Replace it with this one?',
-  tutor: 'Think it over with Wave', chatTitle: 'Wave has read your plan', chatEmpty: 'I ask questions and look for holes. The writing stays yours.', starters: ['I don’t know what my answer is', 'What would someone say against me?', 'Does my evidence really fit?'], close: 'Close',
+  tutor: 'Ask Wave', chatTitle: 'Wave has read your plan', chatEmpty: 'I ask questions and look for holes. The writing stays yours.', starters: ['I don’t know what my answer is', 'What would someone say against me?', 'Does my evidence really fit?'], close: 'Close',
   confirmDelete: 'Delete this essay, with its plan and its text?', notFound: 'This essay isn’t here any more.',
   sample: {
     question: 'To what extent did the Black Death improve life for peasants in England?',
@@ -57,7 +57,7 @@ const en: EssayTexts = {
 };
 
 const he: EssayTexts = {
-  title: 'תכנון חיבור', subtitle: 'קודם חושבים, אחר כך מנסחים. כל מילה שלכם.', make: 'חיבור חדש', example: 'לראות תכנון גמור', back: 'חיבורים', untitled: 'עוד אין שאלה', empty: 'מתחילים מהשאלה שקיבלתם.',
+  title: 'תכנון חיבור', subtitle: 'קודם חושבים, אחר כך מנסחים. כל מילה שלכם.', make: 'חיבור חדש', example: 'לראות דוגמה', back: 'חיבורים', untitled: 'עוד אין שאלה', empty: 'מתחילים מהשאלה שקיבלתם.',
   openHint: 'מהשאלה ועד לטקסט שכתבתם בעצמכם.', planFirst: 'עוד לא כתבתם? אפשר לתכנן קודם',
   points: (n) => (n === 1 ? 'נקודה אחת' : `${n} נקודות`), words: (n) => (n === 1 ? 'נכתבה מילה אחת' : `נכתבו ${n} מילים`), exampleTag: 'דוגמה', onDevice: 'החיבורים נשמרים במכשיר הזה בלבד.', notSaved: 'אין עוד מקום במכשיר, ולכן השינויים האחרונים לא נשמרו. כדאי להעתיק את הטקסט למקום בטוח.',
   question: 'השאלה', questionHint: 'מעתיקים אותה מילה במילה. מילים קטנות קובעות מה בעצם שואלים.', asks: (w) => `„${w}”:`,
@@ -72,10 +72,10 @@ const he: EssayTexts = {
   otherTitle: 'מי שלא מסכימים', other: 'מה הדבר הכי טוב שהם יכולים לומר?', otherHint: 'בוחרים את הטענה החזקה שלהם, לא אחת קלה.', reply: 'ומה אתם עונים?', replyHint: 'מותר להודות שהם צודקים בחלק.', ifFits: 'השאלה לא מבקשת דעה, ולכן אפשר לדלג על זה.',
   read: 'כל התכנון ברצף', readHint: 'קוראים רק את השורות האלה. כל אחת נובעת מהקודמת? אם לא, מזיזים נקודה.', next: 'השלב הבא', later: (n) => (n === 1 ? 'ואחריו עוד אחד' : `ואחריו עוד ${n}`),
   gap: { question: 'לכתוב את השאלה', answer: 'לענות עליה במשפט אחד', more: 'למצוא נקודה שנייה', other: 'לחשוב על מי שלא מסכימים', reply: 'לענות למי שלא מסכימים', text: (n) => `נקודה ${n}: מה היא אומרת`, evidence: (n) => `נקודה ${n}: מה מראה את זה?`, why: (n) => `נקודה ${n}: למה היא תומכת בתשובה?` },
-  ready: 'הכול במקום. עכשיו חסרים רק המשפטים.', write: 'לכתוב', writeAnyway: 'להתחיל לכתוב כבר עכשיו', toPlan: 'חזרה לתכנון',
+  ready: 'הכול במקום. עכשיו חסרים רק המשפטים.', write: 'לכתוב', writeAnyway: 'להתחיל לכתוב', toPlan: 'חזרה לתכנון',
   writeTitle: 'כותבים', writeHint: 'חלק אחרי חלק, בכל סדר שרוצים. התכנון מופיע מעל כל חלק.', opening: 'פתיחה', openingHint: 'במה מדובר, ומה התשובה שלכם?', ending: 'סיום', endingHint: 'שוב התשובה שלכם, אחרי שהקוראים כבר מכירים את הנימוקים. בלי דברים חדשים.', otherPart: 'הצד השני', nothingPlanned: 'עוד לא תוכנן כלום לחלק הזה.', partText: (p) => `טקסט: ${p}`,
   copy: 'להעתיק את הטקסט', copied: 'הועתק', feedback: 'לקבל משוב', tooLong: (m) => `אפשר לקבל משוב על טקסט של עד ${m} תווים. אפשר להעתיק חלק אחד ולבדוק אותו לבד.`, replaceDraft: 'ב„בדיקת תשובה” יש טקסט אחר שעוד לא נשלח. להחליף אותו בזה?',
-  tutor: 'לחשוב על זה עם Wave', chatTitle: 'Wave כבר קרא את התכנון', chatEmpty: 'אני שואל שאלות ומחפש חורים. הכתיבה נשארת שלכם.', starters: ['עוד אין לי תשובה', 'מה אפשר לטעון נגדי?', 'הראיות שלי באמת מתאימות?'], close: 'סגירה',
+  tutor: 'לשאול את Wave', chatTitle: 'Wave כבר קרא את התכנון', chatEmpty: 'אני שואל שאלות ומחפש חורים. הכתיבה נשארת שלכם.', starters: ['עוד אין לי תשובה', 'מה אפשר לטעון נגדי?', 'הראיות שלי באמת מתאימות?'], close: 'סגירה',
   confirmDelete: 'למחוק את החיבור הזה, עם התכנון והטקסט?', notFound: 'החיבור הזה כבר לא כאן.',
   sample: {
     question: 'באיזו מידה שיפרה המגפה השחורה את חיי האיכרים באנגליה?',
@@ -91,7 +91,7 @@ const he: EssayTexts = {
 };
 
 const ar: EssayTexts = {
-  title: 'خطّط لمقالك', subtitle: 'الفكرة أولًا، ثم الجمل. كل كلمة منك أنت.', make: 'مقال جديد', example: 'شاهد خطة جاهزة', back: 'المقالات', untitled: 'لا يوجد سؤال بعد', empty: 'ابدأ بالسؤال الذي أُعطي لك.',
+  title: 'خطّط لمقالك', subtitle: 'الفكرة أولًا، ثم الجمل. كل كلمة منك أنت.', make: 'مقال جديد', example: 'شاهد مثالًا', back: 'المقالات', untitled: 'لا يوجد سؤال بعد', empty: 'ابدأ بالسؤال الذي أُعطي لك.',
   openHint: 'من السؤال إلى نص كتبته بنفسك.', planFirst: 'لم تكتب بعد؟ خطّط أولًا',
   points: (n) => (n === 1 ? 'نقطة واحدة' : n === 2 ? 'نقطتان' : `${n} نقاط`), words: (n) => (n === 1 ? 'كُتبت كلمة واحدة' : n === 2 ? 'كُتبت كلمتان' : n % 100 >= 3 && n % 100 <= 10 ? `كُتبت ${n} كلمات` : `كُتبت ${n} كلمة`), exampleTag: 'مثال', onDevice: 'تبقى المقالات على هذا الجهاز فقط.', notSaved: 'لم يعد في الجهاز مكان، لذلك لم تُحفظ آخر تغييراتك. انسخ نصك إلى مكان آمن.',
   question: 'السؤال', questionHint: 'انسخه كلمة بكلمة. الكلمات الصغيرة تحدّد المطلوب.', asks: (w) => `«${w}»:`,
@@ -106,10 +106,10 @@ const ar: EssayTexts = {
   otherTitle: 'من لا يوافقك', other: 'ما أفضل شيء يمكن أن يقوله؟', otherHint: 'خذ أقوى حجة عنده، لا حجة سهلة.', reply: 'وبماذا تجيبه؟', replyHint: 'يمكنك أن تعترف بأنه محقّ في جزء منها.', ifFits: 'سؤالك لا يطلب رأيًا، لذلك يمكنك أن تترك هذا الجزء.',
   read: 'الخطة دفعة واحدة', readHint: 'اقرأ هذه السطور فقط. هل ينتج كل سطر عمّا قبله؟ إن لم يكن كذلك، فانقل نقطة.', next: 'الخطوة التالية', later: (n) => (n === 1 ? 'وبعدها خطوة واحدة' : n === 2 ? 'وبعدها خطوتان' : n <= 10 ? `وبعدها ${n} خطوات` : `وبعدها ${n} خطوة`),
   gap: { question: 'اكتب السؤال', answer: 'أجب عنه في جملة واحدة', more: 'ابحث عن نقطة ثانية', other: 'فكّر في شخص لا يوافقك', reply: 'أجب من لا يوافقك', text: (n) => `النقطة ${n}: ماذا تقول؟`, evidence: (n) => `النقطة ${n}: ما الذي يبيّن ذلك؟`, why: (n) => `النقطة ${n}: لماذا تدعم إجابتك؟` },
-  ready: 'كل شيء في مكانه. لم يبقَ سوى الجمل.', write: 'اكتبه', writeAnyway: 'ابدأ الكتابة من الآن', toPlan: 'العودة إلى الخطة',
+  ready: 'كل شيء في مكانه. لم يبقَ سوى الجمل.', write: 'اكتبه', writeAnyway: 'ابدأ الكتابة', toPlan: 'العودة إلى الخطة',
   writeTitle: 'اكتبه', writeHint: 'جزء بعد جزء، وبأي ترتيب تريده. خطتك فوق كل جزء.', opening: 'المقدمة', openingHint: 'عن أي شيء يتحدث المقال، وما إجابتك؟', ending: 'الخاتمة', endingHint: 'إجابتك مرة أخرى، بعد أن عرف القارئ أسبابك. لا شيء جديد هنا.', otherPart: 'الرأي الآخر', nothingPlanned: 'لا توجد خطة لهذا الجزء بعد.', partText: (p) => `النص: ${p}`,
   copy: 'انسخ النص', copied: 'نُسخ', feedback: 'احصل على ملاحظات', tooLong: (m) => `يمكن الحصول على ملاحظات على نص لا يزيد على ${m} حرف. انسخ جزءًا واحدًا وافحصه وحده.`, replaceDraft: 'في «قيّم إجابتي» نص آخر لم ترسله بعد. هل تريد استبداله بهذا؟',
-  tutor: 'فكّر فيه مع Wave', chatTitle: 'قرأ Wave خطتك', chatEmpty: 'أنا أسأل وأبحث عن الثغرات. أما الكتابة فتبقى لك.', starters: ['لا أعرف ما هي إجابتي', 'ماذا يمكن أن يقول من يعارضني؟', 'هل أدلتي مناسبة فعلًا؟'], close: 'إغلاق',
+  tutor: 'اسأل Wave', chatTitle: 'قرأ Wave خطتك', chatEmpty: 'أنا أسأل وأبحث عن الثغرات. أما الكتابة فتبقى لك.', starters: ['لا أعرف ما هي إجابتي', 'ماذا يمكن أن يقول من يعارضني؟', 'هل أدلتي مناسبة فعلًا؟'], close: 'إغلاق',
   confirmDelete: 'هل تريد حذف هذا المقال بخطته ونصه؟', notFound: 'لم يعد هذا المقال موجودًا.',
   sample: {
     question: 'إلى أي مدى حسّن الموت الأسود حياة الفلاحين في إنجلترا؟',
@@ -126,7 +126,7 @@ const ar: EssayTexts = {
 
 const one = (n: number, a: string, b: string, c: string) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
 const ru: EssayTexts = {
-  title: 'План сочинения', subtitle: 'Сначала мысли, потом предложения. Каждое слово — ваше.', make: 'Новое сочинение', example: 'Посмотреть готовый план', back: 'Сочинения', untitled: 'Вопроса пока нет', empty: 'Начните с вопроса, который вам задали.',
+  title: 'План сочинения', subtitle: 'Сначала мысли, потом предложения. Каждое слово — ваше.', make: 'Новое сочинение', example: 'Посмотреть пример', back: 'Сочинения', untitled: 'Вопроса пока нет', empty: 'Начните с вопроса, который вам задали.',
   openHint: 'От вопроса до текста, который вы написали сами.', planFirst: 'Ещё не написали? Сначала составьте план',
   points: (n) => `${n} ${one(n, 'мысль', 'мысли', 'мыслей')}`, words: (n) => `${one(n, 'Написано', 'Написаны', 'Написано')} ${n} ${one(n, 'слово', 'слова', 'слов')}`, exampleTag: 'Пример', onDevice: 'Сочинения хранятся только на этом устройстве.', notSaved: 'На устройстве не осталось места, и последние изменения не сохранились. Скопируйте текст в надёжное место.',
   question: 'Вопрос', questionHint: 'Перепишите его слово в слово. Маленькие слова решают, о чём спрашивают.', asks: (w) => `«${w}»`,
@@ -141,10 +141,10 @@ const ru: EssayTexts = {
   otherTitle: 'Тот, кто не согласен', other: 'Какой самый сильный довод он мог бы привести?', otherHint: 'Возьмите сильный довод, а не лёгкий.', reply: 'И что вы ответите?', replyHint: 'Можно признать, что отчасти он прав.', ifFits: 'Ваш вопрос не требует мнения, поэтому эту часть можно пропустить.',
   read: 'Весь план подряд', readHint: 'Прочитайте только эти строки. Каждая следует из предыдущей? Если нет, передвиньте мысль.', next: 'Дальше', later: (n) => `и потом ещё ${n}`,
   gap: { question: 'Запишите вопрос', answer: 'Ответьте на него одним предложением', more: 'Найдите вторую мысль', other: 'Представьте того, кто не согласен', reply: 'Ответьте тому, кто не согласен', text: (n) => `Мысль ${n}: в чём она?`, evidence: (n) => `Мысль ${n}: что это показывает?`, why: (n) => `Мысль ${n}: почему она подтверждает ответ?` },
-  ready: 'Всё на своих местах. Осталось написать предложения.', write: 'Писать', writeAnyway: 'Начать писать уже сейчас', toPlan: 'Назад к плану',
+  ready: 'Всё на своих местах. Осталось написать предложения.', write: 'Писать', writeAnyway: 'Начать писать', toPlan: 'Назад к плану',
   writeTitle: 'Пишем', writeHint: 'По частям и в любом порядке. План стоит над каждой частью.', opening: 'Вступление', openingHint: 'О чём речь и каков ваш ответ?', ending: 'Заключение', endingHint: 'Ещё раз ваш ответ — теперь, когда читатель знает доводы. Ничего нового здесь нет.', otherPart: 'Другая сторона', nothingPlanned: 'Для этой части пока нет плана.', partText: (p) => `Текст: ${p}`,
   copy: 'Скопировать текст', copied: 'Скопировано', feedback: 'Получить отзыв', tooLong: (m) => `Отзыв можно получить на текст до ${m} знаков. Скопируйте одну часть и проверьте её отдельно.`, replaceDraft: 'В «Оцени мой ответ» есть другой текст, который вы ещё не отправили. Заменить его этим?',
-  tutor: 'Обдумать вместе с Wave', chatTitle: 'Wave прочитал ваш план', chatEmpty: 'Я задаю вопросы и ищу слабые места. Писать будете вы.', starters: ['Я не знаю, каков мой ответ', 'Что можно сказать против меня?', 'Мои доказательства правда подходят?'], close: 'Закрыть',
+  tutor: 'Спросить Wave', chatTitle: 'Wave прочитал ваш план', chatEmpty: 'Я задаю вопросы и ищу слабые места. Писать будете вы.', starters: ['Я не знаю, каков мой ответ', 'Что можно сказать против меня?', 'Мои доказательства правда подходят?'], close: 'Закрыть',
   confirmDelete: 'Удалить это сочинение вместе с планом и текстом?', notFound: 'Этого сочинения здесь больше нет.',
   sample: {
     question: 'В какой степени Чёрная смерть улучшила жизнь крестьян в Англии?',

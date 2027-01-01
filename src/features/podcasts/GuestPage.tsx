@@ -25,7 +25,7 @@ export default function GuestPage() {
   if (loading) return <Loading label={t.common.loading} />;
   if (picked && (missing || !from)) return <NotThere message={t.lectures.notFound} to="/podcasts/guest" label={tx.title} />;
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-8">
       <BackLink to={from?.back ?? '/podcasts'} label={from?.title ?? t.podcasts.title} />
       {from ? <Interview key={`${from.key}.${locale}`} from={from} /> : <Pick />}
     </div>
@@ -45,16 +45,16 @@ const Pick = () => {
     <>
       <header className="flex items-center gap-4">
         <HostFace host={0} talks speaking={false} className="size-20 shrink-0" />
-        <div className="min-w-0"><h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{tx.title}</h1><p className="text-muted">{tx.openBody}</p></div>
+        <div className="min-w-0"><h1 className="text-title font-extrabold tracking-tight">{tx.title}</h1><p className="text-muted">{tx.openBody}</p></div>
       </header>
       {!list ? <Loading label={t.common.loading} /> : list.length ? (
         <section className="space-y-3">
-          <div><h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tx.pick}</h2><p className="text-muted">{tx.pickBody}</p></div>
+          <div><h2 className="text-xl font-extrabold leading-tight tracking-tight">{tx.pick}</h2><p className="text-muted">{tx.pickBody}</p></div>
           <ul className="cards">
             {list.slice(0, 30).map((l) => (
               <li key={l.id}>
-                <Link to={`/podcasts/guest?lecture=${l.id}`} className="group press flex min-h-16 items-center gap-4 rounded-lg border-b-[1.5px] border-line py-3 hover:bg-surface-2">
-                  <bdi className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{lectureTitle(l, t.lectures.untitled, locale)}</bdi>
+                <Link to={`/podcasts/guest?lecture=${l.id}`} className="group press flex min-h-16 items-center gap-4 rounded-lg py-3 hover:bg-surface-2">
+                  <bdi className="line-clamp-2 min-w-0 flex-1 font-semibold [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300">{lectureTitle(l, t.lectures.untitled, locale)}</bdi>
                   <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />
                 </Link>
               </li>

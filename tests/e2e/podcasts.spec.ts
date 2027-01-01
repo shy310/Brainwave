@@ -49,7 +49,7 @@ test('make an episode, follow the transcript, jump chapters and ask about a line
   await expect(page.getByRole('slider')).toHaveValue('0');
 
   // Ask about a specific line.
-  await page.getByRole('button', { name: 'Ask about this' }).nth(3).click();
+  await page.getByRole('button', { name: 'Ask', exact: true }).nth(3).click();
   await page.getByRole('button', { name: 'Is that always true?' }).click();
   await expect(page.getByText('A black hole does not suck things in from afar.')).toBeVisible();
   const material = (calls.tutor[0].input as { material: { kind: string; focus: string } }).material;
@@ -74,7 +74,7 @@ test('a lecture can be turned into a podcast', async ({ page }) => {
   await expect(page.getByText('Stars fuse hydrogen.')).toBeVisible();
   await page.locator('a[href^="/podcasts?lecture="]:visible').click();
   await expect(page.getByText('From:')).toBeVisible();
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes, explained' })).toBeVisible();
   const source = calls.podcastScript[0].input.source as { lecture: { title: string; text: string } };
   expect(source.lecture.title).toBe('Stars');
@@ -106,7 +106,7 @@ test('a student picks the style and the length of an episode', async ({ page }) 
   await page.getByRole('radio', { name: 'Debate' }).click();
   await expect(page.getByText('Two sides, real arguments, and what to write in a test.')).toBeVisible();
   await page.getByRole('radio', { name: '9 min' }).click();
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Black holes, explained' })).toBeVisible();
   expect(calls.podcastScript[0].input).toEqual({ source: { prompt: 'Should Pluto be a planet?' }, length: 'long', style: 'debate' });
 });

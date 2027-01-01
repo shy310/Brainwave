@@ -150,7 +150,7 @@ export const AnswerDock = ({ handle, tone, title, children, button, beside, wave
               <div className={cn('pb-3', wave ? 'flex min-h-[4.25rem] items-end pe-24 sm:min-h-[5.5rem]' : 'pt-1')}>{title}</div>
               <div data-wave={wave ? 'why' : undefined} className="h-0.5 rounded bg-fg/15" />
             </div>
-            <div aria-live="polite" className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain')}><div className={cn(inner, 'space-y-4 pb-5 pt-3.5')}>{children}</div></div>
+            <div aria-live="polite" className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain')}><div className={cn(inner, 'space-y-4 pb-4 pt-3')}>{children}</div></div>
             <div aria-hidden="true" className="shrink-0" style={{ height: 'var(--bar, 5rem)' }} />
           </section>
         )}

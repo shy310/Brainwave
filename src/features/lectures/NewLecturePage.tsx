@@ -468,7 +468,7 @@ export default function NewLecturePage() {
     <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
       <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={(recordingActive && title.trim()) || t.lectures.newTitle} />
 
-      <div className="space-y-6 short:space-y-3.5 low:space-y-4">
+      <div className="space-y-6 short:space-y-3 low:space-y-4">
         {/* Where the lecture comes from. While recording none of this can be changed, and on a phone it would push the clock and the student's notes off the screen. */}
         {!recordingActive && <>
         <div role="radiogroup" aria-label={t.lectures.newTitle} className="grid grid-cols-3 gap-2 big:grid-cols-1">
@@ -477,7 +477,7 @@ export default function NewLecturePage() {
             return (
               <button key={v} type="button" role="radio" aria-checked={on} disabled={busy && !on}
                 onClick={() => { if (!busy) { setMode(v); setError(''); } }}
-                className={cn('press flex min-w-0 flex-col big:flex-row big:gap-2.5 items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2.5 text-[0.9375rem] font-semibold disabled:opacity-50 short:py-1.5 sm:min-h-13 sm:flex-row sm:gap-2.5 sm:text-base',
+                className={cn('press flex min-w-0 flex-col big:flex-row big:gap-2 items-center justify-center gap-1 rounded-xl border-2 px-2 py-2 text-[0.9375rem] font-semibold disabled:opacity-50 short:py-2 sm:min-h-13 sm:flex-row sm:gap-2 sm:text-base',
                   on ? 'border-brand-600 bg-surface-2 text-fg dark:border-brand-400' : 'border-line text-muted hover:border-brand-300 hover:text-fg')}>
                 <Icon className={cn('size-6 shrink-0', on && 'text-link')} weight={on ? 'fill' : 'bold'} aria-hidden="true" />
                 <span className="max-w-full truncate">{t.lectures.modes[v]}</span>
@@ -486,7 +486,7 @@ export default function NewLecturePage() {
           })}
         </div>
 
-        <div className={cn('grid grid-cols-1 gap-5 short:gap-3.5', mode !== 'document' && 'sm:grid-cols-2 sm:gap-4')}>
+        <div className={cn('grid grid-cols-1 gap-4 short:gap-3', mode !== 'document' && 'sm:grid-cols-2 sm:gap-4')}>
         <Field label={t.lectures.titleLabel}>
           {(id) => <Input id={id} maxLength={200} value={title} placeholder={t.lectures.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} disabled={busy} dir="auto" />}
         </Field>
@@ -510,13 +510,13 @@ export default function NewLecturePage() {
 
         {mode === 'audio' && tab === 'record' && (
           // The stage: the same dark place before and while recording, so pressing "record" changes what is on it and not the page.
-          <div className={cn('rounded-[var(--radius-card)] bg-navy px-5 pb-6 text-white short:pb-4', recordingActive ? 'pt-20 sm:pt-24 short:pt-16' : 'pt-6')}>
+          <div data-main={phase === 'setup' || undefined} className={cn('rounded-[var(--radius-card)] bg-navy px-4 pb-6 text-white short:pb-4', recordingActive ? 'pt-20 sm:pt-24 short:pt-16' : 'pt-6')}>
             {phase === 'setup' && (
               <>
-                <Button size="xl" block icon={<Mic className="size-6" weight="fill" />} onClick={startRecording}>{t.lectures.start}</Button>
-                <p className="mt-3 text-on-navy">{t.lectures.recordHint}</p>
+                <Button size="xl" block icon={<Mic className="size-6" />} onClick={startRecording}>{t.lectures.start}</Button>
+                <p data-also className="mt-3 text-on-navy">{t.lectures.recordHint}</p>
                 {/* Or a recording made earlier: an audio or video file. */}
-                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-[1.5px] border-white/20 pt-5">
+                <div data-also className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Button variant="onColor" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
                   <p className="min-w-0 flex-1 basis-52 text-[0.90625rem] text-on-navy">{t.lectures.uploadHint}</p>
                 </div>
@@ -525,7 +525,7 @@ export default function NewLecturePage() {
             {recordingActive && (
               <div className="text-center">
                 {/* Wave sits on this line with his headphones and listens too. */}
-                <div data-wave="rec" className="border-t-[1.5px] border-white/25 pt-4">
+                <div data-wave="rec" className="border-t-[1.5px] border-transparent pt-4">
                   <p className="flex items-center justify-center gap-2 font-semibold">
                     <span className={cn('size-3 rounded-full', phase === 'recording' ? 'animate-pulse bg-[#ff6b86]' : 'bg-on-navy')} aria-hidden="true" />
                     {phase === 'recording' ? t.lectures.recording : t.lectures.paused}
@@ -538,26 +538,26 @@ export default function NewLecturePage() {
                     <Ear className="size-5" aria-hidden="true" />{hearing(history) === 'good' ? t.lectures.micGood : <span className="text-accent-300">{t.lectures.micQuiet}</span>}
                   </>}
                 </p>
-                <div className="mt-4 flex items-center justify-center gap-5">
+                <div className="mt-4 flex items-center justify-center gap-4">
                   <button type="button" onClick={() => void discardRecording()} aria-label={t.lectures.discard} title={t.lectures.discard}
                     className="press flex size-14 items-center justify-center rounded-full bg-white/14 hover:bg-white/22">
                     <Trash2 className="size-6" aria-hidden="true" />
                   </button>
                   <button type="button" onClick={stopRecording} aria-label={t.lectures.stop} title={t.lectures.stop}
                     className="press flex size-20 items-center justify-center rounded-full bg-white text-[#c12a4a] hover:bg-brand-100">
-                    <Square className="size-8" weight="fill" />
+                    <Square className="size-6" />
                   </button>
                   <button type="button" onClick={togglePause} aria-label={phase === 'recording' ? t.lectures.pause : t.lectures.resume}
                     title={phase === 'recording' ? t.lectures.pause : t.lectures.resume}
                     className="press flex size-14 items-center justify-center rounded-full bg-white/14 hover:bg-white/22">
-                    {phase === 'recording' ? <Pause className="size-6" weight="fill" /> : <Play className="size-6" weight="fill" />}
+                    {phase === 'recording' ? <Pause className="size-6" /> : <Play className="size-6" />}
                   </button>
                 </div>
                 {/* Mark what matters: it gets extra weight in the notes, quiz and flashcards. */}
-                <div className="mt-4 space-y-1.5 sm:mt-6 short:mt-4">
+                <div className="mt-4 space-y-1 sm:mt-6 short:mt-4">
                   <button type="button" onClick={markNow} aria-describedby="mark-hint"
-                    className="press mx-auto inline-flex h-12 items-center gap-2 rounded-xl bg-accent-400 px-5 font-semibold text-brand-950 hover:bg-accent-300">
-                    <Star className="size-5" weight="fill" />{t.lectures.marks.mark}
+                    className="press mx-auto inline-flex h-12 items-center gap-2 rounded-xl bg-accent-400 px-4 font-semibold text-brand-950 hover:bg-accent-300">
+                    <Star className="size-5" />{t.lectures.marks.mark}
                     {marks.length > 0 && <span key={marks.length} className="animate-digit rounded-xl bg-slate-950/10 px-2 text-sm tabular-nums">{marks.length}</span>}
                   </button>
                   <p id="mark-hint" className="mx-auto max-w-sm text-[0.90625rem] text-on-navy">{t.lectures.marks.markHint}</p>
@@ -565,7 +565,7 @@ export default function NewLecturePage() {
                 </div>
                 <JotBox ref={jotBox} jots={jots} now={() => recorder.current?.elapsed ?? null}
                   onAdd={async (at, text) => { const s = session.current; const ok = Boolean(s && await s.addJot(at, text)); if (ok) setJots(s!.draft.jots ?? []); return ok; }} />
-                <div className="mt-5 space-y-1 text-[0.90625rem] text-on-navy">
+                <div className="mt-4 space-y-1 text-[0.90625rem] text-on-navy">
                   <p>{t.lectures.keepOpen}{wakeLockHeld ? ` ${t.lectures.screenOn}` : ''}</p>
                   {native ? <p>{t.lectures.screenOffOk}</p> : coarsePointer() && <p>{t.lectures.backgroundWarning}</p>}
                 </div>
@@ -657,13 +657,13 @@ export default function NewLecturePage() {
       </div>
 
       {mode === 'audio' && (recordingActive || phase === 'transcribing' || live.length > 0) && (
-        <section className="border-t-[1.5px] border-line pt-4">
+        <section className="pt-4">
           <h2 className="mb-2 text-xl font-extrabold tracking-tight">{t.lectures.liveTranscript}</h2>
           {live.length === 0
             ? <p className="text-muted">{t.lectures.waitingFirst}</p>
             : live.map((s) => (
-              <div key={s.start} className="flex gap-3 py-1.5">
-                <span className="w-12 shrink-0 pt-0.5 text-[0.90625rem] font-semibold tabular-nums text-link">{formatTime(s.start)}</span>
+              <div key={s.start} className="flex gap-3 py-2">
+                <span className="w-12 shrink-0 pt-1 text-[0.90625rem] font-semibold tabular-nums text-link">{formatTime(s.start)}</span>
                 <Rich text={s.text} className="min-w-0 flex-1" />
               </div>
             ))}

@@ -49,7 +49,7 @@ const Space = ({ at, small, children }: { at: number | null; /** Nothing to tap 
   );
 };
 const Face = ({ at, className }: { at: number; className?: string }) => (
-  <svg viewBox="-11 -11 22 22" className={cn('shrink-0 rounded-xl bg-navy p-1.5', className)} aria-hidden="true"><MoonFace at={at} r={10} /></svg>
+  <svg viewBox="-11 -11 22 22" className={cn('shrink-0 rounded-xl bg-navy p-2', className)} aria-hidden="true"><MoonFace at={at} r={10} /></svg>
 );
 
 const Look = ({ onStart }: { onStart: () => void }) => {
@@ -113,9 +113,9 @@ const Find = ({ onAgain, onLook }: { onAgain: () => void; onLook: () => void }) 
   const next = () => { setN(n + 1); setTries([]); setShown(false); };
 
   if (over) return (
-    <section className={'animate-fade-in mx-auto max-w-2xl space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in mx-auto max-w-2xl space-y-4 card'}>
       <WaveHere />
-      <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, MOON_ROUNDS)}</h2>
       <p className="text-lg text-muted">{tx.doneBody}</p>
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onAgain} icon={<RotateCcw className="size-4" />}>{tx.again}</Button>

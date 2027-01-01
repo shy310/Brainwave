@@ -28,7 +28,7 @@ export const DiveScene = ({ depth, face }: { depth: number; face: Feeling }) => 
           <span key={i} className={cn('absolute start-0 h-px bg-white/50', i % 5 === 4 ? 'w-6' : 'w-3')} style={{ top: MID + (i + 1) * 100 * PX }} />
         ))}
         {SIGHTS.map((s) => (
-          <span key={s.id} className={cn('absolute flex max-w-[34%] items-center gap-1.5 text-xs font-semibold leading-tight transition-opacity duration-500', depth >= s.at ? 'opacity-100' : 'opacity-50')} style={{ top: MID + s.at * PX - 8, right: 14 }}>
+          <span key={s.id} className={cn('absolute flex max-w-[34%] items-center gap-2 text-xs font-semibold leading-tight transition-opacity duration-500', depth >= s.at ? 'opacity-100' : 'opacity-50')} style={{ top: MID + s.at * PX - 8, right: 14 }}>
             <span dir="auto" className="min-w-0">{depth >= s.at ? t.sights[s.id][0] : '?'}</span>
             <span className="size-2.5 shrink-0 rounded-full bg-accent-400" />
           </span>

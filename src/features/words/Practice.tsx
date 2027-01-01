@@ -95,18 +95,18 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
   if (!turn) {
     const right = round.filter((i) => first[i]).length;
     return (
-      <div className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7" data-testid="round-done">
+      <div className="animate-fade-in space-y-4 card" data-testid="round-done">
         <WaveHere />
         <div>
           <div>
-            <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
+            <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.done}</h2>
             <p role="status">{tx.first(right, round.length)}</p>
           </div>
         </div>
-        <ul className="border-t-[1.5px] border-line *:border-b-[1.5px] *:border-line">
+        <ul className="lines">
           {round.map((i) => (
-            <li key={i} className="flex items-center gap-3 py-2.5">
-              <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', first[i] ? 'bg-emerald-600 text-white' : 'bg-accent-400 text-brand-950')}>{first[i] ? <Check className="size-3.5" weight="bold" aria-label={tx.right} /> : <Undo2 className="size-3.5" weight="bold" aria-label={tx.moreTime} />}</span>
+            <li key={i} className="flex items-center gap-3 py-2">
+              <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', first[i] ? 'bg-emerald-600 text-white' : 'bg-accent-400 text-brand-950')}>{first[i] ? <Check className="size-4" weight="bold" aria-label={tx.right} /> : <Undo2 className="size-4" weight="bold" aria-label={tx.moreTime} />}</span>
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><bdi lang={lang} className="font-semibold">{all[i].word}</bdi>{all[i].meaning && <span className="block text-sm text-muted" dir="auto">{all[i].meaning}</span>}</span>
               {voice && <Button size="icon" variant="ghost" aria-label={tx.hearOf(all[i].word)} onClick={() => say(all[i].word)}><Volume2 className="size-5" aria-hidden="true" /></Button>}
             </li>
@@ -135,7 +135,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
         </div>
         <Button size="icon" variant="ghost" aria-label={tx.stop} title={tx.stop} onClick={onStop}><X className="size-5" aria-hidden="true" /></Button>
       </div>
-      <div key={turns} className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-8">
+      <div key={turns} className="animate-fade-in space-y-6 card">
         {turn.step === 'meet' && (
           <>
             <p ref={title as React.RefObject<HTMLHeadingElement>} className="text-sm font-semibold text-muted">{isNew(turn.word) && !(turn.word in first) ? tx.isNew : tx.look}</p>
@@ -155,7 +155,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                 const isRight = o === card.meaning, state = picked === null ? '' : isRight ? 'right' : o === picked ? 'wrong' : 'rest';
                 return (
                   <button key={o} type="button" disabled={picked !== null} dir="auto" onClick={() => { setPicked(o); play(isRight ? 'right' : 'wrong'); touch(); }}
-                    className={cn('flex min-h-14 items-center gap-3 press rounded-xl border-2 px-4 py-2.5 text-start text-lg font-semibold transition-[background-color,border-color,opacity] duration-200 [overflow-wrap:anywhere]',
+                    className={cn('flex min-h-14 items-center gap-3 press rounded-xl border-2 px-4 py-2 text-start text-lg font-semibold transition-[background-color,border-color,opacity] duration-200 [overflow-wrap:anywhere]',
                       state === 'right' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : state === 'wrong' ? 'border-rose-600 bg-rose-50 dark:bg-rose-500/15' : state === 'rest' ? 'border-line opacity-60' : 'border-line bg-surface hover:border-brand-300')}>
                     <span className="min-w-0 flex-1">{o}</span>
                     {state === 'right' && <Check className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" weight="bold" aria-label={tx.right} />}
@@ -188,7 +188,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
                     <button type="button" aria-label={tx.erase} disabled={!tiles.used.length} onClick={() => tap(tiles.used.slice(0, -1))} className="flex size-12 items-center justify-center rounded-xl ring-1 ring-inset ring-line disabled:opacity-40"><Undo2 className="size-5 rtl:-scale-x-100" aria-hidden="true" /></button>
                   </div>
                 ) : keys.length > 0 && (
-                  <div dir={dir} className="flex flex-wrap gap-1.5">{keys.map((k) => <button key={k} type="button" lang={lang} onClick={() => put(k)} className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-surface-2 px-2 text-lg font-semibold ring-1 ring-inset ring-line">{k}</button>)}</div>
+                  <div dir={dir} className="flex flex-wrap gap-2">{keys.map((k) => <button key={k} type="button" lang={lang} onClick={() => put(k)} className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-surface-2 px-2 text-lg font-semibold ring-1 ring-inset ring-line">{k}</button>)}</div>
                 )}
                 <button type="button" className="-my-1 min-h-11 text-sm font-semibold text-link underline-offset-4 hover:underline " onClick={() => { setText(''); setTiles(tiles ? null : { letters: looseLetters(card.word.split(/\s*[/;]\s*/)[0].replace(/[()]/g, '')), used: [] }); if (tiles) requestAnimationFrame(() => input.current?.focus()); }}>{tiles ? tx.keyboard : tx.letters}</button>
                 <div className="flex flex-wrap items-center gap-2">
@@ -200,7 +200,7 @@ export const Practice = ({ tx, lang, all, round, isNew, spelling, ear, also, onW
               <>
                 <div role="status" className={cn('animate-fade-in space-y-2 rounded-xl border-2 px-4 py-4', said.right ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-rose-600 bg-rose-50 dark:bg-rose-500/15')}>
                   <p className="flex items-center gap-2 text-sm font-semibold">
-                    <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-rose-600')}>{said.right ? <Check className="size-3.5" weight="bold" /> : <X className="size-3.5" weight="bold" />}</span>
+                    <span aria-hidden="true" className={cn('flex size-6 items-center justify-center rounded-full text-white', said.right ? 'bg-emerald-600' : 'bg-rose-600')}>{said.right ? <Check className="size-4" weight="bold" /> : <X className="size-4" weight="bold" />}</span>
                     {said.right ? tx.right : tx.itIs}
                   </p>
                   <p className="text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]"><bdi lang={lang}>{card.word}</bdi></p>

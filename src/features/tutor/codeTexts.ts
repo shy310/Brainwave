@@ -21,8 +21,8 @@ export interface CodeTexts {
 }
 
 const en: CodeTexts = {
-  title: 'Code, step by step', subtitle: 'Paste your Python and run it one line at a time. You see what every variable holds, and guess what comes next.',
-  label: 'Your program', placeholder: 'Type or paste Python here', run: 'Run it slowly', keys: 'Code keys', more: 'Move the line in', less: 'Move the line out', tabHint: 'Tab moves the line in. To leave this box with the keyboard, press Escape and then Tab.',
+  title: 'Code in steps', subtitle: 'Paste your Python and run it one line at a time. You see what every variable holds, and guess what comes next.',
+  label: 'Your program', placeholder: 'Type or paste Python here', run: 'Run', keys: 'Code keys', more: 'Move the line in', less: 'Move the line out', tabHint: 'Tab moves the line in. To leave this box with the keyboard, press Escape and then Tab.',
   give: 'Or take one of these',
   samples: {
     swap: { title: 'Swap two numbers. Or not?', dare: 'Make it really swap them. You need one more variable.' },
@@ -56,12 +56,12 @@ const en: CodeTexts = {
     ValueError: 'The kind of value fits, but not this one. `int("abc")`, for example, isn’t a number.', ZeroDivisionError: 'Nothing can be divided by 0. How did this number become 0?', AttributeError: 'This kind of value can’t do that. Is it the kind you think it is?', other: 'Here is where it broke. Look at the values: which one surprises you?',
   },
   end: 'The program is done.', score: (r, n) => `You guessed ${r} of ${n} right.`, dare: 'Now you', again: 'Once more',
-  tutor: 'Ask the tutor', chatTitle: 'Ask about this step', chatEmpty: 'What surprises you here?', starters: ['Why did this happen?', 'I expected something else'], close: 'Close',
+  tutor: 'Ask Wave', chatTitle: 'Ask about this step', chatEmpty: 'What surprises you here?', starters: ['Why did this happen?', 'I expected something else'], close: 'Close',
 };
 
 const he: CodeTexts = {
-  title: 'קוד, צעד אחר צעד', subtitle: 'מדביקים קוד Python ומריצים שורה אחרי שורה. רואים מה יש בכל משתנה, ומנחשים מה יקרה עכשיו.',
-  label: 'התוכנית שלכם', placeholder: 'כאן כותבים או מדביקים Python', run: 'להריץ לאט', keys: 'מקשי קוד', more: 'להזיז את השורה פנימה', less: 'להזיז את השורה החוצה', tabHint: 'Tab מזיז את השורה פנימה. כדי לצאת מהתיבה עם המקלדת, לוחצים Escape ואז Tab.',
+  title: 'קוד בצעדים', subtitle: 'מדביקים קוד Python ומריצים שורה אחרי שורה. רואים מה יש בכל משתנה, ומנחשים מה יקרה עכשיו.',
+  label: 'התוכנית שלכם', placeholder: 'כאן כותבים או מדביקים Python', run: 'להריץ', keys: 'מקשי קוד', more: 'להזיז את השורה פנימה', less: 'להזיז את השורה החוצה', tabHint: 'Tab מזיז את השורה פנימה. כדי לצאת מהתיבה עם המקלדת, לוחצים Escape ואז Tab.',
   give: 'או לקחת תוכנית מוכנה',
   samples: {
     swap: { title: 'להחליף בין שני מספרים. או שלא?', dare: 'גרמו לה להחליף באמת. צריך עוד משתנה אחד.' },
@@ -95,12 +95,12 @@ const he: CodeTexts = {
     ValueError: 'הסוג של הערך מתאים, אבל לא הערך הזה. למשל `int("abc")` הוא לא מספר.', ZeroDivisionError: 'אי אפשר לחלק ב־0. איך המספר הזה הפך ל־0?', AttributeError: 'ערך מהסוג הזה לא יודע לעשות את זה. האם הוא מהסוג שחשבתם?', other: 'כאן זה נשבר. הסתכלו על הערכים: איזה מהם מפתיע?',
   },
   end: 'התוכנית הסתיימה.', score: (r, n) => `ניחשתם נכון ${r} מתוך ${n}.`, dare: 'עכשיו תורכם', again: 'עוד פעם',
-  tutor: 'לשאול את המורה', chatTitle: 'שאלה על הצעד הזה', chatEmpty: 'מה מפתיע כאן?', starters: ['למה זה קרה?', 'ציפיתי למשהו אחר'], close: 'סגירה',
+  tutor: 'לשאול את Wave', chatTitle: 'שאלה על הצעד הזה', chatEmpty: 'מה מפתיע כאן?', starters: ['למה זה קרה?', 'ציפיתי למשהו אחר'], close: 'סגירה',
 };
 
 const ar: CodeTexts = {
-  title: 'الكود خطوة خطوة', subtitle: 'الصق برنامج Python وشغّله سطرًا بعد سطر. ترى قيمة كل متغير، وتخمّن ما سيحدث بعد ذلك.',
-  label: 'برنامجك', placeholder: 'اكتب كود Python هنا أو الصقه', run: 'شغّله ببطء', keys: 'مفاتيح الكود', more: 'أدخل السطر إلى الداخل', less: 'أخرج السطر إلى الخارج', tabHint: 'مفتاح Tab يُدخل السطر إلى الداخل. للخروج من المربع بلوحة المفاتيح اضغط Escape ثم Tab.',
+  title: 'كود بخطوات', subtitle: 'الصق برنامج Python وشغّله سطرًا بعد سطر. ترى قيمة كل متغير، وتخمّن ما سيحدث بعد ذلك.',
+  label: 'برنامجك', placeholder: 'اكتب كود Python هنا أو الصقه', run: 'شغّل', keys: 'مفاتيح الكود', more: 'أدخل السطر إلى الداخل', less: 'أخرج السطر إلى الخارج', tabHint: 'مفتاح Tab يُدخل السطر إلى الداخل. للخروج من المربع بلوحة المفاتيح اضغط Escape ثم Tab.',
   give: 'أو خذ برنامجًا جاهزًا',
   samples: {
     swap: { title: 'تبديل عددين. أم لا؟', dare: 'اجعله يبدّلهما فعلًا. تحتاج إلى متغير إضافي.' },
@@ -134,12 +134,12 @@ const ar: CodeTexts = {
     ValueError: 'نوع القيمة مناسب، لكن هذه القيمة لا تصلح. مثلًا `int("abc")` ليس عددًا.', ZeroDivisionError: 'لا يمكن القسمة على 0. كيف أصبح هذا العدد 0؟', AttributeError: 'هذا النوع من القيم لا يستطيع ذلك. هل هو النوع الذي تظنه؟', other: 'هنا وقع الخلل. انظر إلى القيم: أيها يفاجئك؟',
   },
   end: 'انتهى البرنامج.', score: (r, n) => `خمّنت ${r} من ${n} بشكل صحيح.`, dare: 'والآن دورك', again: 'مرة أخرى',
-  tutor: 'اسأل المعلّم', chatTitle: 'سؤال عن هذه الخطوة', chatEmpty: 'ما الذي يفاجئك هنا؟', starters: ['لماذا حدث هذا؟', 'توقعت شيئًا آخر'], close: 'إغلاق',
+  tutor: 'اسأل Wave', chatTitle: 'سؤال عن هذه الخطوة', chatEmpty: 'ما الذي يفاجئك هنا؟', starters: ['لماذا حدث هذا؟', 'توقعت شيئًا آخر'], close: 'إغلاق',
 };
 
 const ru: CodeTexts = {
-  title: 'Код шаг за шагом', subtitle: 'Вставьте программу на Python и выполняйте её по одной строке. Видно, что лежит в каждой переменной, и можно угадывать, что будет дальше.',
-  label: 'Ваша программа', placeholder: 'Напишите или вставьте код на Python', run: 'Запустить медленно', keys: 'Клавиши для кода', more: 'Сдвинуть строку внутрь', less: 'Сдвинуть строку наружу', tabHint: 'Tab сдвигает строку внутрь. Чтобы выйти из поля с клавиатуры, нажмите Escape, а затем Tab.',
+  title: 'Код по шагам', subtitle: 'Вставьте программу на Python и выполняйте её по одной строке. Видно, что лежит в каждой переменной, и можно угадывать, что будет дальше.',
+  label: 'Ваша программа', placeholder: 'Напишите или вставьте код на Python', run: 'Запустить', keys: 'Клавиши для кода', more: 'Сдвинуть строку внутрь', less: 'Сдвинуть строку наружу', tabHint: 'Tab сдвигает строку внутрь. Чтобы выйти из поля с клавиатуры, нажмите Escape, а затем Tab.',
   give: 'Или возьмите готовую',
   samples: {
     swap: { title: 'Поменять два числа. Или нет?', dare: 'Сделайте так, чтобы они правда поменялись. Нужна ещё одна переменная.' },
@@ -173,7 +173,7 @@ const ru: CodeTexts = {
     ValueError: 'Вид значения подходит, а само значение нет. Например, `int("abc")` — не число.', ZeroDivisionError: 'На 0 делить нельзя. Как это число стало нулём?', AttributeError: 'Значение такого вида этого не умеет. Того ли оно вида, что вы думаете?', other: 'Вот здесь всё сломалось. Посмотрите на значения: какое из них удивляет?',
   },
   end: 'Программа закончилась.', score: (r, n) => `Вы угадали ${r} из ${n}.`, dare: 'Теперь вы', again: 'Ещё раз',
-  tutor: 'Спросить репетитора', chatTitle: 'Вопрос об этом шаге', chatEmpty: 'Что здесь удивляет?', starters: ['Почему так вышло?', 'По-моему, должно быть иначе'], close: 'Закрыть',
+  tutor: 'Спросить Wave', chatTitle: 'Вопрос об этом шаге', chatEmpty: 'Что здесь удивляет?', starters: ['Почему так вышло?', 'По-моему, должно быть иначе'], close: 'Закрыть',
 };
 
 export const CODE_TEXTS: Record<Locale, CodeTexts> = { en, he, ar, ru };

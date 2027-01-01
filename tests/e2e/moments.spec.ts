@@ -93,7 +93,7 @@ test('a saved episode says how much is marked in it', async ({ page }) => {
   await onboard(page);
   await page.goto('/podcasts');
   await page.locator('#media-prompt').fill('Studying');
-  await page.getByRole('button', { name: 'Make the episode' }).click();
+  await page.getByRole('button', { name: 'Make episode' }).click();
   await page.getByRole('button', { name: `Play from here: ${LINES[LONG].text}` }).click();
   await page.waitForTimeout(500);
   await page.getByTestId('player').getByRole('button', { name: en.mark }).click();

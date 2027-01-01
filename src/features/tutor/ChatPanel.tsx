@@ -258,9 +258,9 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       <div className={cn('flex flex-col gap-4', page ? cn('flex-1', !messages.length && 'justify-center') : !inline && (messages.length ? 'min-h-[40vh]' : 'sm:min-h-[40vh]'))}>
       <section aria-live="polite" aria-busy={streaming} className="space-y-6">
         {messages.length === 0 && (
-          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-10 low:gap-2.5 low:py-1')}>
+          <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-8 low:gap-2 low:py-1')}>
             <WaveHere at="ask" tell={null} />
-            <h2 className={cn('font-extrabold tracking-tight', page ? 'text-[1.7rem] leading-tight' : 'text-xl')}>{emptyTitle}</h2>
+            <h2 className={cn('font-extrabold tracking-tight', page ? 'text-xl leading-tight' : 'text-xl')}>{emptyTitle}</h2>
             <div className={cn('flex flex-wrap justify-center gap-2', page && 'max-w-xl')}>
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
@@ -271,12 +271,12 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2.5 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
+            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
               {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (
-                <p className="mb-1 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-xs">
-                  {m.file.kind === 'pdf' ? <FileText className="size-3.5" aria-hidden="true" /> : <ImageIcon className="size-3.5" aria-hidden="true" />}{m.file.name}
+                <p className="mb-1 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-1 text-xs">
+                  {m.file.kind === 'pdf' ? <FileText className="size-4" aria-hidden="true" /> : <ImageIcon className="size-4" aria-hidden="true" />}{m.file.name}
                 </p>
               )}
               {m.role === 'user'
@@ -312,13 +312,13 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
       {/* "static", not "relative": `bottom` would push a relative box up, over what stands above it. */}
       <div ref={composer} className={cn(docked ? 'sticky bottom-0 z-10 -mx-2 -mt-4 bg-bg px-2 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]'
         : cn(inline ? 'static @3xl:sticky @3xl:z-10' : messages.length ? 'sticky z-10' : 'static', inPanel ? 'bottom-0' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4'))}>
-      <form onSubmit={onSubmit} className="space-y-2 rounded-xl border-2 border-line bg-surface p-1.5 focus-within:border-brand-600 dark:focus-within:border-brand-400">
+      <form onSubmit={onSubmit} className="space-y-2 rounded-xl border-2 border-line bg-surface p-2 focus-within:border-brand-600 dark:focus-within:border-brand-400">
         {readingFile && <p className="flex items-center gap-2 px-2 pt-1 text-sm text-muted" aria-live="polite"><Spinner className="size-4" />{t.tutor.readingFile}</p>}
         {attachment && (
           <p className="flex items-center gap-2 px-2 pt-1 text-sm">
             {attachment.kind !== 'image' ? <FileText className="size-4" aria-hidden="true" /> : <ImageIcon className="size-4" aria-hidden="true" />}
             <span className="truncate">{attachment.name}</span>
-            <button type="button" onClick={() => setAttachment(null)} aria-label={t.tutor.remove} className="rounded p-0.5 hover:bg-surface-2"><X className="size-4" aria-hidden="true" /></button>
+            <button type="button" onClick={() => setAttachment(null)} aria-label={t.tutor.remove} className="rounded p-1 hover:bg-surface-2"><X className="size-4" aria-hidden="true" /></button>
           </p>
         )}
         <div className="flex items-end gap-2 big:flex-wrap big:justify-between">

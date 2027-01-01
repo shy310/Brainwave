@@ -69,7 +69,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
   return (
     <section aria-labelledby="exam-predict" className="space-y-3">
       <div className="flex items-center gap-2">
-        <h2 id="exam-predict" className="flex-1 text-[1.6rem] font-extrabold leading-tight tracking-tight">{tp.title}</h2>
+        <h2 id="exam-predict" className="flex-1 text-xl font-extrabold leading-tight tracking-tight">{tp.title}</h2>
         {prediction && !busy && (
           <Button variant="ghost" size="sm" icon={<RefreshCw className="size-4" />} onClick={() => void predict()}>{tp.again}</Button>
         )}
@@ -89,7 +89,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
         <div className="space-y-4">
           <ol className="cards">
             {prediction.topics.map((topic, i) => (
-              <li key={i} className="border-b-[1.5px] border-line">
+              <li key={i}>
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
                   className="flex w-full items-center gap-3 rounded-lg py-3 text-start hover:bg-surface-2">
                   <span className={cn('w-[5.75rem] shrink-0 rounded-lg px-2 py-1 text-center text-sm font-semibold', PILL[topic.likelihood])}>{tp.likelihood[topic.likelihood]}</span>

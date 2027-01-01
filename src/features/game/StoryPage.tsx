@@ -63,9 +63,9 @@ const Round = ({ part, small, seed, tx, voice, go }: { part: StoryPart; small: b
   if (!over) return <Story key={at} task={tasks[at]} at={at} last={at + 1 === tasks.length} tx={tx} voice={voice} onSeen={seen} onNext={next} />;
   const after = STORY_PARTS[(STORY_PARTS.indexOf(part) + 1) % STORY_PARTS.length];
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
-      <h2 ref={title} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, STORY_ROUNDS)}</h2>
+      <h2 ref={title} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done(first, STORY_ROUNDS)}</h2>
       <p className="max-w-prose text-lg text-muted">{tx.doneBody[part]}</p>
       <div className="flex max-w-md flex-col gap-2">
         <Button size="xl" onClick={() => go(after)}>{tx.then[part]}</Button>
@@ -135,12 +135,12 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
 
   return (
     <section className="space-y-3">
-      <div ref={top} className="flex items-start gap-3 border-t-[1.5px] border-line pt-4">
+      <div ref={top} className="flex items-start gap-3 pt-4">
         <div className="me-auto min-w-0">
           <p className="text-sm text-muted">{at < STORY_ROUNDS ? tx.step(at + 1, STORY_ROUNDS) : tx.again1}</p>
           <p data-testid="story" data-kind={task.kind} data-variant={task.variant} className="mt-1 text-pretty text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
             {piecesOf(told, values, locale).map((p, i) => (
-              <span key={i}>{p.tag && <><span className="sr-only">{values ? values[p.tag] : tx.tag[p.tag]}</span><span aria-hidden="true"><TagSign tag={p.tag} value={values?.[p.tag]} className="mx-0.5" /></span></>}{p.text}</span>
+              <span key={i}>{p.tag && <><span className="sr-only">{values ? values[p.tag] : tx.tag[p.tag]}</span><span aria-hidden="true"><TagSign tag={p.tag} value={values?.[p.tag]} className="mx-1" /></span></>}{p.text}</span>
             ))}
           </p>
         </div>
@@ -153,13 +153,13 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
 
       {step === 'done' ? null : (
         <div>
-          <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl">{step === 'sum' && <span className="sr-only">{tx.seeSum} </span>}{ask}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{step === 'sum' && <span className="sr-only">{tx.seeSum} </span>}{ask}</h2>
           {step === 'pic' && !note && at === 0 && <p className="text-muted">{tx.hidden}</p>}
         </div>
       )}
 
       {step === 'pic' ? (
-        <div role="group" aria-label={tx.pictures} className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div role="group" aria-label={tx.pictures} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {task.pics.map(({ pic, slip }, i) => (
             <button key={i} type="button" data-pic={slip ?? 'right'} aria-label={seen(pic, null)} aria-disabled={out.includes(i) || undefined} onClick={() => pick(i)}
               className={cn(paper, 'press relative p-3 text-start', !out.includes(i) && 'hover:border-brand-600 dark:hover:border-brand-400')}>
@@ -175,7 +175,7 @@ const Story = ({ task, at, last, tx, voice, onSeen, onNext }: { task: StoryTask;
       )}
 
       {step === 'sum' && (
-        <div className={cn('grid gap-2.5', task.sums.length === 3 ? 'grid-cols-3' : 'grid-cols-2')} dir="ltr">
+        <div className={cn('grid gap-2', task.sums.length === 3 ? 'grid-cols-3' : 'grid-cols-2')} dir="ltr">
           {task.sums.map((s, i) => (
             <button key={`${s.op}`} type="button" data-op={s.op} aria-disabled={out.includes(i) || undefined} onClick={() => pickSum(i)}
               className={cn(paper, 'press relative flex min-h-16 items-center justify-center p-2 text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl hover:ring-brand-500', out.includes(i) && 'opacity-55 hover:ring-transparent')}>

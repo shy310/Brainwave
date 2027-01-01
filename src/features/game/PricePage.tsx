@@ -45,10 +45,10 @@ const Done = ({ tx, title, onAgain }: { tx: PriceTexts; title: string; onAgain: 
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
         <p className="mt-1 max-w-prose text-muted">{tx.doneBody}</p>
       </div>
       <div className="flex max-w-md flex-col gap-2">
@@ -97,7 +97,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
     const no = picked.includes(e);
     return (
       <button key={e} type="button" aria-disabled={no || undefined} data-effect={e} onClick={() => choose(e)}
-        className={cn('flex min-h-14 w-full items-center gap-2.5 rounded-xl border-2 bg-surface px-3 py-2.5 text-start font-medium leading-snug transition-colors sm:px-4', no ? 'border-rose-600 text-muted' : 'border-line hover:bg-surface-2')}>
+        className={cn('flex min-h-14 w-full items-center gap-2 rounded-xl border-2 bg-surface px-3 py-2 text-start font-medium leading-snug transition-colors sm:px-4', no ? 'border-rose-600 text-muted' : 'border-line hover:bg-surface-2')}>
         {no ? <Mark ok={false} /> : e !== 'same' && <span className={cn('size-3 shrink-0 rounded-full border border-navy-900/40', e.startsWith('want') ? 'bg-[#80b8ff]' : 'bg-accent-400')} aria-hidden="true" />}
         <span className="min-w-0">{tx.options[e]}</span>
       </button>
@@ -108,7 +108,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
       <div className="space-y-3 short:space-y-2">
         <div>
           <p className="text-sm text-muted">{tx.step(n + 1, PRICE_ROUNDS)} · {tx.goods[round.good]}</p>
-          <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none short:text-lg">{same ? tx.same[round.good](old, next) : tx.story[round.good][effect]}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-pretty text-xl font-extrabold tracking-tight outline-none">{same ? tx.same[round.good](old, next) : tx.story[round.good][effect]}</h2>
         </div>
         <div ref={top} className={board}>
           <div className="relative aspect-[2/1] [container-type:inline-size]" role="img" aria-label={`${tx.picture}: ${words.told(moved ? round.after : round.before)}`}>
@@ -146,7 +146,7 @@ const Round = ({ n, round, tx, onNext }: { n: number; round: PriceRound; tx: Pri
         {step === 'over' && (
           <>
             <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}>
-              {!shown && <Mark ok />}<p className="pt-0.5">{same ? <>{shown ? tx.shown : tx.yes} {tx.stays(gap(round.after, next))}</> : tx.fits(next, old)}</p>
+              {!shown && <Mark ok />}<p className="pt-1">{same ? <>{shown ? tx.shown : tx.yes} {tx.stays(gap(round.after, next))}</> : tx.fits(next, old)}</p>
             </div>
             <Button ref={onward} size="lg" className="w-full" onClick={() => onNext(picked.length === 1 && tried.length <= 1 && !shown)}>{n + 1 === PRICE_ROUNDS ? tx.result : tx.next}<Onward /></Button>
           </>

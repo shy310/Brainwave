@@ -82,7 +82,7 @@ export const FocusBar = ({ className }: { className?: string }) => {
 
   return (
     <div className={cn('sticky top-14 z-20 border-b-2 border-line bg-bg lg:top-0', className)} role="region" aria-label={tf.title}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
         {running ? (
           <>
             <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', s.phase === 'focus' ? 'bg-brand-100 text-link dark:bg-brand-900/60 ' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}>
@@ -96,26 +96,26 @@ export const FocusBar = ({ className }: { className?: string }) => {
             <div className={cn('order-last h-1 w-full overflow-hidden rounded-full bg-surface-2 sm:order-none sm:w-auto sm:flex-1', s.phase === 'focus' && s.open && 'invisible max-sm:hidden')} aria-hidden="true">
               <div className={cn('h-full rounded-full', s.phase === 'focus' ? 'bg-brand-500' : 'bg-emerald-500')} style={{ width: `${Math.min(100, ((total - left) / total) * 100)}%` }} />
             </div>
-            <div className="ms-auto flex flex-wrap justify-end gap-1.5">
+            <div className="ms-auto flex flex-wrap justify-end gap-2">
               {s.pausedLeft !== null
                 ? <Button size="sm" variant="secondary" icon={<Play className="size-4" />} onClick={() => focusStore.set(focusLogic.resume(s, Date.now()))}>{tf.resume}</Button>
                 : <Button size="sm" variant="secondary" aria-label={tf.pause} title={tf.pause} icon={<Pause className="size-4" />} onClick={() => focusStore.set(focusLogic.pause(s, Date.now()))}><span className={cn(s.open && 'max-sm:hidden')}>{tf.pause}</span></Button>}
               {s.phase === 'focus' && s.open && <Button size="sm" variant="secondary" icon={<Coffee className="size-4" />} onClick={() => focusStore.set(focusLogic.stop(s, Date.now()))}>{tf.toBreak}</Button>}
-              <Button size="sm" variant="ghost" icon={<Square className="size-3.5" />} onClick={() => focusStore.set(null)}>{tf.end}</Button>
+              <Button size="sm" variant="ghost" icon={<Square className="size-4" />} onClick={() => focusStore.set(null)}>{tf.end}</Button>
             </div>
           </>
         ) : (
           <>
             <div className="min-w-0 flex-1 basis-60">
               <p className="text-sm font-medium" role="status">{message}</p>
-              {s.phase === 'breakDone' && task && <p className="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">{tf.youSaid} <bdi className="font-medium text-fg">{task}</bdi></p>}
+              {s.phase === 'breakDone' && task && <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{tf.youSaid} <bdi className="font-medium text-fg">{task}</bdi></p>}
             </div>
             {s.phase === 'focusDone' && (
               <form className="w-full sm:w-72" onSubmit={(e) => { e.preventDefault(); focusStore.set(focusLogic.startBreak(s, Date.now())); }}>
                 <Field label={tf.next}>{(id) => <Input id={id} dir="auto" maxLength={TASK_LENGTH} value={s.task ?? ''} onChange={(e) => focusStore.set({ ...s, task: e.target.value })} />}</Field>
               </form>
             )}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {s.phase === 'focusDone'
                 ? <>
                     <Button size="sm" icon={<Coffee className="size-4 max-sm:hidden" />} onClick={() => focusStore.set(focusLogic.startBreak(s, Date.now()))}>{tf.startBreak}</Button>
@@ -153,7 +153,7 @@ export const FocusButton = () => {
         title={tf.title} className="menu-key flex size-10 items-center justify-center rounded-xl">
         <Sign name="focus"><TimerSign className="size-5" /></Sign><span className="sr-only">{tf.button}: {tf.title}</span>
       </button>
-      <Pop anchor={button} open={open} onClose={close} align="end" role="dialog" label={tf.title} focus="[data-first]" className="w-[min(20rem,calc(100vw-1rem))] p-5">
+      <Pop anchor={button} open={open} onClose={close} align="end" role="dialog" label={tf.title} focus="[data-first]" className="w-[min(20rem,calc(100vw-1rem))] p-4">
         <div className="space-y-4">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight">{tf.title}</h2>

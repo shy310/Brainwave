@@ -14,20 +14,20 @@ test('the race: nothing moves without a guess, the guess stays, and losing is ex
   await onboard(page);
   await page.goto('/play');
   await page.getByRole('link', { name: new RegExp(en.game.luck.name.replace('?', '\\?')) }).click();
-  await expect(page.getByRole('button', { name: tx.throw })).toBeDisabled();
+  await expect(page.getByRole('button', { name: tx.throw, exact: true })).toBeDisabled();
   await lane(page, 9).click();
-  await page.getByRole('button', { name: tx.throw }).click();
+  await page.getByRole('button', { name: tx.throw, exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'make 7' })).toHaveCount(1);
   await expect(lane(page, 7)).toHaveAttribute('data-steps', '1');
   await lane(page, 7).click({ force: true }); // too late to change
   await expect(lane(page, 9)).toHaveAttribute('aria-checked', 'true');
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: tx.throw }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: tx.throw, exact: true }).click();
   const said = page.getByRole('heading', { name: tx.lost(7, 9, 0, 6) });
   await expect(said).toBeFocused();
   await expect(page.getByText(tx.why(9, 4))).toBeVisible();
   await page.getByRole('button', { name: tx.again }).click();
   await expect(lane(page, 7)).toHaveAttribute('data-steps', '0');
-  await expect(page.getByRole('button', { name: tx.throw })).toBeDisabled();
+  await expect(page.getByRole('button', { name: tx.throw, exact: true })).toBeDisabled();
 });
 
 test('it throws by itself until somebody wins, and a thousand races show who usually does', async ({ page }) => {
@@ -71,11 +71,11 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`it fits a small ph
   if (locale === 'he') await page.evaluate(() => localStorage.setItem('bw.theme', 'dark'));
   await page.goto('/play/luck');
   await lane(page, 3).click();
-  await page.getByRole('button', { name: w.throw }).click();
+  await page.getByRole('button', { name: w.throw, exact: true }).click();
   expect(await hasHorizontalOverflow(page)).toBe(false);
   expect(await violations(page)).toEqual([]);
   await shot('1');
-  const go = page.getByRole('button', { name: w.throw });
+  const go = page.getByRole('button', { name: w.throw, exact: true });
   while (await go.isVisible()) await go.click({ timeout: 1000 }).catch(() => {});
   await page.getByRole('button', { name: w.many }).click();
   expect(await hasHorizontalOverflow(page)).toBe(false);

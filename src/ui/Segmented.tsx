@@ -34,9 +34,9 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-0.5 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
+    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-1 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
       {pill && (
-        <span aria-hidden="true" className={cn('pointer-events-none absolute rounded-[9px] bg-fg transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
+        <span aria-hidden="true" className={cn('pointer-events-none absolute rounded-lg bg-fg transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }} />
       )}
       {options.map(o => (
@@ -47,9 +47,9 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'relative inline-flex min-h-10 items-center gap-1.5 rounded-[9px] text-[0.9375rem] font-semibold transition-colors duration-200',
-            fill ? 'min-w-0 justify-center px-1.5' : 'px-3', pairs && 'justify-center',
-            stacked && 'max-sm:min-h-12 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:text-xs',
+            'relative inline-flex min-h-10 items-center gap-2 rounded-lg text-[0.9375rem] font-semibold transition-colors duration-200',
+            fill ? 'min-w-0 justify-center px-2' : 'px-3', pairs && 'justify-center',
+            stacked && 'max-sm:min-h-12 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-xs',
             value === o.value ? 'text-bg' : 'text-muted hover:text-fg',
             !pill && value === o.value && 'bg-fg',
           )}

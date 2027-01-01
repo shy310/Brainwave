@@ -34,7 +34,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
     <section aria-labelledby="got-away" className="space-y-3">
       {rows.length > 0 && <h2 id="got-away" ref={title} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tx.list}</h2>}
       {off && (
-        <p className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 rounded-xl bg-surface-2 px-3.5" role="status">
+        <p className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 rounded-xl bg-surface-2 px-4" role="status">
           <span>{tx.offDone}</span>
           <Button ref={undo} variant="ghost" size="sm" onClick={() => { void setAside(off, false); setOff(null); title.current?.focus(); }}>{tx.undo}</Button>
         </p>
@@ -43,8 +43,8 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
         <ul className="cards">
           {(all ? rows : rows.slice(0, FIRST)).map((r) => (
             <li key={r.key}>
-              <details className="group border-b-[1.5px] border-line" data-testid="got-away">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg py-3.5 [&::-webkit-details-marker]:hidden">
+              <details className="group" data-testid="got-away">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg py-3 [&::-webkit-details-marker]:hidden">
                   <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', r.back ? 'bg-brand-300 text-brand-950' : 'bg-rose-600 text-white')}>
                     {r.back ? <Timer className="size-4" aria-hidden="true" /> : <X className="size-4" aria-hidden="true" />}
                   </span>
@@ -54,7 +54,7 @@ export const WhatGotAway = ({ data }: { data: WeakSpots }) => {
                   </span>
                   <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <div className="space-y-2 pb-5 ps-10 [overflow-wrap:anywhere]">
+                <div className="space-y-2 pb-4 ps-8 [overflow-wrap:anywhere]">
                   {r.m?.picked && <p><span className="font-medium">{tx.yours}: </span><bdi><RichInline text={r.m.picked} /></bdi></p>}
                   <p><span className="font-medium">{tx.right}: </span><bdi><RichInline text={r.answer} /></bdi></p>
                   {r.m && <Rich text={r.m.question.explanation} className="text-muted" />}

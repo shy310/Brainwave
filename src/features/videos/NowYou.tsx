@@ -21,11 +21,11 @@ export const NowYou = ({ lesson, topicId, example }: { lesson: VideoLesson; topi
   const [title, body] = next.kind === 'find' ? [next.found.title, next.found.body] : tx[next.kind];
   const Icon = TOOL_META[next.kind === 'find' ? next.found.tool : next.kind === 'code' ? 'tutor' : 'games'].icon;
   return (
-    <section aria-labelledby="now-you">
+    <section aria-labelledby="now-you" className="pt-4">
       <h2 id="now-you" className="text-xl font-extrabold">{tx.title}</h2>
       <Link to={to}
         state={next.kind === 'code' ? { code: next.code, name: lesson.title } : next.kind === 'circuit' ? { circuit: next.text } : undefined}
-        className="group mt-2 flex min-h-16 items-center gap-3.5 border-y-[1.5px] border-line py-3">
+        className="card group mt-3 flex min-h-16 items-center gap-3">
         <Icon className="size-6 shrink-0 text-link" aria-hidden="true" />
         <span className="min-w-0 flex-1"><span className="block font-semibold group-hover:text-link">{title}</span><span className="block text-sm text-muted">{body}</span></span>
         <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />

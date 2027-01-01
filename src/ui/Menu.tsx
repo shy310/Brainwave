@@ -20,12 +20,12 @@ export const Menu = ({ label, items, align = 'start', trigger }: { label: string
   return (
     <>
       {trigger({ ref: button, props: { 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? id : undefined, onClick: () => setOpen((v) => !v) } })}
-      <Pop anchor={button} open={open} onClose={close} align={align} role="menu" label={label} id={id} focus='[role="menuitem"]' className="min-w-52 p-1.5">
+      <Pop anchor={button} open={open} onClose={close} align={align} role="menu" label={label} id={id} focus='[role="menuitem"]' className="min-w-52 p-2">
         <div role="none" onKeyDown={menuKeys}>
           {items.map((it) => (
             <button key={it.label} type="button" role="menuitem" tabIndex={-1}
               onClick={() => { close(); it.onSelect(); }}
-              className={cn('flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-start text-[0.9375rem] font-semibold outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
+              className={cn('flex w-full items-center gap-2 rounded-xl px-3 py-3 text-start text-[0.9375rem] font-semibold outline-none hover:bg-surface-2 focus-visible:bg-surface-2',
                 it.danger && 'text-rose-600 dark:text-rose-300')}>
               <span className="text-muted [&>svg]:size-5" aria-hidden="true">{it.icon}</span>{it.label}
             </button>

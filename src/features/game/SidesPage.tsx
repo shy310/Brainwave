@@ -110,7 +110,7 @@ export default function SidesPage() {
   const [title, fact] = REACTION_TEXTS[locale][id];
 
   const side = (label: string, list: Term[], from: number) => (
-    <fieldset className="min-w-0 border-t-[1.5px] border-line pt-3">
+    <fieldset className="min-w-0 pt-3">
       <legend className="contents"><span className="mb-2 block text-center text-sm font-semibold text-muted" dir="auto">{label}</span></legend>
       <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
         {list.map((term, k) => {
@@ -141,14 +141,14 @@ export default function SidesPage() {
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-muted">{round.kind === 'day' ? ts.today : round.kind === 'again' ? ts.again : ts.more} · {ts.step(at + 1, round.ids.length)}</p>
-              <h2 className="text-2xl font-extrabold tracking-tight leading-tight sm:text-3xl" dir="auto">{title}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight leading-tight" dir="auto">{title}</h2>
             </div>
-            <ol className="flex shrink-0 gap-1.5 pb-1.5" aria-hidden="true">
+            <ol className="flex shrink-0 gap-2 pb-1" aria-hidden="true">
               {round.ids.map((x, i) => <li key={x} className={cn('size-3 rounded-full', i < round.done.length ? (round.done[i] === 'alone' ? 'bg-emerald-600' : 'bg-accent-400') : i === at ? 'bg-brand-600' : 'bg-line')} />)}
             </ol>
           </div>
 
-          <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-5" data-testid="board">
+          <div className="rounded-[var(--radius-card)] bg-navy p-3 text-white sm:p-4" data-testid="board">
             <p className="sr-only">{text}</p>
             <div className="relative mx-auto aspect-[2/1] w-full low:max-w-[max(24rem,calc(200vh-56rem))] [container-type:inline-size]">
               {(aid > 0 && !crowded) || solved ? <Atoms key={id} scene={scene} stage={stage} /> : (
@@ -186,14 +186,14 @@ export default function SidesPage() {
           )}
         </>
       ) : (
-        <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <section className="animate-fade-in space-y-4 card">
           <WaveHere />
           <div>
-              <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
+              <h2 className="text-xl font-extrabold leading-tight tracking-tight">{round.kind === 'day' ? ts.allDone : ts.roundDone}</h2>
               <p>{ts.alone(alone, round.ids.length)}</p>
               <p className="text-muted">{again.length ? ts.comesBack : round.kind === 'day' ? ts.tomorrow : ''}</p>
           </div>
-          <ul className="divide-y divide-line">
+          <ul className="lines">
             {round.ids.map((x) => (
               <li key={x} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
                 <strong className="min-w-0" dir="auto">{REACTION_TEXTS[locale][x][0]}</strong>

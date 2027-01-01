@@ -30,15 +30,15 @@ test('make a video from a request, play it, jump scenes and ask about a moment',
   await onboard(page);
   await openTool(page, en, '/videos');
   await page.getByLabel('What do you want to learn?').fill('parabolas');
-  await page.getByRole('radio', { name: /Longer/ }).click();
-  await page.getByRole('button', { name: 'Make the video' }).click();
+  await page.getByRole('radio', { name: /4–6/ }).click();
+  await page.getByRole('button', { name: 'Make video' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Parabolas in two minutes' })).toBeVisible();
   expect(calls.videoScript[0].input).toEqual({ source: { prompt: 'parabolas' }, length: 'long' });
   await expect(page.getByTestId('stage').getByText('Meet the parabola')).toBeVisible();
 
   // Play: captions show the narration sentence by sentence.
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('p', { hasText: 'Throw a ball and watch its path.' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Pause' }).click();
 
@@ -49,7 +49,7 @@ test('make a video from a request, play it, jump scenes and ask about a moment',
   await page.getByRole('button', { name: 'Next scene' }).click();
   await expect(stage.getByRole('img', { name: 'y = x^2' }).locator('path')).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Ask about this moment' }).click();
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
   await page.getByRole('button', { name: 'Give me another example' }).click();
   await expect(page.getByText('The vertex is where the curve turns.')).toBeVisible();
   const material = (calls.tutor[0].input as { material: { focus: string } }).material;
@@ -65,9 +65,9 @@ test('a topic page opens the video maker for that topic', async ({ page }) => {
   const calls = await mockAi(page);
   await onboard(page);
   await page.goto('/learn/topic/math-h1-t1');
-  await page.getByRole('link', { name: 'Watch a video lesson' }).click();
+  await page.getByRole('link', { name: 'Video', exact: true }).click();
   await expect(page.getByText('Quadratic Equations', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Make the video' }).click();
+  await page.getByRole('button', { name: 'Make video' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Parabolas in two minutes' })).toBeVisible();
   expect(calls.videoScript[0].input.source).toEqual({ topicId: 'math-h1-t1' });
 });
@@ -89,8 +89,8 @@ test('on a phone, captions sit under the video so they are readable and never co
   await onboard(page);
   await page.goto('/videos');
   await page.getByLabel('What do you want to learn?').fill('parabolas');
-  await page.getByRole('button', { name: 'Make the video' }).click();
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('button', { name: 'Make video' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   const caption = page.locator('p', { hasText: 'Throw a ball and watch its path.' }).first();
   await expect(caption).toBeVisible();
   const frame = await page.getByTestId('stage').boundingBox();
@@ -110,7 +110,7 @@ test('a new student can watch an example: things appear when they are said, and 
   await page.getByRole('link', { name: 'Watch an example' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'What does a speedometer measure?' })).toBeVisible();
   const stage = page.getByTestId('stage');
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(stage.locator('svg[data-icon]')).toHaveCount(0); // the car comes with the word "sixty"
   await expect(stage.locator('svg[data-icon]')).toBeVisible();
 

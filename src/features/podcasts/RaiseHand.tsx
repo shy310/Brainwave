@@ -75,9 +75,9 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(draft); setDraft(''); };
 
   return (
-    <section aria-label={th.title} className="relative animate-fade-in space-y-4 rounded-[var(--radius-card)] border-2 border-accent-400 p-5">
+    <section aria-label={th.title} className="relative animate-fade-in space-y-4 rounded-[var(--radius-card)] border-2 border-accent-400 p-4">
       <div className="flex items-start gap-3">
-        <Hand className="size-8 shrink-0 animate-wave text-link" aria-hidden="true" />
+        <Hand className="size-6 shrink-0 animate-wave text-link" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold tracking-tight">{asked ? th.answering(hosts[0], hosts[1]) : th.title}</h2>
           <p className="text-muted">{asked ? ltr(asked.question) : th.body}</p>
@@ -101,7 +101,7 @@ export const RaiseHand = ({ script, title, locale, at, listener, rate, unit, ear
                 aria-pressed={mic.listening} aria-label={mic.listening ? th.stop : th.speak}
                 className={cn('relative flex size-16 items-center justify-center rounded-full text-white transition-transform',
                   mic.listening ? 'bg-rose-600' : 'bg-brand-600 hover:bg-brand-700')}>
-                {mic.listening ? <Square className="relative size-6" weight="fill" aria-hidden="true" /> : <Mic className="size-7" aria-hidden="true" />}
+                {mic.listening ? <Square className="relative size-6" aria-hidden="true" /> : <Mic className="size-6" aria-hidden="true" />}
               </button>
               <p className="min-h-5 text-center text-sm text-muted" aria-live="polite" dir="auto">
                 {mic.listening ? (mic.text || th.listening) : mic.denied ? th.micDenied : th.speak}
@@ -137,9 +137,9 @@ const Answer = ({ lines, hosts, unit, rate, onResume, onAgain }: {
     <>
       <ol className="space-y-2" aria-live="polite">
         {lines.map((l, i) => (
-          <li key={i} className={cn('flex gap-2.5 rounded-xl p-2 transition-[background-color,opacity] duration-300',
+          <li key={i} className={cn('flex gap-2 rounded-xl p-2 transition-[background-color,opacity] duration-300',
             i === answer.index && answer.playing ? 'bg-surface-2' : i > answer.index && !ended ? 'opacity-45' : '')}>
-            <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+            <span className={cn('mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
               l.speaker === 0 ? 'bg-brand-600 text-white' : 'bg-brand-200 text-brand-950')} aria-hidden="true">
               {hosts[l.speaker]?.charAt(0)}
             </span>

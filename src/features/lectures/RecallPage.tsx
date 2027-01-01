@@ -66,7 +66,7 @@ export default function RecallPage() {
   const back = <BackLink to={`/lectures/${id}`} label={lectureTitle(lecture, t.lectures.untitled, locale)} />;
   if (!lecture.notes) return (
     <div className="mx-auto max-w-2xl space-y-4">{back}
-      <div className="space-y-4 border-t-[1.5px] border-line pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
+      <div className="space-y-4 pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
     </div>
   );
   const notes = lecture.notes, there = stillThere(readRecall(id), notes);
@@ -105,10 +105,10 @@ export default function RecallPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {back}
-      <h1 ref={top} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none sm:text-3xl">{tr.title}</h1>
+      <h1 ref={top} tabIndex={-1} className="text-title font-extrabold tracking-tight outline-none">{tr.title}</h1>
 
       {!round ? (
-        <div className="border-t-[1.5px] border-line pt-5">
+        <div className="pt-4">
           <div className="space-y-4">
             <p className="text-xl font-extrabold tracking-tight">{tr.lastTime(there.missed.length)}</p>
             <div className="flex flex-wrap gap-2">
@@ -125,20 +125,20 @@ export default function RecallPage() {
               {round.parts.map((p, i) => <span key={p.id} className={cn('h-3 flex-1 rounded', i < round.at ? 'bg-accent-400' : i === round.at ? 'bg-brand-600' : 'bg-line')} />)}
             </div>
           </div>
-          <section key={part.id} className="animate-fade-in space-y-5 pt-3">
+          <section key={part.id} className="animate-fade-in space-y-4 pt-3">
             <div>
-              <h2 className="text-[1.7rem] font-extrabold leading-tight tracking-tight" dir="auto">{part.heading || tr.terms}</h2>
+              <h2 className="text-xl font-extrabold leading-tight tracking-tight" dir="auto">{part.heading || tr.terms}</h2>
               {ticked === null && part.heading && <p className="mt-1 text-muted">{tr.points(part.items.length)}</p>}
             </div>
             {ticked === null ? (
               <>
-                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-lg bg-surface-2 px-3 py-1.5 font-semibold" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
-                <div className="space-y-2.5">
+                {!part.heading && <ul className="flex flex-wrap gap-2">{part.items.map((x) => <li key={x.key} className="rounded-lg bg-surface-2 px-3 py-2 font-semibold" dir="auto"><RichInline text={x.term!} /></li>)}</ul>}
+                <div className="space-y-2">
                   <label htmlFor="recall" className="block text-[1.0625rem]">{tr.how}</label>
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />
                 </div>
                 {hint && <ul className="space-y-1 border-s-4 border-brand-600 ps-4" role="status">{part.items.map((x) => <li key={x.key} dir="auto">{firstWords(x.text)}</li>)}</ul>}
-                <div className="flex flex-wrap gap-2">
+                <div data-main className="flex flex-wrap gap-2">
                   <Button size="lg" onClick={() => setTicked([])}>{tr.compare}</Button>
                   {!hint && <Button size="lg" variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => setHint(true)}>{tr.hint}</Button>}
                 </div>
@@ -157,9 +157,9 @@ export default function RecallPage() {
                     const on = ticked.includes(x.key);
                     return (
                       <button key={x.key} type="button" role="checkbox" aria-checked={on} onClick={() => setTicked(on ? ticked.filter((k) => k !== x.key) : [...ticked, x.key])}
-                        className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-3.5 py-3 text-start text-[1.0625rem]',
+                        className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-4 py-3 text-start text-[1.0625rem]',
                           on ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950' : 'border-line bg-surface hover:border-brand-300')}>
-                        <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
+                        <span aria-hidden="true" className={cn('mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" dir="auto">{x.term && <strong className="block"><RichInline text={x.term} /></strong>}<RichInline text={x.text} /></span>
                       </button>
                     );
@@ -171,18 +171,18 @@ export default function RecallPage() {
           </section>
         </>
       ) : (
-        <div className="animate-fade-in space-y-6 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+        <div className="animate-fade-in space-y-6 card">
           <WaveHere />
           <div>
             <div>
-              <p className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{tr.result(round.got.length, total)}</p>
+              <p className="text-xl font-extrabold tracking-tight">{tr.result(round.got.length, total)}</p>
               <p className="text-muted">{lost.length ? tr.gaps : tr.noGaps}</p>
             </div>
           </div>
           {lost.map((p) => (
             <section key={p.id}>
-              <h2 className="text-lg font-extrabold tracking-tight" dir="auto">{p.heading || t.lectures.keyTerms}</h2>
-              <ul className="notes-points mt-1.5 space-y-2">{p.items.map((x) => <li key={x.key} dir="auto">{x.term && <><strong><RichInline text={x.term} /></strong>: </>}<RichInline text={x.text} /></li>)}</ul>
+              <h2 className="text-xl font-extrabold tracking-tight" dir="auto">{p.heading || t.lectures.keyTerms}</h2>
+              <ul className="notes-points mt-1 space-y-2">{p.items.map((x) => <li key={x.key} dir="auto">{x.term && <><strong><RichInline text={x.term} /></strong>: </>}<RichInline text={x.text} /></li>)}</ul>
             </section>
           ))}
           {lost.length > 0 && (

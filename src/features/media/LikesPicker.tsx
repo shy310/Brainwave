@@ -14,10 +14,10 @@ export const LikesRow = ({ disabled }: { disabled?: boolean }) => {
     <details className="group">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl text-sm [&::-webkit-details-marker]:hidden">
         <span className="shrink-0 font-semibold">{tl.title}</span>
-        <span className="min-w-0 flex-1 truncate text-muted" dir="auto">{likes.length ? likes.join(', ') : tl.none}</span>
+        <span className="min-w-0 flex-1 line-clamp-2 [overflow-wrap:anywhere] text-muted" dir="auto">{likes.length ? likes.join(', ') : tl.none}</span>
         <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:-scale-y-100" aria-hidden="true" />
       </summary>
-      <div className="pt-1.5"><LikesPicker disabled={disabled} /></div>
+      <div className="pt-1"><LikesPicker disabled={disabled} /></div>
     </details>
   );
 };
@@ -45,7 +45,7 @@ export const LikesPicker = ({ disabled }: { disabled?: boolean }) => {
       {likes.length > 0 && (
         <ul ref={list} className="flex flex-wrap gap-2" aria-label={tl.title}>
           {likes.map((like) => (
-            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-xl bg-surface-2 ps-3.5 text-sm font-semibold text-link dark:border-brand-700 ">
+            <li key={like} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-xl bg-surface-2 ps-4 text-sm font-semibold text-link dark:border-brand-700 ">
               <bdi className="min-w-0 [overflow-wrap:anywhere]">{like}</bdi>
               <button type="button" aria-label={tl.remove(like)} disabled={disabled}
                 onClick={() => { setLikes(likes.filter((l) => l !== like)); setTimeout(() => box.current?.focus({ preventScroll: true }), 0); }}

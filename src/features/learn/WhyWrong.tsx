@@ -87,7 +87,7 @@ export const WhyWrong = ({ facts, now }: { facts: Omit<WhyWrongInput, 'followUps
   }
 
   return (
-    <section aria-label={tw.title} className="space-y-3 border-t-2 border-line pt-4 animate-fade-in">
+    <section aria-label={tw.title} className="space-y-3 pt-4 animate-fade-in">
       <h3 ref={title} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none">{tw.title}</h3>
       <div className="space-y-3" aria-live="polite" aria-busy={streaming}>
         {turns.map((turn, i) => turn.role === 'user' ? (

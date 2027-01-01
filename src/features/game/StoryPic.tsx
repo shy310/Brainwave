@@ -31,7 +31,7 @@ export const StoryPic = ({ pic, values, solved, names, groups }: { pic: Pic; val
   const who = (t: Tag, bar: React.ReactNode) => (
     <span className="flex items-center gap-2">
       {names && <span className="w-12 shrink-0 truncate text-start text-sm font-semibold">{t === 'a' ? names.first : names.other}</span>}
-      <span className="flex min-w-0 flex-1 gap-0.5">{bar}</span>
+      <span className="flex min-w-0 flex-1 gap-1">{bar}</span>
     </span>
   );
   if (pic.shape === 'parts') {
@@ -50,7 +50,7 @@ export const StoryPic = ({ pic, values, solved, names, groups }: { pic: Pic; val
       {/* The difference is no bar of its own: a bridge up to the end of the longer one. */}
       <span className="flex min-w-0 flex-1 items-center"><span className="h-0.5 min-w-1 flex-1 bg-fg/50" /><TagSign tag={pic.gap} value={v(pic.gap)} className="text-lg" /><span className="h-0.5 min-w-1 flex-1 bg-fg/50" /><span className="h-7 w-0.5 bg-fg/50" /></span></>);
     // The one the story begins with stands on top, so that two pictures differ only in who has more.
-    return <span className="flex flex-col gap-1.5">{pic.long === 'a' ? <>{long}{short}</> : <>{short}{long}</>}</span>;
+    return <span className="flex flex-col gap-2">{pic.long === 'a' ? <>{long}{short}</> : <>{short}{long}</>}</span>;
   }
   if (pic.shape === 'times') {
     const times = values ? n(pic.times) : 3;
@@ -60,13 +60,13 @@ export const StoryPic = ({ pic, values, solved, names, groups }: { pic: Pic; val
     </span>);
     const short = who(pic.one, <><Bar tag={pic.one} value={v(pic.one)} share={1 / times} />
       <span className="flex items-center gap-1 ps-2 text-lg font-extrabold tracking-tight" dir="ltr">×<TagSign tag={pic.times} value={v(pic.times)} /></span></>);
-    return <span className="flex flex-col gap-1.5">{pic.many === 'a' ? <>{long}{short}</> : <>{short}{long}</>}</span>;
+    return <span className="flex flex-col gap-2">{pic.many === 'a' ? <>{long}{short}</> : <>{short}{long}</>}</span>;
   }
   const count = values ? n(pic.count) : 4;
   return (
     <span className="flex flex-col gap-1">
       <Bar tag={pic.total} value={v(pic.total)} share={1} />
-      <span className="flex gap-0.5">{Array.from({ length: count }, (_, i) => <Bar key={i} tag={pic.each} value={v(pic.each)} share={1} className="shrink!" />)}</span>
+      <span className="flex gap-1">{Array.from({ length: count }, (_, i) => <Bar key={i} tag={pic.each} value={v(pic.each)} share={1} className="shrink!" />)}</span>
       <span className="flex items-center gap-2 text-sm font-semibold"><TagSign tag={pic.count} value={v(pic.count)} className="text-base" />{groups}</span>
     </span>
   );

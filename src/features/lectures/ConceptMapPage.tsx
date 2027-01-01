@@ -75,7 +75,7 @@ export default function ConceptMapPage() {
       <UnsavedNote id={id} />
 
       {!map && (
-        <div className="flex flex-col items-start gap-6 border-t-[1.5px] border-line pt-6">
+        <div className="flex flex-col items-start gap-6 pt-6">
           <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
             ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
@@ -178,7 +178,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-brand-300)" strokeWidth={2} />
                   {e.label && (
                     <foreignObject x={(a.x + b.x) / 2 - 60} y={(a.y + b.y) / 2 - 11} width={120} height={22} className="pointer-events-none overflow-visible">
-                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-1.5 text-center text-[0.6875rem] leading-[22px] text-muted" dir="auto">{e.label}</div>
+                      <div className="mx-auto w-fit max-w-[120px] truncate rounded-xl bg-bg px-2 text-center text-[0.6875rem] leading-[22px] text-muted" dir="auto">{e.label}</div>
                     </foreignObject>
                   )}
                 </g>
@@ -204,7 +204,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
             })}
           </g>
         </svg>
-        <div className="absolute bottom-3 end-3 flex flex-col gap-1.5">
+        <div className="absolute bottom-3 end-3 flex flex-col gap-2">
           {[{ icon: Plus, label: tm.zoomIn, act: () => zoom(1.25) }, { icon: Minus, label: tm.zoomOut, act: () => zoom(0.8) }, { icon: Maximize, label: tm.reset, act: () => setView({ scale: 1, x: 0, y: 0 }) }].map((b) => (
             <button key={b.label} type="button" onClick={b.act} aria-label={b.label} title={b.label}
               className="press flex size-11 items-center justify-center rounded-xl bg-navy text-white hover:bg-brand-800">
@@ -214,7 +214,7 @@ const MapView = ({ map, title, selected, onSelect, busy }: { map: ConceptMap; ti
         </div>
       </div>
       {node && (
-        <section className="space-y-2 border-t-[1.5px] border-line pt-4 animate-fade-in" aria-live="polite">
+        <section className="space-y-2 pt-4 animate-fade-in" aria-live="polite">
           <h2 className="text-xl font-extrabold tracking-tight" dir="auto"><RichInline text={node.label} /></h2>
           {node.note && <p className="text-[1.0625rem]" dir="auto"><RichInline text={node.note} /></p>}
           <LinkChips map={map} id={node.id} onSelect={onSelect} />
@@ -230,15 +230,15 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
   const links = map.edges.filter((e) => e.from === id || e.to === id);
   if (!links.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-sm">
+    <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-muted">{t.lectures.map.links}:</span>
       {links.map((e, i) => {
         const other = byId.get(e.from === id ? e.to : e.from);
         if (!other) return null;
         const body = <><span dir="auto"><RichInline text={other.label} /></span>{e.label && <span className="text-muted" dir="auto"> · {e.label}</span>}</>;
         return onSelect
-          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-xl bg-surface-2 px-2.5 py-0.5 hover:bg-line">{body}</button>
-          : <span key={i} className="rounded-xl bg-surface-2 px-2.5 py-0.5">{body}</span>;
+          ? <button key={i} type="button" onClick={() => onSelect(other.id)} className="rounded-xl bg-surface-2 px-2 py-1 hover:bg-line">{body}</button>
+          : <span key={i} className="rounded-xl bg-surface-2 px-2 py-1">{body}</span>;
       })}
     </div>
   );
@@ -248,7 +248,7 @@ const LinkChips = ({ map, id, onSelect }: { map: ConceptMap; id: string; onSelec
 const MapList = ({ map }: { map: ConceptMap }) => {
   const order = { main: 0, concept: 1, detail: 2 } as const;
   return (
-    <div className="border-t-[1.5px] border-line pt-4">
+    <div className="pt-4">
       <ul className="space-y-3">
         {[...map.nodes].sort((a, b) => order[a.kind] - order[b.kind]).map((n) => (
           <li key={n.id} className="space-y-1">

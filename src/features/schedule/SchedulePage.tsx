@@ -77,11 +77,11 @@ export default function SchedulePage() {
   if (!slots) return <Loading label={t.common.loading} />;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-8">
       <ToolHero tool="schedule" back={{ to: '/study', label: t.nav.study }} title={ts.title} subtitle={ts.subtitle} />
 
       {notificationsSupported() && (
-        <section className="space-y-2 border-y-[1.5px] border-line py-4">
+        <section className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
             <Bell className="size-6 text-link" aria-hidden="true" />
             <p className="min-w-0 flex-1 basis-48 font-semibold">{allowed ? ts.enabled : ts.enableWhy}</p>
@@ -100,16 +100,19 @@ export default function SchedulePage() {
         <ul className="cards">
           {slots.map((s) => (
             <li key={s.id}>
-              <div className="flex min-h-16 items-center gap-4 border-b-[1.5px] border-line py-3">
-                <div className="w-28 shrink-0 max-sm:w-20">
+              <div className="flex min-h-16 items-center gap-2 py-3 sm:gap-4">
+                {/* On a phone the day and the time stand above the name: beside it there is no room for its words. */}
+                <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+                <div className="shrink-0 max-sm:flex max-sm:gap-2 sm:w-28">
                   <p className="font-semibold">{weekdayName(s.weekday, locale, 'short')}</p>
                   <p className="tabular-nums text-muted" dir="ltr">{s.starts}–{s.ends}</p>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-bold" dir="auto">{s.name}</p>
-                  <p className="truncate text-sm text-muted">
+                  <p className="line-clamp-2 [overflow-wrap:anywhere] text-lg font-bold" dir="auto">{s.name}</p>
+                  <p className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted">
                     {ts.remindOption(s.remindMinutes)}{s.folderId && folders.find((f) => f.id === s.folderId) ? ` · ${folders.find((f) => f.id === s.folderId)!.name}` : ''}
                   </p>
+                </div>
                 </div>
                 <Button variant="ghost" size="icon" aria-label={`${ts.edit}: ${s.name}`} onClick={() => { setDraft({ ...s }); setError(''); }}>
                   <Pencil className="size-4" aria-hidden="true" />
@@ -124,7 +127,7 @@ export default function SchedulePage() {
       )}
 
       {draft ? (
-        <section className="border-t-[1.5px] border-line pt-5">
+        <section className="pt-4">
           <form onSubmit={save} className="space-y-4">
             <Field label={ts.name}>
               {(id) => <Input id={id} value={draft.name} maxLength={80} placeholder={ts.namePlaceholder} dir="auto" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
@@ -160,7 +163,7 @@ export default function SchedulePage() {
               )}
             </div>
             {error && <Alert tone="error">{error}</Alert>}
-            <div className="flex gap-2">
+            <div data-main className="flex gap-2">
               <Button type="submit">{ts.save}</Button>
               <Button variant="secondary" onClick={() => { setDraft(null); setError(''); }}>{t.common.cancel}</Button>
             </div>

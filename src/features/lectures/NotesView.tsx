@@ -22,27 +22,27 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
   return (
     <>
       {/* No box: the page is the paper. 18px, at most 680px wide, the summary first in larger letters. */}
-      <article className="notes-doc min-w-0 max-w-[42.5rem] space-y-11 text-[1.125em] leading-[1.68] [overflow-wrap:anywhere] print:max-w-none print:space-y-6 print:text-[1em]">
+      <article className="notes-doc min-w-0 max-w-[42.5rem] space-y-8 text-[1.125em] leading-[1.68] [overflow-wrap:anywhere] print:max-w-none print:space-y-6 print:text-[1em]">
           <section className="break-inside-avoid">
             <h2 data-read="hs" className="sr-only print:not-sr-only print:mb-1 print:font-bold">{t.lectures.summary}</h2>
             <div data-block="summary" data-read="summary" className="text-[1.14em] font-medium leading-[1.52] text-fg big:text-[1em]"><Rich text={notes.summary} /></div>
           </section>
           {notes.sections.map((s, i) => (
             <section key={i} className="break-inside-avoid">
-              <h2 data-read={`h${i}`} className={cn(HEAD, 'mb-3.5 flex scroll-mt-24 gap-3.5')} dir="auto">
+              <h2 data-read={`h${i}`} className={cn(HEAD, 'mb-3 flex scroll-mt-24 gap-3')} dir="auto">
                 <span aria-hidden="true" className="min-w-[.7em] shrink-0 text-link print:text-current">{i + 1}</span>
                 <span className="min-w-0">{s.heading}</span>
               </h2>
-              <ul className="notes-points space-y-2.5">{s.points.map((p, j) => <li key={j} dir="auto" data-block={`s${i}.${j}`} data-read={`s${i}.${j}`}><RichInline text={p} /></li>)}</ul>
+              <ul className="notes-points space-y-2">{s.points.map((p, j) => <li key={j} dir="auto" data-block={`s${i}.${j}`} data-read={`s${i}.${j}`}><RichInline text={p} /></li>)}</ul>
               {s.visual && <NoteVisual visual={s.visual} readAs={`v${i}`} />}
             </section>
           ))}
           {notes.keyTerms.length > 0 && (
             <section className="break-inside-avoid">
               <h2 data-read="hk" className={cn(HEAD, 'mb-4 scroll-mt-24')}>{t.lectures.keyTerms}</h2>
-              <dl className="border-t-[1.5px] border-line">
+              <dl className="lines">
                 {notes.keyTerms.map((k, i) => (
-                  <div key={i} data-read={`k${i}`} className="min-w-0 scroll-mt-24 break-inside-avoid border-b-[1.5px] border-line py-3 sm:grid sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5">
+                  <div key={i} data-read={`k${i}`} className="min-w-0 scroll-mt-24 break-inside-avoid py-3 sm:grid sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
                     <dt className="font-bold" dir="auto"><RichInline text={k.term} /></dt>
                     <dd className="text-[0.95em] leading-[1.55] text-muted" dir="auto" data-block={`k${i}`}><RichInline text={k.definition} /></dd>
                   </div>
@@ -54,7 +54,7 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
             <section>
               <h2 data-read="hp" className={cn(HEAD, 'mb-1 scroll-mt-24')}>{t.lectures.practice}</h2>
               <p className="mb-4 text-[0.9em] text-muted print:hidden">{t.lectures.practiceHint}</p>
-              <ol className="list-decimal space-y-5 ps-7 marker:font-extrabold marker:text-link">
+              <ol className="list-decimal space-y-4 *:ms-6 marker:font-extrabold marker:text-link">
                 {notes.practice.map((p, i) => <PracticeItem key={i} readAs={`p${i}`} question={p.question} answer={p.answer} />)}
               </ol>
             </section>
@@ -62,13 +62,13 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
           {!!notes.mistakes?.length && (
             <section className="break-inside-avoid">
               <h2 data-read="hm" className={cn(HEAD, 'mb-3 scroll-mt-24')}>{t.lectures.mistakes}</h2>
-              <ul className="notes-points notes-points-warn space-y-2.5">{notes.mistakes.map((m, i) => <li key={i} dir="auto" data-read={`m${i}`}><RichInline text={m} /></li>)}</ul>
+              <ul className="notes-points notes-points-warn space-y-2">{notes.mistakes.map((m, i) => <li key={i} dir="auto" data-read={`m${i}`}><RichInline text={m} /></li>)}</ul>
             </section>
           )}
           {notes.reminders.length > 0 && (
             <Alert className="break-inside-avoid">
               <p data-read="hr" className="mb-1 font-semibold">{t.lectures.reminders}</p>
-              <ul className="list-disc space-y-1 ps-5">{notes.reminders.map((r, i) => <li key={i} dir="auto" data-read={`r${i}`}>{r}</li>)}</ul>
+              <ul className="list-disc space-y-1 *:ms-4">{notes.reminders.map((r, i) => <li key={i} dir="auto" data-read={`r${i}`}>{r}</li>)}</ul>
             </Alert>
           )}
       </article>
@@ -76,9 +76,9 @@ export const NotesView = ({ notes }: { notes: Notes }) => {
         <nav aria-label={t.lectures.relatedTopics} className="print:hidden">
           <h2 className="text-xl font-extrabold tracking-tight">{t.lectures.relatedTopics}</h2>
           <p className="text-muted">{t.lectures.relatedTopicsHint}</p>
-          <ul className="mt-2 border-t-[1.5px] border-line">
+          <ul className="mt-2 lines">
             {topics.map((ref) => (
-              <li key={ref.topic.id} className="border-b-[1.5px] border-line">
+              <li key={ref.topic.id}>
                 <Link to={`/learn/topic/${ref.topic.id}`} className="group flex min-h-13 items-center gap-3 rounded-md py-2 font-semibold hover:text-link">
                   <BookOpen className="size-6 shrink-0 text-link" aria-hidden="true" />{ref.topic.title[locale]}
                 </Link>

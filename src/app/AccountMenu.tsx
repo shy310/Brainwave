@@ -31,10 +31,10 @@ export const AccountMenu = () => {
       >
         {initial}
       </button>
-      <Pop anchor={button} open={open} onClose={close} align="end" role="menu" label={t.nav.account} focus='[role="menuitem"]' className="w-60 p-1.5">
+      <Pop anchor={button} open={open} onClose={close} align="end" role="menu" label={t.nav.account} focus='[role="menuitem"]' className="w-60 p-2">
         <div role="none" onKeyDown={menuKeys}>
           <p className="truncate px-3 py-2 text-sm font-medium"><bdi>{profile?.display_name}</bdi></p>
-          <div className="flex items-center gap-1 border-b-[1.5px] border-line px-1 pb-1.5 mb-1.5 lg:hidden"><ThemeToggle /><LanguageToggle /></div>
+          <div className="flex items-center gap-1 px-1 pb-1 mb-1 lg:hidden"><ThemeToggle /><LanguageToggle /></div>
           <Link role="menuitem" to="/settings" onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded-xl px-3 py-3 outline-none hover:bg-surface-2 focus-visible:bg-surface-2">
             <Settings className="size-5" aria-hidden="true" /> {t.nav.settings}

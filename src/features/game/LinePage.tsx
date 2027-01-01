@@ -102,10 +102,10 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
   const list = tasks.slice(0, LINE_ROUNDS).map((x) => placed.findLast((y) => y.x === x)!);
   const after = LINE_PARTS[(LINE_PARTS.indexOf(part) + 1) % LINE_PARTS.length];
   return (
-    <section className="animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7">
+    <section className="animate-fade-in space-y-4 card">
       <WaveHere />
       <div>
-        <h2 ref={title} tabIndex={-1} className="mt-2 text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
+        <h2 ref={title} tabIndex={-1} className="mt-2 text-xl font-extrabold leading-tight tracking-tight outline-none">{tx.done(list.filter((y) => y.mark === 'right').length, LINE_ROUNDS)}</h2>
         <p className="mt-1 max-w-prose text-muted">{tx.doneBody[part]}</p>
       </div>
       <ol className="space-y-1">
@@ -122,7 +122,7 @@ const Round = ({ part, tx, go }: { part: LinePart; tx: LineTexts; go: (p: LinePa
           </li>
         ))}
       </ol>
-      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted" aria-hidden="true">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted" aria-hidden="true">
         <span className="inline-flex items-center gap-2"><span className="size-3.5 rounded-full border-2 border-brand-950 bg-accent-400" />{tx.place}</span>
         <span className="inline-flex items-center gap-2"><span className="h-4 w-1 rounded-full bg-brand-600 dark:bg-brand-400" />{tx.yours}</span>
       </p>
@@ -180,9 +180,9 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
       <div className="flex items-center gap-4">
         <div className="me-auto min-w-0">
           <p className="text-sm text-muted">{at < LINE_ROUNDS ? tx.step(at + 1, LINE_ROUNDS) : tx.again1}</p>
-          <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none sm:text-2xl"><span className="sr-only">{inline(x, comma)}. </span>{tx.ask}</h2>
+          <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold tracking-tight outline-none"><span className="sr-only">{inline(x, comma)}. </span>{tx.ask}</h2>
         </div>
-        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-[1.25rem] bg-accent-400 px-4 text-4xl font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
+        <span aria-hidden="true" data-testid="line-number" data-value={valueOf(x)} className="flex h-20 min-w-20 shrink-0 items-center justify-center rounded-[var(--radius-card)] bg-accent-400 px-4 text-4xl font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
       </div>
 
       {/* The line runs from left to right in every language, like the numbers in a school book. */}
@@ -210,7 +210,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
           {done && (
             <span className="stage-pop absolute top-1/2 flex w-0 flex-col items-center" style={{ left: `${place(part, valueOf(x))}%`, animationDelay: '350ms' } as CSSProperties}>
               <span className="-mt-2 size-4 shrink-0 rounded-full border-2 border-[#0b2559] bg-accent-400" />
-              <span className="mt-11 rounded-xl bg-accent-400 px-2 py-0.5 text-lg font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
+              <span className="mt-8 rounded-xl bg-accent-400 px-2 py-1 text-lg font-extrabold tracking-tight text-brand-950"><Num x={x} comma={comma} /></span>
             </span>
           )}
         </div>
@@ -222,7 +222,7 @@ const Task = ({ part, x, at, last, done, tx, comma, onPlaced, onNext }: {
             <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><Mark mark={done.mark} />{tx.mark[done.mark]}</p>
             {done.mark !== 'right' && <p className="font-semibold">{tx.miss[missOf(part, x, done.at)](x)}</p>}
             <p>{tx.why(x)}</p>
-            {others.length > 0 && <p className="flex flex-wrap items-center gap-2 text-muted">{tx.same} {others.map((o) => <Num key={inline(o)} x={o} comma={comma} className="rounded-lg bg-surface-2 px-2.5 py-0.5 text-lg font-bold text-fg" />)}</p>}
+            {others.length > 0 && <p className="flex flex-wrap items-center gap-2 text-muted">{tx.same} {others.map((o) => <Num key={inline(o)} x={o} comma={comma} className="rounded-lg bg-surface-2 px-2 py-1 text-lg font-bold text-fg" />)}</p>}
           </div>
           <Button ref={onward} size="lg" className="w-full sm:w-auto" onClick={onNext}>{last ? tx.result : tx.next}<ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden="true" /></Button>
         </>

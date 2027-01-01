@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { useTabTitle } from './tabTitle';
+import { paintStatusBar } from './statusBar';
 import { Wave } from './Wave';
 
 const KEY = 'bw.scroll', MOST = 50, WAIT = 3000;
@@ -21,6 +22,7 @@ export const PageTop = () => {
   const settling = useRef(false);
   at.current ??= load();
   useTabTitle();
+  useEffect(paintStatusBar, [pathname]);
 
   useLayoutEffect(() => {
     const before = page.current;

@@ -20,7 +20,7 @@ import { dateLocale } from '@shared/locales';
 import { PARENT_TEXTS } from './parentTexts';
 
 type Recording = { lecture: string; url: string };
-const H1 = 'text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]';
+const H1 = 'text-title font-extrabold tracking-tight';
 const COUNTED = ['lectures', 'media', 'essays', 'card_reviews', 'mistakes', 'topic_progress', 'study_days', 'exams', 'deadlines', 'class_slots', 'grader_tasks', 'ai_reports'] as const;
 
 /** Where the link in our email leads: a parent looks, says yes or no, and later sees or deletes what their child has here. */
@@ -60,9 +60,9 @@ export default function ParentPage() {
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-2xl rounded-[1.75rem] bg-surface p-5 sm:p-9 max-sm:mx-3">
+      <main id="main" className="mx-auto max-w-2xl rounded-[var(--radius-card)] bg-surface p-4 sm:p-8 max-sm:mx-3">
         {body}
-        <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t-[1.5px] border-line pt-5 text-muted">
+        <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 pt-4 text-muted">
           <Link to="/privacy" className="font-medium text-link underline underline-offset-4">{tx.privacy}</Link>
           {support && <span>{tx.contact(`\u2066${support}\u2069`)}</span>}
         </p>
@@ -95,7 +95,7 @@ const Decide = ({ view, token, onYes, onLost, onGone }: { view: ParentView; toke
   return (
     <div className="space-y-6">
       <div><h1 className={H1}>{tx.askTitle}</h1><Account view={view} /></div>
-      <ul className="divide-y-[1.5px] divide-line border-y-[1.5px] border-line">{tx.what.map((line) => <li key={line} className="py-3 leading-relaxed">{line}</li>)}</ul>
+      <ul className="lines">{tx.what.map((line) => <li key={line} className="py-3 leading-relaxed">{line}</li>)}</ul>
       {failed && <Alert tone="error">{tx.failed}</Alert>}
       <Button size="lg" loading={busy} onClick={() => void yes()}>{tx.yes}</Button>
       {view.until && <p className="text-muted">{tx.until(day(view.until))}</p>}
@@ -142,7 +142,7 @@ const TheirData = ({ view, token, onGone }: { view: ParentView; token: string; o
       {!data && <Button size="lg" loading={state === 'busy'} onClick={() => void show()}>{state === 'busy' ? tx.loading : tx.show}</Button>}
       {data && (
         <>
-          <dl className="divide-y-[1.5px] divide-line border-y-[1.5px] border-line">
+          <dl className="lines">
             <Line label={tx.name} value={<bdi>{String(rows('profiles')[0]?.display_name || '–')}</bdi>} />
             <Line label={tx.grade} value={grade && (GRADES as readonly string[]).includes(grade) ? t.grades[grade] : '–'} />
             {COUNTED.map((k) => <Line key={k} label={tx.counts[k]} value={rows(k).length || tx.none} />)}
@@ -150,14 +150,14 @@ const TheirData = ({ view, token, onGone }: { view: ParentView; token: string; o
           {data.lectures.length > 0 && (
             <section>
               <h2 className="text-xl font-extrabold tracking-tight">{tx.counts.lectures}</h2>
-              <ul className="mt-2 divide-y-[1.5px] divide-line">{data.lectures.map((l) => <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2.5"><bdi className="min-w-0 break-words font-semibold">{l.title || t.lectures.untitled}</bdi><span className="text-muted">{day(l.created_at)}</span></li>)}</ul>
+              <ul className="mt-2 lines">{data.lectures.map((l) => <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2"><bdi className="min-w-0 break-words font-semibold">{l.title || t.lectures.untitled}</bdi><span className="text-muted">{day(l.created_at)}</span></li>)}</ul>
             </section>
           )}
           {recordings.length > 0 && (
             <section>
               <h2 className="text-xl font-extrabold tracking-tight">{tx.recordings}</h2>
               <p className="text-muted">{tx.recordingsBody}</p>
-              <ul className="mt-2 divide-y-[1.5px] divide-line">{recordings.map((r) => <li key={r.url} className="py-2.5"><a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-link underline underline-offset-4"><bdi>{title(r.lecture)}</bdi></a></li>)}</ul>
+              <ul className="mt-2 lines">{recordings.map((r) => <li key={r.url} className="py-2"><a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-link underline underline-offset-4"><bdi>{title(r.lecture)}</bdi></a></li>)}</ul>
             </section>
           )}
           <div className="space-y-2">
@@ -171,7 +171,7 @@ const TheirData = ({ view, token, onGone }: { view: ParentView; token: string; o
     </div>
   );
 };
-const Line = ({ label, value }: { label: string; value: ReactNode }) => <div className="flex justify-between gap-4 py-2.5"><dt className="text-muted">{label}</dt><dd className="min-w-0 break-words text-end font-semibold">{value}</dd></div>;
+const Line = ({ label, value }: { label: string; value: ReactNode }) => <div className="flex justify-between gap-4 py-2"><dt className="text-muted">{label}</dt><dd className="min-w-0 break-words text-end font-semibold">{value}</dd></div>;
 
 /** Two steps, because nobody can bring it back. */
 const Remove = ({ label, token, onGone }: { label: string; token: string; onGone: () => void }) => {
@@ -184,7 +184,7 @@ const Remove = ({ label, token, onGone }: { label: string; token: string; onGone
   };
   if (step === 'closed') return <div><Button variant="secondary" onClick={() => setStep('asking')}>{label}</Button></div>;
   return (
-    <section className="space-y-3 border-t-[1.5px] border-line pt-5">
+    <section className="space-y-3 pt-4">
       <h2 className="text-xl font-extrabold tracking-tight">{tx.remove}</h2>
       <p>{tx.removeBody}</p>
       {step === 'failed' && <Alert tone="error">{tx.failed}</Alert>}
@@ -208,7 +208,7 @@ const NewLink = ({ title, text }: { title: string; text: string }) => {
     try { await postApi('/api/parent/link', { email: email.trim(), locale }); setState('sent'); } catch { setState('failed'); }
   };
   return (
-    <form onSubmit={send} noValidate className="space-y-5">
+    <form onSubmit={send} noValidate className="space-y-4">
       <div><h1 className={H1}>{title}</h1><p className="mt-2 text-[1.0625rem] text-muted">{text}</p></div>
       {state === 'sent' ? <Alert tone="success">{tx.linkSent}</Alert> : (
         <>

@@ -54,7 +54,7 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy p-0 text-white backdrop:bg-brand-950">
       <div className="mx-auto flex h-full max-w-xl flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1"><h2 className="text-lg font-extrabold tracking-tight leading-tight">{tx.title}</h2>{card && step !== 'hand' && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
+          <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold tracking-tight leading-tight">{tx.title}</h2>{card && step !== 'hand' && <p className="text-sm tabular-nums text-white/75">{left}</p>}</div>
           <button type="button" aria-label={tx.close} title={tx.close} onClick={onClose} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"><X className="size-5" aria-hidden="true" /></button>
         </div>
 
@@ -69,7 +69,7 @@ export const QuizMe = ({ card, turn, left, onAnswer, onClose }: {
               </div>
             ) : step === 'hand' ? <>
               <div><p className="text-2xl font-extrabold tracking-tight">{tx.hand}</p><p className="mt-1 text-white/85">{tx.body}</p></div>
-              <ol className="space-y-3 border-t-[1.5px] border-white/25 pt-4">
+              <ol className="space-y-3 pt-2">
                 {tx.rules.map((r, i) => (
                   <li key={r} className="flex items-start gap-3"><span aria-hidden="true" className="w-5 shrink-0 text-xl font-extrabold leading-tight text-[#8fbcff]">{i + 1}</span><span>{r}</span></li>
                 ))}

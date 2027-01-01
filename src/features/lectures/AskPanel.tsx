@@ -121,14 +121,14 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
       {chip && !open && (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => askAbout(chip.text)}
           style={{ left: chip.x, top: chip.y }}
-          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-xl bg-fg px-3.5 py-2 text-[0.9375rem] font-semibold text-bg shadow-[var(--shadow-float)] print:hidden">
+          className="fixed z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-xl bg-fg px-4 py-2 text-[0.9375rem] font-semibold text-bg shadow-[var(--shadow-float)] print:hidden">
           <MessageCircleQuestion className="size-4" aria-hidden="true" />{ta.aboutSelection}
         </button>
       )}
 
       {!open && !hidden && !handle && (
         <button ref={(el) => { opener.current = el; }} type="button" onClick={() => setOpen(true)}
-          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 font-medium text-white hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
+          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-4 font-medium text-white hover:bg-brand-700 md:bottom-6 md:end-6 print:hidden">
           <MessageCircleQuestion className="size-5" aria-hidden="true" />{ta.open}
         </button>
       )}
@@ -141,7 +141,7 @@ export const AskPanel = ({ lecture, sessionKey, context, within, hidden, handle 
             className="pointer-events-auto flex h-full w-full flex-col bg-bg animate-panel-in sm:max-w-md sm:border-s-[1.5px] sm:border-line">
             {/* With large text the name keeps a line of its own and the buttons go under it. */}
             <div className="flex flex-wrap items-center gap-2 border-b-[1.5px] border-line px-4 py-3">
-              <h2 className="min-w-0 flex-[1_1_7rem] text-lg font-extrabold leading-tight">{ta.title}</h2>
+              <h2 className="min-w-0 flex-[1_1_7rem] text-xl font-extrabold leading-tight">{ta.title}</h2>
               <div className="ms-auto flex items-center gap-2">
               {count > 0 && <Button variant="ghost" size="icon" aria-label={t.tutor.newChat} title={t.tutor.newChat} onClick={() => chat.current?.reset()}><Plus className="size-5" aria-hidden="true" /></Button>}
               <Button variant="secondary" size="sm" icon={<AudioLines className="size-4" />} onClick={() => setTalking(true)}>{t.tutor.talk.open}</Button>

@@ -34,7 +34,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Afterwards you choose: keep the recording or delete it. A kept recording is private to you.',
         'Before you record a class, ask your teacher if that’s okay.',
       ] },
-      { q: 'What happens when I speak to the app?', a: [
+      { q: 'What happens when I speak?', a: [
         'When you ask something out loud, your browser or phone turns your voice into words. It may send the sound to the company that makes it, for example Google, Microsoft or Apple. We only get the words.',
         'In the game “See your voice” the sound doesn’t leave your device.',
       ] },
@@ -94,7 +94,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'אחר כך בוחרים: לשמור את ההקלטה או למחוק אותה. הקלטה שנשמרה פתוחה רק לכם.',
         'לפני שמקליטים שיעור, כדאי לשאול את המורה אם זה בסדר.',
       ] },
-      { q: 'מה קורה כשמדברים אל האפליקציה?', a: [
+      { q: 'מה קורה כשמדברים?', a: [
         'כששואלים בקול, הדפדפן או הטלפון הופכים את הקול למילים. ייתכן שהם שולחים את הקול לחברה שמייצרת אותם, למשל Google, Microsoft או Apple. אלינו מגיעות רק המילים.',
         'במשחק ”לראות את הקול“ הקול לא יוצא מהמכשיר.',
       ] },
@@ -154,7 +154,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'بعد ذلك تختار: الاحتفاظ بالتسجيل أو حذفه. التسجيل المحفوظ خاص بك وحدك.',
         'قبل تسجيل حصة، اسأل معلمك إن كان ذلك مسموحًا.',
       ] },
-      { q: 'ماذا يحدث عندما أتحدث إلى التطبيق؟', a: [
+      { q: 'ماذا يحدث عندما أتحدث؟', a: [
         'عندما تسأل بصوتك، يحوّل المتصفح أو الهاتف صوتك إلى كلمات. وقد يرسل الصوت إلى الشركة التي تصنعه، مثل Google أو Microsoft أو Apple. لا يصلنا إلا الكلمات.',
         'في لعبة «انظر إلى صوتك» لا يغادر الصوت جهازك.',
       ] },
@@ -214,7 +214,7 @@ export const PRIVACY: Record<Locale, PrivacyText> = {
         'Потом вы решаете: сохранить запись или удалить. Сохранённая запись доступна только вам.',
         'Прежде чем записывать урок, спросите разрешения у учителя.',
       ] },
-      { q: 'Что происходит, когда я говорю с приложением?', a: [
+      { q: 'Что происходит с голосом?', a: [
         'Когда вы спрашиваете вслух, браузер или телефон превращает голос в слова. При этом он может отправить звук своему производителю, например Google, Microsoft или Apple. К нам попадают только слова.',
         'В игре «Увидеть свой голос» звук не покидает устройство.',
       ] },

@@ -38,7 +38,7 @@ export default function SharedLecturePage() {
           <div className="ms-auto"><LanguageToggle /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-3xl rounded-[1.75rem] bg-surface p-5 sm:p-9 space-y-6 print:p-0 max-sm:mx-3">
+      <main id="main" className="mx-auto max-w-3xl rounded-[var(--radius-card)] bg-surface p-4 sm:p-8 space-y-6 print:p-0 max-sm:mx-3">
         {failed && <NoConnection onRetry={retry} hint={t.errors.noConnectionShared} />}
         {!failed && lecture === undefined && <Loading label={t.common.loading} />}
         {lecture === null && <Alert tone="error">{t.lectures.share.notFound}</Alert>}
@@ -46,11 +46,11 @@ export default function SharedLecturePage() {
           <>
             <header className="space-y-1">
               <p className="text-sm font-medium text-link">{t.lectures.share.madeWith}</p>
-              <h1 className="text-3xl font-extrabold tracking-tight" dir="auto">{lectureTitle(lecture, t.lectures.untitled, locale)}</h1>
+              <h1 className="text-title font-extrabold tracking-tight" dir="auto">{lectureTitle(lecture, t.lectures.untitled, locale)}</h1>
             </header>
             <ReadingTools id={`shared.${token}`} parts={parts}><NotesView notes={lecture.notes} /></ReadingTools>
             {lecture.flashcards && lecture.flashcards.cards.length > 0 && (
-              <section className="space-y-4 border-t-[1.5px] border-line pt-5 print:hidden">
+              <section className="space-y-4 pt-4 print:hidden">
                 <h2 className="text-xl font-extrabold tracking-tight">{t.lectures.tabsView.cards}</h2>
                 <FlashcardDeck deck={lecture.flashcards} />
               </section>

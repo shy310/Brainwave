@@ -20,9 +20,9 @@ const tenth = (n: number, comma = false) => say(comma ? `0,${n}` : `0.${n}`);
 
 export const LINE_TEXTS: Record<Locale, LineTexts> = {
   en: {
-    part: 'What to place', parts: { fractions: 'Fractions', above: 'Past 1', names: 'Decimals and %', below: 'Below 0' },
+    part: 'What to place', parts: { fractions: 'Fractions', above: 'Past 1', names: 'Decimals', below: 'Below 0' },
     ask: 'Where does it belong?', how: 'Tap the line, or drag Wave along it.', line: 'Place on the line', at: (p, a, b) => `${p}% of the way from ${a} to ${b}`,
-    cut: 'Show the parts', here: 'Here!', next: 'Next', result: 'See all six', step: (n, all) => `${n} of ${all}`, again1: 'Once more',
+    cut: 'Parts', here: 'Here!', next: 'Next', result: 'See all six', step: (n, all) => `${n} of ${all}`, again1: 'Once more',
     mark: { right: 'Right on it!', close: 'Close!', far: 'Not there yet.' },
     miss: {
       line: (x) => `This line goes to 2, not to 1. For ${num(x)}, look between 0 and 1 first.`,
@@ -51,9 +51,9 @@ export const LINE_TEXTS: Record<Locale, LineTexts> = {
     then: { fractions: 'Now past 1', above: 'Now decimals and %', names: 'Now below 0', below: 'Back to fractions' }, math: 'Work with fractions in the maths workspace',
   },
   he: {
-    part: 'מה לשים על הציר', parts: { fractions: 'שברים', above: 'מעבר ל־1', names: 'עשרוניים ואחוזים', below: 'מתחת ל־0' },
+    part: 'מה לשים על הציר', parts: { fractions: 'שברים', above: 'מעבר ל־1', names: 'עשרוניים', below: 'מתחת ל־0' },
     ask: 'איפה המקום שלו?', how: 'אפשר ללחוץ על הציר או לגרור את Wave.', line: 'מקום על הציר', at: (p, a, b) => `${p}% מהדרך מ־${say(a)} עד ${say(b)}`,
-    cut: 'להראות חלקים', here: 'כאן!', next: 'הלאה', result: 'לראות את כל השישה', step: (n, all) => `${n} מתוך ${all}`, again1: 'שוב פעם אחת',
+    cut: 'חלקים', here: 'כאן!', next: 'הלאה', result: 'לראות את כל השישה', step: (n, all) => `${n} מתוך ${all}`, again1: 'שוב פעם אחת',
     mark: { right: 'בדיוק במקום!', close: 'קרוב!', far: 'עדיין לא שם.' },
     miss: {
       line: (x) => `הציר הזה מגיע עד 2, לא עד 1. את ${num(x)} מחפשים קודם בין 0 ל־1.`,
@@ -83,9 +83,9 @@ export const LINE_TEXTS: Record<Locale, LineTexts> = {
     then: { fractions: 'עכשיו מעבר ל־1', above: 'עכשיו עשרוניים ואחוזים', names: 'עכשיו מתחת ל־0', below: 'חזרה לשברים' }, math: 'לפתור תרגילי שברים במחברת המתמטיקה',
   },
   ar: {
-    part: 'ماذا تضع على الخط', parts: { fractions: 'كسور', above: 'بعد 1', names: 'عشرية ونسب', below: 'تحت الصفر' },
+    part: 'ماذا تضع على الخط', parts: { fractions: 'كسور', above: 'بعد 1', names: 'أعداد عشرية', below: 'تحت الصفر' },
     ask: 'أين مكانه؟', how: 'اضغط على الخط أو اسحب Wave.', line: 'المكان على الخط', at: (p, a, b) => `${p}% من الطريق من ${say(a)} إلى ${say(b)}`,
-    cut: 'أظهر الأجزاء', here: 'هنا!', next: 'التالي', result: 'شاهد الستة كلها', step: (n, all) => `${n} من ${all}`, again1: 'مرة أخرى',
+    cut: 'الأجزاء', here: 'هنا!', next: 'التالي', result: 'شاهد الستة كلها', step: (n, all) => `${n} من ${all}`, again1: 'مرة أخرى',
     mark: { right: 'في مكانه تمامًا!', close: 'قريب!', far: 'ليس هناك بعد.' },
     miss: {
       line: (x) => `هذا الخط يصل إلى 2 وليس إلى 1. ابحث عن ${num(x)} بين 0 و1 أولًا.`,
@@ -115,9 +115,9 @@ export const LINE_TEXTS: Record<Locale, LineTexts> = {
     then: { fractions: 'الآن بعد 1', above: 'الآن العشرية والنسب', names: 'الآن تحت الصفر', below: 'العودة إلى الكسور' }, math: 'حلّ تمارين الكسور في دفتر الرياضيات',
   },
   ru: {
-    part: 'Что ставить', parts: { fractions: 'Дроби', above: 'Больше 1', names: 'Десятичные и %', below: 'Меньше 0' },
+    part: 'Что ставить', parts: { fractions: 'Дроби', above: 'Больше 1', names: 'Десятичные', below: 'Меньше 0' },
     ask: 'Где его место?', how: 'Нажмите на прямую или потяните Wave.', line: 'Место на прямой', at: (p, a, b) => `${p}% пути от ${a} до ${b}`,
-    cut: 'Показать части', here: 'Здесь!', next: 'Дальше', result: 'Посмотреть все шесть', step: (n, all) => `${n} из ${all}`, again1: 'Ещё раз',
+    cut: 'Части', here: 'Здесь!', next: 'Дальше', result: 'Посмотреть все шесть', step: (n, all) => `${n} из ${all}`, again1: 'Ещё раз',
     mark: { right: 'Точно на месте!', close: 'Близко!', far: 'Пока не там.' },
     miss: {
       line: (x) => `Эта прямая идёт до 2, а не до 1. Число ${ruNum(x)} сначала ищите между 0 и 1.`,

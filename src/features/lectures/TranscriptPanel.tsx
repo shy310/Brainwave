@@ -33,7 +33,7 @@ const Highlighted = ({ text, ranges, id }: { text: string; ranges: [number, numb
       {ranges.map(([a, b], i) => {
         const before = text.slice(at, a);
         at = b;
-        return <Fragment key={i}>{before}<mark id={i ? undefined : id} className="rounded bg-accent-300 px-0.5 text-brand-950">{text.slice(a, b)}</mark></Fragment>;
+        return <Fragment key={i}>{before}<mark id={i ? undefined : id} className="rounded bg-accent-300 px-1 text-brand-950">{text.slice(a, b)}</mark></Fragment>;
       })}
       {text.slice(at)}
     </p>
@@ -56,13 +56,13 @@ const Row = memo(({ s, timed, query, marked, onPlay, from, to }: RowProps) => {
     <div id={`seg-${s.start}`} className={cn('-mx-2 flex gap-3 rounded-xl px-2 py-2 text-[1.0625rem] leading-relaxed', SKIP_FAR, marked && 'border-s-4 border-accent-400')}>
       {timed && onPlay ? (
         <button type="button" onClick={() => onPlay(s.start)} aria-label={tt.playFrom(formatTime(s.start))}
-          className="group -my-1 inline-flex h-8 w-[4.6rem] shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-[0.9375rem] font-semibold tabular-nums text-link hover:bg-surface-2 ">
-          <Play className="size-3 shrink-0" weight="fill" />{formatTime(s.start)}
+          className="group -my-1 inline-flex h-8 w-[4.6rem] shrink-0 items-center gap-2 rounded-lg px-2 text-[0.9375rem] font-semibold tabular-nums text-link hover:bg-surface-2 ">
+          <Play className="size-4 shrink-0" />{formatTime(s.start)}
         </button>
-      ) : timed && <span className="w-14 shrink-0 pt-0.5 text-[0.9375rem] tabular-nums text-muted">{formatTime(s.start)}</span>}
+      ) : timed && <span className="w-14 shrink-0 pt-1 text-[0.9375rem] tabular-nums text-muted">{formatTime(s.start)}</span>}
       {query ? <Highlighted text={s.text} ranges={findMatches(s.text, query)} />
         : from !== undefined && to !== undefined ? <Highlighted text={s.text} ranges={[[from, to]]} id="said" /> : <Rich text={s.text} className="min-w-0 flex-1" />}
-      {marked && <Star className="mt-1 size-4 shrink-0 text-accent-500" weight="fill" role="img" aria-hidden={false} aria-label={t.lectures.marks.badge} />}
+      {marked && <Star className="mt-1 size-4 shrink-0 text-accent-500" role="img" aria-hidden={false} aria-label={t.lectures.marks.badge} />}
     </div>
   );
 });
@@ -153,7 +153,7 @@ export const TranscriptPanel = ({ segments, timed, fileName, onSave, onPlay, mar
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input type="search" aria-label={tt.search} placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} className={cn('text-ellipsis ps-9 [&::-webkit-search-cancel-button]:appearance-none', query ? 'pe-10' : 'pe-2.5')} dir="auto" />
+          <Input type="search" aria-label={tt.search} placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} className={cn('text-ellipsis ps-8 [&::-webkit-search-cancel-button]:appearance-none', query ? 'pe-8' : 'pe-2')} dir="auto" />
           {query && (
             <button type="button" aria-label={tt.clear} onClick={() => setQuery('')}
               className="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface-2">

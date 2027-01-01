@@ -43,7 +43,7 @@ export const MathInput = ({ label, value, onChange, onEnter, onEscape, placehold
       <Input ref={box} id={id} dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} placeholder={placeholder} maxLength={200}
         autoFocus={autoFocus} aria-invalid={invalid || undefined} aria-describedby={describedBy} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="h-12 text-lg" />
       <div dir="ltr" className="min-h-8 overflow-x-auto px-1 text-xl" aria-hidden="true">{tex && <RichInline text={`$${tex}$`} />}</div>
-      <div dir="ltr" role="group" aria-label={t.tutor.board.keys} className="flex flex-wrap gap-1.5">
+      <div dir="ltr" role="group" aria-label={t.tutor.board.keys} className="flex flex-wrap gap-2">
         {(more ? [...KEYS, ...MORE] : KEYS).map((k) => (
           // Keeps the cursor (and the phone keyboard) in the box.
           <button key={k} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => press(k)}

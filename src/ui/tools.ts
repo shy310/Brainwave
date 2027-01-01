@@ -7,11 +7,11 @@ export type Tool =
   | 'home' | 'learn' | 'lectures' | 'videos' | 'podcasts' | 'tutor' | 'review' | 'practice' | 'exams' | 'calendar'
   | 'schedule' | 'study' | 'explore' | 'essays' | 'math' | 'code' | 'games' | 'groups' | 'grader' | 'search' | 'settings' | 'conceptMap' | 'cheatSheet' | 'words';
 
-/** A colour: the pale field a tool lies on, and the strong one behind its sign. */
+/** The colour behind a tool's small sign. What lies around it is the one pale blue card. */
 export type Hue = 'blue' | 'teal' | 'grape' | 'rose' | 'mint';
-export const HUES: Record<Hue, { field: string; sign: string }> = {
-  blue: { field: 'bg-tint-blue', sign: 'bg-brand-600' }, teal: { field: 'bg-tint-teal', sign: 'bg-teal-deep' }, grape: { field: 'bg-tint-grape', sign: 'bg-grape-deep' },
-  rose: { field: 'bg-tint-rose', sign: 'bg-rose-deep' }, mint: { field: 'bg-tint-mint', sign: 'bg-mint-deep' },
+export const HUES: Record<Hue, { sign: string }> = {
+  blue: { sign: 'bg-brand-600' }, teal: { sign: 'bg-teal-deep' }, grape: { sign: 'bg-grape-deep' },
+  rose: { sign: 'bg-rose-deep' }, mint: { sign: 'bg-mint-deep' },
 };
 
 /** Each tool's sign and colour, the same everywhere, so a student finds it by its look. */

@@ -30,7 +30,7 @@ export const FIRST: Partial<Record<StoryKind, ['maya' | 'adam', 'maya' | 'adam']
 };
 
 const en: StoryTexts = {
-  part: 'What the stories are about', parts: { join: 'More and less', compare: 'Compare', groups: 'Equal groups' },
+  part: 'What the stories are about', parts: { join: 'Compare', compare: 'Compare', groups: 'Equal groups' },
   step: (n, of) => `Story ${n} of ${of}`, again1: 'Once more',
   askPic: 'Which picture tells this story?', hidden: 'The numbers are hidden for now. First comes the story.',
   askSum: 'Which sum finds the question mark?', seeSum: 'That’s the story. Now the numbers.',
@@ -89,7 +89,7 @@ const en: StoryTexts = {
 };
 
 const he: StoryTexts = {
-  part: 'על מה הסיפורים', parts: { join: 'יותר ופחות', compare: 'משווים', groups: 'קבוצות שוות' },
+  part: 'על מה הסיפורים', parts: { join: 'משווים', compare: 'משווים', groups: 'קבוצות שוות' },
   step: (n, of) => `סיפור \u2066${n}\u2069 מתוך \u2066${of}\u2069`, again1: 'עוד פעם אחת',
   askPic: 'איזה ציור מספר את הסיפור?', hidden: 'המספרים עדיין מוסתרים. קודם כול הסיפור.',
   askSum: 'איזה תרגיל מוצא את סימן השאלה?', seeSum: 'זה הסיפור. עכשיו המספרים.',
@@ -148,7 +148,7 @@ const he: StoryTexts = {
 };
 
 const ar: StoryTexts = {
-  part: 'موضوع القصص', parts: { join: 'زيادة ونقصان', compare: 'مقارنة', groups: 'مجموعات متساوية' },
+  part: 'موضوع القصص', parts: { join: 'قارن', compare: 'مقارنة', groups: 'مجموعات متساوية' },
   step: (n, of) => `القصة \u2066${n}\u2069 من \u2066${of}\u2069`, again1: 'مرة أخرى',
   askPic: 'أي رسم يحكي هذه القصة؟', hidden: 'الأعداد مخفية الآن. القصة أولًا.',
   askSum: 'أي عملية تجد علامة الاستفهام؟', seeSum: 'هذه هي القصة. والآن الأعداد.',
@@ -207,7 +207,7 @@ const ar: StoryTexts = {
 };
 
 const ru: StoryTexts = {
-  part: 'О чём задачи', parts: { join: 'Плюс и минус', compare: 'Сравнение', groups: 'Поровну' },
+  part: 'О чём задачи', parts: { join: 'Сравнить', compare: 'Сравнение', groups: 'Поровну' },
   step: (n, of) => `Задача ${n} из ${of}`, again1: 'Ещё раз',
   askPic: 'Какой рисунок рассказывает эту историю?', hidden: 'Числа пока спрятаны. Сначала сама история.',
   askSum: 'Какое действие найдёт знак вопроса?', seeSum: 'Да, это та история. Теперь числа.',

@@ -131,11 +131,11 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
   };
 
   const change = (next: Partial<Look>) => { const x = { ...look, ...next }; setLook(x); storage.set(LOOK_KEY, JSON.stringify(x)); };
-  const chip = 'inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 font-semibold text-link hover:bg-surface-2';
+  const chip = 'inline-flex min-h-10 items-center gap-2 rounded-xl px-2 font-semibold text-link hover:bg-surface-2';
 
   return (
     <>
-      <div className="-mx-2.5 flex flex-wrap items-center justify-between gap-1 print:hidden">
+      <div className="-mx-2 flex flex-wrap items-center justify-between gap-1 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           {before}
           {parts.length > 0 && (
@@ -152,7 +152,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
         </div>
       </div>
       {showLook && (
-        <div className="animate-rise space-y-4 border-y-[1.5px] border-line py-5 print:hidden">
+        <div className="animate-rise card space-y-4 print:hidden">
           <div className="space-y-2">
             <p className="text-sm font-semibold" id="read-size">{tr.size}</p>
             <div role="radiogroup" aria-labelledby="read-size" className="flex gap-2">
@@ -184,7 +184,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
           {/* On a phone it is above the bar at the bottom, so the study tools stay one tap away. */}
           {createPortal(<div data-ask-room className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-8 max-lg:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-lg:pb-2 print:hidden">
             <section aria-label={tr.player} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
-              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3.5 max-lg:space-y-1.5 max-lg:pb-2.5 max-lg:pt-2.5 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
+              className="pointer-events-auto mx-auto max-w-lg space-y-2 rounded-[var(--radius-card)] bg-surface px-4 pb-3 pt-3 max-lg:space-y-1 max-lg:pb-2 max-lg:pt-2 shadow-[var(--shadow-float)] ring-1 ring-line/60 animate-rise">
               <div className="flex items-baseline justify-between gap-3 px-1 text-sm">
                 <p className="min-w-0 truncate font-semibold" dir="auto">{ended ? tr.done : parts[at].under || tr.player}</p>
                 <p className="shrink-0 tabular-nums text-muted">{tr.part(ended ? parts.length : at + 1, parts.length)}</p>
@@ -206,7 +206,7 @@ export const ReadingTools = ({ parts, id, before, after, onReading, children }: 
                   </Button>
                 </div>
                 <select aria-label={tr.speed} title={tr.speed} value={rate} onChange={(e) => { setRate(Number(e.target.value)); storage.set(RATE_KEY, e.target.value); }}
-                  className="ms-auto h-10 rounded-xl border border-line bg-surface px-2.5 text-sm text-fg pointer-coarse:h-11">
+                  className="ms-auto h-10 rounded-xl border border-line bg-surface px-2 text-sm text-fg pointer-coarse:h-11">
                   {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
                 </select>
                 <Button variant="ghost" size="icon" aria-label={tr.close} title={tr.close} onClick={close}><X className="size-5" aria-hidden="true" /></Button>

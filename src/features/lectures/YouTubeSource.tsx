@@ -99,12 +99,12 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
 
       {finding && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" />{ty.finding}</p>}
       {info && !finding && ('error' in info ? <Alert tone="error">{ty.unavailable}</Alert> : (
-        <div className="flex items-center gap-4 border-y-[1.5px] border-line py-3 animate-fade-in">
+        <div className="flex items-center gap-4 py-1 animate-fade-in">
           <img src={`https://i.ytimg.com/vi/${info.id}/mqdefault.jpg`} alt="" width={128} height={72}
             className="aspect-video w-36 shrink-0 rounded-lg bg-surface-2 object-cover" />
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 font-semibold leading-snug" dir="auto">{info.title || youtubeUrl(info.id)}</p>
-            {info.channel && <p className="truncate text-sm text-muted" dir="auto">{ty.by(info.channel)}</p>}
+            {info.channel && <p className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{ty.by(info.channel)}</p>}
           </div>
         </div>
       ))}
@@ -113,7 +113,7 @@ export const YouTubeSource = ({ title, language, onBusy, onDone }: SourceProps) 
       {reading ? (
         <p className="flex items-center gap-2 text-muted" aria-live="polite"><Spinner className="size-5" /><Shimmer text={ty.reading} /></p>
       ) : (
-        <Button size="lg" block icon={<MonitorPlay className="size-5" />} disabled={!info || 'error' in info || finding} onClick={() => void make()}>{ty.go}</Button>
+        <Button data-main size="lg" block icon={<MonitorPlay className="size-5" />} disabled={!info || 'error' in info || finding} onClick={() => void make()}>{ty.go}</Button>
       )}
     </div>
   );

@@ -51,10 +51,10 @@ const Done = ({ tx, mode, title, go }: { tx: TripTexts; mode: Mode; title: strin
   const other = ({ draw: 'read', read: 'speed', speed: 'draw' } as const)[mode];
   useEffect(() => { play('done'); track({ quizzes: 1 }); head.current?.focus({ preventScroll: true }); }, []);
   return (
-    <section className={'animate-fade-in space-y-5 rounded-[1.25rem] border-2 border-line p-5 sm:p-7'}>
+    <section className={'animate-fade-in space-y-4 card'}>
       <WaveHere />
       <div>
-        <h2 ref={head} tabIndex={-1} className="text-[1.6rem] font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
+        <h2 ref={head} tabIndex={-1} className="text-xl font-extrabold leading-tight tracking-tight outline-none">{title}</h2>
         <p className="mt-1 max-w-prose text-muted">{tx.doneBody[mode]}</p>
       </div>
       <div className="flex max-w-md flex-col gap-2">
@@ -171,10 +171,10 @@ const Draw = ({ n, trip, tx, onFirst, onNext }: RoundProps) => {
         </>
       ) : (
         <>
-          {typeof said === 'object' && said && <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok={false} /><p className="pt-0.5">{tx.miss(said)}</p></div>}
+          {typeof said === 'object' && said && <div role="status" className={cn(card, 'flex animate-fade-in items-start gap-3')}><Mark ok={false} /><p className="pt-1">{tx.miss(said)}</p></div>}
           <div className="flex flex-wrap gap-2">
             {seen && <Button ref={again} size="lg" className="flex-1" disabled={busy} onClick={walk}>{tx.walk}</Button>}
-            <Button size="lg" variant={seen ? 'secondary' : 'primary'} className="flex-1" disabled={busy} onClick={watch} icon={<Play className="size-5" weight="fill" />}>{seen ? tx.watchAgain : tx.watch}</Button>
+            <Button size="lg" variant={seen ? 'secondary' : 'primary'} className="flex-1" disabled={busy} onClick={watch} icon={<Play className="size-5" />}>{seen ? tx.watchAgain : tx.watch}</Button>
             {misses > 1 && <Button size="lg" variant="ghost" disabled={busy} onClick={() => { clear(); setSaid('shown'); }}>{tx.show}</Button>}
           </div>
         </>

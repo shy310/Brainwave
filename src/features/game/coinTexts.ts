@@ -27,7 +27,7 @@ export interface CoinTexts {
 
 export const COIN_TEXTS: Record<Locale, CoinTexts> = {
   en: {
-    part: 'What to play', parts: { more: 'Who has more?', pay: 'Pay', change: 'Give change' },
+    part: 'What to play', parts: { more: 'Compare', pay: 'Pay', change: 'Give change' },
     more: 'Which side has more money?', left: 'Left', right: 'Right', same: 'Both the same', coin: (v) => `Coin, ${v}`, holds: (hand, coins) => `${hand}: ${coins}`,
     slips: {
       size: 'That coin is bigger, but it’s worth less. Look at the numbers.', many: 'There are more coins there. But what are they worth together?',
@@ -46,7 +46,7 @@ export const COIN_TEXTS: Record<Locale, CoinTexts> = {
     again: 'Once more', then: { more: 'Now go shopping', pay: 'Now you sell', change: 'Back to comparing' }, note: 'US coins, drawn simply: 1, 5, 10 and 25 cents.',
   },
   he: {
-    part: 'במה משחקים', parts: { more: 'למי יש יותר?', pay: 'לשלם', change: 'לתת עודף' },
+    part: 'במה משחקים', parts: { more: 'משווים', pay: 'לשלם', change: 'לתת עודף' },
     more: 'באיזה צד יש יותר כסף?', left: 'שמאל', right: 'ימין', same: 'אותו דבר', coin: (v) => `מטבע, ${v}`, holds: (hand, coins) => `${hand}: ${coins}`,
     slips: {
       size: 'המטבע הזה גדול יותר, אבל שווה פחות. הסתכלו על המספרים.', many: 'יש שם יותר מטבעות. אבל כמה הם שווים ביחד?',
@@ -65,7 +65,7 @@ export const COIN_TEXTS: Record<Locale, CoinTexts> = {
     again: 'עוד פעם', then: { more: 'עכשיו לקניות', pay: 'עכשיו אתם מוכרים', change: 'חזרה להשוואה' }, note: 'מטבעות ישראליים בציור פשוט: 1, 2, 5 ו־10 שקלים.',
   },
   ar: {
-    part: 'ماذا نلعب', parts: { more: 'من معه أكثر؟', pay: 'ادفع', change: 'أعد الباقي' },
+    part: 'ماذا نلعب', parts: { more: 'قارن', pay: 'ادفع', change: 'أعد الباقي' },
     more: 'في أي جهة نقود أكثر؟', left: 'اليسار', right: 'اليمين', same: 'متساويتان', coin: (v) => `قطعة نقود، ${v}`, holds: (hand, coins) => `${hand}: ${coins}`,
     slips: {
       size: 'هذه القطعة أكبر حجمًا، لكن قيمتها أقل. انظر إلى الأرقام.', many: 'هناك قطع أكثر. لكن كم قيمتها معًا؟',
@@ -84,7 +84,7 @@ export const COIN_TEXTS: Record<Locale, CoinTexts> = {
     again: 'مرة أخرى', then: { more: 'الآن إلى الشراء', pay: 'الآن أنت البائع', change: 'عودة إلى المقارنة' }, note: 'هذه نقود خاصة باللعبة: 1 و2 و5 و10. لكل بلد نقوده.',
   },
   ru: {
-    part: 'Во что играть', parts: { more: 'Где больше?', pay: 'Платить', change: 'Сдача' },
+    part: 'Во что играть', parts: { more: 'Сравнить', pay: 'Платить', change: 'Сдача' },
     more: 'С какой стороны больше денег?', left: 'Слева', right: 'Справа', same: 'Поровну', coin: (v) => `Монета, ${v}`, holds: (hand, coins) => `${hand}: ${coins}`,
     slips: {
       size: 'Эта монета больше по размеру, но стоит меньше. Посмотрите на числа.', many: 'Там больше монет. А сколько они стоят вместе?',

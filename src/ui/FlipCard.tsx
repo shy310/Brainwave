@@ -43,7 +43,7 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className, swi
       <button ref={button} type="button" onClick={flip} aria-pressed={flipped} {...(swipe ? drag : {})}
         className={cn('group relative grid w-full min-w-0 rounded-[var(--radius-card)] text-center focus-visible:outline-offset-4', swipe && 'touch-pan-y select-none')}>
         <span key={`${cardId ?? ''}${flipped ? 'back' : 'front'}`}
-          className={cn('flip-in flex min-h-68 w-full min-w-0 flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] p-6 sm:min-h-80 sm:p-10',
+          className={cn('flip-in flex min-h-68 w-full min-w-0 flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] p-6 sm:min-h-80 sm:p-8',
             // Front: a white card. Back: solid blue, so turning it over is a clear reveal.
             flipped ? 'bg-brand-600 text-white [&_.text-muted]:text-white/75' : 'border-2 border-line bg-surface')}>
           {children}
@@ -63,5 +63,5 @@ export const FlipCard = ({ flipped, onFlip, children, hint, meta, className, swi
 
 /** The answer the card is heading for, on the edge that stays in view longest. */
 const SwipeStamp = ({ className, children }: { className: string; children: ReactNode }) => (
-  <span aria-hidden="true" className={cn('pointer-events-none absolute top-4 flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-bold', className)}>{children}</span>
+  <span aria-hidden="true" className={cn('pointer-events-none absolute top-4 flex items-center gap-2 rounded-xl px-4 py-2 font-bold', className)}>{children}</span>
 );

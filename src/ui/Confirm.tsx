@@ -65,7 +65,7 @@ export const ConfirmHost = () => {
       {p && (
         <div className="space-y-6 p-6">
           <p id={id} className="flex gap-3 text-xl font-bold leading-snug" dir="auto">
-            <Icon className={cn('mt-0.5 size-6 shrink-0', p.action === 'leave' ? 'text-link rtl:rotate-180' : 'text-rose-600 dark:text-rose-300')} weight="bold" aria-hidden="true" />
+            <Icon className={cn('mt-1 size-6 shrink-0', p.action === 'leave' ? 'text-link rtl:rotate-180' : 'text-rose-600 dark:text-rose-300')} weight="bold" aria-hidden="true" />
             <span className="min-w-0">{p.message}</span>
           </p>
           <div className="grid grid-cols-2 gap-2">

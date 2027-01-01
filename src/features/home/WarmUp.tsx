@@ -85,11 +85,11 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
   const why = answered ? [right ? '' : q.quiz?.whyNot?.[picked!], q.quiz?.explanation].filter(Boolean).join(' ') : undefined;
 
   return (
-    <section aria-labelledby="warm-q" data-wave="card" className="space-y-3 rounded-[var(--radius-card)] border-[1.5px] border-line bg-surface p-4 sm:p-5">
+    <section aria-labelledby="warm-q" data-wave="card" className="card space-y-3">
       <div className="flex items-center gap-3">
         <p className="flex-1 text-sm font-bold text-link">{tw.title}</p>
         <p className="sr-only">{tw.step(step, WARM_UP)}</p>
-        <span aria-hidden="true" className="flex gap-1.5">
+        <span aria-hidden="true" className="flex gap-2">
           {Array.from({ length: WARM_UP }, (_, i) => (
             <span key={i} className={cn('h-1.5 w-6 rounded-[3px] transition-colors duration-300', i < today.answered ? 'bg-accent-400' : i === step - 1 ? 'bg-brand-600 dark:bg-brand-300' : 'bg-line')} />
           ))}
@@ -97,15 +97,15 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
       </div>
       <div key={q.prompt} className="space-y-3 animate-fade-up">
         <div>
-          <h2 id="warm-q" ref={heading} tabIndex={-1} className="text-lg font-extrabold tracking-tight leading-snug outline-none sm:text-xl" dir="auto"><RichInline text={q.prompt} /></h2>
-          {q.from && <p className="mt-0.5 text-sm text-muted" dir="auto">{q.from}</p>}
+          <h2 id="warm-q" ref={heading} tabIndex={-1} className="text-xl font-extrabold tracking-tight leading-snug outline-none" dir="auto"><RichInline text={q.prompt} /></h2>
+          {q.from && <p className="mt-1 text-sm text-muted" dir="auto">{q.from}</p>}
         </div>
         <div role="group" aria-labelledby="warm-q" className="grid gap-2">
           {q.options.map((o, i) => {
             const isRight = answered && i === q.correct, isWrong = answered && i === picked && !right;
             return (
               <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
-                className={cn('flex min-h-12 items-center gap-3 rounded-xl border-2 px-3.5 py-2 text-start font-semibold',
+                className={cn('flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-2 text-start font-semibold',
                   !answered && 'border-line bg-surface hover:border-brand-400',
                   isRight && 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
                   isWrong && 'border-rose-600 bg-rose-100 dark:bg-rose-700/20',
@@ -124,7 +124,7 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
       </div>
       {answered
         ? <Button ref={nextButton} className="scroll-mb-32" onClick={next}>{questions.length === 1 ? tw.finish : t.common.continue}</Button>
-        : <Button variant="ghost" size="sm" className="-ms-2.5" onClick={() => { saveWarmUp({ ...today, answered: WARM_UP }); onDone(null); }}>{tw.skip}</Button>}
+        : <Button variant="ghost" size="sm" className="-ms-2" onClick={() => { saveWarmUp({ ...today, answered: WARM_UP }); onDone(null); }}>{tw.skip}</Button>}
     </section>
   );
 }

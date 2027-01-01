@@ -134,7 +134,7 @@ for (const locale of ['en', 'he', 'ar', 'ru'] as const) test(`the list fits a sm
 
 const solved = (n: number) => Array.from({ length: n }, (_, i) => ({
   key: `s${i}`, lectureId: 'calc', question: q(`Solved question ${i + 1}: what is the derivative of $x^2$?`, ['$2x$', '$x$', '$x^3$']), wrong: 2, streak: 2, resolved: true,
-  lastWrong: new Date(new Date().getFullYear() - 1, 9, 3 + i, 12).getTime(), rightAt: Date.now() - i * 864e5, ...(i !== 1 && { picked: '$x^3$' }),
+  lastWrong: new Date(new Date().getFullYear() - 1, 2, 3 + i, 12).getTime(), rightAt: Date.now() - i * 864e5, ...(i !== 1 && { picked: '$x^3$' }),
 }));
 for (const locale of LOCALES) for (const width of [320, 1280]) test(`then and now: what was said once, and what is known today (${locale}, ${width}px)`, async ({ page }) => {
   await page.setViewportSize({ width, height: 800 });

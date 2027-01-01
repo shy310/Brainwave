@@ -35,7 +35,7 @@ test('a mistyped word still finds it, and nonsense is said plainly', async ({ pa
   await expect(page.getByRole('link', { name: FIND_TEXTS.en.finds.derivatives[0] })).toBeVisible();
   await page.getByRole('searchbox').fill('zzqxv');
   await expect(page.getByText(FIND_TEXTS.en.nothing('zzqxv'))).toBeVisible();
-  await expect(page.getByRole('link', { name: FIND_TEXTS.en.tryTutor })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: FIND_TEXTS.en.tryTutor })).toBeVisible();
 });
 
 test('Ctrl+K opens the search', async ({ page }) => {
