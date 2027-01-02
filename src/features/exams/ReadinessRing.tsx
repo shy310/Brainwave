@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 
 /** A ring that fills with how ready the student is (0–100). */
@@ -12,8 +13,8 @@ export const ReadinessRing = ({ value, size = 56, label, className }: { value: n
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="butt"
-          strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(100, value)) / 100)}
-          className={cn(tone, 'transition-[stroke-dashoffset] duration-700 ease-[var(--ease-out)]')} />
+          style={{ '--round': c } as CSSProperties} strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(100, value)) / 100)}
+          className={cn(tone, 'ring-fills transition-[stroke-dashoffset] duration-700 ease-[var(--ease-out)]')} />
       </svg>
       <span className={cn('absolute font-extrabold tabular-nums', size >= 80 ? 'text-xl' : 'text-xs')} aria-hidden="true">{value}%</span>
     </span>

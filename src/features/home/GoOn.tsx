@@ -23,8 +23,8 @@ const ROWS = 'bw.goOnRows';
 /** A pile of cards with how many are waiting, thrown a little apart. */
 const Pile = ({ n, className }: { n: number; className?: string }) => (
   <svg className={cn('overflow-visible', className)} viewBox="0 0 120 120" aria-hidden="true">
-    <rect x="30" y="18" width="62" height="84" rx="12" className="fill-brand-300" transform="rotate(16 60 100)" />
-    <rect x="29" y="18" width="62" height="84" rx="12" className="fill-brand-100" transform="rotate(5 60 100)" />
+    <g className="dealt [--back:-23deg]"><rect x="30" y="18" width="62" height="84" rx="12" className="fill-brand-300" transform="rotate(16 60 100)" /></g>
+    <g className="dealt [--back:-12deg]"><rect x="29" y="18" width="62" height="84" rx="12" className="fill-brand-100" transform="rotate(5 60 100)" /></g>
     <rect x="28" y="18" width="62" height="84" rx="12" className="fill-white" transform="rotate(-7 60 100)" />
     <text x="56" y="72" textAnchor="middle" fontSize="36" fontWeight="800" className="fill-brand-950" transform="rotate(-7 60 100)">{n > 99 ? '99+' : n}</text>
   </svg>
@@ -93,7 +93,7 @@ export const GoOn = ({ last, due }: { last: LectureSummary | null | undefined; d
         ) : <li aria-hidden="true" className="col-span-2 min-h-44 rounded-[var(--radius-card)] bg-surface-2 sm:min-h-56" />}
         {rest.map((g) => (
           <li key={g.key} className={cn('min-w-0 max-[22.4375rem]:col-span-2', rest.length === 1 && !places && 'col-span-2')}>
-            <Link to={g.to} className="press group flex h-full min-h-20 items-center gap-3 rounded-[var(--radius-card)] bg-surface-2 p-3 focus-visible:outline-offset-4 hover:bg-line sm:p-4">
+            <Link to={g.to} className="press group flex h-full min-h-20 items-start gap-3 sm:items-center rounded-[var(--radius-card)] bg-surface-2 p-3 focus-visible:outline-offset-4 hover:bg-line sm:p-4">
               <span className={cn('flex shrink-0', rest.length > 1 && 'max-sm:hidden')}>{g.sign}</span>
               <span className="min-w-0 flex-1 leading-snug">
                 <span className="line-clamp-2 [overflow-wrap:anywhere] text-[0.96875rem] font-bold leading-snug sm:text-[1.0625rem]" dir="auto">{g.title}</span>

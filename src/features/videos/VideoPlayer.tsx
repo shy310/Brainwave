@@ -251,7 +251,8 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
         )}
 
         {/* In every language time runs to the right and "play" points there, as in the players students know. */}
-        <div className="relative h-6" dir="ltr">
+        <div className="flex items-center gap-3" dir="ltr">
+        <div className="relative h-6 min-w-0 flex-1">
           <div className="absolute inset-x-0 top-1/2 flex h-2 -translate-y-1/2 gap-1" aria-hidden="true">
             {chapters.map((c) => (
               <span key={c.scene} className={cn('relative min-w-1 overflow-hidden rounded-full', full ? 'bg-white/20' : 'bg-line')} style={{ flexGrow: c.to - c.from, flexBasis: 0 }}>
@@ -268,8 +269,11 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
             }}
             className="lesson-bar absolute inset-0 size-full" />
         </div>
+        <span className={cn('shrink-0 text-sm tabular-nums', full ? 'text-white/80' : 'text-muted')}>{clock(now)} / {clock(total)}</span>
+        </div>
 
-        <div className="flex flex-wrap items-center gap-1" dir="ltr">
+        {/* On a phone two even rows of four. */}
+        <div className="items-center gap-1 max-sm:grid max-sm:grid-cols-4 max-sm:[&_button]:w-full! sm:flex" dir="ltr">
           <Button size="icon" aria-label={playing ? t.videos.pause : t.videos.play} onClick={press}>
             {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
           </Button>
@@ -282,12 +286,11 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
           <Button variant="ghost" size="icon" className={quietButton} aria-label={t.videos.nextScene} title={t.videos.nextScene} onClick={() => goScene(sceneIndex + 1)} disabled={sceneIndex >= lesson.scenes.length - 1}>
             <ChevronRight className="size-5" aria-hidden="true" />
           </Button>
-          <span className={cn('px-1 text-sm tabular-nums', full ? 'text-white/80' : 'text-muted')} dir="ltr">{clock(now)} / {clock(total)}</span>
 
-          <div className="ms-auto flex flex-wrap items-center gap-1">
+          <div className="ms-auto flex items-center gap-1 max-sm:contents">
             <label className="sr-only" htmlFor="video-rate">{t.videos.speed}</label>
             <select id="video-rate" value={rate} onChange={(e) => setRate(Number(e.target.value))} title={t.videos.speed}
-              className="h-11 rounded-xl bg-surface-2 px-2 text-fg">
+              className="h-11 appearance-none rounded-xl bg-surface-2 px-3 text-center text-fg [text-align-last:center] max-sm:w-full">
               {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
             </select>
             <Button variant="ghost" size="icon" className={quietButton} aria-pressed={captions} aria-label={t.videos.captions} title={t.videos.captions} onClick={() => setCaptions((c) => !c)}>
@@ -306,7 +309,7 @@ export const VideoPlayer = ({ id, lesson, locale, onAsk, sources, after }: Props
 
       {voicesChecked && voiceOn && !cloud && voices.length === 0 && <p className="text-sm text-muted">{t.videos.noVoice}</p>}
 
-      {onAsk && <Button variant="secondary" icon={<MessageCircleQuestion className="size-4" />} onClick={() => { pause(); quiet(); onAsk(sceneIndex); }}>{t.videos.ask}</Button>}
+      {onAsk && <Button variant="secondary" className="max-sm:w-full" icon={<MessageCircleQuestion className="size-4" />} onClick={() => { pause(); quiet(); onAsk(sceneIndex); }}>{t.videos.ask}</Button>}
 
       {source && <LectureWords quote={source} className="min-h-[4.5rem]" />}
 

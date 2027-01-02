@@ -32,7 +32,7 @@ const RATE_KEY = 'bw.podcastRate';
 const SLEEP = [5, 10, 20, 30];
 /** A control on the blue player: white icon, a soft white wash on hover. */
 const PLAYER_BTN = 'flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/15 disabled:opacity-40';
-const PLAYER_SELECT = 'h-10 max-w-full rounded-xl bg-white/15 px-3 text-sm font-semibold text-white pointer-coarse:h-11 [&>option]:bg-surface [&>option]:text-fg';
+const PLAYER_SELECT = 'h-full min-h-11 w-full min-w-0 appearance-none rounded-xl bg-white/15 px-2 text-center text-sm font-semibold text-white [text-align-last:center] [&>option]:bg-surface [&>option]:text-fg';
 
 const HOST_STYLE = [
   'bg-brand-600 text-white',
@@ -339,34 +339,36 @@ export const PodcastPlayer = ({ id, script, locale, title, onAsk, listener, sour
           </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className={cn('mt-4 grid grid-cols-2 gap-2', onAsk ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
           <button type="button" onClick={mark} disabled={!started || ended}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50',
+            className={cn('inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold leading-tight disabled:opacity-50',
               justMarked ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Star className="size-4" weight={justMarked ? 'fill' : 'bold'} aria-hidden="true" />{justMarked ? tx.marked : tx.mark}
           </button>
           <span role="status" className="sr-only">{justMarked && !go ? tx.marked : ''}</span>
           {onAsk && <button type="button" aria-pressed={hand} onClick={() => (hand ? setHand(false) : raise())}
-            className={cn('inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold',
+            className={cn('inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold leading-tight',
               hand ? 'bg-accent-400 text-brand-950' : 'bg-white/15 text-white hover:bg-white/25')}>
             <Hand className={cn('size-4', hand && 'animate-wave')} aria-hidden="true" />
             {hand ? tp.hand.lower : tp.hand.raise}
           </button>}
+          <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
+            className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-white/15 px-2 text-sm font-semibold leading-tight text-white hover:bg-white/25">
+            <Headphones className="size-4" aria-hidden="true" />{tx.go}
+          </button>
+          <div className={cn('grid grid-cols-2 gap-2', !onAsk && 'max-sm:col-span-2')}>
           <select aria-label={tp.speed} title={tp.speed} value={rate} onChange={(e) => setRate(Number(e.target.value))} className={PLAYER_SELECT}>
             {RATES.map((r) => <option key={r} value={r}>{r}×</option>)}
           </select>
           <span className="relative inline-flex min-w-0 items-center">
-            <Moon className={cn('pointer-events-none absolute size-4', sleep ? 'start-3' : 'start-3.5')} aria-hidden="true" />
-            <select aria-label={tp.sleep} title={tp.sleep} value={sleep} onChange={(e) => setTimer(e.target.value)} className={cn(PLAYER_SELECT, sleep ? 'ps-8' : 'w-11 appearance-none')} style={sleep ? undefined : { color: 'transparent' }}>
+            <Moon className={cn('pointer-events-none absolute size-4', sleep ? 'start-2' : 'inset-x-0 mx-auto')} aria-hidden="true" />
+            <select aria-label={tp.sleep} title={tp.sleep} value={sleep} onChange={(e) => setTimer(e.target.value)} className={cn(PLAYER_SELECT, sleep && 'ps-7')} style={sleep ? undefined : { color: 'transparent' }}>
               <option value="">{tp.sleepOff}</option>
               {SLEEP.map((m) => <option key={m} value={m}>{tp.sleepMin(m)}</option>)}
               {chapters.length > 1 && <option value="chapter">{tp.sleepChapter}</option>}
             </select>
           </span>
-          <button type="button" onClick={() => { setGo(true); if (!speaking && !ended) press(); }}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25">
-            <Headphones className="size-4" aria-hidden="true" />{tx.go}
-          </button>
+          </div>
         </div>
         {asleep && <p className="mt-3 text-center text-sm" role="status">{tp.asleep}</p>}
         {voicesChecked && !cloud && voices.length === 0 && <p className="mt-3 text-center text-sm">{tp.noVoice}</p>}

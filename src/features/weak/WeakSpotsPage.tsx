@@ -57,7 +57,7 @@ export default function WeakSpotsPage() {
   const total = data.mistakes.length + data.cards.length, resting = data.resting.mistakes.length + data.resting.cards.length;
 
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-8">
+    <div className="stagger mx-auto max-w-3xl space-y-8">
       <ToolHero tool="practice" back={{ to: '/study', label: t.nav.study }} title={tw.title} subtitle={tw.subtitle} />
 
       {round ? (

@@ -81,7 +81,7 @@ export default function TopicPage() {
         )}
       </header>
 
-      <nav className="flex flex-wrap gap-2" aria-label={topic.title[locale]}>
+      <nav className="even sm:grid sm:grid-cols-4" aria-label={topic.title[locale]}>
         <Link to={`/learn/topic/${topicId}/quiz`} className={cn(linkButton, 'press bg-surface-2 hover:bg-line')}>
           <Target className="size-4" aria-hidden="true" />{t.learn.takeQuiz}
         </Link>
@@ -98,9 +98,9 @@ export default function TopicPage() {
 
       {!lesson.data && !lesson.loading && (
         <section className="space-y-4 pt-4">
-          <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full" />
+          <DifficultyPicker value={difficulty} onChange={setDifficulty} className="w-full sm:max-w-none" />
           {lesson.error && <Alert tone="error" className="w-full text-start">{lesson.error}</Alert>}
-          <Button size="lg" onClick={generate}>
+          <Button size="lg" className="max-sm:w-full" onClick={generate}>
             {lesson.error ? t.common.tryAgain : t.learn.startLesson}
           </Button>
         </section>

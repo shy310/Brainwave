@@ -43,17 +43,17 @@ export const MathInput = ({ label, value, onChange, onEnter, onEscape, placehold
       <Input ref={box} id={id} dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} placeholder={placeholder} maxLength={200}
         autoFocus={autoFocus} aria-invalid={invalid || undefined} aria-describedby={describedBy} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="h-12 text-lg" />
       <div dir="ltr" className="min-h-8 overflow-x-auto px-1 text-xl" aria-hidden="true">{tex && <RichInline text={`$${tex}$`} />}</div>
-      <div dir="ltr" role="group" aria-label={t.tutor.board.keys} className="flex flex-wrap gap-2">
+      <div dir="ltr" role="group" aria-label={t.tutor.board.keys} className="grid grid-cols-5 gap-2 sm:grid-cols-[repeat(15,minmax(0,1fr))] sm:gap-1">
         {(more ? [...KEYS, ...MORE] : KEYS).map((k) => (
           // Keeps the cursor (and the phone keyboard) in the box.
           <button key={k} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => press(k)}
-            className={cn('flex h-10 min-w-9 items-center justify-center rounded-xl bg-surface-2 px-2 font-semibold transition-colors hover:bg-brand-100 pointer-coarse:h-11 pointer-coarse:min-w-11 dark:hover:bg-brand-800', 'xye'.includes(k) && 'italic')}>
+            className={cn('flex h-11 min-w-0 items-center justify-center rounded-xl bg-surface-2 font-semibold transition-colors hover:bg-brand-100 dark:hover:bg-brand-800', 'xye'.includes(k) && 'italic')}>
             {k === '²' ? 'x²' : k === '^' ? 'xⁿ' : k === "'" ? '( )′' : k.replace('(', '') || k}
           </button>
         ))}
         {!more && (
           <button type="button" aria-label={t.tutor.board.moreKeys} title={t.tutor.board.moreKeys} onPointerDown={(e) => e.preventDefault()} onClick={() => { setMore(true); box.current?.focus(); }}
-            className="flex h-10 min-w-9 items-center justify-center rounded-xl border border-line px-2 text-fg transition-colors hover:bg-surface-2 pointer-coarse:h-11 pointer-coarse:min-w-11">
+            className="flex h-11 min-w-0 items-center justify-center rounded-xl bg-surface-2 text-fg transition-colors hover:bg-brand-100 dark:hover:bg-brand-800">
             <Ellipsis className="size-5" aria-hidden="true" />
           </button>
         )}

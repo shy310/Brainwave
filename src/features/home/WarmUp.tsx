@@ -124,7 +124,7 @@ export default function WarmUp({ onDone }: { onDone: (right: number | null) => v
       </div>
       {answered
         ? <Button ref={nextButton} className="scroll-mb-32" onClick={next}>{questions.length === 1 ? tw.finish : t.common.continue}</Button>
-        : <Button variant="ghost" size="sm" className="-ms-2" onClick={() => { saveWarmUp({ ...today, answered: WARM_UP }); onDone(null); }}>{tw.skip}</Button>}
+        : <Button variant="ghost" size="sm" className="-ms-3" onClick={() => { saveWarmUp({ ...today, answered: WARM_UP }); onDone(null); }}>{tw.skip}</Button>}
     </section>
   );
 }

@@ -9,7 +9,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   value: T; options: Option<T>[]; onChange: (v: T) => void; label: string;
   /** Stay on one line (inside a container that scrolls sideways) instead of wrapping. */
   scroll?: boolean;
-  /** Fill the width with equal segments (for a few short labels). */
+  /** Fill the width on a computer too (on a phone it always does) with equal segments (for a few short labels). */
   fill?: boolean;
   /** `false`: segments as wide as their words need, so a long one doesn't break. */
   even?: boolean;
@@ -34,7 +34,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-1 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : 'inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
+    <div ref={group} role="radiogroup" aria-label={label} className={cn('relative gap-1 rounded-xl bg-surface-2 p-1', fill ? cn('grid w-full grid-flow-col big:grid-flow-row', even ? 'auto-cols-fr' : 'auto-cols-[minmax(max-content,1fr)]') : pairs ? 'grid grid-cols-2 sm:inline-flex' : scroll ? 'inline-flex' : 'flex sm:inline-flex', stacked && 'max-sm:auto-cols-[minmax(max-content,1fr)] max-sm:gap-0', !fill && (scroll ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'))}>
       {pill && (
         <span aria-hidden="true" className={cn('pointer-events-none absolute rounded-lg bg-fg transition-[left,top,width,height] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none')}
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }} />
@@ -48,7 +48,7 @@ export const Segmented = <T extends string>({ value, options, onChange, label, s
           onClick={() => onChange(o.value)}
           className={cn(
             'relative inline-flex min-h-10 items-center gap-2 rounded-lg text-[0.9375rem] font-semibold transition-colors duration-200',
-            fill ? 'min-w-0 justify-center px-2' : 'px-3', pairs && 'justify-center',
+            fill ? 'min-w-0 justify-center px-2' : 'px-3', !fill && !scroll && 'justify-center max-sm:flex-auto',
             stacked && 'max-sm:min-h-12 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-xs',
             value === o.value ? 'text-bg' : 'text-muted hover:text-fg',
             !pill && value === o.value && 'bg-fg',

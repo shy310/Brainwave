@@ -87,7 +87,7 @@ const Writer = ({ tx, board, setBoard, home }: { tx: CodeTexts; board: Board; se
     el.setSelectionRange(from, from + (lines[n - 1]?.length ?? 0));
   };
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool="code" back={{ to: '/study', label: home }} title={tx.title} subtitle={tx.subtitle} />
       <section className="space-y-4">
         <CodeInput tx={tx} boxRef={box} value={board.code} onChange={(code) => { setBoard((b) => ({ ...b, code })); setStop(undefined); }} bad={stop?.line} describedBy={stop ? 'code-stop' : undefined} />
@@ -97,7 +97,7 @@ const Writer = ({ tx, board, setBoard, home }: { tx: CodeTexts; board: Board; se
             {stop.line && <button type="button" onClick={() => toLine(stop.line!)} className="mt-1 min-h-9 font-semibold underline underline-offset-4">{tx.goTo(stop.line)}</button>}
           </Alert>
         )}
-        <Button data-main onClick={() => start(board.code)} disabled={!board.code.trim()}>{tx.run}</Button>
+        <Button data-main className="max-sm:w-full" onClick={() => start(board.code)} disabled={!board.code.trim()}>{tx.run}</Button>
       </section>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tx.give}</h2>
@@ -217,7 +217,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
               )}
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <label className="flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
-                <input type="checkbox" checked={guessing} onChange={(e) => setBoard((b) => ({ ...b, guessing: e.target.checked }))} className="size-5 accent-brand-600" />{tx.guessFirst}
+                <input type="checkbox" checked={guessing} onChange={(e) => setBoard((b) => ({ ...b, guessing: e.target.checked }))} />{tx.guessFirst}
               </label>
               <Button variant="ghost" size="sm" icon={<MessageCircle className="size-4" />} onClick={openChat}>{tx.tutor}</Button>
               </div>

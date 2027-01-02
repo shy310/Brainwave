@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isConnectionError, isOffline } from '@/lib/connection';
 import { useFailed } from '@/lib/useFailed';
+import { GlideList } from '@/ui/GlideList';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -51,16 +52,16 @@ export default function GroupsPage() {
     if (c) navigate(`/join/${c}`); else setError(tg.badInvite);
   };
 
-  const newGroup = <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
+  const newGroup = <Button className="max-sm:w-full" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool="groups" back={{ to: '/study', label: t.nav.study }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
       {groups?.length === 0 && <EmptyState body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
-        <ul className="cards">
+        <GlideList className="cards">
           {groups.map((g) => (
             <li key={g.id}>
               <Link to={`/groups/${g.id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-3">
@@ -69,7 +70,7 @@ export default function GroupsPage() {
               </Link>
             </li>
           ))}
-        </ul>
+        </GlideList>
       )}
 
       {creating ? (

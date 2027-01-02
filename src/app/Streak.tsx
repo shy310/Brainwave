@@ -13,7 +13,7 @@ export const Streak = () => {
   }, []);
   if (!days) return null;
   return (
-    <span role="img" aria-label={t.week.streak(days)} title={t.week.streak(days)} className="flex h-10 items-center gap-1 px-2 font-bold tabular-nums">
+    <span role="img" aria-label={t.week.streak(days)} title={t.week.streak(days)} className="flex h-10 items-center gap-1 px-2 font-bold tabular-nums lg:col-span-full lg:justify-self-start">
       <Flame className="size-5 text-accent-400 max-lg:text-accent-500" aria-hidden="true" /><span aria-hidden="true">{days}</span>
     </span>
   );

@@ -34,10 +34,10 @@ export const WeekCard = ({ days, due }: { days: DayActivity[]; due: number | nul
         {!empty && <figcaption className="mb-2 text-sm text-muted">{tw.chart}</figcaption>}
         {!empty && (
           <div className="flex h-28 items-end gap-2 border-b-[1.5px] border-line" aria-hidden="true">
-            {week.map((d) => (
+            {week.map((d, i) => (
               <div key={d.day} className="group flex h-full flex-1 flex-col items-center justify-end">
                 <span className={cn('mb-1 whitespace-nowrap text-xs font-semibold text-muted opacity-0 group-hover:opacity-100', d.day === today && d.minutes > 0 && 'text-fg opacity-100')}>{tw.min(d.minutes)}</span>
-                <div className={cn('w-full max-w-9 rounded-t-md', d.minutes > 0 && (d.day === today ? 'bg-brand-600 dark:bg-brand-400' : 'bg-brand-300 dark:bg-brand-600'))} style={{ height: d.minutes ? `${Math.max(4, (d.minutes / max) * 78)}%` : 0 }} />
+                <div className={cn('grows-up w-full max-w-9 rounded-t-md', d.minutes > 0 && (d.day === today ? 'bg-brand-600 dark:bg-brand-400' : 'bg-brand-300 dark:bg-brand-600'))} style={{ animationDelay: `${i * 40}ms`, height: d.minutes ? `${Math.max(4, (d.minutes / max) * 78)}%` : 0 }} />
               </div>
             ))}
           </div>

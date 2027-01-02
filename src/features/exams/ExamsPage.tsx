@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/Button';
+import { GlideList } from '@/ui/GlideList';
 import { cn } from '@/lib/cn';
 import { EmptyState } from '@/ui/EmptyState';
 import { dateLocale } from '@shared/locales';
@@ -32,7 +33,7 @@ export default function ExamsPage() {
   const past = rows?.filter((r) => r.s.days < 0).reverse() ?? [];
 
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-6">
+    <div className="stagger mx-auto max-w-3xl space-y-6">
       <ToolHero tool="exams" back={{ to: '/study', label: t.nav.study }} title={te.title} subtitle={te.subtitle}
         actions={rows?.length !== 0 && <button type="button" className={heroAction('exams')} onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden="true" />{te.add}</button>} />
 
@@ -43,7 +44,7 @@ export default function ExamsPage() {
         action={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{te.add}</Button>} />}
 
       {[upcoming, past].map((list, i) => list.length > 0 && (
-        <ul key={i} className={cn('cards', i === 1 && 'mt-8')}>
+        <GlideList key={i} className={cn('cards', i === 1 && 'mt-8')}>
           {list.map(({ e, s }) => (
             <li key={e.id}>
               <Link to={`/exams/${e.id}`}
@@ -70,7 +71,7 @@ export default function ExamsPage() {
               </Link>
             </li>
           ))}
-        </ul>
+        </GlideList>
       ))}
 
       {pool && (

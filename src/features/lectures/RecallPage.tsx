@@ -3,7 +3,7 @@ import { ltr } from '@/ui/ltr';
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, Check, Layers, Lightbulb, RotateCcw } from '@/ui/icons';
+import { ArrowRight, Layers, Lightbulb, RotateCcw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
@@ -11,6 +11,7 @@ import { play } from '@/lib/sound';
 import { useFailed } from '@/lib/useFailed';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
+import { DrawCheck } from '@/ui/Feedback';
 import { Textarea } from '@/ui/Field';
 import { linkButton } from '@/ui/linkButton';
 import { NoConnection } from '@/ui/NoConnection';
@@ -65,7 +66,7 @@ export default function RecallPage() {
   if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const back = <BackLink to={`/lectures/${id}`} label={lectureTitle(lecture, t.lectures.untitled, locale)} />;
   if (!lecture.notes) return (
-    <div className="mx-auto max-w-2xl space-y-4">{back}
+    <div className="mx-auto max-w-3xl space-y-4">{back}
       <div className="space-y-4 pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
     </div>
   );
@@ -103,7 +104,7 @@ export default function RecallPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
       {back}
       <h1 ref={top} tabIndex={-1} className="text-title font-extrabold tracking-tight outline-none">{tr.title}</h1>
 
@@ -111,7 +112,7 @@ export default function RecallPage() {
         <div className="pt-4">
           <div className="space-y-4">
             <p className="text-xl font-extrabold tracking-tight">{tr.lastTime(there.missed.length)}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="even">
               <Button onClick={() => begin(lecture, there.missed)}>{tr.onlyMissed}</Button>
               <Button variant="secondary" onClick={() => begin(lecture, undefined)}>{tr.everything}</Button>
             </div>
@@ -138,7 +139,7 @@ export default function RecallPage() {
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />
                 </div>
                 {hint && <ul className="space-y-1 border-s-4 border-brand-600 ps-4" role="status">{part.items.map((x) => <li key={x.key} dir="auto">{firstWords(x.text)}</li>)}</ul>}
-                <div data-main className="flex flex-wrap gap-2">
+                <div data-main className="even">
                   <Button size="lg" onClick={() => setTicked([])}>{tr.compare}</Button>
                   {!hint && <Button size="lg" variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => setHint(true)}>{tr.hint}</Button>}
                 </div>
@@ -159,13 +160,13 @@ export default function RecallPage() {
                       <button key={x.key} type="button" role="checkbox" aria-checked={on} onClick={() => setTicked(on ? ticked.filter((k) => k !== x.key) : [...ticked, x.key])}
                         className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-4 py-3 text-start text-[1.0625rem]',
                           on ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950' : 'border-line bg-surface hover:border-brand-300')}>
-                        <span aria-hidden="true" className={cn('mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
+                        <span aria-hidden="true" className={cn('mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <DrawCheck className="size-4" />}</span>
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" dir="auto">{x.term && <strong className="block"><RichInline text={x.term} /></strong>}<RichInline text={x.text} /></span>
                       </button>
                     );
                   })}
                 </div>
-                <Button size="lg" onClick={next} icon={<ArrowRight className="size-5 rtl:-scale-x-100" />}>{round.at + 1 < round.parts.length ? tr.next : tr.finish}</Button>
+                <Button size="lg" className="max-sm:w-full" onClick={next} icon={<ArrowRight className="size-5 rtl:-scale-x-100" />}>{round.at + 1 < round.parts.length ? tr.next : tr.finish}</Button>
               </>
             )}
           </section>

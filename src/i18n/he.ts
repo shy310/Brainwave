@@ -169,7 +169,7 @@ export const he: Dict = {
     podcastsTitle: 'פודקאסטים',
   },
   calendar: {
-    title: 'לוח שנה', subtitle: 'שיעורים, מבחנים, הגשות ומה ללמוד בכל יום.', addDeadline: 'הוספת הגשה', classTimes: 'שעות השיעורים',
+    title: 'לוח שנה', subtitle: 'שיעורים, מבחנים, הגשות ומה ללמוד בכל יום.', addDeadline: 'הוספת הגשה', classTimes: 'מערכת שעות',
     prev: 'החודש הקודם', next: 'החודש הבא', today: 'היום', free: 'אין כלום ביום הזה.', empty: 'אפשר לייבא סילבוס או להוסיף הגשה כדי למלא את הלוח.',
     kinds: { class: 'שיעור', exam: 'מבחן', deadline: 'הגשה', plan: 'תוכנית למידה' },
     kindsOf: { assignment: 'מטלה', quiz: 'בוחן', project: 'פרויקט', other: 'הגשה' },

@@ -261,17 +261,17 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
           <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-8 low:gap-2 low:py-1')}>
             <WaveHere at="ask" tell={null} />
             <h2 className={cn('font-extrabold tracking-tight', page ? 'text-xl leading-tight' : 'text-xl')}>{emptyTitle}</h2>
-            <div className={cn('flex flex-wrap justify-center gap-2', page && 'max-w-xl')}>
+            <div className={cn('flex flex-wrap justify-center gap-2', page && 'w-full max-sm:flex-col max-sm:items-stretch sm:grid sm:grid-cols-3')}>
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
-                  className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 text-start font-semibold hover:bg-line">{ltr(s)}</button>
+                  className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 text-center font-semibold hover:bg-line">{ltr(s)}</button>
               ))}
             </div>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
+            <div className={cn(m.role === 'user' ? i === lastQuestion && streaming && 'just-sent' : '', m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
               {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (

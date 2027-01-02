@@ -2,11 +2,12 @@ import { NotThere } from '@/ui/NotThere';
 import { sayDay } from '@/lib/day';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Check, ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
+import { ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
+import { DrawCheck } from '@/ui/Feedback';
 import { askConfirm } from '@/ui/Confirm';
 import { heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -156,7 +157,7 @@ export default function ExamPage() {
 
   if (practice) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-3xl space-y-4">
         <button type="button" onClick={() => setPractice(null)} className="press -ms-2 inline-flex min-h-11 items-center rounded-xl px-2 font-medium text-muted hover:text-fg"><span aria-hidden="true" className="me-2">‹</span>{te.back}</button>
         <h1 className="text-title font-extrabold tracking-tight">{mock ? te.predict.mockTitle : te.practiceTitle} · <span dir="auto">{exam.title}</span></h1>
         {notSaved}
@@ -177,31 +178,33 @@ export default function ExamPage() {
   const share = plan[0]?.tasks.find((x) => x.kind === 'learn');
   const shown = allDays ? plan : plan.slice(0, SHOWN_DAYS);
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-8">
-      <BackLink to="/exams" label={te.title} />
-      {notSaved}
-      <header className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1 basis-40">
-          <h1 className="text-title font-extrabold tracking-tight" dir="auto">{exam.title}</h1>
-          <p className="mt-1 text-muted">{fmt(exam.date)} · {te.lectures(status.lectures.length)}</p>
+    <div className="stagger mx-auto max-w-3xl space-y-8">
+      {/* What can be done with it stands across from the way back, so the name has the whole line. */}
+      <header>
+        <div className="flex items-center justify-between gap-2">
+          <BackLink to="/exams" label={te.title} />
+          <div className="-me-2 flex shrink-0 items-center">
+            <Button variant="ghost" size="icon" aria-label={te.edit} title={te.edit} onClick={() => setEditing(true)}><Pencil className="size-5" aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" aria-label={te.delete} title={te.delete} onClick={() => void remove()}><Trash2 className="size-5" aria-hidden="true" /></Button>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          <Button variant="secondary" size="sm" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>{te.edit}</Button>
-          <Button variant="ghost" size="icon" aria-label={te.delete} onClick={() => void remove()}><Trash2 className="size-4" aria-hidden="true" /></Button>
-        </div>
+        <h1 className="mt-1 text-title font-extrabold tracking-tight" dir="auto">{exam.title}</h1>
+        <p className="mt-1 text-muted">{fmt(exam.date)} · {te.lectures(status.lectures.length)}</p>
       </header>
+      {notSaved}
 
       {/* How long is left, how ready you are, and the one thing to do about it. */}
       <section aria-label={te.readiness} className="rounded-[var(--radius-card)] bg-navy p-4 text-white short:p-4 sm:p-6">
-        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 short:gap-3 sm:flex sm:flex-wrap">
-          <span className="rounded-full bg-white p-2 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
-          <div className="min-w-0 flex-1 sm:min-w-60 space-y-1">
-            <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-accent-400 short:text-3xl">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
+        {/* On a phone: how ready beside how long is left, then the words, then the button, each on a whole line. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 short:gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-6 sm:gap-y-1">
+          <span className="rounded-full sm:row-span-2 bg-white p-2 text-brand-950 dark:bg-brand-900 dark:text-white"><ReadinessRing value={status.ready} size={96} label={te.ready(status.ready)} /></span>
+          <p className="text-[2rem] font-extrabold leading-none tracking-tight text-accent-400 sm:self-end sm:text-[2.6rem]">{status.days < 0 ? te.done : te.inDays(status.days)}</p>
+          <div className="space-y-1 max-sm:col-span-2 sm:col-start-2 sm:self-start">
             <p className="text-on-navy"><span className="font-semibold text-white">{te.readiness}<span className="short:hidden">:</span></span> <span className="short:hidden">{te.readinessHint}</span></p>
             {exam.attempts > 0 && <p className="font-semibold">{te.best(exam.bestScore ?? 0)} · {te.attempts(exam.attempts)}</p>}
           </div>
           {status.days >= 0 && (
-            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'px-6 disabled:opacity-50 max-sm:col-span-2')}>{te.start}</button>
+            <button type="button" onClick={startPractice} disabled={!canPractice} className={cn(heroAction('exams'), 'px-6 disabled:opacity-50 max-sm:col-span-2 sm:col-start-3 sm:row-span-2 sm:row-start-1')}>{te.start}</button>
           )}
         </div>
       </section>
@@ -265,13 +268,13 @@ export default function ExamPage() {
 const LectureTick = ({ id, title, done, byCards, onTick }: { id: string; title: string; done: boolean; byCards: boolean; onTick: () => void }) => {
   const te = useI18n().t.exams;
   return (
-    <div className="flex min-h-14 items-center hover:bg-surface-2">
-      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-11 shrink-0 items-center justify-center rounded-xl">
+    <div className="flex min-h-14 items-center">
+      <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-[3.25rem] shrink-0 items-center rounded-xl">
         <span className={cn('flex size-6 items-center justify-center rounded-lg border-2', done ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-muted')} aria-hidden="true">
-          {done && <Check className="size-4" weight="bold" />}
+          {done && <DrawCheck className="size-4" />}
         </span>
       </button>
-      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 ps-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')}><span dir="auto">{te.learn(title)}</span>{byCards && <span className="text-sm font-normal text-muted">{te.byCards}</span>}</Link>
+      <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')}><span dir="auto">{te.learn(title)}</span>{byCards && <span className="text-sm font-normal text-muted">{te.byCards}</span>}</Link>
     </div>
   );
 };

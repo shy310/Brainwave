@@ -75,10 +75,10 @@ export default function ConceptMapPage() {
       <UnsavedNote id={id} />
 
       {!map && (
-        <div className="flex flex-col items-start gap-6 pt-6">
+        <div className="flex flex-col items-center gap-6 card py-8 sm:py-8">
           <MapSketch headings={lecture.notes?.sections.map((x) => x.heading) ?? []} busy={busy} />
           {busy ? <Shimmer text={tm.making} /> : canMake
-            ? <Button size="lg" onClick={() => void make()}>{tm.make}</Button>
+            ? <Button size="lg" className="max-sm:w-full" onClick={() => void make()}>{tm.make}</Button>
             : <p className="text-muted">{tm.needsText}</p>}
         </div>
       )}

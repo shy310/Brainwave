@@ -54,14 +54,15 @@ export const LectureRow = ({ lecture: l, tone, known, folder, className }: { lec
 export const LectureCard = ({ lecture: l, tone, known, folder }: { lecture: LectureSummary; tone: Tone; known?: Known; folder?: string }) => {
   const { t, locale } = useI18n();
   return (
-    <Link to={`/lectures/${l.id}`} className="press group block min-w-0 rounded-[var(--radius-card)] leading-snug focus-visible:outline-offset-4">
+    <Link to={`/lectures/${l.id}`} className="press group flex h-full min-w-0 flex-col rounded-[var(--radius-card)] leading-snug focus-visible:outline-offset-4">
       <Cover id={l.id} source={l.source} tone={tone} />
       <span className="mt-2 flex min-w-0 items-start gap-2 text-[1.05rem] font-bold group-hover:text-link"><span className="line-clamp-2 [overflow-wrap:anywhere]" dir="auto">{lectureTitle(l, t.lectures.untitled, locale)}</span>{l.favorite && <span className="mt-1 shrink-0"><StarBurst label={t.lectures.library.starred} /></span>}</span>
       <span className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-[0.90625rem] text-muted">
         {folder ? <span dir="auto">{folder}</span> : t.lectures.sources[l.source]}{' · '}{sayDay(l.created_at, locale)}
       </span>
       {l.status !== 'ready' ? <span className={cn('block text-sm font-semibold', l.status === 'error' ? 'text-rose-600 dark:text-rose-300' : 'text-muted')}>{t.lectures.status[l.status]}</span>
-        : !!known?.of && <><Meter value={known.n / known.of} className="mt-2" /><span className="mt-1 block text-sm text-muted">{KNOWN[locale](known.n, known.of)}</span></>}
+        // At the foot, so the bars of a row stand in one line also when a name takes two.
+        : !!known?.of && <span className="mt-auto pt-2"><Meter value={known.n / known.of} /><span className="mt-1 block text-sm text-muted">{KNOWN[locale](known.n, known.of)}</span></span>}
     </Link>
   );
 };

@@ -465,7 +465,7 @@ export default function NewLecturePage() {
   const retryInSec = status.retryAt ? Math.max(0, Math.ceil((status.retryAt - now) / 1000)) : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 short:space-y-3 low:space-y-4">
+    <div className="mx-auto max-w-3xl space-y-6 short:space-y-3 low:space-y-4">
       <PageHeader tool="lectures" back={{ to: '/lectures', label: t.lectures.title }} title={(recordingActive && title.trim()) || t.lectures.newTitle} />
 
       <div className="space-y-6 short:space-y-3 low:space-y-4">
@@ -517,7 +517,7 @@ export default function NewLecturePage() {
                 <p data-also className="mt-3 text-on-navy">{t.lectures.recordHint}</p>
                 {/* Or a recording made earlier: an audio or video file. */}
                 <div data-also className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Button variant="onColor" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
+                  <Button variant="onColor" className="max-sm:w-full" icon={<Upload className="size-5" />} onClick={() => fileInput.current?.click()}>{t.lectures.orUpload}</Button>
                   <p className="min-w-0 flex-1 basis-52 text-[0.90625rem] text-on-navy">{t.lectures.uploadHint}</p>
                 </div>
               </>

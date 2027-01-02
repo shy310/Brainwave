@@ -145,7 +145,7 @@ export default function GraderPage() {
           )}
           {failed && !lectures.length && <PartFailed onRetry={retry} />}
           {error && <Alert tone="error">{error}</Alert>}
-          <div data-main className="flex flex-wrap items-center gap-2">
+          <div data-main className="even">
             <Button type="submit" size="lg" loading={busy} disabled={question.trim().length < 3 || !answer.trim()}>
               {busy ? tg.grading : tg.grade}
             </Button>
@@ -175,7 +175,7 @@ export default function GraderPage() {
                     <p className="tabular-nums font-semibold">{c.score}/10</p>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded bg-line" aria-hidden="true">
-                    <div className={cn('h-full', c.score >= 7 ? 'bg-emerald-600' : c.score >= 4 ? 'bg-brand-600' : 'bg-rose-600')} style={{ width: `${c.score * 10}%` }} />
+                    <div className={cn('grows h-full', c.score >= 7 ? 'bg-emerald-600' : c.score >= 4 ? 'bg-brand-600' : 'bg-rose-600')} style={{ width: `${c.score * 10}%` }} />
                   </div>
                   <p className="text-muted" dir="auto">{c.comment}</p>
                 </div>

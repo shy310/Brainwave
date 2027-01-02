@@ -128,12 +128,12 @@ export default function MathPage() {
     const named = /^\s*(?:f\s*\(\s*x\s*\)|y)\s*=\s*([^=]+)$/.exec(draft)?.[1].trim();
     const rule = named && /x/.test(named) && readLine(named, comma)?.kind === 'expr' ? named : null;
     return (
-      <div className="mx-auto max-w-2xl space-y-8">
+      <div className="mx-auto max-w-3xl space-y-8">
         <ToolHero tool="math" back={{ to: '/study', label: t.nav.study }} title={tb.title} subtitle={tb.subtitle} />
         <section className="space-y-4">
           <MathInput label={tb.problem} placeholder={tb.problemPlaceholder} value={draft} onChange={(v) => { setDraft(v); setBad(false); }} onEnter={() => start(draft)} invalid={bad} describedBy={bad ? 'board-bad' : undefined} />
           {bad && <p id="board-bad" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{tb.bad}</p>}
-          <div data-main className="flex flex-wrap gap-2">
+          <div data-main className="even">
             <Button onClick={() => start(draft)} disabled={!draft.trim()}>{tb.start}</Button>
             {rule && <Button variant="secondary" onClick={() => start(`(${rule})'`)}>{tb.differentiate}</Button>}
           </div>
@@ -156,7 +156,7 @@ export default function MathPage() {
           {GROUPS.map(({ name, kinds }) => (
           <div key={name} className="space-y-2">
           <h3 className="text-lg font-bold">{tb.groups[name]}</h3>
-          <div className={cn('grid grid-cols-2 gap-2', kinds.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
+          <div className={cn('grid grid-cols-2 gap-2 max-sm:[&>:last-child:nth-child(odd)]:col-span-full', kinds.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
             {kinds.map((k) => (
               <button key={k} type="button" onClick={() => give(k)}
                 className="flex min-h-20 flex-col items-center justify-center press gap-2 rounded-xl bg-surface-2 p-3 text-center text-sm font-semibold hover:bg-line">
@@ -172,7 +172,7 @@ export default function MathPage() {
   }
 
   return (
-    <div className="@container"><div className={cn('mx-auto grid gap-4', chat ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-2xl')}>
+    <div className="@container"><div className={cn('mx-auto grid gap-4', chat ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-3xl')}>
       <div className="min-w-0 space-y-4">
         <BackLink to="/study" label={t.nav.study} />
         {wanted && open && <Suspense fallback={null}><Unfinished kind="math" name={tb.kinds[wanted]} onTake={() => { give(wanted); leave(); }} onKeep={leave} /></Suspense>}

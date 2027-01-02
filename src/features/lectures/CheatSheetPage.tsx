@@ -111,10 +111,10 @@ export default function CheatSheetPage() {
       </div>
 
       {!sheet && (
-        <div className="flex flex-col items-start gap-6 pt-6">
+        <div className="flex flex-col items-center gap-6 card py-8 sm:py-8">
           <SheetSketch format={format} busy={busy} />
           {busy ? <Shimmer text={tc.making} /> : canMake
-            ? <Button size="lg" onClick={() => void make(format)}>{tc.make}</Button>
+            ? <Button size="lg" className="max-sm:w-full" onClick={() => void make(format)}>{tc.make}</Button>
             : <p className="text-muted">{t.lectures.map.needsText}</p>}
         </div>
       )}

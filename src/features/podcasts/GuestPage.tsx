@@ -25,7 +25,7 @@ export default function GuestPage() {
   if (loading) return <Loading label={t.common.loading} />;
   if (picked && (missing || !from)) return <NotThere message={t.lectures.notFound} to="/podcasts/guest" label={tx.title} />;
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <BackLink to={from?.back ?? '/podcasts'} label={from?.title ?? t.podcasts.title} />
       {from ? <Interview key={`${from.key}.${locale}`} from={from} /> : <Pick />}
     </div>

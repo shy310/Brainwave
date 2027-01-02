@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFailed } from '@/lib/useFailed';
+import { GlideList } from '@/ui/GlideList';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -77,7 +78,7 @@ export default function SchedulePage() {
   if (!slots) return <Loading label={t.common.loading} />;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool="schedule" back={{ to: '/study', label: t.nav.study }} title={ts.title} subtitle={ts.subtitle} />
 
       {notificationsSupported() && (
@@ -97,7 +98,7 @@ export default function SchedulePage() {
       {slots.length === 0 && !draft && <EmptyState body={ts.empty} />}
 
       {slots.length > 0 && (
-        <ul className="cards">
+        <GlideList className="cards">
           {slots.map((s) => (
             <li key={s.id}>
               <div className="flex min-h-16 items-center gap-2 py-3 sm:gap-4">
@@ -123,7 +124,7 @@ export default function SchedulePage() {
               </div>
             </li>
           ))}
-        </ul>
+        </GlideList>
       )}
 
       {draft ? (
@@ -163,14 +164,14 @@ export default function SchedulePage() {
               )}
             </div>
             {error && <Alert tone="error">{error}</Alert>}
-            <div data-main className="flex gap-2">
+            <div data-main className="even">
               <Button type="submit">{ts.save}</Button>
               <Button variant="secondary" onClick={() => { setDraft(null); setError(''); }}>{t.common.cancel}</Button>
             </div>
           </form>
         </section>
       ) : (
-        <Button icon={<CalendarPlus className="size-4" />} onClick={() => { setDraft(blank()); setError(''); }}>{ts.add}</Button>
+        <Button className="max-sm:w-full" icon={<CalendarPlus className="size-4" />} onClick={() => { setDraft(blank()); setError(''); }}>{ts.add}</Button>
       )}
     </div>
   );

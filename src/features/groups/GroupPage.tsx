@@ -72,7 +72,7 @@ export default function GroupPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <BackLink to="/groups" label={tg.title} />
       <header className="space-y-1">
         {renaming ? (
@@ -96,7 +96,7 @@ export default function GroupPage() {
         <h2 className="text-xl font-extrabold tracking-tight">{tg.invite}</h2>
         <p className="text-on-navy">{tg.inviteHint}</p>
         <Input readOnly aria-label={tg.invite} value={link} dir="ltr" onFocus={(e) => e.target.select()} />
-        <div className="flex flex-wrap gap-2">
+        <div className="even">
           <Button variant="white" icon={<Link2 className="size-4" />} onClick={() => void copyText(link).then((ok) => { if (ok) setNote(tg.copied); })}>{tg.copy}</Button>
           {canShare() && <Button variant="onColor" icon={<Share2 className="size-4" />} onClick={() => void shareLink({ url: link, title: group.name })}>{tg.send}</Button>}
           {isOwner && <Button variant="ghost" className="text-white! hover:bg-white/12" icon={<RefreshCw className="size-4" />} onClick={() => void run(async () => { await groupsRepo.resetInvite(id); await load(); setNote(tg.newLinkDone); })}>{tg.newLink}</Button>}
@@ -107,7 +107,7 @@ export default function GroupPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-extrabold leading-tight tracking-tight">{tg.shared}</h2>
-          {!sharing && <Button size="sm" icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>{tg.shareLecture}</Button>}
+          {!sharing && <Button size="sm" className="max-sm:min-h-12 max-sm:w-full" icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>{tg.shareLecture}</Button>}
         </div>
         {sharing && (
           <div className="space-y-2 pt-4">
@@ -161,7 +161,7 @@ export default function GroupPage() {
         </ul>
       </section>
 
-      <div className="flex flex-wrap gap-2 pt-4">
+      <div className="even pt-4">
         {isOwner ? (
           <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => { void askConfirm({ message: tg.confirmDelete, action: 'delete' }).then((ok) => { if (ok) void run(async () => { await groupsRepo.remove(id); navigate('/groups', { replace: true }); }); }); }}>{tg.deleteGroup}</Button>
         ) : (

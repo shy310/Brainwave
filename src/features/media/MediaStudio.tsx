@@ -17,6 +17,7 @@ import { mediaRepo, type Media } from './repo';
 import { useMediaSource } from './useMediaSource';
 import { ToolHero } from '@/ui/PageHeader';
 import { WaveLoader } from '@/ui/WaveLoader';
+import { GlideList } from '@/ui/GlideList';
 import { cn } from '@/lib/cn';
 import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { LikesRow } from './LikesPicker';
@@ -114,13 +115,13 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
   const open = saved && !resolved && !sourceLoading ? went.open().map((o) => ({ ...o, item: saved.find((m) => m.id === o.id) })).find((o) => o.item) : undefined;
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool={tool} back={{ to: '/explore', label: t.nav.explore }} title={s.title} subtitle={s.subtitle} />
 
       {open?.item && <GoOnCard kind={kind} item={{ id: open.id, title: open.item.title, went: open.went }} to={`${base}/${open.id}`} />}
 
       {/* The composer: what it's about (or the source it came from), then language and length. */}
-      <section aria-labelledby="media-create" className="max-w-3xl">
+      <section aria-labelledby="media-create">
         <div className="space-y-6">
           <div className="space-y-4">
             <h2 id="media-create" className="sr-only">{s.createTitle}</h2>
@@ -142,10 +143,10 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                   <label htmlFor="media-prompt" className="block text-xl font-extrabold tracking-tight">{s.promptLabel}</label>
                   <Textarea id="media-prompt" rows={3} maxLength={500} dir="auto" value={prompt} placeholder={ideas?.placeholder ?? s.promptPlaceholder}
                     onChange={(e) => setPrompt(e.target.value)} disabled={working} className="border-2 text-lg leading-relaxed" />
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid gap-2 sm:grid-cols-3">
                     {(ideas?.[kind] ?? s.suggestions).map((sug) => (
                       <button key={sug} type="button" disabled={working} onClick={() => { setPrompt(sug); void create(sug); }}
-                        className="press inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-4 py-2 font-semibold hover:bg-line disabled:opacity-50">
+                        className="press flex min-h-11 items-center rounded-xl bg-surface-2 px-4 py-2 text-start font-semibold leading-snug hover:bg-line disabled:opacity-50">
                         {sug}
                       </button>
                     ))}
@@ -174,7 +175,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
             {error && <Alert tone="error" className="sm:col-span-2">{error}</Alert>}
           </div>
           <div data-main className="flex flex-wrap items-center gap-4">
-            <Button size="lg" loading={working} disabled={!resolved && prompt.trim().length < 3}
+            <Button size="lg" className="max-sm:w-full" loading={working} disabled={!resolved && prompt.trim().length < 3}
               onClick={() => create()}>{working ? s.writing : s.create}</Button>
             {working && <p className="basis-full text-sm text-muted">{t.jobs.canLeave}</p>}
           </div>
@@ -190,19 +191,19 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               {example}
             </div>
           ) : (
-            <ul className={cn('grid gap-x-4 gap-y-6', kind === 'video' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4')}>
+            <GlideList className={cn('grid gap-x-4 gap-y-6', kind === 'video' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')}>
               {saved.map((m) => (
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
                     <Cover kind={kind} seed={m.id} className="rounded-[var(--radius-card)]" />
-                    <p className="mt-2 line-clamp-2 text-[1.0625rem] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{m.title}</p>
-                    <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{m.origin.label}</p>
+                    <p className="mt-2 line-clamp-2 text-[1.0625rem] font-bold leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300" ><bdi>{m.title}</bdi></p>
+                    <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted"><bdi>{m.origin.label}</bdi></p>
                     <HowFar kind={kind} id={m.id} />
                     {badge?.(m.id)}
                   </Link>
                 </li>
               ))}
-            </ul>
+            </GlideList>
           )}
       </section>
     </div>

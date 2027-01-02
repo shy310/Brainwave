@@ -64,6 +64,15 @@ test('Settings show every feeling, and he is always the same: no mouth, no arms,
   expect(await page.evaluate(() => [...document.querySelectorAll('.wave-self path')].some((p) => /NaN|undefined/.test(p.getAttribute('d') ?? '')))).toBe(false); expect(errors).toEqual([]);
 });
 
+test('a feeling pressed while his place is above the screen brings him into sight', async ({ page }) => {
+  await onboard(page); await page.goto('/settings'); await page.getByRole('button', { name: /^Wave/ }).click();
+  const happy = page.getByRole('group', { name: tx.feel }).getByRole('button').first(); await expect(happy).toBeVisible();
+  await happy.evaluate((b) => window.scrollBy({ top: b.getBoundingClientRect().top - 70, behavior: 'instant' }));
+  await happy.dispatchEvent('click');
+  await expect(wave(page)).toBeVisible();
+  const place = await page.locator('[data-wave=ledge]').evaluate((e) => e.getBoundingClientRect().top); expect(place).toBeGreaterThan(90); expect(place).toBeLessThan(page.viewportSize()!.height);
+});
+
 test('turned off he is gone, stays gone, and a quiz works the same', async ({ page }) => {
   await withLecture(page); await page.goto('/settings'); await page.getByRole('button', { name: /^Wave/ }).click();
   await page.getByRole('radiogroup', { name: tx.how }).getByRole('radio', { name: tx.modes.off }).click(); await expect(wave(page)).toHaveCount(0);

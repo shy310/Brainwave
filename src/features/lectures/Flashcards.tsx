@@ -169,7 +169,7 @@ export const MasteryBar = ({ counts }: { counts: Record<MasteryLevel, number> })
   const total = MASTERY_LEVELS.reduce((n, k) => n + counts[k], 0) || 1;
   return (
     <section aria-label={tm.title} className="space-y-2">
-      <div className="flex h-3 overflow-hidden rounded bg-line" aria-hidden="true">
+      <div className="grows flex h-3 overflow-hidden rounded bg-line" aria-hidden="true">
         {MASTERY_LEVELS.map((k) => counts[k] > 0 && <div key={k} className={MASTERY_STYLE[k].bar} style={{ width: `${(counts[k] / total) * 100}%` }} />)}
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9375rem] sm:grid-cols-4">

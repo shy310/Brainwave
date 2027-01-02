@@ -117,7 +117,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
       <legend className="mb-1 text-sm font-semibold text-muted">{title}</legend>
       {rows.map((label, i) => (
         <label key={i} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-2">
-          <input type="checkbox" checked={picked[k][i]} onChange={() => toggle(k, i)} className="size-5 accent-brand-600" />
+          <input type="checkbox" checked={picked[k][i]} onChange={() => toggle(k, i)} />
           <span className="min-w-0 flex-1 text-sm" dir="auto">{label}</span>
         </label>
       ))}
@@ -141,7 +141,7 @@ export const SyllabusImport = ({ open, onClose, onAdded }: { open: boolean; onCl
             {group('classes', ts.classes, found.meetings.map((m) => `${weekday(m.weekday)} ${m.starts}–${m.ends}${m.label ? ` · ${m.label}` : ''}`))}
             {found.meetings.length > 0 && (
               <label className="flex items-center gap-3 px-2 text-sm">
-                <input type="checkbox" checked={remind} onChange={() => setRemind(!remind)} className="size-5 accent-brand-600" />{ts.remind}
+                <input type="checkbox" checked={remind} onChange={() => setRemind(!remind)} />{ts.remind}
               </label>
             )}
             {group('exams', ts.exams, found.exams.map((e) => `${fmt(e.date)} · ${e.title}`))}

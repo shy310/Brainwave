@@ -20,15 +20,15 @@ export const Cover = ({ id, source, tone = PLAIN, className }: { id: string; sou
     <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={cn('block aspect-[8/5] w-full rounded-[var(--radius-card)]', className)} style={{ background: d }}>
       <circle cx={x} cy={y} r={r} fill={c} />
       <circle cx={320 - x} cy={200 - y} r={r * 0.45} fill={c} opacity=".6" />
-      {kind === 'recording' && <g stroke="#fff" strokeWidth="7" strokeLinecap="round">{bars.map((b, i) => <path key={i} d={`M${62 + i * 14} ${100 - b}v${b * 2}`} />)}</g>}
+      {kind === 'recording' && <g className="cover-sound" stroke="#fff" strokeWidth="7" strokeLinecap="round">{bars.map((b, i) => <path key={i} d={`M${62 + i * 14} ${100 - b}v${b * 2}`} />)}</g>}
       {kind === 'video' && <>
-        <circle cx="160" cy="92" r="42" fill="#fff" /><path fill={d} d="M149 74v36c0 3 3.200 4.800 5.800 3.200l28-18c2.300-1.500 2.300-4.900 0-6.400l-28-18c-2.600-1.600-5.800.2-5.800 3.200z" />
+        <g className="cover-play"><circle cx="160" cy="92" r="42" fill="#fff" /><path fill={d} d="M149 74v36c0 3 3.200 4.800 5.800 3.200l28-18c2.300-1.500 2.300-4.900 0-6.400l-28-18c-2.600-1.600-5.800.2-5.800 3.200z" /></g>
         <path stroke="#fff" strokeOpacity=".4" strokeWidth="6" strokeLinecap="round" d="M60 162h200" /><path stroke="#fff" strokeWidth="6" strokeLinecap="round" d={`M60 162h${40 + n() * 110}`} />
       </>}
       {kind === 'document' && <g transform={`rotate(${tilt} 160 100)`}>
-        <rect x="118" y="34" width="104" height="140" rx="10" fill={l} transform="rotate(8 160 100)" />
-        <rect x="112" y="32" width="104" height="140" rx="10" fill="#fff" />
-        <g stroke={c} strokeWidth="6" strokeLinecap="round"><path strokeWidth="9" stroke={d} d="M128 54h48" />{lines.map((w, i) => <path key={i} d={`M128 ${76 + i * 18}h${w}`} />)}</g>
+        <g className="cover-back"><rect x="118" y="34" width="104" height="140" rx="10" fill={l} transform="rotate(8 160 100)" /></g>
+        <g className="cover-front"><rect x="112" y="32" width="104" height="140" rx="10" fill="#fff" />
+        <g stroke={c} strokeWidth="6" strokeLinecap="round"><path strokeWidth="9" stroke={d} d="M128 54h48" />{lines.map((w, i) => <path key={i} d={`M128 ${76 + i * 18}h${w}`} />)}</g></g>
       </g>}
     </svg>
   );

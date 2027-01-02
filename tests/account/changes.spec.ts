@@ -55,30 +55,6 @@ test('an exam added without internet opens, can be changed, and arrives once', a
   await expect(page.getByText('Chemistry')).toHaveCount(1);
 });
 
-test('a database without the newest column still gets the rest', async ({ page, student }) => {
-  await start(page, student, `/exams/${EXAM}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Biology final' })).toBeVisible();
-  await page.route('**/rest/v1/exams*', async (route) => {
-    const body = route.request().method() === 'PATCH' ? route.request().postDataJSON() as object : {};
-    if ('prediction' in body) await route.fulfill({ status: 400, json: { code: 'PGRST204', message: "Could not find the 'prediction' column of 'exams' in the schema cache" } });
-    else await route.continue();
-  });
-  await page.evaluate(([user, id]) => localStorage.setItem(`bw.outbox.${user}`, JSON.stringify({ changes: { [`exams|${id}`]: { table: 'exams', id, at: 1, row: { prediction: {}, best_score: 80 }, shown: { bestScore: 80 } } } })), [student.id, EXAM] as const);
-  await page.reload();
-  await expect.poll(async () => (await student.saved()).tables.exams[0].best_score, { timeout: 15_000 }).toBe(80);
-  await expect.poll(() => waiting(page, student.id)).toBeNull();
-});
-
-test('when the server refuses, the student is told and keeps what they typed', async ({ page, student }) => {
-  await start(page, student, '/exams');
-  await page.route('**/rest/v1/exams*', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 400, json: { code: '23514', message: 'violates check constraint' } }) : route.continue()));
-  await page.getByRole('button', { name: en.exams.add }).click();
-  await page.getByLabel(en.exams.name).fill('Chemistry');
-  await page.getByRole('button', { name: en.exams.save }).click();
-  await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
-  await expect(page.getByLabel(en.exams.name)).toHaveValue('Chemistry');
-});
-
 test('a setting changed without internet stays, and is sent later', async ({ page, context, student }) => {
   await start(page, student, '/settings');
   await page.getByRole('button', { name: en.lectures.notesStyle }).click();
@@ -131,4 +107,33 @@ test('an exam change the server refuses stays on the page, says so, and is saved
   await note.getByRole('button', { name: SAVE_TEXTS.en.again }).click();
   await expect(note).toHaveCount(0);
   await expect.poll(async () => (await student.saved()).tables.exams[0].learned).toEqual({ [LECTURE]: today });
+});
+
+// The service worker takes the page over a moment after it opens, and then the answers made up here would not reach it.
+test.describe('with an answer made up by the test', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('a database without the newest column still gets the rest', async ({ page, student }) => {
+    await start(page, student, `/exams/${EXAM}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Biology final' })).toBeVisible();
+    await page.route('**/rest/v1/exams*', async (route) => {
+      const body = route.request().method() === 'PATCH' ? route.request().postDataJSON() as object : {};
+      if ('prediction' in body) await route.fulfill({ status: 400, json: { code: 'PGRST204', message: "Could not find the 'prediction' column of 'exams' in the schema cache" } });
+      else await route.continue();
+    });
+    await page.evaluate(([user, id]) => localStorage.setItem(`bw.outbox.${user}`, JSON.stringify({ changes: { [`exams|${id}`]: { table: 'exams', id, at: 1, row: { prediction: {}, best_score: 80 }, shown: { bestScore: 80 } } } })), [student.id, EXAM] as const);
+    await page.reload();
+    await expect.poll(async () => (await student.saved()).tables.exams[0].best_score, { timeout: 15_000 }).toBe(80);
+    await expect.poll(() => waiting(page, student.id)).toBeNull();
+  });
+
+  test('when the server refuses, the student is told and keeps what they typed', async ({ page, student }) => {
+    await start(page, student, '/exams');
+    await page.route('**/rest/v1/exams*', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 400, json: { code: '23514', message: 'violates check constraint' } }) : route.continue()));
+    await page.getByRole('button', { name: en.exams.add }).click();
+    await page.getByLabel(en.exams.name).fill('Chemistry');
+    await page.getByRole('button', { name: en.exams.save }).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+    await expect(page.getByLabel(en.exams.name)).toHaveValue('Chemistry');
+  });
 });

@@ -167,19 +167,19 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8" onClickCapture={keepQuery}>
+    <div className="mx-auto max-w-3xl space-y-8" onClickCapture={keepQuery}>
       <ToolHero tool="search" back={{ to: '/', label: t.nav.home }} title={ts.title} subtitle={ts.subtitle} />
 
-      <form onSubmit={ask} role="search" className="space-y-2">
-        <div className="relative">
+      <form onSubmit={ask} role="search">
+        <div className="flex gap-2 big:flex-col">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
           <Input ref={input} type="search" autoFocus data-first-field aria-label={ts.title} placeholder={ts.placeholder} value={query} dir="auto"
-            onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-8 big:ps-6 big:pe-2 text-base" />
+            onChange={(e) => { setQuery(e.target.value); setAnswer(null); }} className="h-13 ps-11 big:ps-7 big:pe-2 text-base" />
         </div>
-        {!query.trim() && <p className="px-1 text-sm text-muted">{tf.hint}</p>}
-        {hits.length > 0 && (
-          <Button type="submit" loading={asking}>{ts.ask}</Button>
-        )}
+        {hits.length > 0 && <Button type="submit" className="min-h-13 px-6" loading={asking}>{ts.ask}</Button>}
+        </div>
+        {!query.trim() && <p className="mt-2 text-sm text-muted">{tf.hint}</p>}
       </form>
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -241,9 +241,8 @@ export default function SearchPage() {
             {hits.map((h, i) => (
               <li key={`${h.lectureId}-${h.kind}-${h.start ?? i}-${i}`}>
                 <Link to={hitLink(h)} className="press block rounded-lg py-4 hover:bg-surface-2">
-                  <span className="flex items-center gap-2 text-sm text-muted">
+                  <span className="flex items-baseline justify-between gap-3 text-sm text-muted">
                     <span className="line-clamp-2 [overflow-wrap:anywhere] font-semibold text-fg" dir="auto">{titles.get(h.lectureId)}</span>
-                    <span aria-hidden="true">·</span>
                     {h.kind === 'transcript' && h.start !== undefined
                       ? <span className="shrink-0 tabular-nums text-link">{ts.at(formatTime(h.start))}</span>
                       : <span className="flex shrink-0 items-center gap-1"><FileText className="size-4" aria-hidden="true" />{ts.inNotes}</span>}

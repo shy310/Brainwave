@@ -4,7 +4,7 @@ import type { Feeling, Point, WaveMode, WaveNews } from './bus';
 import type { Locale } from '@shared/locales';
 
 /** Places a page can offer. The first one that can be seen is used. */
-const HOME: Spot[] = [{ name: 'ledge', at: 0.86 }, { name: 'rec', at: 0.8 }, { name: 'ask', at: 0.84 }, { name: 'result', at: 0.8 }, { name: 'card', at: 0.74 }, { name: 'trouble', at: 0.7 }];
+const HOME: Spot[] = [{ name: 'ledge', at: 0.86 }, { name: 'rec', at: 0.8 }, { name: 'ask', at: 0.84 }, { name: 'result', at: 0.8 }, { name: 'card', at: 0.74 }, { name: 'trouble', at: 0.5 }];
 /** Something that goes on until something else happens. */
 type Scene = 'none' | 'sits' | 'works' | 'records' | 'thinks' | 'listens' | 'ponders' | 'explains' | 'asleep' | 'trouble' | 'offers';
 const IDLE_AFTER = 16;
@@ -367,7 +367,7 @@ export class Director {
   }
 
   // ---- something is broken
-  private async startsTrouble() { const w = this.w; w.dropItem(); await this.up(this.spot({ name: 'trouble', at: 0.56 })); w.feel('surprised'); await w.wait(0.35); w.feel('worried'); this.say('trouble', true); await w.wait(0.4); w.do({ cable: 1 }); await w.wait(0.5); }
+  private async startsTrouble() { const w = this.w; w.dropItem(); await this.up(this.spot({ name: 'trouble', at: 0.5 })); w.feel('surprised'); await w.wait(0.35); w.feel('worried'); this.say('trouble', true); await w.wait(0.4); w.do({ cable: 1 }); await w.wait(0.5); }
   private async trouble() {
     const w = this.w; w.feel('worried').do({ cable: 1 }); if (w.still) return; let n = 0;
     for (;;) { // looks at it, takes a run, pushes with his whole side, and it jumps out again

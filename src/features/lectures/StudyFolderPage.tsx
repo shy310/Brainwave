@@ -145,7 +145,7 @@ export default function StudyFolderPage() {
 
       {lectures.length === 0 ? <Alert>{ts.nothing}</Alert> : (
         <>
-          <Segmented<Tab> label={ts.title(name)} value={tab} onChange={(v) => { setTab(v); setError(''); }}
+          <Segmented<Tab> fill label={ts.title(name)} value={tab} onChange={(v) => { setTab(v); setError(''); }}
             options={[{ value: 'cards', label: ts.cards }, { value: 'quiz', label: ts.quiz }]} />
 
           {error && <Alert tone="error">{error}</Alert>}

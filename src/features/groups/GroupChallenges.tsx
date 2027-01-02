@@ -133,7 +133,7 @@ export const GroupChallenges = ({ groupId, shares, members, me }: { groupId: str
             ))}
           </ol>
         )}
-        <Link to="/play?folder=all" className="press inline-flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">
+        <Link to="/play?folder=all" className="press inline-flex h-11 items-center justify-center gap-2 max-sm:h-12 max-sm:w-full rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line">
           <Gamepad2 className="size-4" aria-hidden="true" />{tc.play}
         </Link>
       </section>

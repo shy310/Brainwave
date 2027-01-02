@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { GlideList } from '@/ui/GlideList';
 import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useFailed } from '@/lib/useFailed';
@@ -34,12 +35,12 @@ export default function EssaysPage() {
 
   if (failed && !list) return <NoConnection onRetry={retry} />;
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <ToolHero tool="essays" back={{ to: '/study', label: t.nav.study }} title={tx.title} subtitle={tx.subtitle} />
       {!list ? <Loading label={t.common.loading} /> : (
         <>
           {list.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="even">
               <Button size="lg" icon={<Plus className="size-5" />} onClick={() => open(newEssay(crypto.randomUUID()))}>{tx.make}</Button>
               {!sample && <Button size="lg" variant="ghost" onClick={look}>{tx.example}</Button>}
             </div>
@@ -51,7 +52,7 @@ export default function EssaysPage() {
                 <Field label={tx.question} hint={tx.empty}>
                   {(id) => <Textarea id={id} dir="auto" rows={3} maxLength={MOST_FIELD} value={question} disabled={leaving} onChange={(e) => setQuestion(e.target.value)} />}
                 </Field>
-                <Button data-main type="submit" size="lg" icon={<Plus className="size-5" />}>{tx.make}</Button>
+                <Button data-main type="submit" size="lg" className="max-sm:w-full" icon={<Plus className="size-5" />}>{tx.make}</Button>
               </form>
               {/* What comes out of it: a plan as short as it really is. */}
               <section aria-label={tx.exampleTag} className="space-y-3 card">
@@ -66,11 +67,11 @@ export default function EssaysPage() {
                     </li>
                   ))}
                 </ol>
-                <Button variant="secondary" onClick={look}>{tx.example}</Button>
+                <Button variant="secondary" className="max-sm:w-full" onClick={look}>{tx.example}</Button>
               </section>
             </>
           ) : (
-            <ul className="cards">
+            <GlideList className="cards">
               {list.map((e) => {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (
@@ -85,7 +86,7 @@ export default function EssaysPage() {
                   </li>
                 );
               })}
-            </ul>
+            </GlideList>
           )}
           {list.length > 0 && essays.onDevice() && <p className="text-sm text-muted">{tx.onDevice}</p>}
         </>

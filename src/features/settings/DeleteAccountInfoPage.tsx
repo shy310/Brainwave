@@ -24,7 +24,7 @@ export default function DeleteAccountInfoPage() {
           <p className="text-muted">{ta.publicWhat}</p>
           <p className="text-muted">{email ? ta.publicHelp(email) : ta.publicNoEmail}</p>
         </div>
-        <Link to="/settings" className="press inline-flex h-12 items-center rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">{t.nav.settings}</Link>
+        <Link to="/settings" className="press inline-flex h-12 items-center justify-center rounded-xl bg-brand-600 px-4 max-sm:w-full font-semibold text-white hover:bg-brand-700">{t.nav.settings}</Link>
       </main>
     </div>
   );
