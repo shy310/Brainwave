@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isConnectionError, isOffline } from '@/lib/connection';
 import { useFailed } from '@/lib/useFailed';
+import { GlideList } from '@/ui/GlideList';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -60,7 +61,7 @@ export default function GroupsPage() {
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}
       {groups?.length === 0 && <EmptyState body={tg.empty} action={creating ? undefined : newGroup} />}
       {groups && groups.length > 0 && (
-        <ul className="cards">
+        <GlideList className="cards">
           {groups.map((g) => (
             <li key={g.id}>
               <Link to={`/groups/${g.id}`} className="group flex min-h-16 items-center gap-3 rounded-md py-3">
@@ -69,7 +70,7 @@ export default function GroupsPage() {
               </Link>
             </li>
           ))}
-        </ul>
+        </GlideList>
       )}
 
       {creating ? (

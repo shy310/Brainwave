@@ -271,7 +271,7 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
         )}
         {messages.map((m, i) => (
           <div key={i} ref={i === lastQuestion ? question : undefined} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn(m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
+            <div className={cn(m.role === 'user' ? i === lastQuestion && streaming && 'just-sent' : '', m.role === 'user' ? 'max-w-[85%] rounded-xl rounded-ee-md bg-navy px-4 py-2 text-white dark:bg-brand-600' : 'w-full max-w-[42.5rem] text-[1.0625rem] leading-[1.62]')}>
               {m.role === 'assistant' && i === messages.length - 1 && <WaveHere at="ask" tell={null} />}
               <p className="sr-only">{m.role === 'user' ? t.tutor.you : t.tutor.name}:</p>
               {m.file && (

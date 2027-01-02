@@ -51,7 +51,7 @@ const KEYS = 'a, button, summary, label, [role="button"], [role="tab"], [role="r
 const LASTS = 1100;
 const NS = 'http://www.w3.org/2000/svg';
 const stops = new WeakMap<SVGElement, () => void>();
-let pressed = -Infinity, cuts = 0;
+let pressed = -Infinity, cuts = 0, at: { x: number; y: number; when: number } | null = null;
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -96,6 +96,8 @@ export const watchSigns = () => {
     if (!(e.target instanceof Element) || e.target.matches('input, select, textarea')) return;
     const key = e.target.closest(KEYS);
     if (!key) return;
+    const r = key.getBoundingClientRect();
+    at = { x: r.left + r.width / 2, y: r.top + r.height / 2, when: performance.now() };
     // A sign of the menu has moved already: one click, one sign.
     pressed = key.querySelector('[data-sign]') || key.matches('[data-sign]') ? -Infinity : performance.now();
     // After the page has answered: "play" has become "pause", and that is the sign that moves.
@@ -105,3 +107,6 @@ export const watchSigns = () => {
 
 /** The page that a click opened: its sign goes on with the movement of the one that was clicked. Not after a reload. */
 export const playArrival = (sign: Element | null) => { if (sign && performance.now() - pressed < 3000 && !calm()) playIn(sign); };
+
+/** Where the thing stands that was pressed just now: what it causes can come from there. */
+export const pressedAt = () => (at && performance.now() - at.when < 1000 ? at : null);

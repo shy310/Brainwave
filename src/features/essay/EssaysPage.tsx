@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { GlideList } from '@/ui/GlideList';
 import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useFailed } from '@/lib/useFailed';
@@ -70,7 +71,7 @@ export default function EssaysPage() {
               </section>
             </>
           ) : (
-            <ul className="cards">
+            <GlideList className="cards">
               {list.map((e) => {
                 const words = countWords(textOf(e)), points = e.points.filter((p) => p.text.trim()).length;
                 return (
@@ -85,7 +86,7 @@ export default function EssaysPage() {
                   </li>
                 );
               })}
-            </ul>
+            </GlideList>
           )}
           {list.length > 0 && essays.onDevice() && <p className="text-sm text-muted">{tx.onDevice}</p>}
         </>

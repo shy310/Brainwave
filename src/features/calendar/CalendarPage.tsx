@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useFailed } from '@/lib/useFailed';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { BookOpen, CalendarClock, ChevronLeft, ChevronRight, ClipboardList, FileUp, GraduationCap, Layers, Plus, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { useSlide } from '@/ui/useSlide';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Input, Select } from '@/ui/Field';
@@ -37,6 +38,8 @@ export default function CalendarPage() {
   const today = localDay();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [day, setDay] = useState(today);
+  const days = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
+  useSlide(days, month); useSlide(list, day);
   const [classes, setClasses] = useState<ClassSlot[] | null>(null);
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [deadlines, setDeadlines] = useState<Deadline[] | null>(null);
@@ -133,7 +136,7 @@ export default function CalendarPage() {
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
             <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
           </div>
-          <div role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center" onKeyDown={onGridKey}>
+          <div ref={days} role="grid" aria-label={monthName} className="grid grid-cols-7 gap-1 text-center" onKeyDown={onGridKey}>
             <div role="row" className="contents">
               {weekdayNames.map((w, i) => <div key={i} role="columnheader" className="pb-1 text-xs font-semibold text-muted">{w}</div>)}
             </div>
@@ -166,7 +169,7 @@ export default function CalendarPage() {
           <h2 id="calendar-day" className="flex min-h-10 items-center text-xl font-extrabold tracking-tight">
             {day === today ? tc.today : new Date(`${day}T12:00:00`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
-          <div key={day} className="animate-fade-in">
+          <div ref={list}>
             {nothing && <p className="py-4 text-muted">{classes.length + exams.length + deadlines.length ? tc.free : tc.empty}</p>}
             {selected.exams.map((e) => (
               <Link key={e.id} to={`/exams/${e.id}`} className={cn(row, 'press hover:bg-surface-2')}>
@@ -183,9 +186,9 @@ export default function CalendarPage() {
             ))}
             {selected.deadlines.map((d) => (
               <div key={d.id} className={cn(row, 'group')}>
-                <input type="checkbox" checked={d.done} onChange={() => toggleDone(d)} aria-label={tc.done(d.title)} className="size-5 shrink-0 accent-brand-600" />
+                <input type="checkbox" checked={d.done} onChange={() => toggleDone(d)} aria-label={tc.done(d.title)} />
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block font-semibold', d.done && 'text-muted line-through')} dir="auto">{d.title}</span>
+                  <span className={cn('block font-semibold', d.done && 'text-muted')} dir="auto"><span className="strike" data-on={d.done || undefined}>{d.title}</span></span>
                   <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted" dir="auto">{tc.kindsOf[d.kind]}{d.course ? ` · ${d.course}` : ''}</span>
                 </span>
                 <button type="button" onClick={() => removeDeadline(d)} aria-label={tc.remove(d.title)}

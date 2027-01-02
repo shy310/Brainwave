@@ -11,7 +11,7 @@ export const Tile = ({ to, tool, title, body, now, wide }: { to: string; tool: T
   const { icon: Icon, hue } = TOOL_META[tool], c = HUES[hue];
   return (
     <Link to={to} className={cn('press group flex h-full min-w-0 gap-3 rounded-[var(--radius-card)] bg-surface-2 p-4 focus-visible:outline-offset-4',
-      wide === 'phone' ? 'items-center gap-x-4 md:flex-col md:items-stretch' : wide ? 'items-center gap-x-4' : 'flex-col')}>
+      wide === 'phone' ? 'items-center gap-x-4 md:flex-col md:items-stretch big:flex-col big:items-stretch' : wide ? 'items-center gap-x-4 big:flex-col big:items-stretch' : 'flex-col')}>
       <span aria-hidden="true" className={cn('flex size-12 shrink-0 items-center justify-center rounded-xl text-white', c.sign)}><Icon className="size-6" /></span>
       {/* The names start at one height, however long the words below them are. */}
       <span className="min-w-0 leading-snug">

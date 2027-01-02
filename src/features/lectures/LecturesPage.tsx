@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Gamepad2, Folder as FolderIcon, FolderInput, FolderPlus, MoreHorizontal, Pencil, Star, StarOff, Check, Plus, Search, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { ExampleLectureButton } from '@/features/lectures/ExampleLecture';
+import { GlideList } from '@/ui/GlideList';
 import { cn } from '@/lib/cn';
 import { ToolHero, heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -259,7 +260,7 @@ export default function LecturesPage() {
           )}
 
           {shown.length > 0 && (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 max-[21.1875rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">
+            <GlideList className="grid grid-cols-2 gap-x-4 gap-y-6 max-[21.1875rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">
               {shown.map((l) => (
                 // Right-click, long-press or the ⋯ button for Rename, Favorite, Move and Delete.
                 <li key={l.id} className="relative min-w-0 select-none [-webkit-touch-callout:none]" {...triggers(openMenu(l))}>
@@ -271,7 +272,7 @@ export default function LecturesPage() {
                   </button>
                 </li>
               ))}
-            </ul>
+            </GlideList>
           )}
           </div>
 

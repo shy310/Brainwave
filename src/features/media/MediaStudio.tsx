@@ -17,6 +17,7 @@ import { mediaRepo, type Media } from './repo';
 import { useMediaSource } from './useMediaSource';
 import { ToolHero } from '@/ui/PageHeader';
 import { WaveLoader } from '@/ui/WaveLoader';
+import { GlideList } from '@/ui/GlideList';
 import { cn } from '@/lib/cn';
 import { FocusPicker, NO_FOCUS, focusInput } from './FocusPicker';
 import { LikesRow } from './LikesPicker';
@@ -190,7 +191,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
               {example}
             </div>
           ) : (
-            <ul className={cn('grid gap-x-4 gap-y-6', kind === 'video' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')}>
+            <GlideList className={cn('grid gap-x-4 gap-y-6', kind === 'video' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')}>
               {saved.map((m) => (
                 <li key={m.id} className="min-w-0">
                   <Link to={`${base}/${m.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
@@ -202,7 +203,7 @@ export const MediaStudio = ({ kind, op, strings: s, icon: Icon, lengths, styles,
                   </Link>
                 </li>
               ))}
-            </ul>
+            </GlideList>
           )}
       </section>
     </div>

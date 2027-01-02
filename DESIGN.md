@@ -154,6 +154,22 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 
 **So does every other sign** (`src/app/signs.ts`, "the signs of the whole app" in `src/styles.css`): the sign in a button, link, tab or row that is clicked does what it stands for. The lid of the bin opens, the book opens, the bell rings, the clapperboard claps, the pencil writes, the gear turns. A tool's sign goes on moving on the page it opens. The same rules: once per click, under a second, ends as it began, never under the pointer or by itself, one click is one sign, nothing with "less movement". A new icon gets one line in `styles.css`; if only a part of it moves, also one in `CUTS`. Arrows that only open and close (carets) stay still.
 
+**Other things move when it says something** ("What else answers" in `src/styles.css`). Each has its reason:
+
+| What | How | Says |
+|---|---|---|
+| A list that changes: sorted, filtered, one added or gone | The others glide to their new place, a new one grows into the gap (`GlideList` instead of `<ul>`) | where it went |
+| Next month, another day | Comes from the side it lies on (`useSlide`) | before or after |
+| A bar, a ring, the columns of the week | Fill once when they come, and go on from where they were (`grows`, `grows-up`, `ring-fills`) | how far |
+| A tick | Is drawn; a line is drawn through what is done (`DrawCheck`, `strike`; every `input[type=checkbox]` has it) | done |
+| The cards that are due | Are dealt out from under the first one | there are more |
+| A lecture's cover | Its pages spread while it is pressed | this one |
+| A question to Wave | Comes up from the field it was written in | sent |
+| What opens in place, the lines of a menu | Come out from under their heading, one after the other | belongs to it |
+| Light and dark | The new light flows over the page from the button (`ThemeProvider.tsx`) | you did that |
+
+Before adding one: what does it say? If nothing, leave it out. Never for waiting, never in a loop, never while someone reads or answers, and nothing has to wait for it.
+
 ## Wave
 **Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.
 

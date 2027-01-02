@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { GlideList } from '@/ui/GlideList';
 import { ChevronRight, Plus } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useFailed } from '@/lib/useFailed';
@@ -44,7 +45,7 @@ export default function WordsPage() {
         }} />
       )}
       {lists && lists.length > 0 && (
-        <ul className="cards">
+        <GlideList className="cards">
           {lists.map((l) => {
             const pairs = wordsOf(l.flashcards), n = knownCount(l.id, pairs, states);
             return (
@@ -53,14 +54,14 @@ export default function WordsPage() {
                   <span className="min-w-0 flex-1 space-y-2">
                     <span className="block text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] group-hover:text-brand-700 dark:group-hover:text-brand-300" dir="auto">{l.title}</span>
                     <span className="block text-muted">{l.flashcards?.words?.spell?.length ? tx.spelling : languageName(l.flashcards!.words!.lang, locale)} · {n === pairs.length ? tx.allKnown : n ? tx.known(n, pairs.length) : tx.count(pairs.length)}</span>
-                    <span aria-hidden="true" className="block h-2 overflow-hidden rounded bg-line"><span className="block h-full bg-accent-400" style={{ width: `${(100 * n) / Math.max(1, pairs.length)}%` }} /></span>
+                    <span aria-hidden="true" className="block h-2 overflow-hidden rounded bg-line"><span className="grows block h-full bg-accent-400" style={{ width: `${(100 * n) / Math.max(1, pairs.length)}%` }} /></span>
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-muted rtl:-scale-x-100" aria-hidden="true" />
                 </Link>
               </li>
             );
           })}
-        </ul>
+        </GlideList>
       )}
     </div>
   );

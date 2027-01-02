@@ -3,7 +3,7 @@ import { ltr } from '@/ui/ltr';
 import { NotThere } from '@/ui/NotThere';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, Check, Layers, Lightbulb, RotateCcw } from '@/ui/icons';
+import { ArrowRight, Layers, Lightbulb, RotateCcw } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { useHideTabBar } from '@/app/chrome';
 import { cn } from '@/lib/cn';
@@ -11,6 +11,7 @@ import { play } from '@/lib/sound';
 import { useFailed } from '@/lib/useFailed';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
+import { DrawCheck } from '@/ui/Feedback';
 import { Textarea } from '@/ui/Field';
 import { linkButton } from '@/ui/linkButton';
 import { NoConnection } from '@/ui/NoConnection';
@@ -159,7 +160,7 @@ export default function RecallPage() {
                       <button key={x.key} type="button" role="checkbox" aria-checked={on} onClick={() => setTicked(on ? ticked.filter((k) => k !== x.key) : [...ticked, x.key])}
                         className={cn('flex w-full items-start gap-3 press rounded-xl border-2 px-4 py-3 text-start text-[1.0625rem]',
                           on ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950' : 'border-line bg-surface hover:border-brand-300')}>
-                        <span aria-hidden="true" className={cn('mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <Check className="size-4" weight="bold" />}</span>
+                        <span aria-hidden="true" className={cn('mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2', on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-muted')}>{on && <DrawCheck className="size-4" />}</span>
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" dir="auto">{x.term && <strong className="block"><RichInline text={x.term} /></strong>}<RichInline text={x.text} /></span>
                       </button>
                     );

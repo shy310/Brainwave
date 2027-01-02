@@ -59,6 +59,7 @@ Details and the classes to use are in `DESIGN.md`; `tests/e2e/by-hand.spec.ts` c
 Two more that the owner asked for (`DESIGN.md`, "Placement" and "Movement"):
 * **Nothing looks as if it was just put there.** Straight edges on both sides, what stands together is equal (`even`), nothing alone in a last row, names of tiles at one height. `tests/e2e/placement.spec.ts` measures it.
 * **Every icon answers a click with its own small movement** (`src/app/signs.ts`). Once, never under the pointer, nothing with "less movement".
+* **Other movement says something** (moved, done, how far, sent): `GlideList` for lists, `useSlide` for what is before or after, `grows` for bars, `DrawCheck` and `strike` for done. The table is in `DESIGN.md`.
 
 ---
 

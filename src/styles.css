@@ -594,6 +594,71 @@
   .draw-check, .draw-check path { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }
 
+/* ── What else answers ── (DESIGN.md, "Movement") each of these says something: how far, done, sent, in front of, gone.
+   Without movement everything below is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A bar fills from where reading starts, a column grows from its ground, a ring runs round. */
+  @keyframes grows { from { transform: scaleX(0); } }
+  @keyframes grows-up { from { transform: scaleY(0); } }
+  @keyframes ring-fills { from { stroke-dashoffset: var(--round); } }
+  .grows { transform-origin: 0 50%; animation: grows 700ms var(--ease-out) 120ms backwards; }
+  [dir="rtl"] .grows { transform-origin: 100% 50%; }
+  .grows-up { transform-origin: 50% 100%; animation: grows-up 600ms var(--ease-out) backwards; }
+  .ring-fills { animation: ring-fills 900ms var(--ease-out) 120ms backwards; }
+
+  /* The pile of cards is dealt out from under the first one; pressed, it spreads. A lecture's cover answers too. */
+  @keyframes dealt { from { transform: rotate(var(--back)); } }
+  .dealt { transform-origin: 60px 100px; animation: dealt 620ms var(--ease-out) 260ms backwards; }
+  .dealt, .cover-back, .cover-front, .cover-play, .cover-sound { transition: transform 240ms var(--ease-out); }
+  .dealt { --more: 9deg; }
+  .dealt + .dealt { --more: 4deg; }
+  :active > * > * > .dealt, :active > * > .dealt, :active > * > * > * > .dealt { transform: rotate(var(--more)); }
+  .cover-back, .cover-front, .cover-play, .cover-sound { transform-origin: 160px 100px; }
+  a:active .cover-back { transform: translate(14px, -4px) rotate(7deg); }
+  a:active .cover-front { transform: translate(-8px, 2px) rotate(-5deg); }
+  a:active .cover-play { transform: scale(1.14); }
+  a:active .cover-sound { transform: scaleY(1.3); }
+
+  /* What was just sent comes up from the field it was written in. */
+  @keyframes just-sent { from { opacity: 0; transform: translateY(40px) scale(0.96); } }
+  .just-sent { transform-origin: 100% 100%; animation: just-sent 380ms var(--ease-out) backwards; }
+  [dir="rtl"] .just-sent { transform-origin: 0 100%; }
+
+  /* What opens in place comes out from under its heading; the lines of a menu follow each other. */
+  @keyframes unfolds { from { opacity: 0; transform: translateY(-8px); } }
+  details[open] > :not(summary) { animation: unfolds 260ms var(--ease-out) backwards; }
+  [role="menu"] [role="menuitem"] { animation: unfolds 220ms var(--ease-out) backwards; }
+  [role="menu"] [role="menuitem"]:nth-child(2) { animation-delay: 30ms; }
+  [role="menu"] [role="menuitem"]:nth-child(3) { animation-delay: 60ms; }
+  [role="menu"] [role="menuitem"]:nth-child(n+4) { animation-delay: 90ms; }
+
+  .strike { transition: background-size 320ms var(--ease-out); }
+}
+/* Done: a line is drawn through the words, line after line, from where reading starts. */
+.strike { background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat; }
+[dir="rtl"] .strike { background-position-x: 100%; }
+.strike[data-on] { background-size: 100% 1.5px; }
+
+/* The new light or dark flows over the old page (ThemeProvider.tsx), which stays still below it and can be used at once. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* A box to tick looks the same everywhere, and its tick is drawn in. */
+@layer components {
+  input[type="checkbox"] {
+    appearance: none; display: inline-grid; place-content: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin: 0;
+    border: 2px solid var(--muted); border-radius: 0.5rem; background: transparent; cursor: pointer; transition: background-color 140ms, border-color 140ms;
+  }
+  input[type="checkbox"]:checked { border-color: #0064e6; background: #0064e6; }
+  input[type="checkbox"]::before {
+    content: ""; width: 1rem; height: 1rem; background: #fff; transform: scale(0.3) rotate(-30deg); opacity: 0;
+    -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat;
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+  input[type="checkbox"]:checked::before { transform: none; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { input[type="checkbox"]::before { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 120ms; } }
+}
+
 /* Highlights in lecture notes (painted with the CSS Custom Highlight API). */
 ::highlight(bw-yellow) { background-color: #ffe08a; color: #141a2e; }
 ::highlight(bw-green) { background-color: #a7f3c9; color: #141a2e; }

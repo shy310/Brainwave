@@ -2,11 +2,12 @@ import { NotThere } from '@/ui/NotThere';
 import { sayDay } from '@/lib/day';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Check, ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
+import { ChevronDown, ClipboardList, Layers, Pencil, RotateCcw, Trash2 } from '@/ui/icons';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
+import { DrawCheck } from '@/ui/Feedback';
 import { askConfirm } from '@/ui/Confirm';
 import { heroAction } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -270,7 +271,7 @@ const LectureTick = ({ id, title, done, byCards, onTick }: { id: string; title: 
     <div className="flex min-h-14 items-center">
       <button type="button" role="checkbox" aria-checked={done} aria-label={te.tick(title)} onClick={onTick} className="press flex h-12 w-[3.25rem] shrink-0 items-center rounded-xl">
         <span className={cn('flex size-6 items-center justify-center rounded-lg border-2', done ? 'border-accent-400 bg-accent-400 text-brand-950' : 'border-muted')} aria-hidden="true">
-          {done && <Check className="size-4" weight="bold" />}
+          {done && <DrawCheck className="size-4" />}
         </span>
       </button>
       <Link to={`/lectures/${id}`} className={cn('flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 pe-3 font-semibold [overflow-wrap:anywhere]', done && 'text-muted')}><span dir="auto">{te.learn(title)}</span>{byCards && <span className="text-sm font-normal text-muted">{te.byCards}</span>}</Link>

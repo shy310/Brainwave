@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFailed } from '@/lib/useFailed';
+import { GlideList } from '@/ui/GlideList';
 import { NoConnection } from '@/ui/NoConnection';
 import { ToolHero } from '@/ui/PageHeader';
 import { Loading } from '@/ui/WaveLoader';
@@ -97,7 +98,7 @@ export default function SchedulePage() {
       {slots.length === 0 && !draft && <EmptyState body={ts.empty} />}
 
       {slots.length > 0 && (
-        <ul className="cards">
+        <GlideList className="cards">
           {slots.map((s) => (
             <li key={s.id}>
               <div className="flex min-h-16 items-center gap-2 py-3 sm:gap-4">
@@ -123,7 +124,7 @@ export default function SchedulePage() {
               </div>
             </li>
           ))}
-        </ul>
+        </GlideList>
       )}
 
       {draft ? (

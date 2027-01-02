@@ -217,7 +217,7 @@ const Runner = ({ tx, board, setBoard, run }: { tx: CodeTexts; board: Board; set
               )}
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <label className="flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
-                <input type="checkbox" checked={guessing} onChange={(e) => setBoard((b) => ({ ...b, guessing: e.target.checked }))} className="size-5 accent-brand-600" />{tx.guessFirst}
+                <input type="checkbox" checked={guessing} onChange={(e) => setBoard((b) => ({ ...b, guessing: e.target.checked }))} />{tx.guessFirst}
               </label>
               <Button variant="ghost" size="sm" icon={<MessageCircle className="size-4" />} onClick={openChat}>{tx.tutor}</Button>
               </div>

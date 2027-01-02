@@ -23,8 +23,8 @@ const ROWS = 'bw.goOnRows';
 /** A pile of cards with how many are waiting, thrown a little apart. */
 const Pile = ({ n, className }: { n: number; className?: string }) => (
   <svg className={cn('overflow-visible', className)} viewBox="0 0 120 120" aria-hidden="true">
-    <rect x="30" y="18" width="62" height="84" rx="12" className="fill-brand-300" transform="rotate(16 60 100)" />
-    <rect x="29" y="18" width="62" height="84" rx="12" className="fill-brand-100" transform="rotate(5 60 100)" />
+    <g className="dealt [--back:-23deg]"><rect x="30" y="18" width="62" height="84" rx="12" className="fill-brand-300" transform="rotate(16 60 100)" /></g>
+    <g className="dealt [--back:-12deg]"><rect x="29" y="18" width="62" height="84" rx="12" className="fill-brand-100" transform="rotate(5 60 100)" /></g>
     <rect x="28" y="18" width="62" height="84" rx="12" className="fill-white" transform="rotate(-7 60 100)" />
     <text x="56" y="72" textAnchor="middle" fontSize="36" fontWeight="800" className="fill-brand-950" transform="rotate(-7 60 100)">{n > 99 ? '99+' : n}</text>
   </svg>
