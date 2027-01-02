@@ -27,6 +27,19 @@ const phosphorWeights = (): Plugin => ({
   },
 });
 
+/** Every icon says its name (`data-icon="Bell"`), so a click can give it its own movement (src/app/signs.ts). */
+const phosphorNames = (): Plugin => ({
+  name: 'brainwave-phosphor-names',
+  enforce: 'pre',
+  transform(code, id) {
+    const name = id.match(/@phosphor-icons[\\/]react[\\/]dist[\\/]csr[\\/](\w+)\.es\.js/)?.[1];
+    if (!name) return null;
+    const named = code.replace(/,\s*weights:/, `, "data-icon": "${name}", weights:`);
+    if (named === code) throw new Error(`The icon ${name} has another form than expected: it would lose its movement.`);
+    return { code: named, map: null };
+  },
+});
+
 /**
  * The first download, in the right order. Which language and which page a visitor needs is only known in
  * the browser, so a line in the page's head starts those downloads at once, with the app's code and not
@@ -205,7 +218,9 @@ const pdfWorker = (): Plugin => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, 'VITE_');
   return {
-  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), firstDownload(), linkPreview(env), contentPolicy(env), pdfWorker(), appFiles()],
+  // Left as it is, also while developing: the two plugins for it work on its files.
+  optimizeDeps: { exclude: ['@phosphor-icons/react'] },
+  plugins: [react(), tailwindcss(), olderHeights(), phosphorWeights(), phosphorNames(), firstDownload(), linkPreview(env), contentPolicy(env), pdfWorker(), appFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

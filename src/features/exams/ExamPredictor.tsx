@@ -81,7 +81,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
           {busy ? <Shimmer text={tp.reading} /> : (
             <>
               <p className="max-w-[58ch] text-muted">{tp.body}</p>
-              <Button onClick={() => void predict()} disabled={!lectures.length}>{tp.make}</Button>
+              <Button className="max-sm:w-full" onClick={() => void predict()} disabled={!lectures.length}>{tp.make}</Button>
             </>
           )}
         </div>
@@ -116,7 +116,7 @@ export const ExamPredictor = ({ examTitle, prediction, lectures, title, onSave, 
             ))}
           </ol>
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button icon={<Timer className="size-4" />} onClick={() => onStart(prediction)}>{tp.mock}</Button>
+            <Button className="max-sm:w-full" icon={<Timer className="size-4" />} onClick={() => onStart(prediction)}>{tp.mock}</Button>
             <span className="text-sm text-muted">{tp.mockInfo(prediction.questions.length, mockMinutes(prediction.questions))}</span>
           </div>
           <p className="text-xs text-muted">{tp.disclaimer}</p>

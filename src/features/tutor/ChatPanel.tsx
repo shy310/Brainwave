@@ -261,10 +261,10 @@ const Chat = forwardRef<ChatPanelHandle, Props>(({ sessionKey, keep, quick, afte
           <div className={cn('flex flex-col items-center gap-4 text-center', inline ? 'py-3' : 'py-3 sm:py-8 low:gap-2 low:py-1')}>
             <WaveHere at="ask" tell={null} />
             <h2 className={cn('font-extrabold tracking-tight', page ? 'text-xl leading-tight' : 'text-xl')}>{emptyTitle}</h2>
-            <div className={cn('flex flex-wrap justify-center gap-2', page && 'max-w-xl')}>
+            <div className={cn('flex flex-wrap justify-center gap-2', page && 'w-full max-sm:flex-col max-sm:items-stretch sm:grid sm:grid-cols-3')}>
               {starters.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)}
-                  className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 text-start font-semibold hover:bg-line">{ltr(s)}</button>
+                  className="press min-h-11 rounded-xl bg-surface-2 px-4 py-2 text-center font-semibold hover:bg-line">{ltr(s)}</button>
               ))}
             </div>
           </div>

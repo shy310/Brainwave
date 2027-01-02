@@ -171,10 +171,10 @@ export default function LecturesPage() {
 
       {items?.length === 0 && (
         <EmptyState title={t.lectures.empty} body={<>{t.lectures.emptyBody} {t.lectures.example.body}</>} action={(
-          <div className="flex flex-wrap gap-3">
+          <>
             <Link to="/lectures/new" className={cn(linkButton, 'bg-brand-600 text-white hover:bg-brand-700')}><Plus className="size-5" aria-hidden="true" />{t.lectures.newLecture}</Link>
             <ExampleLectureButton />
-          </div>
+          </>
         )} />
       )}
 
@@ -206,7 +206,7 @@ export default function LecturesPage() {
           <div className="flex gap-2 big:flex-col">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted big:start-2 big:size-4" aria-hidden="true" />
-              <Input type="search" aria-label={tl.search} placeholder={t.search.title} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-8 big:ps-6 big:pe-2" dir="auto" />
+              <Input type="search" aria-label={tl.search} placeholder={t.search.title} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11 big:ps-7 big:pe-2" dir="auto" />
             </div>
             <Select aria-label={tl.sort} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="max-w-[10.25rem] shrink-0 max-[22.4375rem]:max-w-36 big:max-w-none! sm:max-w-48">
               {(['newest', 'oldest', 'title'] as const).map((s) => <option key={s} value={s}>{tl.sorts[s]}</option>)}
@@ -243,11 +243,11 @@ export default function LecturesPage() {
           )}
 
           {activeFolder !== 'none' && activeFolder !== 'favorites' && (activeFolder === 'all' ? items!.length : count(activeFolder)) > 0 && (
-            <div className="flex flex-wrap gap-2">
-              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem] sm:flex-none')}>
+            <div className="even">
+              <Link to={`/lectures/study?folder=${activeFolder}`} className={cn(linkButton, 'bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem]')}>
                 <BookOpenCheck className="size-5 shrink-0" aria-hidden="true" />{activeFolder === 'all' ? t.lectures.study.studyAll : t.lectures.study.studyFolder}
               </Link>
-              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'flex-auto bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem] sm:flex-none')}>
+              <Link to={`/play?folder=${activeFolder}`} className={cn(linkButton, 'bg-surface-2 hover:bg-line max-sm:px-3 max-sm:text-[0.9375rem]')}>
                 <Gamepad2 className="size-5 shrink-0" aria-hidden="true" />{t.game.play}
               </Link>
             </div>

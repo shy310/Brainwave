@@ -11,9 +11,9 @@ export default function ExplorePage() {
     <div className="space-y-8">
       <ToolHero tool="explore" title={tx.title} subtitle={tx.body} />
       <div className="grid grid-cols-1 gap-3 sm:gap-4 md:auto-rows-fr md:grid-cols-3">
-        <Tile to="/learn" tool="learn" title={t.nav.learn} body={tx.learn} />
-        <Tile to="/videos" tool="videos" title={t.nav.videos} body={tx.videos} />
-        <Tile to="/podcasts" tool="podcasts" title={t.nav.podcasts} body={tx.podcasts} />
+        <Tile to="/learn" tool="learn" wide="phone" title={t.nav.learn} body={tx.learn} />
+        <Tile to="/videos" tool="videos" wide="phone" title={t.nav.videos} body={tx.videos} />
+        <Tile to="/podcasts" tool="podcasts" wide="phone" title={t.nav.podcasts} body={tx.podcasts} />
       </div>
       <Break />
     </div>

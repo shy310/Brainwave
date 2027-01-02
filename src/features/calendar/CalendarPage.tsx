@@ -128,7 +128,7 @@ export default function CalendarPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
         <section>
           <div className="mb-2 flex items-center gap-1 max-[22.4375rem]:flex-wrap max-[22.4375rem]:justify-between">
-            <h2 className="flex-1 px-2 text-xl font-extrabold tracking-tight first-letter:uppercase max-[22.4375rem]:basis-full" aria-live="polite">{monthName}</h2>
+            <h2 className="flex-1 text-xl font-extrabold tracking-tight first-letter:uppercase max-[22.4375rem]:basis-full" aria-live="polite">{monthName}</h2>
             <Button variant="ghost" size="icon" aria-label={tc.prev} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
             <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>{tc.today}</Button>
             <Button variant="ghost" size="icon" aria-label={tc.next} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></Button>
@@ -157,7 +157,7 @@ export default function CalendarPage() {
               );
             })}</div>)}
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted" aria-hidden="true">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
             {(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => <li key={k} className="flex items-center gap-2"><span className={cn('size-2 rounded-full', DOT[k])} />{tc.kinds[k]}</li>)}
           </ul>
         </section>

@@ -8,6 +8,6 @@ export const EmptyState = ({ title, body, action, className }: { title?: string;
       {title && <p className="text-xl font-extrabold leading-tight">{title}</p>}
       <p className="mt-1 [overflow-wrap:anywhere] text-muted">{body}</p>
     </div>
-    {action}
+    {action && <div className="even w-full">{action}</div>}
   </div>
 );

@@ -89,6 +89,33 @@ Inside a lecture's notes the headings follow the reading size the student chose,
 - **What opens from a button stands at that button** (`src/ui/Pop.tsx`): below it, or above it where there is no room, edges in line, whole inside the screen, mirrored in Hebrew and Arabic. Beside the narrow menu of a lecture it stands next to it. Never place one by hand.
 - Text sizes are in rem, so they follow the size a student sets on the phone. For text at 150% to 200% there is the variant `big:`: one column, whole words, nothing cut (`tests/e2e/large-text.spec.ts`).
 
+## Placement
+Nothing may look as if it was just put there. Where a thing stands has a reason that can be seen. `tests/e2e/placement.spec.ts` measures most of this, in four languages, on a phone and a computer.
+
+- **One column, two straight edges.** What is on a page starts at its start edge; what is wide ends at its end edge. The tools' pages are all 768 px wide (`max-w-3xl`), so nothing jumps from one page to the next.
+- **What stands together is equal.** Two buttons side by side are two halves of the line, in a group `className="even"`: of three, the first has the whole line on a phone. Cards in one line are one height.
+- **None alone in the last line.** Three tiles on a phone: two, and one across (`Tile wide="phone"`). On a computer three in a line, or four.
+- **The same things at the same height:** the names of tiles in a line start together, and the bars of a row of lectures lie on one line.
+- **A sign stands beside the first line** of what it belongs to, and the words under it start at the edge of the card, not somewhere under the sign.
+- **The one thing to do fills the line on a phone.** Small things for a page (edit, delete) stand in the line of the way back, at the end.
+- **Nearer is together:** the room between groups is at least twice the room inside one.
+- **Centred** only empty pages, success and a message that is alone; then everything of it is centred, its button too.
+- **Hebrew and Arabic** are the exact mirror. A name in another language reads in its own direction but stands at the side of the page.
+
+## It must not look made by a machine
+Tools that draw pages come out alike because they choose what is most usual ([Anthropic on this](https://claude.com/blog/improving-frontend-design-through-skills)). What helps, and how it is done here:
+
+| Gives it away | Here |
+|---|---|
+| A usual font, purple gradients, glow | Rubik, Wave's blue, flat colours |
+| Everything in the same card, in threes | Each page has its own shape; cards only for what opens |
+| Things placed one by one | The rules of Placement, measured |
+| Movement everywhere | One small movement, as the answer to a click |
+| Invented numbers, names, praise | Real content, or `[NEED: …]` |
+| Judged from the code | Look at real pages: 320 px, 375 px and a computer, four languages, names of 40 letters, without colours |
+
+**To ask for a new screen:** say who it is for and the one thing they came to do; name a page of BrainWave that it should be like, and what must be different; ask for the words first and the places second; then look at a picture of it and take away everything that is not missed.
+
 ## Buttons
 One blue button on a screen: the next thing to do. The others are quiet (`bg-surface-2`, `hover:bg-line`) or plain blue text. A chosen filter is ink on the page (`bg-fg text-bg`); a chosen answer has a blue edge.
 
@@ -124,6 +151,8 @@ A quiz, flashcards and today's review take the whole screen: the menu goes, the 
 `--dur-press` 140 ms, `--dur-hover` 200 ms, `--dur-enter` 320 ms, `--ease-out` for almost everything. Only transform and opacity. A button goes down 2 px and comes back; a page settles in once; nothing lifts, tilts or grows under the pointer. With "less movement" things only fade.
 
 **The menu answers a click:** the key goes down 2 px, the white mark slides to the place you chose, and its sign plays its own small movement, once, for less than a second (`src/app/Sign.tsx`, "sign-" in `src/styles.css`): the door of Home opens, the leaning book of Library stands up and falls back, the bar of Practice is lifted, Ask Wave types three dots, the needle of Explore finds north; New, search, focus, light/dark, language and the logo's drop have theirs. A new key in the menu gets its own too. Only on a click, never under the pointer, and it ends exactly as the usual sign. With "less movement" the mark is simply there and no sign moves.
+
+**So does every other sign** (`src/app/signs.ts`, "the signs of the whole app" in `src/styles.css`): the sign in a button, link, tab or row that is clicked does what it stands for. The lid of the bin opens, the book opens, the bell rings, the clapperboard claps, the pencil writes, the gear turns. A tool's sign goes on moving on the page it opens. The same rules: once per click, under a second, ends as it began, never under the pointer or by itself, one click is one sign, nothing with "less movement". A new icon gets one line in `styles.css`; if only a part of it moves, also one in `CUTS`. Arrows that only open and close (carets) stay still.
 
 ## Wave
 **Who he is:** curious, a bit cheeky, very proud of the student, sometimes clumsy. Never mean, never pushy, no guilt.

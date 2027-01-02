@@ -16,11 +16,13 @@ import { isNativeApp } from './lib/platform';
 import { teachContainers } from './lib/oldBrowser';
 import { watchKeyboard } from './app/keyboard';
 import { watchStatusBar } from './app/statusBar';
+import { watchSigns } from './app/signs';
 import { registerServiceWorker } from './features/schedule/webPush';
 
 registerServiceWorker();
 watchKeyboard();
 watchStatusBar();
+watchSigns();
 if (isNativeApp()) void import('./app/androidApp').then((m) => m.startAndroidApp()).catch((err) => console.error('App features did not start', err));
 // iOS Safari only shows :active (the pressed look) on touch when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });

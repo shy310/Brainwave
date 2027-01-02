@@ -21,14 +21,14 @@ export const RouteError = () => {
   if (!updated) console.error(err);
   const notFound = isRouteErrorResponse(err) && err.status === 404;
   return (
-    <div role="alert" data-route-error className="relative mx-auto min-h-dvh max-w-xl px-4 pt-16">
+    <div role="alert" data-route-error className="relative mx-auto min-h-dvh max-w-xl px-4 pt-16 text-center">
       <div className="space-y-4 pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
           <p className="text-3xl leading-tight">{updated ? t.errors.updated : notFound ? t.errors.notFound : t.errors.boundary}</p>
           {updated && <p className="mt-2 text-muted">{t.errors.updatedHint}</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="even justify-center">
           <Button onClick={() => window.location.reload()}>{t.errors.reload}</Button>
           <Link to="/" className={cn(linkButton, 'bg-surface-2 hover:bg-line')}>{t.errors.home}</Link>
         </div>

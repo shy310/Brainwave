@@ -65,7 +65,7 @@ export default function RecallPage() {
   if (!lecture) return <NotThere message={t.lectures.notFound} to="/lectures" label={t.lectures.title} />;
   const back = <BackLink to={`/lectures/${id}`} label={lectureTitle(lecture, t.lectures.untitled, locale)} />;
   if (!lecture.notes) return (
-    <div className="mx-auto max-w-2xl space-y-4">{back}
+    <div className="mx-auto max-w-3xl space-y-4">{back}
       <div className="space-y-4 pt-6 text-lg"><p>{tr.noNotes}</p><Link to={`/lectures/${id}`} className={`${linkButton} bg-brand-600 text-white hover:bg-brand-700`}>{tr.toLecture}</Link></div>
     </div>
   );
@@ -103,7 +103,7 @@ export default function RecallPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
       {back}
       <h1 ref={top} tabIndex={-1} className="text-title font-extrabold tracking-tight outline-none">{tr.title}</h1>
 
@@ -111,7 +111,7 @@ export default function RecallPage() {
         <div className="pt-4">
           <div className="space-y-4">
             <p className="text-xl font-extrabold tracking-tight">{tr.lastTime(there.missed.length)}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="even">
               <Button onClick={() => begin(lecture, there.missed)}>{tr.onlyMissed}</Button>
               <Button variant="secondary" onClick={() => begin(lecture, undefined)}>{tr.everything}</Button>
             </div>
@@ -138,7 +138,7 @@ export default function RecallPage() {
                   <Textarea id="recall" rows={6} maxLength={4000} dir="auto" value={text} onChange={(e) => write(e.target.value)} />
                 </div>
                 {hint && <ul className="space-y-1 border-s-4 border-brand-600 ps-4" role="status">{part.items.map((x) => <li key={x.key} dir="auto">{firstWords(x.text)}</li>)}</ul>}
-                <div data-main className="flex flex-wrap gap-2">
+                <div data-main className="even">
                   <Button size="lg" onClick={() => setTicked([])}>{tr.compare}</Button>
                   {!hint && <Button size="lg" variant="ghost" icon={<Lightbulb className="size-5" />} onClick={() => setHint(true)}>{tr.hint}</Button>}
                 </div>
@@ -165,7 +165,7 @@ export default function RecallPage() {
                     );
                   })}
                 </div>
-                <Button size="lg" onClick={next} icon={<ArrowRight className="size-5 rtl:-scale-x-100" />}>{round.at + 1 < round.parts.length ? tr.next : tr.finish}</Button>
+                <Button size="lg" className="max-sm:w-full" onClick={next} icon={<ArrowRight className="size-5 rtl:-scale-x-100" />}>{round.at + 1 < round.parts.length ? tr.next : tr.finish}</Button>
               </>
             )}
           </section>

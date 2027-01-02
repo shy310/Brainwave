@@ -77,7 +77,7 @@ export default function SchedulePage() {
   if (!slots) return <Loading label={t.common.loading} />;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool="schedule" back={{ to: '/study', label: t.nav.study }} title={ts.title} subtitle={ts.subtitle} />
 
       {notificationsSupported() && (
@@ -163,14 +163,14 @@ export default function SchedulePage() {
               )}
             </div>
             {error && <Alert tone="error">{error}</Alert>}
-            <div data-main className="flex gap-2">
+            <div data-main className="even">
               <Button type="submit">{ts.save}</Button>
               <Button variant="secondary" onClick={() => { setDraft(null); setError(''); }}>{t.common.cancel}</Button>
             </div>
           </form>
         </section>
       ) : (
-        <Button icon={<CalendarPlus className="size-4" />} onClick={() => { setDraft(blank()); setError(''); }}>{ts.add}</Button>
+        <Button className="max-sm:w-full" icon={<CalendarPlus className="size-4" />} onClick={() => { setDraft(blank()); setError(''); }}>{ts.add}</Button>
       )}
     </div>
   );

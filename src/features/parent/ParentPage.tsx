@@ -97,7 +97,7 @@ const Decide = ({ view, token, onYes, onLost, onGone }: { view: ParentView; toke
       <div><h1 className={H1}>{tx.askTitle}</h1><Account view={view} /></div>
       <ul className="lines">{tx.what.map((line) => <li key={line} className="py-3 leading-relaxed">{line}</li>)}</ul>
       {failed && <Alert tone="error">{tx.failed}</Alert>}
-      <Button size="lg" loading={busy} onClick={() => void yes()}>{tx.yes}</Button>
+      <Button size="lg" className="max-sm:w-full" loading={busy} onClick={() => void yes()}>{tx.yes}</Button>
       {view.until && <p className="text-muted">{tx.until(day(view.until))}</p>}
       <Remove label={tx.no} token={token} onGone={onGone} />
     </div>
@@ -139,7 +139,7 @@ const TheirData = ({ view, token, onGone }: { view: ParentView; token: string; o
       <div><h1 className={H1}>{tx.openTitle}</h1><Account view={view} /></div>
       {fresh ? <Alert tone="success">{tx.thanks}{view.mailed && ` ${tx.mailed}`}</Alert> : view.approvedAt && <p className="text-muted">{tx.saidYes(day(view.approvedAt))}</p>}
       {state === 'failed' && <Alert tone="error">{tx.failed}</Alert>}
-      {!data && <Button size="lg" loading={state === 'busy'} onClick={() => void show()}>{state === 'busy' ? tx.loading : tx.show}</Button>}
+      {!data && <Button size="lg" className="max-sm:w-full" loading={state === 'busy'} onClick={() => void show()}>{state === 'busy' ? tx.loading : tx.show}</Button>}
       {data && (
         <>
           <dl className="lines">
@@ -216,7 +216,7 @@ const NewLink = ({ title, text }: { title: string; text: string }) => {
           <Field label={tx.email} error={state === 'wrong' ? tx.check : undefined}>
             {(id, by) => <Input id={id} aria-describedby={by} aria-invalid={state === 'wrong'} type="email" autoComplete="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />}
           </Field>
-          <Button type="submit" size="lg" loading={state === 'busy'}>{tx.sendLink}</Button>
+          <Button type="submit" size="lg" className="max-sm:w-full" loading={state === 'busy'}>{tx.sendLink}</Button>
         </>
       )}
     </form>

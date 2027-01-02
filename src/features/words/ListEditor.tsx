@@ -113,17 +113,17 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
           onChange={(e) => { setText(e.target.value); setNote(''); }} />
       )}</Field>
       {note && <Alert>{note}</Alert>}
-      <div data-main className="flex flex-wrap items-center gap-2">
+      <div data-main className="even">
         <Button size="lg" icon={<ArrowRight className="size-5 rtl:-scale-x-100" />} onClick={() => read(text)}>{tx.read}</Button>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
+        <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-2 px-4 text-center font-semibold leading-tight hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
           <Camera className="size-5" aria-hidden="true" />{tx.photo}
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { takePhotos(e.target.files); e.target.value = ''; }} />
         </label>
-        <label className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold hover:bg-surface-2 focus-within:ring-4 focus-within:ring-brand-500/40">
-          <Upload className="size-4" aria-hidden="true" />{tx.file}
+        <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-2 px-4 text-center font-semibold leading-tight hover:bg-line focus-within:ring-4 focus-within:ring-brand-500/40">
+          <Upload className="size-5" aria-hidden="true" />{tx.file}
           <input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" className="sr-only" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
-        {!text.trim() && <Button variant="ghost" size="lg" onClick={() => { setText(tx.sample.pairs.map((p) => `${p.word} - ${p.meaning}`).join('\n')); setName(tx.sample.name); }}>{tx.example}</Button>}
+        {!text.trim() && <Button variant="secondary" size="lg" className="bg-surface-2 px-4 shadow-none ring-transparent" onClick={() => { setText(tx.sample.pairs.map((p) => `${p.word} - ${p.meaning}`).join('\n')); setName(tx.sample.name); }}>{tx.example}</Button>}
         {onCancel && <Button variant="ghost" size="lg" onClick={onCancel}>{tx.cancel}</Button>}
       </div>
     </section>
@@ -193,7 +193,7 @@ export const ListEditor = ({ tx, start, onSave, onCancel }: {
       {doubts.length > 0 && <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><p role="status" className="font-medium">{tx.doubts(doubts.length)}</p>
         {doubts.length > 1 && <Button size="sm" variant="ghost" onClick={() => { setRows(rows.map((r) => ({ ...r, doubt: false }))); saveButton.current?.focus(); }}>{tx.allRight}</Button>}</div>}
       {state === 'failed' && <Alert tone="error">{tx.saveFailed}</Alert>}
-      <div data-main className="flex flex-wrap gap-2">
+      <div data-main className="even">
         <Button ref={saveButton} size="lg" loading={state === 'saving'} disabled={!full.length} onClick={() => void save()}>{start ? tx.saveChanges : tx.save}</Button>
         <Button size="lg" variant="ghost" onClick={() => (start ? onCancel?.() : (setRows(null), setNote(''), dropPhotos()))}>{start ? tx.cancel : t.common.back}</Button>
       </div>

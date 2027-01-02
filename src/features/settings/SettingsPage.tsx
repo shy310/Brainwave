@@ -105,7 +105,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="stagger mx-auto max-w-2xl space-y-8">
+    <div className="stagger mx-auto max-w-3xl space-y-8">
       <ToolHero tool="settings" title={ts.title} />
 
       {/* Who you are: tap Edit to change it. */}

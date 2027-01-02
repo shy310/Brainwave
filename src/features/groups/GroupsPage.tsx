@@ -51,10 +51,10 @@ export default function GroupsPage() {
     if (c) navigate(`/join/${c}`); else setError(tg.badInvite);
   };
 
-  const newGroup = <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
+  const newGroup = <Button className="max-sm:w-full" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tg.create}</Button>;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <ToolHero tool="groups" back={{ to: '/study', label: t.nav.study }} title={tg.title} subtitle={tg.subtitle} />
       {error && <Alert tone="error">{error}</Alert>}
       {!groups && (failed ? <NoConnection onRetry={retry} /> : <Loading label={t.common.loading} />)}

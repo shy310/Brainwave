@@ -17,14 +17,14 @@ export const PartFailed = ({ onRetry }: { onRetry: () => void }) => {
 export const NoConnection = ({ message, hint, onRetry, onBack }: { message?: string; hint?: string; onRetry: () => void; onBack?: () => void }) => {
   const t = useT();
   return (
-    <div role="alert" className="mx-auto max-w-xl px-4 pt-16">
+    <div role="alert" className="mx-auto max-w-xl px-4 pt-16 text-center">
       <div className="space-y-4 pt-6">
         <WaveHere at="trouble" tell="trouble" />
         <div>
           <p className="text-3xl leading-tight">{message ?? t.errors.noConnection}</p>
           <p className="mt-2 text-muted">{hint ?? t.errors.noConnectionHint}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="even justify-center">
           <Button onClick={onRetry}>{t.common.tryAgain}</Button>
           {onBack && <Button variant="secondary" onClick={onBack}>{t.common.back}</Button>}
         </div>

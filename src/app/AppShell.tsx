@@ -121,7 +121,7 @@ export const AppShell = () => {
             </ul>
             </div>
           </nav>
-          <div className={cn('ms-auto flex items-center gap-1', !focusing && 'lg:ms-0 lg:mt-auto lg:flex-wrap lg:pt-4', small && !focusing && 'lg:flex-col')}>
+          <div className={cn('ms-auto flex items-center gap-1', !focusing && 'lg:ms-0 lg:mt-auto lg:pt-4', !focusing && (small ? 'lg:flex-col' : 'menu-keys lg:grid lg:grid-cols-5 lg:justify-items-center lg:gap-x-0 lg:gap-y-2'))}>
             <Streak />
             {!focusing && <>
               <Link to={ASK.to} aria-label={ASK.label(t)} title={ASK.label(t)} aria-current={here === ASK ? 'page' : undefined} className={cn('menu-key flex size-10 items-center justify-center rounded-xl lg:hidden', here === ASK && 'bg-surface-2 text-link')}>
@@ -130,7 +130,7 @@ export const AppShell = () => {
               <Link to="/search" aria-label={t.nav.find} title={t.nav.find} aria-keyshortcuts="Control+K Meta+K" className="menu-key flex size-10 items-center justify-center rounded-xl"><Sign name="search"><Search className="size-5" aria-hidden="true" /></Sign></Link>
             </>}
             <FocusButton />
-            <span className={cn('flex items-center gap-1 max-lg:hidden', small && !focusing && 'lg:flex-col')}><ThemeToggle /><LanguageToggle /></span>
+            <span className={cn('flex items-center gap-1 max-lg:hidden', !focusing && (small ? 'lg:flex-col' : 'lg:contents'))}><ThemeToggle /><LanguageToggle /></span>
             <AccountMenu />
           </div>
         </div>

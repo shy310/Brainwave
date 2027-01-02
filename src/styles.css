@@ -270,6 +270,19 @@
   @media (min-width: 40rem) { .card { padding: 1.5rem; } }
   .card > * { --surface-2: var(--surface); }
   html.studying .card { background: var(--surface); }
+  /* A name in another language is read in its own direction, but it stands at the side of its page, above the line that belongs to it. */
+  :is(h1, h2, h3, h1 + p, .line-clamp-2 + p, .line-clamp-1, .line-clamp-2, .line-clamp-3, .truncate)[dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }
+  /* Buttons that stand together. On a phone they fill the line in equal halves, and of three the first has the whole line:
+     both edges are straight and none stands alone. Where there is room they stand side by side, as wide as their words. */
+  .even { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .even > * { min-width: 0; width: 100%; }
+  .even > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  @media (max-width: 19.5rem) { .even { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 40rem) { .even { display: flex; flex-wrap: wrap; align-items: center; } .even > * { width: auto; } }
+  /* The arrow of a select keeps the same room to its edge as the words have on the other side. */
+  .pick { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%234a6190' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48 96l80 80 80-80'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1rem; background-position: right 1rem center; padding-inline-end: 2.5rem; }
+  [dir="rtl"] .pick { background-position: left 1rem center; }
+  :where(.dark) .pick { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%23a9c0ea' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48 96l80 80 80-80'/%3E%3C/svg%3E"); }
   html.studying .card > * { --surface-2: inherit; }
 }
 /* The small round-ish keys of the menu: on the navy rail of a computer and on the light bar of a phone. */
@@ -343,6 +356,205 @@
   /* The drop of the logo is water. */
   [data-sign="drop"][data-plays]:not([data-still]) > svg { animation: sign-drop 640ms ease-in-out; transform-origin: 50% 100%; }
   @keyframes sign-drop { 0% { transform: none; } 20% { transform: scale(1.16, 0.78); } 44% { transform: scale(0.9, 1.12); } 66% { transform: scale(1.06, 0.95); } 84% { transform: scale(0.98, 1.02); } 100% { transform: none; } }
+}
+
+/* ── The signs of the whole app ── every one in a button, link, tab or row answers a click with its own movement (src/app/signs.ts).
+   `--m` is what the whole sign does, `--m0` to `--m3` what its parts do (0: all that is not cut out), `--at` what they turn around (`--turn` for the whole).
+   One unit in a part is 1/256 of the sign. To give a sign a movement: one line here; to cut it into parts: one line in signs.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-icon][data-plays] { overflow: visible; animation: var(--m, none); transform-origin: var(--turn, 50% 50%); }
+  [data-plays] > [data-cut] { transform-origin: var(--at, 128px 128px); animation: var(--m0, none); }
+  [data-plays] > [data-cut="1"] { transform-origin: var(--at1, var(--at, 128px 128px)); animation: var(--m1, none); }
+  [data-plays] > [data-cut="2"] { transform-origin: var(--at2, var(--at, 128px 128px)); animation: var(--m2, none); }
+  [data-plays] > [data-cut="3"] { transform-origin: var(--at3, var(--at, 128px 128px)); animation: var(--m3, none); }
+
+  /* The tools. */
+  [data-icon="Cards"] { --at: 72px 232px; --m1: sign-front 620ms var(--ease-out); --m0: sign-behind 620ms var(--ease-out); }
+  @keyframes sign-front { 0%, 100% { transform: none; } 45% { transform: translate(-14px, 6px) rotate(-16deg); } 75% { transform: rotate(2deg); } }
+  @keyframes sign-behind { 0%, 100% { transform: none; } 45% { transform: translate(10px, -6px) rotate(14deg); } 75% { transform: rotate(-2deg); } }
+  [data-icon="Target"] { --m: sign-hit 560ms var(--ease-out); }
+  @keyframes sign-hit { 0%, 100% { transform: none; } 22% { transform: translate(-2px, 2px) scale(0.84); } 50% { transform: scale(1.1); } 76% { transform: scale(0.98); } }
+  [data-icon="Translate"] { --m0: sign-say 340ms ease-in-out; --m1: sign-say 340ms ease-in-out 260ms; }
+  @keyframes sign-say { 0%, 100% { transform: none; } 45% { transform: translateY(-26px); } 75% { transform: translateY(8px); } }
+  [data-icon="CalendarStar"] { --at: 128px 140px; --m1: sign-star-turn 760ms var(--ease-out); }
+  @keyframes sign-star-turn { 0% { transform: none; } 30% { transform: scale(0.6) rotate(-40deg); } 70% { transform: scale(1.14) rotate(160deg); } 100% { transform: rotate(144deg); } }
+  [data-icon="CalendarDots"] { --at: 128px 152px; --m1: sign-days 620ms var(--ease-out); --m0: sign-nod 620ms ease-in-out; }
+  @keyframes sign-days { 0% { opacity: 0; transform: translateY(-26px) scale(0.7); } 55% { opacity: 1; transform: translateY(6px) scale(1.06); } 100% { transform: none; } }
+  @keyframes sign-nod { 0%, 100% { transform: none; } 30% { transform: translateY(10px); } 65% { transform: translateY(-4px); } }
+  [data-icon="CalendarBlank"] { --at: 128px 32px; --m0: sign-page 700ms ease-in-out; --m1: sign-nod 700ms ease-in-out; }
+  @keyframes sign-page { 0%, 100% { transform: none; } 35% { transform: scaleY(0.66); } 65% { transform: scaleY(1.05); } }
+  [data-icon="Exam"] { --at: 128px 124px; --m1: sign-stamp 560ms var(--ease-out); --m0: sign-nod 560ms ease-in-out 120ms; }
+  @keyframes sign-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-18deg); } 45% { opacity: 1; transform: scale(0.88) rotate(4deg); } 70% { transform: scale(1.06) rotate(-2deg); } 100% { transform: none; } }
+  [data-icon="PencilLine"] { --at1: 118px 216px; --m0: sign-writes 760ms ease-in-out; --m1: sign-grows 760ms ease-in-out; }
+  @keyframes sign-writes { 0%, 100% { transform: none; } 14% { transform: translate(-6px, -4px) rotate(-4deg); } 32% { transform: translate(14px, 4px) rotate(3deg); } 50% { transform: translate(22px, -4px) rotate(-3deg); } 70% { transform: translate(34px, 2px) rotate(3deg); } }
+  @keyframes sign-grows { 0%, 10% { transform: scaleX(0); } 72%, 100% { transform: none; } }
+  [data-icon="Calculator"] { --at: 128px 152px; --m1: sign-keys 520ms ease-in-out; }
+  @keyframes sign-keys { 0%, 50%, 100% { opacity: 1; transform: none; } 25%, 75% { opacity: 0.45; transform: scale(0.82); } }
+  [data-icon="Code"] { --m1: sign-apart 560ms var(--ease-out); --m2: sign-apart 560ms var(--ease-out); --at1: 20px 128px; --at2: 236px 128px; --m0: sign-lean 560ms var(--ease-out); }
+  @keyframes sign-apart { 0%, 100% { transform: none; } 30% { transform: scale(0.72); } 62% { transform: scale(1.16); } }
+  @keyframes sign-lean { 0%, 100% { transform: none; } 30% { transform: rotate(-24deg); } 66% { transform: rotate(10deg); } }
+  [data-icon="UsersThree"] { --m1: sign-hop 460ms ease-in-out; --m0: sign-hop 460ms ease-in-out 160ms; }
+  @keyframes sign-hop { 0%, 100% { transform: none; } 18% { transform: translateY(8px) scale(1.03, 0.94); } 50% { transform: translateY(-24px); } 80% { transform: translateY(4px); } }
+  [data-icon="BookOpen"], [data-icon="BookOpenText"] { --at: 128px 208px; --m0: sign-opens 620ms var(--ease-out); --m1: sign-opens 620ms var(--ease-out) 60ms backwards; }
+  @keyframes sign-opens { 0% { transform: scaleX(0.16); } 55% { transform: scaleX(1.08); } 80% { transform: scaleX(0.97); } 100% { transform: none; } }
+  [data-icon="FilmSlate"] { --at: 34px 100px; --m1: sign-claps 620ms ease-in; }
+  @keyframes sign-claps { 0%, 100% { transform: none; animation-timing-function: ease-out; } 36% { transform: rotate(-26deg); } 52% { transform: rotate(8deg); } 68% { transform: rotate(-9deg); } 84% { transform: rotate(2deg); } }
+  [data-icon="Headphones"] { --m: sign-beat-to 860ms ease-in-out; }
+  @keyframes sign-beat-to { 0%, 100% { transform: none; } 15% { transform: translateY(2px) rotate(-11deg); } 32% { transform: none; } 48% { transform: translateY(2px) rotate(11deg); } 65% { transform: none; } 80% { transform: translateY(1px) rotate(-5deg); } }
+  [data-icon="GameController"] { --m: sign-steers 700ms ease-in-out; }
+  @keyframes sign-steers { 0%, 100% { transform: none; } 20% { transform: rotate(-17deg); } 45% { transform: rotate(15deg); } 68% { transform: rotate(-8deg); } 86% { transform: rotate(3deg); } }
+  [data-icon="Graph"] { --m: sign-spreads 640ms var(--ease-out); }
+  @keyframes sign-spreads { 0% { transform: none; } 25% { transform: scale(0.62) rotate(-28deg); } 62% { transform: scale(1.12) rotate(6deg); } 100% { transform: none; } }
+  [data-icon="Scroll"] { --m: sign-unrolls 620ms var(--ease-out); --turn: 50% 8%; }
+  @keyframes sign-unrolls { 0% { transform: scaleY(0.3); } 58% { transform: scaleY(1.09); } 80% { transform: scaleY(0.97); } 100% { transform: none; } }
+  [data-icon="MagnifyingGlass"] { --m: sign-search 720ms ease-in-out; }
+  [data-icon="GearSix"] { --m: sign-gear 720ms var(--ease-out); }
+  @keyframes sign-gear { 0% { transform: none; } 70% { transform: rotate(68deg); } 100% { transform: rotate(60deg); } }
+  [data-icon="ChatTeardropText"] { --at: 70px 128px; --m: sign-speaks 480ms var(--ease-out); --m1: sign-grows 560ms ease-out; }
+  [data-icon="ChatCircleDots"], [data-icon="ChatCenteredDots"] { --m: sign-speaks 480ms var(--ease-out); --turn: 16% 84%; }
+  @keyframes sign-speaks { 0%, 100% { transform: none; } 28% { transform: scale(0.76) rotate(-9deg); } 64% { transform: scale(1.1) rotate(3deg); } }
+  [data-icon="Books"] { --m: sign-shelf 620ms ease-in-out; --turn: 50% 90%; }
+  @keyframes sign-shelf { 0%, 100% { transform: none; } 26% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
+  [data-icon="Barbell"] { --m: sign-lifts 720ms ease-in-out; }
+  @keyframes sign-lifts { 0%, 100% { transform: none; } 16% { transform: translateY(2px); } 46% { transform: translateY(-4px) rotate(-8deg); } 62% { transform: translateY(-4px) rotate(6deg); } 82% { transform: translateY(1px); } }
+
+  /* Sound, recording, playing. */
+  [data-icon="Microphone"] { --at: 128px 180px; --m1: sign-sings 640ms ease-in-out; --m0: sign-nod 640ms ease-in-out; }
+  @keyframes sign-sings { 0%, 100% { transform: none; } 20% { transform: scale(1.08, 0.8); } 42% { transform: translateY(-16px) scale(0.95, 1.1); } 64% { transform: scale(1.05, 0.9); } 84% { transform: translateY(-5px); } }
+  [data-icon="SpeakerHigh"] { --at: 150px 128px; --m1: sign-sounds 720ms ease-out; --m0: sign-pumps 720ms ease-out; }
+  @keyframes sign-sounds { 0%, 50% { opacity: 0; transform: scale(0.5); } 30%, 46%, 80%, 100% { opacity: 1; transform: none; } }
+  @keyframes sign-pumps { 0%, 50%, 100% { transform: none; } 16%, 66% { transform: scale(0.9); } }
+  [data-icon="SpeakerX"] { --m: sign-no 420ms ease-in-out; }
+  @keyframes sign-no { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } 88% { transform: translateX(1px); } }
+  [data-icon="Waveform"] { --m: sign-voice 640ms ease-in-out; }
+  @keyframes sign-voice { 0%, 100% { transform: none; } 18% { transform: scaleY(0.4); } 38% { transform: scaleY(1.2); } 58% { transform: scaleY(0.66); } 78% { transform: scaleY(1.1); } }
+  [data-icon="Play"] { --m: sign-goes 420ms var(--ease-out); }
+  @keyframes sign-goes { 0%, 100% { transform: none; } 30% { transform: translateX(-2px) scale(0.86); } 62% { transform: translateX(3px) scale(1.08); } }
+  [data-icon="Pause"] { --m: sign-holds 420ms var(--ease-out); }
+  @keyframes sign-holds { 0% { transform: scaleX(0.4); } 60% { transform: scaleX(1.2); } 100% { transform: none; } }
+  [data-icon="Square"] { --m: sign-stops 420ms var(--ease-out); }
+  @keyframes sign-stops { 0%, 100% { transform: none; } 35% { transform: scale(0.72); } 68% { transform: scale(1.08); } }
+  [data-icon="SkipForward"], [data-icon="CaretDoubleRight"] { --m: sign-on 380ms var(--ease-out); }
+  [data-icon="SkipBack"], [data-icon="CaretDoubleLeft"] { --m: sign-back 380ms var(--ease-out); }
+  [data-icon="CornersOut"], [data-icon="ArrowsOut"] { --m: sign-wide 460ms var(--ease-out); }
+  @keyframes sign-wide { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+  [data-icon="ArrowsIn"] { --m: sign-tight 460ms var(--ease-out); }
+  @keyframes sign-tight { 0% { transform: scale(1.3); } 60% { transform: scale(0.84); } 100% { transform: none; } }
+  [data-icon="ClosedCaptioning"] { --at: 48px 128px; --m1: sign-grows 480ms ease-out; }
+  [data-icon="MonitorPlay"] { --at: 130px 108px; --m1: sign-starts 520ms var(--ease-out); }
+  @keyframes sign-starts { 0%, 100% { transform: none; } 30% { transform: scale(0.5); } 64% { transform: translateX(8px) scale(1.2); } }
+  [data-icon="Hand"] { --m: sign-waves 760ms ease-in-out; --turn: 50% 92%; }
+  @keyframes sign-waves { 0%, 100% { transform: none; } 18% { transform: rotate(-17deg); } 38% { transform: rotate(15deg); } 58% { transform: rotate(-12deg); } 78% { transform: rotate(7deg); } }
+
+  /* Things one does. */
+  [data-icon="Trash"] { --at: 214px 60px; --m1: sign-lid 620ms ease-in-out; --m0: sign-bin 620ms ease-in-out; }
+  @keyframes sign-lid { 0%, 100% { transform: none; } 30%, 50% { transform: translateY(-14px) rotate(24deg); } 74% { transform: translateY(3px); } }
+  @keyframes sign-bin { 0%, 60%, 100% { transform: none; } 76% { transform: translateY(5px) scaleY(0.96); } }
+  [data-icon="UploadSimple"] { --m1: sign-up-out 620ms var(--ease-out); --m0: sign-tray 620ms ease-in-out; }
+  @keyframes sign-up-out { 0% { opacity: 1; transform: none; } 38% { opacity: 0; transform: translateY(-90px); } 39% { opacity: 0; transform: translateY(70px); } 78% { opacity: 1; transform: translateY(-10px); } 100% { transform: none; } }
+  @keyframes sign-tray { 0%, 100% { transform: none; } 24% { transform: translateY(10px); } 60% { transform: translateY(-4px); } }
+  [data-icon="DownloadSimple"] { --m1: sign-down-in 620ms var(--ease-out); --m0: sign-tray 420ms ease-in-out 240ms; }
+  @keyframes sign-down-in { 0% { opacity: 0; transform: translateY(-90px); } 30% { opacity: 1; } 56% { transform: translateY(16px); } 80% { transform: translateY(-6px); } 100% { transform: none; } }
+  [data-icon="Copy"] { --m1: sign-copied 520ms var(--ease-out); }
+  @keyframes sign-copied { 0% { transform: translate(64px, -52px); } 62% { transform: translate(-10px, 8px); } 100% { transform: none; } }
+  [data-icon="Printer"] { --at: 128px 148px; --m1: sign-prints 720ms ease-in-out; --m0: sign-nod 360ms ease-in-out 360ms; }
+  @keyframes sign-prints { 0%, 12% { transform: scaleY(0.05); } 32% { transform: scaleY(0.4); } 44% { transform: scaleY(0.4); } 76% { transform: scaleY(1.14); } 100% { transform: none; } }
+  [data-icon="ShareNetwork"] { --m: sign-shares 520ms var(--ease-out); --turn: 25% 50%; }
+  @keyframes sign-shares { 0%, 100% { transform: none; } 28% { transform: scale(0.66); } 64% { transform: scale(1.14); } }
+  [data-icon="Link"] { --m: sign-hooks 520ms var(--ease-out); }
+  @keyframes sign-hooks { 0%, 100% { transform: none; } 30% { transform: rotate(-28deg) scale(0.86); } 64% { transform: rotate(12deg) scale(1.08); } }
+  [data-icon="Check"], [data-icon="CheckCircle"], [data-icon="ListChecks"] { --m: sign-done 420ms var(--ease-out); }
+  @keyframes sign-done { 0% { transform: scale(0.4) rotate(-14deg); } 58% { transform: scale(1.2) rotate(4deg); } 100% { transform: none; } }
+  [data-icon="Star"] { --m: sign-shines 620ms var(--ease-out); }
+  @keyframes sign-shines { 0% { transform: none; } 30% { transform: scale(0.66) rotate(-24deg); } 66% { transform: scale(1.24) rotate(82deg); } 100% { transform: rotate(72deg); } }
+  [data-icon="Heart"] { --m: sign-heart 720ms ease-in-out; }
+  @keyframes sign-heart { 0%, 34%, 100% { transform: none; } 16% { transform: scale(1.22); } 50% { transform: scale(1.16); } 72% { transform: scale(0.97); } }
+  [data-icon="PencilSimple"] { --m: sign-scribbles 560ms ease-in-out; --turn: 14% 86%; }
+  @keyframes sign-scribbles { 0%, 100% { transform: none; } 20% { transform: rotate(-13deg); } 42% { transform: translateX(1px) rotate(9deg); } 64% { transform: translateX(2px) rotate(-8deg); } 84% { transform: rotate(4deg); } }
+  [data-icon="Plus"], [data-icon="CalendarPlus"], [data-icon="FolderPlus"] { --m1: sign-adds 460ms var(--ease-out); --at: 128px 148px; }
+  [data-icon="FolderPlus"] { --at: 128px 142px; }
+  [data-icon="Plus"] { --m: sign-adds 460ms var(--ease-out); }
+  @keyframes sign-adds { 0% { transform: none; } 30% { transform: rotate(40deg) scale(0.66); } 70% { transform: rotate(100deg) scale(1.16); } 100% { transform: rotate(90deg); } }
+  [data-icon="Minus"] { --m: sign-holds 360ms var(--ease-out); }
+  [data-icon="X"] { --m: sign-closes 360ms var(--ease-out); }
+  @keyframes sign-closes { 0% { transform: none; } 70% { transform: rotate(98deg) scale(0.92); } 100% { transform: rotate(90deg); } }
+  [data-icon="ArrowsClockwise"], [data-icon="ArrowClockwise"] { --m: sign-round 640ms cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes sign-round { 0% { transform: none; } 82% { transform: rotate(372deg); } 100% { transform: rotate(360deg); } }
+  [data-icon="ArrowCounterClockwise"], [data-icon="ClockCounterClockwise"] { --m: sign-round-back 640ms cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes sign-round-back { 0% { transform: none; } 82% { transform: rotate(-372deg); } 100% { transform: rotate(-360deg); } }
+  [data-icon="Repeat"] { --m: sign-half 560ms cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes sign-half { 0% { transform: none; } 80% { transform: rotate(190deg); } 100% { transform: rotate(180deg); } }
+  [data-icon="ArrowUUpLeft"] { --m: sign-undoes 480ms var(--ease-out); }
+  @keyframes sign-undoes { 0%, 100% { transform: none; } 40% { transform: translateX(-4px) rotate(-16deg); } 72% { transform: translateX(1px) rotate(4deg); } }
+  [data-icon="Shuffle"] { --m: sign-mixes 560ms ease-in-out; }
+  @keyframes sign-mixes { 0%, 100% { transform: none; } 50% { transform: scaleY(-1); } 76% { transform: scaleY(1.12); } }
+  [data-icon="ArrowRight"] { --m: sign-on 380ms var(--ease-out); }
+  [data-icon="ArrowLeft"] { --m: sign-back 380ms var(--ease-out); }
+  @keyframes sign-on { 0%, 100% { transform: none; } 45% { transform: translateX(5px); } 76% { transform: translateX(-1px); } }
+  @keyframes sign-back { 0%, 100% { transform: none; } 45% { transform: translateX(-5px); } 76% { transform: translateX(1px); } }
+  [data-icon="ArrowUp"], [data-icon="FileArrowUp"] { --m: sign-rises 420ms var(--ease-out); }
+  @keyframes sign-rises { 0%, 100% { transform: none; } 20% { transform: translateY(2px); } 55% { transform: translateY(-5px); } 80% { transform: translateY(1px); } }
+  [data-icon="ArrowDown"], [data-icon="FileArrowDown"] { --m: sign-sinks 420ms var(--ease-out); }
+  @keyframes sign-sinks { 0%, 100% { transform: none; } 20% { transform: translateY(-2px); } 55% { transform: translateY(5px); } 80% { transform: translateY(-1px); } }
+  [data-icon="PaperPlaneTilt"] { --m: sign-flies 620ms var(--ease-out); }
+  @keyframes sign-flies { 0% { opacity: 1; transform: none; } 42% { opacity: 0; transform: translate(12px, -12px) scale(0.7); } 43% { opacity: 0; transform: translate(-10px, 10px) scale(0.7); } 100% { opacity: 1; transform: none; } }
+  [data-icon="Paperclip"] { --m: sign-clips 520ms ease-in-out; }
+  @keyframes sign-clips { 0%, 100% { transform: none; } 30% { transform: translate(2px, -3px) rotate(14deg); } 62% { transform: translate(-1px, 2px) rotate(-8deg); } }
+  [data-icon="SignOut"] { --m1: sign-leaves 560ms var(--ease-out); }
+  @keyframes sign-leaves { 0%, 100% { transform: none; } 22% { transform: translateX(-14px); } 58% { transform: translateX(34px); } }
+  [data-icon="DotsThree"], [data-icon="DotsNine"] { --m0: none; --m1: sign-dot-hop 320ms ease-in-out; --m2: sign-dot-hop 320ms ease-in-out 90ms; --m3: sign-dot-hop 320ms ease-in-out 180ms; }
+  @keyframes sign-dot-hop { 0%, 100% { transform: none; } 45% { transform: translateY(-44px); } 80% { transform: translateY(8px); } }
+  [data-icon="SlidersHorizontal"] { --m1: sign-slides 620ms ease-in-out; --m0: sign-slides-back 620ms ease-in-out; }
+  @keyframes sign-slides { 0%, 100% { transform: none; } 45% { transform: translateX(30px); } 78% { transform: translateX(-8px); } }
+  @keyframes sign-slides-back { 0%, 100% { transform: none; } 45% { transform: translateX(-30px); } 78% { transform: translateX(8px); } }
+  [data-icon="Camera"] { --at: 128px 132px; --m1: sign-shutter 420ms ease-in-out; --m: sign-clicks 420ms ease-in-out; }
+  @keyframes sign-shutter { 0%, 100% { transform: none; } 40% { transform: scale(0.3) rotate(60deg); } 78% { transform: scale(1.12); } }
+  @keyframes sign-clicks { 0%, 100% { transform: none; } 40% { transform: scale(0.94); } }
+  [data-icon="ImagesSquare"], [data-icon="Image"] { --m: sign-tips 480ms ease-in-out; }
+  @keyframes sign-tips { 0%, 100% { transform: none; } 32% { transform: rotate(-12deg); } 64% { transform: rotate(8deg); } }
+  [data-icon="Lightbulb"] { --m: sign-idea 640ms var(--ease-out); --turn: 50% 90%; }
+  @keyframes sign-idea { 0%, 100% { transform: none; } 20% { transform: scale(1.08, 0.84); } 46% { transform: translateY(-2px) scale(0.96, 1.12) rotate(-7deg); } 70% { transform: rotate(6deg); } }
+  [data-icon="ClipboardText"], [data-icon="FileText"], [data-icon="Notebook"] { --at: 70px 140px; --m1: sign-grows 560ms ease-out; --m0: sign-nod 560ms ease-in-out; }
+  [data-icon="Notebook"] { --at: 106px 128px; }
+  [data-icon="Clipboard"], [data-icon="FileAudio"], [data-icon="FileDoc"], [data-icon="ListNumbers"], [data-icon="SquaresFour"], [data-icon="BookBookmark"] { --m: sign-tips 480ms ease-in-out; }
+  [data-icon="FolderOpen"], [data-icon="Folder"] { --m: sign-folder 480ms var(--ease-out); --turn: 50% 84%; }
+  @keyframes sign-folder { 0%, 100% { transform: none; } 32% { transform: scaleY(0.8); } 66% { transform: scaleY(1.08); } }
+  [data-icon="Flag"] { --m: sign-flag 620ms ease-in-out; --turn: 16% 90%; }
+  @keyframes sign-flag { 0%, 100% { transform: none; } 24% { transform: skewY(-9deg); } 50% { transform: skewY(8deg); } 76% { transform: skewY(-4deg); } }
+
+  /* The settings, and what is left. */
+  [data-icon="Bell"] { --at: 128px 24px; --m0: sign-rings 820ms ease-in-out; --m1: sign-clapper 820ms ease-in-out; }
+  @keyframes sign-rings { 0%, 100% { transform: none; } 14% { transform: rotate(17deg); } 34% { transform: rotate(-15deg); } 54% { transform: rotate(10deg); } 74% { transform: rotate(-6deg); } 88% { transform: rotate(3deg); } }
+  @keyframes sign-clapper { 0%, 100% { transform: none; } 20% { transform: rotate(26deg); } 40% { transform: rotate(-23deg); } 60% { transform: rotate(15deg); } 80% { transform: rotate(-8deg); } }
+  [data-icon="Palette"] { --m: sign-paints 640ms var(--ease-out); }
+  @keyframes sign-paints { 0%, 100% { transform: none; } 35% { transform: rotate(-34deg) scale(0.9); } 70% { transform: rotate(9deg) scale(1.05); } }
+  [data-icon="Drop"] { --m: sign-drop 640ms ease-in-out; --turn: 50% 94%; }
+  [data-icon="Waves"] { --m: sign-sways 720ms ease-in-out; }
+  @keyframes sign-sways { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+  [data-icon="TextAa"] { --at: 90px 196px; --at1: 206px 196px; --m0: sign-bigger 620ms ease-in-out; --m1: sign-bigger 620ms ease-in-out 180ms; }
+  @keyframes sign-bigger { 0%, 100% { transform: none; } 45% { transform: scale(1.22); } 78% { transform: scale(0.95); } }
+  [data-icon="ShieldCheck"] { --m: sign-guards 560ms var(--ease-out); }
+  @keyframes sign-guards { 0%, 100% { transform: none; } 30% { transform: scale(0.8); } 62% { transform: scale(1.14); } }
+  [data-icon="Key"] { --m: sign-unlocks 640ms ease-in-out; }
+  @keyframes sign-unlocks { 0%, 100% { transform: none; } 30% { transform: translate(-2px, 2px) rotate(-10deg); } 62% { transform: translate(-2px, 2px) rotate(32deg); } }
+  [data-icon="Envelope"] { --m: sign-posts 560ms ease-in-out; }
+  @keyframes sign-posts { 0%, 100% { transform: none; } 28% { transform: translateY(-3px) rotate(-8deg); } 58% { transform: rotate(6deg); } 80% { transform: translateY(1px); } }
+  [data-icon="Lifebuoy"] { --m: sign-adds 620ms var(--ease-out); }
+  [data-icon="GlobeHemisphereWest"], [data-icon="Info"], [data-icon="WarningCircle"] { --m: sign-tips 520ms ease-in-out; }
+  [data-icon="Compass"] { --m: sign-needle 980ms ease-in-out; }
+  [data-icon="Timer"] { --m: sign-tick 560ms ease-in-out; }
+  @keyframes sign-tick { 0%, 100% { transform: none; } 16% { transform: translateY(2px) scale(1.04, 0.92); } 40% { transform: rotate(-12deg); } 62% { transform: rotate(10deg); } 82% { transform: rotate(-4deg); } }
+  [data-icon="Sun"] { --m: sign-gear 720ms var(--ease-out); }
+  [data-icon="Moon"] { --m: sign-sets 620ms var(--ease-out); }
+  @keyframes sign-sets { 0%, 100% { transform: none; } 34% { transform: rotate(-26deg) scale(0.86); } 68% { transform: rotate(9deg) scale(1.05); } }
+  [data-icon="Fire"] { --m: sign-flares 640ms ease-in-out; --turn: 50% 92%; }
+  @keyframes sign-flares { 0%, 100% { transform: none; } 22% { transform: scale(0.92, 1.14) skewX(-5deg); } 48% { transform: scale(1.06, 0.9) skewX(4deg); } 74% { transform: scale(0.97, 1.06); } }
+  [data-icon="Trophy"], [data-icon="GraduationCap"], [data-icon="Sparkle"] { --m: sign-cheers 620ms var(--ease-out); }
+  @keyframes sign-cheers { 0%, 100% { transform: none; } 20% { transform: translateY(2px) scale(1.06, 0.88); } 50% { transform: translateY(-5px) rotate(-8deg); } 74% { transform: rotate(5deg); } }
+  [data-icon="DiceFive"] { --m: sign-rolls 620ms var(--ease-out); }
+  @keyframes sign-rolls { 0% { transform: none; } 40% { transform: translateY(-5px) rotate(120deg); } 78% { transform: rotate(188deg); } 100% { transform: rotate(180deg); } }
+  [data-icon="UserMinus"], [data-icon="CloudSlash"] { --m: sign-no 420ms ease-in-out; }
+  [data-icon="ChartLineUp"] { --m: sign-rises 480ms var(--ease-out); }
 }
 
 /* The right answer's check draws itself in. */
