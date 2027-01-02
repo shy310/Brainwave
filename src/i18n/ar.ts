@@ -173,7 +173,7 @@ export const ar: Dict = {
     podcastsTitle: 'البودكاست',
   },
   calendar: {
-    title: 'التقويم', subtitle: 'المحاضرات والامتحانات ومواعيد التسليم وما تذاكره كل يوم.', addDeadline: 'أضف موعدًا', classTimes: 'مواعيد المحاضرات',
+    title: 'التقويم', subtitle: 'المحاضرات والامتحانات ومواعيد التسليم وما تذاكره كل يوم.', addDeadline: 'أضف موعدًا', classTimes: 'جدول الحصص',
     prev: 'الشهر السابق', next: 'الشهر التالي', today: 'اليوم', free: 'لا شيء في هذا اليوم.', empty: 'استورد خطة المقرر أو أضف موعد تسليم لملء التقويم.',
     kinds: { class: 'محاضرة', exam: 'امتحان', deadline: 'تسليم', plan: 'خطة المذاكرة' },
     kindsOf: { assignment: 'واجب', quiz: 'اختبار قصير', project: 'مشروع', other: 'تسليم' },

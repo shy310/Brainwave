@@ -146,7 +146,7 @@ test('Python in an answer of the tutor can be run slowly', async ({ page }) => {
   await page.goto('/tutor');
   await page.getByRole('textbox', { name: 'Ask a question…' }).fill('What is a loop?');
   await page.keyboard.press('Enter');
-  await page.getByRole('link', { name: en.run }).click();
+  await page.getByRole('link', { name: en.run, exact: true }).click();
   await expect(page).toHaveURL(/\/tutor\/code$/);
   await expect(page.getByTestId('program')).toContainText('for i in range(2):');
   await press(page, en.next);

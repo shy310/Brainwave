@@ -62,10 +62,10 @@ export const AddBox = ({ young, first }: { young: boolean; first: boolean }) => 
           <Link to="/lectures/new" className={one}><Mic className="size-5" aria-hidden="true" />{tq.record}</Link>
           <Link to="/lectures/new?tab=upload" className={two}><Upload className="size-5" weight="bold" aria-hidden="true" />{tq.upload}</Link>
         </>}
-        <form onSubmit={go} className="col-span-full flex min-w-0 rounded-xl bg-white focus-within:ring-[3px] focus-within:ring-accent-400">
+        <form onSubmit={go} className={cn('col-span-full flex min-w-0 rounded-xl border focus-within:ring-[3px] focus-within:ring-accent-400', first ? 'border-transparent bg-white text-brand-950' : 'border-transparent bg-surface text-fg dark:border-line')}>
           <input value={text} onChange={(e) => setText(e.target.value)} aria-label={tx.field} placeholder={tx.field} autoComplete="off" enterKeyHint="go" dir="auto"
-            className="min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[1.0625rem] text-brand-950 outline-none placeholder:text-slate-600" />
-          <button type="submit" aria-label={tx.go} title={tx.go} className="m-2 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-600"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>
+            className={cn('min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[1.0625rem] outline-none placeholder:text-slate-600', !first && 'dark:placeholder:text-muted')} />
+          <button type="submit" aria-label={tx.go} title={tx.go} className="m-2 flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-navy text-white hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"><ArrowRight className="size-5 rtl:-scale-x-100" weight="bold" aria-hidden="true" /></button>
         </form>
       </div>
     </nav>
